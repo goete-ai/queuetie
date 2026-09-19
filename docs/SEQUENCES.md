@@ -36,7 +36,8 @@ and first pending ID. `next` in this result is the first *pending* member, not a
 promise that external prerequisites, optional policy or deferrals permit selection.
 An empty sequence has status `empty`, not a completed delivery claim.
 
-These are object selectors on existing verbs; no noun command or alias was added.
+These are object selectors on existing verbs; no noun command is added.
+`--epoch` and `--series` are synonyms for `--sequence`, including on `done`.
 `--include-optional` applies to task/planning operations, not sequence authoring.
 Sequence inspection always includes its members and labels excluded optional work.
 
@@ -54,7 +55,8 @@ The example edit assumes `01.03` already exists and the proposed order is valid.
 `--items` replaces the complete ordered list; omitting it preserves membership.
 `--description ""` clears the description. Task-only fields such as priority,
 requires, after and unit are rejected on sequence operations. A sequence is not
-itself completed or selected: its members own those lifecycle states.
+selected as one work unit: its members own lifecycle states. An explicit closing
+gate supplies the sequence closure and its supporting commentary, as below.
 
 Removing a sequence removes only its planning container and implicit order.
 Task definitions, checkboxes, explicit dependencies, state and DONE survive.
@@ -102,7 +104,8 @@ readable ordered pending list and progress summary.
 
 Sequence mutations use the existing project writer lock, full-graph validation,
 input conflict checks, and TASKS-then-TODO publication. DONE is never written by a
-sequence operation. Concurrent appends preserve all members; lock acquisition
+sequence definition operation (`add`, `edit`, or `remove`). Explicit closure uses
+the ordinary gate-completion journal transaction. Concurrent appends preserve all members; lock acquisition
 order decides their order, with no claim of deterministic process scheduling.
 
 After failure before TASKS replacement, repeat the operation. After TASKS succeeds
@@ -111,3 +114,66 @@ idempotent, while repeating an already-created name is a duplicate error and
 repeating an already-removed name is an unknown-name error. Previews do not write
 files or finish pending recoveries. This retains the per-file atomicity and
 noncooperating-editor limitations documented in [architecture](ARCHITECTURE.md).
+
+## Close an epoch with supporting commentary
+
+A roadmap **epoch** or **series** is a named sequence. Its description is already
+first-class text, separate from its ordered items. Keep the epoch scope and
+shared requirements in that description, and put its acceptance contract in an
+ordinary gate task as the **final sequence member**:
+
+```bash
+queuetie add --epoch delivery --title "Deliver the feature" \
+  --description-file epoch-scope.md
+queuetie add 01.01 --title "Implement" --in-sequence delivery
+queuetie add G01.1 --title "Integration acceptance" \
+  --description-file acceptance.md --in-sequence delivery
+queuetie done 01.01 --message-file implementation-evidence.md
+queuetie done --epoch delivery --message-file integration-evidence.md --dry-run
+queuetie done --epoch delivery --message-file integration-evidence.md
+queuetie status --epoch delivery --json
+queuetie status G01.1 --history
+```
+
+`done --sequence NAME`, `done --series NAME`, and `done --epoch NAME` complete
+only that final gate. They never mark unfinished members complete. The gate must
+already exist as the final member; empty and ungated sequences refuse explicit
+closure. All normal gate/group, sequence-order and external prerequisites apply.
+An optional gate requires `--include-optional`. This reuses a single task identity,
+completion cycle and evidence journal, not a parallel epoch status bit.
+
+The description remains unchanged at closure. Supporting commentary accepts
+`--message`, `--message-file` (including stdin), or explicit `--editor`, with the
+same conflict protection and text validation as ordinary completion. Explicit
+`--no-message` retains the normal visibly omitted-evidence record; it must not be
+mistaken for a passing acceptance report. Attach later observations using
+`note G01.1 ...`; never edit old completion evidence.
+
+Sequence status includes `closure`: null for an ungated sequence, otherwise the
+closing `gate`, `closed`, prerequisite `ready`, and `history_task` for the full
+commentary. `ready` describes prerequisites, not permission to start deferred or
+optional work. An ungated sequence whose members are done retains its historical
+`status: done`, but has no explicit acceptance/closure record.
+
+The gate is resolved under the completion writer lock. Preview writes nothing;
+exact retries with the same message preserve one cycle; different commentary
+requires an explicit correction rather than silently changing history. Interrupted
+closure has the same evidence-first recovery receipt as task completion: retry the
+exact `done --epoch` request or use `sync`. Editor sessions validate the sequence
+and final gate again before publication. Reopening a member requires explicitly
+reopening affected completed gates; old commentary remains in history. Reclosing
+records a new gate cycle. Adding new members before a closed gate is refused by
+the existing completed-prefix/closed-gate rules; revise and reopen deliberately.
+
+## Generated roadmap views and the completion journal
+
+The configured `done` file is the **authoritative completion journal**, not a
+throwaway view. Do not overwrite it when generating a reader-facing DONE.md.
+Projects that need full regenerated TODO/DONE/DEFERRED documents can configure
+`done = "COMPLETIONS.md"` and `todo = ".queuetie/QUEUE.md"`, then render their
+three documents from a coherent `Tracker` snapshot plus `validate_journal`.
+Commit the catalogue, journal, state, policy and configuration; generated documents
+are projections only. A project-specific deterministic renderer should detect
+stale views and refuse unrelated-file collisions, never infer status by reparsing
+its own generated checkboxes. Preserve legacy inputs and explicit migration
+provenance separately; imported historical completion is not a new test run.

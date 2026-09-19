@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.18.0 — Evidence-backed epoch closure
+
+- Add `done --sequence NAME`, also spelled `--epoch` or `--series`, to close an
+  explicitly declared final gate with supporting commentary. Never auto-complete
+  unfinished members or invent a gate for an ungated sequence.
+- Retain existing sequence descriptions and expose closing-gate status/evidence
+  lookup. Reuse the same completion journal, optional-policy guard, exact retries,
+  dry runs, reopening cycles and interrupted-publication recovery.
+- Support editor-authored gate commentary with sequence and gate revision checks.
+- Document the distinction between authoritative completion journals and generated
+  roadmap documents. Add targeted closure, refusal, recovery and editor tests.
+- Qualification records describe the executed environment; existing unsupported
+  platform/minimum-interpreter acceptance remains independent and pending.
+
+
 ## 0.17.0
 
 - Fixed delayed broken output pipes (including help/version and error reporting): flush inside the CLI boundary and avoid shutdown exit 120 without replaying mutations.

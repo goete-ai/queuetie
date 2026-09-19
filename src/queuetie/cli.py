@@ -78,8 +78,8 @@ def build_parser(*, json_mode=False):
         sub.json_mode = json_mode
         sub.command = name
         _common(sub, suppress=True)
-        if name in {'add', 'edit', 'remove', 'status'}:
-            sub.add_argument('--sequence', action='store_true',
+        if name in {'add', 'edit', 'remove', 'status', 'done'}:
+            sub.add_argument('--sequence', '--series', '--epoch', dest='sequence', action='store_true',
                              help='address a named sequence instead of a task; status without an ID lists sequences')
         if name in {'add', 'edit'}:
             sub.add_argument('--items', nargs='*', metavar='ID', help='ordered item IDs for --sequence; empty clears membership')
@@ -382,6 +382,9 @@ def _human_sequence(result):
         print(f"{row['sequence']} — {row['title']} ({row['done']}/{row['total']} done; {row['status']})")
         if row['description']:
             print(row['description'])
+        if row.get('closure'):
+            gate = row['closure']
+            print(f"  Closing gate: {gate['gate']}; {'closed' if gate['closed'] else 'pending'}; commentary: status {gate['history_task']} --history")
         for number, member in enumerate(row['members'], 1):
             print(f"  {number}. {member['task']} — {member['title']} [{member['status']}]")
 
@@ -416,7 +419,7 @@ def _run(argv=None):
     parser.command = args.command
     command = args.command
     sequence = getattr(args, 'sequence', False)
-    if sequence and getattr(args, 'include_optional', False):
+    if sequence and command != 'done' and getattr(args, 'include_optional', False):
         parser.error('--include-optional is a task operation/planning option, not a sequence option')
     if sequence and command == 'status' and args.context:
         parser.error('status --sequence already includes its description and members; --context is for tasks')
@@ -494,9 +497,11 @@ def _run(argv=None):
                                         request_id=args.request_id, expected_revision=revision, dry_run=args.dry_run)
         elif command == 'done':
             tracker = done_task(root, args.task, message_file=args.message_file, message=args.message,
-                                    no_message=args.no_message, include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run)
-            result = {'operation': 'done', 'task': args.task, 'result': 'ok',
+                                    no_message=args.no_message, include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run, sequence=sequence)
+            result = {'operation': 'done', 'task': tracker.closing_gate(args.task) if sequence else args.task, 'result': 'ok',
                       'current': tracker.state['current'], 'head': tracker.head}
+            if sequence:
+                result.update(sequence=args.task, closed=tracker.tasks[result['task']].done)
         elif command in {'reopen', 'restore'}:
             from .lifecycle import reopen_task, restore_task
             if command == 'reopen':
@@ -568,7 +573,7 @@ def _run(argv=None):
                 code = int(any(result.values()))
                 write_json(success(command, result, exit_code=code) if args.json else result)
                 return code
-        if getattr(args, 'dry_run', False) and command in {'add', 'edit', 'done'} and not sequence:
+        if getattr(args, 'dry_run', False) and command in {'add', 'edit', 'done'} and (not sequence or command == 'done'):
             result = tracker.preview
         if draft is not None:
             try:
@@ -582,6 +587,8 @@ def _run(argv=None):
             write_json(success(command, result, exit_code=exit_code))
         elif getattr(args, 'dry_run', False):
             _human_preview(result)
+        elif sequence and command == 'done':
+            print(f"Closed sequence {args.task} through {result['task']}; completion commentary recorded in {tracker.config.names['done']}.")
         elif sequence:
             _human_sequence(result)
         elif command == 'status':

@@ -87,6 +87,8 @@ def suggest(words):
             forbidden = {'priority','requires','after','unit','clear_unit','in_sequence','group','parent',
                          'include_optional','context','history','impact','dependencies','all','search','state',
                          'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label'}
+            if command == 'done':
+                forbidden.discard('include_optional')
             names = [n for n in names if options[n].dest not in forbidden]
         else:
             names = [n for n in names if options[n].dest != 'items']
@@ -108,6 +110,10 @@ def suggest(words):
         tracker = Tracker(root, include_optional=bool(values.get('include_optional')))
         if dest == 'in_sequence' or dest == 'task' and values.get('sequence'):
             candidates = list(tracker.sequences)
+            if dest == 'task' and command == 'done':
+                candidates = [name for name in candidates if tracker.sequences[name].items
+                    and tracker.tasks[tracker.sequences[name].items[-1]].gate
+                    and tracker.status(tracker.sequences[name].items[-1])['selectable']]
         elif dest in {'group','optional_group'}:
             candidates = sorted({t.group for t in tracker.tasks.values()} | set(tracker.optional_groups) |
                                 {tracker.config.defaults['group']})

@@ -88,10 +88,12 @@ def recover_completion(root, *, requested=None, payload=None, count=None, includ
     return updated
 
 
-def record_completion(root, ident, *, message=None, message_file=None, no_message=False, include_optional=False, expected_revision=None, dry_run=False):
+def record_completion(root, ident, *, message=None, message_file=None, no_message=False, include_optional=False, expected_revision=None, dry_run=False, sequence=False):
     require(sum((message_file is not None, message is not None, bool(no_message))) == 1,
             'done requires one of --message, --message-file, or explicit --no-message')
     require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
+    require(type(sequence) is bool, 'sequence must be a boolean', code='invalid_arguments')
+    requested_ident = ident
     root = Path(root).resolve()
     from .text_input import acquire_text
     source = acquire_text(root, message_file, 'message') if message_file is not None else None
@@ -100,15 +102,31 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
         if source is not None:
             source.validate(config)
         payload = _payload(config, source.text if source else message, None, no_message)
+        if sequence:
+            # Resolve under the same writer lock as completion, including exact
+            # retries of an evidence-first receipt. Never resolve outside the lock
+            # and then complete a gate from a different sequence generation.
+            captured_files = snapshot(config.managed_paths())
+            require(captured_files[config.config_file] == config.raw, 'configuration changed while reading; retry', code='conflict')
+            require(captured_files[config.tasks] is not None and captured_files[config.state] is not None,
+                    'missing catalogue or state; run queuetie init')
+            captured = Tracker(root, config=config, policy=_policy(config, captured_files),
+                state=decode_json(captured_files[config.state], str(config.state)),
+                catalogue_text=captured_files[config.tasks].decode('utf-8'),
+                _allow_pending_completion=not dry_run)
+            ident = captured.closing_gate(requested_ident)
         if expected_revision is not None:
             captured, _ = _load(root, read_only=dry_run)
-            expected_revision.validate(captured, operation='done', ident=ident)
+            expected_revision.validate(captured, operation='done', ident=requested_ident, sequence=sequence)
         if not dry_run:
             recovered = recover_completion(root, requested=ident, payload=payload, include_optional=include_optional)
             if recovered is not None:
                 return recovered
         tracker, files = _load(root, read_only=dry_run)
         config = tracker.config
+        if sequence:
+            require(tracker.closing_gate(requested_ident) == ident,
+                    'sequence closing gate changed while reading; retry', code='conflict')
         if source is not None:
             source.validate(config)
         tracker.include_optional = include_optional

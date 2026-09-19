@@ -132,10 +132,14 @@ class CommandTests(ProductCase):
         for subparser in commands.choices.values():
             self.assertIsInstance(subparser, argparse.ArgumentParser)
             self.assertFalse(subparser.allow_abbrev)
-            # Only conventional short help/message flags have a second spelling.
+            # Conventional short flags and the explicit epoch/series selector
+            # synonyms are the only multiple spellings. Verb aliases remain forbidden.
             for action in subparser._actions:
                 if len(action.option_strings) > 1:
-                    self.assertIn(action.option_strings, (['-h', '--help'], ['-m', '--message']))
+                    self.assertIn(action.option_strings, (['-h', '--help'], ['-m', '--message'],
+                                                        ['--sequence', '--series', '--epoch']))
+                    if '--epoch' in action.option_strings:
+                        self.assertEqual(action.dest, 'sequence')
 
     def test_unknown_verbs_fail_before_discovery_or_any_project_access(self):
         target = self.root / 'must not be created'

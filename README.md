@@ -22,6 +22,13 @@ macOS rows have not run here; a configured CI matrix is not a passing result.
 Task 07.01 and final release gate G07.1 remain pending. Optional Group 90 is not
 part of required acceptance.
 
+## Evidence-backed epoch closure in 0.18.0
+
+Named sequences retain their full descriptions and now close explicitly through
+their final gate using `done --sequence`, `done --epoch`, or `done --series` with
+supporting commentary. Unfinished requirements are never auto-completed. See the
+[sequence guide](docs/SEQUENCES.md) and [measured release qualification](verification/0.18.0/QUALIFICATION.md).
+
 ## Input and evidence hardening in 0.17.0
 
 Special lock/configuration files fail cleanly rather than hanging a read. Incoming
@@ -516,3 +523,13 @@ needs `sync`, not a per-item repair loop. Shared inline/file/stdin descriptions
 are supported; batch editor and sequence-container fan-out are not.
 [Batch scope, previews, JSON results and recovery](docs/BATCHES.md) describe the
 deliberately small interface and existing explicit removal/reopen operations.
+
+## Epoch closure
+
+Named sequences also accept the `--epoch` and `--series` selector spellings.
+Descriptions hold shared scope; an explicit final gate holds the acceptance
+contract. After its individual members are complete, use
+`queuetie done --epoch NAME --message-file evidence.md` to close only that gate
+with supporting commentary. `status --epoch NAME` identifies the closure gate;
+`status GNN.N --history` reads its retained evidence. See [named sequences](docs/SEQUENCES.md)
+for creation, descriptions, dry runs, correction and recovery.

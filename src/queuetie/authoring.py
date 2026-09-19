@@ -23,7 +23,8 @@ from .tracker import Tracker
 def _signature(tracker, ident, sequence):
     if sequence:
         item = tracker.sequences.get(ident)
-        return None if item is None else (item.title, item.description, item.items)
+        return None if item is None else (item.title, item.description, item.items,
+            _signature(tracker, item.items[-1], False) if item.items and tracker.tasks[item.items[-1]].gate else None)
     item = tracker.tasks.get(ident)
     return deepcopy({
         'body': None if item is None else item.body,
@@ -100,7 +101,7 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
     its path. On success the caller removes it only after ordinary publication.
     """
     require(operation in ('add', 'edit', 'done', 'note'), 'editor supports add, edit, done, and note only')
-    require(not sequence or operation not in ('done', 'note'), 'sequence completion or notes are not editor operations')
+    require(not sequence or operation != 'note', 'sequence notes are not editor operations; address the gate task')
     command = os.environ.get('VISUAL', '').strip() or os.environ.get('EDITOR', '').strip()
     require(bool(command), 'set VISUAL or EDITOR before using --editor; no editor is launched by default')
     try:
@@ -127,9 +128,10 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
     else:
         require(ident in items, f'unknown {"sequence" if sequence else "task"} {ident}', code='unknown_identity')
         if operation == 'done':
-            task = tracker.tasks[ident]
+            task_id = tracker.closing_gate(ident) if sequence else ident
+            task = tracker.tasks[task_id]
             require(not task.done, f'{ident} is already complete; editor authoring cannot amend its evidence', code='conflict')
-            require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work', code='conflict')
+            require(tracker.enabled(task_id), f'{ident} is optional; explicitly enable optional work', code='conflict')
             require(not tracker.blockers(task.key), f'{ident} has unmet prerequisites', code='unmet_prerequisites')
             seed = ''  # Past evidence is never recycled as a new completion claim.
         elif operation == 'note':

@@ -804,3 +804,42 @@ Canonical task: [G09.1](TASKS.md#todo-g09-1). Recorded without Git history.
 Integrated input-integrity delivery passed on candidate SHA-256 2505b4e5fc5cd09b50bb1221fcd9297e30db5676ac5d3d8885aa0a2e95004105 is NOT the final tested candidate; the exact final tested archive identity is recorded in verification/0.17.0/tested-candidate.json. Final candidate3 verification ran every one of 781 independently discovered test cases through the ordinary test runner in four isolated per-module workers: zero failures, errors, skips, expected failures or unexpected successes, with exact case coverage and unchanged source inputs. See verification/0.17.0/full-suite/result.json, inputs.json, discovered.json, individual logs and full-suite.log. The suite includes an isolated wheel built from the extracted sdist, actual Bash/venv bootstrap, public-command integration, closed-output pipes, concurrency and recovery, strict JSON boundaries, immutable journal indexes and original planner/Plymux regressions. All 730 inherited test methods and original fixtures are preserved. Sequential before/after measurements match all 12 journal/result identities; a 6,000-record strict check including journal parsing improved from median 3378.585 ms to 136.154 ms, excluding snapshot construction and CLI startup (history-before.json, history-after-final.json and measurement-reuse.json). Intermediate cancelled/pre-pipe runs are retained but not substituted for this passing final-source run. Tasks 07.01 and G07.1 remain open: Linux CPython 3.13.5/Bash 5.2/Git 2.47.3 were executed; Python 3.11, macOS and Bash 3.2 were not. No command aliases, runtime dependencies or state schema changes.
 <!-- /task-completion: G09.1 cycle=1cb138f4ffa94264b55ae1b393075ca7 2cc6d4dca10d08f6418f82bd7ba530d8fed53b577cbc930b299c019ae6a6fc26 -->
 
+<a id="todo-10-01"></a>
+## 10.01 — Close named epochs through their final gate with commentary
+
+### Completion recorded 2026-09-19T18:31:56+00:00
+
+Canonical task: [10.01](TASKS.md#todo-10-01). Recorded without Git history.
+
+<!-- task-completion: 10.01 cycle=0d3f3f11d21941dab7227da308d4f989 e07dabf42247a34caffa2805e8d362e577b187f163840e26ebd9555d92db7e6e -->
+Implemented explicit final-gate closure through done --sequence/--epoch/--series, without auto-completing members or adding a second lifecycle state. Sequence descriptions remain intact; gate commentary uses the existing managed journal, exact retries, editor revision checking, optional-policy guards, reopening and evidence-first recovery. Twelve focused epoch tests passed, including every before/after replacement boundary; 18 command-contract and 18 shell-completion tests passed. The inherited no-extra-option-spellings assertion was updated only for the explicitly documented selector synonyms; verb aliases and prefix acceptance remain forbidden. Optional epoch completion suggestions now honor the actual optional-policy guard. Full exact-artifact qualification is owned by 10.02/G10.1.
+<!-- /task-completion: 10.01 cycle=0d3f3f11d21941dab7227da308d4f989 e07dabf42247a34caffa2805e8d362e577b187f163840e26ebd9555d92db7e6e -->
+
+<a id="todo-10-02"></a>
+## 10.02 — Document and qualify the epoch closure release
+
+### Completion recorded 2026-09-19T18:44:41+00:00
+
+Canonical task: [10.02](TASKS.md#todo-10-02). Recorded without Git history.
+
+<!-- task-completion: 10.02 cycle=bfe6a953f3a74ec3b075b4229b57c6e1 ac7af9956f0301f6b810f0ece9bcfc5498e90cb97a6e1686bca27c9727ec163c -->
+Documented first-class sequence descriptions, explicit final-gate epoch/series closure and supporting commentary, history lookup, retries/recovery, editor conflicts and safe generated roadmap projections. Queuetie 0.18.0 code is qualified by the exact candidate archive fabc884ce26237cb8e26805175780df4786354093fa20871a6b0981ccff366d7: all 793 discovered tests passed with zero failures/errors/skips, exact full-discovery case agreement, unchanged manifest inputs, fresh/reused wrapper environment and the public all-verb walkthrough. The untouched 0.17 baseline passed 781 tests. The one intermediate stale option-spelling assertion was narrowly updated for the three new selector spellings and the final full suite passes; no inherited test methods or fixtures were removed.
+
+The separately packaged Neovim-for-Obsidian tracker overlay imported 147 completed tasks and 24 gates with supporting historical commentary, preserved descriptions and source identities, retained 18 genuinely deferred tasks and eliminated four stale completed section-20 duplicates. All 17 migration tests passed both after exact patch application and from its actual ZIP; changed baseline application refuses; production selection is no_task. Original linked runtime receipts are not independently revalidated, and placement-only epoch closure is labeled rather than fabricated. Codette changes were structurally checked; its executable and plugin sources were not supplied.
+
+Evidence: verification/0.18.0/QUALIFICATION.md, summary.json, test-preservation.json, candidate-archive/result.json and unittest.json, migration-artifact/exact-archive.json. Runtime environment: Linux x86_64 / Python 3.13.5 / Bash 5.2.37. Keep 07.01 and G07.1 open for actual macOS/minimum-interpreter acceptance. This is a local packaged release, not remote publication. Final archive sealing and its external receipt follow this measured candidate; only documentation/evidence and self-tracker closure change afterward.
+<!-- /task-completion: 10.02 cycle=bfe6a953f3a74ec3b075b4229b57c6e1 ac7af9956f0301f6b810f0ece9bcfc5498e90cb97a6e1686bca27c9727ec163c -->
+
+<a id="todo-g10-1"></a>
+## G10.1 — Accept evidence-backed epoch closure release
+
+### Completion recorded 2026-09-19T18:44:42+00:00
+
+Canonical task: [G10.1](TASKS.md#todo-g10-1). Recorded without Git history.
+
+<!-- task-completion: G10.1 cycle=1672e8b73eb34054b698418a631fbb3d 9a79a338b464e6772824375a9da485aba0ac0a95287a4bc52f7608eb07c08574 -->
+Accepted the scoped epoch-delivery integration on the exact 0.18.0 candidate fabc884ce26237cb8e26805175780df4786354093fa20871a6b0981ccff366d7. Tasks 10.01 and 10.02 are complete. All 793 tests pass with zero failures/errors/skips and the exact discovered case multiset; the public fresh-wrapper workflow, strict self-tracker and unchanged archive inputs pass. Twelve new closure tests preserve final-gate prerequisites, optional policy, full supporting commentary, descriptions, dry runs, exact retries, reopening and evidence-first recovery, including editor conflicts. The Neovim migration ZIP passed 17 tests after real patch application and exact archive extraction, preserving the full historical task/gate inventory and keeping 18 deferred tasks outside production selection.
+
+See verification/0.18.0/QUALIFICATION.md and linked structured reports for commands, source/archive hashes, baseline and intermediate outcomes, and exact limitations. No new Neovim/macOS/Codette execution or historical receipt validation is asserted. Independent platform acceptance 07.01/G07.1 remains pending. Final local release packaging and external final-ZIP verification retain this evidence without rewriting completion history.
+<!-- /task-completion: G10.1 cycle=1672e8b73eb34054b698418a631fbb3d 9a79a338b464e6772824375a9da485aba0ac0a95287a4bc52f7608eb07c08574 -->
+

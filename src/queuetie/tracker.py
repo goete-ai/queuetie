@@ -342,6 +342,15 @@ class Tracker:
                 'documents': documents, 'blockers': self.blockers(task.key),
                 'deferrals': self.unit_deferrals(task.key), 'current': self.active()}
 
+    def closing_gate(self, ident):
+        """The final gate is the sole evidence-bearing closure identity."""
+        require(ident in self.sequences, f'unknown sequence {ident}', code='unknown_identity')
+        items = self.sequences[ident].items
+        require(bool(items) and self.tasks[items[-1]].gate,
+                f'{ident}: explicit closure requires a final gate task; add its acceptance contract and append it to the sequence',
+                code='conflict')
+        return items[-1]
+
     def sequence_status(self, ident=None):
         """Inspect named ordering, without modifying state or selecting any work."""
         if ident is None:
@@ -350,7 +359,11 @@ class Tracker:
         sequence = self.sequences[ident]
         members = [self.status(item) for item in sequence.items]
         pending = [member for member in members if not member['complete']]
-        return {'sequence': ident, 'title': sequence.title, 'description': sequence.description,
+        gate = sequence.items[-1] if sequence.items and self.tasks[sequence.items[-1]].gate else None
+        closure = None if gate is None else {'gate': gate, 'closed': gate in self.done,
+            'ready': gate not in self.done and not self.blockers(self.tasks[gate].key),
+            'history_task': gate}
+        return {'closure': closure, 'sequence': ident, 'title': sequence.title, 'description': sequence.description,
                 'items': list(sequence.items), 'members': members,
                 'total': len(members), 'done': len(members) - len(pending),
                 'pending': len(pending), 'next': pending[0]['task'] if pending else None,

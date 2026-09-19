@@ -1000,3 +1000,35 @@ Verification: actual subprocess pipes with no readers or a consumer that closes 
 
 Deliver all five Group09 repairs through source CLI, real Bash wrapper and isolated installation. Run all runnable tests with no unreported skips; retain original fixtures and prior history. Verify exact delivered archive, input hashes, permissions and wrapper reuse. Record measured scope accurately; do not close 07.01 or G07.1 without their required external platform evidence.
 
+## Sequence epoch-delivery — Evidence-backed epoch closure and roadmap migration
+
+<!-- sequence: {"items": ["10.01", "10.02", "G10.1"]} -->
+
+Support explicit closing of a named sequence/series/epoch through its final gate, preserving descriptions and managed completion commentary. Validate the neovim-for-obsidian migration workflow and qualify a source release without claiming unavailable platform acceptance.
+
+## 10 — Tasks
+
+<a id="todo-10-01"></a>
+
+- [x] **10.01 — Close named epochs through their final gate with commentary**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+Add done --sequence with epoch/series selector aliases. Resolve and validate the final gate under the writer lock; preserve evidence-first recovery, exact retries, dry runs, editor conflict protection, optional policy and reopening semantics. Keep descriptions in sequence metadata and use the gate task as the single closure identity. Test premature/no-gate closure, messages, retry/recovery, aliases, editor changes and optional gates.
+
+<a id="todo-10-02"></a>
+
+- [x] **10.02 — Document and qualify the epoch closure release**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+Document descriptions, final-gate closure, progress and evidence lookup, and independent generated roadmap projections. Validate the supplied roadmap migration with stable legacy IDs and deferred boundaries. Run all runnable product tests and exact-bundle verification, preserve existing unsupported-platform qualification items, and package version 0.18.0 with source/tests/docs and honest execution records.
+
+<a id="todo-g10-1"></a>
+
+- [x] **G10.1 — Accept evidence-backed epoch closure release**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+Close only after 10.01 and 10.02 pass their scoped acceptance criteria. Record full runnable-suite results, migration checks and exact candidate bundle qualification. Do not close independent pending macOS/minimum-Python qualification.
+

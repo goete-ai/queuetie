@@ -96,6 +96,12 @@ No remaining items.
 
 No remaining items.
 
+### epoch-delivery — Evidence-backed epoch closure and roadmap migration
+
+3/3 complete.
+
+No remaining items.
+
 
 ## All remaining unsequenced tasks by group
 
