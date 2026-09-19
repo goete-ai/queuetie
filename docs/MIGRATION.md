@@ -39,8 +39,7 @@ policy from those prose labels: without the explicit `--optional-group 13`, all
 that distinction.
 
 Old invocations such as `python3 scripts/tasks.py complete ID --evidence-file PATH`
-become `queuetie complete ID --evidence-file PATH` or
-`queuetie done ID --message-file PATH`. The executable/module import location
+become `queuetie done ID --message-file PATH`. The executable/module import location
 changes; this release does not install a global module called `task_tracker` or
 silently replace the parent project's `scripts/tasks.py`.
 
@@ -52,3 +51,47 @@ links or prose commands in an adopted catalogue.
 The standalone product no longer refuses merely because `.codette_checkpoint.json`
 exists. It ignores that foreign file and never adopts its current task, deletes
 it, or rewrites it. Keep any external runner integration explicit.
+
+
+## Upgrading from 0.1.0
+
+Version 0.2.0 deliberately removes command aliases and consolidates overlapping
+inspection/regeneration operations. Existing automation must update its invocations:
+
+| Retired spelling | Canonical replacement |
+| --- | --- |
+| `update ID ...`, `mutate ID ...` | `edit ID ...` |
+| `complete ID ...` | `done ID ...` |
+| `list ...` | `plan ...` (it previously meant a forecast, not a catalogue listing) |
+| `next` | `plan --id` |
+| `ready` | `plan --ready` |
+| `why ID` | `status ID` |
+| `show ID` | `status ID --context` |
+| `render --next N` | `sync --next N` |
+| `clear-current` | `select --clear` |
+| `sync` used to create missing state | `init` |
+
+Only `init` initializes missing tracker files. Existing initialized projects need
+no mandatory rewrite: ordinary use retains schema-2 state. The first removal
+upgrades that state to schema 3, preserving selections and introducing `removed`
+and `pending_removal` fields. **Do not use 0.1.0 to mutate a schema-3 project.**
+It does not understand retired identities or recovery receipts. Upgrade the
+project's scripts/runner along with the CLI; do not downgrade by dropping fields.
+
+The canonical option spellings are now `--message-file`, `--no-message`, and
+`--tasks-file` / `--todo-file` / `--done-file` / `--state-file` / `--policy-file`.
+Replace `--evidence-file`, `--allow-empty-message`, and the shorter init option
+aliases. The conventional short `-m` for `--message` is retained.
+
+`plan --id --json` retains the former one-unit plan shape, and
+`status ID --context --json` retains the live-item working-context shape.
+`status ID --json` includes the former prerequisite explanation plus richer
+status/description fields. Removed-item status has its own historical-record
+shape; it does not pretend that the item is still pending or done in TASKS.
+`status --json` now includes a separate `removed` count; pending and done counts
+include only live catalogue items. Exit codes remain unchanged.
+
+The library's low-level planner helpers and state-mutation operation names are
+implementation interfaces, not additional CLI verbs. No compatibility command is
+silently dispatched. Historical commands inside the unmodified Plymux fixtures
+remain historical text, not an advertisement of current queuetie syntax.

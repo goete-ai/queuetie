@@ -80,7 +80,7 @@ def read_tasks(path, *, metadata=True, text=None):
         raise TaskError(str(error)) from error
     visible = structure_text(text)
     headers = list(HEADER.finditer(visible))
-    require(bool(headers) or not re.search(r'^- \[|<a id="todo-|<!-- task:', visible, re.M),
+    require(bool(headers) or not re.search(r'^- \[|<!-- task:', visible, re.M),
             f'{path}: no canonical task blocks found; check task headings and metadata')
     tasks = {}
     all_anchors = list(re.finditer(r'<a id="([^"]+)"></a>', visible))

@@ -3,7 +3,7 @@ from __future__ import annotations
 from copy import deepcopy
 from pathlib import Path
 import re
-from .catalogue import read_tasks
+from .catalogue import ID, read_tasks
 from .config import Config, read_policy
 from .errors import TaskError, require
 from .history import git, git_head, commit_id
@@ -17,7 +17,7 @@ def empty_state(tasks=None):
 
 
 class Tracker:
-    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None):
+    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False):
         self.root = Path(root).resolve()
         self.config = config or Config.load(self.root)
         self.optional_policy, self.policy_bytes = read_policy(self.config) if policy is None else policy
@@ -30,9 +30,15 @@ class Tracker:
         self.tasks = read_tasks(self.config.tasks, text=self.catalogue_text)
         self.include_optional = include_optional
         path = self.config.state
-        require(state is not None or path.exists(), f'{path.name} is missing; initialize it with queuetie init (or sync)')
+        require(state is not None or path.exists(), f'{path.name} is missing; initialize it with queuetie init')
         self.state = read_json(path) if state is None else state
         self.validate_state()
+        pending = self.state.get('pending_removal')
+        require(not pending or _allow_pending_removal,
+                'interrupted removal is pending; run queuetie sync or retry the same remove command')
+        overlap = self.tasks.keys() & self.state.get('removed', {}).keys()
+        require(not overlap or pending and overlap <= set(pending['tasks']),
+                f'retired task IDs reintroduced into the catalogue: {sorted(overlap)}')
         self.head = git_head(self.root)
         self.commit_distances = None
         self.done = {t.id for t in self.tasks.values() if t.done}
@@ -51,9 +57,42 @@ class Tracker:
 
     def validate_state(self):
         value = self.state
-        require(isinstance(value, dict) and set(value) ==
-                {'schema', 'current', 'deferrals', 'selections'}, 'invalid task state fields (expected schema 2)')
-        require(type(value['schema']) is int and value['schema'] == 2, 'unsupported task state schema')
+        require(isinstance(value, dict), 'invalid task state fields (expected schema 2 or 3)')
+        schema = value.get('schema')
+        require(type(schema) is int and schema in (2, 3), 'unsupported task state schema')
+        fields = {'schema', 'current', 'deferrals', 'selections'}
+        if schema == 3:
+            fields |= {'removed', 'pending_removal'}
+        require(set(value) == fields, 'invalid task state fields (expected schema 2 or 3)')
+        removed = value.get('removed', {})
+        require(isinstance(removed, dict), 'removed must be an object')
+        for ident, entry in removed.items():
+            require(isinstance(ident, str) and re.fullmatch(ID, ident), 'invalid retired task ID')
+            require(isinstance(entry, dict) and set(entry) ==
+                    {'title', 'complete', 'block', 'at_commit', 'removed_at', 'deferral'},
+                    f'{ident}: invalid removal archive fields')
+            require(isinstance(entry['title'], str) and type(entry['complete']) is bool and
+                    isinstance(entry['block'], str), f'{ident}: invalid archived definition')
+            archived = read_tasks(self.config.tasks, text=entry['block'])
+            require(set(archived) == {ident} and archived[ident].title == entry['title'] and
+                    archived[ident].done == entry['complete'], f'{ident}: inconsistent archived definition')
+            require(entry['at_commit'] is None or commit_id(entry['at_commit']), f'{ident}: invalid removal commit')
+            require(isinstance(entry['removed_at'], str) and
+                    re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\+00:00', entry['removed_at']),
+                    f'{ident}: invalid removal timestamp')
+            if entry['deferral'] is not None:
+                self.validate_deferral(ident, entry['deferral'], history=True)
+        pending = value.get('pending_removal')
+        require(pending is None or isinstance(pending, dict) and set(pending) ==
+                {'tasks', 'before_sha256', 'after_sha256'}, 'invalid pending removal receipt')
+        if pending is not None:
+            ids = pending['tasks']
+            require(isinstance(ids, list) and bool(ids) and
+                    all(isinstance(i, str) and i in removed for i in ids) and len(set(ids)) == len(ids),
+                    'invalid pending removal tasks')
+            for field in ('before_sha256', 'after_sha256'):
+                require(isinstance(pending[field], str) and re.fullmatch(r'[0-9a-f]{64}', pending[field]),
+                        'invalid pending removal catalogue hash')
         require(isinstance(value['deferrals'], dict), 'deferrals must be an object')
         for ident, entry in value['deferrals'].items():
             require(ident in self.tasks, f'deferral references unknown task {ident}')
@@ -64,10 +103,14 @@ class Tracker:
         for selected in value['selections'] + ([value['current']] if value['current'] else []):
             require(isinstance(selected, dict) and set(selected) == {'task', 'reason', 'at_commit'},
                     'invalid selection record')
-            require(isinstance(selected['task'], str) and selected['task'] in self.tasks,
+            require(isinstance(selected['task'], str) and
+                    (selected['task'] in self.tasks or selected['task'] in removed),
                     'selection references missing task')
             require(isinstance(selected['reason'], str), 'invalid selection reason')
             require(selected['at_commit'] is None or commit_id(selected['at_commit']), 'invalid selection commit')
+
+        require(value['current'] is None or value['current']['task'] in self.tasks,
+                'current selection references missing task')
 
     def validate_deferral(self, ident, entry, *, history):
         fields = {'reason', 'at_commit', 'for_commits'} | ({'history'} if history else set())
@@ -308,6 +351,14 @@ class Tracker:
         return render_todo(self, count)
 
     def status(self, ident):
+        if ident in self.state.get('removed', {}):
+            entry = self.state['removed'][ident]
+            return {'task': ident, 'title': entry['title'], 'status': 'removed',
+                    'complete': entry['complete'], 'removed_at': entry['removed_at'],
+                    'at_commit': entry['at_commit'], 'definition': entry['block'],
+                    'deferral': deepcopy(entry['deferral']),
+                    'selections': [deepcopy(s) for s in self.state['selections'] if s['task'] == ident],
+                    'catalogue': str(self.config.tasks), 'head': self.head}
         detail = self.why(ident)
         task = self.tasks[ident]
         current = self.active()

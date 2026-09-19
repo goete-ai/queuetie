@@ -22,14 +22,13 @@ def _policy(config, files):
     return validate_policy(value, str(config.policy)), raw
 
 
-def _load(root, *, allow_missing_state=False):
+def _load(root):
     config = Config.load(root)
     files = snapshot(config.managed_paths())
     require(files[config.config_file] == config.raw, 'configuration changed while reading; retry')
     require(files[config.tasks] is not None, f'{config.tasks}: missing catalogue; run queuetie init')
     text = files[config.tasks].decode('utf-8')
-    require(allow_missing_state or files[config.state] is not None,
-            f'{config.state}: missing task state; run queuetie init or sync')
+    require(files[config.state] is not None, f'{config.state}: missing task state; run queuetie init')
     state = empty_state() if files[config.state] is None else decode_json(files[config.state], str(config.state))
     tracker = Tracker(root, config=config, policy=_policy(config, files),
                       catalogue_text=text, state=state)
@@ -85,7 +84,7 @@ def initialize(root, *, paths=None, optional_groups=None):
                 'catalogue is missing but state or TODO already exists; restore the catalogue or choose distinct paths')
         catalogue = (files[config.tasks].decode('utf-8') if files[config.tasks] is not None else
                      '# Task catalogue\n\nThis file owns task definitions and completion checkboxes.\n'
-                     'Use `queuetie add`, `queuetie edit`, and `queuetie done` to maintain it.\n\n')
+                     'Use `queuetie add`, `queuetie edit`, `queuetie remove`, and `queuetie done` to maintain it.\n\n')
         policy = _policy(config, files)
         if optional_groups is not None:
             selected = validate_policy({'schema': 1, 'optional_groups': optional_groups})
@@ -185,12 +184,16 @@ def add_task(root, ident, *, title, description='', description_file=None, prior
         tracker, files = _load(root)
         tracker.include_optional = include_optional
         require(ident not in tracker.tasks, f'duplicate task {ident}; use edit to change an existing item')
+        require(ident not in tracker.state.get('removed', {}), f'{ident} is a retired ID; use a fresh task ID')
         if description_file is not None:
             description = _text_file(description_file, tracker.config, 'description')
         description = _description(description)
         metadata = {'requires': list(requires), 'after': list(after), 'priority': priority, 'unit': unit}
         newline = '\r\n' if '\r\n' in tracker.catalogue_text else '\n'
         anchor = 'todo-' + ident.lower().replace('.', '-')
+        require(not re.search(r'<a id="' + re.escape(anchor) + r'"></a>',
+                              structure_text(tracker.catalogue_text)),
+                f'{ident}: canonical anchor already exists; use a fresh task ID')
         block = (f'<a id="{anchor}"></a>\n\n- [ ] **{ident} — {title}**\n\n'
                  '<!-- task: ' + json.dumps(metadata, ensure_ascii=False) + ' -->\n\n' +
                  description.replace('\r\n', '\n').strip('\n') + '\n\n').replace('\n', newline)
@@ -203,7 +206,18 @@ def add_task(root, ident, *, title, description='', description_file=None, prior
                       if gate and not ident.startswith('G') else same[-1].end)
             text = text[:offset] + block + text[offset:]
         else:
-            text = text.rstrip('\r\n') + newline * 2 + f'## {group} — Tasks' + newline * 2 + block
+            # A removed group's heading/prose/retired anchors may still exist.
+            # Reuse that section instead of emitting another heading for its ID.
+            visible = structure_text(text)
+            heading = re.search(r'^## ' + re.escape(group) + r' — .*$', visible, re.M)
+            if heading:
+                following = re.search(r'^## [0-9]{2} — ', visible[heading.end():], re.M)
+                offset = heading.end() + following.start() if following else len(text)
+                before = text[:offset]
+                separator = newline * max(0, 2 - (len(before) - len(before.rstrip('\r\n'))) // len(newline))
+                text = before + separator + block + text[offset:]
+            else:
+                text = text.rstrip('\r\n') + newline * 2 + f'## {group} — Tasks' + newline * 2 + block
         updated = _updated(tracker, catalogue=text)
         require(ident in updated.tasks and len(updated.tasks) == len(tracker.tasks) + 1,
                 'new task was not parsed as a distinct canonical block')
@@ -250,11 +264,15 @@ def complete_task(root, ident, evidence_file=None, *, message=None, no_message=F
         return updated
 
 
-def mutate(root, operation, *, ident=None, reason='', interval=DEFAULT_DEFERRAL_COMMITS, include_optional=False):
+def mutate(root, operation, *, ident=None, reason='', interval=DEFAULT_DEFERRAL_COMMITS, include_optional=False, count=10):
     """Maintain advisory selections/deferrals; completion is a separate operation."""
     root = Path(root).resolve()
     with state_lock(root):
-        tracker, files = _load(root, allow_missing_state=operation == 'sync')
+        require(type(count) is int and count > 0, 'next count must be positive')
+        if operation == 'sync':
+            from .removal import recover_removal
+            recover_removal(root, count=count, include_optional=include_optional)
+        tracker, files = _load(root)
         tracker.include_optional = include_optional
         state = deepcopy(tracker.state)
         if state['current'] and state['current']['task'] in tracker.done:
@@ -297,13 +315,6 @@ def mutate(root, operation, *, ident=None, reason='', interval=DEFAULT_DEFERRAL_
             require(operation == 'sync', f'unknown mutation {operation}')
         updated = _updated(tracker, state=state)
         _publish(updated, files, [(updated.config.state, _state_text(updated, files)),
-                                 (updated.config.todo, updated.markdown())])
+                                 (updated.config.todo, updated.markdown(count))])
         return updated
 
-
-def render(root, *, count=10, include_optional=False):
-    with state_lock(Path(root).resolve()):
-        tracker, files = _load(root)
-        tracker.include_optional = include_optional
-        _publish(tracker, files, [(tracker.config.todo, tracker.markdown(count))])
-        return tracker

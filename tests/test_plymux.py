@@ -11,6 +11,7 @@ import unittest
 from queuetie.catalogue import read_tasks
 from queuetie.operations import complete_task, edit_task, initialize
 from queuetie.tracker import Tracker
+from queuetie.removal import remove_tasks
 
 FIXTURE = Path(__file__).parent / 'fixtures/plymux'
 
@@ -103,6 +104,23 @@ class PlymuxCompatibilityTests(unittest.TestCase):
         once = (self.root / 'DONE.md').read_bytes()
         complete_task(self.root, '06.99', message='Queuetie compatibility test only; no Plymux implementation claim.')
         self.assertEqual((self.root / 'DONE.md').read_bytes(), once)
+
+    def test_removal_of_real_selected_item_preserves_other_definitions_journal_and_history(self):
+        initialize(self.root, optional_groups=['13'])
+        before = Tracker(self.root)
+        journal = (self.root / 'DONE.md').read_bytes()
+        updated, report = remove_tasks(self.root, ['06.99'])
+        self.assertEqual(report['removed'], ['06.99'])
+        self.assertEqual(len(updated.tasks), 390)
+        self.assertIsNone(updated.active())
+        self.assertEqual(updated.state['selections'], before.state['selections'])
+        self.assertEqual((self.root / 'DONE.md').read_bytes(), journal)
+        self.assertIn(before.tasks['06.99'].body, updated.state['removed']['06.99']['block'])
+        for ident, task in updated.tasks.items():
+            self.assertEqual(task.body, before.tasks[ident].body)
+        self.assertEqual(updated.plan()['pending_tasks'], 210)
+        self.assertEqual(updated.status('06.99')['status'], 'removed')
+        self.assertEqual((self.root / 'TODO.md').read_text(), updated.markdown())
 
 
 if __name__ == '__main__':

@@ -53,7 +53,7 @@ class InitTests(ProductCase):
         self.assertFalse((self.root / 'task-policy.json').exists())
         self.assertEqual(json.loads(self.cli('status', '--json').stdout)['pending'], 0)
         self.cli('check', '--generated')
-        self.assertEqual(self.cli('next').stdout.strip(), 'no_task')
+        self.assertEqual(self.cli('plan', '--id').stdout.strip(), 'no_task')
 
     def test_repeated_init_is_byte_and_mtime_idempotent(self):
         self.setup_tasks()
@@ -97,7 +97,7 @@ class InitTests(ProductCase):
     def test_init_refuses_changed_paths_without_resetting_project(self):
         self.setup_tasks()
         before = self.files()
-        self.cli('init', '--tasks', 'other.md', expected=2)
+        self.cli('init', '--tasks-file', 'other.md', expected=2)
         self.assertEqual(before, self.files())
 
     def test_init_refuses_orphan_state_or_existing_todo_without_catalogue(self):
@@ -231,10 +231,10 @@ class EditingTests(ProductCase):
         self.cli('edit', '01.01', '--clear-unit')
         self.assertIsNone(Tracker(self.root).tasks['01.01'].metadata['unit'])
 
-    def test_edit_aliases_and_noop_updates_are_idempotent(self):
+    def test_edit_separate_fields_and_noop_updates_are_idempotent(self):
         self.setup_tasks()
-        self.cli('update', '01.01', '--title', 'Updated')
-        self.cli('mutate', '01.01', '--priority', '4')
+        self.cli('edit', '01.01', '--title', 'Updated')
+        self.cli('edit', '01.01', '--priority', '4')
         before = self.files()
         self.cli('edit', '01.01', '--title', 'Updated', '--priority', '4')
         self.assertEqual(before, self.files())
@@ -383,15 +383,15 @@ class StatusAndCompletionTests(ProductCase):
         self.assertTrue(Tracker(self.root).tasks['01.01'].done)
         self.assertIn('No completion message supplied (--no-message)', (self.root / 'DONE.md').read_text())
         before = self.files()
-        self.cli('done', '01.01', '--allow-empty-message')
+        self.cli('done', '01.01', '--no-message')
         self.assertEqual(before, self.files())
 
-    def test_message_file_alias_and_complete_compatibility(self):
+    def test_message_file_completes_independent_items(self):
         self.setup_tasks()
         message = self.root / 'message.md'
         message.write_text('- Tested Unicode café and 雪.\n')
         self.cli('done', '01.01', '--message-file', str(message))
-        self.cli('complete', '01.02', '--evidence-file', str(message))
+        self.cli('done', '01.02', '--message-file', str(message))
         self.assertTrue(all(t.done for t in Tracker(self.root).tasks.values()))
         self.assertEqual((self.root / 'DONE.md').read_text().count('Tested Unicode café and 雪.'), 2)
 
@@ -467,9 +467,9 @@ class StatusAndCompletionTests(ProductCase):
         self.assertEqual((self.root / 'DONE.md').read_bytes(), before)
         self.assertTrue(Tracker(self.root).tasks['01.01'].done)
 
-    def test_render_custom_forecast_can_be_checked_with_same_count(self):
+    def test_sync_custom_forecast_can_be_checked_with_same_count(self):
         self.setup_tasks()
-        self.cli('render', '--next', '1')
+        self.cli('sync', '--next', '1')
         self.cli('check', '--generated', '--next', '1')
         self.cli('check', '--generated', expected=2)
         self.cli('sync')

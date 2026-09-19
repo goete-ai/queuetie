@@ -193,7 +193,7 @@ class DependencyTests(CatalogueCase):
         self.assertEqual([r['tasks'] for r in plan['forecast']],
                          [['06.03'], ['06.01'], ['06.02'], ['06.04'], ['06.05']])
         self.assertEqual([r['ready_now'] for r in plan['forecast']], [True, False, True, True, False])
-        self.assertEqual(self.assert_cli_ok('next').stdout.strip(), '06.03')
+        self.assertEqual(self.assert_cli_ok('plan', '--id').stdout.strip(), '06.03')
         why = self.tracker().why('06.05')
         self.assertEqual(why['blockers'], [{'task': '06.04', 'kinds': ['after']}])
 
@@ -251,8 +251,8 @@ class DependencyTests(CatalogueCase):
     def test_optional_work_is_explicit_and_never_blocks_required_work(self):
         self.optional_policy("13")
         self.catalogue(task('06.01', done=True), task('13.01'))
-        self.assertEqual(self.assert_cli_ok('next').stdout.strip(), 'no_task')
-        self.assertEqual(self.assert_cli_ok('next', '--include-optional').stdout.strip(), '13.01')
+        self.assertEqual(self.assert_cli_ok('plan', '--id').stdout.strip(), 'no_task')
+        self.assertEqual(self.assert_cli_ok('plan', '--id', '--include-optional').stdout.strip(), '13.01')
         self.assertEqual(self.cli('select', '13.01').returncode, 2)
         self.assert_cli_ok('select', '13.01', '--include-optional')
         for kind in ['requires', 'after']:
@@ -287,7 +287,7 @@ class WorkflowTests(CatalogueCase):
         self.assertEqual(tracker.deferral('06.01')['state'], 'reconsider now')
         self.assertEqual(tracker.deferral('06.01')['remaining_commits'], 0)
         self.assertEqual(tracker.plan()['forecast'][0]['tasks'], ['06.01'])
-        self.assertEqual(self.assert_cli_ok('next').stdout.strip(), '06.01')
+        self.assertEqual(self.assert_cli_ok('plan', '--id').stdout.strip(), '06.01')
         self.assertEqual(self.state()['deferrals']['06.01'], record)
         self.assertEqual(self.snapshot(), before)
 
@@ -344,7 +344,7 @@ class WorkflowTests(CatalogueCase):
         self.assertEqual(self.state()['deferrals']['06.01']['for_commits'], 12)
         self.assert_cli_ok('undefer', '06.01')
         self.assertIsNone(self.tracker().deferral('06.01'))
-        self.assertEqual(self.assert_cli_ok('next').stdout.strip(), '06.01')
+        self.assertEqual(self.assert_cli_ok('plan', '--id').stdout.strip(), '06.01')
         for value in ['0', '-1']:
             result = self.cli('defer', '06.01', '--reason', 'Invalid duration', '--for-commits', value)
             self.assertNotEqual(result.returncode, 0)
@@ -443,7 +443,7 @@ class WorkflowTests(CatalogueCase):
         self.catalogue(task('06.01'), task('06.02'))
         mutate(self.root, 'defer', ident='06.01', reason='Related change pending')
         before = self.snapshot()
-        for args in [('plan', '--json'), ('next',), ('ready',), ('why', '06.01'), ('check',)]:
+        for args in [('plan', '--json'), ('plan', '--id'), ('plan', '--ready'), ('status', '06.01'), ('check',)]:
             with self.subTest(args=args):
                 self.assert_cli_ok(*args)
                 self.assertEqual(self.snapshot(), before)
@@ -451,12 +451,12 @@ class WorkflowTests(CatalogueCase):
     def test_all_ready_deferred_is_reconsideration_not_completion(self):
         self.catalogue(task('06.01'), task('06.02', requires=['06.01']))
         mutate(self.root, 'defer', ident='06.01', reason='Need to reassess priority')
-        result = self.cli('next')
+        result = self.cli('plan', '--id')
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout.strip(), '06.01')
         self.assertNotIn('no_task', result.stdout)
         self.assertTrue(result.stderr.strip())
-        machine_result = self.cli('next', '--json')
+        machine_result = self.cli('plan', '--id', '--json')
         self.assertEqual(machine_result.returncode, 0)
         machine_plan = json.loads(machine_result.stdout)
         self.assertEqual([row['tasks'] for row in machine_plan['forecast']], [['06.01']])
@@ -470,7 +470,7 @@ class WorkflowTests(CatalogueCase):
         with self.assertRaisesRegex(TaskError, 'deferral'):
             mutate(self.root, 'select', ident='06.01')
         mutate(self.root, 'undefer', ident='06.01')
-        self.assertEqual(self.assert_cli_ok('next').stdout.strip(), '06.01')
+        self.assertEqual(self.assert_cli_ok('plan', '--id').stdout.strip(), '06.01')
 
     def test_selection_override_reason_dependencies_and_retry_history(self):
         self.catalogue(task('06.01'), task('06.02'), task('06.03', after=['06.01']))
@@ -487,7 +487,7 @@ class WorkflowTests(CatalogueCase):
         self.complete('06.02')
         mutate(self.root, 'sync')
         self.assertIsNone(self.state()['current'])
-        self.assertEqual(self.assert_cli_ok('next').stdout.strip(), '06.01')
+        self.assertEqual(self.assert_cli_ok('plan', '--id').stdout.strip(), '06.01')
 
     def test_active_checkpoint_is_not_adopted_or_modified(self):
         self.catalogue(task('06.01', priority=0), task('06.02', priority=100))
@@ -572,25 +572,25 @@ class PersistenceTests(CatalogueCase):
         self.assertEqual(json.loads(path.read_text()), {'generation': 1})
         self.assertEqual({entry.name for entry in self.root.iterdir()}, {'.git', path.name})
 
-    def test_invalid_first_sync_does_not_publish_state_or_generated_view(self):
+    def test_invalid_first_init_does_not_publish_state_or_generated_view(self):
         for rows in [[task('06.01', requires=['06.99'])],
                      [task('06.01', requires=['06.02']), task('06.02', requires=['06.01'])]]:
             with self.subTest(rows=rows):
                 self.catalogue(*rows, initialize=False)
-                result = self.cli('sync')
+                result = self.cli('init')
                 self.assertEqual(result.returncode, 2)
                 self.assertFalse((self.root / 'task-state.json').exists())
                 self.assertFalse((self.root / 'TODO.md').exists())
         self.catalogue(task('06.01'), initialize=False)
         (self.root / '.codette_checkpoint.json').write_text('[]')
-        self.assert_cli_ok('sync')
+        self.assert_cli_ok('init')
         self.assertEqual((self.root / '.codette_checkpoint.json').read_text(), '[]')
         self.assertTrue((self.root / 'task-state.json').exists())
         self.assertTrue((self.root / 'TODO.md').exists())
 
-    def test_sync_initializes_once_and_concurrent_deferrals_do_not_lose_updates(self):
+    def test_init_initializes_once_and_concurrent_deferrals_do_not_lose_updates(self):
         self.catalogue(*(task(f'06.{i:02}') for i in range(1, 9)), initialize=False)
-        self.assert_cli_ok('sync')
+        self.assert_cli_ok('init')
         processes = [subprocess.Popen(
             [sys.executable, *CLI, '--root', str(self.root), 'defer', f'06.{i:02}',
              '--reason', f'Review independent prerequisite {i}'],
@@ -657,9 +657,9 @@ class TaskContextTests(CatalogueCase):
         self.assertIn('Prerequisites:', json.dumps(shown['group_context']))
         self.assertIn({'label': 'the editing contract', 'target': 'doc/editing.md#dispatch'}, shown['documents'])
         self.assertIn({'label': 'the provider contract', 'target': 'doc/provider.md'}, shown['documents'])
-        machine = json.loads(self.assert_cli_ok('show', '06.01', '--json').stdout)
+        machine = json.loads(self.assert_cli_ok('status', '--context', '06.01', '--json').stdout)
         self.assertEqual(machine, shown)
-        human = self.assert_cli_ok('show', '06.01').stdout
+        human = self.assert_cli_ok('status', '--context', '06.01').stdout
         for detail in ['06.01', '06.02', '05.01', 'doc/editing.md#dispatch', 'Prerequisites:']:
             self.assertIn(detail, human)
         self.assertEqual(self.snapshot(), before)
@@ -668,11 +668,11 @@ class TaskContextTests(CatalogueCase):
         self.optional_policy("13")
         self.catalogue(task('06.01', done=True), task('13.01'))
         before = self.snapshot()
-        optional = json.loads(self.assert_cli_ok('show', '13.01', '--json').stdout)
+        optional = json.loads(self.assert_cli_ok('status', '--context', '13.01', '--json').stdout)
         self.assertFalse(optional['members'][0]['enabled'])
-        completed = json.loads(self.assert_cli_ok('show', '06.01', '--json').stdout)
+        completed = json.loads(self.assert_cli_ok('status', '--context', '06.01', '--json').stdout)
         self.assertTrue(completed['members'][0]['complete'])
-        result = self.cli('show', '06.99')
+        result = self.cli('status', '--context', '06.99')
         self.assertEqual(result.returncode, 2)
         self.assertIn('unknown task', result.stderr)
         self.assertEqual(self.snapshot(), before)
@@ -723,7 +723,7 @@ class CompletionTests(CatalogueCase):
         for evidence in [missing, empty, invalid, directory]:
             with self.subTest(evidence=evidence.name):
                 before = self.workflow_bytes()
-                result = self.cli('complete', '06.01', '--evidence-file', str(evidence))
+                result = self.cli('done', '06.01', '--message-file', str(evidence))
                 self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
                 self.assertNotIn('Traceback', result.stderr)
                 self.assertEqual(self.workflow_bytes(), before)
@@ -737,11 +737,11 @@ class CompletionTests(CatalogueCase):
                 for ident, message in [('06.01', 'unmet prerequisites'),
                                        ('13.01', 'optional'), ('06.99', 'unknown task')]:
                     before = self.workflow_bytes()
-                    result = self.cli('complete', ident, '--evidence-file', str(evidence))
+                    result = self.cli('done', ident, '--message-file', str(evidence))
                     self.assertEqual(result.returncode, 2)
                     self.assertIn(message, result.stderr)
                     self.assertEqual(self.workflow_bytes(), before)
-        self.assert_cli_ok('complete', '13.01', '--evidence-file', str(evidence), '--include-optional')
+        self.assert_cli_ok('done', '13.01', '--message-file', str(evidence), '--include-optional')
         self.assertTrue(self.tracker().tasks['13.01'].done)
 
     def test_complete_joint_members_ignores_internal_edges_but_guards_external_and_gate_edges(self):
@@ -890,8 +890,8 @@ class CompletionTests(CatalogueCase):
         paths = [self.evidence(f'- Distinct focused evidence for 06.{number:02}.\n', f'evidence-{number}.md')
                  for number in range(1, 5)]
         processes = [subprocess.Popen(
-            [sys.executable, *CLI, '--root', str(self.root), 'complete', f'06.{number:02}',
-             '--evidence-file', str(evidence)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            [sys.executable, *CLI, '--root', str(self.root), 'done', f'06.{number:02}',
+             '--message-file', str(evidence)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             for number, evidence in enumerate(paths, 1)]
         def stop_children():
             for process in processes:

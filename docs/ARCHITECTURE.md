@@ -14,6 +14,7 @@ messages into DONE while preserving existing handwritten notes and stable
 sections.
 
 `operations.py` coordinates init/add/edit/completion and advisory state mutations.
+`removal.py` owns explicit batch retirement, archive records, and removal recovery.
 It validates a proposed generation before publishing any file, and never relies
 on CLI validation alone. `storage.py` provides UTF-8 I/O, cooperative POSIX locks,
 compare-before-publication checks, and durable per-file replacement.
@@ -31,7 +32,7 @@ Plymux or Projector project.
 ## File ownership
 
 TASKS is authoritative for definitions and checkboxes. State is authoritative for
-explicit advisory selections and deferral history. TODO is derived and may be
+explicit advisory selections, deferral history, and retired-item archives. TODO is derived and may be
 regenerated. DONE is a retained journal, not a disposable generated mirror.
 Config and policy are explicit inputs. The core never reads or writes a foreign
 runner's checkpoint and does not execute commands found in task descriptions.
@@ -66,7 +67,7 @@ messages. `--no-message` has a stable explicit-omission payload and the same ret
 behavior.
 
 Edits and additions publish TASKS before TODO. If the canonical write succeeded
-but the derived write failed, `sync` or `render` repairs TODO. Repeating the same
+but the derived write failed, `sync` repairs TODO. Repeating the same
 `edit` also converges. An interrupted `add` may already have created the ID; inspect
 it and run `sync`, rather than adding a duplicate. `init` creates only missing
 canonical/journal files and is rerunnable after each publication boundary.
@@ -74,3 +75,39 @@ canonical/journal files and is rerunnable after each publication boundary.
 Before changing imported data, retain a normal backup or Git commit. Queuetie does
 not automatically commit changes, discard notes, rewrite history, or claim that a
 user-supplied completion message proves the tests actually ran.
+
+
+## Removal recovery
+
+Removal does not write DONE. It validates the entire remaining dependency graph,
+then publishes four steps while holding the ordinary writer lock:
+
+1. State schema 3: the exact removed blocks, historical metadata/deferrals,
+   preserved selections, and a pending-removal receipt. The receipt contains the
+   exact requested live IDs and SHA-256 identities of the before/after catalogues.
+2. TASKS: remove those definitions, retaining small non-task anchors for links.
+3. State: clear the pending receipt after the catalogue generation is published.
+4. TODO: regenerate the pending-work view.
+
+If the first state write never happened, nothing has been retired: retry `remove`.
+If a receipt is present, repeat the same removal request or run `sync` to roll
+forward. A recovery operation accepts only the exact recorded before/after
+catalogue hashes. In the before case it also matches each current block to the
+archived bytes and verifies the computed after hash. Other generations fail
+without overwriting them; restore/reconcile the pre-removal or post-removal
+catalogue before retrying. The archive is ordinary inspectable JSON, not a
+license to overwrite conflicting editor changes.
+
+Normal readers refuse a pending receipt and never recover it as a side effect.
+Unrelated writes, different removal requests, and removal previews likewise do
+not finish someone else's interrupted request. After step 3, a stale TODO needs
+only `sync`; repeating the already-recorded removal repairs it too. No artificial
+atomic-all-files guarantee is claimed. Group text and completion journals remain
+outside the removed span; archive definitions are retained exactly as UTF-8 text.
+
+Retired IDs may occur in historical selections but not the current selection or
+live deferrals. The archive retains any removed deferral with its renewal history.
+Only current TASKS checkboxes determine live completion. The archive's historical
+`complete` flag describes the removed version and does not count as current work.
+Reintroducing a retired ID into TASKS fails validation. Keeping the small anchor
+also blocks accidental reuse after losing an unreferenced archive entry.

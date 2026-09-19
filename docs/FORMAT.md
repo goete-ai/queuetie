@@ -57,7 +57,7 @@ completions may be recorded separately.
 The forecast preserves valid active work. Otherwise expired deferrals are
 reconsidered first, then lower numeric priorities, then catalogue order. Future
 forecast rows may assume earlier forecast items complete; they never assume those
-completions produce Git commits. `next` can show a deferred fallback when the
+completions produce Git commits. `plan --id` can show a deferred fallback when the
 ordinary forecast is exhausted, with a warning rather than a false completion.
 
 `status ID` returns the item's `status`, `complete`, `enabled`, `active`,
@@ -108,3 +108,41 @@ If the recorded commit is unavailable or no longer on the captured first-parent
 history, the task resurfaces for reconsideration. Its timer does not silently
 restart. Ordinary operations work outside Git, in an unborn repository, and in
 nested project directories or Git worktrees. Git history is only read, not changed.
+
+
+## Removed items and state schema 3
+
+A first successful removal extends the state object without replacing its
+selection history:
+
+```json
+{
+  "schema": 3,
+  "current": null,
+  "deferrals": {},
+  "selections": [],
+  "removed": {},
+  "pending_removal": null
+}
+```
+
+`removed` maps each retired ID to an object with exactly `title`, `complete`,
+`block`, `at_commit`, `removed_at`, and `deferral`. `block` is the exact original
+canonical anchor/header/metadata/description span; `complete` is its historical
+checkbox value. `removed_at` is UTC in ISO 8601 seconds; `at_commit` is the captured
+Git identity or null. `deferral` contains the previous deferral and renewals or
+null. These archives are not active task metadata and never enter the planner.
+
+A non-null `pending_removal` has exactly `tasks`, `before_sha256`, and
+`after_sha256`; it represents interrupted publication, not a completed deletion.
+`sync` or the same removal command resolves it using the recorded generations.
+Normal reads and other mutations reject it. See the architecture recovery section.
+
+Removed definitions are absent from TASKS, but their canonical anchors and short
+HTML retirement comments are retained. Empty catalogues containing only group
+prose/historical anchors are valid. Explicit dependency metadata must not reference
+a removed ID; group membership edges are rebuilt from the remaining live tasks.
+`status ID` returns `status: "removed"`, the archived `definition`, historical
+`complete`, removal time/commit, previous deferral, and matching selections. Its
+shape is deliberately different from a live item's status. Both legacy schema-2
+and schema-3 state are validated strictly; unknown fields are not silently ignored.

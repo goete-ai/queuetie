@@ -38,7 +38,7 @@ class WrapperTests(unittest.TestCase):
 
     def test_bootstrap_is_offline_and_reuses_venv_without_touching_marker(self):
         first = self.invoke('--version')
-        self.assertEqual(first.stdout.strip(), 'queuetie 0.1.0')
+        self.assertEqual(first.stdout.strip(), 'queuetie 0.2.0')
         self.assertIn('creating virtual environment', first.stderr)
         marker = self.source / '.venv/.queuetie-bootstrap.json'
         before = (marker.read_bytes(), marker.stat().st_mtime_ns,
@@ -58,6 +58,16 @@ class WrapperTests(unittest.TestCase):
         self.invoke('done', '01.01', expected=2)
         self.invoke('done', '01.01', '--message', 'Argument with spaces and café.')
         self.invoke('check', '--generated')
+        journal = (self.project / 'DONE.md').read_bytes()
+        self.invoke('add', '01.02', '--title', 'Remove through Bash')
+        self.invoke('remove', '01.02', '--dry-run')
+        self.invoke('remove', '01.02')
+        self.invoke('remove', '01.01', '--allow-done')
+        self.assertEqual((self.project / 'DONE.md').read_bytes(), journal)
+        self.assertEqual(json.loads(self.invoke('status', '01.01', '--json').stdout)['status'], 'removed')
+        self.invoke('sync')
+        self.invoke('check', '--generated')
+        self.invoke('complete', '01.01', '--no-message', expected=2)
 
     def test_symlinked_wrapper_and_custom_venv_paths_work(self):
         bin_dir = self.root / 'bin'
@@ -78,7 +88,7 @@ class WrapperTests(unittest.TestCase):
             for child in children:
                 out, err = child.communicate(timeout=90)
                 self.assertEqual(child.returncode, 0, out + err)
-                self.assertEqual(out.strip(), 'queuetie 0.1.0')
+                self.assertEqual(out.strip(), 'queuetie 0.2.0')
                 outputs.append(err)
         finally:
             for child in children:
@@ -117,7 +127,7 @@ class WrapperTests(unittest.TestCase):
         (poison / 'json.py').write_text('raise SystemExit(96)\n')
         env = dict(self.env, PYTHONPATH=str(poison))
         result = self.invoke('--version', env=env)
-        self.assertEqual(result.stdout.strip(), 'queuetie 0.1.0')
+        self.assertEqual(result.stdout.strip(), 'queuetie 0.2.0')
 
     def test_missing_python_fails_clearly_without_creating_a_venv(self):
         env = dict(self.env, QUEUETIE_PYTHON='queuetie-no-such-python')

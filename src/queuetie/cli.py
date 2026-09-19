@@ -9,7 +9,8 @@ from . import __version__
 from .catalogue import META, read_tasks
 from .config import discover_root
 from .errors import TaskError
-from .operations import add_task, complete_task, edit_task, initialize, mutate, render
+from .operations import add_task, complete_task, edit_task, initialize, mutate
+from .removal import remove_tasks
 from .tracker import DEFAULT_DEFERRAL_COMMITS, Tracker
 
 
@@ -40,44 +41,70 @@ def _fields(parser, *, add=False):
         unit.add_argument('--clear-unit', action='store_true', help='remove joint work-unit membership')
 
 
+# This is the complete public command vocabulary. No aliases or hidden verbs.
+COMMANDS = {
+    'init': 'create missing tracker files or adopt an existing catalogue',
+    'add': 'create a new pending item with a fresh stable ID',
+    'remove': 'remove explicitly named items, retaining history and retired IDs',
+    'edit': 'change an existing item’s definition or scheduling metadata',
+    'done': 'record completion and a required message (unless explicitly omitted)',
+    'status': 'inspect a project or item; use --context for its full working context',
+    'plan': 'inspect recommendations, or prerequisite-ready units with --ready',
+    'select': 'record active work, or clear that selection with --clear',
+    'defer': 'postpone work for a number of Git commits',
+    'undefer': 'cancel an existing explicit deferral',
+    'sync': 'reconcile initialized state and regenerate TODO; recover interrupted removal',
+    'check': 'validate tracker files without changing them',
+    'compare': 'compare another catalogue without modifying either one',
+}
+
+
+class CommandParser(argparse.ArgumentParser):
+    def error(self, message):
+        migrations = {
+            'update': 'edit ID', 'mutate': 'edit ID', 'complete': 'done ID',
+            'list': 'plan', 'next': 'plan --id', 'ready': 'plan --ready',
+            'why': 'status ID', 'show': 'status ID --context',
+            'render': 'sync', 'clear-current': 'select --clear',
+        }
+        for old, replacement in migrations.items():
+            if f"invalid choice: '{old}'" in message and 'command:' in message:
+                message += f"\n'{old}' was retired; use 'queuetie {replacement}' instead."
+                break
+        super().error(message)
+
+
 def build_parser():
-    parser = argparse.ArgumentParser(prog='queuetie', description=__doc__, allow_abbrev=False)
+    parser = CommandParser(prog='queuetie', description=__doc__, allow_abbrev=False)
     parser.add_argument('--version', action='version', version=f'queuetie {__version__}')
     _common(parser)
     commands = parser.add_subparsers(dest='command', required=True)
-    help_text = {
-        'init': 'initialize a project or adopt an existing catalogue without resetting it',
-        'add': 'add a new pending task with a stable ID',
-        'status': 'inspect an item’s status, or summarize the project',
-        'edit': 'change a task title, description, priority, or dependency metadata',
-        'done': 'mark an item done and record a required message (or explicitly omit it)',
-        'plan': 'forecast the next advisory work units',
-        'list': 'alias for plan', 'next': 'print the next recommended task ID',
-        'ready': 'list prerequisite-ready work units and any deferrals',
-        'why': 'explain an item’s prerequisites and deferrals',
-        'show': 'show complete task/unit definitions and linked working context',
-        'check': 'validate catalogue, policy, state, and optionally generated TODO',
-        'render': 'regenerate the pending TODO view',
-        'sync': 'reconcile task state and regenerate TODO after manual catalogue edits',
-        'select': 'record the chosen ready work item',
-        'defer': 'temporarily defer work for a number of Git commits',
-        'undefer': 'remove an explicit deferral',
-        'clear-current': 'clear the active selection without completing it',
-        'compare': 'compare another canonical catalogue without modifying either file',
-    }
-    for name, help_ in help_text.items():
-        aliases = ['complete'] if name == 'done' else ['update', 'mutate'] if name == 'edit' else []
-        sub = commands.add_parser(name, aliases=aliases, help=help_, description=help_, allow_abbrev=False)
+    for name, help_ in COMMANDS.items():
+        sub = commands.add_parser(name, help=help_, description=help_, allow_abbrev=False)
         _common(sub, suppress=True)
-        if name in {'plan', 'list', 'render', 'check'}:
-            sub.add_argument('--next', type=int, default=10, help='forecast length in work units (default: 10)')
-        if name in {'why', 'show', 'select', 'defer', 'undefer', 'edit', 'done', 'add'}:
+        if name in {'plan', 'sync', 'check'}:
+            sub.add_argument('--next', type=int, default=None if name == 'plan' else 10,
+                             help='forecast length in work units (default: 10)')
+        if name in {'defer', 'undefer', 'edit', 'done', 'add'}:
             sub.add_argument('task', help='stable task ID, such as 01.01')
+        if name == 'remove':
+            sub.add_argument('tasks', nargs='+', metavar='ID', help='explicit item IDs; never cascades')
+            sub.add_argument('--allow-done', action='store_true', help='permit removing completed items; keep DONE unchanged')
+            sub.add_argument('--dry-run', action='store_true', help='validate and preview removal without writing')
         if name == 'status':
             sub.add_argument('task', nargs='?', help='task ID; omit for a project summary')
+            sub.add_argument('--context', action='store_true', help='include full joint-unit definitions, group context, and links')
+        if name == 'select':
+            choice = sub.add_mutually_exclusive_group(required=True)
+            choice.add_argument('task', nargs='?', help='ready task ID to select')
+            choice.add_argument('--clear', action='store_true', help='clear active selection without removing/completing work')
+        if name == 'plan':
+            view = sub.add_mutually_exclusive_group()
+            view.add_argument('--id', action='store_true', help='print one recommended ID (or no_task); JSON retains the one-unit plan')
+            view.add_argument('--ready', action='store_true', help='list current prerequisite-ready units, including labeled deferrals')
         if name == 'init':
             for field in ('tasks', 'todo', 'done', 'state', 'policy'):
-                sub.add_argument('--' + field + '-file', '--' + field, dest=field + '_file',
+                sub.add_argument('--' + field + '-file', dest=field + '_file',
                                  help='relative project path, persisted in queuetie.toml')
             sub.add_argument('--optional-group', action='append', metavar='NN',
                              help='declare an optional two-digit group; repeat for more groups')
@@ -86,10 +113,8 @@ def build_parser():
         if name == 'done':
             message = sub.add_mutually_exclusive_group(required=True)
             message.add_argument('-m', '--message', help='nonempty completion message (Markdown)')
-            message.add_argument('--message-file', '--evidence-file', type=Path, dest='message_file',
-                                 help='nonempty UTF-8 Markdown completion message file')
-            message.add_argument('--no-message', '--allow-empty-message', action='store_true',
-                                 help='explicitly omit the completion message; the journal records that omission')
+            message.add_argument('--message-file', type=Path, help='nonempty UTF-8 Markdown completion message file')
+            message.add_argument('--no-message', action='store_true', help='explicitly omit the message; the journal records that omission')
         if name in {'select', 'defer'}:
             sub.add_argument('--reason', default='', help='rationale for the selection or deferral')
         if name == 'defer':
@@ -105,7 +130,7 @@ def build_parser():
 def _summary(tracker):
     plan = tracker.plan()
     return {'tasks': len(tracker.tasks), 'done': len(tracker.done),
-            'pending': plan['total_pending_tasks'], 'enabled_pending': plan['pending_tasks'],
+            'removed': len(tracker.state.get('removed', {})), 'pending': plan['total_pending_tasks'], 'enabled_pending': plan['pending_tasks'],
             'optional_excluded_pending': plan['optional_excluded_pending'],
             'queue_status': plan['queue_status'], 'current': tracker.active(), 'head': tracker.head,
             'root': str(tracker.root), 'files': dict(tracker.config.names)}
@@ -120,8 +145,15 @@ def _human_status(result):
         print('Git HEAD:', result['head'] or 'unavailable (ordinary task operations still work)')
         return
     print(f'{result["task"]} — {result["title"]}')
+    if result['status'] == 'removed':
+        print(f"Status: removed; removed at: {result['removed_at']}; previously complete: {result['complete']}")
+        print('\n' + result['definition'])
+        return
     print(f'Status: {result["status"]}; priority: {result["priority"]}; work unit: {result["unit"]}')
-    print('Prerequisites:', ', '.join(x['task'] for x in result['blockers']) or 'none outstanding')
+    print('Outstanding prerequisites:', ', '.join(x['task'] for x in result['blockers']) or 'none')
+    for dependency in result['dependencies']:
+        state = 'done' if dependency['complete'] else 'pending'
+        print(f"  {dependency['task']}: {state} ({', '.join(dependency['kinds'])})")
     for entry in result['deferrals']:
         print(f'Deferral {entry["task"]}: {entry["state"]}; {entry["remaining_commits"]} commits remaining; {entry["reason"]}')
         if entry['history_note']:
@@ -183,8 +215,17 @@ def _human_show(result):
 
 
 def main(argv=None):
-    args = build_parser().parse_args(argv)
-    command = {'complete': 'done', 'update': 'edit', 'mutate': 'edit'}.get(args.command, args.command)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    command = args.command
+    if command == 'status' and args.context and not args.task:
+        parser.error('status --context requires a task ID')
+    if command == 'select' and args.clear and args.reason:
+        parser.error('select --clear does not accept --reason')
+    if command == 'plan':
+        if args.next is not None and (args.id or args.ready):
+            parser.error('plan --next cannot be combined with --id or --ready')
+        args.next = 1 if args.id else args.next if args.next is not None else 10
     root = (args.root or (Path.cwd() if command == 'init' else discover_root())).resolve()
     try:
         if command == 'init':
@@ -197,6 +238,9 @@ def main(argv=None):
                                     no_message=args.no_message, include_optional=args.include_optional)
             result = {'operation': 'done', 'task': args.task, 'result': 'ok',
                       'current': tracker.state['current'], 'head': tracker.head}
+        elif command == 'remove':
+            tracker, result = remove_tasks(root, args.tasks, allow_done=args.allow_done,
+                                           dry_run=args.dry_run, include_optional=args.include_optional)
         elif command == 'edit':
             changes = {key: getattr(args, key) for key in ('title', 'priority', 'description', 'requires', 'after', 'unit')
                        if getattr(args, key) is not None}
@@ -211,24 +255,23 @@ def main(argv=None):
                                requires=args.requires or [], after=args.after or [], unit=args.unit,
                                include_optional=args.include_optional)
             result = {'operation': 'add', 'result': 'ok', **tracker.status(args.task)}
-        elif command in {'sync', 'select', 'defer', 'undefer', 'clear-current'}:
-            tracker = mutate(root, command, ident=getattr(args, 'task', None), reason=getattr(args, 'reason', ''),
+        elif command in {'sync', 'select', 'defer', 'undefer'}:
+            operation = 'clear-current' if command == 'select' and args.clear else command
+            tracker = mutate(root, operation, ident=getattr(args, 'task', None), reason=getattr(args, 'reason', ''),
                              interval=getattr(args, 'for_commits', DEFAULT_DEFERRAL_COMMITS),
-                             include_optional=args.include_optional)
+                             include_optional=args.include_optional, count=getattr(args, 'next', 10))
             result = {'operation': command, 'head': tracker.head, 'current': tracker.state['current'], 'result': 'ok'}
-        elif command == 'render':
-            tracker = render(root, count=args.next, include_optional=args.include_optional)
-            result = {'operation': 'render', 'result': 'ok', 'output': str(tracker.config.todo)}
         else:
             tracker = Tracker(root, include_optional=args.include_optional)
             if command == 'status':
-                result = tracker.status(args.task) if args.task else _summary(tracker)
-            elif command in {'plan', 'list', 'next'}:
-                result = tracker.plan(1 if command == 'next' else args.next)
-                if command == 'next' and not args.json:
+                result = (tracker.show(args.task) if args.context and args.task in tracker.tasks else
+                          tracker.status(args.task) if args.task else _summary(tracker))
+            elif command == 'plan':
+                result = tracker.ready() if args.ready else tracker.plan(args.next)
+                if args.id and not args.json:
                     if result['forecast']:
                         if result['forecast'][0]['fallback']:
-                            print('Deferred candidate: inspect plan/why and undefer before selection.', file=sys.stderr)
+                            print('Deferred candidate: inspect plan/status and undefer before selection.', file=sys.stderr)
                         print(result['forecast'][0]['tasks'][0])
                         return 0
                     if result['pending_tasks'] == 0:
@@ -236,16 +279,10 @@ def main(argv=None):
                         return 0
                     print('No recommendation: ' + result['after_forecast'], file=sys.stderr)
                     return 3
-            elif command == 'ready':
-                result = tracker.ready()
-            elif command == 'why':
-                result = tracker.why(args.task)
-            elif command == 'show':
-                result = tracker.show(args.task)
             elif command == 'check':
                 if args.generated and (not tracker.config.todo.exists() or
                                        tracker.config.todo.read_bytes() != tracker.markdown(args.next).encode('utf-8')):
-                    raise TaskError(f'{tracker.config.todo.name} is stale; run queuetie render (or sync after manual completion)')
+                    raise TaskError(f'{tracker.config.todo.name} is stale; run queuetie sync')
                 result = {'result': 'ok', 'tasks': len(tracker.tasks), 'work_units': len(tracker.units),
                           'head': tracker.head, 'cycles': 0}
             elif command == 'compare':
@@ -267,11 +304,26 @@ def main(argv=None):
         if args.json:
             print(json.dumps(result, indent=2, ensure_ascii=False))
         elif command == 'status':
-            _human_status(result)
-        elif command == 'show':
-            _human_show(result)
-        elif command in {'plan', 'list'}:
-            _human_plan(result)
+            if args.context and args.task in tracker.tasks:
+                _human_show(result)
+            else:
+                _human_status(result)
+        elif command == 'plan':
+            if args.ready:
+                for row in result:
+                    labels = ', '.join(row['tasks'])
+                    deferrals = '; '.join(f"{d['task']}: {d['state']} ({d['remaining_commits']} commits)"
+                                          for d in row['deferrals'])
+                    print(labels + (' — ' + deferrals if deferrals else ' — ready'))
+                if not result:
+                    print('No prerequisite-ready work units.')
+            else:
+                _human_plan(result)
+        elif command == 'remove':
+            print(('Would remove: ' if args.dry_run else 'Removed: ') + (', '.join(result['removed']) or 'none'))
+            if result['already_removed']:
+                print('Already removed: ' + ', '.join(result['already_removed']))
+            print('Completion journal and selection history retained; IDs remain reserved.')
         elif command in {'add', 'edit'}:
             print(f'{command.capitalize()}ed {args.task}: {result["title"]} (priority {result["priority"]}).'
                   if command == 'edit' else f'Added {args.task}: {result["title"]}.')
@@ -281,7 +333,7 @@ def main(argv=None):
             print(f'Initialized queuetie at {root}; {len(tracker.tasks)} tasks. Existing definitions and completion notes retained.')
         else:
             print(json.dumps(result, indent=2, ensure_ascii=False))
-        return 3 if command == 'next' and not result['forecast'] and result['pending_tasks'] else 0
+        return 3 if command == 'plan' and args.id and not result['forecast'] and result['pending_tasks'] else 0
     except BrokenPipeError:
         return 0
     except (TaskError, OSError, UnicodeError) as error:

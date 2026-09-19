@@ -59,25 +59,34 @@ Package building uses setuptools, declared in `pyproject.toml`; installation may
 need to obtain that build dependency. The source wrapper does not need it.
 No PyPI publication is implied by this source release.
 
-## Main verbs
+## One canonical verb per responsibility
 
 | Verb | Meaning |
 | --- | --- |
-| `init` | Create missing files, or adopt a valid existing catalogue and state without resetting them. Regenerate TODO. |
-| `add ID --title TEXT` | Add a new pending task, with optional description and scheduling metadata. |
-| `status [ID]` | Show an item's state, priority, dependencies, deferrals, and description; omit ID for a summary. |
-| `edit ID ...` | Change selected title, description, priority, prerequisites, ordering, or joint-work-unit fields. |
-| `done ID -m TEXT` | Record a completion message, mark the canonical checkbox, and refresh TODO/state. |
-| `show ID` | Show the complete definition and working context, including joint-unit members and links. |
-| `plan`, `next`, `ready`, `why ID` | Inspect advisory scheduling and explain eligibility. |
-| `select ID`, `clear-current` | Record or clear active work without changing completion status. |
-| `defer ID --reason TEXT`, `undefer ID` | Maintain explicit, commit-expiring deferrals. |
-| `render`, `sync`, `check` | Regenerate TODO, reconcile state after manual changes, or validate inputs. |
-| `compare PATH` | Read-only comparison with another canonical catalogue. |
+| `init` | Create missing tracker files or adopt a catalogue without resetting it. |
+| `add ID --title TEXT` | Create a pending item with a fresh, stable ID. |
+| `remove ID [ID ...]` | Remove explicitly named definitions, retaining history and retired IDs. |
+| `edit ID ...` | Change an existing title, description, priority, or dependency/unit metadata. |
+| `done ID -m TEXT` | Record completion and its message, retaining the definition in TASKS. |
+| `status [ID]` | Inspect project/item status and dependencies; add `--context` for full working context. |
+| `plan` | Forecast work; `--id` prints one recommendation and `--ready` lists prerequisite-ready units. |
+| `select ID` | Record active work; `select --clear` clears only the active selection. |
+| `defer ID --reason TEXT` | Postpone work for a number of Git commits. |
+| `undefer ID` | Cancel an existing explicit deferral. |
+| `sync` | Reconcile initialized state and regenerate TODO; recover interrupted removal. |
+| `check` | Validate tracker files without writing. |
+| `compare PATH` | Compare another catalogue without modifying either file. |
 
-`update` and `mutate` are aliases for `edit`. `complete` is an alias for `done`;
-its old `--evidence-file` spelling remains accepted. `list` retains the legacy
-meaning of `plan`, not an unfiltered full catalogue dump.
+There are **13 public verbs and no command aliases**. In particular, `done` is not
+`remove`: completion keeps the definition and checks its box; removal retires an
+item without claiming it was completed. `edit` changes fields but cannot create,
+remove, rename, or complete IDs. `select --clear` only clears the current selection;
+`undefer` only cancels a deferral. `init` creates/adopts files; `sync` requires an
+existing catalogue and state and never fabricates completion messages.
+
+The duplicate/overlapping v0.1.0 commands have been retired rather than kept as
+hidden aliases. See [the command migration table](docs/MIGRATION.md#upgrading-from-010).
+Retired commands fail with exit 2 and a replacement hint, before changing files.
 
 Every verb accepts `--json`, `--root PATH`, and `--include-optional`.
 `--root`, `--json`, and `--include-optional` also work before the verb.
@@ -124,7 +133,7 @@ Links in descriptions are retained literally and should be relative to TASKS;
 links in completion messages should be relative to DONE.
 
 Exactly one of these choices is required. Empty/whitespace messages and empty
-message files are errors. `--no-message` (alias `--allow-empty-message`) records an
+message files are errors. `--no-message` records an
 explicit **“No completion message supplied”** entry, not invented verification.
 
 DONE is written **before** the canonical checkbox. Repeating the same completion
@@ -136,10 +145,70 @@ it does **not** run tests or certify the implementation automatically.
 
 `sync` does not invent DONE messages for manually checked items. To record normal
 completion use `done`, rather than manually checking a box. There is no dedicated
-reopen verb in this first release: a deliberate manual reopen must preserve DONE,
+reopen verb in this release: a deliberate manual reopen must preserve DONE,
 reopen affected completed gates as necessary, and be followed by `sync`. Use a
 new message for the new completion; reusing an earlier message is treated as a
 retry of that earlier record.
+
+### Remove exactly the requested items
+
+```bash
+queuetie add 01.04 --title "Investigate the obsolete approach"
+queuetie remove 01.04 --dry-run     # Validate and preview; do not change files.
+queuetie remove 01.04               # Retire a pending item.
+queuetie remove 01.05 01.06         # Explicit batch; never cascade.
+queuetie remove 01.07 --allow-done  # Completed items require explicit permission.
+queuetie status 01.04              # Read the archived definition/history.
+```
+
+`remove` deletes the task definition from the live TASKS catalogue and refreshes
+TODO. It retains the canonical anchor and a short HTML comment (not a task), so
+old links still resolve. The exact removed block, prior completion flag, removal
+time/Git identity, and any deferral history are archived in task state. Existing
+selection history stays in order and is never erased. A removed current item is
+cleared; another item's selection is untouched. **DONE is never modified by
+removal**, even with `--allow-done`. A removed ID is permanently reserved while
+its state/archive or retained anchor exists; choose a new ID for new work.
+
+Explicit `requires` and `after` references from retained items block removal,
+including references expanded from gate groups such as `G01`. Edit those
+references deliberately or explicitly include their owners in the batch. There
+is no force/cascade mode that silently drops prerequisites. Automatic gate
+membership follows the remaining catalogue; removing a group member intentionally
+reduces that gate's scope. Merely sharing a joint unit does not implicitly remove
+its other members. Group introductions, unrelated definitions, and other notes
+remain unchanged. As with `edit`, removal can curate an excluded optional item
+without selecting it as active work.
+
+The complete proposed change is validated before writing. A state-first receipt
+makes interrupted removal recoverable by repeating the same `remove` request or
+running `sync`. While that receipt is pending, normal readers and unrelated
+mutations report the interruption instead of treating a partial publication as a
+finished operation. `--dry-run` never performs recovery. Recovery refuses to
+overwrite an unexpectedly edited catalogue. Keep a normal backup or Git commit
+before broad backlog curation; see [recovery details](docs/ARCHITECTURE.md#removal-recovery).
+
+### Inspect without extra synonymous commands
+
+```bash
+queuetie status 01.02                 # Status, dependencies, and description.
+queuetie status 01.02 --context       # Full joint-unit definitions and links.
+queuetie plan --next 20               # Multi-step advisory forecast.
+queuetie plan --ready                 # Current prerequisite-ready units.
+queuetie plan --id                    # One ID, or no_task when drained.
+queuetie select 01.02
+queuetie select --clear
+queuetie sync --next 20
+queuetie check --generated --next 20
+```
+
+`plan --ready` includes labeled temporary deferrals; prerequisite-ready does not
+necessarily mean selectable now. `plan --id` retains the old one-recommendation
+contract: a deferred fallback is explicitly warned about on stderr, and `--json`
+returns the complete one-unit forecast including eligibility. `--ready` and `--id`
+are mutually exclusive and cannot be combined with `--next`. `status --context`
+requires an ID. These modes select the scope/output of one verb, not a second
+spelling for a command.
 
 ## Files and configuration
 
@@ -197,7 +266,7 @@ adopted, removed, or modified.
 python3 scripts/test.py                   # Run the bundled suite.
 queuetie check                           # Validate canonical files and dependencies.
 queuetie check --generated               # Also verify the default 10-unit TODO view.
-queuetie render --next 20
+queuetie sync --next 20
 queuetie check --generated --next 20      # Match an explicitly longer forecast.
 ```
 
@@ -210,7 +279,7 @@ tests. Test fixtures are copied to temporary directories before mutations.
 
 Exit codes: **0** success; **1** differences from `compare`; **2** invalid arguments,
 configuration, data, or I/O/workflow errors; **3** pending work with no next
-recommendation. A deferred fallback from `next` still exits 0 with a warning on
+recommendation. A deferred fallback from `plan --id` still exits 0 with a warning on
 stderr; callers must inspect its eligibility before selection.
 
 See [architecture and durability](docs/ARCHITECTURE.md) for ownership and recovery
@@ -218,7 +287,7 @@ limits, and [test results](docs/TESTING.md) for the release verification record.
 
 ## Project status and provenance
 
-This is the first standalone refactoring, version **0.1.0**, derived from the
+This is version **0.2.0**, with explicit removal and a consolidated CLI, derived from the
 user-supplied Projector/Plymux tracker. See [provenance](docs/PROVENANCE.md).
 No license has been selected or added; the project owner has not supplied one.
 The package is not represented as licensed open-source software.

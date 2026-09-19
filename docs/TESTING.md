@@ -1,81 +1,81 @@
-# Release verification — queuetie 0.1.0
+# Release verification — queuetie 0.2.0
 
 ## Final result
 
-**105 tests passed; zero failures, errors, or skips.**
+**150 tests passed; zero failures, errors, or skips.**
 
-Command: `python3 scripts/test.py` from the source root.
-Recorded duration: 155.384 seconds (an observation, not a performance target).
-The complete console log is supplied alongside the ZIP as
-`queuetie-0.1.0-verification.log`.
+Command: `python3 scripts/test.py` from the source root. The recorded unittest
+duration was 227.954 seconds; this is an observation, not a performance target.
+See the [full unittest log](../verification/unittest.log),
+[machine-readable result](../verification/result.json), and
+[source/test input identities](../verification/source-inputs.json).
 
 | Test area | Passing cases |
 | --- | ---: |
-| Inherited dependency, planning, state, evidence, and concurrency regressions | 46 |
-| New init/status/add/edit/completion/path and publication behavior | 43 |
-| Full user-supplied Plymux catalogue/journal compatibility | 6 |
-| Actual Bash/venv bootstrap, isolation, retries, and invocation | 9 |
+| Public command vocabulary, consolidation, and read/write boundaries | 9 |
+| Inherited dependency, planner, state, evidence, and concurrency regressions | 46 |
+| Init/add/edit/status/completion/path and publication behavior | 43 |
+| Full user-supplied Plymux catalogue/journal compatibility | 7 |
+| Removal, archived identities, prerequisites, concurrency, and recovery | 35 |
+| Actual Bash/venv bootstrap, isolation, and invocation | 9 |
 | Source distribution, wheel, and isolated installed CLI | 1 |
-| **Total** | **105** |
+| **Total** | **150** |
 
-Negative cases assert expected rejection; deliberately failed dependency installs,
-invalid CLI arguments, and injected I/O failures are not untested successes.
-The final complete suite passed after correcting the issues found during development.
+The original regression scenarios remain represented. Their CLI invocations now
+use the canonical commands. Former alias-acceptance expectations have corresponding
+explicit retired-command rejection/migration tests. Missing-state initialization
+uses `init`; a new regression proves `sync` does not duplicate that responsibility.
 
-## Environment
+Removal tests cover default completed-item refusal, explicit permission without
+journal loss, direct and gate-group references, explicit joint-unit batches,
+empty catalogues, exact Unicode/CRLF and neighboring-prose preservation, historical
+selection/deferral retention, retired-ID reservation, and read-only previews that
+do not even create a writer lock. They inject failure before and after each of
+four publication steps, exercising both retry and sync recovery. Changed catalogues
+or archive bodies are rejected without being overwritten. Actual parallel processes
+exercise independent removals and simultaneous additions/removal.
 
-- Python 3.13.5.
-- Linux-6.18.44-x86_64-with-glibc2.41.
-- git version 2.47.3.
-- GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu).
-- Build backend available for distribution testing: setuptools 82.0.1.
+The full Plymux test removes the selected item only in a temporary fixture copy;
+all other definitions, the completion journal, and prior selections are preserved.
+It does not claim to execute or validate the Plymux application's historical tests.
 
-The distribution case built a source archive and a wheel from a clean source
-copy. It inspected archive members and executable mode, installed the wheel into
-a separate venv with no package index access, removed the checkout's PYTHONPATH,
-and ran init/add/edit/status/done/check and module-version commands there.
-The wrapper cases used source, project, symlink, and venv paths containing spaces;
-tested simultaneous first bootstraps; proved stable reuse; and rejected failed
-setup without dispatching a task mutation. The import-isolation regression
-confirmed that project files and an ambient PYTHONPATH cannot shadow the product.
+## Environment and distribution checks
 
-All application tests use local temporary files and local Git histories. The
-wrapper and distribution tests explicitly disable package-index access. No network
-service, linked account, Plymux build, or Plymux application test is needed.
+Python 3.13.5; Linux x86-64 (glibc 2.41); Git 2.47.3; Bash 5.2.37;
+setuptools 82.0.1. All behavior tests use temporary local files/Git histories.
+Wrapper and installation tests disable package-index access.
 
-## Additional checks
+The distribution test built a source archive and wheel, inspected their members
+and launcher mode, installed the wheel into an isolated venv, removed the source
+PYTHONPATH, and ran init/add/edit/status/done/remove/sync/check/plan workflows.
+It exercised both removal preview and completed-item retirement while preserving
+DONE, and confirmed a retired command is rejected by the installed package.
+Wrapper coverage includes the same add/remove lifecycle, real venv creation and
+reuse, spaces/symlinks, concurrent bootstrap, argument/exit forwarding, and import
+isolation. No external service or project application build is needed.
 
-`bash -n queuetie` and Python compilation of `src`, `scripts`, and `tests` passed.
-Maintained README/documentation file links resolved. All four supplied Plymux
-fixtures match the uploaded originals byte for byte. Original identities are in
-[PROVENANCE.md](PROVENANCE.md).
+`bash -n queuetie`, Python compilation, maintained documentation file-link checks,
+and byte-for-byte comparison of all four supplied Plymux fixtures also passed.
 
-Code/test/fixture input fingerprint (SHA-256 over the sorted path/hash mapping):
+Source/test/runtime-packaging input fingerprint (31 files):
 
 ```text
-b3889cf2e377a949fb50bda8cb4f87edbbdcd4c482fe525018731e76b2bb734b
+fd2e92bcd107c90c367a0e450db08d84e2dbfdece8fe7f52049eacc548931316
 ```
 
-The fingerprint covers 29 source, test, fixture, and packaging-input files;
-release documentation and transient test logs are excluded.
-
-## Corrections found during development
-
-A distribution-test harness initially reused a positional argument after the
-build backend changed `sys.argv`; retaining the destination before the calls
-fixed the test, and the isolated build/install case passed afterward. A separate
-launcher reproducer demonstrated project/ambient-module shadowing; isolated
-bootstrap and safe-path package invocation fixed it. Both are covered by the
-final passing suite.
+The manifest excludes release documentation, generated evidence, and caches.
+The ZIP includes the evidence in `verification/`; that generated directory is
+ignored by Git and is not part of the installed runtime package.
 
 ## Verification limits
 
-This run used Linux x86-64 and Python 3.13.5. macOS and other Python versions were
-not executed here. Python 3.11+ and POSIX are the intended source compatibility
-contract; native Windows and arbitrary network-filesystem locking/durability are
-not claimed. Cooperative locking and per-file replacement do not form an
-all-files database transaction; see [ARCHITECTURE.md](ARCHITECTURE.md).
+This verification ran on Linux x86-64 with Python 3.13.5, not on macOS or other
+Python versions. Python 3.11+ on POSIX remains the intended compatibility contract.
+Native Windows and arbitrary network-filesystem locking/durability are not claimed.
+Cooperative locks and per-file replacement are not an all-files filesystem
+transaction; see [architecture and recovery](ARCHITECTURE.md).
 
-The supplied Plymux journal contains historical implementation/test claims.
-Queuetie compatibility testing verifies their preservation, not those application
-claims. All task completions in tests affect disposable copies only.
+An earlier partial diagnostic run reached its execution-tool timeout; it is not
+counted as passing evidence. The final full run above completed successfully.
+Negative tests deliberately exercise rejected arguments, failed dependency
+installation, and injected I/O failures; those are asserted outcomes, not skips.
