@@ -12,7 +12,7 @@ from unittest import mock
 from queuetie.catalogue import read_tasks
 from queuetie.config import Config, DEFAULT_FILES, discover_root
 from queuetie.errors import TaskError
-from queuetie.operations import add_task, complete_task, edit_task, initialize, mutate
+from queuetie.operations import add_task, done_task, edit_task, initialize, change_state
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
 
@@ -57,7 +57,7 @@ class InitTests(ProductCase):
 
     def test_repeated_init_is_byte_and_mtime_idempotent(self):
         self.setup_tasks()
-        mutate(self.root, 'select', ident='01.01')
+        change_state(self.root, 'select', ident='01.01')
         before = self.files()
         self.cli('init')
         self.assertEqual(before, self.files())
@@ -339,14 +339,14 @@ class EditingTests(ProductCase):
         add_task(self.root, '02.01', title='Next group')
         add_task(self.root, '01.02', title='Additional implementation')
         self.assertEqual(list(Tracker(self.root).tasks), ['01.01', '01.02', 'G01.1', '02.01'])
-        self.assertIn('01.02', [x['task'] for x in Tracker(self.root).why('G01.1')['blockers']])
+        self.assertIn('01.02', [x['task'] for x in Tracker(self.root).status('G01.1')['blockers']])
 
     def test_completed_gate_cannot_silently_accept_new_unfinished_child(self):
         initialize(self.root)
         add_task(self.root, '01.01', title='Foundation')
         add_task(self.root, 'G01.1', title='Gate')
-        complete_task(self.root, '01.01', message='Passed.')
-        complete_task(self.root, 'G01.1', message='Integrated.')
+        done_task(self.root, '01.01', message='Passed.')
+        done_task(self.root, 'G01.1', message='Integrated.')
         before = self.files()
         self.cli('add', '01.01.1', '--title', 'New child', expected=2)
         self.assertEqual(before, self.files())
@@ -455,7 +455,7 @@ class StatusAndCompletionTests(ProductCase):
             return original(tracker, count)
         with mock.patch.object(Tracker, 'markdown', render_with_policy):
             with self.assertRaisesRegex(TaskError, 'changed during publication'):
-                complete_task(self.root, '01.01', message='Do not publish this.')
+                done_task(self.root, '01.01', message='Do not publish this.')
         self.assertEqual((self.root / 'DONE.md').read_bytes(), done_before)
         self.assertFalse(Tracker(self.root).tasks['01.01'].done)
 
@@ -481,7 +481,7 @@ class StatusAndCompletionTests(ProductCase):
             tracker = Tracker(self.root)
             self.assertIsNone(tracker.head)
             self.assertEqual(tracker.status('01.01')['status'], 'ready')
-            complete_task(self.root, '01.01', message='No Git required.')
+            done_task(self.root, '01.01', message='No Git required.')
         self.assertTrue(Tracker(self.root).tasks['01.01'].done)
 
     def test_atomic_write_preserves_file_mode_and_cleans_temporary_files(self):

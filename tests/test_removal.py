@@ -10,12 +10,12 @@ import unittest
 from unittest import mock
 from queuetie.catalogue import read_tasks
 from queuetie.errors import TaskError
-from queuetie.operations import add_task, complete_task, edit_task, initialize, mutate
+from queuetie.operations import add_task, done_task, edit_task, initialize, change_state
 from queuetie.removal import remove_tasks
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
 from test_product import ProductCase, ROOT
-from test_legacy import CatalogueCase, task
+from test_workflow import CatalogueCase, task
 
 
 class RemovalTests(ProductCase):
@@ -98,7 +98,7 @@ class RemovalTests(ProductCase):
         self.setup_tasks()
         add_task(self.root, 'G01.1', title='Integration')
         self.cli('remove', '01.02')
-        self.assertEqual([r['task'] for r in Tracker(self.root).why('G01.1')['dependencies']], ['01.01'])
+        self.assertEqual([r['task'] for r in Tracker(self.root).status('G01.1')['dependencies']], ['01.01'])
 
     def test_joint_unit_with_mutual_requires_can_be_removed_as_one_explicit_batch(self):
         self.setup_tasks()
@@ -146,7 +146,7 @@ class RemovalTests(ProductCase):
 
     def test_selected_item_clears_current_but_preserves_entire_selection_history(self):
         self.setup_tasks()
-        mutate(self.root, 'select', ident='01.01')
+        change_state(self.root, 'select', ident='01.01')
         selections = Tracker(self.root).state['selections']
         tracker, report = remove_tasks(self.root, ['01.01'])
         self.assertTrue(report['cleared_current'])
@@ -157,7 +157,7 @@ class RemovalTests(ProductCase):
 
     def test_other_active_selection_is_not_cleared(self):
         self.setup_tasks()
-        mutate(self.root, 'select', ident='01.01')
+        change_state(self.root, 'select', ident='01.01')
         before = Tracker(self.root).state['current']
         tracker, report = remove_tasks(self.root, ['01.02'])
         self.assertFalse(report['cleared_current'])
@@ -165,7 +165,7 @@ class RemovalTests(ProductCase):
 
     def test_dry_run_preserves_every_file_byte_and_mtime_and_does_not_retire_id(self):
         self.setup_tasks()
-        mutate(self.root, 'select', ident='01.01')
+        change_state(self.root, 'select', ident='01.01')
         before = self.files()
         result = json.loads(self.cli('remove', '01.01', '--dry-run', '--json').stdout)
         self.assertTrue(result['dry_run'])
@@ -264,7 +264,7 @@ class RemovalTests(ProductCase):
 
     def test_allow_done_is_not_a_force_flag_for_references(self):
         self.setup_tasks()
-        complete_task(self.root, '01.01', message='Complete prerequisite.')
+        done_task(self.root, '01.01', message='Complete prerequisite.')
         edit_task(self.root, '01.02', changes={'requires': ['01.01']})
         before = self.files()
         self.cli('remove', '01.01', '--allow-done', expected=2)
@@ -275,7 +275,7 @@ class RemovalTests(ProductCase):
         add_task(self.root, 'G01.1', title='Earlier gate')
         add_task(self.root, 'G01.2', title='Middle gate')
         add_task(self.root, 'G01.3', title='Final gate')
-        complete_task(self.root, 'G01.2', message='Middle gate only.')
+        done_task(self.root, 'G01.2', message='Middle gate only.')
         before = self.files()
         error = self.cli('remove', 'G01.3', expected=2)
         self.assertIn('completed gate has unfinished members', error.stderr)
@@ -308,7 +308,7 @@ class RemovalRecoveryTests(ProductCase):
                             initialize(root)
                             add_task(root, '01.01', title='Remove safely')
                             add_task(root, '01.02', title='Retain')
-                            mutate(root, 'select', ident='01.01')
+                            change_state(root, 'select', ident='01.01')
                             real = self.root
                             self.root = root
                             try:
@@ -318,7 +318,7 @@ class RemovalRecoveryTests(ProductCase):
                                 if recover == 'retry' or boundary == 1 and not after:
                                     remove_tasks(root, ['01.01'])
                                 else:
-                                    mutate(root, 'sync')
+                                    change_state(root, 'sync')
                                 tracker = Tracker(root)
                                 self.assertEqual(set(tracker.tasks), {'01.02'})
                                 self.assertIsNone(tracker.state['pending_removal'])
@@ -425,9 +425,9 @@ class RemovalRecoveryTests(ProductCase):
 class RemovalHistoryTests(CatalogueCase):
     def test_deferral_and_renewal_history_archived_without_aging_or_affecting_other_records(self):
         self.catalogue(task('06.01'), task('06.02'))
-        mutate(self.root, 'defer', ident='06.01', reason='Original')
-        mutate(self.root, 'defer', ident='06.01', reason='Renewed', interval=7)
-        mutate(self.root, 'defer', ident='06.02', reason='Other')
+        change_state(self.root, 'defer', ident='06.01', reason='Original')
+        change_state(self.root, 'defer', ident='06.01', reason='Renewed', interval=7)
+        change_state(self.root, 'defer', ident='06.02', reason='Other')
         before = self.tracker()
         updated, _ = remove_tasks(self.root, ['06.01'])
         self.assertEqual(updated.state['removed']['06.01']['deferral'], before.state['deferrals']['06.01'])

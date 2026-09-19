@@ -74,7 +74,7 @@ blockers; edits do not silently replace the active selection.
 
 ## State and optional policy
 
-The legacy schema-2 state remains compatible:
+Projects without removal archives use schema 2:
 
 ```json
 {"schema": 2, "current": null, "deferrals": {}, "selections": []}
@@ -144,5 +144,5 @@ prose/historical anchors are valid. Explicit dependency metadata must not refere
 a removed ID; group membership edges are rebuilt from the remaining live tasks.
 `status ID` returns `status: "removed"`, the archived `definition`, historical
 `complete`, removal time/commit, previous deferral, and matching selections. Its
-shape is deliberately different from a live item's status. Both legacy schema-2
+shape is deliberately different from a live item's status. Both schema-2
 and schema-3 state are validated strictly; unknown fields are not silently ignored.

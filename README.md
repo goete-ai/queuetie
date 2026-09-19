@@ -84,14 +84,14 @@ remove, rename, or complete IDs. `select --clear` only clears the current select
 `undefer` only cancels a deferral. `init` creates/adopts files; `sync` requires an
 existing catalogue and state and never fabricates completion messages.
 
-The duplicate/overlapping v0.1.0 commands have been retired rather than kept as
-hidden aliases. See [the command migration table](docs/MIGRATION.md#upgrading-from-010).
-Retired commands fail with exit 2 and a replacement hint, before changing files.
+Only the verbs and options documented here and in `--help` are recognized.
+Unknown commands and options fail with exit 2 before accessing project files;
+there are no deprecated commands, compatibility dispatchers, or migration hints.
 
 Every verb accepts `--json`, `--root PATH`, and `--include-optional`.
 `--root`, `--json`, and `--include-optional` also work before the verb.
 Without `--root`, commands discover the closest enclosing `queuetie.toml` or
-legacy `TASKS.md`, stopping at a Git boundary. **`init` defaults to the current
+unconfigured `TASKS.md`, stopping at a Git boundary. **`init` defaults to the current
 directory**, rather than unexpectedly initializing an enclosing project.
 
 ### Edit exactly the requested fields
@@ -252,7 +252,7 @@ Optional-group policy is absent by default (all groups participate). Declare it
 explicitly with `init --optional-group 13`, repeating the flag for multiple groups.
 This creates a schema-1 policy file only when requested. See
 [the format and scheduling rules](docs/FORMAT.md) and
-[adopting the supplied Plymux files](docs/MIGRATION.md).
+[adopting the supplied Plymux files](docs/EXISTING-PROJECTS.md).
 
 Commit TASKS, DONE, the configuration/policy, and state when you want to share
 selection/deferral history. TODO can be committed as a convenient derived snapshot.
@@ -287,7 +287,7 @@ limits, and [test results](docs/TESTING.md) for the release verification record.
 
 ## Project status and provenance
 
-This is version **0.2.0**, with explicit removal and a consolidated CLI, derived from the
+This is version **0.3.0**, with one canonical command vocabulary, derived from the
 user-supplied Projector/Plymux tracker. See [provenance](docs/PROVENANCE.md).
 No license has been selected or added; the project owner has not supplied one.
 The package is not represented as licensed open-source software.

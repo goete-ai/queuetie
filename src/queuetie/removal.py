@@ -113,7 +113,7 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
             'remove requires numbered task IDs such as 01.01')
     require(len(ids) == len(set(ids)), 'duplicate task ID in removal request')
     with (nullcontext() if dry_run else state_lock(root)):
-        # A dry run must not recover (and thereby mutate) an interrupted request.
+        # A dry run must never change files to recover an interrupted request.
         if not dry_run:
             recover_removal(root, requested=ids, include_optional=include_optional)
         tracker, files = _load(root)

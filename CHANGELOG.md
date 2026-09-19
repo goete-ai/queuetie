@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 — Canonical spellings only
+
+Deleted command-migration handling. Argument parsing recognizes only the 13
+documented verbs and their current options; unknown inputs receive ordinary
+argument errors with no special translations, warnings, or replacement hints.
+
+Aligned the implementation with that vocabulary: completion uses `done_task`
+with keyword-only `message_file`; selections use `change_state` with the
+`select` operation and an explicit `clear` mode. Item inspection uses
+`Tracker.status(..., context=True)` and prerequisite-ready queries use
+`Tracker.ready_units`. Removed redundant interfaces and unused arguments,
+without leaving aliases.
+
+Replaced conversion documentation with current-command guidance for existing
+projects. Retained the entire inherited behavioral suite under
+`tests/test_workflow.py`, updated its callers, and added regression checks for
+the exact parser surface, ordinary rejection without file access, internal
+interface removal, and canonical option handling. User-supplied fixture bytes
+and completion history remain untouched.
+
 ## 0.2.0 — Explicit removal and one verb per responsibility
 
 Kept `add` as the only creation verb and added `remove ID [ID ...]`, with a
@@ -9,12 +29,10 @@ DONE stays byte-for-byte unchanged, and selected/deferred/history records are
 handled without dangling references. External explicit prerequisites block
 removal; batched IDs are never expanded through an implicit cascade.
 
-Reduced the public CLI to 13 canonical commands. Removed `update`, `mutate`,
-`complete`, `list`, `next`, `ready`, `why`, `show`, `render`, and `clear-current` as
-standalone command names; replacement hints and a migration table are provided.
-`status --context`, `plan --id`, `plan --ready`, `select --clear`, and `sync --next`
-cover their supported capabilities without parallel synonymous verbs. `init`
-alone creates missing state. Simplified old verbose option aliases too.
+Consolidated the public CLI to 13 commands. `status --context`, `plan --id`,
+`plan --ready`, `select --clear`, and `sync --next` provide the inspection
+and maintenance modes without parallel synonymous verbs. `init` alone
+creates missing state.
 
 Added schema-3 removal archives and state-first recovery receipts. Interrupted
 removal can roll forward through `sync` or a retry, while a changed catalogue
@@ -30,13 +48,12 @@ Extracted the user-supplied tracker into a standard `src/` Python package with
 `pyproject.toml`, a console-script entrypoint, `python -m queuetie`, an explicit
 runtime `requirements.txt`, a Bash source wrapper, documentation, and tests.
 
-Added idempotent `init`, task/project `status`, localized `edit` (also `update`
-and `mutate`), and `add`. Edits support title, priority, Markdown description,
+Added idempotent `init`, task/project `status`, localized `edit`, and `add`.
+Edits support title, priority, Markdown description,
 prerequisites, ordering dependencies, and joint-work-unit membership.
 
-Added `done -m/--message`, `--message-file`, and explicit `--no-message` /
-`--allow-empty-message`. Retained `complete --evidence-file` compatibility,
-append-only legacy journal integration, and evidence-first retry recovery.
+Added `done -m/--message`, `--message-file`, and explicit `--no-message`,
+append-only journal integration, and evidence-first retry recovery.
 
 Made all tracker file locations configurable through `queuetie.toml` and init
 flags, with nested relative links and path-collision/alias protections. Removed

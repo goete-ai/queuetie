@@ -29,6 +29,25 @@ the intended source path. The separately supported console script uses the same 
 from a normal package installation. No application import depends on the parent
 Plymux or Projector project.
 
+## Canonical implementation entrypoints
+
+The CLI has no separate compatibility dispatcher. Its parser defines only the
+current verbs and options. Unknown inputs receive ordinary argument errors,
+before project discovery or file access.
+
+Python callers use `initialize`, `add_task`, `edit_task`, `done_task`, and
+`remove_tasks` for catalogue operations. Completion accepts keyword-only
+`message`, `message_file`, or `no_message`; exactly one must be supplied.
+`change_state` accepts only `sync`, `select`, `defer`, and `undefer`. Clearing the
+selection is `change_state(root, 'select', clear=True)`; it cannot also name a task
+or carry a selection reason. Clearing is not a separate operation name.
+
+`Tracker.status(ID)` inspects a live or archived item. Its `context=True` option
+returns the live item's full joint-work-unit context, while archived items always
+return their historical record. `Tracker.ready_units()` provides prerequisite-ready
+units; `Tracker.plan()` computes the advisory forecast. Detail and context builders
+are private implementation helpers, not additional public inspection interfaces.
+
 ## File ownership
 
 TASKS is authoritative for definitions and checkboxes. State is authoritative for

@@ -1,81 +1,79 @@
-# Release verification — queuetie 0.2.0
+# Release verification — queuetie 0.3.0
 
 ## Final result
 
-**150 tests passed; zero failures, errors, or skips.**
+**159 tests passed; zero failures, errors, or skips.**
 
-Command: `python3 scripts/test.py` from the source root. The recorded unittest
-duration was 227.954 seconds; this is an observation, not a performance target.
+Command: `python3 scripts/test.py`. The recorded run completed in
+235.981 seconds. This is a verification observation, not a performance target.
 See the [full unittest log](../verification/unittest.log),
 [machine-readable result](../verification/result.json), and
-[source/test input identities](../verification/source-inputs.json).
+[release input manifest](../verification/source-inputs.json).
 
 | Test area | Passing cases |
 | --- | ---: |
-| Public command vocabulary, consolidation, and read/write boundaries | 9 |
-| Inherited dependency, planner, state, evidence, and concurrency regressions | 46 |
-| Init/add/edit/status/completion/path and publication behavior | 43 |
-| Full user-supplied Plymux catalogue/journal compatibility | 7 |
-| Removal, archived identities, prerequisites, concurrency, and recovery | 35 |
-| Actual Bash/venv bootstrap, isolation, and invocation | 9 |
-| Source distribution, wheel, and isolated installed CLI | 1 |
-| **Total** | **150** |
+| Canonical command surface, rejection, and API contracts | 18 |
+| Inherited workflow/planner/publication regressions | 46 |
+| Product initialization, fields, status, configuration, and completion | 43 |
+| Full original Plymux data fixtures | 7 |
+| Removal, archives, dependencies, concurrency, and recovery | 35 |
+| Real Bash/venv bootstrap and invocation | 9 |
+| Source archive, wheel, and isolated installed CLI | 1 |
+| **Total** | **159** |
 
-The original regression scenarios remain represented. Their CLI invocations now
-use the canonical commands. Former alias-acceptance expectations have corresponding
-explicit retired-command rejection/migration tests. Missing-state initialization
-uses `init`; a new regression proves `sync` does not duplicate that responsibility.
+The distribution test ran successfully; it was not skipped. Python syntax,
+`bash -n queuetie`, maintained documentation file links, and exact byte comparison
+of the original Plymux fixtures were also checked successfully.
 
-Removal tests cover default completed-item refusal, explicit permission without
-journal loss, direct and gate-group references, explicit joint-unit batches,
-empty catalogues, exact Unicode/CRLF and neighboring-prose preservation, historical
-selection/deferral retention, retired-ID reservation, and read-only previews that
-do not even create a writer lock. They inject failure before and after each of
-four publication steps, exercising both retry and sync recovery. Changed catalogues
-or archive bodies are rejected without being overwritten. Actual parallel processes
-exercise independent removals and simultaneous additions/removal.
+Environment: Python 3.13.5, Linux x86_64,
+git version 2.47.3, and setuptools 82.0.1. macOS was not executed.
+The final release ZIP receives a separate fresh-extraction smoke check; its
+command log is published alongside the download.
 
-The full Plymux test removes the selected item only in a temporary fixture copy;
-all other definitions, the completion journal, and prior selections are preserved.
-It does not claim to execute or validate the Plymux application's historical tests.
+## Running the suite
 
-## Environment and distribution checks
+Run `python3 scripts/test.py` from the source root. Behavioral tests use the
+standard library. The optional source-distribution/wheel installation test needs
+setuptools, declared in `requirements-dev.txt`; it reports a skip when that
+backend is unavailable. Wrapper and installation tests disable package-index access.
 
-Python 3.13.5; Linux x86-64 (glibc 2.41); Git 2.47.3; Bash 5.2.37;
-setuptools 82.0.1. All behavior tests use temporary local files/Git histories.
-Wrapper and installation tests disable package-index access.
+The suite retains all 46 inherited workflow regressions in
+`tests/test_workflow.py`; the CLI and Python API invocations now use only the
+current vocabulary. It tests dependency/gate/joint-unit planning, Git-based
+deferrals, completion-message requirements, exact retry recovery, Unicode/CRLF
+preservation, and cooperative concurrent writers. No behavior is stubbed out to
+remove a spelling.
 
-The distribution test built a source archive and wheel, inspected their members
-and launcher mode, installed the wheel into an isolated venv, removed the source
-PYTHONPATH, and ran init/add/edit/status/done/remove/sync/check/plan workflows.
-It exercised both removal preview and completed-item retirement while preserving
-DONE, and confirmed a retired command is rejected by the installed package.
-Wrapper coverage includes the same add/remove lifecycle, real venv creation and
-reuse, spaces/symlinks, concurrent bootstrap, argument/exit forwarding, and import
-isolation. No external service or project application build is needed.
+Command tests assert the exact 13-verb parser, no aliased parsers or long options,
+ordinary unknown-input rejection, no project discovery or file access on invalid
+verbs, removal of obsolete Python interfaces, and the single select-clear mode.
+They also verify that generated task guidance uses only current commands.
 
-`bash -n queuetie`, Python compilation, maintained documentation file-link checks,
-and byte-for-byte comparison of all four supplied Plymux fixtures also passed.
+Full Plymux-data tests work on temporary copies. The four original data fixtures
+retain their exact bytes, including inert historical invocations and notes; those
+are source data, not current usage instructions. No Plymux application test is run
+or claimed by this project.
 
-Source/test/runtime-packaging input fingerprint (31 files):
+Removal tests cover guarded completion-record preservation, direct and gate-group
+prerequisites, explicit joint-unit batches, archived identities, byte preservation,
+concurrency, and failure injection before/after each publication step. Real Bash
+wrapper tests cover offline venv creation/reuse, spaces/symlinks, concurrent
+bootstrap, exit/argument forwarding, and import isolation. The distribution test
+builds and installs a wheel in an isolated venv, then exercises the installed CLI
+without the source PYTHONPATH.
 
-```text
-fd2e92bcd107c90c367a0e450db08d84e2dbfdece8fe7f52049eacc548931316
-```
+## Verification record
 
-The manifest excludes release documentation, generated evidence, and caches.
-The ZIP includes the evidence in `verification/`; that generated directory is
-ignored by Git and is not part of the installed runtime package.
+The release result and full run log are supplied in `verification/`. This generated
+directory is ignored by Git and excluded from the installed runtime package.
 
-## Verification limits
+## Limits
 
-This verification ran on Linux x86-64 with Python 3.13.5, not on macOS or other
-Python versions. Python 3.11+ on POSIX remains the intended compatibility contract.
-Native Windows and arbitrary network-filesystem locking/durability are not claimed.
-Cooperative locks and per-file replacement are not an all-files filesystem
+Testing here exercises Linux x86-64 with Python 3.13.5; it does
+not establish execution on macOS, other Python versions, native Windows, or
+arbitrary network filesystems. Python 3.11+ on POSIX is the intended platform
+contract. Filesystem locks and per-file replacement are not a multi-file database
 transaction; see [architecture and recovery](ARCHITECTURE.md).
 
-An earlier partial diagnostic run reached its execution-tool timeout; it is not
-counted as passing evidence. The final full run above completed successfully.
-Negative tests deliberately exercise rejected arguments, failed dependency
-installation, and injected I/O failures; those are asserted outcomes, not skips.
+Negative tests deliberately assert rejected arguments, failed dependency
+installation, and injected I/O failures. These outcomes are tests, not skips.

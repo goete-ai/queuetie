@@ -39,12 +39,12 @@ class DistributionTests(unittest.TestCase):
             with tarfile.open(sdist) as archive:
                 names = archive.getnames()
                 for relative in ('pyproject.toml', 'requirements.txt', 'queuetie', 'scripts/bootstrap.py',
-                                 'tests/test_legacy.py', 'tests/test_product.py', 'tests/test_wrapper.py',
+                                 'tests/test_workflow.py', 'tests/test_product.py', 'tests/test_wrapper.py',
                                  'tests/fixtures/plymux/TASKS.md', 'tests/test_commands.py',
                                  'tests/test_removal.py', 'src/queuetie/removal.py', 'src/queuetie/cli.py'):
                     self.assertTrue(any(n.endswith('/' + relative) for n in names), relative)
                 self.assertFalse(any('/.venv/' in n or '/__pycache__/' in n for n in names))
-                self.assertEqual(archive.getmember('queuetie-0.2.0/queuetie').mode & 0o111, 0o111)
+                self.assertEqual(archive.getmember('queuetie-0.3.0/queuetie').mode & 0o111, 0o111)
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/cli.py', archive.namelist())
                 self.assertTrue(any(n.endswith('entry_points.txt') for n in archive.namelist()))
@@ -76,11 +76,12 @@ class DistributionTests(unittest.TestCase):
             run([command, 'sync'], cwd=project)
             run([command, 'check', '--generated'], cwd=project)
             self.assertEqual(run([command, 'plan', '--id'], cwd=project).stdout.strip(), 'no_task')
-            legacy = subprocess.run([command, 'complete', '--help'], cwd=project, env=env,
+            unknown = subprocess.run([command, 'complete', '--help'], cwd=project, env=env,
                                     text=True, capture_output=True, timeout=30)
-            self.assertEqual(legacy.returncode, 2)
-            self.assertIn('was retired', legacy.stderr)
-            self.assertEqual(run([str(python), '-m', 'queuetie', '--version'], cwd=project).stdout.strip(), 'queuetie 0.2.0')
+            self.assertEqual(unknown.returncode, 2)
+            self.assertIn("invalid choice: 'complete'", unknown.stderr)
+            self.assertNotIn('retired', unknown.stderr)
+            self.assertEqual(run([str(python), '-m', 'queuetie', '--version'], cwd=project).stdout.strip(), 'queuetie 0.3.0')
             location = run([str(python), '-c', 'import queuetie; print(queuetie.__file__)'], cwd=project).stdout
             self.assertIn(str(environment), location)
             self.assertNotIn(str(SOURCE), location)

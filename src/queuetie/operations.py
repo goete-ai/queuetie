@@ -29,7 +29,7 @@ def _load(root):
     require(files[config.tasks] is not None, f'{config.tasks}: missing catalogue; run queuetie init')
     text = files[config.tasks].decode('utf-8')
     require(files[config.state] is not None, f'{config.state}: missing task state; run queuetie init')
-    state = empty_state() if files[config.state] is None else decode_json(files[config.state], str(config.state))
+    state = decode_json(files[config.state], str(config.state))
     tracker = Tracker(root, config=config, policy=_policy(config, files),
                       catalogue_text=text, state=state)
     return tracker, files
@@ -226,14 +226,14 @@ def add_task(root, ident, *, title, description='', description_file=None, prior
         return updated
 
 
-def complete_task(root, ident, evidence_file=None, *, message=None, no_message=False, include_optional=False):
+def done_task(root, ident, *, message_file=None, message=None, no_message=False, include_optional=False):
     """Write completion evidence first, then the checkbox, state, and pending view."""
-    require(sum((evidence_file is not None, message is not None, bool(no_message))) == 1,
+    require(sum((message_file is not None, message is not None, bool(no_message))) == 1,
             'done requires one of --message, --message-file, or explicit --no-message')
     with state_lock(Path(root).resolve()):
         tracker, files = _load(root)
         tracker.include_optional = include_optional
-        payload = (_text_file(evidence_file, tracker.config, 'evidence') if evidence_file is not None
+        payload = (_text_file(message_file, tracker.config, 'message') if message_file is not None
                    else '*No completion message supplied (--no-message).*\n' if no_message else message)
         require(isinstance(payload, str) and payload.strip(), 'completion message must contain a nonempty Markdown body')
         require('\0' not in payload and not re.search(r'<!-- /?task-completion:', payload),
@@ -264,8 +264,14 @@ def complete_task(root, ident, evidence_file=None, *, message=None, no_message=F
         return updated
 
 
-def mutate(root, operation, *, ident=None, reason='', interval=DEFAULT_DEFERRAL_COMMITS, include_optional=False, count=10):
-    """Maintain advisory selections/deferrals; completion is a separate operation."""
+def change_state(root, operation, *, ident=None, clear=False, reason='',
+                 interval=DEFAULT_DEFERRAL_COMMITS, include_optional=False, count=10):
+    """Apply sync/select/defer/undefer; clear is a mode of select, not an operation."""
+    require(operation in {'sync', 'select', 'defer', 'undefer'}, f'unknown state operation {operation}')
+    require(type(clear) is bool, 'clear must be a boolean')
+    require(not clear or operation == 'select', 'only select accepts clear')
+    require(not clear or ident is None, 'select with clear cannot also name a task')
+    require(not clear or not reason, 'select with clear does not accept a reason')
     root = Path(root).resolve()
     with state_lock(root):
         require(type(count) is int and count > 0, 'next count must be positive')
@@ -277,12 +283,14 @@ def mutate(root, operation, *, ident=None, reason='', interval=DEFAULT_DEFERRAL_
         state = deepcopy(tracker.state)
         if state['current'] and state['current']['task'] in tracker.done:
             state['current'] = None
-        if operation in ('select', 'defer', 'undefer'):
+        if not clear and operation in ('select', 'defer', 'undefer'):
             require(ident in tracker.tasks, f'unknown task {ident}')
-        if operation in ('select', 'defer'):
+        if not clear and operation in ('select', 'defer'):
             require(ident not in tracker.done, f'{ident} is already complete')
             require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work')
-        if operation == 'select':
+        if operation == 'select' and clear:
+            state['current'] = None
+        elif operation == 'select':
             blockers = tracker.blockers(tracker.tasks[ident].key)
             require(not blockers, f'{ident} has unmet prerequisites: {", ".join(x["task"] for x in blockers)}')
             deferrals = tracker.unit_deferrals(tracker.tasks[ident].key)
@@ -309,10 +317,6 @@ def mutate(root, operation, *, ident=None, reason='', interval=DEFAULT_DEFERRAL_
         elif operation == 'undefer':
             require(ident in state['deferrals'], f'{ident} has no deferral')
             del state['deferrals'][ident]
-        elif operation == 'clear-current':
-            state['current'] = None
-        else:
-            require(operation == 'sync', f'unknown mutation {operation}')
         updated = _updated(tracker, state=state)
         _publish(updated, files, [(updated.config.state, _state_text(updated, files)),
                                  (updated.config.todo, updated.markdown(count))])

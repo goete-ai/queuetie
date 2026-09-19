@@ -28,8 +28,8 @@ The original implementation is refactored across catalogue, tracker, rendering,
 configuration, Git, evidence, storage, operations, and CLI modules. No duplicate
 legacy implementation is shipped beside the active code.
 
-`tests/test_legacy.py` retains all 46 original regression cases, with changed
-package imports and module CLI invocation. The former Projector-only foreign
+`tests/test_workflow.py` retains all 46 original regression cases, with changed
+package imports, canonical API names, and module CLI invocation. The former Projector-only foreign
 checkpoint refusal is deliberately replaced by isolation/preservation tests:
 active checkpoint nonadoption, unknown checkpoint nonadoption, arbitrary
 checkpoint contents, completion independence, and the checkpoint branch of

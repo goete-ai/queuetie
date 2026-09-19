@@ -9,7 +9,7 @@ from . import __version__
 from .catalogue import META, read_tasks
 from .config import discover_root
 from .errors import TaskError
-from .operations import add_task, complete_task, edit_task, initialize, mutate
+from .operations import add_task, done_task, edit_task, initialize, change_state
 from .removal import remove_tasks
 from .tracker import DEFAULT_DEFERRAL_COMMITS, Tracker
 
@@ -59,23 +59,8 @@ COMMANDS = {
 }
 
 
-class CommandParser(argparse.ArgumentParser):
-    def error(self, message):
-        migrations = {
-            'update': 'edit ID', 'mutate': 'edit ID', 'complete': 'done ID',
-            'list': 'plan', 'next': 'plan --id', 'ready': 'plan --ready',
-            'why': 'status ID', 'show': 'status ID --context',
-            'render': 'sync', 'clear-current': 'select --clear',
-        }
-        for old, replacement in migrations.items():
-            if f"invalid choice: '{old}'" in message and 'command:' in message:
-                message += f"\n'{old}' was retired; use 'queuetie {replacement}' instead."
-                break
-        super().error(message)
-
-
 def build_parser():
-    parser = CommandParser(prog='queuetie', description=__doc__, allow_abbrev=False)
+    parser = argparse.ArgumentParser(prog='queuetie', description=__doc__, allow_abbrev=False)
     parser.add_argument('--version', action='version', version=f'queuetie {__version__}')
     _common(parser)
     commands = parser.add_subparsers(dest='command', required=True)
@@ -187,7 +172,7 @@ def _human_plan(result):
         print('None.')
 
 
-def _human_show(result):
+def _human_context(result):
     print('Canonical catalogue:', result['catalogue'])
     print(f'Work unit: {result["unit"]}; requested task: {result["task"]}')
     if result['current']:
@@ -234,7 +219,7 @@ def main(argv=None):
             tracker = initialize(root, paths=paths, optional_groups=args.optional_group)
             result = {'operation': 'init', 'result': 'ok', **_summary(tracker)}
         elif command == 'done':
-            tracker = complete_task(root, args.task, args.message_file, message=args.message,
+            tracker = done_task(root, args.task, message_file=args.message_file, message=args.message,
                                     no_message=args.no_message, include_optional=args.include_optional)
             result = {'operation': 'done', 'task': args.task, 'result': 'ok',
                       'current': tracker.state['current'], 'head': tracker.head}
@@ -256,18 +241,17 @@ def main(argv=None):
                                include_optional=args.include_optional)
             result = {'operation': 'add', 'result': 'ok', **tracker.status(args.task)}
         elif command in {'sync', 'select', 'defer', 'undefer'}:
-            operation = 'clear-current' if command == 'select' and args.clear else command
-            tracker = mutate(root, operation, ident=getattr(args, 'task', None), reason=getattr(args, 'reason', ''),
+            tracker = change_state(root, command, ident=getattr(args, 'task', None),
+                             clear=getattr(args, 'clear', False), reason=getattr(args, 'reason', ''),
                              interval=getattr(args, 'for_commits', DEFAULT_DEFERRAL_COMMITS),
                              include_optional=args.include_optional, count=getattr(args, 'next', 10))
             result = {'operation': command, 'head': tracker.head, 'current': tracker.state['current'], 'result': 'ok'}
         else:
             tracker = Tracker(root, include_optional=args.include_optional)
             if command == 'status':
-                result = (tracker.show(args.task) if args.context and args.task in tracker.tasks else
-                          tracker.status(args.task) if args.task else _summary(tracker))
+                result = tracker.status(args.task, context=args.context) if args.task else _summary(tracker)
             elif command == 'plan':
-                result = tracker.ready() if args.ready else tracker.plan(args.next)
+                result = tracker.ready_units() if args.ready else tracker.plan(args.next)
                 if args.id and not args.json:
                     if result['forecast']:
                         if result['forecast'][0]['fallback']:
@@ -305,7 +289,7 @@ def main(argv=None):
             print(json.dumps(result, indent=2, ensure_ascii=False))
         elif command == 'status':
             if args.context and args.task in tracker.tasks:
-                _human_show(result)
+                _human_context(result)
             else:
                 _human_status(result)
         elif command == 'plan':

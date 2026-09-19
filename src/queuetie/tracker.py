@@ -12,7 +12,7 @@ from .storage import read_json
 DEFAULT_DEFERRAL_COMMITS = 5
 
 
-def empty_state(tasks=None):
+def empty_state():
     return {'schema': 2, 'current': None, 'deferrals': {}, 'selections': []}
 
 
@@ -236,7 +236,7 @@ class Tracker:
             return {**selected, 'source': 'selection', 'complete': False}
         return None
 
-    def ready(self):
+    def ready_units(self):
         rows = []
         for key, members in self.pending_units().items():
             if not self.blockers(key):
@@ -247,7 +247,7 @@ class Tracker:
         require(type(count) is int and count > 0, 'next count must be positive')
         done = set(self.done); entries = []; remaining = ''
         current = self.active(); active_key = self.tasks[current['task']].key if current else None
-        original_ready = {row['unit'] for row in self.ready()
+        original_ready = {row['unit'] for row in self.ready_units()
                           if not any(x['state'] == 'deferred' for x in row['deferrals'])}
         for _ in range(count):
             pending = self.pending_units(done)
@@ -310,11 +310,11 @@ class Tracker:
                 'pending_tasks': pending_tasks, 'total_pending_tasks': total_pending_tasks,
                 'optional_excluded_pending': total_pending_tasks - pending_tasks,
                 'optional_policy': deepcopy(self.optional_policy), 'queue_status': queue_status,
-                'forecast': entries, 'deferred': deferred, 'ready': self.ready(),
+                'forecast': entries, 'deferred': deferred, 'ready': self.ready_units(),
                 'after_forecast': remaining, 'advisory': True,
                 'optional_included': self.include_optional}
 
-    def why(self, ident):
+    def _task_detail(self, ident):
         require(ident in self.tasks, f'unknown task {ident}')
         task = self.tasks[ident]
         return {'task': ident, 'title': task.title, 'complete': task.done,
@@ -325,10 +325,10 @@ class Tracker:
                 'blockers': self.blockers(task.key),
                 'deferrals': self.unit_deferrals(task.key)}
 
-    def show(self, ident):
+    def _task_context(self, ident):
         require(ident in self.tasks, f'unknown task {ident}')
         task = self.tasks[ident]
-        members = [{**self.why(member), 'definition': self.tasks[member].body}
+        members = [{**self._task_detail(member), 'definition': self.tasks[member].body}
                    for member in self.units[task.key]]
         # Include the owning group's introduction, but do not recursively dump
         # prerequisite task bodies or every document those bodies reference.
@@ -350,7 +350,8 @@ class Tracker:
         from .rendering import render_todo
         return render_todo(self, count)
 
-    def status(self, ident):
+    def status(self, ident, *, context=False):
+        """Inspect a live or archived item, optionally including its working context."""
         if ident in self.state.get('removed', {}):
             entry = self.state['removed'][ident]
             return {'task': ident, 'title': entry['title'], 'status': 'removed',
@@ -359,7 +360,9 @@ class Tracker:
                     'deferral': deepcopy(entry['deferral']),
                     'selections': [deepcopy(s) for s in self.state['selections'] if s['task'] == ident],
                     'catalogue': str(self.config.tasks), 'head': self.head}
-        detail = self.why(ident)
+        if context:
+            return self._task_context(ident)
+        detail = self._task_detail(ident)
         task = self.tasks[ident]
         current = self.active()
         active = bool(current and self.tasks[current['task']].key == task.key)

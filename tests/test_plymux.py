@@ -9,7 +9,7 @@ import shutil
 import tempfile
 import unittest
 from queuetie.catalogue import read_tasks
-from queuetie.operations import complete_task, edit_task, initialize
+from queuetie.operations import done_task, edit_task, initialize
 from queuetie.tracker import Tracker
 from queuetie.removal import remove_tasks
 
@@ -94,7 +94,7 @@ class PlymuxCompatibilityTests(unittest.TestCase):
         done_before = (self.root / 'DONE.md').read_bytes()
         state_before = json.loads((self.root / 'task-state.json').read_text())
         # This deliberately marks only a disposable fixture copy, never the supplied original.
-        updated = complete_task(self.root, '06.99', message='Queuetie compatibility test only; no Plymux implementation claim.')
+        updated = done_task(self.root, '06.99', message='Queuetie compatibility test only; no Plymux implementation claim.')
         self.assertEqual((self.root / 'TASKS.md').read_bytes(),
                          before.replace(b'- [ ] **06.99', b'- [x] **06.99', 1))
         self.assertTrue((self.root / 'DONE.md').read_bytes().startswith(done_before))
@@ -102,7 +102,7 @@ class PlymuxCompatibilityTests(unittest.TestCase):
         self.assertIsNone(updated.state['current'])
         self.assertEqual(updated.plan()['pending_tasks'], 210)
         once = (self.root / 'DONE.md').read_bytes()
-        complete_task(self.root, '06.99', message='Queuetie compatibility test only; no Plymux implementation claim.')
+        done_task(self.root, '06.99', message='Queuetie compatibility test only; no Plymux implementation claim.')
         self.assertEqual((self.root / 'DONE.md').read_bytes(), once)
 
     def test_removal_of_real_selected_item_preserves_other_definitions_journal_and_history(self):
