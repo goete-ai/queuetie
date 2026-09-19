@@ -91,26 +91,35 @@ def inventory(tracker, *, search=None, states=(), groups=(), labels=(), min_prio
     archived = tracker.state.get('removed', {})
     ordered = [*tracker.tasks, *sorted(archived, key=lambda ident:
                (archived[ident]['removed_at'], task_id_key(ident)))]
-    rows = [item_record(tracker, ident) for ident in ordered]
-    totals = {state: sum(row['state'] == state for row in rows) for state in ('pending', 'done', 'removed')}
-    known_groups = {row['group'] for row in rows}
+    # Decide membership/order using already validated task references. Expensive
+    # detail (graph rows, archive selections, waits and deep copies) belongs only
+    # to the requested page, not to discarded search candidates.
+    tasks = [tracker._archived_tasks[i] if i in archived else tracker.tasks[i] for i in ordered]
+    def state(task):
+        return 'removed' if task.id in archived else 'done' if task.done else 'pending'
+    totals = {label: 0 for label in ('pending', 'done', 'removed')}
+    for task in tasks:
+        totals[state(task)] += 1
+    known_groups = {task.group for task in tasks}
     require(set(groups) <= known_groups, 'unknown group(s): ' + ', '.join(sorted(set(groups) - known_groups)), code='unknown_identity')
     phrase = _fold(search) if search is not None else None
-    matches = [row for row in rows if
-               (not states or row['state'] in states) and
-               (not groups or row['group'] in groups) and
-               (not labels or set(labels).intersection(row['labels'])) and
-               (min_priority is None or row['priority'] >= min_priority) and
-               (max_priority is None or row['priority'] <= max_priority) and
-               (phrase is None or phrase in _fold(row['title']) or phrase in _fold(row['description']))]
+    label_set = set(labels)
+    matches = [task for task in tasks if
+               (not states or state(task) in states) and
+               (not groups or task.group in groups) and
+               (not labels or label_set.intersection(task.metadata.get('labels', ()))) and
+               (min_priority is None or task.metadata['priority'] >= min_priority) and
+               (max_priority is None or task.metadata['priority'] <= max_priority) and
+               (phrase is None or phrase in _fold(task.title) or phrase in _fold(task.description))]
     if sort != 'catalogue':
-        # Python's stable sort preserves catalogue/archive order on equal titles/priorities.
-        key = {'id': lambda r: task_id_key(r['task']), 'priority': lambda r: r['priority'],
-               'title': lambda r: _fold(r['title'])}[sort]
+        # Stable ties retain the original catalogue/archive ordering.
+        key = {'id': lambda task: task_id_key(task.id), 'priority': lambda task: task.metadata['priority'],
+               'title': lambda task: _fold(task.title)}[sort]
         matches.sort(key=key)
-    shown = matches[offset:None if limit is None else offset + limit]
+    page = matches[offset:None if limit is None else offset + limit]
+    shown = [item_record(tracker, task.id) for task in page]
     following = offset + len(shown)
-    return {'view': 'inventory', 'items': shown, 'total': len(rows), 'matched': len(matches),
+    return {'view': 'inventory', 'items': shown, 'total': len(tasks), 'matched': len(matches),
             'displayed': len(shown), 'totals': totals, 'sort': sort, 'offset': offset,
             'limit': limit, 'next_offset': following if following < len(matches) else None,
             'filters': {'search': search, 'states': states, 'groups': groups, 'labels': labels,

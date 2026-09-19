@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.16.0
+
+- Replace recursive cycle validation with an explicit stack; preserve actual
+  task/kind cycle diagnostics without a recursion-limit workaround or size cap.
+- Separate forecasting into a disposable dependency-frontier scheduler. Prepare
+  blockers/waits once, order eligible units deterministically, and release only
+  affected dependants. Retain active work, optional policy, joint-unit, sequence,
+  gate, deferral and original-blocker semantics; alternatives never unlock work.
+- Filter and page inventory before constructing detailed rows. Reuse validated
+  description offsets and the existing catalogue fence mask instead of repeated
+  Markdown parsing. Preserve counts, stable ordering, UTF-8/CRLF and raw source.
+- Fix full-context reports that exposed internal membership/edge lists, and
+  fenced fake group headings/anchors that redirected or truncated real context.
+- Add deep-graph, differential planner/inventory, work-count and context isolation
+  regressions plus real source/wrapper/installed delivery coverage. Preserve all
+  existing test methods and original fixtures. No new verbs, aliases, dependencies,
+  file-format migration or state-schema change (still 7).
+- Track the maintenance under Group 08; do not waive the open minimum-Python/macOS
+  execution or final product acceptance requirements.
+
 ## 0.15.0
 
 - Adopt optional task label sets after an evidence-led self-catalogue evaluation.

@@ -664,3 +664,58 @@ stays optional. Completion of this adopted label feature does not waive platform
 acceptance and does not certify unexecuted environments.
 <!-- /task-completion: 90.04 cycle=baf847be0e9f453d8ead3eefea9dec44 121eba0a7f58665f0bec5732964b118be69ace84d47725c180341ecac1a56a0b -->
 
+<a id="todo-08-01"></a>
+## 08.01 — Validate deep dependency graphs without Python recursion
+
+### Completion recorded 2026-09-16T21:16:09+00:00
+
+Canonical task: [08.01](TASKS.md#todo-08-01). Recorded without Git history.
+
+<!-- task-completion: 08.01 cycle=1ef7f94955904142b4b245c7066b5614 b30d66e21bac8daf4132287a69e60a5800f4773438d0d9b2f1f71a4ecd544b0c -->
+Replaced recursive dependency DFS with an explicit iterator stack and active-path index; preserved deterministic concrete cycle witnesses, joint-unit rules and optional/gate validation. Six new scale regressions pass (verification/0.16.0/graph-after.json), including 2,500-task chains, deep cycle errors and a read-only 1,800-task public CLI check. Four of these reproduced RecursionError before the repair (graph-before.json). No recursion-limit adjustment or catalogue size cap was added; broad combined verification belongs to G08.1.
+<!-- /task-completion: 08.01 cycle=1ef7f94955904142b4b245c7066b5614 b30d66e21bac8daf4132287a69e60a5800f4773438d0d9b2f1f71a4ecd544b0c -->
+
+<a id="todo-08-02"></a>
+## 08.02 — Plan using a per-call dependency frontier rather than whole-queue rescans
+
+### Completion recorded 2026-09-16T21:17:11+00:00
+
+Canonical task: [08.02](TASKS.md#todo-08-02). Recorded without Git history.
+
+<!-- task-completion: 08.02 cycle=dcff194208f647e8a8a9b06098a622ea b44267b8ff8d8a8e6d35b654be5592a0a81c41f14844cd8fbb58a8cff2876450 -->
+Moved advisory forecasting into planning.py with a disposable per-call dependency frontier, missing-prerequisite counts, and deterministic heap ranking. Blockers/waits are prepared once and only affected dependants are released; deferred alternatives never unlock work. Twelve focused tests pass (verification/0.16.0/planner-after.json), including full response parity against the frozen 0.15.0 planner for 45 seeded graphs, both optional-policy modes, four forecast lengths, joint/partial completion, gates/sequences, all wait modes and the 391-task Plymux fixture. Deterministic work-count bounds pass and failed against the original. Shared blocker membership uses a set without changing output ordering. Six deep-graph cases and 46 inherited workflow cases also passed; final combined suite and measured performance are owned by G08.1.
+<!-- /task-completion: 08.02 cycle=dcff194208f647e8a8a9b06098a622ea b44267b8ff8d8a8e6d35b654be5592a0a81c41f14844cd8fbb58a8cff2876450 -->
+
+<a id="todo-08-03"></a>
+## 08.03 — Filter and paginate inventory before building detailed inspection rows
+
+### Completion recorded 2026-09-16T21:18:48+00:00
+
+Canonical task: [08.03](TASKS.md#todo-08-03). Recorded without Git history.
+
+<!-- task-completion: 08.03 cycle=9928d638ec15481ea16d04e948759db0 4df2ab4bfb90f2cd43cb8d1ab6af7286c2e5d88a1081d8a7e98f3ab2ce57841e -->
+Inventory now applies lifecycle/group/label/priority/literal-text filters, stable sorting and pagination to validated task references before constructing detailed detached rows. A one-result query hydrates one row rather than all 600; empty pages hydrate none, while total/matched counters and group errors remain truthful. Added the parser-validated description_start span and reused the existing whole-catalogue fence mask, eliminating repeat description parsing in inspection and edits. Ten new tests pass (verification/0.16.0/inventory-after.json), including 128 eager-reference combinations across archives/policy/Unicode/labels/sorting/pages, CRLF/fenced metadata, empty descriptions, re-edit offsets, and hidden-invalid-record validation. Four tests reproduced the previous redundant work. The twelve planner parity tests also pass with the change.
+<!-- /task-completion: 08.03 cycle=9928d638ec15481ea16d04e948759db0 4df2ab4bfb90f2cd43cb8d1ab6af7286c2e5d88a1081d8a7e98f3ab2ce57841e -->
+
+<a id="todo-08-04"></a>
+## 08.04 — Isolate context reports and ignore fenced group-heading examples
+
+### Completion recorded 2026-09-16T21:19:43+00:00
+
+Canonical task: [08.04](TASKS.md#todo-08-04). Recorded without Git history.
+
+<!-- task-completion: 08.04 cycle=06fbff122d83403b9bb7f4f59f247d2e f0f383bd5995da97961ac8d5e0434ded71de8c9bf0bfe8a2b292cdb3b21e12aa -->
+Detached members and edge-kind lists at Tracker._task_detail, so full context inspection cannot mutate a validated graph. Group introductions are located in the common offset-preserving fence mask and sliced from original Markdown, preventing fenced fake groups/anchors from replacing or truncating real context. Eight focused regressions pass (verification/0.16.0/context-after.json); seven exposed old failures/errors. Both raw UTF-8/CRLF context and subsequent status/plan/dependency results are preserved. Candidate source probes confirm all three reproduced correctness defects are repaired and the forecast/inventory work reductions are present; combined full-suite/installed delivery remains G08.1.
+<!-- /task-completion: 08.04 cycle=06fbff122d83403b9bb7f4f59f247d2e f0f383bd5995da97961ac8d5e0434ded71de8c9bf0bfe8a2b292cdb3b21e12aa -->
+
+<a id="todo-g08-1"></a>
+## G08.1 — Verify the combined hardening delivery and package measured evidence
+
+### Completion recorded 2026-09-16T21:54:13+00:00
+
+Canonical task: [G08.1](TASKS.md#todo-g08-1). Recorded without Git history.
+
+<!-- task-completion: G08.1 cycle=b20fbe64069f4fc1935dfca4420d16b7 506f66edd6d34aa24e93d1a11f08e0903db7a3f2e88a5fde26890b84bc2574c8 -->
+Combined hardening delivery verified: 08.01–08.04 reproduce and repair deep-DAG recursion, repeated forecast scans, eager inventory materialization, and context ownership/fence bugs. All 730 discovered tests passed in one uninterrupted full-suite invocation from a fresh candidate ZIP, with zero failures, errors or skips; see verification/0.16.0/full-suite.json and full-suite.log. The candidate verifier checked 617 packaged hashes/modes, fresh wrapper/venv reuse, strict tracker validation and the 35-command all-verb workflow; the suite exercised an isolated wheel built from the extracted sdist including the deep-catalogue scenario. All extracted inputs remained unchanged. The 692 original test methods and fixtures/seed/history are preserved; 38 methods were added. Differential verification includes 20,480 additional complete-response comparisons and all 24 sequential benchmark result identities. PERFORMANCE.md records query medians and limitations: the 1,000-item independent full forecast changed from 1766.440 ms to 5.049 ms over already parsed snapshots, not whole-CLI startup. Final packaging verifies identical tested runtime/test/build/docs inputs after recording this completion, with its exact archive report published alongside the ZIP. No aliases, verbs, runtime dependencies or state schema were added; 07.01 and G07.1 remain open for actual platform execution and final acceptance.
+<!-- /task-completion: G08.1 cycle=b20fbe64069f4fc1935dfca4420d16b7 506f66edd6d34aa24e93d1a11f08e0903db7a3f2e88a5fde26890b84bc2574c8 -->
+

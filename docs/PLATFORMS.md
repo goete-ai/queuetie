@@ -81,13 +81,12 @@ these services.
 
 ## This delivery's limitations
 
-The 0.15.0 work executes on Linux x86-64, Python 3.13.5 and Bash 5.2.37.
-A fresh `uv python install 3.11` attempt failed after retries because download-host
-DNS lookup failed; the setup log is retained in `verification/0.15.0/` in the
-complete ZIP. This is a setup failure, not a Python 3.11 test result. No macOS
-or Bash 3.2 runtime was executed. An offered remote-computer connection has not
-established any additional execution evidence.
+The 0.16.0 review and test environment is Linux x86-64, Python 3.13.5 and
+Bash 5.2.37. No Python 3.11 binary is installed here; the earlier failed download
+attempts remain in their original verification records. No macOS or Bash 3.2
+runtime was executed for this delivery. Targeted query fixes and a configured CI
+matrix cannot establish those platform results.
 
-Task 07.01 and final release gate G07.1 remain open. The locally verified labels
-work does not change or waive those platform acceptance requirements. Real
-runtime reports, not syntax parsing or configured CI jobs, must close them.
+Task 07.01 and final release gate G07.1 remain open. The new required hardening
+gate G08.1 is also an explicit prerequisite of G07.1. Real runtime reports, not
+syntax parsing, Linux measurements or configured CI jobs, must close 07.01.

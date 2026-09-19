@@ -22,6 +22,15 @@ macOS rows have not run here; a configured CI matrix is not a passing result.
 Task 07.01 and final release gate G07.1 remain pending. Optional Group 90 is not
 part of required acceptance.
 
+## Query hardening in 0.16.0
+
+Deep dependency graphs no longer depend on Python's recursion limit. Forecasts
+use a per-call dependency frontier, and filtered inventory pages build detailed
+rows only after selection. Working-context reports are detached from the internal
+graph and ignore fenced example headings when locating real group introductions.
+These changes keep the existing command vocabulary, file formats, scheduling
+policy and history. See the [review and measurement method](docs/HARDENING.md).
+
 ## Quick start
 
 The intended runtime contract is **Python 3.11 or later**, Bash, and a local POSIX

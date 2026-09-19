@@ -254,6 +254,31 @@
       "task": "90.04",
       "reason": "Evaluate cross-cutting classification against the actual 39-item self catalogue. Discovery, polish and packaging are delivered; no technical dependency on unexecuted macOS acceptance. Keep 07.01 and G07.1 open.",
       "at_commit": null
+    },
+    {
+      "task": "08.01",
+      "reason": "User-requested architectural review reproduced a deep-graph crash; repair this ready work while external platform verification remains deferred.",
+      "at_commit": null
+    },
+    {
+      "task": "08.02",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "08.03",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "08.04",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "G08.1",
+      "reason": "",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -570,6 +595,46 @@
         "recorded_at": "2026-09-16T20:08:18+00:00",
         "head": null
       }
+    ],
+    "08.01": [
+      {
+        "cycle": "1ef7f94955904142b4b245c7066b5614",
+        "digest": "b30d66e21bac8daf4132287a69e60a5800f4773438d0d9b2f1f71a4ecd544b0c",
+        "recorded_at": "2026-09-16T21:16:09+00:00",
+        "head": null
+      }
+    ],
+    "08.02": [
+      {
+        "cycle": "dcff194208f647e8a8a9b06098a622ea",
+        "digest": "b44267b8ff8d8a8e6d35b654be5592a0a81c41f14844cd8fbb58a8cff2876450",
+        "recorded_at": "2026-09-16T21:17:11+00:00",
+        "head": null
+      }
+    ],
+    "08.03": [
+      {
+        "cycle": "9928d638ec15481ea16d04e948759db0",
+        "digest": "4df2ab4bfb90f2cd43cb8d1ab6af7286c2e5d88a1081d8a7e98f3ab2ce57841e",
+        "recorded_at": "2026-09-16T21:18:48+00:00",
+        "head": null
+      }
+    ],
+    "08.04": [
+      {
+        "cycle": "06fbff122d83403b9bb7f4f59f247d2e",
+        "digest": "f0f383bd5995da97961ac8d5e0434ded71de8c9bf0bfe8a2b292cdb3b21e12aa",
+        "recorded_at": "2026-09-16T21:19:43+00:00",
+        "head": null
+      }
+    ],
+    "G08.1": [
+      {
+        "cycle": "b20fbe64069f4fc1935dfca4420d16b7",
+        "digest": "506f66edd6d34aa24e93d1a11f08e0903db7a3f2e88a5fde26890b84bc2574c8",
+        "recorded_at": "2026-09-16T21:54:13+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -790,6 +855,66 @@
       "digest": "790d0e2c04def2e44d9fab110b8c746c5cb1cddf3cbf3116fe651933a228477e",
       "request_id": null,
       "recorded_at": "2026-09-16T19:47:27+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "f6a4222f0b7743e9be0fcbbef4afc27e",
+      "task": "08.01",
+      "message": "Baseline source probes reproduced RecursionError on a 1,500-item valid chain; the same audit found forecasting/inventory redundant work and two context isolation defects. See verification/0.16.0/baseline-probes.json.\n",
+      "digest": "a02457bcf49c9508db4864c1c5087d73fb3f35c8bd776bbce2b4b4511ae8cc77",
+      "request_id": null,
+      "recorded_at": "2026-09-16T21:12:30+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "97390f46afe3443986b3cb7245caa440",
+      "task": "08.02",
+      "message": "The measured 600-task reference forecast scans pending units 604 times and makes 182,100 blocker queries. Preparing a per-call missing-prerequisite frontier and deterministic heap; the former planner is retained only as a test oracle so every response field can be compared.\n",
+      "digest": "cda30ae6c3b42d85c8c8d2d386c9e5d2f76d6ae23d11abdbb6ef51dcf510f8a9",
+      "request_id": null,
+      "recorded_at": "2026-09-16T21:16:13+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "d722f45ca71c465c95577f20821599ef",
+      "task": "08.03",
+      "message": "Inspection confirms full status rows (including deep-copied edge/history fields) are constructed for every live/archive task before filters and pagination. Preparing a lightweight task-reference selection pass, then hydrating only displayed rows. Description positions will reuse the parser-validated metadata closing boundary rather than reparsing fenced Markdown on each access.\n",
+      "digest": "2cb88bde7be87ee12fd215220f92d444b9eb3a57a97a39fd76e7c9a79b8076e3",
+      "request_id": null,
+      "recorded_at": "2026-09-16T21:17:14+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "629fd841105b448382225b365fef3e32",
+      "task": "G08.1",
+      "message": "All 38 new focused/integration tests passed. The sequential seven-sample query comparison has identical results for all 24 workload/query pairs; performance data and caveats are in verification/0.16.0/PERFORMANCE.md. About to verify a complete candidate ZIP with the full 730-case suite, real wrapper, and installed-wheel workflows; existing minimum-Python/macOS acceptance remains open.\n",
+      "digest": "4e490f5559591b386a244e2b10661d11b3b422297144930591c2c2b3598b877a",
+      "request_id": null,
+      "recorded_at": "2026-09-16T21:25:05+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "cf6653b98bbc4edbbab4c98ddaed537a",
+      "task": "G08.1",
+      "message": "Additional independent sweep passed 20,480 full-response comparisons across all 64 forward-edge four-node DAGs, every completion mask, five retained selection choices, four forecast lengths, and mixed waiting. The original 692 test methods, all Plymux fixtures and seed, original task definitions and prior completion/selection/note/lifecycle/deferral history are preserved. The complete 730-test run is still in progress; no platform acceptance is inferred.\n",
+      "digest": "9be5d434dcdbf86d2e67c330f9b472d0bfe34efc24ebc8c8e1ab256a144e781e",
+      "request_id": null,
+      "recorded_at": "2026-09-16T21:35:40+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

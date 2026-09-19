@@ -50,11 +50,13 @@ class Task:
     title_end: int
     metadata_start: int
     metadata_end: int
+    description_start: int
 
     @property
     def description(self):
-        match = META.search(structure_text(self.body))
-        return self.body[match.end():].strip() if match else ''
+        # The parser already validated the exact closing-marker position. Reuse
+        # that span rather than masking and scanning all prose on each access.
+        return self.body[self.description_start - self.start:].strip() if self.description_start >= 0 else ''
 
     @property
     def labels(self):
@@ -105,7 +107,7 @@ def read_tasks(path, *, metadata=True, text=None):
         expected = 'todo-' + ident.lower().replace('.', '-')
         require(anchor_index >= 0 and all_anchors[anchor_index][1] == expected,
                 f'{ident}: missing canonical anchor {expected}')
-        matches = list(META.finditer(structure_text(body)))
+        matches = list(META.finditer(visible[match.start():end]))
         if metadata:
             require(len(matches) == 1, f'{ident}: exactly one task metadata block required')
             require(not body[match.end() - match.start():matches[0].start()].strip(),
@@ -134,7 +136,8 @@ def read_tasks(path, *, metadata=True, text=None):
                             index, body.rstrip(), value, match.start(1), match.start(), end,
                             match.start(3), match.end(3),
                             match.start() + item_meta.start(1) if item_meta else -1,
-                            match.start() + item_meta.end(1) if item_meta else -1)
+                            match.start() + item_meta.end(1) if item_meta else -1,
+                            match.start() + item_meta.end() if item_meta else -1)
     malformed = [m.start() for m in re.finditer(r'^- \[[ xX]\] \*\*', visible, re.M)
                  if m.start() not in header_positions]
     require(not malformed, f'{path}: malformed canonical task heading')

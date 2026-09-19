@@ -723,7 +723,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 - [ ] **G07.1 — Accept the verified small-product release without optional scope creep**
 
-<!-- task: {"requires": ["07.03"], "after": [], "priority": 80, "unit": null} -->
+<!-- task: {"requires": ["07.03", "G08.1"], "after": [], "priority": 80, "unit": null} -->
 
 **Outcome:** The required product is complete, documented, installable and verified on every platform claimed for this release.
 
@@ -815,4 +815,92 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 **Verification and completion evidence:** For adoption, cover label normalization/duplicates, search intersections, Unicode, removals/restoration, comparison and unchanged scheduling. For deferral, document the actual usage evidence and the existing workflow that suffices.
 
 **Dependencies and boundaries:** Optional after delivered discovery, command-contract and packaging foundations. This independent evaluation does not waive real platform verification or final release acceptance under 07.01/G07.1. Do not expand into arbitrary custom fields, reports, workflow rules, assignees/permissions or an extensible project-management platform.
+
+## Sequence hardening — Measured architecture, performance, and correctness repairs
+
+<!-- sequence: {"items": ["08.01", "08.02", "08.03", "08.04", "G08.1"]} -->
+
+Source-driven maintenance on the 0.15.0 implementation. Preserve the public verbs, file authority, historical evidence, and scheduling semantics. Fix reproduced defects and use bounded, identical-input measurements rather than speculative framework expansion.
+
+## 08 — Tasks
+
+<a id="todo-08-01"></a>
+
+- [x] **08.01 — Validate deep dependency graphs without Python recursion**
+
+<!-- task: {"requires": ["01.06"], "after": [], "priority": 10, "unit": null} -->
+
+Outcome: valid finite dependency chains must not fail because of Python's call-stack limit; actual cycles retain useful edge diagnostics.
+
+Observed defect: verification/0.16.0/baseline-probes.json records RecursionError for 1,500 pending tasks ordered before their prerequisites.
+
+Implementation: replace recursive graph traversal with an explicit stack over the existing contracted work-unit graph. Preserve source order, joint-unit internal-requires handling, illegal internal ordering rejection, optional-group barriers, gate semantics, and actual task/kind cycle messages. Do not raise the interpreter recursion limit or cap the catalogue.
+
+Acceptance: forward and reverse deep acyclic graphs validate; a late deep back-edge yields a normal invalid-data error with the concrete cycle, not a traceback. Ordinary CLI checking supports the same input without writes.
+
+Verification: regression tests exceeding the default recursion depth, cycle diagnostics, a graph with disconnected branches and declared joint units; preserve existing graph tests. Record focused results before completion.
+
+<a id="todo-08-02"></a>
+
+- [x] **08.02 — Plan using a per-call dependency frontier rather than whole-queue rescans**
+
+<!-- task: {"requires": ["08.01"], "after": [], "priority": 10, "unit": null} -->
+
+Outcome: full and partial forecasts do work proportional to the pending dependency graph and emitted recommendations rather than repeated scans of all remaining tasks.
+
+Observed cost: the baseline 600-task forecast performs 604 pending scans and 182,100 blocker queries. This is redundant work, not a reason to truncate valid results.
+
+Implementation: prepare a disposable planner graph for one captured snapshot; maintain missing external prerequisite counts and deterministic priority ordering, releasing dependants when a whole pending work unit is hypothetically completed. Separate forecasting from Tracker snapshot validation. Do not cache across calls, advance Git/time, complete excluded tasks, or treat deferred alternatives as completed.
+
+Acceptance: preserve the complete plan object, not just task order: active priority, reconsidered waits, numeric priority and catalogue ties, source blockers, original ready labels, partially completed joint members, optional policy, short forecasts, mixed date/commit/indefinite alternatives, and after_forecast meaning must agree with the former semantics.
+
+Verification: differential checks against a test-only reference planner over seeded acyclic graphs and varied states; deterministic operation-count bounds; same-input medians on small, large, chained, and real Plymux catalogues. No wall-clock thresholds in ordinary regression tests.
+
+<a id="todo-08-03"></a>
+
+- [x] **08.03 — Filter and paginate inventory before building detailed inspection rows**
+
+<!-- task: {"requires": ["08.02"], "after": [], "priority": 10, "unit": null} -->
+
+Outcome: searching for one item or asking for a small page must not deep-copy and hydrate every task's dependencies, history, and eligibility first.
+
+Observed cost: a 600-task search matching one item materializes 600 full status rows. The parser also rediscovers descriptions that already have validated metadata positions.
+
+Implementation: filter and stably sort lightweight live/archive task references, calculate truthful total and matched counts, apply pagination, and only then construct detached normal-status rows for the requested page. Reuse parsed description boundaries rather than rerunning fence/metadata parsing per access. Avoid persistent mutable caches.
+
+Acceptance: inventory/status row equality, ordering (including archive times, Unicode and leading-zero identities), all filter combinations, group validation, counters, offsets, labels and current snapshot eligibility remain unchanged. Read-only filters neither query irrelevant deferral history nor bypass state validation. Preserve exact original Markdown, CRLF and fenced examples.
+
+Verification: parity tests over live/removed/optional/blocked/deferred items, zero and oversized pages, stable ties, Unicode search, and parser positions. Instrument row construction to require only displayed rows; compare bounded baseline/candidate measurements.
+
+<a id="todo-08-04"></a>
+
+- [x] **08.04 — Isolate context reports and ignore fenced group-heading examples**
+
+<!-- task: {"requires": ["08.03"], "after": [], "priority": 10, "unit": null} -->
+
+Outcome: inspection data cannot mutate an already validated graph, and full context must identify the real owning group rather than a code example.
+
+Observed defects: mutating members/dependency kinds returned by status(context=True) changes Tracker.units and Tracker.edges. A fenced fake group heading wins over the actual group introduction.
+
+Implementation: return detached nested membership/edge collections at the shared detail boundary. Locate group-context spans using the same offset-preserving fence mask as catalogue parsing, then slice the original text to retain formatting. Keep grouping independent of sequence ordering and task prerequisites.
+
+Acceptance: modifying any returned context membership or edge-kind list leaves future plan/status/impact unchanged. Fenced fake headings and anchors cannot redirect or truncate real group context, while actual prose and fenced example bytes remain intact. Normal command output remains compatible in shape.
+
+Verification: explicit before/after mutation checks, context with only a fenced fake heading, actual introductions containing fenced anchors/headings, CRLF and Unicode source preservation, and existing context/CLI regressions.
+
+<a id="todo-g08-1"></a>
+
+- [x] **G08.1 — Verify the combined hardening delivery and package measured evidence**
+
+<!-- task: {"requires": ["08.04"], "after": [], "priority": 10, "unit": null} -->
+
+Outcome: ship the graph, planning, inventory, and context repairs together without regressions or unverified performance claims.
+
+Scope: reuse focused defect/regression evidence; run the complete runnable test suite on the combined source, exercising the existing installed wheel built from its source distribution and actual wrapper workflows. Verify the exact final bundle's manifest, fresh extraction, tracker state, and public CLI results. Compare deterministic source ZIP rebuilds. Preserve all original test methods, original Plymux fixtures, previous completion messages, and frozen backlog seed.
+
+Performance acceptance: record same-environment medians, workload definitions/hashes, reference/candidate semantic agreement, and structural work-count reductions. Distinguish isolated in-process algorithm measurements from CLI end-to-end behavior; do not claim all commands accelerate by the same ratio.
+
+Tracking: all work must be added, selected, noted and completed through queuetie's CLI. Only evidence-supported items close. Keep 07.01 and G07.1 pending without pretending Linux execution establishes macOS, Bash 3.2, or minimum-Python acceptance.
+
+Verification artifacts: full suite log/structured case outcomes, focused tests, before/after probes and benchmark report, source/fixture preservation report, exact archive verification, and a short architecture/bug-fix rationale.
 

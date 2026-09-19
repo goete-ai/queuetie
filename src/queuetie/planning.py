@@ -1,0 +1,94 @@
+"""Disposable forecast frontier over one validated Tracker snapshot.
+
+Preparation reads each pending unit's blockers and waits once. Hypothetical
+completion releases only the affected prerequisite counts. No state, persistent
+cache, captured clock, or Git identity is changed by producing a forecast.
+"""
+from __future__ import annotations
+from copy import deepcopy
+from heapq import heapify, heappop, heappush
+from .deferrals import expiry_order, remaining_for_unit
+from .errors import require
+
+
+def forecast(tracker, count=None):
+    count = tracker.config.defaults['forecast_length'] if count is None else count
+    require(type(count) is int and count > 0, 'next count must be positive')
+    pending = tracker.pending_units()
+    pending_tasks = sum(map(len, pending.values()))
+    total_pending = len(tracker.tasks) - len(tracker.done)
+    current = tracker.active()
+    active_key = tracker.tasks[current['task']].key if current else None
+
+    # Blockers remain the ORIGINAL snapshot's explanatory rows in every output,
+    # even when a preceding forecast step virtually satisfies them. The frontier
+    # holds only counts, not an independently interpreted dependency policy.
+    blockers = {key: tracker.blockers(key) for key in pending}
+    waits = {key: tracker.unit_deferrals(key) for key in pending}
+    missing = {key: len(rows) for key, rows in blockers.items()}
+    dependants = {}
+    for key, rows in blockers.items():
+        for row in rows:
+            dependants.setdefault(row['task'], []).append(key)
+    deferred = {key for key, rows in waits.items() if any(r['state'] == 'deferred' for r in rows)}
+    priority = {key: min(tracker.tasks[i].metadata['priority'] for i in members)
+                for key, members in pending.items()}
+    position = {key: min(tracker.tasks[i].position for i in members) for key, members in pending.items()}
+    rank = {key: (key != active_key, not any(r['state'] == 'reconsider now' for r in waits[key]),
+                  priority[key], position[key], key) for key in pending}
+    ready = {key for key in pending if not missing[key]}
+    original_ready = ready - deferred
+    ready_rows = [{'unit': key, 'tasks': members, 'deferrals': waits[key]}
+                  for key, members in pending.items() if key in ready]
+    heap = [rank[key] for key in ready if key not in deferred or key == active_key]
+    heapify(heap)
+
+    def entry(key, members, *, fallback=False):
+        row = {'unit': key, 'tasks': members, 'titles': [tracker.tasks[i].title for i in members],
+               'ready_now': not fallback and key in original_ready, 'fallback': fallback,
+               'blockers': blockers[key], 'deferrals': waits[key], 'priority': priority[key]}
+        if fallback:
+            row['remaining_commits'] = remaining_for_unit(waits[key])
+        return row
+
+    entries = []
+    remaining = ''
+    for _ in range(count):
+        if not pending:
+            remaining = 'complete'
+            break
+        if not heap:
+            remaining = 'all ready work deferred' if ready else 'unmet prerequisites'
+            break
+        key = heappop(heap)[-1]
+        members = pending.pop(key)
+        ready.remove(key)
+        entries.append(entry(key, members))
+        # Each distinct prerequisite appears once in the original blocker list,
+        # even when multiple joint members name it or it has several edge kinds.
+        for ident in members:
+            for owner in dependants.get(ident, ()):
+                missing[owner] -= 1
+                if not missing[owner]:
+                    ready.add(owner)
+                    if owner not in deferred or owner == active_key:
+                        heappush(heap, rank[owner])
+    if not remaining:
+        remaining = 'more work' if pending else 'complete'
+
+    # Alternatives do NOT enter the frontier or release their dependants. Keep
+    # incomparable deferral clocks grouped by the same shared display policy.
+    if len(entries) < count:
+        candidates = [entry(key, members, fallback=True) for key, members in pending.items() if key in deferred]
+        candidates.sort(key=lambda row: (*expiry_order(row), row['priority'], position[row['unit']]))
+        entries.extend(candidates[:count-len(entries)])
+
+    deferred_rows = [dict(row, blockers=blockers[key]) for key, rows in waits.items() for row in rows]
+    deferred_rows.sort(key=lambda row: (*expiry_order(row), tracker.tasks[row['task']].position))
+    queue_status = ('active' if current else 'ready' if original_ready else
+                    'ineligible' if pending_tasks else 'drained')
+    return {'current': current, 'head': tracker.head, 'pending_tasks': pending_tasks,
+            'total_pending_tasks': total_pending, 'optional_excluded_pending': total_pending-pending_tasks,
+            'optional_policy': deepcopy(tracker.optional_policy), 'queue_status': queue_status,
+            'forecast': entries, 'deferred': deferred_rows, 'ready': ready_rows,
+            'after_forecast': remaining, 'advisory': True, 'optional_included': tracker.include_optional}

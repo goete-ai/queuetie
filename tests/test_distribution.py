@@ -261,6 +261,13 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertEqual(state['current']['task'], '02.01')
             self.assertEqual(len(state['completions']['01.01']), 2)
 
+            # G08.1: deep imported definitions and the optimized inspection path
+            # must work from the wheel built out of the delivered sdist as well.
+            from hardening_scenario import run_scenario as hardening_scenario
+            hardening = hardening_scenario([command], root / 'hardening acceptance', env=env)
+            self.assertTrue(hardening['passed'])
+            self.assertTrue(hardening['deep_cycle_rejected_without_traceback'])
+
             # G03.1: use exactly the same real-command scenario outside source imports.
             from discovery_scenario import run_scenario
             discovery = run_scenario([command], root / 'discovery acceptance', env=env)

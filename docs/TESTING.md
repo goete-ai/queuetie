@@ -1,4 +1,4 @@
-# Verification — queuetie 0.14.0
+# Verification — queuetie 0.16.0
 
 ## Run the tests
 
@@ -31,7 +31,7 @@ OS, architecture, shell and backend identities. A focused `--pattern` run is use
 during development but cannot masquerade as full-suite release evidence. See
 [platforms](PLATFORMS.md) and [packaging](RELEASING.md).
 
-This delivery's per-run logs and results live under `verification/0.14.0/` in the
+This delivery's per-run logs and results live under `verification/0.16.0/` in the
 complete ZIP. The final exact-ZIP report and full log accompany the archive rather
 than being inserted into the archive they identify. The embedded
 `BUNDLE-MANIFEST.json` binds every packaged input, including retained evidence,
@@ -263,3 +263,28 @@ public source/wrapper integration. The existing isolated distribution test now
 also runs `labels_scenario.py` using the installed wheel from the extracted sdist.
 No old test method or original Plymux fixture is removed. The final release log
 reports actually executed counts; real macOS/Python 3.11 rows remain unexecuted.
+
+## 0.16.0 architecture and query regression coverage
+
+`test_graph_scale.py` validates 2,500-task chains without changing the recursion
+limit, deep concrete cycle errors and a side-effect-free public CLI check.
+`test_planner_frontier.py` compares whole responses with the frozen test-only
+0.15.0 scan planner over seeded DAGs, partially completed joint work, all waiting
+modes, active selections, both optional-policy modes, gates and sequences, and
+the original 391-task Plymux fixture. Structural counters guard preparation work
+without imposing host-dependent elapsed-time thresholds.
+
+`test_inventory_frontier.py` compares filters/sorts/pages with the former eager
+inventory and checks detailed-row construction counts, lazy wait evaluation,
+validated description offsets, CRLF/Unicode/fence fidelity and complete input
+validation. `test_context_isolation.py` verifies detached reports and real group
+context in the presence of misleading fenced examples.
+
+`hardening_scenario.py` imports a 1,300-task dependency chain through the public
+CLI, checks its full forecast and one-item query, verifies group context, rejects
+a deep cycle without writes/tracebacks, and records an actual completion. It runs
+through the source CLI, fresh Bash wrapper and the wheel built from the extracted
+sdist by the existing distribution test. The full suite has 730 cases; executed
+counts/outcomes are recorded in the accompanying report, not inferred from this
+number. The benchmark driver and raw before/after samples are described in
+[HARDENING.md](HARDENING.md).

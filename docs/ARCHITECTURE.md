@@ -19,6 +19,25 @@ forecast. `rendering.py` generates only TODO. `evidence.py` merges completion
 messages into DONE while preserving existing handwritten notes and stable
 sections.
 
+`planning.py` owns a disposable per-call forecast frontier rather than repeatedly
+scanning all pending work. It uses Tracker's blocker and deferral semantics once
+per pending unit, retains their original explanatory rows, and decrements missing
+prerequisite counts when hypothetical completion releases named task IDs. A heap
+preserves the existing active/reconsideration/priority/catalogue rank. Deferred
+alternatives never enter the completion frontier. Nothing is cached across calls
+or written to project state; changed policy, source or snapshot clocks therefore
+need no new invalidation protocol. Graph validation uses an explicit DFS stack,
+not interpreter recursion; cycle errors retain concrete task/edge witnesses.
+
+Catalogue Task records include the validated description boundary. Repeated
+inspection slices that immutable body directly instead of rediscovering metadata.
+Inventory filters/sorts lightweight task references and builds detailed detached
+rows only for its final page, while totals describe the complete inventory.
+Working-context group boundaries are found in the same offset-preserving fenced
+code mask used by parsing, then rendered from the original Markdown bytes.
+All returned context membership and edge-kind lists are detached from the
+validated internal graph.
+
 `journal.py` parses exact managed payloads and their recorded provenance;
 `validation.py` owns evidence-aware project checks. `completion_state.py` validates
 the cycle ledger and receipt shape. `completion.py` coordinates identified cycles

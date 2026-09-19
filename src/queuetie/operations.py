@@ -180,8 +180,7 @@ def _edited_catalogue(tracker, ids, changes):
         if 'description' in changes:
             value = _description(changes['description'])
             if value.strip() != task.description:
-                match = META.search(structure_text(task.body))
-                start = task.start + match.end()
+                start = task.description_start
                 newline = '\r\n' if '\r\n' in task.body else '\n'
                 value = value.replace('\r\n', '\n').replace('\r', '\n').strip('\n')
                 value = value.replace('\n', newline)

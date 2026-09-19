@@ -84,6 +84,12 @@ No remaining items.
 
 No remaining items.
 
+### hardening — Measured architecture, performance, and correctness repairs
+
+5/5 complete.
+
+No remaining items.
+
 
 ## All remaining unsequenced tasks by group
 
