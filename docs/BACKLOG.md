@@ -1,0 +1,154 @@
+# Working on queuetie with queuetie
+
+The source-root [TASKS.md](../TASKS.md) is the authoritative, evolving backlog.
+[TODO.md](../TODO.md) is generated. [DONE.md](../DONE.md) preserves messages about
+actually verified work. The four Plymux files under tests/fixtures are historical
+regression inputs, not this project's task catalogue.
+
+## Inspect and continue
+
+Run these commands from the unpacked source root:
+
+```bash
+./queuetie status
+./queuetie status --sequence
+./queuetie status --sequence integrity
+./queuetie plan --next 10
+./queuetie status 01.01 --context
+./queuetie select 01.01
+```
+
+Only select an item when starting it. The delivered catalogue leaves future work
+unselected. After implementing an item and running its actual checks:
+
+```bash
+./queuetie done 01.01 --message-file /path/to/actual-implementation-notes.md
+./queuetie check --generated
+```
+
+The notes file must contain real results, not a copy of the task's acceptance
+criteria. The command records your claim; it does not run or certify tests.
+Inspect the next sequence member only after prerequisites are satisfied. Use
+`edit` to refine a definition, explicit `requires` for a capability prerequisite,
+and `edit --sequence NAME --items ...` to change sequence order deliberately.
+Do not hand-edit TODO or erase completion messages.
+
+## Sequence map
+
+| Sequence | Group | Purpose |
+| --- | --- | --- |
+| bootstrap | 00 | Delivered sequence support and creation of this backlog. |
+| integrity | 01 | Journals, validation, completion cycles, recovery, coherent reads, comparison. |
+| lifecycle | 02 | Impact analysis, reopen, restore, history. |
+| discovery | 03 | Complete inventory, search/filters, reverse dependencies. |
+| capture | 04 | Automatic IDs, simple onboarding, stdin, explicit editor. |
+| waiting | 05 | Reasoned indefinite waiting without Git. |
+| polish | 06 | JSON/error contracts, safe previews, defaults, shell completion. |
+| release | 07 | Platform evidence, distributions, documented small-product acceptance. |
+| followups | 90 | Optional date waiting, progress notes, explicit batches, demand-led labels. |
+
+Sequence membership is executable ordering, not just prose. Cross-sequence
+`requires` edges name the smallest usable prerequisite; independent work can
+proceed without finishing another entire sequence. Numeric group gates validate
+integrated delivery. They reuse valid focused evidence rather than imposing
+fixed-duration fuzzing, soaking, exhaustive combinations, or repeated broad audits.
+
+Group 90 is explicitly optional in task-policy.json. Its four items remain visible
+but outside the normal recommendation/completion path. Required work never depends
+on them. Labels require a real adopt/defer decision; their presence here is not an
+approval of custom fields or broader project management.
+
+## Initial creation and provenance
+
+`python3 scripts/seed_backlog.py --root /path/to/a/new/tracker --log /path/to/commands.jsonl`
+creates the frozen initial catalogue using **51 actual public CLI invocations**:
+init, nine sequence additions, 38 task additions, sync, check and status. Descriptions
+are passed as UTF-8 file inputs. The script never writes TASKS/TODO/DONE/state
+itself. Creation starts every task pending, including the bootstrap tasks; completion
+messages for actual delivered work are recorded separately with `done`.
+
+The bundled command transcript is [verification/backlog-commands.jsonl](../verification/backlog-commands.jsonl).
+The frozen [seed input](../scripts/backlog-seed.json) contains the detailed initial
+text, dependencies and feature-to-task coverage mapping. It is not a second live
+backlog and must not overwrite later task edits. The seeder deliberately refuses
+any initialized or partially initialized target, preserving existing files. After
+an interrupted seed, inspect partial progress and use normal commands; do not
+silently reset state or journal history. To rehearse creation, choose a fresh target.
+
+## Delivered versus planned
+
+0.4.0 implements named sequences and self-tracking, not the entire feature audit.
+Only Group 00 is marked complete after verification. All required Groups 01–07 and
+optional Group 90 start pending. Known 0.3.0 audit findings, including journal-aware
+checking, completion-cycle/recovery gaps and metadata comparison, have concrete
+owners here; passing the existing suite does not mean those future repairs exist.
+
+No hosted accounts, permissions, cloud synchronization, real-time collaboration,
+boards/Gantt/calendar/reminders/recurrence, time tracking/estimates, workload or
+productivity analytics, automatic task/test execution, AI agents, issue-service
+synchronization, plugins or arbitrary workflow scripting is planned as core work.
+Due dates and general checkbox import remain outside scope pending concrete need.
+Readable files and a dependable CLI are the extensibility mechanism.
+
+## Recommendation coverage
+
+This maps the original feature discussion to the canonical implementation owners.
+The seed contains the machine-readable form; status comes from TASKS, not this table.
+
+| Recommendation | Task owners |
+| --- | --- |
+| explicit sequences | [00.01](../TASKS.md#todo-00-01) |
+| self tracking | [00.02](../TASKS.md#todo-00-02) |
+| roadmap coverage | [00.02](../TASKS.md#todo-00-02) |
+| journal parser | [01.01](../TASKS.md#todo-01-01) |
+| journal integrity | [01.01](../TASKS.md#todo-01-01) |
+| journal aware check | [01.02](../TASKS.md#todo-01-02) |
+| manual completion policy | [01.02](../TASKS.md#todo-01-02) |
+| completion cycle identity | [01.03](../TASKS.md#todo-01-03) |
+| retry idempotence | [01.03](../TASKS.md#todo-01-03) |
+| completion recovery | [01.04](../TASKS.md#todo-01-04) |
+| publication receipts | [01.04](../TASKS.md#todo-01-04) |
+| coherent reads | [01.05](../TASKS.md#todo-01-05) |
+| read only contract | [01.05](../TASKS.md#todo-01-05) |
+| metadata comparison | [01.06](../TASKS.md#todo-01-06) |
+| sequence comparison | [01.06](../TASKS.md#todo-01-06) |
+| reopen impact | [02.01](../TASKS.md#todo-02-01) |
+| no implicit cascade | [02.01](../TASKS.md#todo-02-01) |
+| reopen | [02.02](../TASKS.md#todo-02-02) |
+| repeated completion | [02.02](../TASKS.md#todo-02-02) |
+| restore | [02.03](../TASKS.md#todo-02-03) |
+| identity retention | [02.03](../TASKS.md#todo-02-03) |
+| history inspection | [02.04](../TASKS.md#todo-02-04) |
+| provenance | [02.04](../TASKS.md#todo-02-04) |
+| inventory | [03.01](../TASKS.md#todo-03-01) |
+| status plan boundary | [03.01](../TASKS.md#todo-03-01) |
+| search | [03.02](../TASKS.md#todo-03-02) |
+| filters sort limits | [03.02](../TASKS.md#todo-03-02) |
+| reverse dependencies | [03.03](../TASKS.md#todo-03-03) |
+| sequence inspection | [03.03](../TASKS.md#todo-03-03) |
+| automatic ids | [04.01](../TASKS.md#todo-04-01) |
+| concurrent capture | [04.01](../TASKS.md#todo-04-01) |
+| simple onboarding | [04.02](../TASKS.md#todo-04-02) |
+| group child capture | [04.02](../TASKS.md#todo-04-02) |
+| stdin descriptions | [04.03](../TASKS.md#todo-04-03) |
+| stdin messages | [04.03](../TASKS.md#todo-04-03) |
+| editor workflow | [04.04](../TASKS.md#todo-04-04) |
+| non git deferral | [05.01](../TASKS.md#todo-05-01) |
+| indefinite waiting | [05.01](../TASKS.md#todo-05-01) |
+| machine errors | [06.01](../TASKS.md#todo-06-01) |
+| json contracts | [06.01](../TASKS.md#todo-06-01) |
+| consistent dry run | [06.02](../TASKS.md#todo-06-02) |
+| persistent defaults | [06.03](../TASKS.md#todo-06-03) |
+| shell completion | [06.04](../TASKS.md#todo-06-04) |
+| platform matrix | [07.01](../TASKS.md#todo-07-01) |
+| minimum python | [07.01](../TASKS.md#todo-07-01) |
+| macos verification | [07.01](../TASKS.md#todo-07-01) |
+| distribution verification | [07.02](../TASKS.md#todo-07-02) |
+| complete bundle | [07.02](../TASKS.md#todo-07-02) |
+| scope boundary | [07.03](../TASKS.md#todo-07-03) |
+| integrated acceptance | [07.03](../TASKS.md#todo-07-03) |
+| documentation | [07.03](../TASKS.md#todo-07-03) |
+| date deferral | [90.01](../TASKS.md#todo-90-01) |
+| progress notes | [90.02](../TASKS.md#todo-90-02) |
+| explicit batches | [90.03](../TASKS.md#todo-90-03) |
+| demand led labels | [90.04](../TASKS.md#todo-90-04) |

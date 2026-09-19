@@ -118,7 +118,7 @@ def _description(value):
     require(isinstance(value, str) and '\0' not in value, 'description must be UTF-8 text without NUL')
     visible = structure_text(value)
     require(not META.search(visible) and not HEADER.search(visible) and
-            not re.search(r'<!--\s*/?task:|^<a id=|^#{2,3} (?:G)?[0-9]{2} — ', visible, re.M),
+            not re.search(r'<!--\s*/?(?:task|sequence):|^<a id=|^## Sequence |^#{2,3} (?:G)?[0-9]{2} — ', visible, re.M),
             'description contains reserved task structure; put examples inside fenced code blocks')
     return value
 
@@ -175,7 +175,7 @@ def edit_task(root, ident, *, changes=None, description_file=None, include_optio
 
 
 def add_task(root, ident, *, title, description='', description_file=None, priority=100,
-             requires=(), after=(), unit=None, include_optional=False):
+             requires=(), after=(), unit=None, in_sequence=None, include_optional=False):
     require(isinstance(ident, str) and re.fullmatch(ID, ident),
             'ID must use a stable numbered form such as 01.01, 01.01.1, or G01.1')
     title = _title(title)
@@ -211,13 +211,16 @@ def add_task(root, ident, *, title, description='', description_file=None, prior
             visible = structure_text(text)
             heading = re.search(r'^## ' + re.escape(group) + r' — .*$', visible, re.M)
             if heading:
-                following = re.search(r'^## [0-9]{2} — ', visible[heading.end():], re.M)
+                following = re.search(r'^## (?:[0-9]{2} — |Sequence )', visible[heading.end():], re.M)
                 offset = heading.end() + following.start() if following else len(text)
                 before = text[:offset]
                 separator = newline * max(0, 2 - (len(before) - len(before.rstrip('\r\n'))) // len(newline))
                 text = before + separator + block + text[offset:]
             else:
                 text = text.rstrip('\r\n') + newline * 2 + f'## {group} — Tasks' + newline * 2 + block
+        if in_sequence is not None:
+            from .sequences import append_item
+            text = append_item(text, in_sequence, ident)
         updated = _updated(tracker, catalogue=text)
         require(ident in updated.tasks and len(updated.tasks) == len(tracker.tasks) + 1,
                 'new task was not parsed as a distinct canonical block')

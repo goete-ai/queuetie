@@ -2,3 +2,6 @@ include README.md CHANGELOG.md requirements.txt requirements-dev.txt queuetie .g
 recursive-include scripts *.py
 recursive-include tests *.py *.md *.json
 recursive-include docs *.md
+
+include TASKS.md TODO.md DONE.md task-state.json task-policy.json queuetie.toml
+recursive-include scripts *.json

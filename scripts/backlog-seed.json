@@ -1,0 +1,675 @@
+{
+  "schema": 1,
+  "purpose": "Frozen input for initial command-driven self-tracking; root TASKS.md becomes authoritative after creation.",
+  "sequences": [
+    {
+      "id": "bootstrap",
+      "group": "00",
+      "title": "Sequences and self-hosted planning",
+      "description": "Deliver and verify the small sequence prerequisite, then initialize queuetie’s own catalogue through its public CLI. Only these bootstrap items are eligible to be marked done in the 0.4.0 delivery; recording future work is not implementing it. Root TASKS.md is the evolving authority; scripts/backlog-seed.json is only the frozen creation input.",
+      "optional": false
+    },
+    {
+      "id": "integrity",
+      "group": "01",
+      "title": "Trustworthy journals, recovery, reads, and comparison",
+      "description": "First repair the concrete 0.3.0 audit findings. Establish journal parsing, evidence-aware checks, distinct completion cycles and recoverable publication before lifecycle consumers depend on them. Then make cooperating reads coherent and compare all authoritative metadata. No database, distributed lock service or fabricated historical evidence.",
+      "optional": false
+    },
+    {
+      "id": "lifecycle",
+      "group": "02",
+      "title": "Correct mistakes without losing history",
+      "description": "Implement impact inspection, reopening, restoration of the same archived identity and readable lifecycle history. Begin after the usable integrity interfaces named on each task, not an artificial wait for every unrelated integrity change. Preserve completion messages and require explicit choices for affected completed gates; never silently cascade.",
+      "optional": false
+    },
+    {
+      "id": "discovery",
+      "group": "03",
+      "title": "Find and inspect existing work",
+      "description": "Give status a searchable catalogue, including completed and removed items, then expose reverse dependencies and sequence-order explanations. Status describes what exists; plan recommends what to work on next. No resurrected synonyms, query language, saved-report subsystem or analytics platform.",
+      "optional": false
+    },
+    {
+      "id": "capture",
+      "group": "04",
+      "title": "Capture and author tasks with little bookkeeping",
+      "description": "Add safe automatic IDs, a three-task small-project workflow, composable standard input and explicit editor invocation. Advanced groups, gates and work units remain optional concepts. Explicit IDs and noninteractive commands stay available; descriptions never execute as code.",
+      "optional": false
+    },
+    {
+      "id": "waiting",
+      "group": "05",
+      "title": "Postpone work without requiring Git",
+      "description": "Make indefinite, reasoned postponement work in ordinary directories and Git checkouts while preserving the existing commit-based mode. External waits are deferral reasons, not a second dependency subsystem. Date-based waiting is an optional follow-up; due dates, reminders and schedulers are outside this core sequence.",
+      "optional": false
+    },
+    {
+      "id": "polish",
+      "group": "06",
+      "title": "Predictable CLI contracts and small conveniences",
+      "description": "Specify machine-readable results/errors, consistent safe previews, a few persistent defaults and shell completion. Reuse the same commands and validators as interactive work. Do not turn configuration into a rules engine or JSON output into a hosted API.",
+      "optional": false
+    },
+    {
+      "id": "release",
+      "group": "07",
+      "title": "Verify and document a complete small product",
+      "description": "Verify the declared Python/POSIX support matrix, installation and source distributions; then close a bounded user-workflow and scope crosswalk. Required delivery includes Groups 01–07 only. Optional Group 90 neither blocks release nor becomes approved implementation merely by appearing in the backlog. Stop expanding scope without a concrete user need.",
+      "optional": false
+    },
+    {
+      "id": "followups",
+      "group": "90",
+      "title": "Optional, demand-led improvements",
+      "description": "These lower-priority items are explicitly excluded by default. Date-based deferral, small progress notes and explicit batches may follow core delivery; labels require demonstrated need after search and grouping are usable. None enables deadlines, recurrence, discussions, custom fields or arbitrary workflows. Review priority between items rather than treating this list as a commitment.",
+      "optional": true
+    }
+  ],
+  "tasks": [
+    {
+      "id": "00.01",
+      "sequence": "bootstrap",
+      "title": "Add explicit named sequences to the existing command vocabulary",
+      "description": "**Outcome:** Represent real ordering in the authoritative catalogue, without introducing synonymous verbs or another database.\n\n**Implementation scope:**\n1. Store each sequence once in TASKS as a stable lowercase name, title, description and ordered list of live task IDs. Use add/edit/remove/status with an explicit sequence selector, and allow task creation to append to a named sequence in the same publication.\n2. Translate adjacent members into labeled ordering edges in the existing dependency graph. Enforce order during planning, selection and completion; reject cycles, duplicate membership, unknown IDs, incompatible joint units, optional-to-required dependencies and inconsistent completed prefixes.\n3. Preserve task definitions and DONE during sequence edits/removal. Require explicit membership edits before task retirement, expose ordered progress, and regenerate TODO using the existing writer lock and conflict checks.\n\n**Acceptance criteria:** New and installed CLIs can create, inspect, revise and remove a sequence. Invalid requests do not publish task or journal changes. No old command spellings or hidden aliases reappear.\n\n**Verification and completion evidence:** Run sequence graph/CLI tests, concurrent append and interruption regressions, the existing suite, and installed-package checks. Record actual results before completing this item; do not claim completion of the future lifecycle or integrity work.\n\n**Dependencies and boundaries:** This is the prerequisite explicitly requested for self-tracking. A sequence orders individual tasks; it is not a joint work unit, automatic task executor or new numeric group.",
+      "priority": 0,
+      "requires": [],
+      "after": []
+    },
+    {
+      "id": "00.02",
+      "sequence": "bootstrap",
+      "title": "Initialize and verify queuetie’s own detailed backlog through its CLI",
+      "description": "**Outcome:** The source root contains a working task catalogue, generated remaining-work view, completion journal, state and explicit optional policy created by queuetie itself.\n\n**Implementation scope:**\n1. Use init, add --sequence and add --in-sequence, with description-file inputs, to create every planned task and its actual dependency metadata. Retain the creation input and subprocess transcript so the method is reproducible without direct file generation.\n2. Cover every recommendation from the feature audit, including lower-priority ideas and deliberate exclusions. Give items concrete deliverables, acceptance criteria, focused verification obligations and dependency rationale; do not convert speculative labels or deadline management into core requirements.\n3. Keep unimplemented work pending. Record bootstrap completion via done with actual implementation/test evidence, keep future selection clear, and validate generated TODO plus sequence membership and acyclicity in a fresh extraction.\n\n**Acceptance criteria:** Every seed item is present once with its full description, ordered membership and declared prerequisites. Optional work is excluded from the normal plan; recording the roadmap does not claim any of its features are delivered.\n\n**Verification and completion evidence:** Exercise the real command-driven seeder in a disposable directory, verify its safe refusal to overwrite initialized data, check the source-root catalogue and generated view, and include all sources/tests/generated files in the bundle.\n\n**Dependencies and boundaries:** Depends on usable sequences. The frozen seed is reproducibility input only; subsequent implementation must edit root TASKS through queuetie, not rerun a generator over user changes.",
+      "priority": 0,
+      "requires": [
+        "00.01"
+      ],
+      "after": []
+    },
+    {
+      "id": "01.01",
+      "sequence": "integrity",
+      "title": "Parse and validate managed completion records without altering handwritten history",
+      "description": "**Outcome:** A reusable read-only journal parser distinguishes trustworthy managed records from ordinary Markdown and malformed evidence.\n\n**Implementation scope:**\n1. Parse task sections, managed opening/closing markers, recorded timestamps and commit provenance, and payload bytes without executing content or rewriting whitespace. Preserve separate treatment of handwritten notes, fenced examples and machine-managed content.\n2. Reject invalid UTF-8, duplicate/conflicting managed identities, mismatched or unterminated markers, malformed IDs and payload-hash mismatches with locations and task IDs. Specify normalization precisely so CRLF and non-ASCII evidence cannot create false integrity claims.\n3. Expose structured records to checking, lifecycle history and completion recovery. Missing historical provenance is explicitly unknown rather than inferred from filenames, present HEAD or the filesystem timestamp.\n\n**Acceptance criteria:** Valid mixed handwritten/managed journals round-trip untouched; altered managed payloads and structural corruption are observable errors. Read-only inspection changes neither bytes nor mtimes.\n\n**Verification and completion evidence:** Turn the audit’s altered-payload and non-UTF-8 DONE cases into focused failing-then-passing regressions. Cover fenced marker examples, duplicate headings, partial records, Unicode and CRLF, with assertions on diagnostics and unchanged input files.\n\n**Dependencies and boundaries:** The 0.3.0 audit established that check currently misses these failures. This item supplies the parser; 01.02 owns project validation policy and 02.04 owns presentation. It must not manufacture messages for manually checked tasks.",
+      "priority": 5,
+      "requires": [],
+      "after": []
+    },
+    {
+      "id": "01.02",
+      "sequence": "integrity",
+      "title": "Make check validate journal presence, managed evidence, and unresolved operations",
+      "description": "**Outcome:** A successful project check no longer overlooks missing or corrupted completion evidence or unfinished publication.\n\n**Implementation scope:**\n1. Use the journal parser to validate the configured DONE path, managed task identity references, recorded payload integrity and applicable state/journal consistency. Include configured nested paths and archived task identities rather than hard-coded filenames.\n2. Define clear diagnostics for manually checked/imported tasks with no machine-managed evidence. Provide an explicit strict-evidence mode where useful; distinguish unknown historical evidence from damage to a record whose existence is tracked.\n3. Keep generated-view checking separate from evidence checking while checking unresolved operation receipts in normal validation. Report recoverable interruption with a concrete safe action; never claim an incidental journal entry proves the current checkbox is correct.\n\n**Acceptance criteria:** The missing-DONE, altered-message and invalid-UTF-8 probes no longer silently pass the applicable checks. Imported or manual completions retain their truthful provenance and are not automatically rewritten.\n\n**Verification and completion evidence:** Exercise check and check --generated against fresh, manually edited, imported and interrupted projects. Assert exit codes, diagnostics, strict-mode behavior, configured paths and complete absence of filesystem mutations.\n\n**Dependencies and boundaries:** Depends on 01.01’s parser. Receipt checks grow with 01.04; this item must expose an integration seam rather than declaring recovery complete. Lifecycle history may legitimately include old completions on pending tasks.",
+      "priority": 5,
+      "requires": [
+        "01.01"
+      ],
+      "after": []
+    },
+    {
+      "id": "01.03",
+      "sequence": "integrity",
+      "title": "Give each completion cycle an identity distinct from message content",
+      "description": "**Outcome:** A retried completion is idempotent, while a genuine later completion records a new event even when the message is identical.\n\n**Implementation scope:**\n1. Represent completion cycles and operation identities explicitly in the file-based state/journal contract. Keep a payload digest for integrity, but stop treating that digest alone as the identity of all future completions.\n2. Define normal done, retry-after-success, interrupted retry and a later reopened cycle. Preserve the explicit no-message payload and required-message default; the tool records the supplied claim without certifying it.\n3. Retain earlier handwritten and managed evidence and identify old imported records honestly. No compatibility aliases or arbitrary migration framework are required; explicitly document the accepted on-disk contract and recovery expectations.\n\n**Acceptance criteria:** A second invocation for the same operation adds no duplicate record, but completion after a real reopen creates a second distinct record with an identical message or identical --no-message choice.\n\n**Verification and completion evidence:** Add focused same-message and no-message cycle tests, concurrent duplicate invocation, differing-message conflict tests and managed-payload corruption checks. Use an explicit cycle fixture until the public reopen consumer lands, then rerun through that command.\n\n**Dependencies and boundaries:** Depends on parsed journal identities and validation policy. 02.02 owns public reopening; this item defines the shared cycle mechanism without introducing a generic event-sourcing or undo platform.",
+      "priority": 5,
+      "requires": [
+        "01.02"
+      ],
+      "after": []
+    },
+    {
+      "id": "01.04",
+      "sequence": "integrity",
+      "title": "Recover interrupted completion publication from an explicit durable receipt",
+      "description": "**Outcome:** An interruption between DONE, TASKS, state and TODO is recognized and safely recoverable through sync or an exact retry.\n\n**Implementation scope:**\n1. Extend the existing receipt-based publication approach with completion intent, cycle/operation identity and exact before/after input identities. Validate the full proposal before publishing and preserve evidence-first checkbox ordering.\n2. Define recovery at every publication boundary, including failure after replacement/fsync. Readers diagnose pending work without recovering it; unrelated writes cannot accidentally finish another request. Exact retries converge once.\n3. Make sync inspect the receipt and roll forward only recognized generations. Refuse noncooperating editor conflicts, changed messages or mismatched config/policy without overwriting them; report what was committed and what remains.\n\n**Acceptance criteria:** The audit’s DONE-first interruption no longer leaves a silently accepted ambiguous project. Recovery does not mistake an old completion for a current one and never writes a completed checkbox before its intended evidence.\n\n**Verification and completion evidence:** Inject failures before and after each write for ordinary/no-message completions, run sync and exact retries, and verify one event, one checked task and a current TODO. Add conflicting editor generations, concurrent completions and reader-during-interruption cases.\n\n**Dependencies and boundaries:** Depends on cycle identity and journal validation. Reuse storage primitives and removal lessons; no database, transactional filesystem claim or automatic rollback of arbitrary editor changes.",
+      "priority": 5,
+      "requires": [
+        "01.03"
+      ],
+      "after": []
+    },
+    {
+      "id": "01.05",
+      "sequence": "integrity",
+      "title": "Give cooperating readers a coherent validated project snapshot",
+      "description": "**Outcome:** A single queuetie inspection cannot combine a catalogue from one publication with state or journal data from another.\n\n**Implementation scope:**\n1. Choose shared locking or validated snapshot retry against the actual publication protocol. Specify when a reader waits, retries or reports unresolved publication, and avoid introducing writes or new lock-file creation as a side effect of a read-only command.\n2. Capture TASKS, state, journal, config/policy and applicable Git identity consistently enough for status, plan, check and compare. Editor-driven changes that do not honor locks must be detected where possible with an honest remaining race boundary.\n3. Keep writer/editor interactions bounded and avoid deadlocks through nested operations or read-to-write upgrades. Reuse already captured inputs rather than repeatedly rereading files within one result.\n\n**Acceptance criteria:** Cooperating readers return one valid snapshot or an explicit recoverable conflict, not a mixed result or fabricated completion. Reading an unwritable initialized project remains supported where no mutation is required.\n\n**Verification and completion evidence:** Use synchronization barriers to pause a writer at each publication step while readers run; assert coherent results or documented diagnostics without arbitrary sleeps. Cover missing lock files, read-only directories, interrupted receipts and stable captured Git identity.\n\n**Dependencies and boundaries:** Depends on the completion receipt contract. Local POSIX filesystem semantics remain the supported boundary; distributed locking and arbitrary network-filesystem durability are not promised.",
+      "priority": 10,
+      "requires": [
+        "01.04"
+      ],
+      "after": []
+    },
+    {
+      "id": "01.06",
+      "sequence": "integrity",
+      "title": "Compare authoritative scheduling metadata and sequence order as well as task prose",
+      "description": "**Outcome:** Read-only comparison detects material definition, lifecycle and scheduling changes instead of ignoring metadata-only differences.\n\n**Implementation scope:**\n1. Compare priority, requires, after and joint-unit membership with defined set/order semantics, alongside titles, descriptions, task presence and completion state. Compare sequence names, titles, descriptions and member order now that sequences are authoritative.\n2. Remove normalization shortcuts that silently rewrite arbitrary TODO/TASKS text in user prose. Distinguish cosmetic formatting from semantic content with documented rules, and reject invalid incoming metadata rather than substituting defaults.\n3. Return deterministic structured differences and appropriate process status for identical, different and invalid inputs. Preserve both catalogues and do not apply a merge, rename identities or import an external issue service.\n\n**Acceptance criteria:** Priority-only, dependency-only, work-unit-only and sequence-order-only changes are reported. Equivalent metadata key ordering is not a false difference; prose filenames are not silently normalized into equivalence.\n\n**Verification and completion evidence:** Promote both audit comparison probes to regressions, then cover edge additions/removals, task removal, empty catalogues, sequences, Unicode/CRLF, malformed incoming records, reproducible JSON ordering and zero byte/mtime changes.\n\n**Dependencies and boundaries:** Depends on coherent snapshot reading. Comparison stays a focused inspection verb, not a bidirectional synchronization or merging framework. 06.01 owns shared machine-error formatting.",
+      "priority": 10,
+      "requires": [
+        "01.05"
+      ],
+      "after": []
+    },
+    {
+      "id": "G01.1",
+      "sequence": "integrity",
+      "title": "Verify the integrated evidence and recovery contract",
+      "description": "**Outcome:** Integrity checks, repeated completion, recoverable interruptions, coherent reads and metadata comparison operate together through the installed/public CLI.\n\n**Implementation scope:**\n1. Exercise the delivered public commands in a fresh directory and in a populated catalogue; reuse still-valid focused evidence from the preceding items instead of rerunning unrelated expensive tests.\n2. Check the combined file ownership contract: TASKS remains authoritative, TODO contains only appropriate pending work, DONE retains historical messages, and state has no unresolved publication receipt.\n3. Record the tested build, exact commands, outcomes and limitations. A missing runtime, platform, feature or required check is an explicit limitation and never passing evidence.\n\n**Acceptance criteria:** Close only when every implementation item in this numeric group and all listed prerequisites are complete. A planning document, mock-only test or passing isolated helper is not the integrated delivery.\n\n**Verification and completion evidence:** Run one mixed handwritten/managed catalogue through normal completion, duplicate retry, injected interruption plus sync, deliberate payload corruption and metadata-only comparison. Assert honest validation outcomes, no lost notes, no stale receipt and no false equivalence.\n\n**Dependencies and boundaries:** This is a bounded integration checkpoint, not a new feature, automatic certification service, fixed-duration soak or duplicate global audit. Add discovered defects to the owning group and rerun only invalidated evidence.",
+      "priority": 80,
+      "requires": [
+        "01.06"
+      ],
+      "after": []
+    },
+    {
+      "id": "02.01",
+      "sequence": "lifecycle",
+      "title": "Compute lifecycle impact and require explicit choices for affected completed claims",
+      "description": "**Outcome:** Before changing a completed task, queuetie can explain which completed dependants or gates would become inconsistent.\n\n**Implementation scope:**\n1. Traverse explicit prerequisites, durable ordering, automatic group gates and sequence edges using the same validated graph as planning. Keep explanatory paths and distinguish direct impact from transitive effects without inventing dependencies from prose links.\n2. Specify the affected-set policy for reopening: identify completion assertions that must be reconsidered, require explicit named decisions, and reject incomplete sets before any publication. Avoid assuming every downstream pending task needs a state change.\n3. Expose a reusable impact result for reopening and safe previews. Keep old completion evidence intact and account for completed prefixes of sequences, optional work and joint units.\n\n**Acceptance criteria:** No reopen operation can silently invalidate a passed group gate or sequence completion claim. The user sees the specific affected IDs and relationship kinds; arbitrary dependency trees are never silently reopened.\n\n**Verification and completion evidence:** Test diamond graphs, automatic/final gates, completed sequence suffixes, joint units, optional branches and no-impact cases. Assert deterministic affected sets, readable paths and refusal of omitted/conflicting decisions.\n\n**Dependencies and boundaries:** Depends on 01.04’s lifecycle-ready publication mechanism. This is an internal/public inspection capability supporting reopen, not a generic undo verb; actual checkbox changes belong to 02.02.",
+      "priority": 20,
+      "requires": [
+        "01.04"
+      ],
+      "after": []
+    },
+    {
+      "id": "02.02",
+      "sequence": "lifecycle",
+      "title": "Implement reopen with a reason, preserved evidence, and a new completion cycle",
+      "description": "**Outcome:** Completed work can return to pending through an explicit command without manual checkbox editing or destruction of its history.\n\n**Implementation scope:**\n1. Add the single precise reopen verb, with required nonempty rationale or an equally explicit policy for omission. Validate the target and any affected completed set using 02.01 before changing files.\n2. Preserve prior DONE records; record the reopen transition, advance the completion-cycle identity, update canonical checkboxes/state and regenerate TODO. Do not silently select reopened work or reset unrelated deferrals.\n3. Define retry, already-pending, unknown/removed ID, optional-task and interrupted-publication behavior. Reuse shared recovery and keep the real CLI and Python operation semantics aligned.\n\n**Acceptance criteria:** A done → reopen → done cycle records two distinct completions even with the same message or --no-message; exact retry of each operation remains idempotent. Required gate/sequence consistency is maintained and no unrelated item changes.\n\n**Verification and completion evidence:** Exercise the public command across ordinary tasks, group gates, affected completed sequence suffixes, manually imported completion and preserved historical notes. Inject interruption at each changed file, test recovery and verify messages remain required for ordinary done.\n\n**Dependencies and boundaries:** Depends on impact analysis and 01.03/01.04’s cycle/receipt contracts. This reverses completion, not removal; restore owns removed identities. No generic undo stack or automatic test execution.",
+      "priority": 20,
+      "requires": [
+        "02.01",
+        "01.04"
+      ],
+      "after": []
+    },
+    {
+      "id": "02.03",
+      "sequence": "lifecycle",
+      "title": "Restore a removed task as the same archived identity",
+      "description": "**Outcome:** A mistaken retirement is reversible without recycling its ID for unrelated work or losing removal history.\n\n**Implementation scope:**\n1. Add restore as the precise inverse of task removal. Recover the archived title, full description, metadata and historical completion state while retaining a durable removal/restoration trail and canonical link identity.\n2. Validate missing prerequisites, retired dependencies, existing task/tombstone collisions, groups/gates and sequence membership explicitly. Do not automatically recreate sequence membership dropped before removal or resurrect obsolete selection/deferral state.\n3. Publish the restored definition and state with conflict detection and recoverable intent; regenerate TODO where appropriate and leave existing completion notes untouched. Define exact retries and attempts to restore a never-removed/already-restored ID.\n\n**Acceptance criteria:** Restore recovers the original task identity and definition, not a new task sharing its number. Invalid dependency or identity conflicts refuse without partial writes; unrelated history and active selection survive.\n\n**Verification and completion evidence:** Round-trip pending and completed tasks with Unicode, CRLF, handwritten notes, archived deferral renewals and historical selections. Exercise missing dependencies, retained anchors, repeated restore and interruption recovery, then assert stable IDs and journal bytes.\n\n**Dependencies and boundaries:** Depends on explicit lifecycle transitions and safe publication. Restoration is not permission to reuse archived IDs or silently rebuild a removed planning sequence; any membership restoration needs an explicit valid placement.",
+      "priority": 20,
+      "requires": [
+        "02.02"
+      ],
+      "after": []
+    },
+    {
+      "id": "02.04",
+      "sequence": "lifecycle",
+      "title": "Expose completion and lifecycle history through status",
+      "description": "**Outcome:** A user can inspect recorded work, correction rationale and identity history without manually searching DONE or state JSON.\n\n**Implementation scope:**\n1. Add a history view under status for live, completed and removed tasks, using the journal parser and lifecycle records. Include actual messages, omission markers, timestamps, cycle/operation IDs and commit provenance only when recorded.\n2. Order events deterministically while preserving unknown/legacy provenance. Distinguish current lifecycle state from earlier completions; a reopened task can validly have historical completion evidence.\n3. Render readable human output and structured JSON without changing the description, rewriting DONE or claiming tests ran merely because a message says they did. Keep ordinary status concise unless history is requested.\n\n**Acceptance criteria:** The same ID remains inspectable across done, reopen, remove and restore, with all prior messages and reasons available. Missing historic fields are labeled unknown rather than synthesized.\n\n**Verification and completion evidence:** Test multi-cycle identical messages, no-message events, removal/restoration, mixed handwritten history, absent timestamps and malformed managed records. Verify display/JSON agreement and unchanged source bytes/mtimes.\n\n**Dependencies and boundaries:** Depends on delivered reopen/restore and parsed journal provenance. Progress notes are a separate optional feature; history must not introduce a threaded discussion, activity analytics system or second source of truth.",
+      "priority": 30,
+      "requires": [
+        "02.03",
+        "01.01"
+      ],
+      "after": []
+    },
+    {
+      "id": "G02.1",
+      "sequence": "lifecycle",
+      "title": "Verify correction and history through ordinary commands",
+      "description": "**Outcome:** Users can complete, explicitly reopen, retire and restore work while preserving trustworthy history and a valid dependency graph.\n\n**Implementation scope:**\n1. Exercise the delivered public commands in a fresh directory and in a populated catalogue; reuse still-valid focused evidence from the preceding items instead of rerunning unrelated expensive tests.\n2. Check the combined file ownership contract: TASKS remains authoritative, TODO contains only appropriate pending work, DONE retains historical messages, and state has no unresolved publication receipt.\n3. Record the tested build, exact commands, outcomes and limitations. A missing runtime, platform, feature or required check is an explicit limitation and never passing evidence.\n\n**Acceptance criteria:** Close only when every implementation item in this numeric group and all listed prerequisites are complete. A planning document, mock-only test or passing isolated helper is not the integrated delivery.\n\n**Verification and completion evidence:** Run a fresh CLI lifecycle scenario with a sequence and completed gate, an explicit affected-set decision, identical repeated completion messages, archived restoration and status history. Include one interruption/recovery and prove that no other task or handwritten note changed.\n\n**Dependencies and boundaries:** This is a bounded integration checkpoint, not a new feature, automatic certification service, fixed-duration soak or duplicate global audit. Add discovered defects to the owning group and rerun only invalidated evidence.",
+      "priority": 80,
+      "requires": [
+        "02.04"
+      ],
+      "after": []
+    },
+    {
+      "id": "03.01",
+      "sequence": "discovery",
+      "title": "Build a deterministic inventory of live and archived task records",
+      "description": "**Outcome:** Inspection has a complete catalogue rather than only a known-ID lookup or the planner’s forecast.\n\n**Implementation scope:**\n1. Create one read-only inventory representation for pending/done/removed identity and current eligibility attributes. Keep lifecycle state distinct from ready, blocked, active, deferred and excluded so filters do not conflate different concepts.\n2. Expose stable ID, title, description, group, priority, sequence, current completion and archive provenance from captured inputs. Archived records must remain distinguishable from pending work and must never enter the active plan.\n3. Define stable ordering and empty-result behavior, and reuse the single-item status implementation where appropriate without reparsing the entire catalogue for every row.\n\n**Acceptance criteria:** Every live and removed task appears exactly once in the appropriate inventory, with deterministic results and no false counts from groups, sequences or joint units. Plan remains solely advisory scheduling.\n\n**Verification and completion evidence:** Test mixed lifecycle and eligibility states, removed records, optional groups, current selections and sequences. Assert stable ordering, accurate totals, non-ASCII content and unchanged input bytes/mtimes.\n\n**Dependencies and boundaries:** Can begin after the usable coherent-reader contract, independently of completion of all lifecycle features. New history fields integrate when available; no list/show/why aliases or custom query language.",
+      "priority": 30,
+      "requires": [
+        "01.05"
+      ],
+      "after": []
+    },
+    {
+      "id": "03.02",
+      "sequence": "discovery",
+      "title": "Add title and description search, practical filters, and predictable result limits to status",
+      "description": "**Outcome:** Users can find forgotten tasks and inspect subsets without already knowing their IDs.\n\n**Implementation scope:**\n1. Extend status with text search over titles/descriptions and filters for lifecycle state and numeric group; include removed/completed records explicitly. Add priority bounds, stable sort choices and a result limit only as small composable options.\n2. Specify case/Unicode behavior, combination semantics and matching of archived descriptions. Keep plain text search literal unless a separately justified mode is introduced; do not silently treat input as a regular expression or expression language.\n3. Provide readable results and full structured JSON using the shared inventory, reporting total matched versus displayed when limited. Validate contradictory flags, malformed values and unknown groups predictably.\n\n**Acceptance criteria:** The user can find a phrase, inspect remaining work in a group, list completed/removed tasks and page through a limited result deterministically. Filters describe existence, not implied priority recommendations.\n\n**Verification and completion evidence:** Add CLI tests for combined filters, Unicode/case, absent phrases, title-only versus description matches, removed items, empty results, sort ties, zero/negative limits and JSON consistency. Reads must remain side-effect free.\n\n**Dependencies and boundaries:** Depends on 03.01 inventory. Use status rather than resurrecting redundant verbs; no joins, saved reports, query DSL or analytics dashboard. Labels remain demand-led optional work.",
+      "priority": 30,
+      "requires": [
+        "03.01"
+      ],
+      "after": []
+    },
+    {
+      "id": "03.03",
+      "sequence": "discovery",
+      "title": "Explain reverse dependencies, sequence position, and what a task would unblock",
+      "description": "**Outcome:** Inspection helps users understand the consequences of completing, editing or retiring an item.\n\n**Implementation scope:**\n1. Expose direct dependants and useful transitive impact paths with relationship kinds for requires, after, group gates and named sequence edges. Distinguish a direct dependant from one that becomes ready only after other prerequisites finish.\n2. Show sequence position and the next outstanding member without treating numeric ID order as execution order. Include current blockers and optional/excluded policy so readiness explanations agree with plan.\n3. Reuse lifecycle impact primitives where useful, keeping read-only dependency inspection separate from any mutation decision or cascade. Return deterministic human and JSON views under status.\n\n**Acceptance criteria:** What blocks this task and what this task would unblock agree with the same planner graph. A task with two unfinished prerequisites is not falsely advertised as immediately unlocked by completing just one.\n\n**Verification and completion evidence:** Cover diamonds, mixed edge kinds, final gates, independent sequences, removed IDs, optional branches and joint-unit boundaries. Verify direct/transitive distinction and consistency with a simulated completion forecast without writing the project.\n\n**Dependencies and boundaries:** Depends on searchable inventory and 02.01’s impact vocabulary, not on the whole lifecycle delivery gate. Do not add a separate blocker-management service, graph UI or redundant why command.",
+      "priority": 30,
+      "requires": [
+        "03.02",
+        "02.01"
+      ],
+      "after": []
+    },
+    {
+      "id": "G03.1",
+      "sequence": "discovery",
+      "title": "Verify catalogue discovery without changing scheduling semantics",
+      "description": "**Outcome:** Searchable status, ordered sequences and dependency explanations work together on a realistically populated catalogue.\n\n**Implementation scope:**\n1. Exercise the delivered public commands in a fresh directory and in a populated catalogue; reuse still-valid focused evidence from the preceding items instead of rerunning unrelated expensive tests.\n2. Check the combined file ownership contract: TASKS remains authoritative, TODO contains only appropriate pending work, DONE retains historical messages, and state has no unresolved publication receipt.\n3. Record the tested build, exact commands, outcomes and limitations. A missing runtime, platform, feature or required check is an explicit limitation and never passing evidence.\n\n**Acceptance criteria:** Close only when every implementation item in this numeric group and all listed prerequisites are complete. A planning document, mock-only test or passing isolated helper is not the integrated delivery.\n\n**Verification and completion evidence:** Run public CLI searches and combined filters across pending/done/removed/optional tasks; inspect a forgotten phrase and a reverse dependency. Compare status explanations with plan results and assert no changes to TASKS, DONE, state, policy or TODO.\n\n**Dependencies and boundaries:** This is a bounded integration checkpoint, not a new feature, automatic certification service, fixed-duration soak or duplicate global audit. Add discovered defects to the owning group and rerun only invalidated evidence.",
+      "priority": 80,
+      "requires": [
+        "03.03"
+      ],
+      "after": []
+    },
+    {
+      "id": "04.01",
+      "sequence": "capture",
+      "title": "Allocate stable automatic task IDs under the existing writer lock",
+      "description": "**Outcome:** Adding a task can omit its ID without creating duplicates or forcing users to manage a numbering scheme.\n\n**Implementation scope:**\n1. Define a deterministic numbered-ID allocator using the selected/default group. Inspect live IDs, archived identities and retained retirement anchors under the same writer lock used for insertion; preserve explicit numbered IDs as an intentional option.\n2. Make allocation and publication one operation that returns the actual assigned ID in human and JSON output. Concurrent additions cannot choose the same number; interrupted publication must provide an inspectable result or safe retry path without ID reuse.\n3. Handle multi-part IDs, numeric gaps and group exhaustion/invalid group values according to a documented narrow contract. Never renumber existing tasks or treat a missing state archive as permission to reuse a retained anchor.\n\n**Acceptance criteria:** A fresh project accepts add with only a title and returns a fresh stable ID. Concurrent creation and archived/tombstoned IDs cannot collide; explicit-ID behavior remains available.\n\n**Verification and completion evidence:** Run concurrent CLI additions, archives with missing gaps, retained anchors, explicit/automatic mixed usage, large IDs, Unicode titles and write-failure cases. Validate the reported ID against the real canonical block and generated TODO.\n\n**Dependencies and boundaries:** Depends on safe reader/publication foundations. Keep the existing numbered identity format; arbitrary ID schemes and importing every Markdown checkbox are not required.",
+      "priority": 40,
+      "requires": [
+        "01.04"
+      ],
+      "after": []
+    },
+    {
+      "id": "04.02",
+      "sequence": "capture",
+      "title": "Make a three-task project usable without learning gates or work units",
+      "description": "**Outcome:** The default capture workflow is simple while structured projects can still choose a group or parent deliberately.\n\n**Implementation scope:**\n1. Wire automatic IDs into add, documented defaults and example workflows. A user can initialize, capture three tasks, inspect them and complete one without specifying metadata, Git history, gates or joint units.\n2. Support explicit group selection coherently with numbered IDs and optional policy. Evaluate a small explicit child-of option for creating a fresh child identity only where it reduces actual bookkeeping; do not imply parent completion propagates to children.\n3. Preserve sequence append as an optional organization choice, reporting assigned identity and membership clearly. Validate conflicts between explicit ID, group, parent and sequence choices before any write.\n\n**Acceptance criteria:** The minimal workflow works offline from an ordinary directory, and advanced options do not change identity or create implicit dependencies. Group/child behavior is documented as identity organization, not a hidden workflow engine.\n\n**Verification and completion evidence:** Exercise the exact newcomer commands through the wrapper and installed CLI, plus conflicting explicit-ID/group/parent inputs, retired parent IDs, optional groups and sequence appends. Show returned IDs and the generated remaining-work view.\n\n**Dependencies and boundaries:** Depends on the allocator. Persistent customization belongs to 06.03; this item must have useful fixed defaults without requiring that later task. Parent convenience is bounded and should be omitted with an explicit rationale if not justified.",
+      "priority": 40,
+      "requires": [
+        "04.01"
+      ],
+      "after": []
+    },
+    {
+      "id": "04.03",
+      "sequence": "capture",
+      "title": "Read description and completion-message files from standard input with dash",
+      "description": "**Outcome:** Shell pipelines can supply rich task text without temporary user-managed files.\n\n**Implementation scope:**\n1. Treat the exact file argument - as stdin for descriptions and completion messages, preserving ordinary filesystem behavior for other paths. Apply the same UTF-8, NUL, reserved-structure and nonempty-message checks as inline/file input.\n2. Read stdin once and define behavior for noninteractive EOF, empty descriptions, empty required messages and competing stdin consumers. Do not prompt unexpectedly or interpret text as shell commands.\n3. Keep input acquisition outside the writer lock where appropriate, then validate against the captured current project before publication. Ensure slow or broken input cannot leave a partially created task or falsely completed checkbox.\n\n**Acceptance criteria:** A pipeline to done --message-file - records exactly the supplied message; add/edit description input behaves equivalently. An explicit --no-message remains the only normal omission choice for completion.\n\n**Verification and completion evidence:** Test piped Unicode, CRLF, empty input, invalid UTF-8/NUL, reserved markers, literal filenames that resemble options, broken pipes and slow input with a concurrent writer. Assert stdin/file equivalence and no mutation on rejection.\n\n**Dependencies and boundaries:** Depends on the capture path and safe publication. The audit’s literal-dash-file failure is the baseline reproducer. This does not introduce arbitrary import formats, interactive prompting or a shell execution engine.",
+      "priority": 40,
+      "requires": [
+        "04.02"
+      ],
+      "after": []
+    },
+    {
+      "id": "04.04",
+      "sequence": "capture",
+      "title": "Add explicit editor authoring with optimistic conflict detection",
+      "description": "**Outcome:** Long descriptions and completion messages can be authored in the user’s editor without holding up unrelated project writes.\n\n**Implementation scope:**\n1. Add an explicit editor option with a documented editor selection/argument policy. Create a private UTF-8 temporary file seeded with the appropriate text and invoke the editor without evaluating task content or unsafe shell interpolation.\n2. Release project locks before the interactive session. On successful editor exit, reload and compare the target identity/revision, validate text and publish through ordinary operations; detect concurrent target changes and retain useful recovery text instead of overwriting them.\n3. Define cancellation, unchanged input, nonzero editor exit, empty completion text, terminal absence and temporary-file cleanup. Preserve inline and stdin alternatives for automation; never launch an editor merely because a script omitted an argument.\n\n**Acceptance criteria:** Editor-driven edits/completion obey the same validation and evidence contracts as noninteractive input. Another writer can make progress during editing; conflicting target changes do not get silently replaced.\n\n**Verification and completion evidence:** Use deterministic fake-editor executables for argument spaces, Unicode, cancellation, failure, unchanged text and concurrent edits. Verify lock release with process barriers and verify no checkbox change after rejected editor output.\n\n**Dependencies and boundaries:** Depends on composable text acquisition and conflict-aware publication. This is not a full-screen task interface, editor plugin framework or command runner.",
+      "priority": 40,
+      "requires": [
+        "04.03",
+        "01.05"
+      ],
+      "after": []
+    },
+    {
+      "id": "G04.1",
+      "sequence": "capture",
+      "title": "Verify lightweight capture and composable authoring",
+      "description": "**Outcome:** A new user and a shell script can capture and maintain work without bookkeeping or unsafe interactive behavior.\n\n**Implementation scope:**\n1. Exercise the delivered public commands in a fresh directory and in a populated catalogue; reuse still-valid focused evidence from the preceding items instead of rerunning unrelated expensive tests.\n2. Check the combined file ownership contract: TASKS remains authoritative, TODO contains only appropriate pending work, DONE retains historical messages, and state has no unresolved publication receipt.\n3. Record the tested build, exact commands, outcomes and limitations. A missing runtime, platform, feature or required check is an explicit limitation and never passing evidence.\n\n**Acceptance criteria:** Close only when every implementation item in this numeric group and all listed prerequisites are complete. A planning document, mock-only test or passing isolated helper is not the integrated delivery.\n\n**Verification and completion evidence:** Run the minimal three-task workflow, simultaneous automatic additions, a piped description/message and a deterministic editor conflict. Check stable returned IDs, sequence membership, validation refusals, required completion evidence and clean temporary-file handling.\n\n**Dependencies and boundaries:** This is a bounded integration checkpoint, not a new feature, automatic certification service, fixed-duration soak or duplicate global audit. Add discovered defects to the owning group and rerun only invalidated evidence.",
+      "priority": 80,
+      "requires": [
+        "04.04"
+      ],
+      "after": []
+    },
+    {
+      "id": "05.01",
+      "sequence": "waiting",
+      "title": "Support indefinite reasoned deferral in ordinary and Git-backed projects",
+      "description": "**Outcome:** Users can intentionally postpone work until undefer even when the project has no Git history.\n\n**Implementation scope:**\n1. Add an explicit indefinite deferral mode and settle an unambiguous default without removing the separate commit-count mode. Persist the reason and mode; do not fabricate a commit or use task completions as elapsed commits.\n2. Integrate eligibility, current-work guards, forecast filler, status, history and generated TODO. Indefinite work must be visibly deferred without fake remaining-commit values; expired/rewritten Git history retains its existing reconsideration semantics.\n3. Keep undefer as the precise cancellation operation, preserve renewal/change history, and validate incompatible lifetime flags. External waits are reasons on the same feature, not a new blocker state or dependency type.\n\n**Acceptance criteria:** A non-Git directory supports defer-with-reason and explicit undefer. Pending deferred tasks are not counted as finished, active work is not silently abandoned, and neither planning nor sync silently resets the postponement.\n\n**Verification and completion evidence:** Test ordinary directories, unborn repositories, real history, rewritten history, mode changes, optional tasks, current units, dependent sequences and generated labels. Assert read-only live computation and preserved rationale through completion/removal where applicable.\n\n**Dependencies and boundaries:** Depends on 01.05’s coherent reads. Optional date waiting is 90.01; deadlines, recurring tasks, reminders and a scheduler are excluded.",
+      "priority": 40,
+      "requires": [
+        "01.05"
+      ],
+      "after": []
+    },
+    {
+      "id": "G05.1",
+      "sequence": "waiting",
+      "title": "Verify consistent postponement and reconsideration behavior",
+      "description": "**Outcome:** Deferral modes integrate with sequences and dependencies without requiring Git or inventing progress.\n\n**Implementation scope:**\n1. Exercise the delivered public commands in a fresh directory and in a populated catalogue; reuse still-valid focused evidence from the preceding items instead of rerunning unrelated expensive tests.\n2. Check the combined file ownership contract: TASKS remains authoritative, TODO contains only appropriate pending work, DONE retains historical messages, and state has no unresolved publication receipt.\n3. Record the tested build, exact commands, outcomes and limitations. A missing runtime, platform, feature or required check is an explicit limitation and never passing evidence.\n\n**Acceptance criteria:** Close only when every implementation item in this numeric group and all listed prerequisites are complete. A planning document, mock-only test or passing isolated helper is not the integrated delivery.\n\n**Verification and completion evidence:** Run indefinite defer/undefer in a no-Git project and commit-based expiry in an isolated repository. Compare plan, status and generated TODO across dependent sequence steps, blocked work and optional groups; no deferred task may unlock a dependant through forecast filler.\n\n**Dependencies and boundaries:** This is a bounded integration checkpoint, not a new feature, automatic certification service, fixed-duration soak or duplicate global audit. Add discovered defects to the owning group and rerun only invalidated evidence.",
+      "priority": 80,
+      "requires": [
+        "05.01"
+      ],
+      "after": []
+    },
+    {
+      "id": "06.01",
+      "sequence": "polish",
+      "title": "Specify and implement stable JSON success and error contracts",
+      "description": "**Outcome:** Scripts can distinguish ordinary workflow failures without parsing English prose or losing process-status meaning.\n\n**Implementation scope:**\n1. Define a small documented error-code vocabulary for unknown identity, invalid arguments/data, unmet prerequisites, conflicts and pending recovery. Choose one JSON error stream/envelope policy and apply it consistently when --json is requested.\n2. Document success shapes by command/view, including actual created IDs, lifecycle state versus eligibility, sequence order, preview outcomes and partial-publication diagnostics. Keep deterministic ordering and explicit nullable/unknown provenance.\n3. Preserve sensible exit codes for success, comparison difference, no eligible recommendation and invalid/error outcomes. Keep usage validation ahead of project access, avoid raw tracebacks for user errors and preserve broken-pipe behavior.\n\n**Acceptance criteria:** Automation can distinguish a missing ID from a dependency block or publication conflict using stable structured fields. Human output remains readable; JSON output contains no accidental status chatter or aliases.\n\n**Verification and completion evidence:** Test every canonical command’s JSON success and failure paths, unknown flags before project discovery, empty results, comparison differences, non-UTF-8 inputs and recovery conflicts. Exercise console script and module invocation with captured stdout/stderr and exit codes.\n\n**Dependencies and boundaries:** Depends on stable integrity contracts, not a whole new server interface. No HTTP API, SDK framework, agent-specific protocol or schema registry; document a small versioned contract and intentional changes.",
+      "priority": 50,
+      "requires": [
+        "01.06"
+      ],
+      "after": []
+    },
+    {
+      "id": "06.02",
+      "sequence": "polish",
+      "title": "Provide side-effect-free previews for consequential catalogue and lifecycle changes",
+      "description": "**Outcome:** Users can inspect exactly what will change before applying an edit, completion, reopening or restoration.\n\n**Implementation scope:**\n1. Extend the existing removal preview pattern across consequential mutations, including sequence membership/order edits and the implemented lifecycle transitions. Use the same validation/proposal logic as actual execution rather than a separate approximate path.\n2. Report affected IDs, fields/files, order/dependency/gate consequences and message/omission behavior. Do not create tracker files, temporary evidence, receipts, selections or lock files solely to preview; do not recover an unrelated interrupted operation.\n3. Revalidate inputs when applying after a preview, since a preview is not a reservation or authorization token. Make stale-editor and pending-receipt cases explicit, and align machine output with 06.01.\n\n**Acceptance criteria:** Every preview either explains a valid proposed change or refuses with the same meaningful conflict as the actual command, while all project bytes/mtimes remain unchanged. Application checks the current generation again.\n\n**Verification and completion evidence:** Snapshot files/mtimes before each preview across valid, invalid, removed/complete, optional, affected-gate and sequence cases. Change the target after preview and assert safe rejection or recomputed validation, never blind publication.\n\n**Dependencies and boundaries:** Depends on implemented reopen/restore and structured output. Do not add a general transaction scripting language, implicit batch selection or durable preview reservation system.",
+      "priority": 50,
+      "requires": [
+        "06.01",
+        "02.03"
+      ],
+      "after": []
+    },
+    {
+      "id": "06.03",
+      "sequence": "polish",
+      "title": "Persist only useful project defaults with clear precedence",
+      "description": "**Outcome:** A project can choose forecast length, new-task priority and default group without repeating flags or maintaining a policy framework.\n\n**Implementation scope:**\n1. Extend queuetie.toml with these narrowly scoped defaults, validating types/ranges and documenting explicit CLI override versus project default versus built-in fallback. Do not overload optional-group policy or sequence membership as a hidden default.\n2. Apply the forecast default consistently to plan, sync, check --generated and mutations that refresh TODO so a customized forecast does not make ordinary updates immediately stale.\n3. Apply capture defaults only to new tasks; changing configuration must not rewrite existing priority, group, identity or history. Reject invalid settings before publication and preserve user formatting where configuration mutation is offered.\n\n**Acceptance criteria:** Configured defaults affect the intended operation only, CLI overrides win, and generated-view validation agrees with the view produced by ordinary mutations. Existing task definitions never change merely because defaults changed.\n\n**Verification and completion evidence:** Cover absent, explicit and invalid values, zero/negative lengths, boolean-as-integer rejection, nested paths, conflicting overrides and repeated initialization. Include a full add/done/sync/check cycle using a nondefault forecast length.\n\n**Dependencies and boundaries:** Depends on capture and the small CLI result contract. Limit scope to these actual defaults; no templating language, inherited workspace hierarchy, custom policy expressions or arbitrary configuration editor.",
+      "priority": 60,
+      "requires": [
+        "06.02",
+        "04.02"
+      ],
+      "after": []
+    },
+    {
+      "id": "06.04",
+      "sequence": "polish",
+      "title": "Ship lightweight shell completion for supported commands and identities",
+      "description": "**Outcome:** Interactive users can discover current verbs, flags and relevant task/sequence IDs without a new UI.\n\n**Implementation scope:**\n1. Provide completion for the documented supported shells with a small maintenance surface. Complete canonical verbs/options only and offer task IDs or sequence names appropriate to the object selector and operation.\n2. Read identities through an intentionally read-only interface, preserving quoting, spaces and current project discovery. Empty/uninitialized/corrupt projects must fail quietly without initializing files, repairing state or executing descriptions.\n3. Document explicit installation/removal of completion assets and include them in relevant source packages. Keep completion optional and independent of the Bash wrapper’s environment bootstrap where repeated startup would be costly.\n\n**Acceptance criteria:** Tab completion recognizes the actual parser vocabulary and does not suggest removed spellings. Identity suggestions are safe and relevant, and completion never changes tracker data or executes external task content.\n\n**Verification and completion evidence:** Check script syntax with available shells, test fixture completions for flags/tasks/sequences and paths with spaces, verify no writes, and compare suggested verbs with COMMANDS. State shells/platforms not executed instead of claiming universal support.\n\n**Dependencies and boundaries:** Depends on settled command/default behavior. No interactive dashboard, full-screen TUI, editor integration suite or plugin mechanism; additional shells need a concrete maintenance justification.",
+      "priority": 60,
+      "requires": [
+        "06.03"
+      ],
+      "after": []
+    },
+    {
+      "id": "G06.1",
+      "sequence": "polish",
+      "title": "Verify the documented command contract for people and scripts",
+      "description": "**Outcome:** Structured results, previews, configured defaults and optional shell completion are mutually consistent and remain a small CLI.\n\n**Implementation scope:**\n1. Exercise the delivered public commands in a fresh directory and in a populated catalogue; reuse still-valid focused evidence from the preceding items instead of rerunning unrelated expensive tests.\n2. Check the combined file ownership contract: TASKS remains authoritative, TODO contains only appropriate pending work, DONE retains historical messages, and state has no unresolved publication receipt.\n3. Record the tested build, exact commands, outcomes and limitations. A missing runtime, platform, feature or required check is an explicit limitation and never passing evidence.\n\n**Acceptance criteria:** Close only when every implementation item in this numeric group and all listed prerequisites are complete. A planning document, mock-only test or passing isolated helper is not the integrated delivery.\n\n**Verification and completion evidence:** Use a nondefault project to preview/edit/complete work, validate TODO, inspect JSON failures and invoke available shell completions. Check exact parser vocabulary, absence of old aliases, stable IDs and no side effects from previews or completion lookup.\n\n**Dependencies and boundaries:** This is a bounded integration checkpoint, not a new feature, automatic certification service, fixed-duration soak or duplicate global audit. Add discovered defects to the owning group and rerun only invalidated evidence.",
+      "priority": 80,
+      "requires": [
+        "06.04"
+      ],
+      "after": []
+    },
+    {
+      "id": "07.01",
+      "sequence": "release",
+      "title": "Run a modest supported-platform and minimum-Python verification matrix",
+      "description": "**Outcome:** The declared Python 3.11+ POSIX support contract is backed by executed evidence instead of a single interpreter claim.\n\n**Implementation scope:**\n1. Add a maintainable Linux/macOS verification matrix covering the minimum Python version and an explicitly chosen supported newer interpreter. Exercise the real suite, writer locks, file replacement, wrapper bootstrap and isolated installed package where those facilities exist.\n2. Inventory test prerequisites and distinguish runnable tests, genuine skips and environmental setup failures. Do not hide a failing test behind an unconditional platform skip or describe an unavailable macOS runner as a pass.\n3. Keep expensive compatibility campaigns out of every tiny change: use focused regressions during implementation and a bounded matrix at release. Record exact interpreter/OS versions and independently executed results.\n\n**Acceptance criteria:** At least the supported minimum runtime and a real macOS execution are evidenced before claiming the corresponding support row. Unexecuted rows remain explicit release limitations, not inferred successes.\n\n**Verification and completion evidence:** Run documented commands on available runners, retain concise logs and exercise a clean installation plus the Bash wrapper from a path containing spaces. Reuse stable source-fixture tests; investigate platform-specific failures rather than deleting coverage.\n\n**Dependencies and boundaries:** May be prepared after bootstrap, independently of feature implementation; final delivery verifies current code. Native Windows and arbitrary network filesystems are not promised, and no benchmark campaign is required.",
+      "priority": 70,
+      "requires": [
+        "00.01"
+      ],
+      "after": []
+    },
+    {
+      "id": "07.02",
+      "sequence": "release",
+      "title": "Verify complete source distributions and isolated installation without bundled runtime cruft",
+      "description": "**Outcome:** Every release can be installed and tested from its delivered source bundle without depending on the author’s checkout.\n\n**Implementation scope:**\n1. Ensure source ZIP/sdist contain all runtime modules, tests, original fixtures, documentation, requirements, executable wrapper and self-tracking files. Keep virtual environments, caches, local locks, build products and unrelated historical release dumps out.\n2. Build/install the package in isolation and exercise current canonical commands, sequences, lifecycle and configured paths with no source PYTHONPATH leakage. Verify launcher permissions, dependency declarations and offline behavior when runtime requirements are empty.\n3. Retain compact build/test evidence and input hashes tied to the actual final source, and verify the final archive by fresh extraction. Don’t silently invent a license or claim coverage for optional tools not present.\n\n**Acceptance criteria:** A fresh extraction runs the documented tests and wrapper, and an isolated installed package runs outside the source tree. The bundle includes authoritative self-tracking state without executable environment artifacts.\n\n**Verification and completion evidence:** Build a source distribution and wheel, inspect members/modes, install into a fresh venv, run representative workflows and verify hashes. Check original Plymux fixture bytes and that the installed wheel does not accidentally ship project-specific test data.\n\n**Dependencies and boundaries:** Depends on the platform harness, with final workflow exercise repeated after feature gates. Source/test completeness is the goal, not a release manager, package registry publisher or automatic updater.",
+      "priority": 70,
+      "requires": [
+        "07.01"
+      ],
+      "after": []
+    },
+    {
+      "id": "07.03",
+      "sequence": "release",
+      "title": "Close the core usability crosswalk and document the deliberate product boundary",
+      "description": "**Outcome:** Queuetie has an evidence-backed small-product finish line rather than an expanding checklist of unrelated capabilities.\n\n**Implementation scope:**\n1. Map each required recommendation to its delivered command behavior, focused tests and actual completion record. Include capture, search, reverse dependencies, correction/history, waiting, previews/errors, defaults and installation; identify any remaining gap explicitly.\n2. Document a newcomer workflow and a maintainers’ workflow using only canonical verbs. Explain TASKS/TODO/DONE ownership, sequences versus groups/joint units, lifecycle inverses, evidence limits, recovery actions and optional policy.\n3. State deliberate exclusions: hosted accounts/permissions/cloud sync, realtime collaboration, Kanban/Gantt/calendar/reminders/recurrence, estimates/time tracking/workload analytics, automatic task or test execution, AI agents, issue-service sync, plugins and arbitrary workflow scripting. Readable files and a composable CLI are the extension boundary.\n\n**Acceptance criteria:** Every required capability has a real owner and verification; all unfinished optional ideas remain labeled optional. No documentation example suggests a planned flag is implemented, and no unexecuted test is reported as passing.\n\n**Verification and completion evidence:** Run the documented end-to-end CLI workflows from a fresh source extraction and isolated install, check local documentation links and help examples, inspect the capability-to-task crosswalk, and confirm the default plan excludes Group 90.\n\n**Dependencies and boundaries:** Depends on required feature gates and package verification. Defer deadlines and arbitrary checkbox imports until concrete need; labels remain demand-led. Close the small product and stop adding scope without new evidence.",
+      "priority": 80,
+      "requires": [
+        "07.02",
+        "G01.1",
+        "G02.1",
+        "G03.1",
+        "G04.1",
+        "G05.1",
+        "G06.1"
+      ],
+      "after": []
+    },
+    {
+      "id": "G07.1",
+      "sequence": "release",
+      "title": "Accept the verified small-product release without optional scope creep",
+      "description": "**Outcome:** The required product is complete, documented, installable and verified on every platform claimed for this release.\n\n**Implementation scope:**\n1. Exercise the delivered public commands in a fresh directory and in a populated catalogue; reuse still-valid focused evidence from the preceding items instead of rerunning unrelated expensive tests.\n2. Check the combined file ownership contract: TASKS remains authoritative, TODO contains only appropriate pending work, DONE retains historical messages, and state has no unresolved publication receipt.\n3. Record the tested build, exact commands, outcomes and limitations. A missing runtime, platform, feature or required check is an explicit limitation and never passing evidence.\n\n**Acceptance criteria:** Close only when every implementation item in this numeric group and all listed prerequisites are complete. A planning document, mock-only test or passing isolated helper is not the integrated delivery.\n\n**Verification and completion evidence:** Reuse the current required-group, platform and distribution evidence; run one clean-source user workflow and verify the final bundle manifest. List limitations and optional pending work explicitly, with no duplicate broad soak or hidden future core obligation.\n\n**Dependencies and boundaries:** This is a bounded integration checkpoint, not a new feature, automatic certification service, fixed-duration soak or duplicate global audit. Add discovered defects to the owning group and rerun only invalidated evidence.",
+      "priority": 80,
+      "requires": [
+        "07.03"
+      ],
+      "after": []
+    },
+    {
+      "id": "90.01",
+      "sequence": "followups",
+      "title": "Optionally support simple defer-until dates without a scheduler",
+      "description": "**Outcome:** A future command can make postponed work eligible on a chosen date without turning the tracker into a reminder service.\n\n**Implementation scope:**\n1. Define an explicit ISO-date waiting mode and deterministic timezone/day-boundary semantics, with a clock seam for tests. Evaluate eligibility only when a command runs; no daemon or background notification is implied.\n2. Integrate date waiting with reason/history, explicit undefer, current-work guards, optional groups, sequences and plan/TODO labels. Do not represent a future date as guessed remaining commits or age it when tasks complete.\n3. Reject ambiguous/invalid dates and conflicting duration modes. Document that defer-until means do not select before this date, not must finish by this date.\n\n**Acceptance criteria:** When explicitly adopted, before/on/after-date behavior is clear and consistent without an always-running process. Required product delivery remains complete without this optional capability.\n\n**Verification and completion evidence:** Use a fake clock for day boundaries, leap dates, timezone transitions and renewal/cancellation; test non-Git projects, dependent sequences and read-only status/plan. Record real command examples and never claim reminders are delivered.\n\n**Dependencies and boundaries:** Optional and excluded by default; implement only after core waiting and release. Due dates, calendars, reminders and recurrence remain out of scope.",
+      "priority": 200,
+      "requires": [
+        "G07.1",
+        "G05.1"
+      ],
+      "after": []
+    },
+    {
+      "id": "90.02",
+      "sequence": "followups",
+      "title": "Optionally append small progress notes without changing definitions or completion state",
+      "description": "**Outcome:** Users can record a useful progress observation without replacing the task description or claiming work is done.\n\n**Implementation scope:**\n1. Choose one nonduplicative note operation or mode after checking the existing verb responsibilities. Require a task identity and explicit text; support the shared text-input validators rather than a parallel parser.\n2. Store append-only notes with recorded provenance and expose them in status history. Preserve removal/restoration history and distinguish notes from completion evidence or reopening rationale.\n3. Define idempotence/retry and interruption behavior, unknown/retired target handling and note visibility. Do not silently append notes from arbitrary logs or perform notifications.\n\n**Acceptance criteria:** An adopted note workflow preserves the canonical description and checkbox, is inspectable through history, and cannot be mistaken for completion. Core release does not wait on this feature.\n\n**Verification and completion evidence:** Test repeated notes, Unicode, stdin/file input, concurrent append, removed/restored identities and interrupted publication. Assert unchanged task definitions/checkmarks, no lost existing evidence and truthful event kind/provenance.\n\n**Dependencies and boundaries:** Optional after core history and release; this is not threaded discussion, mentions, attachments, comments hosting, activity analytics or a general messaging subsystem.",
+      "priority": 210,
+      "requires": [
+        "G07.1",
+        "02.04"
+      ],
+      "after": []
+    },
+    {
+      "id": "90.03",
+      "sequence": "followups",
+      "title": "Optionally apply narrowly scoped batch changes to explicitly named IDs",
+      "description": "**Outcome:** A repetitive edit or transition can target a deliberate named set without hidden search-based bulk mutation.\n\n**Implementation scope:**\n1. Identify the small operations that genuinely benefit from batches, using existing edit/lifecycle validators. Require an explicit list of task IDs, reject duplicates/conflicting targets, and validate the whole proposed graph before publishing.\n2. Define all-request validation, publication/recovery and completion-message semantics clearly. Reuse preview output to show every affected item, including sequence/gate impacts, and require explicit affected-set choices rather than cascading.\n3. Make partial publication diagnosable and retryable under the receipt contract. Do not treat shell globs, a status filter or every search match as implicit authorization for a mutation.\n\n**Acceptance criteria:** An adopted batch operation either refuses the proposed set before mutation or publishes a coherent validated result with a safe recovery path. A single invalid member cannot silently leave a successful-looking partial result.\n\n**Verification and completion evidence:** Test mixed valid/unknown/removed IDs, dependency diamonds, explicit completed-gate sets, sequence order, duplicate IDs, simultaneous writers and interruption at each file. Verify previews list exactly the named effects and preserve unrelated work.\n\n**Dependencies and boundaries:** Optional after core previews/lifecycle/release. No batch scripting language, transaction DSL, implicit cascade or arbitrary command execution; retain individual commands for ordinary use.",
+      "priority": 220,
+      "requires": [
+        "G07.1",
+        "06.02"
+      ],
+      "after": []
+    },
+    {
+      "id": "90.04",
+      "sequence": "followups",
+      "title": "Evaluate simple labels only after search and grouping reveal a concrete need",
+      "description": "**Outcome:** Cross-cutting labels are either justified by actual use and delivered narrowly, or explicitly deferred without weakening the core product.\n\n**Implementation scope:**\n1. Collect a small concrete use case that cannot be handled comfortably with text search, groups or sequences, such as bug versus documentation across groups. Record an adopt/defer decision and its rationale; this task is not automatic permission to add custom fields.\n2. If adopted, implement a small set-of-strings label field with clear normalization, add/edit/status filters, compare semantics and archive preservation. Keep identity, prerequisites and priority independent of labels.\n3. Document limits and test schema/CLI behavior with real examples. If deferred, preserve the rationale and leave unrelated core tasks complete rather than inventing labels solely to close an optional backlog row.\n\n**Acceptance criteria:** There is an explicit evidence-backed disposition. Adoption requires usable production commands and focused tests; a schema sketch alone is insufficient. Deferral does not imply the feature exists.\n\n**Verification and completion evidence:** For adoption, cover label normalization/duplicates, search intersections, Unicode, removals/restoration, comparison and unchanged scheduling. For deferral, document the actual usage evidence and the existing workflow that suffices.\n\n**Dependencies and boundaries:** Optional after core discovery/release. Do not expand into arbitrary custom fields, reports, workflow rules, assignees/permissions or an extensible project-management platform.",
+      "priority": 230,
+      "requires": [
+        "G07.1",
+        "G03.1"
+      ],
+      "after": []
+    }
+  ],
+  "coverage": {
+    "explicit_sequences": [
+      "00.01"
+    ],
+    "self_tracking": [
+      "00.02"
+    ],
+    "roadmap_coverage": [
+      "00.02"
+    ],
+    "journal_parser": [
+      "01.01"
+    ],
+    "journal_integrity": [
+      "01.01"
+    ],
+    "journal_aware_check": [
+      "01.02"
+    ],
+    "manual_completion_policy": [
+      "01.02"
+    ],
+    "completion_cycle_identity": [
+      "01.03"
+    ],
+    "retry_idempotence": [
+      "01.03"
+    ],
+    "completion_recovery": [
+      "01.04"
+    ],
+    "publication_receipts": [
+      "01.04"
+    ],
+    "coherent_reads": [
+      "01.05"
+    ],
+    "read_only_contract": [
+      "01.05"
+    ],
+    "metadata_comparison": [
+      "01.06"
+    ],
+    "sequence_comparison": [
+      "01.06"
+    ],
+    "reopen_impact": [
+      "02.01"
+    ],
+    "no_implicit_cascade": [
+      "02.01"
+    ],
+    "reopen": [
+      "02.02"
+    ],
+    "repeated_completion": [
+      "02.02"
+    ],
+    "restore": [
+      "02.03"
+    ],
+    "identity_retention": [
+      "02.03"
+    ],
+    "history_inspection": [
+      "02.04"
+    ],
+    "provenance": [
+      "02.04"
+    ],
+    "inventory": [
+      "03.01"
+    ],
+    "status_plan_boundary": [
+      "03.01"
+    ],
+    "search": [
+      "03.02"
+    ],
+    "filters_sort_limits": [
+      "03.02"
+    ],
+    "reverse_dependencies": [
+      "03.03"
+    ],
+    "sequence_inspection": [
+      "03.03"
+    ],
+    "automatic_ids": [
+      "04.01"
+    ],
+    "concurrent_capture": [
+      "04.01"
+    ],
+    "simple_onboarding": [
+      "04.02"
+    ],
+    "group_child_capture": [
+      "04.02"
+    ],
+    "stdin_descriptions": [
+      "04.03"
+    ],
+    "stdin_messages": [
+      "04.03"
+    ],
+    "editor_workflow": [
+      "04.04"
+    ],
+    "non_git_deferral": [
+      "05.01"
+    ],
+    "indefinite_waiting": [
+      "05.01"
+    ],
+    "machine_errors": [
+      "06.01"
+    ],
+    "json_contracts": [
+      "06.01"
+    ],
+    "consistent_dry_run": [
+      "06.02"
+    ],
+    "persistent_defaults": [
+      "06.03"
+    ],
+    "shell_completion": [
+      "06.04"
+    ],
+    "platform_matrix": [
+      "07.01"
+    ],
+    "minimum_python": [
+      "07.01"
+    ],
+    "macos_verification": [
+      "07.01"
+    ],
+    "distribution_verification": [
+      "07.02"
+    ],
+    "complete_bundle": [
+      "07.02"
+    ],
+    "scope_boundary": [
+      "07.03"
+    ],
+    "integrated_acceptance": [
+      "07.03"
+    ],
+    "documentation": [
+      "07.03"
+    ],
+    "date_deferral": [
+      "90.01"
+    ],
+    "progress_notes": [
+      "90.02"
+    ],
+    "explicit_batches": [
+      "90.03"
+    ],
+    "demand_led_labels": [
+      "90.04"
+    ]
+  },
+  "exclusions": [
+    "hosted accounts, permissions, real-time collaboration and cloud synchronization",
+    "Kanban, Gantt charts, calendars, reminders and recurring-task engines",
+    "time tracking, estimates, workload balancing and productivity analytics",
+    "task/test execution, AI agents, service-specific issue sync, plugins and arbitrary workflows",
+    "due dates, arbitrary task-ID systems and general Markdown-checkbox imports without concrete need"
+  ]
+}

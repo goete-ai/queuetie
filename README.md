@@ -4,6 +4,10 @@ A small, local task tracker built around files you can read, review, and commit.
 `TASKS.md` is the authoritative catalogue. `TODO.md` is a generated pending-work
 view. `DONE.md` is a completion journal whose existing notes are preserved.
 
+This source bundle tracks its own work: see [the live catalogue](TASKS.md),
+[remaining work](TODO.md), and [the contributor workflow](docs/BACKLOG.md).
+The new sequence support is implemented; the larger feature roadmap remains planned.
+
 ## Quick start
 
 Requires **Python 3.11 or later**, Bash, and a POSIX filesystem (Linux or macOS).
@@ -209,6 +213,19 @@ returns the complete one-unit forecast including eligibility. `--ready` and `--i
 are mutually exclusive and cannot be combined with `--next`. `status --context`
 requires an ID. These modes select the scope/output of one verb, not a second
 spelling for a command.
+
+## Named ordered sequences
+
+Use `add --sequence NAME --title TEXT` to create an ordered container,
+`add ID --title TEXT --in-sequence NAME` to append a new task,
+`edit --sequence NAME --items ID ...` to set its order, and
+`status --sequence [NAME]` to inspect progress. `remove --sequence NAME`
+removes only the container, preserving tasks and completion notes.
+
+Sequence edges participate in normal dependency validation, planning, selection
+and completion. Read the [sequence contract and examples](docs/SEQUENCES.md)
+for order, gates, removal guards, validation and recovery. No top-level verb
+or alias was added.
 
 ## Files and configuration
 

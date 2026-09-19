@@ -127,6 +127,10 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
         require(allow_done or not completed,
                 'completed items require --allow-done: ' + ', '.join(completed) + '; DONE will be retained')
         removing = set(live)
+        memberships = [f'{ident} in {tracker.sequence_membership[ident]}' for ident in live
+                       if ident in tracker.sequence_membership]
+        require(not memberships, 'remove items from their sequences first with edit --sequence: ' +
+                ', '.join(memberships) + '; ordering is never silently dropped')
         references = []
         for task in tracker.tasks.values():
             if task.id in removing:

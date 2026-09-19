@@ -41,10 +41,13 @@ class DistributionTests(unittest.TestCase):
                 for relative in ('pyproject.toml', 'requirements.txt', 'queuetie', 'scripts/bootstrap.py',
                                  'tests/test_workflow.py', 'tests/test_product.py', 'tests/test_wrapper.py',
                                  'tests/fixtures/plymux/TASKS.md', 'tests/test_commands.py',
-                                 'tests/test_removal.py', 'src/queuetie/removal.py', 'src/queuetie/cli.py'):
+                                 'tests/test_removal.py', 'src/queuetie/removal.py', 'src/queuetie/cli.py',
+                                 'src/queuetie/sequences.py', 'tests/test_sequences.py', 'tests/test_backlog.py',
+                                 'TASKS.md', 'TODO.md', 'DONE.md', 'task-state.json', 'task-policy.json',
+                                 'queuetie.toml', 'scripts/seed_backlog.py', 'scripts/backlog-seed.json'):
                     self.assertTrue(any(n.endswith('/' + relative) for n in names), relative)
                 self.assertFalse(any('/.venv/' in n or '/__pycache__/' in n for n in names))
-                self.assertEqual(archive.getmember('queuetie-0.3.0/queuetie').mode & 0o111, 0o111)
+                self.assertEqual(archive.getmember('queuetie-0.4.0/queuetie').mode & 0o111, 0o111)
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/cli.py', archive.namelist())
                 self.assertTrue(any(n.endswith('entry_points.txt') for n in archive.namelist()))
@@ -63,6 +66,11 @@ class DistributionTests(unittest.TestCase):
             status = json.loads(run([command, 'status', '01.01', '--json'], cwd=project).stdout)
             self.assertEqual(status['priority'], 3)
             run([command, 'done', '01.01', '-m', 'Installed invocation passed.'], cwd=project)
+            run([command, 'add', '--sequence', 'delivery', '--title', 'Installed sequence',
+                 '--items', '01.01'], cwd=project)
+            inspected = json.loads(run([command, 'status', '--sequence', 'delivery', '--json'], cwd=project).stdout)
+            self.assertEqual(inspected['items'], ['01.01'])
+            run([command, 'remove', '--sequence', 'delivery'], cwd=project)
             run([command, 'check', '--generated'], cwd=project)
             journal = (project / 'DONE.md').read_bytes()
             run([command, 'add', '01.02', '--title', 'Remove this pending item'], cwd=project)
@@ -81,7 +89,7 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(unknown.returncode, 2)
             self.assertIn("invalid choice: 'complete'", unknown.stderr)
             self.assertNotIn('retired', unknown.stderr)
-            self.assertEqual(run([str(python), '-m', 'queuetie', '--version'], cwd=project).stdout.strip(), 'queuetie 0.3.0')
+            self.assertEqual(run([str(python), '-m', 'queuetie', '--version'], cwd=project).stdout.strip(), 'queuetie 0.4.0')
             location = run([str(python), '-c', 'import queuetie; print(queuetie.__file__)'], cwd=project).stdout
             self.assertIn(str(environment), location)
             self.assertNotIn(str(SOURCE), location)

@@ -32,8 +32,9 @@ allowed. Use fenced examples for reserved structural syntax.
 All four metadata fields are required, with no unknown keys or duplicate JSON
 keys. `requires` and `after` are lists of IDs (or gate-group IDs such as `G01`).
 `priority` is a nonnegative integer, never a boolean. `unit` is null or a lowercase
-kebab-case name. Dependencies are explicit metadata: prose links never create
-scheduling edges.
+kebab-case name. Dependencies come from explicit task/sequence metadata and automatic group gates:
+prose links never create scheduling edges. The [sequence contract](SEQUENCES.md)
+defines named ordered task lists stored in this same catalogue.
 
 ## Prerequisites, ordering, and gates
 

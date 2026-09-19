@@ -1,0 +1,84 @@
+"""Sequence authoring through the ordinary add/edit/remove verbs and writer lock."""
+from __future__ import annotations
+from contextlib import nullcontext
+import json
+from pathlib import Path
+import re
+from .errors import require
+from .operations import _description, _load, _publish, _text_file, _title, _updated
+from .sequences import SEQUENCE_ID
+from .storage import state_lock
+
+
+def change_sequence(root, operation, ident, *, title=None, description=None,
+                    description_file=None, items=None, dry_run=False):
+    """Validate the complete graph before publishing TASKS then regenerating TODO.
+
+    Empty sequences are permitted. Removing a sequence only removes its container
+    and implicit ordering; members, explicit task dependencies and DONE survive.
+    """
+    require(operation in {'add', 'edit', 'remove'}, 'invalid sequence operation')
+    require(isinstance(ident, str) and re.fullmatch(SEQUENCE_ID, ident),
+            'sequence ID must be lowercase kebab-case, such as trust-and-correction')
+    require(not dry_run or operation == 'remove', 'sequence dry-run is available for remove')
+    require(description is None or description_file is None, 'choose description or description file, not both')
+    require(items is None or isinstance(items, (list, tuple)), 'sequence items must be a list of task IDs')
+    if operation == 'remove':
+        require(all(v is None for v in (title, description, description_file, items)),
+                'remove sequence does not accept editable fields')
+    if operation == 'edit':
+        require(any(v is not None for v in (title, description, description_file, items)),
+                'edit sequence requires at least one field change')
+    with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
+        tracker, files = _load(root)
+        text = tracker.catalogue_text
+        exists = ident in tracker.sequences
+        require(not exists if operation == 'add' else exists,
+                f'duplicate sequence {ident}' if operation == 'add' else f'unknown sequence {ident}')
+        if description_file is not None:
+            description = _text_file(description_file, tracker.config, 'description')
+        if title is not None:
+            title = _title(title)
+        if description is not None:
+            description = _description(description)
+        newline = '\r\n' if '\r\n' in text else '\n'
+        if operation == 'add':
+            require(title is not None, 'add sequence requires a title')
+            block = (f'## Sequence {ident} — {title}\n\n' +
+                     '<!-- sequence: ' + json.dumps({'items': [] if items is None else list(items)}) + ' -->\n\n' +
+                     (description or '').replace('\r\n', '\n').strip('\n') + '\n\n').replace('\n', newline)
+            text = text.rstrip('\r\n') + newline * 2 + block
+        else:
+            sequence = tracker.sequences[ident]
+            replacements = []
+            if operation == 'remove':
+                replacements.append((sequence.start, sequence.end, ''))
+            else:
+                if title is not None:
+                    replacements.append((sequence.title_start, sequence.title_end, title))
+                if items is not None and tuple(items) != sequence.items:
+                    replacements.append((sequence.metadata_start, sequence.metadata_end,
+                                         json.dumps({'items': list(items)})))
+                if description is not None and description.strip() != sequence.description:
+                    value = description.replace('\r\n', '\n').replace('\r', '\n').strip('\n')
+                    replacements.append((sequence.description_start, sequence.end,
+                                         newline * 2 + value.replace('\n', newline) + newline * 2))
+            for start, end, value in sorted(replacements, reverse=True):
+                text = text[:start] + value + text[end:]
+        updated = _updated(tracker, catalogue=text)
+        require(updated.tasks == tracker.tasks or
+                {i: (t.title, t.done, t.metadata, t.description) for i, t in updated.tasks.items()} ==
+                {i: (t.title, t.done, t.metadata, t.description) for i, t in tracker.tasks.items()},
+                'sequence authoring must not alter task definitions')
+        active = updated.active()
+        if active:
+            require(not updated.blockers(updated.tasks[active['task']].key),
+                    'sequence change would block active work; clear its selection explicitly first')
+        if not dry_run:
+            _publish(updated, files, [(updated.config.tasks, text), (updated.config.todo, updated.markdown())])
+        report = {'operation': operation, 'result': 'ok', 'sequence': ident, 'dry_run': dry_run}
+        if operation == 'remove':
+            report.update(items=list(tracker.sequences[ident].items), tasks_preserved=True, done_preserved=True)
+        else:
+            report.update(updated.sequence_status(ident))
+        return updated, report

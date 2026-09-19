@@ -47,13 +47,26 @@ def render_todo(self, count=10):
                          + (f' {row["history_note"]}' if row['history_note'] else ''))
     else:
         lines.append('None. Dependency waits and durable ordering constraints are not expiring deferrals.')
-    lines += ['', '## All remaining tasks by group', '',
+    if self.sequences:
+        lines += ['', '## Sequences', '',
+                  'Items within each sequence are ordered; separate sequences share only explicit prerequisites.', '']
+        for sequence in self.sequences.values():
+            pending = [self.tasks[i] for i in sequence.items if not self.tasks[i].done]
+            lines += [f'### {sequence.id} — {sequence.title}', '',
+                      f'{len(sequence.items) - len(pending)}/{len(sequence.items)} complete.', '']
+            for task in pending:
+                excluded = ' (optional, excluded by default)' if task.group in self.optional_groups else ''
+                lines.append(f'- [{task.id}]({catalogue_link}#{task.anchor}) — {task.title}{excluded}')
+            if not pending:
+                lines.append('No remaining items.' if sequence.items else 'No items yet.')
+            lines.append('')
+    lines += ['', '## All remaining unsequenced tasks by group' if self.sequences else '## All remaining tasks by group', '',
               'The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.', '']
-    groups = sorted({t.group for t in self.tasks.values() if not t.done})
+    groups = sorted({t.group for t in self.tasks.values() if not t.done and t.id not in self.sequence_membership})
     for group in groups:
         lines += [f'### Group {group}' + (' — optional, excluded by default' if group in self.optional_groups else ''), '']
         for task in self.tasks.values():
-            if task.group == group and not task.done:
+            if task.group == group and not task.done and task.id not in self.sequence_membership:
                 lines.append(f'- [{task.id}]({catalogue_link}#{task.anchor}) — {task.title}')
         lines.append('')
     return '\n'.join(lines).rstrip() + '\n'

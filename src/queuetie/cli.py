@@ -11,6 +11,7 @@ from .config import discover_root
 from .errors import TaskError
 from .operations import add_task, done_task, edit_task, initialize, change_state
 from .removal import remove_tasks
+from .sequence_ops import change_sequence
 from .tracker import DEFAULT_DEFERRAL_COMMITS, Tracker
 
 
@@ -26,11 +27,11 @@ def _common(parser, *, suppress=False):
 
 
 def _fields(parser, *, add=False):
-    parser.add_argument('--title', required=add, help='single-line task title')
+    parser.add_argument('--title', required=add, help='single-line title')
     description = parser.add_mutually_exclusive_group()
     description.add_argument('--description', help='Markdown description; an empty string clears it')
     description.add_argument('--description-file', type=Path, help='UTF-8 Markdown description file')
-    parser.add_argument('--priority', type=int, default=100 if add else None,
+    parser.add_argument('--priority', type=int, default=None,
                         help='nonnegative integer; lower numbers are more urgent (default for new tasks: 100)')
     for name in ('requires', 'after'):
         parser.add_argument('--' + name, nargs='*', metavar='ID',
@@ -44,9 +45,9 @@ def _fields(parser, *, add=False):
 # This is the complete public command vocabulary. No aliases or hidden verbs.
 COMMANDS = {
     'init': 'create missing tracker files or adopt an existing catalogue',
-    'add': 'create a new pending item with a fresh stable ID',
-    'remove': 'remove explicitly named items, retaining history and retired IDs',
-    'edit': 'change an existing item’s definition or scheduling metadata',
+    'add': 'create a pending item, or a named ordered sequence with --sequence',
+    'remove': 'retire items, or remove a sequence container while retaining its items',
+    'edit': 'change an item, or a sequence title, description, and ordered items',
     'done': 'record completion and a required message (unless explicitly omitted)',
     'status': 'inspect a project or item; use --context for its full working context',
     'plan': 'inspect recommendations, or prerequisite-ready units with --ready',
@@ -67,11 +68,18 @@ def build_parser():
     for name, help_ in COMMANDS.items():
         sub = commands.add_parser(name, help=help_, description=help_, allow_abbrev=False)
         _common(sub, suppress=True)
+        if name in {'add', 'edit', 'remove', 'status'}:
+            sub.add_argument('--sequence', action='store_true',
+                             help='address a named sequence instead of a task; status without an ID lists sequences')
+        if name in {'add', 'edit'}:
+            sub.add_argument('--items', nargs='*', metavar='ID', help='ordered item IDs for --sequence; empty clears membership')
+        if name == 'add':
+            sub.add_argument('--in-sequence', metavar='NAME', help='append the new task to this sequence atomically')
         if name in {'plan', 'sync', 'check'}:
             sub.add_argument('--next', type=int, default=None if name == 'plan' else 10,
                              help='forecast length in work units (default: 10)')
         if name in {'defer', 'undefer', 'edit', 'done', 'add'}:
-            sub.add_argument('task', help='stable task ID, such as 01.01')
+            sub.add_argument('task', help='task ID such as 01.01, or sequence name when --sequence is supplied')
         if name == 'remove':
             sub.add_argument('tasks', nargs='+', metavar='ID', help='explicit item IDs; never cascades')
             sub.add_argument('--allow-done', action='store_true', help='permit removing completed items; keep DONE unchanged')
@@ -118,7 +126,8 @@ def _summary(tracker):
             'removed': len(tracker.state.get('removed', {})), 'pending': plan['total_pending_tasks'], 'enabled_pending': plan['pending_tasks'],
             'optional_excluded_pending': plan['optional_excluded_pending'],
             'queue_status': plan['queue_status'], 'current': tracker.active(), 'head': tracker.head,
-            'root': str(tracker.root), 'files': dict(tracker.config.names)}
+            'root': str(tracker.root), 'files': dict(tracker.config.names),
+            'sequences': len(tracker.sequences)}
 
 
 def _human_status(result):
@@ -199,10 +208,39 @@ def _human_context(result):
         print('None.')
 
 
+def _human_sequence(result):
+    rows = result['sequences'] if 'sequences' in result else [result]
+    if not rows:
+        print('No sequences defined.')
+    for row in rows:
+        if row.get('operation') == 'remove':
+            print(('Would remove' if row['dry_run'] else 'Removed') + ' sequence ' + row['sequence'] +
+                  '; task definitions, explicit dependencies, and completion journal retained.')
+            continue
+        print(f"{row['sequence']} — {row['title']} ({row['done']}/{row['total']} done; {row['status']})")
+        if row['description']:
+            print(row['description'])
+        for number, member in enumerate(row['members'], 1):
+            print(f"  {number}. {member['task']} — {member['title']} [{member['status']}]")
+
+
 def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
     command = args.command
+    sequence = getattr(args, 'sequence', False)
+    if sequence and getattr(args, 'include_optional', False):
+        parser.error('--include-optional is a task operation/planning option, not a sequence option')
+    if sequence and command == 'status' and args.context:
+        parser.error('status --sequence already includes its description and members; --context is for tasks')
+    if command in {'add', 'edit'}:
+        if sequence:
+            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'in_sequence')) or getattr(args, 'clear_unit', False):
+                parser.error('sequence fields are --title, --description/--description-file, and --items')
+        elif args.items is not None:
+            parser.error('--items requires --sequence')
+    if sequence and command == 'remove' and (len(args.tasks) != 1 or args.allow_done):
+        parser.error('remove --sequence takes one sequence ID and does not accept --allow-done')
     if command == 'status' and args.context and not args.task:
         parser.error('status --context requires a task ID')
     if command == 'select' and args.clear and args.reason:
@@ -213,7 +251,13 @@ def main(argv=None):
         args.next = 1 if args.id else args.next if args.next is not None else 10
     root = (args.root or (Path.cwd() if command == 'init' else discover_root())).resolve()
     try:
-        if command == 'init':
+        if sequence and command in {'add', 'edit', 'remove'}:
+            tracker, result = change_sequence(
+                root, command, args.tasks[0] if command == 'remove' else args.task,
+                title=getattr(args, 'title', None), description=getattr(args, 'description', None),
+                description_file=getattr(args, 'description_file', None), items=getattr(args, 'items', None),
+                dry_run=getattr(args, 'dry_run', False))
+        elif command == 'init':
             paths = {key: getattr(args, key + '_file') for key in ('tasks', 'todo', 'done', 'state', 'policy')
                      if getattr(args, key + '_file') is not None}
             tracker = initialize(root, paths=paths, optional_groups=args.optional_group)
@@ -236,7 +280,8 @@ def main(argv=None):
             result = {'operation': 'edit', 'result': 'ok', **tracker.status(args.task)}
         elif command == 'add':
             tracker = add_task(root, args.task, title=args.title, description=args.description or '',
-                               description_file=args.description_file, priority=args.priority,
+                               description_file=args.description_file, priority=100 if args.priority is None else args.priority,
+                               in_sequence=args.in_sequence,
                                requires=args.requires or [], after=args.after or [], unit=args.unit,
                                include_optional=args.include_optional)
             result = {'operation': 'add', 'result': 'ok', **tracker.status(args.task)}
@@ -249,7 +294,8 @@ def main(argv=None):
         else:
             tracker = Tracker(root, include_optional=args.include_optional)
             if command == 'status':
-                result = tracker.status(args.task, context=args.context) if args.task else _summary(tracker)
+                result = (tracker.sequence_status(args.task) if sequence else
+                          tracker.status(args.task, context=args.context) if args.task else _summary(tracker))
             elif command == 'plan':
                 result = tracker.ready_units() if args.ready else tracker.plan(args.next)
                 if args.id and not args.json:
@@ -287,6 +333,8 @@ def main(argv=None):
                 return int(any(result.values()))
         if args.json:
             print(json.dumps(result, indent=2, ensure_ascii=False))
+        elif sequence:
+            _human_sequence(result)
         elif command == 'status':
             if args.context and args.task in tracker.tasks:
                 _human_context(result)

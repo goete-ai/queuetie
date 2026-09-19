@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Named ordered sequences use the existing add/edit/remove/status verbs; task creation can append atomically.
+- Planning, selection and completion enforce sequence edges with graph and completed-prefix validation.
+- Source-root self-tracking is created through the public CLI from a frozen, guarded seed.
+- Added sequence, command-driven backlog and isolated-installation regressions.
+- The feature-audit roadmap remains pending; this release does not implement its lifecycle or integrity repairs.
+
 ## 0.3.0 — Canonical spellings only
 
 Deleted command-migration handling. Argument parsing recognizes only the 13

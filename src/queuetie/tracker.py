@@ -8,6 +8,7 @@ from .config import Config, read_policy
 from .errors import TaskError, require
 from .history import git, git_head, commit_id
 from .storage import read_json
+from .sequences import read_sequences, validate_sequences
 
 DEFAULT_DEFERRAL_COMMITS = 5
 
@@ -45,8 +46,13 @@ class Tracker:
         self.units = {}
         for task in self.tasks.values():
             self.units.setdefault(task.key, []).append(task.id)
+        self.sequences = read_sequences(self.catalogue_text)
+        self.sequence_membership = validate_sequences(self.sequences, self.tasks)
         self.edges = {ident: {} for ident in self.tasks}
         self.build_edges()
+        for sequence in self.sequences.values():
+            for earlier, later in zip(sequence.items, sequence.items[1:]):
+                self.add_edge(later, earlier, 'sequence ' + sequence.id)
         self.validate_graph()
         # A newly added child cannot silently inherit an earlier gate pass.
         for task in self.tasks.values():
@@ -165,7 +171,8 @@ class Tracker:
                 for target, kinds in self.edges[ident].items():
                     other = self.tasks[target].key
                     if other == key:
-                        require('after' not in kinds, f'{ident}: durable ordering inside joint unit conflicts with {target}')
+                        require('after' not in kinds and not any(k.startswith('sequence ') for k in kinds),
+                                f'{ident}: durable ordering inside joint unit conflicts with {target}')
                     else:
                         graph[key][other] = (ident, target, kinds)
         visiting, visited, chain = set(), set(), []
@@ -346,6 +353,20 @@ class Tracker:
                 'documents': documents, 'blockers': self.blockers(task.key),
                 'deferrals': self.unit_deferrals(task.key), 'current': self.active()}
 
+    def sequence_status(self, ident=None):
+        """Inspect named ordering, without modifying state or selecting any work."""
+        if ident is None:
+            return {'sequences': [self.sequence_status(key) for key in self.sequences]}
+        require(ident in self.sequences, f'unknown sequence {ident}')
+        sequence = self.sequences[ident]
+        members = [self.status(item) for item in sequence.items]
+        pending = [member for member in members if not member['complete']]
+        return {'sequence': ident, 'title': sequence.title, 'description': sequence.description,
+                'items': list(sequence.items), 'members': members,
+                'total': len(members), 'done': len(members) - len(pending),
+                'pending': len(pending), 'next': pending[0]['task'] if pending else None,
+                'status': 'empty' if not members else pending[0]['status'] if pending else 'done'}
+
     def markdown(self, count=10):
         from .rendering import render_todo
         return render_todo(self, count)
@@ -373,4 +394,5 @@ class Tracker:
         return {**detail, 'status': label, 'active': active, 'deferred': deferred,
                 'selectable': not task.done and detail['enabled'] and not detail['blockers'] and not deferred,
                 'description': task.description, 'metadata': deepcopy(task.metadata),
+                'sequence': self.sequence_membership.get(ident),
                 'catalogue': str(self.config.tasks), 'head': self.head}

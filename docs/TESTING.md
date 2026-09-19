@@ -1,79 +1,63 @@
-# Release verification — queuetie 0.3.0
+# Verification — queuetie 0.4.0
 
-## Final result
+## Run the tests
 
-**159 tests passed; zero failures, errors, or skips.**
+```bash
+python3 scripts/test.py
+```
 
-Command: `python3 scripts/test.py`. The recorded run completed in
-235.981 seconds. This is a verification observation, not a performance target.
-See the [full unittest log](../verification/unittest.log),
-[machine-readable result](../verification/result.json), and
-[release input manifest](../verification/source-inputs.json).
+This discovers every bundled unittest against local sources. Behavioral tests use
+the standard library. The source-distribution/wheel installation test also needs
+setuptools, declared in requirements-dev.txt; it explicitly skips only when that
+backend is absent. The release environment supplies it, so distribution coverage
+must actually run. Wrapper and installation tests disable package-index access.
 
-| Test area | Passing cases |
-| --- | ---: |
-| Canonical command surface, rejection, and API contracts | 18 |
-| Inherited workflow/planner/publication regressions | 46 |
-| Product initialization, fields, status, configuration, and completion | 43 |
-| Full original Plymux data fixtures | 7 |
-| Removal, archives, dependencies, concurrency, and recovery | 35 |
-| Real Bash/venv bootstrap and invocation | 9 |
-| Source archive, wheel, and isolated installed CLI | 1 |
-| **Total** | **159** |
+The release's actual results, interpreter/platform, test count and exit status
+are in [verification/result.json](../verification/result.json), with the
+[full log](../verification/unittest.log). The input manifest records tested inputs;
+the final [source manifest](../verification/source-inputs.json) records packaged
+files. Final fresh-extraction checks have their own command transcript and result
+in verification. A passing existing suite is not a claim that future roadmap
+features or known audit repairs are implemented.
 
-The distribution test ran successfully; it was not skipped. Python syntax,
-`bash -n queuetie`, maintained documentation file links, and exact byte comparison
-of the original Plymux fixtures were also checked successfully.
+## Coverage
 
-Environment: Python 3.13.5, Linux x86_64,
-git version 2.47.3, and setuptools 82.0.1. macOS was not executed.
-The final release ZIP receives a separate fresh-extraction smoke check; its
-command log is published alongside the download.
+The inherited 46 workflow regressions remain in tests/test_workflow.py, adapted
+to current command/API spelling. Product, command, removal, Plymux fixture,
+wrapper and installation tests are all retained. None is replaced by a planning
+check or deleted merely to make sequence ordering pass.
 
-## Running the suite
+Sequence tests exercise create/edit/remove/inspect, no-Git use, ordered completion
+and selection, independent branches, external dependencies, automatic gates,
+optional-policy conflicts, completed prefixes, active-work guards, repeated edits,
+unknown/retired IDs, invalid CLI combinations, CRLF/Unicode, fenced examples,
+reserved structure, custom paths, interrupted publication and concurrent appends.
+They assert preservation of task definitions, journal bytes and state when editing
+or removing only the sequence container.
 
-Run `python3 scripts/test.py` from the source root. Behavioral tests use the
-standard library. The optional source-distribution/wheel installation test needs
-setuptools, declared in `requirements-dev.txt`; it reports a skip when that
-backend is unavailable. Wrapper and installation tests disable package-index access.
+Backlog tests validate detailed acceptance/test/boundary text, full recommendation
+coverage, nine distinct sequences and explicit optional Group 90. A real subprocess
+run creates the entire frozen backlog through 51 public CLI invocations in a
+fresh temporary target. Assertions compare its definitions, dependencies, actual
+membership and generated TODO with the input. Repeated seeding or orphaned input
+is refused without resetting or overwriting a user's project.
 
-The suite retains all 46 inherited workflow regressions in
-`tests/test_workflow.py`; the CLI and Python API invocations now use only the
-current vocabulary. It tests dependency/gate/joint-unit planning, Git-based
-deferrals, completion-message requirements, exact retry recovery, Unicode/CRLF
-preservation, and cooperative concurrent writers. No behavior is stubbed out to
-remove a spelling.
+Distribution checks inspect source members and executable modes, build and install
+a wheel in a clean venv, and exercise tasks/sequences from outside the source tree.
+Source distributions include the root self-tracking files, seeder and its frozen
+input; wheels contain only the reusable runtime package and console entrypoint.
 
-Command tests assert the exact 13-verb parser, no aliased parsers or long options,
-ordinary unknown-input rejection, no project discovery or file access on invalid
-verbs, removal of obsolete Python interfaces, and the single select-clear mode.
-They also verify that generated task guidance uses only current commands.
+## Scope and limits
 
-Full Plymux-data tests work on temporary copies. The four original data fixtures
-retain their exact bytes, including inert historical invocations and notes; those
-are source data, not current usage instructions. No Plymux application test is run
-or claimed by this project.
+Release execution here uses Linux x86-64 and Python 3.13.5. The minimum Python
+version and macOS execution remain tracked in 07.01; neither is claimed as having
+run in this environment. Native Windows and arbitrary network filesystems are not
+supported by the current POSIX-locking implementation. Fault-injection tests show
+specific recovery behavior, not universal multi-file atomicity or protection from
+all noncooperating editors. See [architecture](ARCHITECTURE.md).
 
-Removal tests cover guarded completion-record preservation, direct and gate-group
-prerequisites, explicit joint-unit batches, archived identities, byte preservation,
-concurrency, and failure injection before/after each publication step. Real Bash
-wrapper tests cover offline venv creation/reuse, spaces/symlinks, concurrent
-bootstrap, exit/argument forwarding, and import isolation. The distribution test
-builds and installs a wheel in an isolated venv, then exercises the installed CLI
-without the source PYTHONPATH.
-
-## Verification record
-
-The release result and full run log are supplied in `verification/`. This generated
-directory is ignored by Git and excluded from the installed runtime package.
-
-## Limits
-
-Testing here exercises Linux x86-64 with Python 3.13.5; it does
-not establish execution on macOS, other Python versions, native Windows, or
-arbitrary network filesystems. Python 3.11+ on POSIX is the intended platform
-contract. Filesystem locks and per-file replacement are not a multi-file database
-transaction; see [architecture and recovery](ARCHITECTURE.md).
-
-Negative tests deliberately assert rejected arguments, failed dependency
-installation, and injected I/O failures. These outcomes are tests, not skips.
+Original Plymux fixtures are unchanged regression inputs. Their historical command
+text and implementation evidence do not assert present queuetie capabilities,
+and no Plymux application test is run by this project. Negative tests intentionally
+exercise invalid arguments, failed dependency installation and injected writes;
+those expected outcomes are neither test failures nor skipped tests.

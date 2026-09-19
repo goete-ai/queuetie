@@ -7,6 +7,12 @@ metadata validation, and exact source spans for localized edits.
 `config.py` owns project discovery, configurable paths, link construction, and
 optional-group policy. `history.py` is the optional, read-only Git boundary.
 
+`sequences.py` parses named ordered lists in TASKS and validates membership and
+completed prefixes. `sequence_ops.py` uses the existing writer/publication protocol
+for add/edit/remove of sequence containers. Adjacent members contribute labeled
+edges to the same graph; task appends update definition and membership in one
+canonical publication. No sequence database or new state schema is introduced.
+
 `tracker.py` owns an in-memory validated task/state snapshot, dependency and
 joint-unit graphs, prerequisites, deferrals, current work, and the advisory
 forecast. `rendering.py` generates only TODO. `evidence.py` merges completion
