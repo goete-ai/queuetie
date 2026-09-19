@@ -1,0 +1,76 @@
+# Architecture and durability
+
+## Responsibilities
+
+`src/queuetie/catalogue.py` owns Markdown parsing, stable task identities,
+metadata validation, and exact source spans for localized edits.
+`config.py` owns project discovery, configurable paths, link construction, and
+optional-group policy. `history.py` is the optional, read-only Git boundary.
+
+`tracker.py` owns an in-memory validated task/state snapshot, dependency and
+joint-unit graphs, prerequisites, deferrals, current work, and the advisory
+forecast. `rendering.py` generates only TODO. `evidence.py` merges completion
+messages into DONE while preserving existing handwritten notes and stable
+sections.
+
+`operations.py` coordinates init/add/edit/completion and advisory state mutations.
+It validates a proposed generation before publishing any file, and never relies
+on CLI validation alone. `storage.py` provides UTF-8 I/O, cooperative POSIX locks,
+compare-before-publication checks, and durable per-file replacement.
+`cli.py` translates verbs/flags to these operations and formats human/JSON output.
+
+The Bash entrypoint resolves its own source location, preserving the caller's
+working directory. Its small `scripts/bootstrap.py` helper owns venv creation,
+bootstrap locking, requirement fingerprints, and process replacement. The wrapper
+runs its bootstrap in Python isolated mode and invokes the local package with
+unsafe current-directory imports disabled. Ambient `PYTHONPATH` is replaced by
+the intended source path. The separately supported console script uses the same CLI
+from a normal package installation. No application import depends on the parent
+Plymux or Projector project.
+
+## File ownership
+
+TASKS is authoritative for definitions and checkboxes. State is authoritative for
+explicit advisory selections and deferral history. TODO is derived and may be
+regenerated. DONE is a retained journal, not a disposable generated mirror.
+Config and policy are explicit inputs. The core never reads or writes a foreign
+runner's checkpoint and does not execute commands found in task descriptions.
+
+## Publication and recovery
+
+All cooperating writers in one project take the same persistent
+`.task-state.lock` using `fcntl.flock`. They reload inputs after acquiring it;
+parallel edits to different fields therefore do not overwrite one another's
+changes. The lock file is deliberately not removed after use, because queued
+writers must keep using the same inode.
+
+Writers prepare and validate a complete proposed generation. All managed input
+bytes (including config/policy) are compared before each publication. A detected
+editor change aborts rather than overwriting it. Replacement writes to a sibling
+temporary file, fsyncs it, uses `os.replace`, and fsyncs the containing directory.
+UTF-8 is explicit, CRLF is not implicitly translated, and an existing file's mode
+is retained. Temporary files are removed on ordinary failures.
+
+**This is not a multi-file database transaction.** Readers are side-effect free
+and may observe a publication between individual replacements. A noncooperating
+editor can also race the final compare/replace window. Advisory locks and fsync
+semantics depend on the filesystem; local POSIX filesystems are the intended
+setting. Windows native execution and arbitrary network-filesystem durability
+are not claimed.
+
+Completion publishes DONE first, then TASKS, then state, then TODO. Therefore a
+newly checked task is never intentionally published before its message. Stable
+payload-digest markers detect exact retries and changed records. Retry the same
+`done` invocation after an interrupted completion to converge without duplicate
+messages. `--no-message` has a stable explicit-omission payload and the same retry
+behavior.
+
+Edits and additions publish TASKS before TODO. If the canonical write succeeded
+but the derived write failed, `sync` or `render` repairs TODO. Repeating the same
+`edit` also converges. An interrupted `add` may already have created the ID; inspect
+it and run `sync`, rather than adding a duplicate. `init` creates only missing
+canonical/journal files and is rerunnable after each publication boundary.
+
+Before changing imported data, retain a normal backup or Git commit. Queuetie does
+not automatically commit changes, discard notes, rewrite history, or claim that a
+user-supplied completion message proves the tests actually ran.

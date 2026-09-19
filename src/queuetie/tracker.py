@@ -1,0 +1,322 @@
+"""Validated task snapshots and advisory dependency/deferral planning."""
+from __future__ import annotations
+from copy import deepcopy
+from pathlib import Path
+import re
+from .catalogue import read_tasks
+from .config import Config, read_policy
+from .errors import TaskError, require
+from .history import git, git_head, commit_id
+from .storage import read_json
+
+DEFAULT_DEFERRAL_COMMITS = 5
+
+
+def empty_state(tasks=None):
+    return {'schema': 2, 'current': None, 'deferrals': {}, 'selections': []}
+
+
+class Tracker:
+    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None):
+        self.root = Path(root).resolve()
+        self.config = config or Config.load(self.root)
+        self.optional_policy, self.policy_bytes = read_policy(self.config) if policy is None else policy
+        self.optional_groups = frozenset(self.optional_policy['optional_groups'])
+        try:
+            self.catalogue_text = ((self.config.tasks).read_bytes().decode('utf-8')
+                                   if catalogue_text is None else catalogue_text)
+        except (OSError, UnicodeError) as error:
+            raise TaskError(f'TASKS.md: {error}') from error
+        self.tasks = read_tasks(self.config.tasks, text=self.catalogue_text)
+        self.include_optional = include_optional
+        path = self.config.state
+        require(state is not None or path.exists(), f'{path.name} is missing; initialize it with queuetie init (or sync)')
+        self.state = read_json(path) if state is None else state
+        self.validate_state()
+        self.head = git_head(self.root)
+        self.commit_distances = None
+        self.done = {t.id for t in self.tasks.values() if t.done}
+        self.units = {}
+        for task in self.tasks.values():
+            self.units.setdefault(task.key, []).append(task.id)
+        self.edges = {ident: {} for ident in self.tasks}
+        self.build_edges()
+        self.validate_graph()
+        # A newly added child cannot silently inherit an earlier gate pass.
+        for task in self.tasks.values():
+            if task.gate and task.done:
+                missing = [x for x, kinds in self.edges[task.id].items()
+                           if x not in self.done]
+                require(not missing, f'{task.id}: completed gate has unfinished members {missing}; reopen the affected gate')
+
+    def validate_state(self):
+        value = self.state
+        require(isinstance(value, dict) and set(value) ==
+                {'schema', 'current', 'deferrals', 'selections'}, 'invalid task state fields (expected schema 2)')
+        require(type(value['schema']) is int and value['schema'] == 2, 'unsupported task state schema')
+        require(isinstance(value['deferrals'], dict), 'deferrals must be an object')
+        for ident, entry in value['deferrals'].items():
+            require(ident in self.tasks, f'deferral references unknown task {ident}')
+            self.validate_deferral(ident, entry, history=True)
+        require(value['current'] is None or isinstance(value['current'], dict) and bool(value['current']),
+                'current must be null or a selection record')
+        require(isinstance(value['selections'], list), 'selections must be a list')
+        for selected in value['selections'] + ([value['current']] if value['current'] else []):
+            require(isinstance(selected, dict) and set(selected) == {'task', 'reason', 'at_commit'},
+                    'invalid selection record')
+            require(isinstance(selected['task'], str) and selected['task'] in self.tasks,
+                    'selection references missing task')
+            require(isinstance(selected['reason'], str), 'invalid selection reason')
+            require(selected['at_commit'] is None or commit_id(selected['at_commit']), 'invalid selection commit')
+
+    def validate_deferral(self, ident, entry, *, history):
+        fields = {'reason', 'at_commit', 'for_commits'} | ({'history'} if history else set())
+        require(isinstance(entry, dict) and set(entry) == fields, f'{ident}: invalid deferral fields')
+        require(isinstance(entry['reason'], str) and entry['reason'].strip(), f'{ident}: deferral needs a reason')
+        require(commit_id(entry['at_commit']), f'{ident}: invalid deferral commit')
+        require(type(entry['for_commits']) is int and entry['for_commits'] > 0,
+                f'{ident}: deferral lifetime must be positive')
+        if history:
+            require(isinstance(entry['history'], list), f'{ident}: invalid renewal history')
+            for old in entry['history']:
+                self.validate_deferral(ident, old, history=False)
+
+    def expand(self, reference):
+        if reference in self.tasks:
+            return [reference]
+        if re.fullmatch(r'G\d{2}', reference):
+            ids = [x for x in self.tasks if x.startswith(reference + '.')]
+            require(bool(ids), f'unknown gate group {reference}')
+            return ids
+        raise TaskError(f'unknown dependency {reference}')
+
+    def add_edge(self, owner, target, kind):
+        require(owner != target, f'{owner}: self dependency ({kind})')
+        if self.tasks[owner].group not in self.optional_groups and self.tasks[target].group in self.optional_groups:
+            raise TaskError(f'{owner}: required work cannot depend on optional {target}')
+        self.edges[owner].setdefault(target, []).append(kind)
+
+    def build_edges(self):
+        for task in self.tasks.values():
+            for kind in ('requires', 'after'):
+                for reference in task.metadata[kind]:
+                    for target in self.expand(reference):
+                        self.add_edge(task.id, target, kind)
+            if task.gate:
+                for member in self.tasks.values():
+                    if member.group == task.group and not member.gate:
+                        self.add_edge(task.id, member.id, 'group implementation')
+                gates = [x for x in self.tasks.values() if x.group == task.group and x.gate]
+                if task.id == gates[-1].id:
+                    for earlier in gates[:-1]:
+                        self.add_edge(task.id, earlier.id, 'final group gate')
+
+    def validate_graph(self):
+        graph = {key: {} for key in self.units}
+        for key, members in self.units.items():
+            require(len({self.tasks[x].group for x in members}) == 1,
+                    f'{key}: work unit must stay within one group')
+            require(not (len(members) > 1 and any(self.tasks[x].gate for x in members)),
+                    f'{key}: gate cannot be a joint implementation unit')
+            for ident in members:
+                for target, kinds in self.edges[ident].items():
+                    other = self.tasks[target].key
+                    if other == key:
+                        require('after' not in kinds, f'{ident}: durable ordering inside joint unit conflicts with {target}')
+                    else:
+                        graph[key][other] = (ident, target, kinds)
+        visiting, visited, chain = set(), set(), []
+        def visit(key):
+            if key in visiting:
+                start = chain.index(key)
+                cycle = chain[start:] + [key]
+                details = []
+                for source, target in zip(cycle, cycle[1:]):
+                    left, right, kinds = graph[source][target]
+                    details.append(f'{left} --{", ".join(kinds)}--> {right}')
+                raise TaskError('dependency cycle: ' + ' ; '.join(details))
+            if key in visited:
+                return
+            visiting.add(key); chain.append(key)
+            for other in graph[key]:
+                visit(other)
+            chain.pop(); visiting.remove(key); visited.add(key)
+        for key in graph:
+            visit(key)
+
+    def enabled(self, ident):
+        return self.include_optional or self.tasks[ident].group not in self.optional_groups
+
+    def pending_units(self, done=None):
+        done = self.done if done is None else done
+        return {key: [x for x in members if x not in done] for key, members in self.units.items()
+                if self.enabled(members[0]) and any(x not in done for x in members)}
+
+    def blockers(self, key, done=None):
+        done = self.done if done is None else done
+        members = self.units[key]
+        result = {}
+        for ident in members:
+            if ident in done:
+                continue
+            for target, kinds in self.edges[ident].items():
+                if target not in done and target not in members:
+                    result.setdefault(target, set()).update(kinds)
+        return [{'task': key, 'kinds': sorted(kinds)} for key, kinds in
+                sorted(result.items(), key=lambda pair: self.tasks[pair[0]].position)]
+
+    def deferral(self, ident):
+        entry = self.state['deferrals'].get(ident)
+        if entry is None:
+            return None
+        if self.commit_distances is None:
+            self.commit_distances = {oid: distance for distance, oid in enumerate(
+                git(self.root, 'rev-list', '--first-parent', self.head).splitlines())} if self.head else {}
+        elapsed = self.commit_distances.get(entry['at_commit'])
+        # Rewritten or unavailable history must resurface work, not restart its timer.
+        remaining = max(0, entry['for_commits'] - elapsed) if elapsed is not None else 0
+        return {'task': ident, 'reason': entry['reason'], 'at_commit': entry['at_commit'],
+                'for_commits': entry['for_commits'], 'elapsed_commits': elapsed,
+                'remaining_commits': remaining, 'state': 'deferred' if remaining else 'reconsider now',
+                'history_note': None if elapsed is not None else
+                'Recorded commit is not on the current first-parent history; reconsider this deferral.',
+                'renewals': len(entry['history'])}
+
+    def unit_deferrals(self, key, done=None):
+        done = self.done if done is None else done
+        return [entry for ident in self.units[key] if ident not in done
+                and (entry := self.deferral(ident)) is not None]
+
+    def active(self):
+        selected = self.state['current']
+        if selected and selected['task'] not in self.done:
+            return {**selected, 'source': 'selection', 'complete': False}
+        return None
+
+    def ready(self):
+        rows = []
+        for key, members in self.pending_units().items():
+            if not self.blockers(key):
+                rows.append({'unit': key, 'tasks': members, 'deferrals': self.unit_deferrals(key)})
+        return rows
+
+    def plan(self, count=10):
+        require(type(count) is int and count > 0, 'next count must be positive')
+        done = set(self.done); entries = []; remaining = ''
+        current = self.active(); active_key = self.tasks[current['task']].key if current else None
+        original_ready = {row['unit'] for row in self.ready()
+                          if not any(x['state'] == 'deferred' for x in row['deferrals'])}
+        for _ in range(count):
+            pending = self.pending_units(done)
+            if not pending:
+                remaining = 'complete'; break
+            ready = [key for key in pending if not self.blockers(key, done)]
+            eligible = [key for key in ready if not any(d['state'] == 'deferred'
+                        for d in self.unit_deferrals(key, done))]
+            # An already-running task continues; a new temporary deferral cannot abandon it.
+            if active_key in ready and active_key not in eligible:
+                eligible.append(active_key)
+            if not eligible:
+                remaining = 'all ready work deferred' if ready else 'unmet prerequisites'
+                break
+            def rank(key):
+                members = pending[key]
+                expired = any(d['state'] == 'reconsider now' for d in self.unit_deferrals(key, done))
+                return (key != active_key, not expired,
+                        min(self.tasks[x].metadata['priority'] for x in members),
+                        min(self.tasks[x].position for x in members))
+            key = min(eligible, key=rank); members = pending[key]
+            entries.append({'unit': key, 'tasks': members,
+                            'titles': [self.tasks[x].title for x in members],
+                            'ready_now': key in original_ready,
+                            'fallback': False, 'blockers': self.blockers(key),
+                            'deferrals': self.unit_deferrals(key, done),
+                            'priority': min(self.tasks[x].metadata['priority'] for x in members)})
+            done.update(members)
+        if not remaining:
+            remaining = 'more work' if self.pending_units(done) else 'complete'
+        # Forecasting a task's completion cannot predict a Git commit. If the
+        # non-deferred forecast is short, show deferred alternatives for review,
+        # without virtually completing them or unlocking their dependants.
+        if len(entries) < count:
+            candidates = []
+            for key, members in self.pending_units(done).items():
+                deferrals = self.unit_deferrals(key, done)
+                if not any(d['state'] == 'deferred' for d in deferrals):
+                    continue
+                candidates.append({'unit': key, 'tasks': members,
+                                   'titles': [self.tasks[x].title for x in members],
+                                   'ready_now': False, 'fallback': True,
+                                   'blockers': self.blockers(key), 'deferrals': deferrals,
+                                   'remaining_commits': max(d['remaining_commits'] for d in deferrals),
+                                   'priority': min(self.tasks[x].metadata['priority'] for x in members)})
+            candidates.sort(key=lambda row: (row['remaining_commits'], row['priority'],
+                                             min(self.tasks[x].position for x in row['tasks'])))
+            entries.extend(candidates[:count - len(entries)])
+        deferred = []
+        for task in self.tasks.values():
+            entry = self.deferral(task.id)
+            if entry and not task.done and self.enabled(task.id):
+                deferred.append({**entry, 'blockers': self.blockers(task.key)})
+        deferred.sort(key=lambda row: (row['remaining_commits'], self.tasks[row['task']].position))
+        pending_tasks = sum(len(x) for x in self.pending_units().values())
+        total_pending_tasks = len(self.tasks) - len(self.done)
+        queue_status = ('active' if current else 'ready' if original_ready else
+                        'ineligible' if pending_tasks else 'drained')
+        return {'current': current, 'head': self.head,
+                'pending_tasks': pending_tasks, 'total_pending_tasks': total_pending_tasks,
+                'optional_excluded_pending': total_pending_tasks - pending_tasks,
+                'optional_policy': deepcopy(self.optional_policy), 'queue_status': queue_status,
+                'forecast': entries, 'deferred': deferred, 'ready': self.ready(),
+                'after_forecast': remaining, 'advisory': True,
+                'optional_included': self.include_optional}
+
+    def why(self, ident):
+        require(ident in self.tasks, f'unknown task {ident}')
+        task = self.tasks[ident]
+        return {'task': ident, 'title': task.title, 'complete': task.done,
+                'enabled': self.enabled(ident), 'priority': task.metadata['priority'],
+                'unit': task.key, 'members': self.units[task.key],
+                'dependencies': [{'task': target, 'kinds': kinds, 'complete': target in self.done}
+                                 for target, kinds in self.edges[ident].items()],
+                'blockers': self.blockers(task.key),
+                'deferrals': self.unit_deferrals(task.key)}
+
+    def show(self, ident):
+        require(ident in self.tasks, f'unknown task {ident}')
+        task = self.tasks[ident]
+        members = [{**self.why(member), 'definition': self.tasks[member].body}
+                   for member in self.units[task.key]]
+        # Include the owning group's introduction, but do not recursively dump
+        # prerequisite task bodies or every document those bodies reference.
+        group = re.search(r'^## ' + task.group + r' — .*?(?=^<a id=|^## |\Z)',
+                          self.catalogue_text, re.M | re.S)
+        context = group[0].rstrip() if group else ''
+        documents = []
+        for label, target in re.findall(r'(?<!!)\[([^\]\n]+)\]\((<[^>\n]+>|[^)\n]+)\)',
+                                       context + '\n' + '\n'.join(m['definition'] for m in members)):
+            link = {'label': label, 'target': target.strip().strip('<>')}
+            if link not in documents:
+                documents.append(link)
+        return {'task': ident, 'head': self.head, 'catalogue': str(self.config.tasks),
+                'unit': task.key, 'members': members, 'group_context': context,
+                'documents': documents, 'blockers': self.blockers(task.key),
+                'deferrals': self.unit_deferrals(task.key), 'current': self.active()}
+
+    def markdown(self, count=10):
+        from .rendering import render_todo
+        return render_todo(self, count)
+
+    def status(self, ident):
+        detail = self.why(ident)
+        task = self.tasks[ident]
+        current = self.active()
+        active = bool(current and self.tasks[current['task']].key == task.key)
+        deferred = any(d['state'] == 'deferred' for d in detail['deferrals'])
+        label = ('done' if task.done else 'excluded' if not detail['enabled'] else
+                 'blocked' if detail['blockers'] else 'active' if active else
+                 'deferred' if deferred else 'ready')
+        return {**detail, 'status': label, 'active': active, 'deferred': deferred,
+                'selectable': not task.done and detail['enabled'] and not detail['blockers'] and not deferred,
+                'description': task.description, 'metadata': deepcopy(task.metadata),
+                'catalogue': str(self.config.tasks), 'head': self.head}

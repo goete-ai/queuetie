@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Keep the caller's working directory; resolve the checkout even through symlinks.
+set -euo pipefail
+source_path="${BASH_SOURCE[0]}"
+while [[ -L "$source_path" ]]; do
+    source_dir="$(cd -P -- "$(dirname -- "$source_path")" && pwd)"
+    source_path="$(readlink -- "$source_path")"
+    [[ "$source_path" = /* ]] || source_path="$source_dir/$source_path"
+done
+source_dir="$(cd -P -- "$(dirname -- "$source_path")" && pwd)"
+python="${QUEUETIE_PYTHON:-python3}"
+if ! command -v "$python" >/dev/null 2>&1; then
+    printf 'queuetie: Python 3.11+ not found: %s\n' "$python" >&2
+    exit 2
+fi
+exec "$python" -I "$source_dir/scripts/bootstrap.py" "$@"

@@ -1,0 +1,137 @@
+"""Project discovery, configurable relative paths, and optional-group policy."""
+from __future__ import annotations
+from dataclasses import dataclass
+import json
+import os
+from pathlib import Path
+import re
+import tomllib
+from urllib.parse import quote
+from .errors import TaskError, require
+from .storage import decode_json, optional_bytes
+
+CONFIG_NAME = 'queuetie.toml'
+DEFAULT_FILES = {'tasks': 'TASKS.md', 'todo': 'TODO.md', 'done': 'DONE.md',
+                 'state': 'task-state.json', 'policy': 'task-policy.json'}
+
+
+@dataclass(frozen=True)
+class Config:
+    root: Path
+    names: dict[str, str]
+    raw: bytes | None = None
+
+    def __post_init__(self):
+        object.__setattr__(self, 'root', Path(self.root).resolve())
+        require(set(self.names) == set(DEFAULT_FILES), 'invalid configured file fields')
+        self.validate_paths()
+
+    @classmethod
+    def load(cls, root: Path):
+        root = Path(root).resolve()
+        path = root / CONFIG_NAME
+        require(not path.is_symlink(), f'refusing symlink configuration: {path}')
+        raw = optional_bytes(path)
+        names = dict(DEFAULT_FILES)
+        if raw is not None:
+            try:
+                data = tomllib.loads(raw.decode('utf-8'))
+            except (UnicodeError, tomllib.TOMLDecodeError) as error:
+                raise TaskError(f'{path}: {error}') from error
+            require(isinstance(data, dict) and set(data) <= {'schema', 'files'},
+                    f'{path}: unknown configuration fields')
+            require(type(data.get('schema')) is int and data['schema'] == 1,
+                    f'{path}: unsupported configuration schema (expected 1)')
+            files = data.get('files', {})
+            require(isinstance(files, dict) and set(files) <= set(DEFAULT_FILES),
+                    f'{path}: unknown file configuration fields')
+            names.update(files)
+        return cls(root, names, raw)
+
+    def path(self, key: str) -> Path:
+        return self.root / self.names[key]
+
+    @property
+    def tasks(self): return self.path('tasks')
+    @property
+    def todo(self): return self.path('todo')
+    @property
+    def done(self): return self.path('done')
+    @property
+    def state(self): return self.path('state')
+    @property
+    def policy(self): return self.path('policy')
+    @property
+    def config_file(self): return self.root / CONFIG_NAME
+
+    def managed_paths(self):
+        return [self.config_file, *(self.path(key) for key in DEFAULT_FILES)]
+
+    def validate_paths(self):
+        paths = [self.root / CONFIG_NAME, self.root / '.task-state.lock']
+        for key, name in self.names.items():
+            require(isinstance(name, str) and bool(name.strip()) and
+                    not any(c in name for c in '\0\r\n\\'),
+                    f'{key}: expected a nonempty relative file path')
+            relative = Path(name)
+            require(not relative.is_absolute() and '..' not in relative.parts and relative.parts,
+                    f'{key}: path must stay within the project root')
+            require('.git' not in relative.parts, f'{key}: cannot use a Git metadata path')
+            paths.append(self.root / relative)
+        for index, path in enumerate(paths):
+            for other in paths[:index]:
+                require(path != other and path not in other.parents and other not in path.parents,
+                        f'tracker paths collide: {path} and {other}')
+                if path.exists() and other.exists():
+                    require(not path.samefile(other), f'tracker paths refer to the same file: {path} and {other}')
+            for ancestor in [path, *path.parents]:
+                if ancestor == self.root:
+                    break
+                require(not ancestor.is_symlink(), f'refusing symlink in tracker path: {ancestor}')
+            require(not path.exists() or path.is_file(), f'expected a file, not a directory: {path}')
+
+    def text(self):
+        return ('# queuetie project configuration\nschema = 1\n\n[files]\n' +
+                ''.join(f'{key} = {json.dumps(name, ensure_ascii=False)}\n'
+                        for key, name in self.names.items()))
+
+    def link(self, target: str, source: str) -> str:
+        relative = os.path.relpath(self.path(target), self.path(source).parent)
+        return quote(Path(relative).as_posix(), safe='/.-_~')
+
+
+def discover_root(start: Path | None = None) -> Path:
+    start = Path.cwd() if start is None else Path(start)
+    start = start.resolve()
+    for directory in [start, *start.parents]:
+        if (directory / CONFIG_NAME).exists() or (directory / 'TASKS.md').exists():
+            return directory
+        if (directory / '.git').exists():
+            break
+    return start
+
+
+def policy_bytes(root):
+    config = root if isinstance(root, Config) else Config.load(root)
+    return optional_bytes(config.policy)
+
+
+def validate_policy(value, name='task policy'):
+    require(isinstance(value, dict) and set(value) == {'schema', 'optional_groups'},
+            f'{name}: policy fields must be schema and optional_groups')
+    require(type(value['schema']) is int and value['schema'] == 1,
+            f'{name}: unsupported task policy schema (expected 1)')
+    groups = value['optional_groups']
+    require(isinstance(groups, list) and all(isinstance(group, str) and
+            re.fullmatch(r'[0-9]{2}', group) for group in groups),
+            f'{name}: optional_groups must be a list of ASCII two-digit group IDs')
+    require(len(groups) == len(set(groups)), f'{name}: duplicate optional group')
+    return {'schema': 1, 'optional_groups': sorted(groups)}
+
+
+def read_policy(root):
+    config = root if isinstance(root, Config) else Config.load(root)
+    raw = policy_bytes(config)
+    if raw is None:
+        return {'schema': 1, 'optional_groups': []}, None
+    return validate_policy(decode_json(raw, str(config.policy)), str(config.policy)), raw

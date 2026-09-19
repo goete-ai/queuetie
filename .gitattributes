@@ -1,0 +1,8 @@
+# Checkout must preserve fixture bytes and executable script line endings.
+* text=auto
+*.py text eol=lf
+*.bash text eol=lf
+queuetie text eol=lf
+tests/fixtures/** -text
+scripts/backlog-seed.json -text
+*.sh text eol=lf

@@ -1,0 +1,306 @@
+{
+  "schema": 2,
+  "current": {
+    "task": "06.99",
+    "reason": "",
+    "at_commit": "845d89b2ce6caf29cd009b6722d754da1e487110"
+  },
+  "deferrals": {},
+  "selections": [
+    {
+      "task": "06.72",
+      "reason": "",
+      "at_commit": "8ffcf52e57af4e3217bb7633164f15eea1cb308c"
+    },
+    {
+      "task": "06.73",
+      "reason": "",
+      "at_commit": "67cb85b8be8f6f8195996fb1ecc3f85e8892b64c"
+    },
+    {
+      "task": "06.77",
+      "reason": "",
+      "at_commit": "f43e1e79ce27196cfd22fd34d317397f5a869f98"
+    },
+    {
+      "task": "06.83",
+      "reason": "",
+      "at_commit": "21cefe437f0682b9815a33d1344ff9c2c9a32e72"
+    },
+    {
+      "task": "06.86",
+      "reason": "",
+      "at_commit": "f1fd15a2253787d26f314c1defb57ae2d9196f6d"
+    },
+    {
+      "task": "06.84",
+      "reason": "",
+      "at_commit": "9f490ded4d2cc27678c0af45098625173c48bbde"
+    },
+    {
+      "task": "06.92",
+      "reason": "Finish the concrete live orphan-growth accounting gap discovered during 06.84: complete parser/metadata intake can outgrow the fixed escrow reservation. G05, 06.83 and 06.84 are verified prerequisites; repairing this existing ownership boundary is coherent ready work before independent long-grapheme rendering.",
+      "at_commit": "dc142372a5eac63482cb16a35e5fd515a6ec1699"
+    },
+    {
+      "task": "06.80",
+      "reason": "",
+      "at_commit": "c680bc3630d752bcf2961e4a7196c5918748cafb"
+    },
+    {
+      "task": "06.89",
+      "reason": "",
+      "at_commit": "e6bea6061da72da7eeacbfa8fc8f547751ca6914"
+    },
+    {
+      "task": "06.82",
+      "reason": "",
+      "at_commit": "8653a436224bec832871209692352d5eea48bf31"
+    },
+    {
+      "task": "06.85",
+      "reason": "",
+      "at_commit": "3b9b223f6ac7fc70de9f67244f0e4c4e2fe58eb1"
+    },
+    {
+      "task": "06.87",
+      "reason": "",
+      "at_commit": "5e026e9721209f8f67556db626a24c43b0af626b"
+    },
+    {
+      "task": "06.91",
+      "reason": "",
+      "at_commit": "e53d80f72a01651e3c0610e82229a7d899e85850"
+    },
+    {
+      "task": "06.75",
+      "reason": "",
+      "at_commit": "fe01253494078539cb101f567b3d97e72a02bad2"
+    },
+    {
+      "task": "06.74",
+      "reason": "",
+      "at_commit": "1f8331b84046344b25795077ae17b6232d099750"
+    },
+    {
+      "task": "06.88",
+      "reason": "",
+      "at_commit": "e0e1aa662591935e8e2c3c4614e41202be97b6d0"
+    },
+    {
+      "task": "06.81",
+      "reason": "",
+      "at_commit": "b7e1f069127e8f1e5e2f59968068b8ab50d2992e"
+    },
+    {
+      "task": "06.78",
+      "reason": "",
+      "at_commit": "1c70b5986814c6d1d12d1f48c35005188a4cef21"
+    },
+    {
+      "task": "06.76",
+      "reason": "",
+      "at_commit": "2ba834922a2fcbb61988a2250843a600db29db02"
+    },
+    {
+      "task": "06.79",
+      "reason": "",
+      "at_commit": "f96ac2619d5f7bda62494540b07fba4140a3db66"
+    },
+    {
+      "task": "06.03",
+      "reason": "",
+      "at_commit": "119c667bc4f62eba415b6124da888d2533b0e0de"
+    },
+    {
+      "task": "06.04",
+      "reason": "",
+      "at_commit": "32851bf778062694f37ab28255cfc32e3b3e47b1"
+    },
+    {
+      "task": "06.06",
+      "reason": "",
+      "at_commit": "775e65c129a0619fbbefb4bb33d8f795d396ca07"
+    },
+    {
+      "task": "06.07",
+      "reason": "",
+      "at_commit": "f96bad8ac95651caca4fa96542305e434b63b2a1"
+    },
+    {
+      "task": "06.09",
+      "reason": "",
+      "at_commit": "173b673ab5e78322be9208f9614dc56cb8d6b13f"
+    },
+    {
+      "task": "06.05",
+      "reason": "",
+      "at_commit": "1cafce1f6c5c44c1c54f543f4189a9db51321afd"
+    },
+    {
+      "task": "06.10",
+      "reason": "",
+      "at_commit": "20745c4e23811a337aba6682bbc0057203b7a32a"
+    },
+    {
+      "task": "06.11",
+      "reason": "",
+      "at_commit": "81477b4d212f185caaa1fdd5ff92692704c7bc20"
+    },
+    {
+      "task": "06.18",
+      "reason": "",
+      "at_commit": "69d19285b0068e7c56fee987852c77de919df9ba"
+    },
+    {
+      "task": "06.20",
+      "reason": "",
+      "at_commit": "ec8649ac2eba703ce91984e099f85bcf6eeb2fef"
+    },
+    {
+      "task": "06.21",
+      "reason": "",
+      "at_commit": "073f45ce1359caf62c235c4135f59f6724f96183"
+    },
+    {
+      "task": "06.22",
+      "reason": "",
+      "at_commit": "ef15608c27c2c8bf3fded32b2851111d2cb93f42"
+    },
+    {
+      "task": "06.23",
+      "reason": "",
+      "at_commit": "694b56193807496cf9f3bc48f996371b38873207"
+    },
+    {
+      "task": "06.24",
+      "reason": "",
+      "at_commit": "e873f9e5ac3fdb4bb4756d3da1203cb530a3a168"
+    },
+    {
+      "task": "06.25",
+      "reason": "",
+      "at_commit": "10f4663e79f9dbb02218414b83d57c848cd3ff10"
+    },
+    {
+      "task": "06.33",
+      "reason": "",
+      "at_commit": "2c8336309a7f34f643fc8d9cae51dda62423f9dc"
+    },
+    {
+      "task": "06.13",
+      "reason": "",
+      "at_commit": "e7fbcf0ba1c1517d59b88121e81f2ce5d0c69b9c"
+    },
+    {
+      "task": "06.14",
+      "reason": "",
+      "at_commit": "2292321f34abaa5849ccd90cead4ed63fb437ba4"
+    },
+    {
+      "task": "06.30",
+      "reason": "",
+      "at_commit": "af060cc3ad094a75bf36c1254a528d713d41f806"
+    },
+    {
+      "task": "06.34",
+      "reason": "",
+      "at_commit": "e046a911c5fff88d8f4216abcf87898931574ca5"
+    },
+    {
+      "task": "06.35",
+      "reason": "",
+      "at_commit": "46f01244638b7739a962ce133f04abcd7fd38753"
+    },
+    {
+      "task": "06.38",
+      "reason": "",
+      "at_commit": "3926e3f5eea65a2f379104c4778c05c373bbd7fa"
+    },
+    {
+      "task": "06.36",
+      "reason": "",
+      "at_commit": "6b102a02d764fa8793033d2b18e8d925b6043d43"
+    },
+    {
+      "task": "06.15",
+      "reason": "",
+      "at_commit": "303388f8253c8580c1c97e2171af4cf559c86bf8"
+    },
+    {
+      "task": "06.12",
+      "reason": "",
+      "at_commit": "bf0d0defd7018bbcbea07fb22e40fb4c3874ef03"
+    },
+    {
+      "task": "06.39",
+      "reason": "Follow the corrected live recommendation: complete common/private buffer services on verified 06.07 and 06.22 foundations, enabling buffer publication and chooser workflows required by 06.31.",
+      "at_commit": "1f21a2a17760555e2864da9bcf153e5b0a3260d7"
+    },
+    {
+      "task": "06.40",
+      "reason": "",
+      "at_commit": "2ff3c457317a5a11bf4a08f5f3b9ca46eb54d751"
+    },
+    {
+      "task": "06.37",
+      "reason": "",
+      "at_commit": "4e6be2e7b28a1d684ba20f0c7bf1c487e9f79379"
+    },
+    {
+      "task": "06.41",
+      "reason": "",
+      "at_commit": "fe5fc2a025c6a2c9ecdb64dc4225c7e93168bfd2"
+    },
+    {
+      "task": "06.42",
+      "reason": "",
+      "at_commit": "8bdb7aee2caea977ec182f535a0c938138c34817"
+    },
+    {
+      "task": "06.60",
+      "reason": "",
+      "at_commit": "04d13b8a80539bf8b6c927382da0a35cd60746fb"
+    },
+    {
+      "task": "06.95",
+      "reason": "",
+      "at_commit": "200cd8edd539144c7136cc6b9b83b4231745700b"
+    },
+    {
+      "task": "06.96",
+      "reason": "",
+      "at_commit": "c9c135d0ae4b7aa35617190b5c1c7f680fe78d9c"
+    },
+    {
+      "task": "06.97",
+      "reason": "",
+      "at_commit": "e2fa799de603c95014be7f0cca230bce46250fe7"
+    },
+    {
+      "task": "06.61",
+      "reason": "",
+      "at_commit": "30427a4da08d9c95c23b5871e6e580ad3b3aecd9"
+    },
+    {
+      "task": "06.43",
+      "reason": "",
+      "at_commit": "2d9b9fe1829e8001dc5482541c2455ab4cd15504"
+    },
+    {
+      "task": "06.98",
+      "reason": "",
+      "at_commit": "2abdb1738affda8a292739ebf3d4814fe4b5655e"
+    },
+    {
+      "task": "06.32",
+      "reason": "",
+      "at_commit": "126aa9605de581737f94c17195d0da4c3fbcf0d3"
+    },
+    {
+      "task": "06.99",
+      "reason": "",
+      "at_commit": "845d89b2ce6caf29cd009b6722d754da1e487110"
+    }
+  ]
+}

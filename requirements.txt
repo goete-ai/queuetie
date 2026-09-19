@@ -1,0 +1,2 @@
+# queuetie has no third-party runtime dependencies (Python 3.11+).
+# This file is intentionally valid but dependency-free for pip and the wrapper.

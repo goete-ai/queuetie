@@ -1,0 +1,17 @@
+# Python environments, build products, caches, and local test output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+.*.queuetie-venv.lock
+.task-state.lock
+# Local editor/OS artifacts
+.DS_Store
+*.swp
+*.swo

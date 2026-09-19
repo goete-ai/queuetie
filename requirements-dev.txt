@@ -1,0 +1,4 @@
+# Only the optional source/wheel build-and-install test needs a build backend.
+# Behavioral, CLI, Git, fixture, and wrapper tests use the standard library.
+setuptools>=68
+wheel

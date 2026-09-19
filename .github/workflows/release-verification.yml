@@ -1,0 +1,67 @@
+name: Release verification
+
+# Explicit release check, not a full matrix on every edit. Does not publish or
+# modify task completion. Only actual row results count as platform evidence.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-24.04
+    outputs:
+      rows: ${{ steps.rows.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: rows
+        shell: bash
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          print('matrix=' + json.dumps(json.loads(Path('ci/platforms.json').read_text())))
+          PY
+
+  verify:
+    needs: matrix
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.matrix.outputs.rows) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Prepare test-only build dependencies
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pip install --disable-pip-version-check -r requirements-dev.txt 2>&1 | tee "$RUNNER_TEMP/queuetie-setup.log"
+      - name: Execute the selected platform row
+        shell: bash
+        env:
+          ROW_PYTHON: ${{ matrix.python }}
+          ROW_SYSTEM: ${{ matrix.system }}
+          ROW_MACHINE: ${{ matrix.machine }}
+        run: |
+          python -B scripts/verify_platform.py --bash /bin/bash \
+            --expect-python "$ROW_PYTHON" --expect-system "$ROW_SYSTEM" \
+            --expect-machine "$ROW_MACHINE" --output "$RUNNER_TEMP/queuetie-row"
+      - name: Retain evidence even when a check fails
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: queuetie-${{ matrix.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/queuetie-row/
+            ${{ runner.temp }}/queuetie-setup.log
+          if-no-files-found: error
+          retention-days: 30
