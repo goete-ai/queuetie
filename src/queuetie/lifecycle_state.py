@@ -24,7 +24,7 @@ def intent_digest(receipt):
 
 
 def counts(journal, identifiers):
-    return {ident: sum(r.task == ident for r in journal.records) for ident in identifiers}
+    return {ident: len(journal.by_task.get(ident, ())) for ident in identifiers}
 
 
 def upgrade(tracker, journal):
@@ -142,3 +142,13 @@ def evidence_cutoff(state, ident):
     """Older evidence cannot certify a manually rechecked, explicitly reopened task."""
     return max((e['completion_counts'][ident] for e in state.get('lifecycle', [])
                 if e['operation'] == 'reopen' and ident in e['tasks']), default=0)
+
+
+def evidence_cutoffs(state):
+    """Compute all reopening boundaries once for whole-project evidence checks."""
+    result = {}
+    for event in state.get('lifecycle', []):
+        if event['operation'] == 'reopen':
+            for ident, count in event['completion_counts'].items():
+                result[ident] = max(result.get(ident, 0), count)
+    return result

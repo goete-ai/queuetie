@@ -5,7 +5,7 @@ key makes an uncertain retry unambiguous; identical text alone is never a key.
 """
 from __future__ import annotations
 
-from collections import Counter, defaultdict
+from collections import defaultdict
 from contextlib import nullcontext
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -82,9 +82,8 @@ def validate_note_history(state, journal):
     """Validate references to actual retained completions, including legacy ones."""
     if not state.get('notes'):
         return
-    totals = Counter(record.task for record in journal.records)
     for note in state['notes']:
-        require(note['completion_count'] <= totals[note['task']],
+        require(note['completion_count'] <= len(journal.by_task.get(note['task'], ())),
                 f'{note["task"]}: progress note refers to missing completion history')
 
 
@@ -165,7 +164,7 @@ def note_task(root, ident, *, message=None, message_file=None, request_id=None,
             note = dict(operation_id=uuid.uuid4().hex, task=ident, message=payload,
                         digest=digest(payload.encode('utf-8')), request_id=request_id,
                         recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'), head=tracker.head,
-                        completion_count=sum(r.task == ident for r in journal.records),
+                        completion_count=len(journal.by_task.get(ident, ())),
                         lifecycle_count=sum(ident in e['tasks'] for e in state['lifecycle']),
                         complete=tracker.tasks[ident].done)
             state['notes'].append(note)

@@ -1,4 +1,4 @@
-# Verification — queuetie 0.16.0
+# Verification — queuetie 0.17.0
 
 ## Run the tests
 
@@ -31,7 +31,7 @@ OS, architecture, shell and backend identities. A focused `--pattern` run is use
 during development but cannot masquerade as full-suite release evidence. See
 [platforms](PLATFORMS.md) and [packaging](RELEASING.md).
 
-This delivery's per-run logs and results live under `verification/0.16.0/` in the
+This delivery's per-run logs and results live under `verification/0.17.0/` in the
 complete ZIP. The final exact-ZIP report and full log accompany the archive rather
 than being inserted into the archive they identify. The embedded
 `BUNDLE-MANIFEST.json` binds every packaged input, including retained evidence,
@@ -288,3 +288,16 @@ sdist by the existing distribution test. The full suite has 730 cases; executed
 counts/outcomes are recorded in the accompanying report, not inferred from this
 number. The benchmark driver and raw before/after samples are described in
 [HARDENING.md](HARDENING.md).
+
+
+## 0.17.0 input and history regression coverage
+
+`test_lock_admission.py` and `test_config_admission.py` cover special-file hangs,
+nonblocking descriptor admission, changed writer inodes and cleanup.
+`test_catalogue_snapshot.py` checks the exact incoming read set, local policy,
+configuration rebinding and a real shared-lock barrier. `test_json_boundary.py`
+checks shared strict decoding and JSON CLI failures without publication.
+`test_journal_index.py` verifies immutable per-generation record indexes, bounded
+record traversal, legacy/CRLF evidence, notes, lifecycle and reopening cutoffs.
+`input_integrity_scenario.py` runs from the source CLI, fresh wrapper and isolated
+sdist-built wheel. See [review and measurement details](HARDENING-017.md).

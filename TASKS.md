@@ -723,7 +723,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 - [ ] **G07.1 — Accept the verified small-product release without optional scope creep**
 
-<!-- task: {"requires": ["07.03", "G08.1"], "after": [], "priority": 80, "unit": null} -->
+<!-- task: {"requires": ["07.03", "G08.1", "G09.1"], "after": [], "priority": 80, "unit": null} -->
 
 **Outcome:** The required product is complete, documented, installable and verified on every platform claimed for this release.
 
@@ -903,4 +903,100 @@ Performance acceptance: record same-environment medians, workload definitions/ha
 Tracking: all work must be added, selected, noted and completed through queuetie's CLI. Only evidence-supported items close. Keep 07.01 and G07.1 pending without pretending Linux execution establishes macOS, Bash 3.2, or minimum-Python acceptance.
 
 Verification artifacts: full suite log/structured case outcomes, focused tests, before/after probes and benchmark report, source/fixture preservation report, exact archive verification, and a short architecture/bug-fix rationale.
+
+## Sequence input-integrity — Robust inputs, scoped snapshots, and indexed evidence
+
+<!-- sequence: {"items": ["09.01", "09.02", "09.03", "09.04", "09.05", "09.06", "G09.1"]} -->
+
+Repair reproduced input and locking failures and remove repeated completion-history scans without changing command vocabulary, file ownership, or release acceptance requirements.
+
+## 09 — Tasks
+
+<a id="todo-09-01"></a>
+
+- [x] **09.01 — Reject special lock files and changed lock identities**
+
+<!-- task: {"requires": [], "after": [], "priority": 15, "unit": null} -->
+
+Outcome: readers and writers use ordinary stable lock inodes only, without blocking on a FIFO or locking a directory/device.
+
+Implementation: share descriptor admission between read and write locking, open nonblocking with no symlink following, validate the descriptor as a regular file, and reject stale writer inodes after waiting. Keep persistent lock files and coherent reader retry behavior; do not claim safety against arbitrary hostile noncooperating directory mutation.
+
+Acceptance: FIFO, symlink, directory and exchanged-inode cases fail promptly and leave managed inputs unchanged. Existing absent-reader-lock and concurrent publication semantics still pass. The actual CLI emits a structured error without a traceback or indefinite open.
+
+Verification: descriptor-type and cleanup unit tests; isolated CLI FIFO repro with a subprocess guard; existing reader/writer barrier and failure-recovery tests. No lock inode deletion on normal success.
+
+<a id="todo-09-02"></a>
+
+- [x] **09.02 — Index completion records once per parsed journal**
+
+<!-- task: {"requires": [], "after": [], "priority": 15, "unit": null} -->
+
+Outcome: evidence checks and history assembly avoid repeated whole-journal scans as completed work accumulates.
+
+Implementation: build immutable per-task and per-cycle indexes alongside the parsed journal, preserving record order, exact payload bytes, line/span data and provenance. Count completions and compute reopening evidence cutoffs once; reuse indexes in lifecycle, notes, completion retries and history lookup. Keep all indexes tied to one parsed input, without a persistent filesystem cache.
+
+Acceptance: checks, histories, retry decisions and corruption diagnostics match the original behavior. Old evidence cannot certify reopened/rechecked tasks. Unknown cycle, missing history, altered payload and order violations remain rejected. Detached public reports cannot mutate an index.
+
+Verification: work-count assertions and semantic oracle comparisons including multi-cycle reopen/restore histories, notes, archives, CRLF and legacy evidence. Measure identical before/after workloads with raw samples; do not use wall-clock test thresholds or claim whole-CLI ratios for snapshot queries.
+
+<a id="todo-09-03"></a>
+
+- [x] **09.03 — Compare configured catalogues without consulting unrelated incoming state**
+
+<!-- task: {"requires": [], "after": [], "priority": 15, "unit": null} -->
+
+Outcome: comparison depends on incoming definitions, their configuration binding and local optional-group policy, not the incoming selection, journal, recovery state or optional policy.
+
+Implementation: capture configured incoming catalogue bytes under the same coherent shared-lock protocol, with before/after configuration and content checks; avoid reading unrelated state, journal, TODO, Git history and policy bytes. Preserve standalone and self-snapshot comparison behavior; reject path-binding changes rather than silently comparing a different file.
+
+Acceptance: valid incoming definitions compare with missing or malformed incoming state and differently configured optional policy; invalid definitions still fail under local policy. Readers wait for cooperating writers and never recover another project or create a missing lock.
+
+Verification: CLI and direct API tests for independent state/policy, read-set assertions, writer barriers, configuration rebinding and repeated-edit conflicts, self comparison and standalone files. Both projects remain byte- and mtime-unchanged by successful or rejected reads.
+
+<a id="todo-09-04"></a>
+
+- [x] **09.04 — Use one strict JSON input boundary for state and catalogue metadata**
+
+<!-- task: {"requires": [], "after": [], "priority": 15, "unit": null} -->
+
+Outcome: malformed numeric or Unicode JSON input produces a structured invalid-data error before publication rather than a raw ValueError/RecursionError or deferred encoding crash.
+
+Implementation: consolidate task and sequence metadata and state/policy decoding, retaining duplicate-key detection and contextual file/item diagnostics. Reject non-finite numbers and lone Unicode surrogates; translate parser numeric-size/depth failures to TaskError without changing process-wide limits. Do not restrict string task IDs or silently normalize retained source text.
+
+Acceptance: valid Unicode, escaped surrogate pairs, ordinary numbers and supported nesting retain meaning; NaN/Infinity, exponent overflow, oversized numeric literals, lone surrogates and malformed data fail without any managed-file writes. Unknown metadata fields remain errors and malformed input never escapes the JSON response contract.
+
+Verification: direct decoder tests and CLI state, task/sequence, policy and incoming-comparison cases; byte-preservation checks including completion and removal attempts. Existing duplicate-key, catalogue and recovery tests remain intact.
+
+<a id="todo-09-05"></a>
+
+- [x] **09.05 — Reject special configuration files before reading bytes**
+
+<!-- task: {"requires": [], "after": [], "priority": 15, "unit": null} -->
+
+Follow-up review reproduced the same blocking-open hazard when queuetie.toml itself is a FIFO: Config.load reads it before general path validation. Add descriptor-based nonblocking regular-file admission for optional configuration reads, preserve missing-file behavior and exact bytes, reject special files without any tracker mutation, and close descriptors on errors. Verify stable FIFO and descriptor-substitution cases, ordinary and missing configuration, and the public JSON error outcome. Do not change ordinary snapshot publication or text stdin semantics.
+
+Review extension: descriptor ownership must include failures while constructing the Python file wrapper, not only failures inside the with body. Apply the same correction to the existing private editor-draft reader. Directory substitution and injected fdopen failure must close the OS descriptor exactly once and retain draft/source bytes.
+
+<a id="todo-09-06"></a>
+
+- [x] **09.06 — Finish closed-output-pipe handling before interpreter shutdown**
+
+<!-- task: {"requires": ["09.05"], "after": [], "priority": 15, "unit": null} -->
+
+Outcome: a consumer that closes stdout or stderr early does not turn an otherwise completed queuetie command into Python exit 120, an ignored shutdown exception, or a traceback. Actual piped status inspection exposed the delayed-buffer-flush case after the earlier in-body BrokenPipe handler returned.
+
+Implementation: place an explicit flush boundary around the canonical CLI entrypoint, including argparse help/version exits; neutralize only a demonstrably broken output descriptor before interpreter teardown. Preserve ordinary JSON/error exit codes, avoid a process-wide SIGPIPE handler, and never replay a mutation after output failure. In-process redirected StringIO must continue to work.
+
+Acceptance: small buffered and large immediate writes, help/version, stderr errors, early-closing consumers, and a completed mutation with closed output terminate cleanly. Accepted completion evidence appears exactly once. Normal readable streams and non-pipe errors retain their existing behavior.
+
+Verification: actual subprocess pipes with no readers or a consumer that closes after the first line, plus in-process contract regression tests. Record the failing 0.17 candidate reproduction before the fix; run the complete suite again on the final repaired source.
+
+<a id="todo-g09-1"></a>
+
+- [x] **G09.1 — Verify integrated input hardening and evidence scalability**
+
+<!-- task: {"requires": [], "after": [], "priority": 15, "unit": null} -->
+
+Deliver all five Group09 repairs through source CLI, real Bash wrapper and isolated installation. Run all runnable tests with no unreported skips; retain original fixtures and prior history. Verify exact delivered archive, input hashes, permissions and wrapper reuse. Record measured scope accurately; do not close 07.01 or G07.1 without their required external platform evidence.
 

@@ -22,6 +22,15 @@ macOS rows have not run here; a configured CI matrix is not a passing result.
 Task 07.01 and final release gate G07.1 remain pending. Optional Group 90 is not
 part of required acceptance.
 
+## Input and evidence hardening in 0.17.0
+
+Special lock/configuration files fail cleanly rather than hanging a read. Incoming
+catalogue comparisons no longer depend on unrelated project history. Strict JSON
+admission reports malformed numeric and Unicode input through the ordinary error
+contract, and indexed journal validation avoids repeated history scans. Commands,
+persisted schemas and runtime dependencies are unchanged. See the
+[findings, measurements and regression scope](docs/HARDENING-017.md).
+
 ## Query hardening in 0.16.0
 
 Deep dependency graphs no longer depend on Python's recursion limit. Forecasts

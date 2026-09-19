@@ -124,7 +124,7 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
         # recreate one when the ledger says previous managed cycles must exist.
         journal = validate_journal(tracker, b'' if raw is None and not tracker.state.get('completions') else raw)
         if task.done:
-            entries = [entry for entry in journal.records if entry.task == ident]
+            entries = journal.by_task.get(ident, ())
             from .lifecycle_state import evidence_cutoff
             require(len(entries) > evidence_cutoff(tracker.state, ident) and entries[-1].payload == payload,
                     f'{ident} is already complete with different or legacy evidence; review the existing record before reopening', code='conflict')

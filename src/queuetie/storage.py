@@ -3,6 +3,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 import fcntl
 import json
+import math
 import os
 from pathlib import Path
 import stat
@@ -14,17 +15,47 @@ def read_json(path: Path):
     return decode_json(path.read_bytes(), str(path))
 
 
-def decode_json(raw: bytes, name: str):
+def decode_json(raw: bytes | str, name: str):
+    """One strict UTF-8/JSON boundary for files and embedded metadata.
+
+    Do not change process-wide parser limits. Numeric conversion/depth failures
+    are expected invalid input, not uncaught programming errors. Validate strings
+    and finite floats iteratively after parsing; JSON escapes can otherwise admit
+    lone surrogates even when the original bytes were valid UTF-8.
+    """
     def unique(pairs):
         result = {}
         for key, value in pairs:
-            require(key not in result, f'{name}: duplicate JSON key {key}')
+            require(key not in result, f'{name}: duplicate JSON key {key!r}')
             result[key] = value
         return result
+
+    def invalid_constant(value):
+        raise TaskError(f'{name}: non-finite JSON number {value} is not permitted')
+
+    require(isinstance(raw, (bytes, str)), f'{name}: expected UTF-8 JSON bytes or text')
     try:
-        return json.loads(raw.decode('utf-8'), object_pairs_hook=unique)
-    except (UnicodeError, json.JSONDecodeError) as error:
-        raise TaskError(f'{name}: {error}') from error
+        value = json.loads(raw.decode('utf-8') if isinstance(raw, bytes) else raw,
+                           object_pairs_hook=unique, parse_constant=invalid_constant)
+        pending = [value]
+        while pending:
+            item = pending.pop()
+            if isinstance(item, str):
+                item.encode('utf-8')
+            elif isinstance(item, float):
+                require(math.isfinite(item), f'{name}: non-finite JSON number is not permitted')
+            elif isinstance(item, dict):
+                pending.extend(item.keys())
+                pending.extend(item.values())
+            elif isinstance(item, list):
+                pending.extend(item)
+        return value
+    except TaskError:
+        raise
+    except (ValueError, RecursionError) as error:
+        # UnicodeError and JSONDecodeError are ValueErrors too. Their diagnostics
+        # escape offending characters, keeping even --json error output valid.
+        raise TaskError(f'{name}: invalid JSON input: {error}') from error
 
 
 def atomic_write(path: Path, text: str) -> None:
@@ -50,20 +81,66 @@ def atomic_write(path: Path, text: str) -> None:
             os.unlink(name)
 
 
+def optional_regular_bytes(path: Path) -> bytes | None:
+    """Read optional configuration without blocking on a substituted special file."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return None
+    try:
+        require(stat.S_ISREG(os.fstat(fd).st_mode),
+                f'expected a regular configuration file: {path}')
+        with os.fdopen(fd, 'rb', closefd=False) as stream:
+            return stream.read()
+    finally:
+        os.close(fd)
+
+
 def optional_bytes(path: Path) -> bytes | None:
     return path.read_bytes() if os.path.lexists(path) else None
+
+
+def open_lock(path: Path, *, create: bool) -> int | None:
+    """Admit a regular, non-symlink lock descriptor without blocking on a FIFO.
+
+    Both reader and writer locking use this boundary. O_NONBLOCK affects opening
+    special files, not flock: cooperating regular-file locks still wait normally.
+    The descriptor check also covers replacement between path inspection and open.
+    """
+    require(not path.is_symlink(), f'refusing symlink lock: {path}')
+    flags = os.O_NOFOLLOW | os.O_NONBLOCK
+    flags |= os.O_CREAT | os.O_RDWR if create else os.O_RDONLY
+    try:
+        fd = os.open(path, flags, 0o600)
+    except FileNotFoundError:
+        if not create:
+            return None
+        raise
+    try:
+        require(stat.S_ISREG(os.fstat(fd).st_mode), f'lock must be a regular file: {path}')
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
 
 
 @contextmanager
 def state_lock(root: Path):
     """Never unlink the lock file: waiters must continue to use the same inode."""
-    root = Path(root)
-    path = root / '.task-state.lock'
-    require(not path.is_symlink(), f'refusing symlink lock: {path}')
-    fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
-    with os.fdopen(fd, 'a') as stream:
-        fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+    path = Path(root) / '.task-state.lock'
+    fd = open_lock(path, create=True)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        held = os.fstat(fd)
+        try:
+            current = path.stat(follow_symlinks=False)
+        except FileNotFoundError as error:
+            raise TaskError('writer lock disappeared while waiting; retry the operation', code='conflict') from error
+        require((held.st_dev, held.st_ino) == (current.st_dev, current.st_ino),
+                'writer lock changed while waiting; retry the operation', code='conflict')
         yield
+    finally:
+        os.close(fd)
 
 
 def snapshot(paths) -> dict[Path, bytes | None]:

@@ -10,9 +10,8 @@ def completion_evidence(done_text, task, payload, head, *, cycle, recorded_at,
     """Append one explicitly identified event, or verify an exact event retry."""
     journal = parse_journal(done_text, name=done_name)
     digest = hashlib.sha256(payload.encode('utf-8')).hexdigest()
-    matches = [entry for entry in journal.records if entry.cycle == cycle]
-    if matches:
-        entry = matches[0]
+    entry = journal.by_cycle.get(cycle)
+    if entry is not None:
         require(entry.task == task.id and entry.digest == digest and entry.payload == payload and
                 entry.head == head and entry.recorded_at == recorded_at,
                 f'{done_name}: recorded evidence for {task.id} was altered or conflicts with this cycle', code='conflict')

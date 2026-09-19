@@ -409,7 +409,7 @@ def _human_preview(result):
     print('Applying later revalidates the current project; this preview is not a reservation.')
 
 
-def main(argv=None):
+def _run(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     parser = build_parser(json_mode=wants_json(argv))
     args = parser.parse_args(argv)
@@ -653,6 +653,21 @@ def main(argv=None):
         code = 130 if getattr(error, 'code', None) == 'interrupted' else 2
         report_error(command, error, json_mode=args.json, exit_code=code)
         return code
+
+
+def main(argv=None):
+    """Canonical entrypoint, including buffered output and argparse exits."""
+    from .contract import flush_output
+    code = 0
+    try:
+        code = _run(argv)
+    except BrokenPipeError:
+        # This also covers parser and error-reporting writes outside _run's
+        # ordinary workflow handler. Never retry or undo an accepted mutation.
+        pass
+    finally:
+        broken = flush_output()
+    return 0 if broken else code
 
 
 if __name__ == '__main__':

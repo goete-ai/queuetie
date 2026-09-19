@@ -4,6 +4,7 @@ from pathlib import Path
 from .config import Config, discover_root
 from .errors import TaskError
 from .tracker import Tracker, empty_state
+from .snapshots import capture_catalogue
 
 
 def _prose(value):
@@ -19,7 +20,7 @@ def _incoming_text(local, path):
     root = discover_root(path.parent)
     config = Config.load(root)
     if config.tasks == path and config.config_file.exists():
-        return Tracker(root).catalogue_text
+        return capture_catalogue(root, path).decode('utf-8')
     for _ in range(3):
         raw = path.read_bytes()
         if path.read_bytes() == raw:
@@ -37,7 +38,7 @@ def compare_catalogues(local, path):
     """
     text = _incoming_text(local, path)
     incoming = Tracker(local.root, catalogue_text=text, state=empty_state(), config=local.config,
-                       policy=(local.optional_policy, local.policy_bytes), _head=local.head)
+                       policy=(local.optional_policy, local.policy_bytes), _head=local.head, _today=local.today)
     shared = sorted(local.tasks.keys() & incoming.tasks.keys())
     metadata_changes = []
     for ident in shared:

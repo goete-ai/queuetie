@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.17.0
+
+- Fixed delayed broken output pipes (including help/version and error reporting): flush inside the CLI boundary and avoid shutdown exit 120 without replaying mutations.
+- Reject FIFO/symlink/directory lock files before blocking reads, share regular-file
+  descriptor admission, and reject writer lock identities changed while waiting.
+- Read optional configuration through a nonblocking, regular-file-only descriptor;
+  a FIFO named `queuetie.toml` cannot hang project discovery/inspection. Fix descriptor
+  leaks when configuration/editor file-wrapper construction fails.
+- Index journal records by task and cycle once per parse. Evidence checks,
+  lifecycle counts, notes and history reuse exact, immutable record references;
+  whole-project reopening cutoffs are collected once rather than per record.
+- Compare configured incoming catalogues under the reader lock without consulting
+  unrelated incoming state, journal, TODO, Git history or policy bytes. Local
+  policy and the caller's captured day remain authoritative for comparison.
+- Share strict JSON parsing across state, policy and task/sequence metadata;
+  non-finite numbers, lone surrogate escapes and numeric/depth parser failures
+  produce typed invalid-data errors without changing process-wide limits.
+- Add focused and public-command regressions, including the sdist-built installed
+  wheel. No command, dependency or persisted schema changes. The platform acceptance
+  work remains open; see `docs/HARDENING-017.md` and `verification/0.17.0/`.
+
 ## 0.16.0
 
 - Replace recursive cycle validation with an explicit stack; preserve actual

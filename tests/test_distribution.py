@@ -268,6 +268,10 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(hardening['passed'])
             self.assertTrue(hardening['deep_cycle_rejected_without_traceback'])
 
+            # G09.1: the same malformed-input/scoped-comparison path in the installed wheel.
+            from input_integrity_scenario import run_scenario as input_integrity_scenario
+            self.assertTrue(input_integrity_scenario([command], root / 'input integrity acceptance', env=env)['passed'])
+
             # G03.1: use exactly the same real-command scenario outside source imports.
             from discovery_scenario import run_scenario
             discovery = run_scenario([command], root / 'discovery acceptance', env=env)

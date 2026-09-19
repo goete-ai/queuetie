@@ -10,7 +10,7 @@ from pathlib import Path
 from .config import Config, validate_policy
 from .errors import TaskError, require
 from .history import git_head
-from .storage import decode_json, snapshot
+from .storage import decode_json, snapshot, open_lock
 
 
 class _ChangedDuringRead(TaskError):
@@ -27,10 +27,8 @@ def _read_lock(root: Path):
     captured, earlier generation valid. No read-to-write upgrade is used.
     """
     path = root / '.task-state.lock'
-    require(not path.is_symlink(), f'refusing symlink lock: {path}')
-    try:
-        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
-    except FileNotFoundError:
+    fd = open_lock(path, create=False)
+    if fd is None:
         try:
             yield
         finally:
@@ -81,3 +79,30 @@ def capture_project(root: Path) -> ProjectSnapshot:
         except _ChangedDuringRead:
             continue
     raise TaskError('project files or writer lock changed repeatedly while reading; retry the inspection', code='conflict')
+
+
+def capture_catalogue(root: Path, path: Path) -> bytes:
+    """Capture a configured comparison input, not the incoming project's state.
+
+    A catalogue comparison validates definitions using the caller's policy. It
+    must not parse or even read the other project's history or recovery receipts.
+    Bind configuration and exact catalogue bytes under the ordinary reader lock;
+    a changed binding fails instead of silently selecting a different file.
+    """
+    root, path = Path(root).resolve(), Path(path).resolve()
+    for _ in range(3):
+        try:
+            with _read_lock(root):
+                config = Config.load(root)
+                require(config.tasks == path, 'incoming catalogue binding changed; retry comparison with the intended path', code='conflict')
+                paths = [config.config_file, path]
+                files = snapshot(paths)
+                if files[config.config_file] != config.raw or files != snapshot(paths):
+                    raise _ChangedDuringRead('incoming catalogue or configuration changed while reading')
+                config.validate_paths()
+                require(files[path] is not None, f'{path}: incoming catalogue is missing', code='io_error')
+                raw = files[path]
+            return raw
+        except _ChangedDuringRead:
+            continue
+    raise TaskError('incoming catalogue or writer lock changed repeatedly while reading; retry comparison', code='conflict')

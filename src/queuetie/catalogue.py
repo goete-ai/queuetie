@@ -5,10 +5,10 @@ Only explicit metadata defines scheduling edges. Markdown links are never depend
 from __future__ import annotations
 from dataclasses import dataclass
 from bisect import bisect_right
-import json
 import re
 from .errors import TaskError, require
 from .labels import normalize_labels
+from .storage import decode_json
 
 ID = r'(?:G)?[0-9]{2}\.[0-9]+(?:\.[0-9]+)*'
 HEADER = re.compile(r'^- \[([ xX])\] \*\*(' + ID + r') — (.+?)\*\*[ \t]*\r?$', re.M)
@@ -113,8 +113,8 @@ def read_tasks(path, *, metadata=True, text=None):
             require(not body[match.end() - match.start():matches[0].start()].strip(),
                     f'{ident}: metadata must precede the task description')
             try:
-                value = json.loads(matches[0][1], object_pairs_hook=_unique_metadata)
-            except json.JSONDecodeError as error:
+                value = decode_json(matches[0][1], f'{path}: {ident}: metadata')
+            except TaskError as error:
                 raise TaskError(f'{ident}: malformed task metadata: {error}') from error
             require(isinstance(value, dict) and FIELDS <= set(value) <= FIELDS | {'labels'},
                     f'{ident}: metadata fields must be {sorted(FIELDS)} with optional labels')
@@ -144,13 +144,4 @@ def read_tasks(path, *, metadata=True, text=None):
     if metadata:
         require(len(META.findall(visible)) == len(tasks), 'orphan task metadata outside a task block')
     return tasks
-
-
-def _unique_metadata(pairs):
-    out = {}
-    for key, value in pairs:
-        require(key not in out, f'duplicate metadata key {key}')
-        out[key] = value
-    return out
-
 

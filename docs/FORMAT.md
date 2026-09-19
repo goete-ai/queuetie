@@ -262,3 +262,13 @@ may reference an archived identity only because they were recorded before its
 removal. There is no pending-note receipt: publication changes only state.
 Read commands do not upgrade schemas. See [progress notes](NOTES.md) for exact
 retry, removal/restoration and history rules. Schema-7 projects require 0.13.0+.
+
+
+## JSON admission
+
+State, policy and task/sequence metadata share strict JSON decoding. Duplicate
+keys, NaN/Infinity, floating-point overflow and lone Unicode surrogate escapes
+are invalid data. Valid surrogate pairs decode normally. Numeric-conversion and
+parser-depth errors are reported without a traceback or changing process-wide
+limits; string task IDs retain their existing unbounded decimal representation.
+Source bytes are not normalized or rewritten by inspection.

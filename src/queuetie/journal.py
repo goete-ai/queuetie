@@ -5,7 +5,9 @@ trailing-space, or prose normalization is applied. Older digest-identified recor
 are retained as such; missing provenance is unknown, never reconstructed.
 """
 from __future__ import annotations
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+from types import MappingProxyType
+from typing import Mapping
 from datetime import date, datetime
 import hashlib
 from pathlib import Path
@@ -49,6 +51,19 @@ class Journal:
     text: str
     sections: dict[str, JournalSection]
     records: tuple[CompletionRecord, ...]
+    by_task: Mapping[str, tuple[CompletionRecord, ...]] = field(init=False, repr=False, compare=False)
+    by_cycle: Mapping[str, CompletionRecord] = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self):
+        # Index only this parsed generation. Records are immutable and referenced,
+        # never duplicated or persisted; chronological order is retained per task.
+        grouped, cycles = {}, {}
+        for record in self.records:
+            grouped.setdefault(record.task, []).append(record)
+            if record.cycle is not None:
+                cycles[record.cycle] = record
+        object.__setattr__(self, 'by_task', MappingProxyType({k: tuple(v) for k, v in grouped.items()}))
+        object.__setattr__(self, 'by_cycle', MappingProxyType(cycles))
 
 
 def _provenance(context: str, location: str):

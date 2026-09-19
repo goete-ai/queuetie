@@ -323,3 +323,47 @@ block. Catalogue parsing normalizes label sets in memory, inventory exposes
 detached arrays, and comparison treats sets semantically. Label-only writes
 use the existing edit publication; they never modify state or DONE or inject
 planning edges. State schema remains 7. See [labels](LABELS.md).
+
+
+## Input admission and indexed evidence (0.17)
+
+`storage.open_lock` admits only regular non-symlink descriptors, using nonblocking
+open flags so a FIFO cannot hang before flock. Readers still take shared locks
+and retry changed generations; writers validate inode identity after waiting.
+`optional_regular_bytes` gives configuration the same safe-open property before
+Config can validate its contents and other configured paths. This does not make
+noncooperating directory replacement atomic or change the publication contract.
+
+`Journal.by_task` and `Journal.by_cycle` are read-only in-memory indexes over the
+exact immutable records in a parsed input. They are not disk caches. Validation
+and lifecycle/history consumers use indexed counts/order; all-task reopening
+cutoffs are computed with one lifecycle traversal. Payload hashing, provenance,
+source offsets and handwritten journal bytes are unchanged.
+
+`capture_catalogue` is the narrow comparison snapshot: configuration plus the
+requested canonical catalogue, under the existing coherent reader lock. It
+never reads incoming selection/recovery state, journal, TODO, Git or policy bytes;
+comparison validates definitions under the local policy and captured date. A
+changed binding or repeatedly changing input is a conflict, not an implicit
+switch to a different file. Invalid configured paths still fail safety checks.
+
+`storage.decode_json` is the common UTF-8 and JSON admission boundary for files
+and embedded metadata. It rejects duplicate fields, non-finite numbers and lone
+surrogates, handles parser conversion/depth failures as invalid input, and does
+not change global interpreter limits. Finite numbers and valid Unicode retain
+meaning; strict metadata/state shape validation remains with their domain owners.
+
+
+Descriptor ownership review additionally found that constructing a Python file
+wrapper can fail before its context manager begins. Configuration and editor-draft
+readers now validate first, keep OS descriptor ownership outside the wrapper, and
+close it in `finally`, including directory and injected wrapper-construction
+failures. The new regression failed before this repair and passes afterward.
+The first candidate suite was deliberately cancelled rather than counted as final
+evidence; complete verification was restarted on the repaired candidate.
+
+CLI output is flushed at the canonical entrypoint, including argparse exits.
+A consumer closing a pipe cannot leave a buffered failure for interpreter
+shutdown. Only an output descriptor whose flush reports BrokenPipe is redirected;
+no global SIGPIPE policy is installed. Accepted mutations are never replayed or
+rolled back because a consumer stopped reading their response.

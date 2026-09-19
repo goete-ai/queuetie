@@ -279,6 +279,56 @@
       "task": "G08.1",
       "reason": "",
       "at_commit": null
+    },
+    {
+      "task": "09.01",
+      "reason": "Reproduced FIFO reader hang; repair lock admission before the independent evidence and comparison improvements.",
+      "at_commit": null
+    },
+    {
+      "task": "09.02",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "09.03",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "09.04",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "09.05",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "G09.1",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "09.05",
+      "reason": "Repair descriptor ownership before restarting the integrated suite.",
+      "at_commit": null
+    },
+    {
+      "task": "G09.1",
+      "reason": "Verify corrected descriptor ownership and all input/history hardening together on a freshly verified source bundle.",
+      "at_commit": null
+    },
+    {
+      "task": "09.06",
+      "reason": "Actual head pipeline exposed a delayed BrokenPipe during interpreter finalization; repair before final gate.",
+      "at_commit": null
+    },
+    {
+      "task": "G09.1",
+      "reason": "Run the complete repaired-source suite including final closed-output-pipe regressions and installed integration.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -635,6 +685,68 @@
         "recorded_at": "2026-09-16T21:54:13+00:00",
         "head": null
       }
+    ],
+    "09.01": [
+      {
+        "cycle": "286fa57b269541d0b19cdb166eb3c1ba",
+        "digest": "a460b8895a29ea4f2b0abc08d3aa64a43ecc0d2edd72b04d93ae675a428576c2",
+        "recorded_at": "2026-09-16T23:08:50+00:00",
+        "head": null
+      }
+    ],
+    "09.02": [
+      {
+        "cycle": "ccc6f415eac941dab86e1fee0a8b77e9",
+        "digest": "ca70fcf315ff12cc5851d2c4098b9e8b615bf56a337a94ad9782f13e373f516e",
+        "recorded_at": "2026-09-16T23:12:08+00:00",
+        "head": null
+      }
+    ],
+    "09.03": [
+      {
+        "cycle": "052b759d089b451da30d44cf2170bcf1",
+        "digest": "1b2b8f958db56cf3fafbd470ac78eaddb1e9afb6745327e943287472cf72095d",
+        "recorded_at": "2026-09-16T23:13:54+00:00",
+        "head": null
+      }
+    ],
+    "09.04": [
+      {
+        "cycle": "dd93b7133c464d0a81d4b9ea7dfce9d4",
+        "digest": "7160ffd7f259f47e46a5c54db4156b8bce6985f79f4384f76b4144fbd2a51a39",
+        "recorded_at": "2026-09-16T23:15:21+00:00",
+        "head": null
+      }
+    ],
+    "09.05": [
+      {
+        "cycle": "ebe6e3f89699419fb1e069e8878f9fc8",
+        "digest": "263ca58890bf043d64be8921c2ef6363a0b1bb1d866a5ac5925ffb0685bc534f",
+        "recorded_at": "2026-09-16T23:17:16+00:00",
+        "head": null
+      },
+      {
+        "cycle": "f109986c228f4b058cfcc5db7e32d9a9",
+        "digest": "0626b150450b6e70cc4e81db88626c015ff4fdf309c4478020e31344180d6e52",
+        "recorded_at": "2026-09-16T23:23:50+00:00",
+        "head": null
+      }
+    ],
+    "09.06": [
+      {
+        "cycle": "b9cde2819de44c0f84c16221d48a1e19",
+        "digest": "734944e96812e317949347207b34d286eac1080e6a1734e557a7ad3a1a637770",
+        "recorded_at": "2026-09-16T23:31:23+00:00",
+        "head": null
+      }
+    ],
+    "G09.1": [
+      {
+        "cycle": "1cb138f4ffa94264b55ae1b393075ca7",
+        "digest": "2cc6d4dca10d08f6418f82bd7ba530d8fed53b577cbc930b299c019ae6a6fc26",
+        "recorded_at": "2026-09-16T23:40:52+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -707,6 +819,22 @@
       "head": null,
       "completion_counts": {
         "07.01.1": 1
+      },
+      "archives": {},
+      "source": "recorded"
+    },
+    {
+      "operation_id": "cac47c5aa3dc45f48149ea6dfb659bf3",
+      "operation": "reopen",
+      "task": "09.05",
+      "tasks": [
+        "09.05"
+      ],
+      "reason": "Review exposed descriptor leaks when fdopen rejects a directory before its context manager begins; fix configuration admission and the existing editor-draft reader, then rerun complete verification.",
+      "recorded_at": "2026-09-16T23:21:21+00:00",
+      "head": null,
+      "completion_counts": {
+        "09.05": 1
       },
       "archives": {},
       "source": "recorded"
@@ -919,6 +1047,102 @@
       "completion_count": 0,
       "lifecycle_count": 0,
       "complete": false
+    },
+    {
+      "operation_id": "85ac882cf4314f719237642fadfbeaf1",
+      "task": "09.01",
+      "message": "Reproduced the reader hang on a FIFO lock. Readers and writers now share nonblocking descriptor admission and require a regular file; a writer also checks inode identity after waiting.\n",
+      "digest": "0653603467196b1c4767e3f6b3b30a29d59df937f3e1c1756fc074c8110d9c13",
+      "request_id": null,
+      "recorded_at": "2026-09-16T23:08:49+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "457d676d152144c7ac5cfa038149294a",
+      "task": "09.02",
+      "message": "The new work-count regression confirms checking a 360-record multi-cycle fixture traverses the record tuple once rather than once per task or lifecycle event. Snapshot-local immutable indexes retain exact record identity and order. Before/after timing fixtures and all 12 result hashes match; measurements exclude CLI startup and Tracker construction.\n",
+      "digest": "3392d93d085bb9afe3229b793ef2d91763da9994cffec6aea011a82a8c46784e",
+      "request_id": null,
+      "recorded_at": "2026-09-16T23:12:07+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "7cb53c41f88d49f98e0b5f5bbef5d489",
+      "task": "09.04",
+      "message": "Unified task metadata, sequence metadata, state and policy parsing. Numeric-limit/depth exceptions, non-finite values and lone surrogate escapes now become typed invalid-data failures; valid escaped surrogate pairs remain supported. All 11 new boundary tests passed, including rejected CLI completion/removal attempts with unchanged files.\n",
+      "digest": "198a993369fb674471a3432c457ab1c245b4c7872dadbdfa6657bfc21a28c03d",
+      "request_id": null,
+      "recorded_at": "2026-09-16T23:15:19+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "45af640a3d63456d8e6869c077163538",
+      "task": "09.05",
+      "message": "A second real hang was reproduced at configuration admission: a FIFO named queuetie.toml blocked before configured-path validation. A nonblocking regular-file-only configuration reader now rejects that case and descriptor replacement during open; all 4 focused tests passed.\n",
+      "digest": "93d6a17196ef4ac95777f5df55a40f82b414bcd76714851476acb70ea2912117",
+      "request_id": null,
+      "recorded_at": "2026-09-16T23:17:15+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "9abb6bc4aace43eb9bd4c442f2297d1d",
+      "task": "G09.1",
+      "message": "All five focused repairs and the public source/wrapper integration are passing. Full verification will run every discovered test in four isolated per-module processes, retaining ordinary runner logs and requiring exact case coverage, zero skips/failures, and unchanged source inputs. This reduces wall time without pruning tests or changing product/CI interfaces.\n",
+      "digest": "5593cb8f3a87bb7d62d09cb57573b473c3dd9e1fe68fed5d220b0b06f8b41d62",
+      "request_id": null,
+      "recorded_at": "2026-09-16T23:19:29+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "15c243eb6cd04a36a46db9f8732bea69",
+      "task": "G09.1",
+      "message": "A verified replacement candidate now contains the descriptor-ownership repair. Complete test discovery is 774 methods (730 inherited plus 44 new), running through the ordinary test runner in four isolated per-module workers; final acceptance requires every discovered case to report passing and tested inputs to remain unchanged. The first candidate run was cancelled for repair and is not accepted evidence.\n",
+      "digest": "a928956f8f5bd575cf007c74f047a3b8ebfe3c1a07b8e54349b171ee105148eb",
+      "request_id": null,
+      "recorded_at": "2026-09-16T23:25:15+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "0d1fafff864348d49844ecbd7fa80c4c",
+      "task": "G09.1",
+      "message": "The pre-pipe candidate completed all 774 tests successfully. An actual truncated-output pipeline nevertheless exposed delayed BrokenPipe exit 120, now repaired under 09.06 with seven passing actual-pipe regressions. A fresh verified candidate starts complete 781-case verification; the earlier 774-case result is retained as development history, not substituted for final-source acceptance.\n",
+      "digest": "168e0317b4c0c3e57e668cad7dc18a680f81311122bad8e3b0091bc6bf3df5e9",
+      "request_id": null,
+      "recorded_at": "2026-09-16T23:32:28+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "07adc5ed4fe04f4e9c901e28138162d0",
+      "task": "G09.1",
+      "message": "Exact final tested build identity: candidate3 SHA-256 aaa79506fe7cc8344f48ef0b1448eb900e046ac151fb050a465bc201668fdb57. This is the 781-case passing run in verification/0.17.0/full-suite/result.json. The earlier 2505b4e5... candidate2 hash quoted and explicitly excluded in the completion message identifies the pre-pipe source, not this final test run. Use tested-candidate.json plus full-suite/inputs.json to bind the passing results to source bytes.\n",
+      "digest": "f3b92d31f7bd7984ae48eed6c2f35b63b20b435d22b61d91b4db74e54e94f793",
+      "request_id": null,
+      "recorded_at": "2026-09-16T23:41:16+00:00",
+      "head": null,
+      "completion_count": 1,
+      "lifecycle_count": 0,
+      "complete": true
     }
   ]
 }

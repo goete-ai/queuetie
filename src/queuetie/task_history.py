@@ -11,7 +11,7 @@ OMITTED_MESSAGE = '*No completion message supplied (--no-message).*'
 def task_history(tracker, ident):
     detail = tracker.status(ident)
     journal = validate_journal(tracker, tracker.file_bytes('done'))
-    records = [r for r in journal.records if r.task == ident]
+    records = journal.by_task.get(ident, ())
     transitions = [e for e in tracker.state.get('lifecycle', []) if ident in e['tasks']]
     archive = tracker.state.get('removed', {}).get(ident)
     if archive is not None and not transitions:

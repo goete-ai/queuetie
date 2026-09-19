@@ -8,7 +8,7 @@ import re
 import tomllib
 from urllib.parse import quote
 from .errors import TaskError, require
-from .storage import decode_json, optional_bytes
+from .storage import decode_json, optional_bytes, optional_regular_bytes
 
 CONFIG_NAME = 'queuetie.toml'
 DEFAULTS = {'forecast_length': 10, 'priority': 100, 'group': '01'}
@@ -42,7 +42,7 @@ class Config:
         root = Path(root).resolve()
         path = root / CONFIG_NAME
         require(not path.is_symlink(), f'refusing symlink configuration: {path}')
-        raw = optional_bytes(path)
+        raw = optional_regular_bytes(path)
         names = dict(DEFAULT_FILES)
         defaults = dict(DEFAULTS)
         if raw is not None:

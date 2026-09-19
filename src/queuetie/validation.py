@@ -18,7 +18,7 @@ def validate_journal(tracker, raw):
     for ident, history in tracker.state.get('completions', {}).items():
         for event in history:
             tracked[event['cycle']] = (ident, event)
-    observed = {r.cycle: r for r in journal.records if r.cycle is not None}
+    observed = journal.by_cycle
     require(tracked.keys() == observed.keys(),
             f'{name}: completion cycle ledger differs from journal; '
             f'missing records {sorted(tracked.keys() - observed.keys())}, '
@@ -30,11 +30,11 @@ def validate_journal(tracker, raw):
                 entry.provenance == ('git' if event['head'] else 'no-git'),
                 f'{name}:{entry.line}: {ident}: recorded cycle metadata differs from task state')
     for ident, history in tracker.state.get('completions', {}).items():
-        require([r.cycle for r in journal.records if r.task == ident and r.cycle] ==
+        require([r.cycle for r in journal.by_task.get(ident, ()) if r.cycle] ==
                 [event['cycle'] for event in history], f'{name}: {ident}: completion cycle order differs from state')
     for event in tracker.state.get('lifecycle', []):
         for ident, count in event['completion_counts'].items():
-            require(count <= sum(r.task == ident for r in journal.records),
+            require(count <= len(journal.by_task.get(ident, ())),
                     f'{name}: {ident}: lifecycle refers to missing completion history')
     from .notes import validate_note_history
     validate_note_history(tracker.state, journal)
@@ -47,9 +47,10 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
         require(not tracker.state.get('pending_' + operation),
                 f'interrupted {operation} is pending; run queuetie sync or retry the same command')
     journal = validate_journal(tracker, tracker.file_bytes('done'))
-    from .lifecycle_state import evidence_cutoff
-    evidenced = {r.task for r in journal.records if
-                 sum(item.task == r.task for item in journal.records) > evidence_cutoff(tracker.state, r.task)}
+    from .lifecycle_state import evidence_cutoffs
+    cutoffs = evidence_cutoffs(tracker.state)
+    evidenced = {ident for ident, records in journal.by_task.items()
+                 if len(records) > cutoffs.get(ident, 0)}
     missing = sorted(tracker.done - evidenced)
     warnings = [{'code': 'unmanaged-completion', 'task': ident,
                  'message': 'Completed checkbox has no machine-managed evidence; historical verification is unknown.'}

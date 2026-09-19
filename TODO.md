@@ -90,6 +90,12 @@ No remaining items.
 
 No remaining items.
 
+### input-integrity — Robust inputs, scoped snapshots, and indexed evidence
+
+7/7 complete.
+
+No remaining items.
+
 
 ## All remaining unsequenced tasks by group
 

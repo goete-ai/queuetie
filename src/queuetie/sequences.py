@@ -7,7 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 import re
-from .catalogue import ID, structure_text, _unique_metadata
+from .catalogue import ID, structure_text
+from .storage import decode_json
 from .errors import TaskError, require
 
 SEQUENCE_ID = r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*'
@@ -50,8 +51,8 @@ def read_sequences(text: str) -> dict[str, Sequence]:
         require(not visible[match.end():metadata.start()].strip(),
                 f'{ident}: sequence metadata must precede its description')
         try:
-            value = json.loads(text[metadata.start(1):metadata.end(1)], object_pairs_hook=_unique_metadata)
-        except json.JSONDecodeError as error:
+            value = decode_json(text[metadata.start(1):metadata.end(1)], f'{ident}: sequence metadata')
+        except TaskError as error:
             raise TaskError(f'{ident}: malformed sequence metadata: {error}') from error
         require(isinstance(value, dict) and set(value) == {'items'},
                 f'{ident}: sequence metadata must contain only items')

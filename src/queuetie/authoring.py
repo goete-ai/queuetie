@@ -84,9 +84,12 @@ def _read_draft(path: Path) -> str:
     # Editors often save by rename. Accept a new regular inode, but not a symlink
     # or a FIFO that would make reading hang or silently read a managed output.
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    with os.fdopen(fd, 'rb') as stream:
-        require(stat.S_ISREG(os.fstat(stream.fileno()).st_mode), 'editor draft must be a regular file')
-        return stream.read().decode('utf-8')
+    try:
+        require(stat.S_ISREG(os.fstat(fd).st_mode), 'editor draft must be a regular file')
+        with os.fdopen(fd, 'rb', closefd=False) as stream:
+            return stream.read().decode('utf-8')
+    finally:
+        os.close(fd)
 
 
 def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,

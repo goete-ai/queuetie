@@ -6,6 +6,7 @@ Command data remains independently useful to Python callers.
 from __future__ import annotations
 import argparse
 import json
+import os
 import sys
 from .errors import TaskError
 
@@ -58,3 +59,28 @@ def wants_json(argv):
     # An exact option before the end-of-options marker only. Values such as
     # --title=--json or positional data after -- cannot switch the output mode.
     return '--json' in argv[:argv.index('--')] if '--' in argv else '--json' in argv
+
+
+def flush_output():
+    """Finish buffered writes before interpreter teardown can turn EPIPE into 120.
+
+    Only a stream whose flush actually reports BrokenPipe is redirected. No
+    process-wide SIGPIPE policy is changed, and redirected in-process text
+    streams are not closed or replaced. Returning True requests a quiet pipe exit.
+    """
+    broken = False
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except BrokenPipeError:
+            broken = True
+            try:
+                descriptor = stream.fileno()
+            except (AttributeError, OSError, ValueError):
+                continue
+            sink = os.open(os.devnull, os.O_WRONLY)
+            try:
+                os.dup2(sink, descriptor)
+            finally:
+                os.close(sink)
+    return broken

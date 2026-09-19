@@ -719,3 +719,88 @@ Canonical task: [G08.1](TASKS.md#todo-g08-1). Recorded without Git history.
 Combined hardening delivery verified: 08.01–08.04 reproduce and repair deep-DAG recursion, repeated forecast scans, eager inventory materialization, and context ownership/fence bugs. All 730 discovered tests passed in one uninterrupted full-suite invocation from a fresh candidate ZIP, with zero failures, errors or skips; see verification/0.16.0/full-suite.json and full-suite.log. The candidate verifier checked 617 packaged hashes/modes, fresh wrapper/venv reuse, strict tracker validation and the 35-command all-verb workflow; the suite exercised an isolated wheel built from the extracted sdist including the deep-catalogue scenario. All extracted inputs remained unchanged. The 692 original test methods and fixtures/seed/history are preserved; 38 methods were added. Differential verification includes 20,480 additional complete-response comparisons and all 24 sequential benchmark result identities. PERFORMANCE.md records query medians and limitations: the 1,000-item independent full forecast changed from 1766.440 ms to 5.049 ms over already parsed snapshots, not whole-CLI startup. Final packaging verifies identical tested runtime/test/build/docs inputs after recording this completion, with its exact archive report published alongside the ZIP. No aliases, verbs, runtime dependencies or state schema were added; 07.01 and G07.1 remain open for actual platform execution and final acceptance.
 <!-- /task-completion: G08.1 cycle=b20fbe64069f4fc1935dfca4420d16b7 506f66edd6d34aa24e93d1a11f08e0903db7a3f2e88a5fde26890b84bc2574c8 -->
 
+<a id="todo-09-01"></a>
+## 09.01 — Reject special lock files and changed lock identities
+
+### Completion recorded 2026-09-16T23:08:50+00:00
+
+Canonical task: [09.01](TASKS.md#todo-09-01). Recorded without Git history.
+
+<!-- task-completion: 09.01 cycle=286fa57b269541d0b19cdb166eb3c1ba a460b8895a29ea4f2b0abc08d3aa64a43ecc0d2edd72b04d93ae675a428576c2 -->
+Implemented shared regular-file lock admission, nonblocking FIFO-safe opens, descriptor cleanup, and stale writer-inode rejection after acquiring flock. Focused validation: 7 new lock admission tests and all 9 existing coherent snapshot tests passed on Linux/Python 3.13.5. See verification/0.17.0/lock-tests.log, snapshot-tests.log and baseline-probes.json. Ordinary persistent lock and read-only absence semantics retained; full integrated acceptance remains G09.1.
+<!-- /task-completion: 09.01 cycle=286fa57b269541d0b19cdb166eb3c1ba a460b8895a29ea4f2b0abc08d3aa64a43ecc0d2edd72b04d93ae675a428576c2 -->
+
+<a id="todo-09-02"></a>
+## 09.02 — Index completion records once per parsed journal
+
+### Completion recorded 2026-09-16T23:12:08+00:00
+
+Canonical task: [09.02](TASKS.md#todo-09-02). Recorded without Git history.
+
+<!-- task-completion: 09.02 cycle=ccc6f415eac941dab86e1fee0a8b77e9 ca70fcf315ff12cc5851d2c4098b9e8b615bf56a337a94ad9782f13e373f516e -->
+Built immutable per-task and per-cycle indexes in each parsed Journal and reused them in evidence checks, lifecycle counts, notes, history and completion retry lookup. Whole-project reopening cutoffs are now collected once. Nine new journal-index tests, 10 existing task-history tests and 8 validation tests passed; see verification/0.17.0/journal-index-2.log, history-tests.log and validation-tests.log. The initial index immutability assertion expected TypeError for an attribute assignment that correctly raised AttributeError; changed the test to exercise mapping item assignment. All 12 benchmark fixture/result identities agree across 0.16.0 and this implementation; raw timing samples are in history-before.json and history-after.json. No persistent cache or source-text normalization.
+<!-- /task-completion: 09.02 cycle=ccc6f415eac941dab86e1fee0a8b77e9 ca70fcf315ff12cc5851d2c4098b9e8b615bf56a337a94ad9782f13e373f516e -->
+
+<a id="todo-09-03"></a>
+## 09.03 — Compare configured catalogues without consulting unrelated incoming state
+
+### Completion recorded 2026-09-16T23:13:54+00:00
+
+Canonical task: [09.03](TASKS.md#todo-09-03). Recorded without Git history.
+
+<!-- task-completion: 09.03 cycle=052b759d089b451da30d44cf2170bcf1 1b2b8f958db56cf3fafbd470ac78eaddb1e9afb6745327e943287472cf72095d -->
+Comparison now captures only configured incoming TASKS and configuration bytes under the coherent reader lock, without reading incoming state, journal, TODO, Git history or policy bytes. Incoming definitions still validate under the local optional-group policy and captured UTC day. Binding changes and unstable reads fail without recovery or writes. All 9 new catalogue-snapshot tests and all 9 existing comparison tests passed, including a real cooperating-writer barrier and explicit read-set assertions; see verification/0.17.0/catalogue-snapshot-tests.log and comparison-tests.log.
+<!-- /task-completion: 09.03 cycle=052b759d089b451da30d44cf2170bcf1 1b2b8f958db56cf3fafbd470ac78eaddb1e9afb6745327e943287472cf72095d -->
+
+<a id="todo-09-04"></a>
+## 09.04 — Use one strict JSON input boundary for state and catalogue metadata
+
+### Completion recorded 2026-09-16T23:15:21+00:00
+
+Canonical task: [09.04](TASKS.md#todo-09-04). Recorded without Git history.
+
+<!-- task-completion: 09.04 cycle=dd93b7133c464d0a81d4b9ea7dfce9d4 7160ffd7f259f47e46a5c54db4156b8bce6985f79f4384f76b4144fbd2a51a39 -->
+One strict JSON decoder now serves persisted state/policy and embedded task/sequence metadata. It retains duplicate-key rejection, validates Unicode and finite floats with iterative traversal, and translates parser integer-limit/depth errors without changing interpreter limits. Eleven new boundary tests passed; log: verification/0.17.0/json-boundary-tests.log. Missing evidence is never generated during invalid-input handling. Integrated regressions and distribution tests remain G09.1.
+<!-- /task-completion: 09.04 cycle=dd93b7133c464d0a81d4b9ea7dfce9d4 7160ffd7f259f47e46a5c54db4156b8bce6985f79f4384f76b4144fbd2a51a39 -->
+
+<a id="todo-09-05"></a>
+## 09.05 — Reject special configuration files before reading bytes
+
+### Completion recorded 2026-09-16T23:17:16+00:00
+
+Canonical task: [09.05](TASKS.md#todo-09-05). Recorded without Git history.
+
+<!-- task-completion: 09.05 cycle=ebe6e3f89699419fb1e069e8878f9fc8 263ca58890bf043d64be8921c2ef6363a0b1bb1d866a5ac5925ffb0685bc534f -->
+Added nonblocking descriptor-based admission for optional configuration bytes. Missing configuration still supplies defaults; valid content and CRLF bytes are preserved exactly; FIFO/symlink/directory inputs fail without creating task files. Four new regressions passed, including a CLI hang reproducer and substituted-descriptor cleanup; see verification/0.17.0/config-admission-tests.log and config-fifo-before.json. No general stdin or external text-file policy changes.
+<!-- /task-completion: 09.05 cycle=ebe6e3f89699419fb1e069e8878f9fc8 263ca58890bf043d64be8921c2ef6363a0b1bb1d866a5ac5925ffb0685bc534f -->
+
+### Completion recorded 2026-09-16T23:23:50+00:00
+
+Canonical task: [09.05](TASKS.md#todo-09-05). Recorded without Git history.
+
+<!-- task-completion: 09.05 cycle=f109986c228f4b058cfcc5db7e32d9a9 0626b150450b6e70cc4e81db88626c015ff4fdf309c4478020e31344180d6e52 -->
+Fixed FIFO/symlink/nonregular configuration admission and descriptor ownership in configuration/editor-draft reads. A post-review reproducer exposed leaked descriptors when fdopen failed before its context manager entered; validation now precedes stream creation, and an outer finally owns/always closes the descriptor (closefd=False). Six new configuration/descriptor tests pass, including directory and injected fdopen failure for both readers; the existing editor nonregular-output regression also passes. Logs: verification/0.17.0/config-fd-before.log (reproduced failures), config-fd-after.log and editor-admission-corrected.log (passing). The superseded candidate full-suite run was cancelled for this repair; G09.1 requires a new full run on the corrected source. Original failure/completion/reopening history is preserved.
+<!-- /task-completion: 09.05 cycle=f109986c228f4b058cfcc5db7e32d9a9 0626b150450b6e70cc4e81db88626c015ff4fdf309c4478020e31344180d6e52 -->
+
+<a id="todo-09-06"></a>
+## 09.06 — Finish closed-output-pipe handling before interpreter shutdown
+
+### Completion recorded 2026-09-16T23:31:23+00:00
+
+Canonical task: [09.06](TASKS.md#todo-09-06). Recorded without Git history.
+
+<!-- task-completion: 09.06 cycle=b9cde2819de44c0f84c16221d48a1e19 734944e96812e317949347207b34d286eac1080e6a1734e557a7ad3a1a637770 -->
+Added an explicit output-flush boundary at the canonical CLI entrypoint. Small buffered stdout, argparse help/version, and stderr error output now handle broken consumers before Python shutdown; only proven broken descriptors are redirected to the null device, without changing global signal policy or replaying mutations. Seven actual pipe regression methods passed after reproducing exit 120 and ignored shutdown errors; the inherited broken-output contract test passed. Tests cover immediate large writes, delayed small writes, first-line consumers, parser exits, redirected in-process StringIO, and one durable completion with closed output. Source-wrapper and isolated installed-wheel integration now exercise the same behavior. Evidence: verification/0.17.0/output-pipes-before.log, output-pipes-after.log, output-contract-regression.log. The full release suite will be rerun on this final source before G09.1 closes.
+<!-- /task-completion: 09.06 cycle=b9cde2819de44c0f84c16221d48a1e19 734944e96812e317949347207b34d286eac1080e6a1734e557a7ad3a1a637770 -->
+
+<a id="todo-g09-1"></a>
+## G09.1 — Verify integrated input hardening and evidence scalability
+
+### Completion recorded 2026-09-16T23:40:52+00:00
+
+Canonical task: [G09.1](TASKS.md#todo-g09-1). Recorded without Git history.
+
+<!-- task-completion: G09.1 cycle=1cb138f4ffa94264b55ae1b393075ca7 2cc6d4dca10d08f6418f82bd7ba530d8fed53b577cbc930b299c019ae6a6fc26 -->
+Integrated input-integrity delivery passed on candidate SHA-256 2505b4e5fc5cd09b50bb1221fcd9297e30db5676ac5d3d8885aa0a2e95004105 is NOT the final tested candidate; the exact final tested archive identity is recorded in verification/0.17.0/tested-candidate.json. Final candidate3 verification ran every one of 781 independently discovered test cases through the ordinary test runner in four isolated per-module workers: zero failures, errors, skips, expected failures or unexpected successes, with exact case coverage and unchanged source inputs. See verification/0.17.0/full-suite/result.json, inputs.json, discovered.json, individual logs and full-suite.log. The suite includes an isolated wheel built from the extracted sdist, actual Bash/venv bootstrap, public-command integration, closed-output pipes, concurrency and recovery, strict JSON boundaries, immutable journal indexes and original planner/Plymux regressions. All 730 inherited test methods and original fixtures are preserved. Sequential before/after measurements match all 12 journal/result identities; a 6,000-record strict check including journal parsing improved from median 3378.585 ms to 136.154 ms, excluding snapshot construction and CLI startup (history-before.json, history-after-final.json and measurement-reuse.json). Intermediate cancelled/pre-pipe runs are retained but not substituted for this passing final-source run. Tasks 07.01 and G07.1 remain open: Linux CPython 3.13.5/Bash 5.2/Git 2.47.3 were executed; Python 3.11, macOS and Bash 3.2 were not. No command aliases, runtime dependencies or state schema changes.
+<!-- /task-completion: G09.1 cycle=1cb138f4ffa94264b55ae1b393075ca7 2cc6d4dca10d08f6418f82bd7ba530d8fed53b577cbc930b299c019ae6a6fc26 -->
+
