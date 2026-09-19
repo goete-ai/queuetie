@@ -102,8 +102,9 @@ class Tracker:
         require(set(value) == fields, 'invalid task state fields (expected schema 2, 3, 4 or 5)')
         removed = value.get('removed', {})
         require(isinstance(removed, dict), 'removed must be an object')
+        self._archived_tasks = {}
         for ident, entry in removed.items():
-            self.validate_archive(ident, entry)
+            self._archived_tasks[ident] = self.validate_archive(ident, entry)
         pending = value.get('pending_removal')
         require(pending is None or isinstance(pending, dict) and set(pending) ==
                 {'tasks', 'before_sha256', 'after_sha256'}, 'invalid pending removal receipt')
@@ -158,6 +159,7 @@ class Tracker:
                 f'{ident}: invalid removal timestamp')
         if entry['deferral'] is not None:
             self.validate_deferral(ident, entry['deferral'], history=True)
+        return archived[ident]
 
     def validate_deferral(self, ident, entry, *, history):
         fields = {'reason', 'at_commit', 'for_commits'} | ({'history'} if history else set())
@@ -412,32 +414,25 @@ class Tracker:
         from .rendering import render_todo
         return render_todo(self, count)
 
-    def status(self, ident, *, context=False, history=False):
+    def status(self, ident, *, context=False, history=False, dependencies=False):
         """Inspect a live or archived item, optionally including context or history."""
-        require(not (context and history), 'choose context or history, not both')
+        require(sum(bool(v) for v in (context, history, dependencies)) <= 1,
+                'choose one item view: context, history, or dependencies')
+        if dependencies:
+            from .dependencies import dependency_status
+            return dependency_status(self, ident)
         if history:
             from .task_history import task_history
             return task_history(self, ident)
-        if ident in self.state.get('removed', {}):
-            entry = self.state['removed'][ident]
-            return {'task': ident, 'title': entry['title'], 'status': 'removed',
-                    'complete': entry['complete'], 'removed_at': entry['removed_at'],
-                    'at_commit': entry['at_commit'], 'definition': entry['block'],
-                    'deferral': deepcopy(entry['deferral']),
-                    'selections': [deepcopy(s) for s in self.state['selections'] if s['task'] == ident],
-                    'catalogue': str(self.config.tasks), 'head': self.head}
-        if context:
+        if context and ident not in self.state.get('removed', {}):
             return self._task_context(ident)
-        detail = self._task_detail(ident)
-        task = self.tasks[ident]
-        current = self.active()
-        active = bool(current and self.tasks[current['task']].key == task.key)
-        deferred = any(d['state'] == 'deferred' for d in detail['deferrals'])
-        label = ('done' if task.done else 'excluded' if not detail['enabled'] else
-                 'blocked' if detail['blockers'] else 'active' if active else
-                 'deferred' if deferred else 'ready')
-        return {**detail, 'status': label, 'active': active, 'deferred': deferred,
-                'selectable': not task.done and detail['enabled'] and not detail['blockers'] and not deferred,
-                'description': task.description, 'metadata': deepcopy(task.metadata),
-                'sequence': self.sequence_membership.get(ident),
-                'catalogue': str(self.config.tasks), 'head': self.head}
+        from .inventory import item_record
+        return item_record(self, ident)
+
+    def inventory(self, *, search=None, states=(), groups=(), min_priority=None,
+                  max_priority=None, sort='catalogue', limit=None, offset=0):
+        """Inspect every live and archived identity without changing the forecast."""
+        from .inventory import inventory
+        return inventory(self, search=search, states=states, groups=groups,
+                         min_priority=min_priority, max_priority=max_priority,
+                         sort=sort, limit=limit, offset=offset)

@@ -45,6 +45,8 @@ class DistributionTests(unittest.TestCase):
                                  'tests/test_removal.py', 'src/queuetie/removal.py', 'src/queuetie/cli.py',
                                  'src/queuetie/sequences.py', 'tests/test_sequences.py', 'tests/test_backlog.py',
                                  'src/queuetie/lifecycle.py', 'tests/test_lifecycle_recovery.py', 'tests/test_task_history.py',
+                                 'src/queuetie/inventory.py', 'src/queuetie/dependencies.py', 'tests/test_inventory.py',
+                                 'tests/test_discovery.py', 'tests/test_dependencies.py', 'tests/discovery_scenario.py',
                                  'TASKS.md', 'TODO.md', 'DONE.md', 'task-state.json', 'task-policy.json',
                                  'queuetie.toml', 'scripts/seed_backlog.py', 'scripts/backlog-seed.json'):
                     self.assertTrue(any(n.endswith('/' + relative) for n in names), relative)
@@ -207,6 +209,13 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertIsNone(state['pending_lifecycle'])
             self.assertEqual(state['current']['task'], '02.01')
             self.assertEqual(len(state['completions']['01.01']), 2)
+
+            # G03.1: use exactly the same real-command scenario outside source imports.
+            from discovery_scenario import run_scenario
+            discovery = run_scenario([command], root / 'discovery acceptance', env=env)
+            self.assertTrue(discovery['passed'])
+            self.assertTrue(discovery['inspections_preserved_bytes_and_mtimes'])
+            self.assertTrue(discovery['hypothetical_matches_actual_ready_delta'])
 
 
 if __name__ == '__main__':

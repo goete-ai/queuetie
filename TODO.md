@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts include still-deferred alternatives, ordered by soonest expiry, for reconsideration.
 
-**Remaining required tasks:** 20.
+**Remaining required tasks:** 16.
 **Excluded optional tasks:** 4.
 This generated snapshot may lag commits. Run `queuetie plan` for live deferral status.
 
@@ -17,16 +17,16 @@ This generated snapshot may lag commits. Run `queuetie plan` for live deferral s
 
 ## Recommended next work
 
-1. [03.01](TASKS.md#todo-03-01) — Build a deterministic inventory of live and archived task records (ready now).
-2. [03.02](TASKS.md#todo-03-02) — Add title and description search, practical filters, and predictable result limits to status (after earlier forecast work).
-3. [03.03](TASKS.md#todo-03-03) — Explain reverse dependencies, sequence position, and what a task would unblock (after earlier forecast work).
-4. [04.01](TASKS.md#todo-04-01) — Allocate stable automatic task IDs under the existing writer lock (ready now).
-5. [04.02](TASKS.md#todo-04-02) — Make a three-task project usable without learning gates or work units (after earlier forecast work).
-6. [04.03](TASKS.md#todo-04-03) — Read description and completion-message files from standard input with dash (after earlier forecast work).
-7. [04.04](TASKS.md#todo-04-04) — Add explicit editor authoring with optimistic conflict detection (after earlier forecast work).
-8. [05.01](TASKS.md#todo-05-01) — Support indefinite reasoned deferral in ordinary and Git-backed projects (ready now).
-9. [06.01](TASKS.md#todo-06-01) — Specify and implement stable JSON success and error contracts (ready now).
-10. [06.02](TASKS.md#todo-06-02) — Provide side-effect-free previews for consequential catalogue and lifecycle changes (after earlier forecast work).
+1. [04.01](TASKS.md#todo-04-01) — Allocate stable automatic task IDs under the existing writer lock (ready now).
+2. [04.02](TASKS.md#todo-04-02) — Make a three-task project usable without learning gates or work units (after earlier forecast work).
+3. [04.03](TASKS.md#todo-04-03) — Read description and completion-message files from standard input with dash (after earlier forecast work).
+4. [04.04](TASKS.md#todo-04-04) — Add explicit editor authoring with optimistic conflict detection (after earlier forecast work).
+5. [05.01](TASKS.md#todo-05-01) — Support indefinite reasoned deferral in ordinary and Git-backed projects (ready now).
+6. [06.01](TASKS.md#todo-06-01) — Specify and implement stable JSON success and error contracts (ready now).
+7. [06.02](TASKS.md#todo-06-02) — Provide side-effect-free previews for consequential catalogue and lifecycle changes (after earlier forecast work).
+8. [06.03](TASKS.md#todo-06-03) — Persist only useful project defaults with clear precedence (after earlier forecast work).
+9. [06.04](TASKS.md#todo-06-04) — Ship lightweight shell completion for supported commands and identities (after earlier forecast work).
+10. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (ready now).
 
 ## Temporary deferrals
 
@@ -56,12 +56,9 @@ No remaining items.
 
 ### discovery — Find and inspect existing work
 
-0/4 complete.
+4/4 complete.
 
-- [03.01](TASKS.md#todo-03-01) — Build a deterministic inventory of live and archived task records
-- [03.02](TASKS.md#todo-03-02) — Add title and description search, practical filters, and predictable result limits to status
-- [03.03](TASKS.md#todo-03-03) — Explain reverse dependencies, sequence position, and what a task would unblock
-- [G03.1](TASKS.md#todo-g03-1) — Verify catalogue discovery without changing scheduling semantics
+No remaining items.
 
 ### capture — Capture and author tasks with little bookkeeping
 

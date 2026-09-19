@@ -333,7 +333,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-03-01"></a>
 
-- [ ] **03.01 — Build a deterministic inventory of live and archived task records**
+- [x] **03.01 — Build a deterministic inventory of live and archived task records**
 
 <!-- task: {"requires": ["01.05"], "after": [], "priority": 30, "unit": null} -->
 
@@ -352,7 +352,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-03-02"></a>
 
-- [ ] **03.02 — Add title and description search, practical filters, and predictable result limits to status**
+- [x] **03.02 — Add title and description search, practical filters, and predictable result limits to status**
 
 <!-- task: {"requires": ["03.01"], "after": [], "priority": 30, "unit": null} -->
 
@@ -371,7 +371,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-03-03"></a>
 
-- [ ] **03.03 — Explain reverse dependencies, sequence position, and what a task would unblock**
+- [x] **03.03 — Explain reverse dependencies, sequence position, and what a task would unblock**
 
 <!-- task: {"requires": ["03.02", "02.01"], "after": [], "priority": 30, "unit": null} -->
 
@@ -390,7 +390,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-g03-1"></a>
 
-- [ ] **G03.1 — Verify catalogue discovery without changing scheduling semantics**
+- [x] **G03.1 — Verify catalogue discovery without changing scheduling semantics**
 
 <!-- task: {"requires": ["03.03"], "after": [], "priority": 80, "unit": null} -->
 

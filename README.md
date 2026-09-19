@@ -6,7 +6,8 @@ view. `DONE.md` is a completion journal whose existing notes are preserved.
 
 This source bundle tracks its own work: see [the live catalogue](TASKS.md),
 [remaining work](TODO.md), and [the contributor workflow](docs/BACKLOG.md).
-Sequence support, journal integrity, and explicit lifecycle correction are implemented.
+Sequence support, journal integrity, explicit lifecycle correction, and searchable
+catalogue discovery are implemented.
 The remaining usability roadmap stays pending in the live queue.
 
 ## Quick start
@@ -75,7 +76,7 @@ No PyPI publication is implied by this source release.
 | `done ID -m TEXT` | Record completion and its message, retaining the definition in TASKS. |
 | `reopen ID --reason TEXT` | Return a completion to pending; name affected completed claims with `--also`. |
 | `restore ID` | Recover the same archived identity without reviving old selections or deferrals. |
-| `status [ID]` | Inspect status; use `--context`, `--impact`, or `--history` for a specific view. |
+| `status [ID]` | Inspect an item or sequence; search/filter the inventory, or inspect dependencies/history. |
 | `plan` | Forecast work; `--id` prints one recommendation and `--ready` lists prerequisite-ready units. |
 | `select ID` | Record active work; `select --clear` clears only the active selection. |
 | `defer ID --reason TEXT` | Postpone work for a number of Git commits. |
@@ -223,6 +224,30 @@ finished operation. `--dry-run` never performs recovery. Recovery refuses to
 overwrite an unexpectedly edited catalogue. Keep a normal backup or Git commit
 before broad backlog curation; see [recovery details](docs/ARCHITECTURE.md#removal-recovery).
 
+### Find existing work and explain dependencies
+
+```bash
+queuetie status --all                         # Every live and archived identity.
+queuetie status --search "focus repaint"       # Literal title/description search.
+queuetie status --state pending --group 03 --sort priority
+queuetie status --state done --state removed --limit 10 --offset 0 --json
+queuetie status 03.01 --dependencies           # What blocks it, and what it would unblock.
+```
+
+Inspection includes optional work without enabling it. Lifecycle state (`pending`,
+`done`, `removed`) is separate from eligibility (`ready`, `blocked`, `active`,
+`deferred`, `excluded`). Filters combine with AND; repeated states or groups form
+unions. Search is Unicode-normalized and case-insensitive, not a regular expression.
+JSON reports full totals, matched/displayed counts and `next_offset`. Priority
+bounds, four stable sort choices and explicit limit/offset allow small subsets
+without a query language or new command verbs.
+
+`--dependencies` explains direct/transitive paths and named sequence position.
+It simulates only the addressed completion: a second unfinished prerequisite,
+a deferred dependant, an optional exclusion or an unfinished joint partner still
+matters. Conditional readiness is not an actual completion or a recommendation.
+See [discovery contracts and examples](docs/DISCOVERY.md).
+
 ### Inspect without extra synonymous commands
 
 ```bash
@@ -356,7 +381,7 @@ limits, and [test results](docs/TESTING.md) for the release verification record.
 
 ## Project status and provenance
 
-This is version **0.3.0**, with one canonical command vocabulary, derived from the
+This is version **0.7.0**, with one canonical command vocabulary, derived from the
 user-supplied Projector/Plymux tracker. See [provenance](docs/PROVENANCE.md).
 No license has been selected or added; the project owner has not supplied one.
 The package is not represented as licensed open-source software.

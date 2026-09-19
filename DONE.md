@@ -184,3 +184,59 @@ A separate fresh-directory source-wrapper scenario passed 31 command outcomes wi
 Product/test sources were unchanged during the final full run; intentional self-tracking and contributor-example changes are recorded separately. macOS and Python 3.11 runtime were not executed and remain in 07.01; discovery, capture, waiting, polish, release, and optional follow-up sequences are not completed by this gate. No test was run by the completion command itself.
 <!-- /task-completion: G02.1 cycle=5d8faca1f34f433298d94654b0a811f1 8865f87e50eb8b1d0023d8a370881d0ddf5304af6297b0420520a4453f7e4b7e -->
 
+<a id="todo-03-01"></a>
+## 03.01 — Build a deterministic inventory of live and archived task records
+
+### Completion recorded 2026-09-16T04:03:04+00:00
+
+Canonical task: [03.01](TASKS.md#todo-03-01). Recorded without Git history.
+
+<!-- task-completion: 03.01 cycle=b051f60d6c3a4c1791ccd563d563807d 0f239569442dc249cfd93e462be82a52ceb3318053a93b80c58b3a0942424736 -->
+Implemented a shared, detached inventory/status row with explicit lifecycle state, eligibility, group/sequence, metadata and archive provenance. status --all inventories all live/done/removed/optional identities without changing scheduling. Validated archived Task objects are reused instead of reparsing archives per row. Corrected completed joint-unit members being labelled active. All 11 focused tests passed (verification/0.7.0/inventory-tests.log): mixed eligibility, archive/CRLF/Unicode, ordering, no duplicate joint members, coherent snapshots, no mutable aliases, no-reparse reads, CLI JSON/human parity and byte/mtime preservation. A test fixture initially changed an archive timestamp without updating its preserved history; repaired the fixture to use real removal operations at controlled times, not weakened archive validation. docs/DISCOVERY.md specifies the row contract. Full regression and installed integration verification belongs to G03.1.
+<!-- /task-completion: 03.01 cycle=b051f60d6c3a4c1791ccd563d563807d 0f239569442dc249cfd93e462be82a52ceb3318053a93b80c58b3a0942424736 -->
+
+<a id="todo-03-02"></a>
+## 03.02 — Add title and description search, practical filters, and predictable result limits to status
+
+### Completion recorded 2026-09-16T04:05:28+00:00
+
+Canonical task: [03.02](TASKS.md#todo-03-02). Recorded without Git history.
+
+<!-- task-completion: 03.02 cycle=0d993428704f46bca4283c919413d0b4 e6c3ab067e3fa7b9af27a7ac12fc45974a9067d1cec4253c962fc29b646e54d5 -->
+Implemented literal title/description search plus repeated lifecycle-state/group filters (OR within a category, AND across categories), inclusive priority bounds, stable catalogue/ID/priority/title ordering, and limit/offset pagination. Unicode NFC plus case folding matches composed/decomposed café and Straße/STRASSE without accent stripping or regex interpretation. JSON reports complete inventory totals, matched/displayed counts, normalized filters, and next_offset; unknown groups and incompatible item/sequence/filter modes fail without writes. All 26 inventory/discovery tests passed, including 15 new query cases (verification/0.7.0/search-tests.log). All 37 command, lifecycle-impact and history regressions also passed (discovery-prerequisite-regressions.log). Used public status filters on queueties own catalogue; docs/DISCOVERY.md documents semantics, sorting, pagination and limitations.
+<!-- /task-completion: 03.02 cycle=0d993428704f46bca4283c919413d0b4 e6c3ab067e3fa7b9af27a7ac12fc45974a9067d1cec4253c962fc29b646e54d5 -->
+
+<a id="todo-03-03"></a>
+## 03.03 — Explain reverse dependencies, sequence position, and what a task would unblock
+
+### Completion recorded 2026-09-16T04:08:07+00:00
+
+Canonical task: [03.03](TASKS.md#todo-03-03). Recorded without Git history.
+
+<!-- task-completion: 03.03 cycle=92fd007a71904579ad7acb23a055f89d d8aace4778d5ee1558fcb4e7bd5be66918c3506b55b97045831e8e4d161461bf -->
+Implemented status ID --dependencies with structural direct/transitive dependants, deterministic shortest paths, all relationship kinds, inherited joint-unit prerequisites, nonblocking internal references, and actual named sequence position/next pending member. The conditional completion simulation changes only the addressed checkbox and uses the planners own blockers/deferrals: second prerequisites, unfinished partners, gates, optional exclusions and unexpired deferrals cannot silently disappear. Newly prerequisite-ready and newly selectable work units are distinct; archived and already-completed records do not unlock work. Shared reverse/path helpers are reused by reopening impact without changing its behavior. All 37 dependency/impact/inventory tests passed (verification/0.7.0/dependencies-tests.log), including 17 new cases covering diamonds, gates, sequences, joint units, optional/deferred work, archives, staged-plan agreement and read-only human/JSON views. Used the new view on 03.03 itself; its only newly selectable unit is G03.1. Documented semantics in docs/DISCOVERY.md.
+<!-- /task-completion: 03.03 cycle=92fd007a71904579ad7acb23a055f89d d8aace4778d5ee1558fcb4e7bd5be66918c3506b55b97045831e8e4d161461bf -->
+
+<a id="todo-g03-1"></a>
+## G03.1 — Verify catalogue discovery without changing scheduling semantics
+
+### Completion recorded 2026-09-16T04:19:47+00:00
+
+Canonical task: [G03.1](TASKS.md#todo-g03-1). Recorded without Git history.
+
+<!-- task-completion: G03.1 cycle=3d649e745d0a4effbdd6aebeb7e20d29 36b7893223f9ee24c1ec3419c06b5e30ee82752501e20ba137db0759733cd15f -->
+Delivered queuetie 0.7.0 catalogue discovery through the public status command, without adding aliases or changing the planner's scheduling rules or state schema 5.
+
+- 03.01 supplies a detached, deterministic inventory of live and archived identities, with lifecycle state separate from current eligibility, accurate totals, saved archive provenance, and shared single-item status fields.
+- 03.02 adds literal NFC/case-folded title and description search, including removed items, repeated lifecycle/group filters, inclusive priority bounds, stable sorting, and explicit limit/offset pagination. Invalid view combinations and malformed values fail without mutation.
+- 03.03 explains effective prerequisites and reverse-dependency paths, original edge ownership, sequence position and outstanding members. Its conditional one-item completion reports prerequisite-ready work separately from selectable work; other prerequisites, joint partners, optional policy, and deferrals are not implicitly satisfied.
+
+Verification: `python scripts/test.py` passed all **348 tests**, with zero failures, errors, or skips on Linux x86-64 / Python 3.13.5. This retains all 303 previous test methods and adds 45; the four original Plymux fixtures and frozen seed are unchanged. The isolated installed-wheel test actually ran, including the same discovery acceptance scenario as the source CLI. [Full result](verification/0.7.0/result.json), [full log](verification/0.7.0/unittest.log), and [preservation check](verification/0.7.0/preservation.json).
+
+`python verification/0.7.0/gate_acceptance.py` passed **43 command outcomes** through the actual Bash/venv wrapper in a fresh custom-path project. It combines pending, completed, removed and optional items; searches a forgotten Unicode phrase; checks filters, pagination and reverse dependencies; verifies byte/mtime preservation for reads and refused commands; preserves handwritten DONE notes; and compares a conditional newly-ready prediction with the actual result of one completion. [Command transcript and assertions](verification/0.7.0/gate-acceptance.json). The populated-source integration also passed with the full 391-task Plymux fixture, and hash-seed probes produced identical results without file changes. [Focused integration](verification/0.7.0/discovery-integration.result.json), [determinism](verification/0.7.0/determinism.json).
+
+All runtime/test inputs were unchanged during the passing full run. The full suite includes prior lifecycle, interruption recovery, concurrent readers/writers, sequence, journal, comparison, offline wrapper/bootstrap and package regressions. Current project work was selected and completed using queuetie's own commands; completing this gate clears its active selection and regenerates TODO. Historical completion messages remain intact.
+
+Limits: macOS and the minimum Python 3.11 runtime were not executed here (tracked in 07.01); a Python 3.11 grammar check is not runtime evidence. Offset pages are separate snapshots, not persistent cursors across intervening edits. Remaining capture, waiting, polish, release and optional tasks remain pending. The exact final archive receives a separate fresh-extraction check after this completion and packaging; that later report is not claimed by this message.
+<!-- /task-completion: G03.1 cycle=3d649e745d0a4effbdd6aebeb7e20d29 36b7893223f9ee24c1ec3419c06b5e30ee82752501e20ba137db0759733cd15f -->
+

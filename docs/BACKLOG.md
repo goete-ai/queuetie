@@ -12,17 +12,17 @@ Run these commands from the unpacked source root:
 ```bash
 ./queuetie status
 ./queuetie status --sequence
-./queuetie status --sequence lifecycle
+./queuetie status --sequence discovery
 ./queuetie plan --next 10
-./queuetie status 03.01 --context
-./queuetie select 03.01
+./queuetie status 04.01 --context
+./queuetie select 04.01
 ```
 
 Only select an item when starting it. The delivered catalogue leaves future work
 unselected. After implementing an item and running its actual checks:
 
 ```bash
-./queuetie done 03.01 --message-file /path/to/actual-implementation-notes.md
+./queuetie done 04.01 --message-file /path/to/actual-implementation-notes.md
 ./queuetie check --generated
 ```
 
@@ -77,13 +77,14 @@ silently reset state or journal history. To rehearse creation, choose a fresh ta
 
 ## Delivered versus planned
 
-0.4.0 delivered named sequences and self-tracking. The 0.5.0 integrity work
-implements journal-aware checks, distinct completion cycles, durable completion
-recovery, coherent readers and full metadata/sequence comparison. Actual task
-checkboxes and [completion evidence](../DONE.md) record acceptance; the frozen
-seed is deliberately not rewritten. Groups 02–07 and optional Group 90 retain
-their planned scope, including public reopen/restore and supported-platform checks.
-The current development transcript is [verification/development-commands.jsonl](../verification/development-commands.jsonl).
+0.4.0 delivered sequences and self-tracking; 0.5.0 completed integrity, and 0.6.0
+completed lifecycle correction/history. 0.7.0 delivers complete inventory, search,
+filters and dependency explanations. Actual task checkboxes and [completion
+evidence](../DONE.md) record acceptance; the frozen seed is deliberately not
+rewritten. Groups 04–07 and optional Group 90 retain their pending scope, including
+automatic IDs, stdin/editor authoring, indefinite waiting, remaining CLI polish
+and supported-platform checks. The current development transcript is
+[verification/0.7.0/development-commands.jsonl](../verification/0.7.0/development-commands.jsonl).
 
 No hosted accounts, permissions, cloud synchronization, real-time collaboration,
 boards/Gantt/calendar/reminders/recurrence, time tracking/estimates, workload or
@@ -114,8 +115,8 @@ The seed contains the machine-readable form; status comes from TASKS, not this t
 | read only contract | [01.05](../TASKS.md#todo-01-05) |
 | metadata comparison | [01.06](../TASKS.md#todo-01-06) |
 | sequence comparison | [01.06](../TASKS.md#todo-01-06) |
-| reopen impact | [03.01](../TASKS.md#todo-02-01) |
-| no implicit cascade | [03.01](../TASKS.md#todo-02-01) |
+| reopen impact | [02.01](../TASKS.md#todo-02-01) |
+| no implicit cascade | [02.01](../TASKS.md#todo-02-01) |
 | reopen | [02.02](../TASKS.md#todo-02-02) |
 | repeated completion | [02.02](../TASKS.md#todo-02-02) |
 | restore | [02.03](../TASKS.md#todo-02-03) |

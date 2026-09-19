@@ -1,4 +1,4 @@
-# Verification — queuetie 0.6.0
+# Verification — queuetie 0.7.0
 
 ## Run the tests
 
@@ -13,9 +13,9 @@ backend is absent. The release environment supplies it, so distribution coverage
 must actually run. Wrapper and installation tests disable package-index access.
 
 The release's actual results, interpreter/platform, test count and exit status
-are in [verification/result.json](../verification/0.6.0/result.json), with the
-[full log](../verification/0.6.0/unittest.log). The input manifest records tested inputs;
-the final [source manifest](../verification/0.6.0/source-inputs.json) records packaged
+are in [verification/result.json](../verification/0.7.0/result.json), with the
+[full log](../verification/0.7.0/unittest.log). The input manifest records tested inputs;
+the final [source manifest](../verification/0.7.0/source-inputs.json) records packaged
 files. Final fresh-extraction checks have their own command transcript and result
 in verification. A passing existing suite is not a claim that future roadmap
 features or known audit repairs are implemented.
@@ -73,6 +73,24 @@ interruption, changed inputs and semantically altered receipts. History tests co
 same-second ordering, unknown legacy provenance, retained prose and malformed data.
 The installed-wheel scenario exercises correction/history with an actual sequence,
 completed gate, independent active work and a recoverable process interruption.
+
+Discovery tests exercise all lifecycle/eligibility combinations, detached rows,
+validated archive reuse, Unicode/CRLF, literal phrase boundaries, repeated filters,
+natural-ID and stable tie ordering, page counts/offsets and invalid combinations.
+Dependency tests cover shortest-path diamonds, explicit and derived edge kinds,
+sequence order independent of IDs, joint-unit inheritance, completed/removed items,
+optional/deferral policy and planner-consistent conditional readiness. The complete
+391-task Plymux fixture is inspected without changes.
+
+`tests/discovery_scenario.py` is shared by the source CLI integration test, the
+isolated installed-wheel test, and the reproducible gate runner. It creates mixed
+pending/done/removed/optional work through commands, checks byte/mtime preservation,
+and verifies the hypothetical ready delta against an actual single completion.
+
+```bash
+python verification/0.7.0/gate_acceptance.py
+python verification/0.7.0/verify_archive.py /path/to/queuetie-0.7.0.zip --output /tmp/archive-check.json
+```
 
 ## Scope and limits
 

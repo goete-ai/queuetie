@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.7.0
+
+- Complete the self-tracked discovery sequence (03.01–03.03 and G03.1), extending
+  `status` without adding command aliases or top-level verbs.
+- Add a shared read-only live/archived inventory, independent lifecycle and
+  eligibility fields, explicit archival provenance, and `status --all`.
+- Add literal NFC/case-folded title/description search, lifecycle/group unions,
+  inclusive priority bounds, stable catalogue/ID/priority/title ordering, and
+  explicit limit/offset pagination with matched/displayed counts.
+- Add `status ID --dependencies`: direct/transitive paths, inherited joint-unit
+  requirements, sequence position, and single-checkbox hypothetical readiness.
+  Do not silently finish other prerequisites, clear deferrals or enable optional work.
+- Reuse validated archive objects and lifecycle graph primitives; preserve all
+  task/journal/state bytes during inspection. A completed joint-unit member is
+  no longer labelled active merely because its partner remains selected.
+- Cover mixed/archived Unicode catalogues, filtering/error boundaries, graph
+  semantics, the complete Plymux fixture and source/installed CLI acceptance.
+  Verification details and current queue state are in verification/0.7.0 and DONE.md.
+- Retain state schema 5 and the existing on-disk format. No data migration is required.
+
 ## 0.6.0
 
 - Added explicit `reopen` with a required reason, exact `--also` decisions, and

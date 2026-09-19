@@ -122,6 +122,25 @@ class PlymuxCompatibilityTests(unittest.TestCase):
         self.assertEqual(updated.status('06.99')['status'], 'removed')
         self.assertEqual((self.root / 'TODO.md').read_text(), updated.markdown())
 
+    def test_real_inventory_search_and_gate_explanation_preserve_all_inputs(self):
+        initialize(self.root, optional_groups=['13'])
+        before = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.root.iterdir() if p.is_file()}
+        tracker = Tracker(self.root)
+        all_rows = tracker.inventory()
+        self.assertEqual(all_rows['total'], 391)
+        self.assertEqual(all_rows['totals'], dict(pending=217, done=174, removed=0))
+        matches = tracker.inventory(search='pane-focus recoloring', states=['pending'], groups=['06'])
+        self.assertIn('06.99', [row['task'] for row in matches['items']])
+        optional = tracker.inventory(groups=['13'])
+        self.assertEqual(optional['matched'], 6)
+        self.assertTrue(all(row['optional'] and not row['enabled'] for row in optional['items']))
+        report = tracker.status('06.99', dependencies=True)
+        # Completing this one repair cannot close the whole unfinished Group 06.
+        gate = next(row for row in report['dependants'] if row['task'] == 'G06.1')
+        self.assertFalse(gate['prerequisite_ready_after'])
+        self.assertTrue(gate['blockers_after'])
+        self.assertEqual({p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.root.iterdir() if p.is_file()}, before)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -26,6 +26,15 @@ and deterministic completion recovery; `evidence.py` only prepares journal text.
 `snapshots.py` captures coherent inputs for readers, and `comparison.py` compares
 validated authoritative definitions and scheduling metadata.
 
+`inventory.py` builds detached normal-status rows for every live/archived identity
+and applies literal search, filters and deterministic slices. Archive Task objects
+validated while loading state are reused; neither discovery nor row construction
+reparses the entire catalogue or changes the plan. `dependencies.py` computes
+conditional readiness using Tracker.blockers/unit_deferrals over a virtual done
+set. `impact.py` supplies shared effective/reverse edges and shortest paths to
+both dependency inspection and reopening-impact calculation. Graph topology,
+readiness and the user’s mutation decision remain distinct responsibilities.
+
 `operations.py` coordinates init/add/edit/completion and advisory state mutations.
 `removal.py` owns explicit batch retirement, archive records, and removal recovery.
 It validates a proposed generation before publishing any file, and never relies

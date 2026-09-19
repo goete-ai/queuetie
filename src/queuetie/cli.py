@@ -50,7 +50,7 @@ COMMANDS = {
     'reopen': 'return completed work to pending with explicit affected-item decisions',
     'restore': 'recover a removed task as the same archived identity',
     'done': 'record completion and a required message (unless explicitly omitted)',
-    'status': 'inspect project/item status, working context, history, or reopen impact',
+    'status': 'inspect or search tasks, sequences, history, and dependency consequences',
     'plan': 'inspect recommendations, or prerequisite-ready units with --ready',
     'select': 'record active work, or clear that selection with --clear',
     'defer': 'postpone work for a number of Git commits',
@@ -93,9 +93,20 @@ def build_parser():
         if name == 'status':
             sub.add_argument('task', nargs='?', help='task ID; omit for a project summary')
             view = sub.add_mutually_exclusive_group()
+            view.add_argument('--all', action='store_true', help='show a task inventory including done, removed, and optional items')
+            view.add_argument('--dependencies', action='store_true', help='explain prerequisites, dependants, sequence position and hypothetical completion')
             view.add_argument('--history', action='store_true', help='show retained completion messages and correction history')
             view.add_argument('--impact', action='store_true', help='explain the completed claims affected by reopening this task')
             view.add_argument('--context', action='store_true', help='include full joint-unit definitions, group context, and links')
+            sub.add_argument('--search', metavar='TEXT', help='literal case-insensitive title/description phrase, including archives')
+            sub.add_argument('--state', action='append', choices=('pending', 'done', 'removed'),
+                             help='filter lifecycle state; repeat for OR, combine other filters with AND')
+            sub.add_argument('--group', action='append', metavar='NN', help='filter a known numeric group; repeat for OR')
+            sub.add_argument('--min-priority', type=int, metavar='N', help='inclusive minimum priority number')
+            sub.add_argument('--max-priority', type=int, metavar='N', help='inclusive maximum priority number')
+            sub.add_argument('--sort', choices=('catalogue', 'id', 'priority', 'title'), help='inventory order, not a recommendation')
+            sub.add_argument('--limit', type=int, metavar='N', help='maximum displayed matches, a positive integer')
+            sub.add_argument('--offset', type=int, metavar='N', help='skip N matching rows after sorting (default: 0)')
         if name == 'select':
             choice = sub.add_mutually_exclusive_group(required=True)
             choice.add_argument('task', nargs='?', help='ready task ID to select')
@@ -139,6 +150,64 @@ def _summary(tracker):
             'queue_status': plan['queue_status'], 'current': tracker.active(), 'head': tracker.head,
             'root': str(tracker.root), 'files': dict(tracker.config.names),
             'sequences': len(tracker.sequences)}
+
+
+def _human_inventory(result):
+    print(f'{result["displayed"]} displayed / {result["matched"]} matched / {result["total"]} total tasks.')
+    for row in result['items']:
+        detail = f'{row["state"]}; {row["status"]}; priority {row["priority"]}; group {row["group"]}'
+        if row['sequence']:
+            detail += '; sequence ' + row['sequence']
+        if row['optional']:
+            detail += '; optional'
+        print(f'{row["task"]} — {row["title"]} [{detail}]')
+    if not result['items']:
+        print('No matching tasks.')
+    if result['next_offset'] is not None:
+        print(f'More matches: repeat with --offset {result["next_offset"]}.')
+
+
+def _human_dependencies(result):
+    print(f'{result["task"]} — {result["title"]} [{result["state"]}; {result["status"]}]')
+    sequence = result['sequence_detail']
+    if sequence:
+        print(f'Sequence {sequence["sequence"]}: position {sequence["position"]} of {sequence["total"]}; '
+              f'next outstanding: {sequence["next_pending"] or "none"}' +
+              (f' [{sequence["next_pending_status"]}]' if sequence['next_pending'] else ''))
+        print('Next outstanding after the hypothetical completion:', sequence['next_pending_after'] or 'none')
+    print('Outstanding prerequisites:', ', '.join(r['task'] for r in result['blockers']) or 'none')
+    print('Effective prerequisites (including inherited work-unit requirements):')
+    for edge in result['prerequisites']:
+        print(f'  {edge["prerequisite"]}: {"complete" if edge["complete"] else "pending"}; '
+              f'via {edge["member"]} ({", ".join(edge["kinds"])})')
+    if not result['prerequisites']:
+        print('  None.')
+    if result['internal_references']:
+        print('Internal joint-unit references (not completion barriers):')
+        for edge in result['internal_references']:
+            print(f'  {edge["task"]} -> {edge["prerequisite"]} ({", ".join(edge["kinds"])})')
+    print('Dependants (structural paths; after-values assume only this task completes):')
+    for row in result['dependants']:
+        label = 'direct' if row['direct'] else 'transitive'
+        effect = 'newly selectable' if row['newly_selectable'] else 'not newly selectable'
+        print(f'  {row["task"]} — {row["title"]} [{label}; {row["status"]}; {effect}]')
+        for edge in row['path']:
+            print(f'    {edge["prerequisite"]} -> {edge["task"]} via {edge["member"]} ({", ".join(edge["kinds"])})')
+        if row['blockers_after']:
+            print('    Still waiting for:', ', '.join(b['task'] for b in row['blockers_after']))
+        for entry in row['deferrals']:
+            print(f'    Deferral: {entry["reason"]} [{entry["state"]}]')
+        if not row['enabled']:
+            print('    Optional work is excluded by policy.')
+    if not result['dependants']:
+        print('  None.')
+    effect = result['hypothetical_completion']
+    print('Completion now:', effect['reason'])
+    print('Conditional newly prerequisite-ready units:',
+          '; '.join(' + '.join(row['tasks']) for row in effect['newly_prerequisite_ready_units']) or 'none')
+    print('Conditional newly selectable units:',
+          '; '.join(' + '.join(row['tasks']) for row in effect['newly_selectable_units']) or 'none')
+    print('No other tasks are completed and no deferral is aged by this inspection.')
 
 
 def _human_status(result):
@@ -285,8 +354,15 @@ def main(argv=None):
             parser.error('--items requires --sequence')
     if sequence and command == 'remove' and (len(args.tasks) != 1 or args.allow_done):
         parser.error('remove --sequence takes one sequence ID and does not accept --allow-done')
+    inventory_view = command == 'status' and (args.all or any(
+        getattr(args, name) is not None for name in
+        ('search', 'state', 'group', 'min_priority', 'max_priority', 'sort', 'limit', 'offset')))
+    if inventory_view and (args.task or sequence or args.context or args.history or args.impact or args.dependencies):
+        parser.error('inventory filters/--all cannot be combined with a task ID, --sequence, or an item view')
     if command == 'status' and args.history and (not args.task or sequence):
         parser.error('status --history requires a task ID and cannot address a sequence')
+    if command == 'status' and args.dependencies and (not args.task or sequence):
+        parser.error('status --dependencies requires a task ID and cannot address a sequence')
     if command == 'status' and args.impact and (not args.task or sequence):
         parser.error('status --impact requires a task ID and cannot address a sequence')
     if command == 'status' and args.context and not args.task:
@@ -351,8 +427,12 @@ def main(argv=None):
             tracker = Tracker(root, include_optional=args.include_optional)
             if command == 'status':
                 result = (tracker.sequence_status(args.task) if sequence else
+                          tracker.inventory(search=args.search, states=args.state or [], groups=args.group or [],
+                                            min_priority=args.min_priority, max_priority=args.max_priority,
+                                            sort=args.sort or 'catalogue', limit=args.limit,
+                                            offset=0 if args.offset is None else args.offset) if inventory_view else
                           tracker.reopen_impact(args.task) if args.impact else
-                          tracker.status(args.task, context=args.context, history=args.history) if args.task else _summary(tracker))
+                          tracker.status(args.task, context=args.context, history=args.history, dependencies=args.dependencies) if args.task else _summary(tracker))
             elif command == 'plan':
                 result = tracker.ready_units() if args.ready else tracker.plan(args.next)
                 if args.id and not args.json:
@@ -380,7 +460,11 @@ def main(argv=None):
         elif sequence:
             _human_sequence(result)
         elif command == 'status':
-            if args.history:
+            if inventory_view:
+                _human_inventory(result)
+            elif args.dependencies:
+                _human_dependencies(result)
+            elif args.history:
                 _human_history(result)
             elif args.impact:
                 _human_impact(result)

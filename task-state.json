@@ -72,6 +72,26 @@
       "task": "G02.1",
       "reason": "Verify lifecycle correction, archive restoration, history and recovery together through ordinary commands and the installed package.",
       "at_commit": null
+    },
+    {
+      "task": "03.01",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "03.02",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "03.03",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "G03.1",
+      "reason": "Verify the completed discovery sequence as one integrated delivery before moving to capture work.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -160,6 +180,38 @@
         "cycle": "5d8faca1f34f433298d94654b0a811f1",
         "digest": "8865f87e50eb8b1d0023d8a370881d0ddf5304af6297b0420520a4453f7e4b7e",
         "recorded_at": "2026-09-16T03:04:18+00:00",
+        "head": null
+      }
+    ],
+    "03.01": [
+      {
+        "cycle": "b051f60d6c3a4c1791ccd563d563807d",
+        "digest": "0f239569442dc249cfd93e462be82a52ceb3318053a93b80c58b3a0942424736",
+        "recorded_at": "2026-09-16T04:03:04+00:00",
+        "head": null
+      }
+    ],
+    "03.02": [
+      {
+        "cycle": "0d993428704f46bca4283c919413d0b4",
+        "digest": "e6c3ab067e3fa7b9af27a7ac12fc45974a9067d1cec4253c962fc29b646e54d5",
+        "recorded_at": "2026-09-16T04:05:28+00:00",
+        "head": null
+      }
+    ],
+    "03.03": [
+      {
+        "cycle": "92fd007a71904579ad7acb23a055f89d",
+        "digest": "d8aace4778d5ee1558fcb4e7bd5be66918c3506b55b97045831e8e4d161461bf",
+        "recorded_at": "2026-09-16T04:08:07+00:00",
+        "head": null
+      }
+    ],
+    "G03.1": [
+      {
+        "cycle": "3d649e745d0a4effbdd6aebeb7e20d29",
+        "digest": "36b7893223f9ee24c1ec3419c06b5e30ee82752501e20ba137db0759733cd15f",
+        "recorded_at": "2026-09-16T04:19:47+00:00",
         "head": null
       }
     ]
