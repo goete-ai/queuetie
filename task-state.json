@@ -244,6 +244,11 @@
       "task": "90.02",
       "reason": "Implement independent optional progress notes using delivered lifecycle history and installed-package foundations while actual minimum-Python/macOS verification remains explicitly deferred; no platform evidence or final acceptance is waived.",
       "at_commit": null
+    },
+    {
+      "task": "90.03",
+      "reason": "Deliver narrowly scoped explicit batch edits on the verified preview/lifecycle/packaging foundations. Real platform acceptance remains deferred and G07.1 remains open.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -544,6 +549,14 @@
         "recorded_at": "2026-09-16T17:40:27+00:00",
         "head": null
       }
+    ],
+    "90.03": [
+      {
+        "cycle": "a8ef5d672092413d86f18708d915b8d9",
+        "digest": "6aa821ffb0f0a0a75595d61fc9bcd72a2789fbb2148f0d15cd825b852912a042",
+        "recorded_at": "2026-09-16T19:12:40+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -692,6 +705,42 @@
       "digest": "341ed57a6fa5fe6da6ce354900fd8b4f7baefe31f028db8270899b0e97fc3c23",
       "request_id": "development-0.13-focused-verification",
       "recorded_at": "2026-09-16T17:40:25+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "542e104e2cc74b41b1a9457bd874306b",
+      "task": "90.03",
+      "message": "Design: add edit ID --also ID... for one shared set of explicitly supplied definition fields. All targets resolve and the final graph validates before a single atomic TASKS replacement; TODO is regenerated afterward. Reuse existing explicit remove/reopen sets and receipts; keep done single-item with its own required evidence. No batch language, filter-based mutation, editor fan-out, hidden cascade, or new state schema.\n",
+      "digest": "dd148f43a034a94dc3454c7c7c62840ffdc14f34fe8dfd562759633ff122397d",
+      "request_id": null,
+      "recorded_at": "2026-09-16T18:37:29+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "651bef7507814840ac56ed1940cf8bb7",
+      "task": "90.03",
+      "message": "Implemented shared-field edit --also with whole-request target/graph validation and one catalogue replacement. The 29 focused cases pass after correcting two fixture assumptions (a priority-only no-op TODO and a duplicate defaults section). Added a shared public scenario for source and sdist-built installed execution; used batch preview and apply on the two optional followups to give them equal priority while retaining explicit sequence ordering. Platform acceptance remains untouched.\n",
+      "digest": "f2902ad3ac6d5da27cd2699371ab33fadd6f95b9317f42aae270234eea325517",
+      "request_id": null,
+      "recorded_at": "2026-09-16T18:43:49+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "32d2857b1bdb482093c94b60bededa57",
+      "task": "90.03",
+      "message": "Verification: all 663 discovered tests passed in one uninterrupted immutable clean-copy Linux/Python 3.13.5 run, with zero failures/errors/skips and unchanged source/test/build inputs. This retains all 633 prior test methods and adds 30. The suite includes the installed wheel built from the extracted sdist and the new batch scenario. Separate fresh-wrapper verification passed 38 commands; 24 sparse-set LF/CRLF equivalence cases preserved unrelated definitions/state/journal. macOS, Python 3.11 and Bash 3.2 were not executed; 07.01 and G07.1 remain open.\n",
+      "digest": "b3c9a61b93a58fe38d15ec111f9c3e40c59557a42e0b6d58dd3adab7c545591b",
+      "request_id": "queuetie-014-batch-verification",
+      "recorded_at": "2026-09-16T19:12:38+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

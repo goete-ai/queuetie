@@ -139,29 +139,29 @@ def _title(value):
     return value.strip()
 
 
-def edit_task(root, ident, *, changes=None, description_file=None, include_optional=False, expected_revision=None, dry_run=False):
-    """Replace selected fields, keeping IDs, checkboxes, other tasks, and notes intact."""
-    changes = dict(changes or {})
-    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit'},
-            'unknown editable field')
-    require(changes or description_file is not None, 'edit requires at least one field change')
-    require(description_file is None or 'description' not in changes,
-            'choose a description or description file, not both')
-    from .text_input import acquire_text
-    source = acquire_text(root, description_file, 'description') if description_file is not None else None
-    require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
-    with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
-        tracker, files = _load(root, read_only=dry_run)
-        tracker.include_optional = include_optional
-        require(ident in tracker.tasks, f'unknown task {ident}', code='unknown_identity')
-        if expected_revision is not None:
-            expected_revision.validate(tracker, operation='edit', ident=ident)
-        if source is not None:
-            source.validate(tracker.config)
-            changes['description'] = source.text
+def _edit_targets(ident, also=()):
+    """Resolve an explicit finite set, never a search expression or wildcard."""
+    require(not isinstance(also, (str, bytes, dict, set, frozenset)),
+            'also must be an ordered sequence of task IDs', code='invalid_arguments')
+    try:
+        ids = [ident, *also]
+    except TypeError as error:
+        raise TaskError('also must be an ordered sequence of task IDs', code='invalid_arguments') from error
+    require(all(isinstance(i, str) and re.fullmatch(ID, i) for i in ids),
+            'edit targets must be explicit numbered task IDs', code='invalid_arguments')
+    require(len(set(ids)) == len(ids), 'duplicate edit target; name each task exactly once', code='invalid_arguments')
+    return ids
+
+
+def _edited_catalogue(tracker, ids, changes):
+    """Build all replacements against one source, then validate only the final graph.
+
+    Parsing intermediate members would incorrectly reject valid joint-unit or
+    dependency updates. Offsets remain relative to the same immutable catalogue.
+    """
+    replacements = []
+    for ident in ids:
         task = tracker.tasks[ident]
-        text = tracker.catalogue_text
-        replacements = []
         if 'title' in changes:
             replacements.append((task.title_start, task.title_end, _title(changes['title'])))
         metadata = deepcopy(task.metadata)
@@ -180,16 +180,70 @@ def edit_task(root, ident, *, changes=None, description_file=None, include_optio
                 value = value.replace('\r\n', '\n').replace('\r', '\n').strip('\n')
                 value = value.replace('\n', newline)
                 replacements.append((start, task.end, newline * 2 + value + newline * 2))
-        for start, end, value in sorted(replacements, reverse=True):
-            text = text[:start] + value + text[end:]
+    text = tracker.catalogue_text
+    for start, end, value in sorted(replacements, reverse=True):
+        text = text[:start] + value + text[end:]
+    return text
+
+
+def edit_task(root, ident, *, also=(), changes=None, description_file=None, include_optional=False, expected_revision=None, dry_run=False):
+    """Apply the same explicitly supplied fields to an explicitly named set.
+
+    All targets and the final graph validate before one atomic TASKS replacement;
+    TODO follows. No per-item loop publishes a successful subset. State and DONE
+    are never written. After an interrupted derived write, sync repairs TODO.
+    """
+    ids = _edit_targets(ident, also)
+    changes = deepcopy(dict(changes or {}))
+    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit'},
+            'unknown editable field')
+    require(changes or description_file is not None, 'edit requires at least one field change')
+    require(description_file is None or 'description' not in changes,
+            'choose a description or description file, not both')
+    require(len(ids) == 1 or expected_revision is None,
+            'batch edit cannot use a single-item editor revision; use shared inline text or a file', code='invalid_arguments')
+    from .text_input import acquire_text
+    source = acquire_text(root, description_file, 'description') if description_file is not None else None
+    require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
+    with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
+        tracker, files = _load(root, read_only=dry_run)
+        tracker.include_optional = include_optional
+        missing = [i for i in ids if i not in tracker.tasks and i not in tracker.state.get('removed', {})]
+        require(not missing, 'unknown task ' + ', '.join(missing), code='unknown_identity', details={'tasks': missing})
+        removed = [i for i in ids if i in tracker.state.get('removed', {})]
+        require(not removed, 'removed edit targets must be restored first: ' + ', '.join(removed),
+                code='conflict', details={'tasks': removed})
+        if expected_revision is not None:
+            expected_revision.validate(tracker, operation='edit', ident=ident)
+        if source is not None:
+            source.validate(tracker.config)
+            changes['description'] = source.text
+        text = _edited_catalogue(tracker, ids, changes)
         updated = _updated(tracker, catalogue=text)
         require(updated.tasks.keys() == tracker.tasks.keys(), 'edit cannot add, remove, or rename task IDs')
+        # Joint-unit changes can affect a completed peer not named in this request.
+        # Do not silently invalidate a recorded claim; callers reopen the explicit
+        # affected set first. Already-existing imported inconsistencies are not new edits.
+        from .impact import effective_dependencies
+        for done in tracker.done:
+            before = {e['prerequisite'] for e in effective_dependencies(tracker, done)}
+            after = {e['prerequisite'] for e in effective_dependencies(updated, done)}
+            missing = (after - before) - updated.done
+            require(not missing, f'{done}: edit would invalidate a completed claim; reopen affected work first',
+                    code='unmet_prerequisites', details={'task': done, 'blockers': sorted(missing)})
         outputs = [(updated.config.tasks, text), (updated.config.todo, updated.markdown())]
         if dry_run:
             from .preview import describe
-            updated.preview = describe(tracker, updated, outputs, operation='edit', tasks=[ident])
+            updated.preview = describe(tracker, updated, outputs, operation='edit', tasks=ids)
         else:
-            _publish(updated, files, outputs)
+            try:
+                _publish(updated, files, outputs)
+            except (TaskError, OSError) as error:
+                error.details = {**getattr(error, 'details', {}), 'tasks': ids,
+                                 'recovery': 'inspect the entire named set; TASKS is replaced as one file, never per item; '
+                                             'run sync to repair stale TODO without reapplying fields'}
+                raise
+        updated.edited_tasks = ids
         return updated
 
 

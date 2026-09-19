@@ -298,6 +298,12 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(notes['passed'])
             self.assertTrue(notes['completion_evidence_preserved'])
 
+            # 90.03: the same explicit-set edits and lifecycle guards run installed.
+            from batch_scenario import run_scenario as batch_scenario
+            batches = batch_scenario([command], root / 'batch acceptance', env=env)
+            self.assertTrue(batches['passed'])
+            self.assertTrue(batches['whole_request_validation'])
+
             # 07.02/07.03: the exact newcomer/maintainer examples and all-verb
             # walkthrough also run through the sdist-built installed wheel.
             from release_scenario import run_scenario as release_scenario

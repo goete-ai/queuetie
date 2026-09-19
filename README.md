@@ -415,7 +415,7 @@ limits, and [test results](docs/TESTING.md) for the release verification record.
 
 ## Project status and provenance
 
-This is version **0.12.0**, with one canonical command vocabulary, derived from the
+This is version **0.14.0**, with one canonical command vocabulary, derived from the
 user-supplied Projector/Plymux tracker. See [provenance](docs/PROVENANCE.md).
 No license has been selected or added; the project owner has not supplied one.
 The package is not represented as licensed open-source software.
@@ -479,3 +479,20 @@ require a live identity. `--dry-run`, UTF-8 stdin/file input, ordinary editor
 conflict handling, structured results, and Bash completion are supported. The
 first note upgrades state to **schema 7**, requiring queuetie 0.13.0+. See the
 [notes contract](docs/NOTES.md) for failure recovery and timeline ordering.
+
+
+## Apply shared changes to explicit items
+
+```bash
+queuetie edit 01.01 --also 01.02 01.03 --priority 5 --dry-run
+queuetie edit 01.01 --also 01.02 01.03 --priority 5
+```
+
+Every named live item receives the same supplied fields. Unknown, removed,
+duplicate or invalid targets reject the whole request. The final graph validates
+before one atomic catalogue replacement; TODO follows. No state, journal,
+completion or waiting history is rewritten. A partial derived-file publication
+needs `sync`, not a per-item repair loop. Shared inline/file/stdin descriptions
+are supported; batch editor and sequence-container fan-out are not.
+[Batch scope, previews, JSON results and recovery](docs/BATCHES.md) describe the
+deliberately small interface and existing explicit removal/reopen operations.

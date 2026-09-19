@@ -583,3 +583,22 @@ this focused completion evidence. The note contract and product boundary are in
 core release acceptance (G07.1) remain open, not waived by this optional delivery.
 <!-- /task-completion: 90.02 cycle=f52f585e80774e6f913bbba7f700f40f 89085e333f7722887b9eef515dd16ea4e9dab335a765d627fc3b8419f2b882a9 -->
 
+<a id="todo-90-03"></a>
+## 90.03 — Optionally apply narrowly scoped batch changes to explicitly named IDs
+
+### Completion recorded 2026-09-16T19:12:40+00:00
+
+Canonical task: [90.03](TASKS.md#todo-90-03). Recorded without Git history.
+
+<!-- task-completion: 90.03 cycle=a8ef5d672092413d86f18708d915b8d9 6aa821ffb0f0a0a75595d61fc9bcd72a2789fbb2148f0d15cd825b852912a042 -->
+Implemented explicit shared-field batch edits through `edit ID --also ID ...`, with no new verb, alias, runtime dependency, or state schema. All named targets and the combined final graph validate before the single atomic authoritative-catalogue replacement. This permits coherent joint-unit changes that would be invalid as intermediate single-member edits. Unknown, removed, duplicate, malformed, or conflicting members reject the whole request. New unmet dependencies on completed claims, including an unedited completed joint-unit peer, require explicit reopening.
+
+Inline/file/stdin descriptions are shared and acquired once before locking. Multi-item editor sessions and sequence-container fanout are rejected. Previews reuse the same generation builder, name the full request and consequences, and perform no writes/recovery. JSON retains single-item results and supplies ordered `tasks`/`items` for a shared edit; shell completion offers unused live IDs. State, DONE, notes, deferrals and selections remain untouched by batch edits.
+
+Publication/recovery: all edits enter TASKS together; TODO is derived and follows. Failures before/after both publications and conflicting editors were injected. Errors retain the complete target set and safe `sync` guidance without replaying fields over later changes. No extra receipt is needed for the one authoritative-file replacement; existing lifecycle/completion/removal receipts still block unrelated edits, and are not implicitly recovered. Existing explicit-set removal and affected-set reopening remain; completion still records one task and its own message, not copied evidence or a transaction script.
+
+Verification: [the complete platform report](verification/0.14.0/platform/result.json) records all **663 tests passing** in one uninterrupted immutable clean-copy run, zero failures/errors/skips, unchanged copied/original inputs. All 633 prior test methods remain; 29 focused batch tests and one public integration test were added. The existing distribution test also runs this workflow through a wheel built from the extracted sdist outside the source trees. [Fresh wrapper results](verification/0.14.0/wrapper-verification.json) cover 38 command outcomes and actual venv creation/reuse. [Equivalence results](verification/0.14.0/equivalence.json) cover 24 LF/CRLF sparse-target cases. [The real-catalogue batch check](verification/0.14.0/plymux-batch.json) also edited two of the 391 Plymux tasks, preserving all 389 other definitions, all checkboxes, state and DONE. Original Plymux fixtures and frozen seed are unchanged. Early development fixture mistakes and tool-limited partial product runs remain in the evidence and are not counted as passing runs.
+
+The [batch contract](docs/BATCHES.md), `tests/test_batch_edits.py`, `tests/batch_scenario.py`, and `tests/test_batch_integration.py` describe implementation and risk coverage. Queuetie used its own commands to select this work, append progress notes, preview and apply `edit 90.03 --also 90.04 --priority 220`, and record completion. Only 90.03 is closed by this message. Scheduling it on delivered 06.02/07.02/G02.1 foundations did not waive 07.01's real-platform requirements or G07.1's final acceptance. Python 3.11, macOS, and Bash 3.2 remain unexecuted; labels evaluation 90.04 remains pending.
+<!-- /task-completion: 90.03 cycle=a8ef5d672092413d86f18708d915b8d9 6aa821ffb0f0a0a75595d61fc9bcd72a2789fbb2148f0d15cd825b852912a042 -->
+

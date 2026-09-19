@@ -49,9 +49,15 @@ def _context(words):
                 if sep: return None
                 values[action.dest] = True
             elif sep:
-                values[action.dest] = [value] if action.nargs in ('*', '+') else value
+                if isinstance(action, argparse._ExtendAction):
+                    values.setdefault(action.dest, []).append(value)
+                else:
+                    values[action.dest] = [value] if action.nargs in ('*', '+') else value
             else:
-                values[action.dest] = [] if action.nargs in ('*', '+') else None
+                if isinstance(action, argparse._ExtendAction):
+                    values.setdefault(action.dest, [])
+                else:
+                    values[action.dest] = [] if action.nargs in ('*', '+') else None
                 expected = action
         elif command is None:
             if word not in commands: return None
@@ -80,7 +86,7 @@ def suggest(words):
         if values.get('sequence'):
             forbidden = {'priority','requires','after','unit','clear_unit','in_sequence','group','parent',
                          'include_optional','context','history','impact','dependencies','all','search','state',
-                         'min_priority','max_priority','sort','limit','offset','allow_done'}
+                         'min_priority','max_priority','sort','limit','offset','allow_done','also'}
             names = [n for n in names if options[n].dest not in forbidden]
         else:
             names = [n for n in names if options[n].dest != 'items']
@@ -108,7 +114,8 @@ def suggest(words):
         elif dest == 'unit':
             candidates = sorted({t.metadata['unit'] for t in tracker.tasks.values() if t.metadata['unit']})
         elif dest == 'also':
-            candidates = tracker.reopen_impact(positional[0])['required_also'] if positional else []
+            candidates = ([i for i in tracker.tasks if i not in positional] if command == 'edit' else
+                          tracker.reopen_impact(positional[0])['required_also'] if positional else [])
         elif dest in {'items','requires','after','parent'}:
             candidates = [i for i,t in tracker.tasks.items() if dest != 'parent' or not t.gate]
             if dest in {'requires','after'}:

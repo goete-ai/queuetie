@@ -63,6 +63,7 @@ These details are diagnostics, not authorization or transactional rollback.
 | --- | --- |
 | `init`, bare `status` | Object with task counts, queue state, selection, nullable HEAD, root and file bindings. |
 | `add`, `edit` task | Object with actual `task` ID, title, description, priority/metadata, lifecycle/eligibility and operation. |
+| `edit ID --also ID ...` | Object with ordered `tasks`, matching status objects in `items`, operation/result, current selection and nullable HEAD. |
 | `done` | Object with operation, addressed task, result, current selection and nullable HEAD. |
 | `remove` | Object with requested/removed/already-removed IDs, current-selection consequence and retained-history flags. |
 | `reopen`, `restore` | Object with addressed/affected IDs, reason, can-apply/already-applied/recovered flags and nullable operation identity. |
@@ -114,3 +115,13 @@ request key replays that same target and normalized text. Conflicting reuse is
 `conflict`; unknown targets are `unknown_identity`; new notes on retired tasks
 are `conflict`. There is no empty-message mode. Preview adds a `note` proposal to
 the common preview data. See [notes](NOTES.md) for the complete contract.
+
+
+## Shared-field edits
+
+`edit --also` validates every explicit target before publishing. Its common preview
+shape lists all named tasks, including no-op members; an unknown member reports
+`unknown_identity`, a removed member reports `conflict`, and duplicates report
+`invalid_arguments`. Errors never return a successful partial `items` array. A
+publication error includes `details.tasks` and guidance to inspect the catalogue
+and use `sync` for a stale TODO. See [explicit sets](BATCHES.md).

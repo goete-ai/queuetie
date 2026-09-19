@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.14.0
+
+- Extend `edit` with `--also ID ...` for one shared set of fields on explicitly
+  named live tasks. Validate all targets and the final combined graph before
+  one atomic catalogue write; regenerate TODO afterward without touching state
+  or DONE. Preserve existing schemas and the 16 canonical verbs.
+- Reuse previews, UTF-8 file/stdin authoring, writer locking, input-conflict
+  detection, and parser-driven Bash completion. Reject duplicate/removed/unknown
+  targets, editor fan-out and sequence-container fan-out.
+- Require explicit reopening before an edit introduces an unmet prerequisite
+  into a completed claim, including an unedited joint-work peer.
+- Add focused all-request and interruption coverage and a shared installed/source
+  scenario. Keep completion messages task-specific and existing removal/reopen
+  receipts intact; no batch language or general transaction API.
+- Keep real minimum-Python/macOS verification and final release acceptance open.
+
 ## 0.13.0
 
 - Add the canonical `note` verb for explicit append-only observations; require

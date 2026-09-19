@@ -26,6 +26,7 @@ executable coverage; [DONE.md](../DONE.md) retains the actual recorded evidence.
 | Waiting without Git; optional commit-based expiry | `defer`, `undefer` | [05.01](../TASKS.md#todo-05-01) | [Deferrals](../tests/test_deferrals.py), [waiting](../tests/test_waiting_integration.py) |
 | Optional UTC-date postponement without a scheduler | `defer --until YYYY-MM-DD` | [90.01](../TASKS.md#todo-90-01) | [Date waiting](../tests/test_date_deferrals.py), [public integration](../tests/test_date_waiting_integration.py) |
 | Optional append-only progress observations | `note ID`, `status ID --history` | [90.02](../TASKS.md#todo-90-02) | [Notes](../tests/test_notes.py), [public integration](../tests/test_notes_integration.py) |
+| Optional shared-field changes on explicit task sets | `edit ID --also ID ...` | [90.03](../TASKS.md#todo-90-03) | [Batch edits](../tests/test_batch_edits.py), [public integration](../tests/test_batch_integration.py) |
 | Machine-readable results and meaningful errors | `--json` | [06.01](../TASKS.md#todo-06-01) | [Contract](../tests/test_contract.py) |
 | Safe previews with the same validation as application | `--dry-run` | [06.02](../TASKS.md#todo-06-02) | [Previews](../tests/test_previews.py) |
 | Small persistent defaults and optional Bash completion | TOML defaults; packaged shell asset | [06.03–06.04](../TASKS.md#todo-06-03) | [Defaults](../tests/test_defaults.py), [completion](../tests/test_shell_completion.py) |
@@ -105,11 +106,23 @@ workflow scripting. The developer test/release scripts test queuetie itself; the
 are not task-runner features.
 
 Group 90 remains explicitly optional. Date-based deferral is delivered in 0.12.0;
-progress notes are delivered in 0.13.0. Explicit batches and the demand-led label
-decision remain pending. Notes use delivered history/package foundations without
+progress notes are delivered in 0.13.0 and explicit shared-field edits in 0.14.0.
+The demand-led label decision remains pending. Notes use delivered history/package foundations without
 waiving outstanding platform acceptance; see [notes](NOTES.md).
 The date task was explicitly rescheduled onto delivered waiting/packaging
 prerequisites while real platform acceptance remains open; its completion does
 not waive or satisfy 07.01/G07.1. Deadlines, arbitrary checkbox-list import, custom fields and additional
 shell interfaces require a concrete user need. Do not grow the product to close
 a list of speculative possibilities.
+
+
+## Optional explicit-set editing (90.03)
+
+Shared fields across named tasks are delivered by `edit --also`; whole-request
+validation and a single atomic catalogue replacement avoid per-item partial
+success. Existing explicit batch removal and affected-set reopening retain their
+receipt contracts. Completion is still single-item/evidence-specific, and there
+is no batch DSL or search-driven mutation. [Contract](BATCHES.md); executable
+evidence: `tests/test_batch_edits.py`, `tests/test_batch_integration.py`, and
+`tests/batch_scenario.py` reused by the isolated distribution test. This optional
+feature does not satisfy the outstanding platform rows or final core gate.

@@ -780,9 +780,9 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-90-03"></a>
 
-- [ ] **90.03 — Optionally apply narrowly scoped batch changes to explicitly named IDs**
+- [x] **90.03 — Optionally apply narrowly scoped batch changes to explicitly named IDs**
 
-<!-- task: {"requires": ["G07.1", "06.02"], "after": [], "priority": 220, "unit": null} -->
+<!-- task: {"requires": ["06.02", "07.02", "G02.1"], "after": [], "priority": 220, "unit": null} -->
 
 **Outcome:** A repetitive edit or transition can target a deliberate named set without hidden search-based bulk mutation.
 
@@ -801,7 +801,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 - [ ] **90.04 — Evaluate simple labels only after search and grouping reveal a concrete need**
 
-<!-- task: {"requires": ["G07.1", "G03.1"], "after": [], "priority": 230, "unit": null} -->
+<!-- task: {"requires": ["G07.1", "G03.1"], "after": [], "priority": 220, "unit": null} -->
 
 **Outcome:** Cross-cutting labels are either justified by actual use and delivered narrowly, or explicitly deferred without weakening the core product.
 

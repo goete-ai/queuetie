@@ -1,4 +1,4 @@
-# Verification — queuetie 0.11.0
+# Verification — queuetie 0.14.0
 
 ## Run the tests
 
@@ -31,7 +31,7 @@ OS, architecture, shell and backend identities. A focused `--pattern` run is use
 during development but cannot masquerade as full-suite release evidence. See
 [platforms](PLATFORMS.md) and [packaging](RELEASING.md).
 
-This delivery's per-run logs and results live under `verification/0.11.0/` in the
+This delivery's per-run logs and results live under `verification/0.14.0/` in the
 complete ZIP. The final exact-ZIP report and full log accompany the archive rather
 than being inserted into the archive they identify. The embedded
 `BUNDLE-MANIFEST.json` binds every packaged input, including retained evidence,
@@ -244,3 +244,14 @@ CLI, a freshly bootstrapped Bash wrapper, and the sdist-built isolated wheel.
 It checks labelled distant-future and past dates, sequence blocking, human/JSON
 history across modes, restored archives and preserved handwritten notes. No test
 changes the host clock, sleeps until a due date, or claims to execute reminders.
+
+
+## Explicit-set editing coverage
+
+The 0.14.0 additions are `test_batch_edits.py` and `test_batch_integration.py`,
+with the shared `batch_scenario.py` additionally executed by the existing sdist/
+wheel installation test. All previous test methods remain. Focused development
+logs preserve initial fixture mistakes; only complete passing reruns count as
+verification. The final suite and archive reports identify exact tested inputs
+and execution scope. Real macOS, Python 3.11 and Bash 3.2 acceptance is still owned
+by 07.01, not implied by tests on a different Linux/Python/Bash environment.

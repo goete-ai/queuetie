@@ -94,8 +94,9 @@ documentation delivery before final platform acceptance without dropping any gat
 requirement. These refinements, selections, completions and any reasoned waiting
 are made through queuetie's own commands. The original frozen seed remains intact.
 The four Group 90 follow-ups remain optional. Date waiting (90.01) is delivered
-in 0.12.0 under the explicit scheduling revision below; the other three remain
-pending.
+in 0.12.0 under the explicit scheduling revision below. Progress notes (90.02)
+and shared-field batch edits (90.03) are delivered in 0.13.0 and 0.14.0; the
+demand-led labels evaluation (90.04) remains pending.
 
 No hosted accounts, permissions, cloud synchronization, real-time collaboration,
 boards/Gantt/calendar/reminders/recurrence, time tracking/estimates, workload or
@@ -181,3 +182,18 @@ Group 90 remains excluded by default; the other optional tasks retain their
 existing prerequisites. This revision was applied with `edit` and work selected
 with `select --include-optional`, not by hand-editing metadata or state. The
 [command transcript](../verification/0.12.0/workflow.jsonl) records the operations.
+
+
+## Optional batch editing while platform acceptance remains open
+
+The 0.14.0 continuation schedules 90.03 after delivered preview, lifecycle and
+packaging foundations (06.02, G02.1 and 07.02). It adopts only shared-field task
+edits, reusing existing explicit removal and affected-set reopening. Completion
+messages remain single-item and there is no batch language. Neither 07.01 nor
+G07.1 was closed or had its required platform evidence removed.
+
+The work was selected, annotated, previewed and completed with queuetie. A real
+`edit 90.03 --also 90.04 --priority 220` gives both optional follow-ups the same
+priority while retaining their explicit sequence order and distinct dependencies.
+The [command transcript](../verification/0.14.0/commands.jsonl) and
+[batch contract](BATCHES.md) retain the decision, invocation results and limits.

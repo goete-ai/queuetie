@@ -282,3 +282,16 @@ and lifecycle counts position each note in a task's history; wall-clock order is
 not authoritative. The state retains observations through retirement/restoration.
 Waiting mutations preserve higher schemas instead of downgrading to schema 6.
 See [the notes contract](NOTES.md); these observations never certify completion.
+
+
+## Explicit batch edits
+
+`edit_task(..., also=[...])` resolves the complete target set under the ordinary
+lock and computes localized replacements against one catalogue snapshot. It
+constructs and validates the final graph once, preserving the single-task
+entrypoint and publication machinery. Newly invalid completed claims, including
+unedited joint peers, require explicit reopening. Only TASKS and derived TODO
+are outputs, so a batch needs no separate multi-authority receipt or state schema.
+A single catalogue replace contains every edit; `sync` repairs a stale view
+without replaying fields over later edits. Existing pending receipts still block
+batch mutation and preview. See [batch contract](BATCHES.md).

@@ -58,3 +58,9 @@ Progress notes also accept `--dry-run`. The proposal contains the message and
 request key, an append-versus-retry indicator, and only a potential state-file
 change. It neither reserves the key/identity nor changes task fields, checkboxes,
 scheduling, or completion evidence. See [notes](NOTES.md).
+
+
+Shared-field `edit ID --also ID ... --dry-run` lists the exact named set and all
+resulting field/dependency/eligibility changes. The combined final graph, rather
+than a series of partially edited graphs, is the validation target. No inputs,
+lock inode or state schema are changed. See [batch editing](BATCHES.md).

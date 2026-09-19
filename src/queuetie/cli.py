@@ -49,7 +49,7 @@ COMMANDS = {
     'init': 'create missing tracker files or adopt an existing catalogue',
     'add': 'create a pending item, or a named ordered sequence with --sequence',
     'remove': 'retire items, or remove a sequence container while retaining its items',
-    'edit': 'change an item, or a sequence title, description, and ordered items',
+    'edit': 'change explicit items with shared fields, or edit a sequence container',
     'reopen': 'return completed work to pending with explicit affected-item decisions',
     'restore': 'recover a removed task as the same archived identity',
     'done': 'record completion and a required message (unless explicitly omitted)',
@@ -98,6 +98,9 @@ def build_parser(*, json_mode=False):
             sub.add_argument('--dry-run', action='store_true', help='inspect changes without writing or recovering files')
             if name == 'reopen':
                 sub.add_argument('--also', nargs='+', default=[], metavar='ID', help='explicitly reopen exactly these affected completed items too')
+        if name == 'edit':
+            sub.add_argument('--also', nargs='+', action='extend', default=[], metavar='ID',
+                             help='apply the same fields to these explicit task IDs too; validate the complete set')
         if name == 'remove':
             sub.add_argument('tasks', nargs='+', metavar='ID', help='explicit item IDs; never cascades')
             sub.add_argument('--allow-done', action='store_true', help='permit removing completed items; keep DONE unchanged')
@@ -417,6 +420,16 @@ def main(argv=None):
                 parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), and --items')
         elif args.items is not None:
             parser.error('--items requires --sequence')
+    if command == 'edit' and args.also:
+        if sequence:
+            parser.error('--also addresses tasks, not sequence containers')
+        if args.editor:
+            parser.error('--also cannot use --editor; use shared inline text, a file, or stdin')
+        from .operations import _edit_targets
+        try:
+            _edit_targets(args.task, args.also)
+        except TaskError as error:
+            parser.error(str(error))
     if command == 'add' and args.task and (args.group is not None or args.parent is not None):
         parser.error('explicit ID cannot be combined with --group or --parent')
     if sequence and command == 'remove' and (len(args.tasks) != 1 or args.allow_done):
@@ -492,9 +505,12 @@ def main(argv=None):
                        if getattr(args, key) is not None}
             if args.clear_unit:
                 changes['unit'] = None
-            tracker = edit_task(root, args.task, changes=changes, description_file=args.description_file,
+            tracker = edit_task(root, args.task, also=args.also, changes=changes, description_file=args.description_file,
                                 include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run)
-            result = {'operation': 'edit', 'result': 'ok', **tracker.status(args.task)}
+            result = ({'operation': 'edit', 'result': 'ok', 'tasks': tracker.edited_tasks,
+                       'items': [tracker.status(i) for i in tracker.edited_tasks],
+                       'head': tracker.head, 'current': tracker.state['current']} if args.also else
+                      {'operation': 'edit', 'result': 'ok', **tracker.status(args.task)})
         elif command == 'add':
             tracker = add_task(root, args.task, title=args.title, description=args.description or '',
                                description_file=args.description_file, priority=args.priority,
@@ -595,6 +611,8 @@ def main(argv=None):
             if result['already_removed']:
                 print('Already removed: ' + ', '.join(result['already_removed']))
             print('Completion journal and selection history retained; IDs remain reserved.')
+        elif command == 'edit' and args.also:
+            print('Edited: ' + ', '.join(result['tasks']) + '; shared fields applied to the complete set.')
         elif command in {'add', 'edit'}:
             print(f'{command.capitalize()}ed {args.task}: {result["title"]} (priority {result["priority"]}).'
                   if command == 'edit' else f'Added {result["task"]}: {result["title"]}.')

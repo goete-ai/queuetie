@@ -17,13 +17,13 @@
     },
     "CHANGELOG.md": {
       "mode": 420,
-      "sha256": "0562aabdb266e50bc887e26ddf47adbd667c56664cace2e95265c31e98ac6c93",
-      "size": 13807
+      "sha256": "cdc7a313fad42502fb0be3982d1b7fe3693245abe1fb9887aff74e82ca593833",
+      "size": 14785
     },
     "DONE.md": {
       "mode": 420,
-      "sha256": "a18bd776d9dd6739f1f32393d5d001fc7a6d8f521fe705ba936b8f37541a0174",
-      "size": 78281
+      "sha256": "09f305bc0bd22d4f03fa231869083de95df8d40c7c3091c74ba7b1063ab6e385",
+      "size": 82111
     },
     "MANIFEST.in": {
       "mode": 420,
@@ -32,18 +32,18 @@
     },
     "README.md": {
       "mode": 420,
-      "sha256": "d55fbf3363ba655c61081dd7164faee6a5eed115941bfdd338820db2bdeee96e",
-      "size": 26164
+      "sha256": "8a928a03619186c9b6a9c421dcf23297dc9c279784b52a259be754ba67ced58a",
+      "size": 26952
     },
     "TASKS.md": {
       "mode": 420,
-      "sha256": "19904a0d3387c19380610b5d765a9f89960619f87c7a6e0c4546f2a05170df5e",
-      "size": 76192
+      "sha256": "dc25bf2d4e71658902544021f648947c3e9590e285f7651b4b8889b58365142e",
+      "size": 76201
     },
     "TODO.md": {
       "mode": 420,
-      "sha256": "aebef5b07f8aa40993293d3e2ea37dc7aa65e04e783f85f279cc2e4b841d6356",
-      "size": 3311
+      "sha256": "f407d7ae213058a8ad264cc450e008d73cbaa6dd2f56567cc9c86d9f98f244ad",
+      "size": 3173
     },
     "ci/platforms.json": {
       "mode": 420,
@@ -52,13 +52,18 @@
     },
     "docs/ARCHITECTURE.md": {
       "mode": 420,
-      "sha256": "cb805d6af89b7be76960d3df5eee94a9ef7e97c90ba073c7d11d8a31e213bbff",
-      "size": 17177
+      "sha256": "3dcb677559404b637ee237ba9c8f66030636e6372a403d2eddd80f4c7001ce91",
+      "size": 17895
     },
     "docs/BACKLOG.md": {
       "mode": 420,
-      "sha256": "1232b9ad05e9c49e09597e88aabb5d39add7acdcb6b5732df5ad47bfd50e6933",
-      "size": 9966
+      "sha256": "559fceb7fff10dc5ddd022e72837d17d867b6e03649467366ffc8c0038626b7f",
+      "size": 10931
+    },
+    "docs/BATCHES.md": {
+      "mode": 420,
+      "sha256": "4a70df0c8b17299a9f9ee7c4f4951c905130f72e0f436d802ae13e3891e71436",
+      "size": 6503
     },
     "docs/CAPTURE.md": {
       "mode": 420,
@@ -67,8 +72,8 @@
     },
     "docs/CLI-CONTRACT.md": {
       "mode": 420,
-      "sha256": "9ad335c439b529aa631f6cbfa0eb03ea3dc59c74687446913038a6091234fbd8",
-      "size": 7724
+      "sha256": "2fe71533ba60c76c8914263c941ffd4c3559604dd02dc15bfe008660651f2c50",
+      "size": 8368
     },
     "docs/DEFAULTS.md": {
       "mode": 420,
@@ -112,13 +117,13 @@
     },
     "docs/PREVIEWS.md": {
       "mode": 420,
-      "sha256": "a1c16f60caea4829aee946878c74082d832a29c7ffb25bdd2b87ed68884e8731",
-      "size": 3535
+      "sha256": "fb810a6b420cf1436741630855b0923b8762ca11564fc6f8a56380e03ba5a426",
+      "size": 3851
     },
     "docs/PRODUCT.md": {
       "mode": 420,
-      "sha256": "519dbe98fdbd4260c864b84f936cbae13b24e9ae0bb3e57ddd244393aad70e4d",
-      "size": 9247
+      "sha256": "d0cefac5475e65089c304e70b5273d367630dd564390325d20b544ee4cc36e5d",
+      "size": 10162
     },
     "docs/PROVENANCE.md": {
       "mode": 420,
@@ -142,8 +147,8 @@
     },
     "docs/TESTING.md": {
       "mode": 420,
-      "sha256": "451c17937f0c206773e46584938c9c6357b8863c34105287e4d24c64f62bcc72",
-      "size": 14905
+      "sha256": "8c6fc7f5f70203bf38cf3cdbe8b47d637c682c1d3eb38bf34cc1970ec8fcf769",
+      "size": 15499
     },
     "docs/WAITING.md": {
       "mode": 420,
@@ -162,7 +167,7 @@
     },
     "pyproject.toml": {
       "mode": 420,
-      "sha256": "065b2a4f46e1470933d2bb426da003ebfa749ba46081e5fe2ec7b25a323a5627",
+      "sha256": "a76a35163e379c7623457190b1e1fcafe8396282e4beda2c94a5b061389d9081",
       "size": 759
     },
     "queuetie": {
@@ -227,7 +232,7 @@
     },
     "src/queuetie/__init__.py": {
       "mode": 420,
-      "sha256": "a443d5a8f19d76996a6a629fee085e99216c9a119951f0c2e1fe69ae7c621f4e",
+      "sha256": "8f58dacc4117048b12efba2e4c77758944c0a4979e1bab19fcedf506dbcad8ad",
       "size": 217
     },
     "src/queuetie/__main__.py": {
@@ -252,8 +257,8 @@
     },
     "src/queuetie/cli.py": {
       "mode": 420,
-      "sha256": "c2aa2a57cf4c045d9a16e6bbfbf80e15f7709789b303a3ac93f239783bb4ea56",
-      "size": 40020
+      "sha256": "5f4b5e83a8f2cd79721c22dbb84bdb833f7101bb01d509e61b8914070416e1aa",
+      "size": 41143
     },
     "src/queuetie/clock.py": {
       "mode": 420,
@@ -342,8 +347,8 @@
     },
     "src/queuetie/operations.py": {
       "mode": 420,
-      "sha256": "aa4f2b997697f2787746213b43f043d954864d16a11a75aa59a1b5bdafd412ba",
-      "size": 21288
+      "sha256": "87e2017b2ff94d94fca081333167cfdab8e5d7b4bc51c7ee36892238f5a4d1ef",
+      "size": 24484
     },
     "src/queuetie/preview.py": {
       "mode": 420,
@@ -377,8 +382,8 @@
     },
     "src/queuetie/shell_completion.py": {
       "mode": 420,
-      "sha256": "fbe3a715b05bd6d73afc649a3a6c3a168f79bb8c6fd65196b1533caf15724cf5",
-      "size": 7446
+      "sha256": "dc8b3ce816b7442d3a795f1575a5146a151b5660f31329ce83db1344aa29ca4e",
+      "size": 7859
     },
     "src/queuetie/snapshots.py": {
       "mode": 420,
@@ -417,8 +422,13 @@
     },
     "task-state.json": {
       "mode": 420,
-      "sha256": "ee817837515ca9a2e1d7b3a7a962194a6cf5eaac978c5fc39490984074302b0e",
-      "size": 24826
+      "sha256": "cf3d258a979748abcf029a3cf9a3825d53bcf74eb13179aee9ef53f9eda2de4b",
+      "size": 27955
+    },
+    "tests/batch_scenario.py": {
+      "mode": 420,
+      "sha256": "362243f56545f4addac2ca04c14abf6ac1fcebe9b5c8efdd44ff5ed8892db6f1",
+      "size": 5505
     },
     "tests/capture_scenario.py": {
       "mode": 420,
@@ -494,6 +504,16 @@
       "mode": 420,
       "sha256": "2f15fd7b8fd11e11ae95c649e2de098ccb55f83a55b841edf670b817d587e076",
       "size": 4996
+    },
+    "tests/test_batch_edits.py": {
+      "mode": 420,
+      "sha256": "700fb3c11c880171483836217f342ca549b78333acda2174695bb00965e98c70",
+      "size": 26198
+    },
+    "tests/test_batch_integration.py": {
+      "mode": 420,
+      "sha256": "1fc7765cbad12a5d3d3b8ff2913807f12a9b8a738143c306d54024079dfdc6cf",
+      "size": 895
     },
     "tests/test_bundles.py": {
       "mode": 420,
@@ -572,8 +592,8 @@
     },
     "tests/test_distribution.py": {
       "mode": 420,
-      "sha256": "869adf96c89df6c9ac364cca3c73b2e8a4c65270161d5fcd43c4aad615995fac",
-      "size": 20573
+      "sha256": "b962d26755b4a96e1cc25b21469cac3dd343d6dbc8e2ccce44424cb5a6f8ca11",
+      "size": 20925
     },
     "tests/test_docs.py": {
       "mode": 420,
@@ -1359,6 +1379,196 @@
       "mode": 420,
       "sha256": "7e7c91e3ff49ca1c9ee3ab298dc213e29434d362486f8e89f28b924c11f6ae27",
       "size": 1336
+    },
+    "verification/0.14.0/90.03-completion.md": {
+      "mode": 420,
+      "sha256": "6aa821ffb0f0a0a75595d61fc9bcd72a2789fbb2148f0d15cd825b852912a042",
+      "size": 3319
+    },
+    "verification/0.14.0/README.md": {
+      "mode": 420,
+      "sha256": "03d407bbe6c32d7388d586479f56e74c72e050aae6298b891573075a676c5c01",
+      "size": 2589
+    },
+    "verification/0.14.0/batch-final.json": {
+      "mode": 384,
+      "sha256": "41603677691d58d2258a8e449bd882c050dcbc342dcfb524d180d646f8b6ccf1",
+      "size": 4888
+    },
+    "verification/0.14.0/batch-final.log": {
+      "mode": 420,
+      "sha256": "a0747990d888019f1f1f5c534c89df5578704a02de6ac4dc62bf0d11d3cdb1cb",
+      "size": 5008
+    },
+    "verification/0.14.0/batch-first.json": {
+      "mode": 384,
+      "sha256": "a1b0b4c27216b07cfa66a0929b9986cef3880999a37286b38afda181f1ea8ffd",
+      "size": 7444
+    },
+    "verification/0.14.0/batch-first.log": {
+      "mode": 420,
+      "sha256": "1f83ce1d77f5dd5b39aa7da29c6104cb6081c6507fedc1ac915a3a1039a4d3d1",
+      "size": 8727
+    },
+    "verification/0.14.0/batch-integration.json": {
+      "mode": 384,
+      "sha256": "a9a5d1a7ad30aceefc1206f51f564daa4204eba5ec131bc747014bdacd546fae",
+      "size": 710
+    },
+    "verification/0.14.0/batch-integration.log": {
+      "mode": 420,
+      "sha256": "32ddaa0a3c9d44b1c90bc78ce3df00e00fd29ffa968c14a07dcb4e2179199a54",
+      "size": 308
+    },
+    "verification/0.14.0/batch-second.json": {
+      "mode": 384,
+      "sha256": "9aa079c27409a2fb76688353af127745d1e5d0423cc271cbc0ea7ee08e2ae484",
+      "size": 4887
+    },
+    "verification/0.14.0/batch-second.log": {
+      "mode": 420,
+      "sha256": "dc8ed84c9c9bb90ea7af830a8bba6ffd3f8e5f1c4d25fb0e4fc4d624793f5578",
+      "size": 5008
+    },
+    "verification/0.14.0/commands.jsonl": {
+      "mode": 420,
+      "sha256": "91129549cea33bf772ee18d12acf2f4c810f6eb4230984e277eaf86665a89b61",
+      "size": 27616
+    },
+    "verification/0.14.0/equivalence.json": {
+      "mode": 420,
+      "sha256": "1f2786144eb8970aebc6874dcc276c41a7875bd0ebdaf46ca08cc7047014e0f0",
+      "size": 3259
+    },
+    "verification/0.14.0/equivalence.log": {
+      "mode": 420,
+      "sha256": "78b98b013fc70eea70fd7b33dbd2fddfbe6faba587f793d49cf7577b9f64c0dd",
+      "size": 44
+    },
+    "verification/0.14.0/platform-driver.log": {
+      "mode": 420,
+      "sha256": "cc5d1dc6c82fe12a6e48d92a825a7b08831917035a0c5567d6d664dda1a0cf5c",
+      "size": 607
+    },
+    "verification/0.14.0/platform-invocation.json": {
+      "mode": 420,
+      "sha256": "01d93ff7373675a0002ab7649b5a242538e33d8e13a7bf4ad8ef3e599721fafa",
+      "size": 312
+    },
+    "verification/0.14.0/platform/inputs.json": {
+      "mode": 384,
+      "sha256": "aa8453134f6c4c60f8718aaf10cc2f69f131062b103d05c5f06b08f61ef49f80",
+      "size": 21855
+    },
+    "verification/0.14.0/platform/result.json": {
+      "mode": 384,
+      "sha256": "0939fbcf04c34c7842041ed4cfae3ab825db46b281b52f4d1a92995b53162313",
+      "size": 104590
+    },
+    "verification/0.14.0/platform/unittest.json": {
+      "mode": 384,
+      "sha256": "df1fdaf2860fd45e5761295e9218e27406adcc98669685ee4fd562799ba1703d",
+      "size": 97668
+    },
+    "verification/0.14.0/platform/unittest.log": {
+      "mode": 420,
+      "sha256": "e55f2eee5573e33a6253aa3644fb3083105a0a35dd1076cea40b3eb275f32118",
+      "size": 108212
+    },
+    "verification/0.14.0/plymux-batch.json": {
+      "mode": 420,
+      "sha256": "0674b55c6f53499ca00a28b29044274bb3b0386dc3ff8b519386276a450f3fb6",
+      "size": 229
+    },
+    "verification/0.14.0/preservation.json": {
+      "mode": 420,
+      "sha256": "15c15351b0c3e015ad07988a9bf74c8abe463bd64901ade521ccd56ae38c26b0",
+      "size": 478
+    },
+    "verification/0.14.0/product-complete.json": {
+      "mode": 384,
+      "sha256": "869740d5223b98ee57e7d5e43e812e37a27aa10bc9a690be0aa1c88790d7c958",
+      "size": 6664
+    },
+    "verification/0.14.0/product-complete.log": {
+      "mode": 420,
+      "sha256": "2480af9c0230be0bc47ebfb76456ecd75eb1e11aae3dca50a27b871b2e41c4cd",
+      "size": 6858
+    },
+    "verification/0.14.0/product-first.log": {
+      "mode": 420,
+      "sha256": "ce9be860620eea7e28abc3994680090e198449bf46f520fc10ed79236b5e2c0e",
+      "size": 2226
+    },
+    "verification/0.14.0/product.log": {
+      "mode": 420,
+      "sha256": "ce9be860620eea7e28abc3994680090e198449bf46f520fc10ed79236b5e2c0e",
+      "size": 2226
+    },
+    "verification/0.14.0/refresh-docs.py": {
+      "mode": 420,
+      "sha256": "cd91a6e256584e2eda2b970e839e71b96baf59f67d7c0d468ee1360ef00ab054",
+      "size": 1964
+    },
+    "verification/0.14.0/self-batch-applied.json": {
+      "mode": 420,
+      "sha256": "1ba806bee8adc829d21d9768d99c1a028f96a5c2ee89afc1655dfb576db1a4c8",
+      "size": 7092
+    },
+    "verification/0.14.0/self-batch-preview.json": {
+      "mode": 420,
+      "sha256": "0a8c29ebad1f90819320d1a838cbbfe595196fe120f47c1d168cdff74e17884c",
+      "size": 1802
+    },
+    "verification/0.14.0/self-history.json": {
+      "mode": 420,
+      "sha256": "1528bc12cfc4f6663b84f815828f27f3999107052ab3708053e156b1765662c8",
+      "size": 7655
+    },
+    "verification/0.14.0/self-plan.json": {
+      "mode": 420,
+      "sha256": "f236441d5ff7761f55854f941a0cd968f49b034877851cb048ce0a93e225e074",
+      "size": 3468
+    },
+    "verification/0.14.0/self-status.json": {
+      "mode": 420,
+      "sha256": "dc2981b50f1c2c9d713bee9ecd7e90cf83f7509ac71ff2e5209c866cd97ad76a",
+      "size": 641
+    },
+    "verification/0.14.0/strict-check.json": {
+      "mode": 420,
+      "sha256": "aca4e2beebb1133c960ad6b06426b20ebf2ab3c21b447650847c1d11c879a78a",
+      "size": 336
+    },
+    "verification/0.14.0/verify-current.py": {
+      "mode": 420,
+      "sha256": "334020dbda5aaf741db1ccb969ee8c194af9eadc109e8ed4db674f0396c2f3c9",
+      "size": 1611
+    },
+    "verification/0.14.0/verify-equivalence.py": {
+      "mode": 420,
+      "sha256": "6452050cbafd3f28c84c49c40b9a5e0929d716ae3c4f02b7ab2c2488fc5b4dbe",
+      "size": 2025
+    },
+    "verification/0.14.0/verify-plymux-batch.py": {
+      "mode": 420,
+      "sha256": "85cc81bd2ff2adff89433580d6a2bd3bc2405445aec54c189d50ba104b46a3b4",
+      "size": 2133
+    },
+    "verification/0.14.0/verify-release.py": {
+      "mode": 420,
+      "sha256": "3e8416cb63521f6bdd7b5e5ead89e22f247a6a1e0a10215de6c9a1a6299f7ea7",
+      "size": 5924
+    },
+    "verification/0.14.0/wrapper-verification.json": {
+      "mode": 420,
+      "sha256": "b1aba3c887043b1ce8f7ff80422adfd529bf6318f7026352dcf955f2278d53c0",
+      "size": 60342
+    },
+    "verification/0.14.0/wrapper-verification.log": {
+      "mode": 420,
+      "sha256": "7ac77c3908d0165b5a617a8c6afee25698e4854e828525ffea1a66e35b4d7066",
+      "size": 265
     },
     "verification/0.5.0/delivery-payload-smoke.json": {
       "mode": 420,
@@ -2293,5 +2503,5 @@
   },
   "project": "queuetie",
   "schema": 1,
-  "version": "0.13.0"
+  "version": "0.14.0"
 }
