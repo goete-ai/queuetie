@@ -234,6 +234,11 @@
       "task": "07.03",
       "reason": "Review and close the capability crosswalk using the exact source-wrapper and sdist-derived installed workflows already verified in the candidate suite.",
       "at_commit": null
+    },
+    {
+      "task": "90.01",
+      "reason": "Core features and packaging are delivered; actual minimum-Python/macOS evidence remains unavailable. Implement the independent optional date-wait capability under the explicitly revised scheduling prerequisite, leaving both release acceptance items open and optional policy unchanged.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -516,6 +521,14 @@
         "cycle": "6063229c3c064e209fb2f68834ffa54b",
         "digest": "2e375a1695d8bd63d0108539841aa2926653e2ae99854e06fcdec4e24849d91b",
         "recorded_at": "2026-09-16T15:03:29+00:00",
+        "head": null
+      }
+    ],
+    "90.01": [
+      {
+        "cycle": "7c57c8bf0de84fb5b8d23987bc9ca145",
+        "digest": "f37ab5ca404b5ffe0fe72cc686ec3903741b3abf11c86875bf121ae096ba02a5",
+        "recorded_at": "2026-09-16T16:16:13+00:00",
         "head": null
       }
     ]

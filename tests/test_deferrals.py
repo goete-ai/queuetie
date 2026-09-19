@@ -130,7 +130,7 @@ class IndefiniteTests(WaitingCase):
         for args in [('--indefinite', '--for-commits', '4'), ('--for-commits', '4', '--indefinite')]:
             self.cli('defer', '01.01', '--reason', 'Wait', *args, expected=2)
             self.assertEqual(before, self.files())
-        with self.assertRaisesRegex(TaskError, 'not both'):
+        with self.assertRaisesRegex(TaskError, 'choose exactly one'):
             self.defer(interval=3, indefinite=True)
         self.assertEqual(before, self.files())
 

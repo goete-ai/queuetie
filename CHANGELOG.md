@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.12.0
+
+- Add explicit `defer --until YYYY-MM-DD` with a fixed 00:00 UTC day boundary,
+  strict Gregorian date validation, and a captured eligibility clock per snapshot.
+- Integrate date waiting with planning, mixed joint units, history, cancellation,
+  archives, lifecycle/recovery, and human/JSON views; never estimate commits from days.
+- Keep indefinite waiting as the default, state schema 6, all 15 canonical verbs,
+  and zero third-party runtime dependencies. No reminders or background service.
+- Test calendar boundaries, simultaneous writers, publication faults and the real
+  source-wrapper/installed-wheel path. Fix the renewal-history formatter for date records.
+- Reschedule only optional 90.01 onto delivered waiting/packaging prerequisites
+  while 07.01 and G07.1 remain pending for real platform evidence.
+
+
 ## 0.11.0
 
 - Add a reusable real-platform runner with source identities, explicit expected

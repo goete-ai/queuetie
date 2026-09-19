@@ -44,7 +44,7 @@ def _updated(tracker, *, state=None, catalogue=None):
                      config=tracker.config, policy=(tracker.optional_policy, tracker.policy_bytes),
                      state=deepcopy(tracker.state) if state is None else state,
                      catalogue_text=tracker.catalogue_text if catalogue is None else catalogue,
-                     _head=tracker.head)
+                     _head=tracker.head, _today=tracker.today)
     # Publication reflects one captured history identity even if HEAD moves meanwhile.
     result.head = tracker.head
     return result
@@ -287,13 +287,18 @@ def done_task(root, ident, *, message_file=None, message=None, no_message=False,
 
 
 def change_state(root, operation, *, ident=None, clear=False, reason='',
-                 interval=None, indefinite=False, include_optional=False, count=None):
+                 interval=None, indefinite=False, until=None, include_optional=False, count=None):
     """Apply sync/select/defer/undefer; clear is a mode of select, not an operation."""
     require(operation in {'sync', 'select', 'defer', 'undefer'}, f'unknown state operation {operation}')
     require(type(clear) is bool, 'clear must be a boolean')
     require(type(indefinite) is bool, 'indefinite must be a boolean')
-    require(not indefinite or interval is None, 'choose indefinite or for-commits, not both')
-    require(operation == 'defer' or interval is None and not indefinite, 'only defer accepts a lifetime')
+    require(sum((indefinite, interval is not None, until is not None)) <= 1,
+            'choose exactly one of indefinite, for-commits or until', code='invalid_arguments')
+    require(operation == 'defer' or interval is None and not indefinite and until is None,
+            'only defer accepts a lifetime', code='invalid_arguments')
+    if until is not None:
+        from .deferrals import parse_until
+        parse_until(until, code='invalid_arguments')
     if operation == 'defer':
         require(isinstance(reason, str) and reason.strip() and '\0' not in reason,
                 'deferral requires a nonempty reason without NUL')
@@ -348,7 +353,7 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
             from .deferrals import change
             journal = validate_journal(tracker, files[tracker.config.done])
             state = change(tracker, state, journal, ident, reason=reason,
-                           interval=interval, cancel=operation == 'undefer')
+                           interval=interval, until=until, cancel=operation == 'undefer')
         updated = _updated(tracker, state=state)
         _publish(updated, files, [(updated.config.state, _state_text(updated, files)),
                                  (updated.config.todo, updated.markdown(count))])

@@ -9,8 +9,8 @@ This source bundle tracks its own work: see [the live catalogue](TASKS.md),
 The core supports named sequences, journal validation and recovery, explicit
 lifecycle correction, searchable inventory and dependency explanations, automatic
 IDs, stdin/editor authoring, Git-independent waiting, structured CLI results,
-safe previews, project defaults, and optional Bash completion. Version 0.11.0 adds
-reusable [platform verification](docs/PLATFORMS.md) and [complete-bundle
+safe previews, project defaults, and optional Bash completion. Version 0.12.0 adds explicit [UTC-date postponement](docs/WAITING.md)
+without a scheduler. The source also includes reusable [platform verification](docs/PLATFORMS.md) and [complete-bundle
 verification](docs/RELEASING.md), plus an [evidence-linked capability crosswalk
 and executable examples](docs/PRODUCT.md).
 
@@ -92,7 +92,7 @@ No PyPI publication is implied by this source release.
 | `status [ID]` | Inspect an item or sequence; search/filter the inventory, or inspect dependencies/history. |
 | `plan` | Forecast work; `--id` prints one recommendation and `--ready` lists prerequisite-ready units. |
 | `select ID` | Record active work; `select --clear` clears only the active selection. |
-| `defer ID --reason TEXT` | Postpone until explicitly undeferred; use `--for-commits N` for a commit lifetime. |
+| `defer ID --reason TEXT` | Postpone indefinitely, until a UTC date (`--until`), or for N Git commits (`--for-commits`). |
 | `undefer ID` | Cancel an existing explicit deferral. |
 | `sync` | Reconcile initialized state and regenerate TODO; recover interrupted completion, removal, or correction. |
 | `check` | Validate tracker files without writing. |
@@ -413,7 +413,7 @@ limits, and [test results](docs/TESTING.md) for the release verification record.
 
 ## Project status and provenance
 
-This is version **0.9.0**, with one canonical command vocabulary, derived from the
+This is version **0.12.0**, with one canonical command vocabulary, derived from the
 user-supplied Projector/Plymux tracker. See [provenance](docs/PROVENANCE.md).
 No license has been selected or added; the project owner has not supplied one.
 The package is not represented as licensed open-source software.
@@ -432,8 +432,8 @@ queuetie defer 01.01 --reason "Revisit after integration" --for-commits 5
 ```
 
 The default is **indefinite in every project**, not a mode chosen by detecting Git.
-`--indefinite` states that intent explicitly and is mutually exclusive with
-`--for-commits N`. Indefinite waits have no remaining-commit count and never expire
+`--indefinite` states that intent explicitly. Choose at most one of `--indefinite`,
+`--for-commits N`, or `--until YYYY-MM-DD`. Indefinite waits have no remaining-commit count and never expire
 because a task finished, a command ran, or Git advanced. They remain visible pending
 work; dependent tasks do not become ready through deferred forecast filler.
 
@@ -443,3 +443,18 @@ An explicit completion may record work that actually finished while postponed;
 its historical wait remains inspectable. [Waiting rules and examples](docs/WAITING.md)
 document mode changes, read-only computation, archives, and failure recovery.
 Writing a deferral change uses state schema 6; use this release thereafter.
+
+
+### Wait until a UTC date
+
+```bash
+queuetie defer 01.01 --until 2028-03-01 --reason "Review becomes available on this UTC date"
+```
+
+This becomes eligible for reconsideration at **00:00 UTC on the given date**,
+subject to its actual prerequisites. It is not a deadline, reminder, or background
+job. Today/past dates are accepted as explicit immediate reconsideration. Read-only
+commands evaluate the captured UTC day without changing history; run `sync` to
+refresh a TODO snapshot that spans a date boundary. Mixed date/commit waits are
+shown separately, never converted into estimated commits. Use 0.12.0 or newer for
+projects containing date records, including historical ones; state schema stays 6.

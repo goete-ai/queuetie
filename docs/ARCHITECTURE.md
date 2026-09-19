@@ -210,7 +210,7 @@ or third-party runtime dependency. See [capture contracts](CAPTURE.md).
 
 ## Waiting publication
 
-`deferrals.py` owns explicit indefinite/commit modes, validated retained records,
+`deferrals.py` owns explicit indefinite/commit/UTC-date modes, validated retained records,
 expiry ordering, labels shared by the human CLI and TODO renderer, and scheduling
 history. A deferral change takes the existing writer lock and publishes one state
 replacement containing both the current record and its history. It then regenerates
@@ -249,3 +249,20 @@ including every recovery path. Existing configuration bytes are preserved.
 dispatcher. Its Bash asset derives options from the normal parser and uses
 read-only snapshots for identities. It bypasses wrapper bootstrap and executes
 no task content. The helper and asset ship together in the Python package.
+
+
+## Calendar snapshot boundary
+
+`clock.py` is the only eligibility-calendar clock. Coherent readers capture its
+UTC day with the project snapshot; locked writers capture it once on load.
+`Tracker.today` and staged generations keep that day across forecast iterations,
+read formatting and hypothetical edits. A lifecycle recovery's reconstructed
+before-generation retains the recovery snapshot's current day, not the historical
+event date. No clock override is read from the environment.
+
+`deferrals.py` validates absolute ASCII dates and the fixed stored UTC timezone,
+computes calendar eligibility, and owns shared current/historical labels. Date
+modes reuse schema 6, the same atomic state/history publication, and existing
+lifecycle recovery. No timer queue, notification process, new configuration key,
+command verb, database or runtime dependency was introduced. Mixed clocks remain
+separate conditions; their display order is not a duration conversion.

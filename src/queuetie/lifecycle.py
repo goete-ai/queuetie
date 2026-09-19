@@ -122,7 +122,7 @@ def recover_lifecycle(root, *, requested=None, count=None, include_optional=Fals
     plain = deepcopy(state)
     plain['pending_lifecycle'] = None
     tracker = Tracker(root, config=config, policy=_policy(config, files), state=plain, catalogue_text=before_text,
-                      include_optional=include_optional, _head=event['head'])
+                      include_optional=include_optional, _head=event['head'], _today=published.today)
     journal = validate_journal(tracker, files[config.done])
     ids, edits = _edits(tracker, operation, ident, event['tasks'][1:])
     require(edits == receipt['edits'] and ids == event['tasks'] and counts(journal, ids) == event['completion_counts']

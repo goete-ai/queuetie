@@ -742,9 +742,9 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-90-01"></a>
 
-- [ ] **90.01 — Optionally support simple defer-until dates without a scheduler**
+- [x] **90.01 — Optionally support simple defer-until dates without a scheduler**
 
-<!-- task: {"requires": ["G07.1", "G05.1"], "after": [], "priority": 200, "unit": null} -->
+<!-- task: {"requires": ["G05.1", "07.02"], "after": [], "priority": 200, "unit": null} -->
 
 **Outcome:** A future command can make postponed work eligible on a chosen date without turning the tracker into a reminder service.
 
@@ -757,7 +757,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 **Verification and completion evidence:** Use a fake clock for day boundaries, leap dates, timezone transitions and renewal/cancellation; test non-Git projects, dependent sequences and read-only status/plan. Record real command examples and never claim reminders are delivered.
 
-**Dependencies and boundaries:** Optional and excluded by default; implement only after core waiting and release. Due dates, calendars, reminders and recurrence remain out of scope.
+**Dependencies and boundaries:** Optional and excluded by default. The 0.12.0 scheduling decision permits implementation after the delivered core waiting and packaging work (G05.1 and 07.02), while 07.01 waits for real platform execution. This removes only the release-first scheduling dependency; it does not complete 07.01 or G07.1, waive platform evidence, or make optional work required for release. Due dates, calendars, reminders and recurrence remain out of scope.
 
 <a id="todo-90-02"></a>
 

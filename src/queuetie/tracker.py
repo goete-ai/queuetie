@@ -1,6 +1,8 @@
 """Validated task snapshots and advisory dependency/deferral planning."""
 from __future__ import annotations
 from copy import deepcopy
+from datetime import date
+from . import clock
 from pathlib import Path
 import re
 from .catalogue import ID, read_tasks
@@ -19,18 +21,22 @@ def empty_state():
 
 
 class Tracker:
-    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _head=_UNSET):
+    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _head=_UNSET, _today=_UNSET):
         self.root = Path(root).resolve()
         self._files = None
         if all(value is None for value in (state, catalogue_text, config, policy)):
             from .snapshots import capture_project
             captured = capture_project(self.root)
             config, policy, _head = captured.config, captured.policy, captured.head
+            if _today is _UNSET:
+                _today = captured.today
             self._files = dict(captured.files)
             require(self._files[config.tasks] is not None, f'{config.tasks}: missing catalogue; run queuetie init')
             require(self._files[config.state] is not None, f'{config.state}: missing task state; run queuetie init')
             catalogue_text = self._files[config.tasks].decode('utf-8')
             state = decode_json(self._files[config.state], str(config.state))
+        self.today = clock.today_utc() if _today is _UNSET else _today
+        require(type(self.today) is date, 'snapshot requires a UTC calendar date')
         self.config = config or Config.load(self.root)
         self.optional_policy, self.policy_bytes = read_policy(self.config) if policy is None else policy
         self.optional_groups = frozenset(self.optional_policy['optional_groups'])
@@ -258,8 +264,8 @@ class Tracker:
         entry = self.state['deferrals'].get(ident)
         if entry is None:
             return None
-        if mode(entry) == 'indefinite':
-            return evaluated(ident, entry)
+        if mode(entry) in ('indefinite', 'date'):
+            return evaluated(ident, entry, today=self.today)
         if self.commit_distances is None:
             self.commit_distances = {oid: distance for distance, oid in enumerate(
                 git(self.root, 'rev-list', '--first-parent', self.head).splitlines())} if self.head else {}

@@ -88,3 +88,16 @@ Python operation and Tracker return values are not wrapped in this CLI envelope.
 
 Example: `queuetie status --json | python3 -c 'import json,sys;
 print(json.load(sys.stdin)["data"]["pending"])'`.
+
+
+## Date-wait result fields
+
+`defer --until YYYY-MM-DD` uses the existing command/envelope. Evaluated date
+records have `mode: "date"`, `until`, `timezone: "UTC"`, `evaluated_on` and
+`remaining_days`; `for_commits`, `elapsed_commits` and `remaining_commits` are
+null. `evaluated_on` identifies the snapshot's UTC day, not a persisted timer
+firing. Existing modes keep their result fields. A mixed forecast unit's detailed
+`deferrals` array remains authoritative: a null aggregate `remaining_commits`
+does not necessarily mean an indefinite wait. Inspect the mode of each record.
+Invalid date arguments or conflicting lifetime flags return `invalid_arguments`;
+a malformed stored date or unsupported stored timezone is `invalid_data`.

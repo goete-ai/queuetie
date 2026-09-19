@@ -13,10 +13,10 @@ def render_todo(self, count=None):
              f'[{self.config.names["done"]}]({done_link}) records completion messages. Use queuetie for selection and deferrals.', '',
              'If you know there are other more important tasks to do first, do that instead; respect prerequisites and record the choice.',
              'Later recommendations assume preceding work completes; they never assume future commits.',
-             'Short forecasts include deferred alternatives for review: commit-based waits by soonest expiry, indefinite waits last.', '',
+             'Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.', '',
              f'**Remaining required tasks:** {sum(not t.done and t.group not in self.optional_groups for t in self.tasks.values())}.',
              f'**Excluded optional tasks:** {result["optional_excluded_pending"]}.',
-             'This generated snapshot may lag commits. Run `queuetie plan` for live deferral status.', '']
+             'This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.', '']
     if result['current']:
         current = result['current']; ident = current['task']
         lines += [(f'**Current:** [{ident}]({catalogue_link}#{self.tasks[ident].anchor}) — {self.tasks[ident].title}. '

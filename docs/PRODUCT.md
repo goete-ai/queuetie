@@ -24,6 +24,7 @@ executable coverage; [DONE.md](../DONE.md) retains the actual recorded evidence.
 | Capture without manual numbering; explicit groups and children | `add [ID] --title`, `--group`, `--parent` | [04.01–04.02](../TASKS.md#todo-04-01) | [Allocation](../tests/test_allocation.py), [capture](../tests/test_capture.py) |
 | Standard input and explicit text editor | `--description-file -`, `--message-file -`, `--editor` | [04.03–04.04](../TASKS.md#todo-04-03) | [Text input](../tests/test_text_input.py), [authoring](../tests/test_authoring.py) |
 | Waiting without Git; optional commit-based expiry | `defer`, `undefer` | [05.01](../TASKS.md#todo-05-01) | [Deferrals](../tests/test_deferrals.py), [waiting](../tests/test_waiting_integration.py) |
+| Optional UTC-date postponement without a scheduler | `defer --until YYYY-MM-DD` | [90.01](../TASKS.md#todo-90-01) | [Date waiting](../tests/test_date_deferrals.py), [public integration](../tests/test_date_waiting_integration.py) |
 | Machine-readable results and meaningful errors | `--json` | [06.01](../TASKS.md#todo-06-01) | [Contract](../tests/test_contract.py) |
 | Safe previews with the same validation as application | `--dry-run` | [06.02](../TASKS.md#todo-06-02) | [Previews](../tests/test_previews.py) |
 | Small persistent defaults and optional Bash completion | TOML defaults; packaged shell asset | [06.03–06.04](../TASKS.md#todo-06-03) | [Defaults](../tests/test_defaults.py), [completion](../tests/test_shell_completion.py) |
@@ -102,8 +103,10 @@ test execution, AI agents, issue-service synchronization, plugins, or arbitrary
 workflow scripting. The developer test/release scripts test queuetie itself; they
 are not task-runner features.
 
-Group 90 remains explicitly optional: date-based deferral, progress notes, explicit
-batches, and a demand-led label decision are not implemented by appearing in the
-backlog. Deadlines, arbitrary checkbox-list import, custom fields and additional
+Group 90 remains explicitly optional. Date-based deferral is delivered in 0.12.0;
+progress notes, explicit batches, and a demand-led label decision remain pending.
+The date task was explicitly rescheduled onto delivered waiting/packaging
+prerequisites while real platform acceptance remains open; its completion does
+not waive or satisfy 07.01/G07.1. Deadlines, arbitrary checkbox-list import, custom fields and additional
 shell interfaces require a concrete user need. Do not grow the product to close
 a list of speculative possibilities.

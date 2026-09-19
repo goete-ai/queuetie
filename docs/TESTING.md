@@ -226,3 +226,21 @@ wheel built from the sdist. All original scenarios and test methods remain.
 Bash completion is shipped for Bash only. The script uses Bash 3.2-compatible syntax,
 but this release's executable shell evidence is Bash 5.2 on Linux. macOS, Bash 3.2,
 zsh and fish are not claimed as tested; the latter two have no shipped asset.
+
+
+## UTC-date waiting (90.01)
+
+`tests/test_date_deferrals.py` extends waiting without replacing the original
+commit/indefinite tests. The clock seam supplies exact UTC days for leap-day,
+before/on/after-boundary, clock-rollback, stable-snapshot and no-forecast-aging
+assertions. Offset-aware instants straddle UTC midnight and daylight-saving
+transitions without relying on installed timezone data. Other cases cover strict
+syntax/calendar validation, mixed work units, history/cancellation, coherent
+previews, missing Git, custom paths, CRLF, concurrent writers, external-editor
+conflicts and interruption recovery.
+
+`tests/date_waiting_scenario.py` exercises the same public workflow in the source
+CLI, a freshly bootstrapped Bash wrapper, and the sdist-built isolated wheel.
+It checks labelled distant-future and past dates, sequence blocking, human/JSON
+history across modes, restored archives and preserved handwritten notes. No test
+changes the host clock, sleeps until a due date, or claims to execute reminders.

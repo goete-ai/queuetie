@@ -516,3 +516,24 @@ Verification: the candidate's complete 563-test run passed, including both exact
 The crosswalk explicitly identifies outstanding real Python 3.11/macOS execution in 07.01 and final acceptance G07.1. It does not claim either is complete. Group 90 remains optional and unimplemented; no accounts, cloud sync, calendars/reminders, time tracking, automatic task/test execution, AI agents, service sync, plugins or workflow scripting were added. These developer scripts verify queuetie itself, not user tasks.
 <!-- /task-completion: 07.03 cycle=6063229c3c064e209fb2f68834ffa54b 2e375a1695d8bd63d0108539841aa2926653e2ae99854e06fcdec4e24849d91b -->
 
+<a id="todo-90-01"></a>
+## 90.01 — Optionally support simple defer-until dates without a scheduler
+
+### Completion recorded 2026-09-16T16:16:13+00:00
+
+Canonical task: [90.01](TASKS.md#todo-90-01). Recorded without Git history.
+
+<!-- task-completion: 90.01 cycle=7c57c8bf0de84fb5b8d23987bc9ca145 f37ab5ca404b5ffe0fe72cc686ec3903741b3abf11c86875bf121ae096ba02a5 -->
+Delivered optional UTC calendar-date waiting through the existing `defer` verb.
+
+- `defer ID --until YYYY-MM-DD --reason TEXT` validates a real canonical ASCII ISO date and waits until 00:00 UTC on that date. Today and past dates explicitly mean reconsider now. Indefinite remains the default; date, indefinite and commit lifetimes are mutually exclusive. No scheduler, reminders, deadline system, new verb, alias or runtime dependency was introduced.
+- [Date records and shared labels](src/queuetie/deferrals.py) retain reasons, original absolute dates, renewal/cancellation history and optional Git provenance. Date fields never masquerade as commit counts. Exact same-input retries do not renew a reached date. Current/archive/history/event validation rejects malformed modes and dates.
+- [Snapshot capture](src/queuetie/snapshots.py) and the small [UTC clock seam](src/queuetie/clock.py) keep one UTC day per snapshot; staged changes reuse it. Status, dependency hypotheses, planning and TODO agree without virtually advancing dates when tasks finish. Mixed-unit lifetimes remain explicit conjunctions; incomparable calendar/commit waits use documented presentation groups rather than fabricated conversions.
+- Active/optional/dependency guards, first-parent commit behavior, retained handwritten DONE text, cancellation and lifecycle semantics remain intact. Restoring an archived task never reinstates its archived wait. State-and-history publication, read-only inspection, concurrent writers, external-edit conflicts and interrupted completion/lifecycle recovery are covered.
+- Verification: [full-tests.json](verification/0.12.0/full-tests.json) and [full-tests.log](verification/0.12.0/full-tests.log) record 595/595 passed, zero failures, errors, skips, expected failures or unexpected successes on Linux x86-64 / CPython 3.13.5 / Bash 5.2.37. All 563 previous test methods remain, plus 32 new cases. The full run includes source CLI, fresh-wrapper bootstrap and a wheel built from the extracted sdist and exercised outside source trees. Its installed path runs the shared [date scenario](tests/date_waiting_scenario.py).
+- [Input stability](verification/0.12.0/full-input-stability.json) verifies all 135 maintained inputs stayed unchanged during the passing run. Four subsequent documentation-only clarifications passed both [documentation tests](verification/0.12.0/docs-final.json), including executable examples and local links. Runtime, test and build inputs were unchanged. Original Plymux fixtures and the frozen seed remain unchanged; [preservation evidence](verification/0.12.0/preservation-before-completion.json) identifies them.
+- Development failures remain recorded: a human renewal-history formatter initially assumed all finite waits used commits and was repaired; a new test incorrectly expected reopening to cancel an uncancelled wait and was corrected to the existing contract. No failing or interrupted run is counted as passing evidence.
+
+The [explicit scheduling decision](verification/0.12.0/date-task-description.md) allows this independent optional task to follow delivered G05.1 and 07.02 while real minimum-Python/macOS execution is unavailable. Tasks 07.01 and G07.1 remain open. This feature is not platform acceptance; Group 90 remains optional and the other optional tasks remain pending. No Python 3.11, macOS or Bash 3.2 execution is claimed. See [waiting semantics](docs/WAITING.md) and [actual environment](verification/0.12.0/environment.json).
+<!-- /task-completion: 90.01 cycle=7c57c8bf0de84fb5b8d23987bc9ca145 f37ab5ca404b5ffe0fe72cc686ec3903741b3abf11c86875bf121ae096ba02a5 -->
+

@@ -83,8 +83,8 @@ Groups 00–06 have delivered the required feature work. Version 0.11.0 supplies
 the reusable release runner, complete source-bundle/install checks, and the
 [capability-to-command/test crosswalk](PRODUCT.md). The authoritative checkboxes
 and [completion evidence](../DONE.md), not this prose, determine what is complete.
-The current development transcript is
-[verification/0.11.0/workflow.jsonl](../verification/0.11.0/workflow.jsonl).
+The 0.12.0 development transcript is
+[verification/0.12.0/workflow.jsonl](../verification/0.12.0/workflow.jsonl).
 
 Task **07.01 remains open** for actual Python 3.11 and macOS execution, and G07.1
 cannot close before that evidence exists. The new child 07.01.1 delivers only the
@@ -93,7 +93,9 @@ sequence is now `07.01.1 → 07.02 → 07.03 → 07.01 → G07.1`, permitting pa
 documentation delivery before final platform acceptance without dropping any gate
 requirement. These refinements, selections, completions and any reasoned waiting
 are made through queuetie's own commands. The original frozen seed remains intact.
-The four Group 90 follow-ups remain optional and unimplemented.
+The four Group 90 follow-ups remain optional. Date waiting (90.01) is delivered
+in 0.12.0 under the explicit scheduling revision below; the other three remain
+pending.
 
 No hosted accounts, permissions, cloud synchronization, real-time collaboration,
 boards/Gantt/calendar/reminders/recurrence, time tracking/estimates, workload or
@@ -165,3 +167,17 @@ The seed contains the machine-readable form; status comes from TASKS, not this t
 | progress notes | [90.02](../TASKS.md#todo-90-02) |
 | explicit batches | [90.03](../TASKS.md#todo-90-03) |
 | demand led labels | [90.04](../TASKS.md#todo-90-04) |
+
+
+## Optional date waiting while platform acceptance remains open
+
+The 0.12.0 continuation explicitly moves only [90.01](../TASKS.md#todo-90-01)
+from a release-first scheduling dependency to the delivered waiting/packaging
+prerequisites (G05.1 and 07.02). Its updated definition and selection reason explain
+why independent optional implementation can proceed while real platform runners
+are unavailable. Neither [07.01](../TASKS.md#todo-07-01) nor
+[G07.1](../TASKS.md#todo-g07-1) is completed or bypassed as a release claim.
+Group 90 remains excluded by default; the other optional tasks retain their
+existing prerequisites. This revision was applied with `edit` and work selected
+with `select --include-optional`, not by hand-editing metadata or state. The
+[command transcript](../verification/0.12.0/workflow.jsonl) records the operations.

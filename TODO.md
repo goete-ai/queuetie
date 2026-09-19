@@ -7,11 +7,11 @@ Definitions, dependencies and completion checkboxes live in [TASKS.md](TASKS.md)
 
 If you know there are other more important tasks to do first, do that instead; respect prerequisites and record the choice.
 Later recommendations assume preceding work completes; they never assume future commits.
-Short forecasts include deferred alternatives for review: commit-based waits by soonest expiry, indefinite waits last.
+Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
 **Remaining required tasks:** 2.
-**Excluded optional tasks:** 4.
-This generated snapshot may lag commits. Run `queuetie plan` for live deferral status.
+**Excluded optional tasks:** 3.
+This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
@@ -80,9 +80,8 @@ No remaining items.
 
 ### followups — Optional, demand-led improvements
 
-0/4 complete.
+1/4 complete.
 
-- [90.01](TASKS.md#todo-90-01) — Optionally support simple defer-until dates without a scheduler (optional, excluded by default)
 - [90.02](TASKS.md#todo-90-02) — Optionally append small progress notes without changing definitions or completion state (optional, excluded by default)
 - [90.03](TASKS.md#todo-90-03) — Optionally apply narrowly scoped batch changes to explicitly named IDs (optional, excluded by default)
 - [90.04](TASKS.md#todo-90-04) — Evaluate simple labels only after search and grouping reveal a concrete need (optional, excluded by default)

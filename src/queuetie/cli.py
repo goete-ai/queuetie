@@ -12,7 +12,7 @@ from .operations import add_task, done_task, edit_task, initialize, change_state
 from .removal import remove_tasks
 from .sequence_ops import change_sequence
 from .tracker import Tracker
-from .deferrals import wait_label
+from .deferrals import wait_label, record_label
 from .contract import JSONArgumentParser, report_error, success, wants_json, write_json
 
 
@@ -56,7 +56,7 @@ COMMANDS = {
     'status': 'inspect or search tasks, sequences, history, and dependency consequences',
     'plan': 'inspect recommendations, or prerequisite-ready units with --ready',
     'select': 'record active work, or clear that selection with --clear',
-    'defer': 'postpone work until undefer (default), or for an explicit Git commit count',
+    'defer': 'postpone work until undefer (default), a UTC date, or an explicit Git commit count',
     'undefer': 'cancel an existing explicit deferral',
     'sync': 'reconcile initialized state and regenerate TODO; recover interrupted publication',
     'check': 'validate tracker files without changing them',
@@ -149,6 +149,8 @@ def build_parser(*, json_mode=False):
                                   help='wait until explicitly undeferred (the default; no Git required)')
             lifetime.add_argument('--for-commits', type=int, metavar='N',
                                   help='reconsider after N first-parent Git commits; requires an existing HEAD')
+            lifetime.add_argument('--until', metavar='YYYY-MM-DD',
+                                  help='reconsider at 00:00 UTC on this calendar date; not a due date')
         if name == 'check':
             sub.add_argument('--strict-evidence', action='store_true',
                              help='also reject completed checkboxes without managed evidence')
@@ -273,11 +275,11 @@ def _human_history(result):
         print('\nDeferral history (recorded scheduling order; not a merged lifecycle timeline):')
         for event in result['deferral_history']:
             record = event['record']
-            lifetime = 'until explicitly undeferred' if event['mode'] == 'indefinite' else f"{record['for_commits']} commits"
+            lifetime = record_label(record)
             print(f"  {event['operation']} — {event['recorded_at']}; {lifetime}; {record['reason']}")
             print('    Recorded at:', event['head'] or 'without Git history')
             for old in record['history']:
-                prior = 'indefinite' if old.get('mode') == 'indefinite' else f"{old['for_commits']} commits"
+                prior = record_label(old)
                 print(f"    Prior rationale ({prior}): {old['reason']}")
     if result.get('retained_deferral'):
         record = result['retained_deferral']
@@ -490,7 +492,7 @@ def main(argv=None):
             tracker = change_state(root, command, ident=getattr(args, 'task', None),
                              clear=getattr(args, 'clear', False), reason=getattr(args, 'reason', ''),
                              interval=getattr(args, 'for_commits', None),
-                             indefinite=getattr(args, 'indefinite', False),
+                             indefinite=getattr(args, 'indefinite', False), until=getattr(args, 'until', None),
                              include_optional=args.include_optional, count=getattr(args, 'next', None))
             result = {'operation': command, 'head': tracker.head, 'current': tracker.state['current'], 'result': 'ok'}
             if command in {'defer', 'undefer'}:

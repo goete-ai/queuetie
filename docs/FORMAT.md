@@ -145,7 +145,7 @@ prose/historical anchors are valid. Explicit dependency metadata must not refere
 a removed ID; group membership edges are rebuilt from the remaining live tasks.
 `status ID` returns `status: "removed"`, the archived `definition`, historical
 `complete`, removal time/commit, previous deferral, and matching selections. Its
-shape is deliberately different from a live item's status. State schemas 2, 3, 4 and 5 are validated strictly; unknown fields are not silently ignored.
+shape is deliberately different from a live item's status. State schemas 2 through 6 are validated strictly; unknown fields are not silently ignored.
 
 
 ## Completion cycles and state schema 4
@@ -219,5 +219,24 @@ recorded deferral date is an earlier imported renewal date, nor invent a merged
 chronology with imported completion/correction records.
 
 Schema 2–5 untagged commit records retain their original meaning. Tagged records
-require schema 6. Previous releases do not understand schema 6; do not use them to
-write such a project. See [WAITING.md](WAITING.md) for eligibility and recovery.
+require schema 6. Releases before 0.9.0 do not understand schema 6; do not use them to
+write such a project. Date records additionally require 0.12.0 or newer. See [WAITING.md](WAITING.md) for eligibility and recovery.
+
+
+### Absolute UTC dates (schema 6, queuetie 0.12.0+)
+
+A date-based deferral uses the existing state/history and archive containers:
+
+```json
+{"mode": "date", "reason": "Review starts on this UTC date", "at_commit": null,
+ "until": "2028-03-01", "timezone": "UTC", "history": []}
+```
+
+The exact fields and strict ASCII Gregorian calendar date are validated in live
+records, renewal chains, scheduling events and lifecycle archives. A timezone
+other than UTC is rejected. No `for_commits` field is stored. `at_commit` can be a
+real Git identity or null; it is provenance, not the date-expiration clock.
+Evaluated views provide `remaining_days` and `evaluated_on`; these are derived,
+not persisted timer events. `until` is a not-before date, not a deadline.
+See [waiting](WAITING.md) for the fixed UTC boundary, mixed clocks and retries.
+Older releases reject the new mode; they do not silently convert it to commits.

@@ -285,6 +285,12 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(waiting['sequence_filler_did_not_unlock_dependants'])
             self.assertTrue(waiting['deferral_history_survives_cancel_remove_restore'])
 
+            # 90.01: exercise the same date scenario through the sdist-built wheel.
+            from date_waiting_scenario import run_scenario as date_waiting_scenario
+            dated = date_waiting_scenario([command], root / 'date waiting acceptance', env=env)
+            self.assertTrue(dated['passed'])
+            self.assertTrue(dated['history_and_handwritten_notes_preserved'])
+
             # 07.02/07.03: the exact newcomer/maintainer examples and all-verb
             # walkthrough also run through the sdist-built installed wheel.
             from release_scenario import run_scenario as release_scenario
