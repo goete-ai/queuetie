@@ -52,6 +52,11 @@ class DistributionTests(unittest.TestCase):
                                  'tests/test_authoring.py', 'tests/capture_scenario.py', 'tests/fake_editor.py',
                                  'tests/test_capture_integration.py', 'docs/CAPTURE.md',
                                  'src/queuetie/deferrals.py', 'tests/test_deferrals.py',
+                                 'src/queuetie/contract.py', 'src/queuetie/preview.py',
+                                 'src/queuetie/shell_completion.py', 'src/queuetie/shell/queuetie.bash',
+                                 'tests/test_contract.py', 'tests/test_previews.py', 'tests/test_defaults.py',
+                                 'tests/test_shell_completion.py', 'tests/test_polish_integration.py',
+                                 'tests/polish_scenario.py', 'tests/contract_scenario.py',
                                  'tests/waiting_scenario.py', 'tests/test_waiting_integration.py', 'docs/WAITING.md',
                                  'TASKS.md', 'TODO.md', 'DONE.md', 'task-state.json', 'task-policy.json',
                                  'queuetie.toml', 'scripts/seed_backlog.py', 'scripts/backlog-seed.json'):
@@ -60,6 +65,7 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(archive.getmember(f'queuetie-{__version__}/queuetie').mode & 0o111, 0o111)
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/cli.py', archive.namelist())
+                self.assertIn('queuetie/shell/queuetie.bash', archive.namelist())
                 self.assertTrue(any(n.endswith('entry_points.txt') for n in archive.namelist()))
                 self.assertFalse(any('fixtures/' in n for n in archive.namelist()))
             environment = root / 'installed env'
@@ -73,22 +79,22 @@ class DistributionTests(unittest.TestCase):
             run([command, 'init'], cwd=project)
             run([command, 'add', '01.01', '--title', 'Installed package task'], cwd=project)
             run([command, 'edit', '01.01', '--priority', '3'], cwd=project)
-            status = json.loads(run([command, 'status', '01.01', '--json'], cwd=project).stdout)
+            status = json.loads(run([command, 'status', '01.01', '--json'], cwd=project).stdout)['data']
             self.assertEqual(status['priority'], 3)
             run([command, 'done', '01.01', '-m', 'Installed invocation passed.'], cwd=project)
             run([command, 'add', '--sequence', 'delivery', '--title', 'Installed sequence',
                  '--items', '01.01'], cwd=project)
-            inspected = json.loads(run([command, 'status', '--sequence', 'delivery', '--json'], cwd=project).stdout)
+            inspected = json.loads(run([command, 'status', '--sequence', 'delivery', '--json'], cwd=project).stdout)['data']
             self.assertEqual(inspected['items'], ['01.01'])
             run([command, 'remove', '--sequence', 'delivery'], cwd=project)
             run([command, 'check', '--generated'], cwd=project)
             journal = (project / 'DONE.md').read_bytes()
             run([command, 'add', '01.02', '--title', 'Remove this pending item'], cwd=project)
-            preview = json.loads(run([command, 'remove', '01.02', '--dry-run', '--json'], cwd=project).stdout)
+            preview = json.loads(run([command, 'remove', '01.02', '--dry-run', '--json'], cwd=project).stdout)['data']
             self.assertEqual(preview['removed'], ['01.02'])
             run([command, 'remove', '01.02'], cwd=project)
             run([command, 'remove', '01.01', '--allow-done'], cwd=project)
-            retired = json.loads(run([command, 'status', '01.01', '--json'], cwd=project).stdout)
+            retired = json.loads(run([command, 'status', '01.01', '--json'], cwd=project).stdout)['data']
             self.assertEqual(retired['status'], 'removed')
             self.assertEqual((project / 'DONE.md').read_bytes(), journal)
             run([command, 'sync'], cwd=project)
@@ -175,17 +181,17 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
                 run([command, 'done', ident, '-m', 'Repeated acceptance message.'], cwd=project)
             run([command, 'select', '02.01'], cwd=project)
             before_journal = journal_path.read_bytes()
-            impact = json.loads(run([command, 'status', '01.01', '--impact', '--json'], cwd=project).stdout)
+            impact = json.loads(run([command, 'status', '01.01', '--impact', '--json'], cwd=project).stdout)['data']
             self.assertEqual(impact['required_also'], ['01.02', 'G01.1'])
             run([command, 'reopen', '01.01', '--reason', 'Correct the acceptance'], cwd=project, expected=2)
             run([command, 'reopen', '01.01', '--reason', 'Correct the acceptance', '--also', '01.02', 'G01.1'], cwd=project)
             self.assertEqual(journal_path.read_bytes(), before_journal)
-            self.assertEqual(json.loads(run([command, 'status', '--json'], cwd=project).stdout)['current']['task'], '02.01')
+            self.assertEqual(json.loads(run([command, 'status', '--json'], cwd=project).stdout)['data']['current']['task'], '02.01')
             run([command, 'done', '01.01', '-m', 'Repeated acceptance message.'], cwd=project)
             run([command, 'edit', '--sequence', 'order', '--items', '01.02'], cwd=project)
             run([command, 'remove', '01.01', '--allow-done'], cwd=project)
             run([command, 'restore', '01.01', '--reason', 'Recover the same identity'], cwd=project)
-            history = json.loads(run([command, 'status', '01.01', '--history', '--json'], cwd=project).stdout)
+            history = json.loads(run([command, 'status', '01.01', '--history', '--json'], cwd=project).stdout)['data']
             self.assertEqual([e['operation'] for e in history['history']], ['done', 'reopen', 'done', 'remove', 'restore'])
             self.assertTrue(journal_path.read_bytes().startswith(handwritten))
             run([command, 'edit', '--sequence', 'order', '--items', '01.01', '01.02'], cwd=project)
@@ -229,6 +235,19 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(capture['passed'])
             self.assertTrue(capture['independent_writer_finished_during_editor'])
             self.assertTrue(capture['editor_conflict_preserved_draft'])
+
+            from contract_scenario import run_scenario as contract_scenario
+            contract = contract_scenario([command], root / 'contract acceptance', env=env)
+            self.assertTrue(contract['passed'])
+
+            # G06.1: installed package assets and public commands share one contract.
+            from polish_scenario import run_scenario as polish_scenario
+            asset = run([str(python), '-c',
+                         'from importlib.resources import files; print(files("queuetie").joinpath("shell/queuetie.bash"))'],
+                        cwd=project).stdout.strip()
+            polish = polish_scenario([command], root / 'polish acceptance', env=env,
+                                     completion_asset=asset, python=python)
+            self.assertTrue(polish['passed'])
 
             # G05.1: no-Git waiting and actual first-parent expiry via installed commands.
             from waiting_scenario import run_scenario as waiting_scenario

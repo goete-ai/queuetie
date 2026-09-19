@@ -4,8 +4,6 @@ import re
 from .catalogue import ID, structure_text
 from .errors import require
 
-DEFAULT_GROUP = '01'
-
 
 def _decimal(value: str) -> str:
     return value.lstrip('0') or '0'
@@ -34,11 +32,11 @@ def allocate_id(tracker, *, group=None, parent=None) -> str:
     require(group is None or parent is None, 'choose group or parent, not both')
     if parent is not None:
         require(isinstance(parent, str) and re.fullmatch(ID, parent), 'parent must be a numbered task ID')
-        require(parent in tracker.tasks, f'unknown or removed parent {parent}')
+        require(parent in tracker.tasks, f'unknown or removed parent {parent}', code='unknown_identity')
         require(not tracker.tasks[parent].gate, 'a gate cannot be a parent for automatic child IDs')
         prefix = parent
     else:
-        prefix = DEFAULT_GROUP if group is None else group
+        prefix = tracker.config.defaults['group'] if group is None else group
     reserved = set(tracker.tasks) | set(tracker.state.get('removed', {}))
     anchors = re.findall(r'<a id="todo-((?:g)?[0-9]{2}-[0-9]+(?:-[0-9]+)*)"></a>',
                          structure_text(tracker.catalogue_text))

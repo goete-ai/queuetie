@@ -3,7 +3,8 @@
 ## Stable automatic IDs
 
 `queuetie add --title "Capture a task"` allocates a numbered ID and prints it.
-The default group is `01`; priority is `100`. Existing identities never change.
+The built-in default group is `01`; priority is `100`. Both are configurable in
+[project defaults](DEFAULTS.md). Existing identities never change.
 The Python operation returns a Tracker snapshot whose `added_task` attribute is
 the actual ID assigned by that call (not a persistent state field).
 
@@ -57,7 +58,7 @@ them for planning or completion. The allocator never changes the optional policy
 
 `--in-sequence NAME` appends the actual allocated ID in the same publication as
 its definition. It does not infer a group from that sequence: choose `--group` or
-`--parent` when the fixed group-01 default is unsuitable. A sequence may cross
+`--parent` when the configured default group is unsuitable. A sequence may cross
 numeric groups only when its existing dependency and optional-policy rules permit
 it. Invalid membership/graph choices publish nothing. Named sequence creation still
 requires a name; sequences never receive automatically numbered task IDs.

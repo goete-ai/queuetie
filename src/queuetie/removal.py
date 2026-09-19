@@ -56,7 +56,7 @@ def _without(tracker, ids, archived):
     return text
 
 
-def recover_removal(root, *, requested=None, count=10, include_optional=False):
+def recover_removal(root, *, requested=None, count=None, include_optional=False):
     """Finish one receipt under the caller's writer lock, or return None.
 
     Neither unrecognized generations nor edited archive payloads are overwritten.
@@ -70,7 +70,7 @@ def recover_removal(root, *, requested=None, count=10, include_optional=False):
     pending = state.get('pending_removal') if isinstance(state, dict) else None
     if pending is None:
         return None
-    require(files[config.config_file] == config.raw, 'configuration changed during removal recovery; retry')
+    require(files[config.config_file] == config.raw, 'configuration changed during removal recovery; retry', code='conflict')
     require(files[config.tasks] is not None, 'missing catalogue during removal recovery; restore the catalogue')
     text = files[config.tasks].decode('utf-8')
     tracker = Tracker(root, config=config, policy=_policy(config, files), state=state,
@@ -82,7 +82,7 @@ def recover_removal(root, *, requested=None, count=10, include_optional=False):
     digest = _digest(text)
     require(digest in {before, after},
             'catalogue changed after interrupted removal; restore its pre-removal or post-removal '
-            'generation before retrying (no files overwritten)')
+            'generation before retrying (no files overwritten)', code='conflict')
     if digest == before:
         text = _without(tracker, pending['tasks'], state['removed'])
         require(_digest(text) == after, 'removal archive changed; cannot safely recover the catalogue')
@@ -103,6 +103,7 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
     Selection history stays in place, deferrals move to the removal archive, and
     an active selection is cleared only if its item is removed. IDs cannot be reused.
     """
+    require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
     root = Path(root).resolve()
     require(not isinstance(identifiers, str), 'pass a sequence of task IDs')
     try:
@@ -111,7 +112,7 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
         raise TaskError('pass a sequence of task IDs') from error
     require(ids and all(isinstance(i, str) and re.fullmatch(ID, i) for i in ids),
             'remove requires numbered task IDs such as 01.01')
-    require(len(ids) == len(set(ids)), 'duplicate task ID in removal request')
+    require(len(ids) == len(set(ids)), 'duplicate task ID in removal request', code='conflict')
     with (nullcontext() if dry_run else state_lock(root)):
         # A dry run must never change files to recover an interrupted request.
         if not dry_run:
@@ -120,7 +121,7 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
         tracker.include_optional = include_optional
         archives = tracker.state.get('removed', {})
         unknown = [i for i in ids if i not in tracker.tasks and i not in archives]
-        require(not unknown, 'unknown task IDs: ' + ', '.join(unknown))
+        require(not unknown, 'unknown task IDs: ' + ', '.join(unknown), code='unknown_identity')
         live = [i for i in ids if i in tracker.tasks]
         already = [i for i in ids if i in archives]
         completed = [i for i in live if tracker.tasks[i].done]
@@ -158,6 +159,10 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
         if not live:
             if not dry_run:
                 _publish(tracker, files, [(tracker.config.todo, tracker.markdown())])
+            if dry_run:
+                from .preview import describe
+                report.update(describe(tracker, tracker, [(tracker.config.todo, tracker.markdown())],
+                                       operation='remove', tasks=ids))
             return tracker, report
         state.update(schema=max(3, state['schema']), removed=deepcopy(archives), pending_removal=None)
         now = datetime.now(timezone.utc).isoformat(timespec='seconds')
@@ -182,6 +187,10 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
         updated = _updated(tracker, state=state, catalogue=catalogue)
         rendered = updated.markdown()  # Full validation precedes any publication.
         if dry_run:
+            from .preview import describe
+            report.update(describe(tracker, updated, [(updated.config.tasks, catalogue),
+                          (updated.config.state, _json(state)), (updated.config.todo, rendered)],
+                          operation='remove', tasks=ids))
             return updated, report
         pending = deepcopy(state)
         pending['pending_removal'] = {'tasks': live, 'before_sha256': _digest(tracker.catalogue_text),

@@ -67,7 +67,7 @@ class ReopenTests(ProductCase):
         failure = self.cli('reopen', '01.01', '--reason', 'Correction', expected=2)
         self.assertIn('01.02', failure.stderr); self.assertIn('G01.1', failure.stderr)
         self.assertEqual(before, self.files())
-        preview = json.loads(self.cli('reopen', '01.01', '--reason', 'Correction', '--dry-run', '--json').stdout)
+        preview = json.loads(self.cli('reopen', '01.01', '--reason', 'Correction', '--dry-run', '--json').stdout)['data']
         self.assertFalse(preview['can_apply'])
         self.assertEqual(preview['missing_decisions'], ['01.02', 'G01.1'])
         self.assertEqual(before, self.files())
@@ -130,7 +130,7 @@ class ReopenTests(ProductCase):
         self.done()
         (self.root/'.task-state.lock').unlink()
         before = self.files()
-        data = json.loads(self.cli('reopen', '01.01', '--reason', 'Preview', '--dry-run', '--json').stdout)
+        data = json.loads(self.cli('reopen', '01.01', '--reason', 'Preview', '--dry-run', '--json').stdout)['data']
         self.assertTrue(data['can_apply']); self.assertIsNone(data['operation_id'])
         self.assertFalse((self.root/'.task-state.lock').exists())
         self.assertEqual(before, self.files())

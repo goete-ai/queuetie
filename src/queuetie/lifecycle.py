@@ -51,8 +51,8 @@ def _edits(tracker, operation, ident, also):
         ids = [ident, *impact['required_also']]
         return ids, sorted([dict(start=tracker.tasks[i].checkbox_offset, before='x', after=' ') for i in ids],
                            key=lambda e: e['start'])
-    require(ident in tracker.state.get('removed', {}), f'{ident}: no removed identity to restore')
-    require(ident not in tracker.tasks, f'{ident}: live task collides with its removal archive')
+    require(ident in tracker.state.get('removed', {}), f'{ident}: no removed identity to restore', code='unknown_identity')
+    require(ident not in tracker.tasks, f'{ident}: live task collides with its removal archive', code='conflict')
     archive = tracker.state['removed'][ident]
     task = read_tasks(tracker.config.tasks, text=archive['block'])[ident]
     marker = _retired_anchor(task, archive['block'])
@@ -61,7 +61,7 @@ def _edits(tracker, operation, ident, also):
     require(len(anchors) == 1, f'{ident}: missing or duplicate retirement anchor; restore its exact marker first')
     start = anchors[0].start()
     require(tracker.catalogue_text[start:start + len(marker)] == marker,
-            f'{ident}: retirement marker was changed; reconcile it before restoring (no text overwritten)')
+            f'{ident}: retirement marker was changed; reconcile it before restoring (no text overwritten)', code='conflict')
     return [ident], [dict(start=start, before=marker, after=archive['block'])]
 
 
@@ -84,11 +84,11 @@ def _finish(tracker, state, event, catalogue):
             changed = needed if ident == event['task'] else needed - before
             missing = changed - updated.done
             require(not missing, f'{ident}: restoration would invalidate a completed claim; unmet prerequisites: ' +
-                    ', '.join(sorted(missing)) + '; reopen affected work or restore prerequisites first')
+                    ', '.join(sorted(missing)) + '; reopen affected work or restore prerequisites first', code='unmet_prerequisites')
     return updated
 
 
-def recover_lifecycle(root, *, requested=None, count=10, include_optional=False):
+def recover_lifecycle(root, *, requested=None, count=None, include_optional=False):
     """Finish a committed correction intent under the caller's exclusive lock."""
     config = Config.load(root)
     files = snapshot(config.managed_paths())
@@ -108,15 +108,15 @@ def recover_lifecycle(root, *, requested=None, count=10, include_optional=False)
     if requested is not None:
         op, target, also, reason = requested
         require(op == operation and ident == target and set(also) == set(event['tasks'][1:]) and reason == event['reason'],
-                'another lifecycle request is pending; run queuetie sync or retry the exact request')
-    require(config.names == receipt['files'], 'configured paths changed after interrupted lifecycle operation')
+                'another lifecycle request is pending; run queuetie sync or retry the exact request', code='recovery_pending')
+    require(config.names == receipt['files'], 'configured paths changed after interrupted lifecycle operation', code='conflict')
     for key, path in [('config', config.config_file), ('policy', config.policy), ('todo', config.todo), ('done', config.done)]:
         require(digest(files[path]) == receipt['before'][key],
-                f'{path.name} changed after interrupted lifecycle operation; reconcile the recorded generation (no files overwritten)')
+                f'{path.name} changed after interrupted lifecycle operation; reconcile the recorded generation (no files overwritten)', code='conflict')
     text = published.catalogue_text
     actual = digest(files[config.tasks])
     require(actual in (receipt['before']['tasks'], receipt['after_tasks']),
-            'catalogue changed after interrupted lifecycle operation; reconcile a recorded generation (no files overwritten)')
+            'catalogue changed after interrupted lifecycle operation; reconcile a recorded generation (no files overwritten)', code='conflict')
     before_text = _apply(text, receipt['edits'], reverse=True) if actual == receipt['after_tasks'] else text
     require(digest(before_text.encode('utf-8')) == receipt['before']['tasks'], 'cannot reconstruct lifecycle input generation')
     plain = deepcopy(state)
@@ -175,23 +175,30 @@ def _correct(root, operation, ident, *, reason, also=(), dry_run=False, include_
                 return recovered
         tracker, files = _load(root, read_only=dry_run)
         tracker.include_optional = include_optional
-        require(ident in tracker.tasks or ident in tracker.state.get('removed', {}), f'unknown task {ident}')
+        require(ident in tracker.tasks or ident in tracker.state.get('removed', {}), f'unknown task {ident}', code='unknown_identity')
         journal = validate_journal(tracker, files[tracker.config.done])
         if operation == 'reopen':
             require(ident in tracker.tasks, f'{ident} is removed; use restore to recover the identity first')
-            require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work')
+            require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work', code='conflict')
         retryable = ident in tracker.tasks and (operation == 'restore' or ident not in tracker.done)
         if retryable:
             previous = _retry(tracker, journal, operation, ident, also, reason)
             require(previous is not None, f'{ident}: already pending or never removed; no matching {operation} transition')
             if not dry_run:
                 _publish(tracker, files, [(tracker.config.todo, tracker.markdown())])
-            return tracker, _report(previous, dry_run=dry_run, already=True)
+            report = _report(previous, dry_run=dry_run, already=True)
+            if dry_run:
+                from .preview import describe
+                report.update(describe(tracker, tracker, [(tracker.config.todo, tracker.markdown())],
+                                       operation=operation, tasks=previous['tasks']))
+            return tracker, report
         impact = tracker.reopen_impact(ident) if operation == 'reopen' else None
         if dry_run and impact is not None:
             choices = decisions(impact, also)
             if not choices['can_apply']:
-                return tracker, dict(**impact, **choices, result='needs-decisions', dry_run=True, done_preserved=True)
+                return tracker, dict(**impact, **choices, result='needs-decisions',
+                                     dry_run=True, done_preserved=True, files=[], fields={},
+                                     revalidate_on_apply=True, event_identity_reserved=False)
         ids, edits = _edits(tracker, operation, ident, also)
         event = dict(operation_id=uuid.uuid4().hex, operation=operation, task=ident, tasks=ids,
                      reason=reason, recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),
@@ -206,6 +213,10 @@ def _correct(root, operation, ident, *, reason, also=(), dry_run=False, include_
             result['operation_id'] = None  # A preview has no persisted event identity.
             if impact:
                 result.update(impact)
+            from .preview import describe
+            result.update(describe(tracker, updated, [(tracker.config.tasks, catalogue),
+                          (tracker.config.state, _json(updated.state)), (tracker.config.todo, updated.markdown())],
+                          operation=operation, tasks=ids))
             return tracker, result
         config = tracker.config
         receipt = dict(schema=1, event=event, edits=edits,

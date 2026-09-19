@@ -39,7 +39,7 @@ def read_sequences(text: str) -> dict[str, Sequence]:
     consumed = 0
     for match in headers:
         ident = match[1]
-        require(ident not in sequences, f'duplicate sequence {ident}')
+        require(ident not in sequences, f'duplicate sequence {ident}', code='conflict')
         # A sequence description cannot swallow the next task/group/sequence.
         boundary = re.search(r'^<a id=|^## Sequence |^#{2,3} (?:G)?[0-9]{2} — ',
                              visible[match.end():], re.M)
@@ -58,7 +58,7 @@ def read_sequences(text: str) -> dict[str, Sequence]:
         items = value['items']
         require(isinstance(items, list) and all(isinstance(i, str) and re.fullmatch(ID, i) for i in items),
                 f'{ident}: sequence items must be a list of numbered task IDs')
-        require(len(items) == len(set(items)), f'{ident}: duplicate sequence item')
+        require(len(items) == len(set(items)), f'{ident}: duplicate sequence item', code='conflict')
         sequences[ident] = Sequence(ident, text[match.start(2):match.end(2)], tuple(items),
                                    text[metadata.end():end].strip(), match.start(), end,
                                    metadata.start(1), metadata.end(1), metadata.end(),
@@ -79,7 +79,7 @@ def validate_sequences(sequences, tasks) -> dict[str, str]:
         pending = None
         units = set()
         for ident in sequence.items:
-            require(ident in tasks, f'{sequence.id}: unknown sequence task {ident}')
+            require(ident in tasks, f'{sequence.id}: unknown sequence task {ident}', code='unknown_identity')
             require(ident not in membership, f'{ident}: task belongs to more than one sequence')
             membership[ident] = sequence.id
             task = tasks[ident]
@@ -95,7 +95,7 @@ def validate_sequences(sequences, tasks) -> dict[str, str]:
 
 def replace_items(text: str, ident: str, items) -> str:
     sequences = read_sequences(text)
-    require(ident in sequences, f'unknown sequence {ident}')
+    require(ident in sequences, f'unknown sequence {ident}', code='unknown_identity')
     sequence = sequences[ident]
     return (text[:sequence.metadata_start] + json.dumps({'items': list(items)}, ensure_ascii=False) +
             text[sequence.metadata_end:])
@@ -103,5 +103,5 @@ def replace_items(text: str, ident: str, items) -> str:
 
 def append_item(text: str, ident: str, item: str) -> str:
     sequences = read_sequences(text)
-    require(ident in sequences, f'unknown sequence {ident}')
+    require(ident in sequences, f'unknown sequence {ident}', code='unknown_identity')
     return replace_items(text, ident, [*sequences[ident].items, item])

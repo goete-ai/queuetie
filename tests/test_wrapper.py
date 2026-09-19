@@ -53,7 +53,7 @@ class WrapperTests(unittest.TestCase):
     def test_wrapper_uses_callers_cwd_and_forwards_arguments_and_exit_status(self):
         self.invoke('init')
         self.invoke('add', '01.01', '--title', 'Quoted café title')
-        status = json.loads(self.invoke('status', '01.01', '--json').stdout)
+        status = json.loads(self.invoke('status', '01.01', '--json').stdout)['data']
         self.assertEqual(status['title'], 'Quoted café title')
         self.assertFalse((self.source / 'TASKS.md').exists())
         self.invoke('done', '01.01', expected=2)
@@ -65,7 +65,7 @@ class WrapperTests(unittest.TestCase):
         self.invoke('remove', '01.02')
         self.invoke('remove', '01.01', '--allow-done')
         self.assertEqual((self.project / 'DONE.md').read_bytes(), journal)
-        self.assertEqual(json.loads(self.invoke('status', '01.01', '--json').stdout)['status'], 'removed')
+        self.assertEqual(json.loads(self.invoke('status', '01.01', '--json').stdout)['data']['status'], 'removed')
         self.invoke('sync')
         self.invoke('check', '--generated')
         error = self.invoke('complete', '01.01', '--no-message', expected=2)

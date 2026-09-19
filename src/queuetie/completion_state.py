@@ -52,7 +52,7 @@ def validate_completion_state(state: dict, known: set[str]) -> None:
     require(isinstance(events, dict), 'completions must be an object')
     seen = set()
     for ident, history in events.items():
-        require(isinstance(ident, str) and ident in known, f'completion history references unknown task {ident}')
+        require(isinstance(ident, str) and ident in known, f'completion history references unknown task {ident}', code='unknown_identity')
         require(isinstance(history, list) and bool(history), f'{ident}: completion history must be nonempty')
         for event in history:
             validate_event(event, ident)
@@ -64,7 +64,7 @@ def validate_completion_state(state: dict, known: set[str]) -> None:
     fields = {'schema', 'task', 'event', 'payload', 'before', 'after', 'state_sha256', 'files'}
     require(isinstance(pending, dict) and set(pending) == fields and
             type(pending['schema']) is int and pending['schema'] == 1, 'invalid pending completion receipt')
-    require(not state.get('pending_removal') and not state.get('pending_lifecycle'), 'conflicting pending completion and removal receipts')
+    require(not state.get('pending_removal') and not state.get('pending_lifecycle'), 'conflicting pending completion and removal receipts', code='conflict')
     ident = pending['task']
     require(isinstance(ident, str) and ident in known and ident not in state.get('removed', {}),
             'pending completion references unknown or removed task')
@@ -87,4 +87,4 @@ def validate_completion_state(state: dict, known: set[str]) -> None:
     require(isinstance(pending['state_sha256'], str) and re.fullmatch(r'[0-9a-f]{64}', pending['state_sha256']),
             f'{ident}: invalid completion state hash')
     require(state_digest(state) == pending['state_sha256'],
-            f'{ident}: state changed after interrupted completion; reconcile without overwriting history')
+            f'{ident}: state changed after interrupted completion; reconcile without overwriting history', code='conflict')

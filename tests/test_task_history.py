@@ -20,7 +20,7 @@ class TaskHistoryTests(ProductCase):
         self.assertEqual(result['status'],'done');self.assertTrue(result['complete'])
         self.assertEqual(result['history'][1]['reason'],'Regression')
         self.assertNotEqual(result['history'][0]['cycle'],result['history'][2]['cycle'])
-        self.assertEqual(result,json.loads(self.cli('status','01.01','--history','--json').stdout))
+        self.assertEqual(result,json.loads(self.cli('status','01.01','--history','--json').stdout)['data'])
         human=self.cli('status','01.01','--history').stdout
         for phrase in ('Regression','Mistaken retirement','Repeated evidence','current status: done'):
             self.assertIn(phrase,human)
@@ -84,7 +84,7 @@ class TaskHistoryTests(ProductCase):
 
     def test_empty_history_does_not_create_a_missing_lock_or_touch_mtimes(self):
         self.setup_tasks();(self.root/'.task-state.lock').unlink();before=self.files()
-        result=json.loads(self.cli('status','01.01','--history','--json').stdout)
+        result=json.loads(self.cli('status','01.01','--history','--json').stdout)['data']
         self.assertEqual(result['history'],[]);self.assertEqual(result['journal_context'],'')
         self.assertFalse((self.root/'.task-state.lock').exists());self.assertEqual(before,self.files())
 
@@ -113,5 +113,5 @@ class TaskHistoryTests(ProductCase):
                      ('status','01.01','--context','--history'),('status','01.01','--impact','--history'),
                      ('status','99.99','--history')]:
             self.cli(*args,expected=2);self.assertEqual(before,self.files())
-        self.assertNotIn('history',json.loads(self.cli('status','01.01','--json').stdout))
+        self.assertNotIn('history',json.loads(self.cli('status','01.01','--json').stdout)['data'])
         with self.assertRaises(TaskError):Tracker(self.root).status('01.01',context=True,history=True)

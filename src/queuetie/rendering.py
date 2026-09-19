@@ -3,7 +3,7 @@
 from .deferrals import wait_label
 
 
-def render_todo(self, count=10):
+def render_todo(self, count=None):
     result = self.plan(count)
     catalogue_link = self.config.link('tasks', 'todo')
     done_link = self.config.link('done', 'todo')

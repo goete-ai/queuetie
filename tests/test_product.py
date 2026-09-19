@@ -51,7 +51,7 @@ class InitTests(ProductCase):
         self.assertEqual(Tracker(self.root).tasks, {})
         self.assertFalse((self.root / '.git').exists())
         self.assertFalse((self.root / 'task-policy.json').exists())
-        self.assertEqual(json.loads(self.cli('status', '--json').stdout)['pending'], 0)
+        self.assertEqual(json.loads(self.cli('status', '--json').stdout)['data']['pending'], 0)
         self.cli('check', '--generated')
         self.assertEqual(self.cli('plan', '--id').stdout.strip(), 'no_task')
 
@@ -80,7 +80,7 @@ class InitTests(ProductCase):
         child = self.root / 'new project'
         self.cli('--root', str(child), 'init')
         self.cli('add', '01.01', '--title', 'New', '--root', str(child))
-        status = json.loads(self.cli('--json', '--root', str(child), 'status', '01.01').stdout)
+        status = json.loads(self.cli('--json', '--root', str(child), 'status', '01.01').stdout)['data']
         self.assertEqual(status['title'], 'New')
 
     def test_discovery_from_subdirectory_and_init_does_not_adopt_parent(self):
@@ -136,7 +136,7 @@ class InitTests(ProductCase):
     def test_optional_policy_is_created_only_when_requested_and_is_idempotent(self):
         self.cli('init', '--optional-group', '13')
         self.cli('add', '13.01', '--title', 'Optional')
-        summary = json.loads(self.cli('status', '--json').stdout)
+        summary = json.loads(self.cli('status', '--json').stdout)['data']
         self.assertEqual(summary['optional_excluded_pending'], 1)
         before = self.files()
         self.cli('init', '--optional-group', '13')
@@ -357,12 +357,12 @@ class StatusAndCompletionTests(ProductCase):
         self.setup_tasks()
         self.cli('edit', '01.02', '--requires', '01.01')
         before = self.files()
-        self.assertEqual(json.loads(self.cli('status', '01.01', '--json').stdout)['status'], 'ready')
-        self.assertEqual(json.loads(self.cli('status', '01.02', '--json').stdout)['status'], 'blocked')
+        self.assertEqual(json.loads(self.cli('status', '01.01', '--json').stdout)['data']['status'], 'ready')
+        self.assertEqual(json.loads(self.cli('status', '01.02', '--json').stdout)['data']['status'], 'blocked')
         self.cli('status', '01.99', expected=2)
         self.assertEqual(before, self.files())
         self.cli('select', '01.01')
-        status = json.loads(self.cli('status', '01.01', '--json').stdout)
+        status = json.loads(self.cli('status', '01.01', '--json').stdout)['data']
         self.assertEqual(status['status'], 'active')
         self.assertIsNone(status['head'])
         self.cli('done', '01.01', '-m', 'Verified.')
@@ -421,7 +421,7 @@ class StatusAndCompletionTests(ProductCase):
                                       'for_commits': 5, 'history': []}
         path.write_text(json.dumps(state))
         before = self.files()
-        status = json.loads(self.cli('status', '01.01', '--json').stdout)
+        status = json.loads(self.cli('status', '01.01', '--json').stdout)['data']
         self.assertEqual(status['deferrals'][0]['state'], 'reconsider now')
         self.assertIsNone(status['deferrals'][0]['elapsed_commits'])
         self.assertEqual(before, self.files())

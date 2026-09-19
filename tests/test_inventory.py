@@ -127,12 +127,12 @@ class InventoryCLITests(ProductCase):
         initialize(self.root)
         (self.root / '.task-state.lock').unlink()
         before = self.files()
-        report = json.loads(self.cli('status', '--all', '--json').stdout)
+        report = json.loads(self.cli('status', '--all', '--json').stdout)['data']
         self.assertEqual(report['items'], [])
         self.assertEqual((report['total'], report['matched'], report['displayed']), (0, 0, 0))
         self.assertIsNone(report['next_offset'])
         self.assertIn('No matching tasks.', self.cli('status', '--all').stdout)
-        self.assertNotIn('items', json.loads(self.cli('status', '--json').stdout))
+        self.assertNotIn('items', json.loads(self.cli('status', '--json').stdout)['data'])
         self.assertFalse((self.root / '.task-state.lock').exists())
         self.assertEqual(before, self.files())
 
@@ -142,7 +142,7 @@ class InventoryCLITests(ProductCase):
         done_task(self.root, '01.01', no_message=True)
         remove_tasks(self.root, ['02.01'])
         before = self.files()
-        result = json.loads(self.cli('status', '--all', '--json').stdout)
+        result = json.loads(self.cli('status', '--all', '--json').stdout)['data']
         self.assertEqual(result, Tracker(self.root).inventory())
         human = self.cli('status', '--all').stdout
         for text in ('3 displayed / 3 matched / 3 total', 'First', 'Second', 'Archived café', 'removed', 'pending', 'done'):

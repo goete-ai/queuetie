@@ -133,7 +133,7 @@ class RestoreTests(ProductCase):
 
     def test_read_only_preview_does_not_reinstate_any_definition_or_create_lock(self):
         self.setup_tasks();remove_tasks(self.root,['01.01']);(self.root/'.task-state.lock').unlink()
-        before=self.files();data=json.loads(self.cli('restore','01.01','--dry-run','--json').stdout)
+        before=self.files();data=json.loads(self.cli('restore','01.01','--dry-run','--json').stdout)['data']
         self.assertTrue(data['can_apply']);self.assertIsNone(data['operation_id'])
         self.assertEqual(before,self.files());self.assertFalse((self.root/'.task-state.lock').exists())
 

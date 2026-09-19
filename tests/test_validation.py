@@ -31,7 +31,7 @@ class ValidationTests(ProductCase):
     def test_manual_completion_warns_and_strict_check_rejects(self):
         self.setup_tasks();p=self.root/'TASKS.md';p.write_bytes(p.read_bytes().replace(b'- [ ] **01.01',b'- [x] **01.01'))
         change_state(self.root,'sync');before=self.files()
-        result=json.loads(self.cli('check','--generated','--json').stdout)
+        result=json.loads(self.cli('check','--generated','--json').stdout)['data']
         self.assertEqual(result['warnings'][0]['task'],'01.01')
         self.assertEqual(result['warnings'][0]['code'],'unmanaged-completion')
         self.assertIn('01.01',self.cli('check','--strict-evidence',expected=2).stderr)
@@ -63,7 +63,7 @@ class ValidationTests(ProductCase):
     def test_custom_nested_paths_and_no_git(self):
         initialize(self.root,paths={'tasks':'planning/WORK.md','todo':'planning/NEXT.md','done':'history/FINISHED.md'})
         add_task(self.root,'01.01',title='Nested');done_task(self.root,'01.01',no_message=True)
-        result=json.loads(self.cli('check','--generated','--strict-evidence','--json').stdout)
+        result=json.loads(self.cli('check','--generated','--strict-evidence','--json').stdout)['data']
         self.assertEqual(result['journal']['file'],'history/FINISHED.md')
         self.assertEqual(result['journal']['managed_records'],1)
         self.assertEqual(result['warnings'],[])

@@ -1,0 +1,90 @@
+# CLI contract (version 1)
+
+`--json` writes one UTF-8 JSON document, followed by a newline. Successful
+command results go to stdout; expected errors go to stderr with empty stdout.
+There is no status chatter on JSON stdout. Explicit `--help` and `--version`
+are human meta-actions even with `--json`. Wrapper bootstrap and an explicitly
+launched editor can write diagnostics to stderr on success; parse JSON stdout
+on success, not the entire stderr stream. When JSON stderr is redirected for
+machine use, editor output is captured privately until publication succeeds.
+Failures retain it at `error.details.editor_output_path`, leaving one error
+document on stderr. Interactive editors retain TTY access when stderr is a terminal.
+Bootstrap diagnostics precede application startup and are not application errors.
+
+Success has `schema_version: 1`, `command` (canonical verb), `ok: true`,
+`exit_code`, and `data`. Error has the same version, command (nullable for usage
+errors before dispatch), `ok: false`, `exit_code`, and `error` with `code`,
+`message`, and `details` (an object, possibly empty). Clients should accept new
+object keys; never interpret English `message` strings as an error category.
+This is the sole JSON format; there is no old-output mode or alias dispatcher.
+
+## Exit status
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Command succeeded (including empty inventories, previews and drained plans). |
+| 1 | `compare` succeeded and found differences; `ok` is true. |
+| 2 | Invalid input, usage, data, workflow conflict, pending recovery, or I/O failure. |
+| 3 | `plan --id` has pending work but no recommendation; returned plan is valid data. |
+| 130 | Interrupted; inspect the project before retrying. No rollback is promised. |
+
+A closed downstream output pipe retains exit 0 behavior. A deferred fallback in
+`plan --id` is a recommendation for reconsideration, not permission to select it.
+Its JSON `fallback` and deferral information remain in the plan. `--ready` is a
+prerequisite-ready inventory, not a guarantee of selectability.
+
+## Stable error codes
+
+| Code | Meaning |
+| --- | --- |
+| `invalid_arguments` | Parser usage, mutually incompatible modes, or invalid inspection options. |
+| `invalid_data` | Invalid configuration, file contents, metadata, journal, or field value. |
+| `unknown_identity` | A requested or referenced task, sequence or group is absent. |
+| `unmet_prerequisites` | The dependency graph prevents the requested transition. |
+| `conflict` | Duplicate identity, incompatible lifecycle/selection, or changed publication inputs. |
+| `recovery_pending` | A durable unfinished operation must be explicitly recovered. |
+| `io_error` | An expected filesystem, input/output, or subprocess-access failure. |
+| `interrupted` | The user interrupted an operation. |
+
+Codes are assigned at the originating validation boundary, never inferred by
+matching English text. Optional-group and deferred/active selection guards are
+workflow conflicts; invalid stored structures remain data errors.
+
+When publication fails, `details.publication` can be `may-have-started`, with
+`files` and recovery guidance. This is deliberately conservative: an I/O error
+may occur after replacement or fsync. An automatically allocated addition can
+supply `candidate_id`; inspect it before another `add`, which is a new request.
+An editor failure can supply `draft_path`; its text remains available for recovery.
+These details are diagnostics, not authorization or transactional rollback.
+
+## Success data by command/view
+
+| Command/view | `data` shape |
+| --- | --- |
+| `init`, bare `status` | Object with task counts, queue state, selection, nullable HEAD, root and file bindings. |
+| `add`, `edit` task | Object with actual `task` ID, title, description, priority/metadata, lifecycle/eligibility and operation. |
+| `done` | Object with operation, addressed task, result, current selection and nullable HEAD. |
+| `remove` | Object with requested/removed/already-removed IDs, current-selection consequence and retained-history flags. |
+| `reopen`, `restore` | Object with addressed/affected IDs, reason, can-apply/already-applied/recovered flags and nullable operation identity. |
+| Sequence operations | Object with sequence identity, title, description, ordered members and progress; removal preserves members. |
+| `status --sequence` | Object with `sequences` array in catalogue order. |
+| Task `status` | Live eligibility/definition object or explicitly archived `status: removed` object. |
+| Inventory `status` | Object with `items`, total/matched/displayed counts, filters, sort and pagination. See DISCOVERY.md. |
+| `status ID --context` | Object with full joint definitions, group prose, document links, prerequisites and selection. |
+| `status ID --history` | Object with retained event/message history, provenance and separately ordered deferral history. |
+| `status ID --impact` | Object with affected completed claims, explanatory paths and required explicit decisions. |
+| `status ID --dependencies` | Object with prerequisite/dependant paths, sequence position and hypothetical completion consequences. |
+| `plan`, `plan --id` | Object with forecast, deferrals, counts, current work, policy and advisory flags. |
+| `plan --ready` | Array of prerequisite-ready units with deferrals. Empty is `[]`. |
+| `sync`, `select`, `defer`, `undefer` | Operation/result, HEAD/current; waiting operations also include task and nullable current deferral. |
+| `check` | Counts, journal record count, evidence policy and warnings. |
+| `compare` | Named difference arrays/objects; all empty means equal. Without `--json`, the existing diff object is printed directly. |
+
+Lifecycle state is separate from eligibility. Archived completion is historical,
+not a live checkbox. Dates, HEAD and event identities remain null when unknown;
+no timestamps, validation claims or completion messages are invented.
+Stable ordering follows the documented catalogue/sequence/filter contract.
+Python operation and Tracker return values are not wrapped in this CLI envelope.
+
+Example: `queuetie status --json | python3 -c 'import json,sys;
+print(json.load(sys.stdin)["data"]["pending"])'`.

@@ -40,9 +40,12 @@ class AuthoringTests(ProductCase):
                   env=env or self.env,stdin=subprocess.DEVNULL,text=True,capture_output=True,timeout=45)
         self.assertEqual(result.returncode,expected,result.stdout+result.stderr)
         self.assertNotIn('Traceback',result.stderr)
-        match=re.search(r'draft retained at ([^\n]+)',result.stderr)
-        if match:
-            path=Path(match[1]);self.addCleanup(shutil.rmtree,path.parent,True)
+        if '--json' in args and result.returncode:
+            path = json.loads(result.stderr)['error']['details'].get('draft_path')
+            if path: self.addCleanup(shutil.rmtree, Path(path).parent, True)
+        else:
+            match=re.search(r'draft retained at ([^\n]+)',result.stderr)
+            if match: self.addCleanup(shutil.rmtree, Path(match[1]).parent, True)
         return result
 
     def retained(self,result):
@@ -82,7 +85,7 @@ class AuthoringTests(ProductCase):
         self.setup_tasks()
         capture=self.root/'seed.json'
         result=self.run_editor(['edit','01.01','--json'],{'text':'Edited café 雪.\n','capture':str(capture)})
-        row=json.loads(result.stdout)
+        row=json.loads(result.stdout)['data']
         self.assertEqual(row['description'],'Edited café 雪.')
         info=json.loads(capture.read_text())
         self.assertEqual(info['seed'],'First acceptance criteria.')
@@ -107,14 +110,14 @@ class AuthoringTests(ProductCase):
 
     def test_explicit_editor_without_terminal_can_create_automatic_task(self):
         initialize(self.root)
-        row=json.loads(self.run_editor(['add','--title','New task','--json'],{'text':'Authoring without TTY.'}).stdout)
+        row=json.loads(self.run_editor(['add','--title','New task','--json'],{'text':'Authoring without TTY.'}).stdout)['data']
         self.assertEqual((row['task'],row['description']),('01.01','Authoring without TTY.'))
 
     def test_done_editor_starts_empty_and_preserves_history(self):
         self.setup_tasks();capture=self.root/'seed.json'
         original=(self.root/'DONE.md').read_bytes()
         result=self.run_editor(['done','01.01','--json'],{'text':'Verified café.\n','capture':str(capture)})
-        self.assertEqual(json.loads(result.stdout)['task'],'01.01')
+        self.assertEqual(json.loads(result.stdout)['data']['task'],'01.01')
         self.assertEqual(json.loads(capture.read_text())['seed'],'')
         self.assertTrue((self.root/'DONE.md').read_bytes().startswith(original))
         self.cli('check','--generated','--strict-evidence')
@@ -143,7 +146,7 @@ class AuthoringTests(ProductCase):
     def test_editor_stdout_diagnostics_do_not_corrupt_json(self):
         self.setup_tasks()
         result=self.run_editor(['edit','01.01','--json'],{'text':'Updated','stdout':'Editor diagnostic'})
-        self.assertEqual(json.loads(result.stdout)['description'],'Updated')
+        self.assertEqual(json.loads(result.stdout)['data']['description'],'Updated')
         self.assertIn('Editor diagnostic',result.stderr)
 
     def test_failure_and_cancel_preserve_draft_without_publishing(self):
@@ -239,7 +242,7 @@ class AuthoringTests(ProductCase):
         child,release=self.start_blocked(['add','--title','Authored','--json'],'Description.')
         self.cli('add','--title','Arrived first')
         out,_=self.finish_blocked(child,release,0)
-        self.assertEqual(json.loads(out)['task'],'01.02')
+        self.assertEqual(json.loads(out)['data']['task'],'01.02')
         self.assertEqual(len(Tracker(self.root).tasks),2)
 
     def test_done_conflict_does_not_append_another_completion(self):
@@ -295,7 +298,7 @@ class AuthoringTests(ProductCase):
              redirect_stdout(io.StringIO()) as out,redirect_stderr(io.StringIO()) as err:
             result=main(['--root',str(self.root),'edit','01.01','--editor','--json'])
         self.assertEqual(result,0)
-        self.assertEqual(json.loads(out.getvalue())['description'],'Published despite cleanup error.')
+        self.assertEqual(json.loads(out.getvalue())['data']['description'],'Published despite cleanup error.')
         self.assertIn('update published, but draft cleanup failed',err.getvalue())
         self.assertTrue(draft.path.exists())
 
@@ -362,3 +365,30 @@ class AuthoringTests(ProductCase):
         self.assertEqual(code,130)
         self.assertIn('interrupted',err.getvalue())
         self.assertEqual(before,self.managed())
+
+    def test_json_error_preserves_editor_diagnostics_without_corrupting_protocol(self):
+        self.setup_tasks()
+        capture = self.root/'diagnostic-seed.json'
+        self.case.write_text(json.dumps({'text': ' \n', 'stdout': 'Editor diagnostic café',
+                                        'capture': str(capture)}))
+        result = subprocess.run([sys.executable, '-m', 'queuetie', 'done', '01.01', '--editor', '--json'],
+                                cwd=self.root, env=self.env, text=True, capture_output=True, timeout=30)
+        draft = Path(json.loads(capture.read_text())['argv'][-1])
+        self.addCleanup(shutil.rmtree, draft.parent, True)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, '')
+        error = json.loads(result.stderr)['error']
+        self.assertEqual(error['details']['draft_path'], str(draft))
+        output = Path(error['details']['editor_output_path'])
+        self.assertIn('Editor diagnostic café', output.read_text())
+        self.assertEqual(output.stat().st_mode & 0o777, 0o600)
+        self.assertNotIn('01.01', Tracker(self.root).done)
+
+    def test_json_editor_validation_reports_identity_codes_before_draft_creation(self):
+        self.setup_tasks()
+        for argv, expected in [(['edit', '99.99'], 'unknown_identity'),
+                               (['add', '01.01', '--title', 'Duplicate'], 'conflict')]:
+            result = self.run_editor([*argv, '--json'], expected=2)
+            error = json.loads(result.stderr)['error']
+            self.assertEqual(error['code'], expected)
+            self.assertNotIn('draft_path', error['details'])

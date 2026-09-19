@@ -34,7 +34,7 @@ def run_scenario(command, root, *, env=None, editor_python=None):
         return result
 
     def row(*args, **kwargs):
-        return json.loads(run(*args, '--json', **kwargs).stdout)
+        return json.loads(run(*args, '--json', **kwargs).stdout)['data']
 
     run('init', '--optional-group', '90')
     for n, title in enumerate(('Draft instructions', 'Check examples', 'Review wording'), 1):
@@ -77,7 +77,7 @@ def run_scenario(command, root, *, env=None, editor_python=None):
             out, err = p.communicate(timeout=60)
             records.append({'argv':p.args, 'exit':p.returncode, 'expected':0, 'stdout':out,'stderr':err})
             assert p.returncode == 0, out + err
-            result = json.loads(out); ids.append(result['task'])
+            result = json.loads(out)['data']; ids.append(result['task'])
             assert row('status', result['task'])['title'] == result['title']
     finally:
         for p in processes:
@@ -120,7 +120,9 @@ def run_scenario(command, root, *, env=None, editor_python=None):
         out,err=process.communicate(timeout=60)
         records.append({'argv':argv,'exit':process.returncode,'expected':2,'stdout':out,'stderr':err})
         assert process.returncode==2 and 'target changed during editor session' in err, out+err
-        draft = Path(re.search(r'draft retained at ([^\n]+)',err)[1])
+        error = json.loads(err)['error']
+        assert error['code'] == 'conflict'
+        draft = Path(error['details']['draft_path'])
         try:
             assert draft.read_text() == 'Unpublished completion draft.'
         finally:

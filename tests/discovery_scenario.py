@@ -26,7 +26,7 @@ def run_scenario(command: list[str], root: Path, *, env=None) -> dict:
         return result.stdout
 
     def query(*args):
-        return json.loads(run('status', *args, '--json'))
+        return json.loads(run('status', *args, '--json'))['data']
 
     def ids(report):
         return [row['task'] for row in report['items']]
@@ -59,7 +59,7 @@ def run_scenario(command: list[str], root: Path, *, env=None) -> dict:
     run('select', '01.01')
     run('check', '--generated', '--strict-evidence')
     before = files()
-    plan_before = json.loads(run('plan', '--json'))
+    plan_before = json.loads(run('plan', '--json'))['data']
     all_rows = query('--all')
     assert all_rows['total'] == all_rows['matched'] == all_rows['displayed'] == 9
     assert all_rows['totals'] == dict(pending=6, done=1, removed=2)
@@ -95,11 +95,11 @@ def run_scenario(command: list[str], root: Path, *, env=None) -> dict:
     run('status', '--group', '99', expected=2)
     run('status', '--limit', '0', expected=2)
     run('status', '01.01', '--search', 'café', expected=2)
-    assert json.loads(run('plan', '--json')) == plan_before
+    assert json.loads(run('plan', '--json'))['data'] == plan_before
     assert files() == before, 'inspection changed a file or mtime'
     # A real completion verifies the hypothetical result against a new real plan.
     run('done', '01.01', '-m', 'The acceptance fixture completed this task only.')
-    plan_after = json.loads(run('plan', '--json'))
+    plan_after = json.loads(run('plan', '--json'))['data']
     ready_before = {r['unit'] for r in plan_before['ready']}
     ready_after = {r['unit'] for r in plan_after['ready']}
     assert ready_after - ready_before == predicted

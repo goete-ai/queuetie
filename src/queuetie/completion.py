@@ -6,6 +6,7 @@ Only sync or an exact done retry may finish a pending receipt.
 """
 from __future__ import annotations
 from copy import deepcopy
+from contextlib import nullcontext
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,7 +44,7 @@ def _finished(tracker, state, event, ident, catalogue):
     return _updated(tracker, state=final, catalogue=catalogue)
 
 
-def recover_completion(root, *, requested=None, payload=None, count=10, include_optional=False):
+def recover_completion(root, *, requested=None, payload=None, count=None, include_optional=False):
     """Roll forward a known generation under the caller's exclusive writer lock."""
     config = Config.load(root)
     files = snapshot(config.managed_paths())
@@ -59,15 +60,15 @@ def recover_completion(root, *, requested=None, payload=None, count=10, include_
                       _allow_pending_completion=True)
     ident, event = receipt['task'], receipt['event']
     require(requested is None or (requested == ident and payload == receipt['payload']),
-            f'another completion or message is pending for {ident}; run queuetie sync or retry the exact done request')
-    require(config.names == receipt['files'], 'configured paths changed after interrupted completion; restore the recorded bindings')
+            f'another completion or message is pending for {ident}; run queuetie sync or retry the exact done request', code='recovery_pending')
+    require(config.names == receipt['files'], 'configured paths changed after interrupted completion; restore the recorded bindings', code='conflict')
     before, after = receipt['before'], receipt['after']
     for key, path in [('config', config.config_file), ('policy', config.policy), ('todo', config.todo)]:
         require(digest(files[path]) == before[key],
-                f'{path.name} changed after interrupted completion; reconcile the recorded generation (no files overwritten)')
+                f'{path.name} changed after interrupted completion; reconcile the recorded generation (no files overwritten)', code='conflict')
     task_hash, done_hash = digest(files[config.tasks]), digest(files[config.done])
     require(task_hash in {before['tasks'], after['tasks']} and done_hash in {before['done'], after['done']},
-            'catalogue or journal changed after interrupted completion; restore a recorded generation (no files overwritten)')
+            'catalogue or journal changed after interrupted completion; restore a recorded generation (no files overwritten)', code='conflict')
     require(task_hash != after['tasks'] or done_hash == after['done'],
             'completion generation violates evidence-first ordering; restore the recorded journal')
     task = tracker.tasks[ident]
@@ -81,7 +82,7 @@ def recover_completion(root, *, requested=None, payload=None, count=10, include_
     require(digest(journal_text.encode('utf-8')) == after['done'], 'completion receipt cannot reproduce its journal generation')
     catalogue = tracker.catalogue_text
     if task_hash == before['tasks']:
-        require(not task.done, 'pending completion before-catalogue is already complete')
+        require(not task.done, 'pending completion before-catalogue is already complete', code='conflict')
         catalogue = catalogue[:task.checkbox_offset] + 'x' + catalogue[task.checkbox_offset + 1:]
     require(digest(catalogue.encode('utf-8')) == after['tasks'], 'completion receipt cannot reproduce its catalogue generation')
     updated = _finished(tracker, state, event, ident, catalogue)
@@ -92,31 +93,37 @@ def recover_completion(root, *, requested=None, payload=None, count=10, include_
     return updated
 
 
-def record_completion(root, ident, *, message=None, message_file=None, no_message=False, include_optional=False, expected_revision=None):
+def record_completion(root, ident, *, message=None, message_file=None, no_message=False, include_optional=False, expected_revision=None, dry_run=False):
     require(sum((message_file is not None, message is not None, bool(no_message))) == 1,
             'done requires one of --message, --message-file, or explicit --no-message')
+    require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
     root = Path(root).resolve()
     from .text_input import acquire_text
     source = acquire_text(root, message_file, 'message') if message_file is not None else None
-    with state_lock(root):
+    with (nullcontext() if dry_run else state_lock(root)):
         config = Config.load(root)
         if source is not None:
             source.validate(config)
         payload = _payload(config, source.text if source else message, None, no_message)
         if expected_revision is not None:
-            captured, _ = _load(root)
+            captured, _ = _load(root, read_only=dry_run)
             expected_revision.validate(captured, operation='done', ident=ident)
-        recovered = recover_completion(root, requested=ident, payload=payload, include_optional=include_optional)
-        if recovered is not None:
-            return recovered
-        tracker, files = _load(root)
+        if not dry_run:
+            recovered = recover_completion(root, requested=ident, payload=payload, include_optional=include_optional)
+            if recovered is not None:
+                return recovered
+        tracker, files = _load(root, read_only=dry_run)
+        config = tracker.config
+        if source is not None:
+            source.validate(config)
         tracker.include_optional = include_optional
-        require(ident in tracker.tasks, f'unknown task {ident}')
+        require(ident in tracker.tasks, f'unknown task {ident}', code='unknown_identity', details={'task': ident})
         task = tracker.tasks[ident]
-        require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work')
+        require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work', code='conflict')
         blockers = {target for member in tracker.units[task.key] for target in tracker.edges[member]
                     if target not in tracker.done and target not in tracker.units[task.key]}
-        require(not blockers, f'{ident} has unmet prerequisites: {", ".join(sorted(blockers))}')
+        require(not blockers, f'{ident} has unmet prerequisites: {", ".join(sorted(blockers))}', code='unmet_prerequisites',
+                details={'task': ident, 'blockers': sorted(blockers)})
         raw = files[config.done]
         # Existing uninitialized/import fixtures may have no journal yet. Never
         # recreate one when the ledger says previous managed cycles must exist.
@@ -125,12 +132,18 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
             entries = [entry for entry in journal.records if entry.task == ident]
             from .lifecycle_state import evidence_cutoff
             require(len(entries) > evidence_cutoff(tracker.state, ident) and entries[-1].payload == payload,
-                    f'{ident} is already complete with different or legacy evidence; review the existing record before reopening')
+                    f'{ident} is already complete with different or legacy evidence; review the existing record before reopening', code='conflict')
             state = deepcopy(tracker.state)
             if state['current'] and state['current']['task'] in tracker.done:
                 state['current'] = None
             updated = _updated(tracker, state=state)
-            _publish(updated, files, [(config.state, _state_text(updated, files)), (config.todo, updated.markdown())])
+            outputs = [(config.state, _state_text(updated, files)), (config.todo, updated.markdown())]
+            if dry_run:
+                from .preview import describe
+                updated.preview = describe(tracker, updated, outputs, operation='done', tasks=[ident],
+                        completion={'message': payload, 'message_omitted': no_message, 'new_event': False})
+            else:
+                _publish(updated, files, outputs)
             return updated
         event = {'cycle': uuid.uuid4().hex, 'digest': digest(payload.encode('utf-8')),
                  'recorded_at': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'head': tracker.head}
@@ -140,15 +153,23 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
         catalogue = tracker.catalogue_text
         catalogue = catalogue[:task.checkbox_offset] + 'x' + catalogue[task.checkbox_offset + 1:]
         state = upgrade_state(tracker.state)
+        updated = _finished(tracker, state, event, ident, catalogue)
+        validate_journal(updated, done_text.encode('utf-8'))
+        updated.markdown()  # Validate the whole proposal before even publishing intent.
+        if dry_run:
+            from .preview import describe
+            updated.preview = describe(tracker, updated,
+                    [(config.done, done_text), (config.tasks, catalogue),
+                     (config.state, _json(updated.state)), (config.todo, updated.markdown())],
+                    operation='done', tasks=[ident],
+                    completion={'message': payload, 'message_omitted': no_message, 'new_event': True})
+            return updated
         receipt = {'schema': 1, 'task': ident, 'event': event, 'payload': payload,
                    'before': {key: digest(files[path]) for key, path in
                               [('tasks', config.tasks), ('done', config.done), ('todo', config.todo),
                                ('config', config.config_file), ('policy', config.policy)]},
                    'after': {'tasks': digest(catalogue.encode('utf-8')), 'done': digest(done_text.encode('utf-8'))},
                    'state_sha256': state_digest(state), 'files': dict(config.names)}
-        updated = _finished(tracker, state, event, ident, catalogue)
-        validate_journal(updated, done_text.encode('utf-8'))
-        updated.markdown()  # Validate the whole proposal before even publishing intent.
         state['pending_completion'] = receipt
         _publish(updated, files, [(config.state, _json(state))])
         return recover_completion(root, requested=ident, payload=payload, include_optional=include_optional)

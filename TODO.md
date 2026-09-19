@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts include deferred alternatives for review: commit-based waits by soonest expiry, indefinite waits last.
 
-**Remaining required tasks:** 9.
+**Remaining required tasks:** 4.
 **Excluded optional tasks:** 4.
 This generated snapshot may lag commits. Run `queuetie plan` for live deferral status.
 
@@ -17,15 +17,10 @@ This generated snapshot may lag commits. Run `queuetie plan` for live deferral s
 
 ## Recommended next work
 
-1. [06.01](TASKS.md#todo-06-01) — Specify and implement stable JSON success and error contracts (ready now).
-2. [06.02](TASKS.md#todo-06-02) — Provide side-effect-free previews for consequential catalogue and lifecycle changes (after earlier forecast work).
-3. [06.03](TASKS.md#todo-06-03) — Persist only useful project defaults with clear precedence (after earlier forecast work).
-4. [06.04](TASKS.md#todo-06-04) — Ship lightweight shell completion for supported commands and identities (after earlier forecast work).
-5. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (ready now).
-6. [07.02](TASKS.md#todo-07-02) — Verify complete source distributions and isolated installation without bundled runtime cruft (after earlier forecast work).
-7. [G06.1](TASKS.md#todo-g06-1) — Verify the documented command contract for people and scripts (after earlier forecast work).
-8. [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary (after earlier forecast work).
-9. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (after earlier forecast work).
+1. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (ready now).
+2. [07.02](TASKS.md#todo-07-02) — Verify complete source distributions and isolated installation without bundled runtime cruft (after earlier forecast work).
+3. [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary (after earlier forecast work).
+4. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (after earlier forecast work).
 
 ## Deferrals
 
@@ -73,13 +68,9 @@ No remaining items.
 
 ### polish — Predictable CLI contracts and small conveniences
 
-0/5 complete.
+5/5 complete.
 
-- [06.01](TASKS.md#todo-06-01) — Specify and implement stable JSON success and error contracts
-- [06.02](TASKS.md#todo-06-02) — Provide side-effect-free previews for consequential catalogue and lifecycle changes
-- [06.03](TASKS.md#todo-06-03) — Persist only useful project defaults with clear precedence
-- [06.04](TASKS.md#todo-06-04) — Ship lightweight shell completion for supported commands and identities
-- [G06.1](TASKS.md#todo-g06-1) — Verify the documented command contract for people and scripts
+No remaining items.
 
 ### release — Verify and document a complete small product
 

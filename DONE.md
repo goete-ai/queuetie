@@ -356,3 +356,100 @@ Verified the combined waiting delivery after 05.01 implementation and its stated
 Evidence reuses the preceding focused results, actual full-suite run and installed-package checks rather than launching an unrelated campaign. During the full run three documentation files and one module docstring received wording-only corrections, with executable AST unchanged; the report identifies those exact inputs. Tested build: queuetie 0.9.0 on Linux x86-64, Python 3.13.5, Git 2.47.3. macOS and minimum-runtime execution are not claimed and remain 07.01. Dates/recurrence/reminders and the pending polish/release queue remain unimplemented. No unresolved waiting-sequence failure remains.
 <!-- /task-completion: G05.1 cycle=ffab6d29f5634f8bb2dba6639c542030 9ed28dfad72b2e16a56df4c66a2e09c67694c658e9f84c089a91269ebc170cf9 -->
 
+<a id="todo-06-01"></a>
+## 06.01 — Specify and implement stable JSON success and error contracts
+
+### Completion recorded 2026-09-16T07:05:11+00:00
+
+Canonical task: [06.01](TASKS.md#todo-06-01). Recorded without Git history.
+
+<!-- task-completion: 06.01 cycle=beb5aedda869430284ff215e325aead1 68203aa47b64bec7111c421e3366985422ebea153bc09eba01bac29ef71652a1 -->
+Implemented the version-1 CLI result envelope and typed errors: stable codes distinguish unknown identity, invalid usage/data, prerequisites, conflicts, pending recovery, I/O and interruption without classifying English prose. Success goes to stdout; errors to stderr; comparison difference and no-recommendation exit meanings are retained. Publication diagnostics and retained editor drafts have structured details. Documented command/view data in docs/CLI-CONTRACT.md. Verification: verification/0.10.0/contract-final.log and .json record the passing focused contract and existing command tests; verification/0.10.0/contract-installed.json records a built and independently installed wheel passing all 23 real-command contract outcomes. Existing success consumers now read the data member; no old spelling, compatibility mode or runtime dependency was added. Final whole-suite verification follows at integration.
+<!-- /task-completion: 06.01 cycle=beb5aedda869430284ff215e325aead1 68203aa47b64bec7111c421e3366985422ebea153bc09eba01bac29ef71652a1 -->
+
+### Completion recorded 2026-09-16T07:44:23+00:00
+
+Canonical task: [06.01](TASKS.md#todo-06-01). Recorded without Git history.
+
+<!-- task-completion: 06.01 cycle=3274eaddb4004a61942940a9b08c1b84 fe95c1567f847f99b6d98bb4961c0f8349f5ac3e90d0e98649a7bdbf896fff5b -->
+Delivered the version-1 JSON envelope for every canonical verb, with typed error codes, clean success/error streams, preserved compare/plan exit semantics, and conservative publication details. Fixed integration findings: redirected editor diagnostics no longer corrupt an error document (private draft/output paths are retained), missing files and closed stdin are I/O errors rather than invalid text, and duplicate stored definitions are invalid data. No deprecated spellings or alternate-output dispatcher were introduced.
+
+Verification: all 526 tests passed with zero failures/errors/skips in [full verification](verification/0.10.0/unittest.log), including isolated installed-wheel invocation, every-verb contract checks, explicit input-I/O regressions and editor conflict/recovery. The earlier failed reproducer and interrupted preliminary run remain labelled development evidence, not passes. Runtime/test inputs were unchanged throughout the final run. Linux x86-64, Python 3.13.5; other platform/runtime execution remains in 07.01.
+<!-- /task-completion: 06.01 cycle=3274eaddb4004a61942940a9b08c1b84 fe95c1567f847f99b6d98bb4961c0f8349f5ac3e90d0e98649a7bdbf896fff5b -->
+
+<a id="todo-06-02"></a>
+## 06.02 — Provide side-effect-free previews for consequential catalogue and lifecycle changes
+
+### Completion recorded 2026-09-16T07:09:39+00:00
+
+Canonical task: [06.02](TASKS.md#todo-06-02). Recorded without Git history.
+
+<!-- task-completion: 06.02 cycle=d0ece46bdcdf4377b31880ac67592d53 b063d6aa0bab3eb2edefbee8461229dfe0f82bb00534ebe867cb667a08bdaab6 -->
+Added shared side-effect-free proposals for task add/edit/done/remove/reopen/restore and sequence add/edit/remove. Previewing uses the executing validator, coherent read snapshots and final staged generation; reports exact catalogue diffs, field/file changes, dependency and eligibility effects, selection consequences and completion message or omission. Automatic candidate IDs and future event identities are explicitly unreserved. Previews never create lock files, receipts or evidence, and never recover a pending operation. Editor-plus-preview is rejected before project access. Verification: all 20 cases in verification/0.10.0/preview-focused-final.log passed, covering byte/mtime preservation, missing locks/projects, stdin, custom paths, CRLF, optional/gate/sequence guards, exact retries and changed prerequisites after preview. The first focused run caught a duplicated operation key in the missing-decisions report; it was corrected and the affected complete preview suite passed. Broad regressions and installed combined delivery remain part of G06.1.
+<!-- /task-completion: 06.02 cycle=d0ece46bdcdf4377b31880ac67592d53 b063d6aa0bab3eb2edefbee8461229dfe0f82bb00534ebe867cb667a08bdaab6 -->
+
+### Completion recorded 2026-09-16T07:44:27+00:00
+
+Canonical task: [06.02](TASKS.md#todo-06-02). Recorded without Git history.
+
+<!-- task-completion: 06.02 cycle=2b4c318d76594073a996859e394ee6b8 85575e6d1f1add4af79567ac5f16887a9d0de5dd4f1f24329ee6caae0de6d017 -->
+Delivered --dry-run for task add/edit/done/remove/reopen/restore and sequence add/edit/remove using the same validated staged generation as publication. Reports identify changed fields/files, catalogue diff, graph/eligibility and selection consequences, normalized completion messages, and unreserved automatic candidates. Missing decisions remain explicit; previews neither write/create locks nor run editors/recovery. Application always reloads and revalidates.
+
+Revalidated after the 06.01 error-stream correction: all 526 tests passed in [full verification](verification/0.10.0/unittest.log), including 20 dedicated preview cases and the installed combined scenario. Exact bytes/mtimes, no-op/retry behavior, pending operations, stale proposals, optional work, gates, stdin and custom paths are covered. No independent preview mutation implementation or reservation token was added.
+<!-- /task-completion: 06.02 cycle=2b4c318d76594073a996859e394ee6b8 85575e6d1f1add4af79567ac5f16887a9d0de5dd4f1f24329ee6caae0de6d017 -->
+
+<a id="todo-06-03"></a>
+## 06.03 — Persist only useful project defaults with clear precedence
+
+### Completion recorded 2026-09-16T07:11:18+00:00
+
+Canonical task: [06.03](TASKS.md#todo-06-03). Recorded without Git history.
+
+<!-- task-completion: 06.03 cycle=189553b4110a42ef8310adae8b65b29b c6f69357680b3b0ddcd87dc3ca9c39b821bf1d84ebe9005821de42506ae57499 -->
+Implemented the optional queuetie.toml defaults table with exactly forecast_length, priority and group. Explicit CLI choices override project settings, then built-ins; explicit IDs/parents retain their own location. Every TODO renderer including completion and lifecycle recovery resolves the same forecast length, and bare status JSON reports effective defaults. Existing definitions and raw configuration are retained on repeated initialization. Invalid keys/types/ranges, including boolean integers, fail before publication. Verification: the defaults-focused run covers the 12 new configuration cases plus previews and contract regression cases; its recorded result is linked in verification/0.10.0/defaults-focused.json and .log. Cases include a nondefault add/done/sync/check cycle, all mutation renderers, custom paths, override precedence, invalid settings with no lock creation, and changed configuration during recovery. No general configuration editor or extra runtime dependency was introduced.
+<!-- /task-completion: 06.03 cycle=189553b4110a42ef8310adae8b65b29b c6f69357680b3b0ddcd87dc3ca9c39b821bf1d84ebe9005821de42506ae57499 -->
+
+### Completion recorded 2026-09-16T07:44:30+00:00
+
+Canonical task: [06.03](TASKS.md#todo-06-03). Recorded without Git history.
+
+<!-- task-completion: 06.03 cycle=843d92d5724e4ed2bc91e5d3b83fc789 cf6ad90b5bd0131231f7fcbfc6ff54dde95e640469ff1b6c0682930adbed4505 -->
+Delivered only three optional queuetie.toml defaults: forecast_length, priority and group. Explicit flags override project settings, which override builtins. Every TODO generator, including recovery/lifecycle/sequence/advisory operations, shares forecast resolution; changes to group/priority affect only new tasks. Existing config bytes/comments and task identities remain intact. Invalid keys, booleans-as-integers, values and types fail before publication.
+
+Revalidated after 06.01: all 526 tests passed in [full verification](verification/0.10.0/unittest.log), including 12 defaults cases and installed nondefault paths/settings. Tests cover every mutation renderer, partial settings, CLI overrides, config-preserving init, preview candidates and receipt/config conflicts. No generic configuration language or new verb was added.
+<!-- /task-completion: 06.03 cycle=843d92d5724e4ed2bc91e5d3b83fc789 cf6ad90b5bd0131231f7fcbfc6ff54dde95e640469ff1b6c0682930adbed4505 -->
+
+<a id="todo-06-04"></a>
+## 06.04 — Ship lightweight shell completion for supported commands and identities
+
+### Completion recorded 2026-09-16T07:15:46+00:00
+
+Canonical task: [06.04](TASKS.md#todo-06-04). Recorded without Git history.
+
+<!-- task-completion: 06.04 cycle=c80ecb97e6664e9c93db83aebadaf77c 8bfe0fed206da310ee70360c02969e938b6b09b4321d42b3c555313e4e1c6a7b -->
+Delivered optional Bash completion backed by the actual parser and read-only project snapshots. Canonical verbs/options, fixed choices, lifecycle-appropriate IDs, sequence names, groups, dependencies and explicit affected-item decisions are suggested without executing descriptions or invoking the venv bootstrapper. The helper uses isolated no-bytecode Python, fails quietly for unavailable/corrupt projects, preserves filenames with spaces and does not create a missing writer lock. Added in-place install/removal instructions and source/wheel package-data declarations. Verification: all 18 tests in verification/0.10.0/shell-focused.log and .json passed, including actual Bash syntax/function execution, paths with spaces, absent locks, optional/active/deferred work, PYTHONPATH poisoning and inert command-like descriptions. Bash 5.2.37 on Linux was executed; macOS/Bash 3.2 and other shells were not. Installed asset and combined workflow verification follow at G06.1.
+<!-- /task-completion: 06.04 cycle=c80ecb97e6664e9c93db83aebadaf77c 8bfe0fed206da310ee70360c02969e938b6b09b4321d42b3c555313e4e1c6a7b -->
+
+### Completion recorded 2026-09-16T07:44:34+00:00
+
+Canonical task: [06.04](TASKS.md#todo-06-04). Recorded without Git history.
+
+<!-- task-completion: 06.04 cycle=89807287d0ce4efabe40a24f6d371550 1448daff0800e61f3146f11e13a9632cc360bb814e41c82efa98e924bd46b06d -->
+Shipped an optional Bash asset and isolated read-only Python lookup in both source and wheel packages. Suggestions derive current verbs/flags/choices from the parser and offer relevant task/sequence identities, groups, dependencies and reopening decisions. Quoted paths with spaces work. Lookup never bootstraps a venv, repairs state or executes task prose. Missing/corrupt projects fail quietly; adding a sequence never suggests reusing an existing identity, and removal takes only its single sequence target.
+
+Revalidated after 06.01: all 526 tests passed in [full verification](verification/0.10.0/unittest.log), including 18 Bash-completion cases and the installed package asset. Actual shell execution used Bash 5.2.37 on Linux. Bash 3.2-compatible syntax is provided, but macOS/Bash 3.2 execution is not claimed; no zsh/fish assets are shipped.
+<!-- /task-completion: 06.04 cycle=89807287d0ce4efabe40a24f6d371550 1448daff0800e61f3146f11e13a9632cc360bb814e41c82efa98e924bd46b06d -->
+
+<a id="todo-g06-1"></a>
+## G06.1 — Verify the documented command contract for people and scripts
+
+### Completion recorded 2026-09-16T07:44:37+00:00
+
+Canonical task: [G06.1](TASKS.md#todo-g06-1). Recorded without Git history.
+
+<!-- task-completion: G06.1 cycle=85adba210af44d7a8695894038eefddb 7cd83119b32bf22f46fcb10ae4f2130a238bb6d40e9d95b1c6e3a063d4b15326 -->
+Accepted the combined command-contract delivery after 06.01–06.04 were complete. All 526 tests passed with zero failures/errors/skips in [full verification](verification/0.10.0/unittest.log); the isolated sdist/wheel installation test exercised the reusable installed command and packaged Bash asset outside the source checkout. The fresh source-wrapper integration separately passed all 64 command outcomes, with actual offline venv creation/reuse, in [gate evidence](verification/0.10.0/gate-final.json). Its 23-command contract scenario and 39-command nondefault polish scenario cover typed JSON failures, previews versus applied effects, configuration precedence, lifecycle cycles, lookup, journal retention and receipt closure.
+
+The gate reused these unchanged-source results rather than treating completion recording as another test campaign. Both discovered JSON error-boundary defects were repaired and the full suite rerun. All 455 prior test methods and original Plymux/frozen-seed inputs are retained. The public vocabulary remains 15 canonical verbs; state schema remains 6 and there are no new runtime dependencies. Python 3.11/macOS/Bash 3.2 execution and remaining release work are not certified by this Linux/Python 3.13.5 gate.
+<!-- /task-completion: G06.1 cycle=85adba210af44d7a8695894038eefddb 7cd83119b32bf22f46fcb10ae4f2130a238bb6d40e9d95b1c6e3a063d4b15326 -->
+

@@ -19,7 +19,7 @@ class ImpactTests(CatalogueCase):
         self.assertEqual([r['direct'] for r in report['affected']], [True, True, False])
         self.assertEqual([e['task'] for e in report['affected'][-1]['path']], ['01.02', '01.04'])
         self.assertEqual(self.snapshot(), before)
-        self.assertEqual(report, json.loads(self.assert_cli_ok('status', '01.01', '--impact', '--json').stdout))
+        self.assertEqual(report, json.loads(self.assert_cli_ok('status', '01.01', '--impact', '--json').stdout)['data'])
         self.assertIn('transitive', self.assert_cli_ok('status', '01.01', '--impact').stdout)
 
     def test_automatic_gates_and_final_gate_group_references_are_included(self):

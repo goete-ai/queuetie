@@ -1,4 +1,4 @@
-# Verification — queuetie 0.9.0
+# Verification — queuetie 0.10.0
 
 ## Run the tests
 
@@ -13,9 +13,9 @@ backend is absent. The release environment supplies it, so distribution coverage
 must actually run. Wrapper and installation tests disable package-index access.
 
 The release's actual results, interpreter/platform, test count and exit status
-are in [verification/result.json](../verification/0.9.0/result.json), with the
-[full log](../verification/0.9.0/unittest.log). The input manifest records tested inputs;
-the final [source manifest](../verification/0.9.0/source-inputs.json) records packaged
+are in [verification/result.json](../verification/0.10.0/result.json), with the
+[full log](../verification/0.10.0/unittest.log). The input manifest records tested inputs;
+the final [source manifest](../verification/0.10.0/source-inputs.json) records packaged
 files. Fresh-extraction checks write their transcript and result to the requested output
 path; the final report is distributed alongside the ZIP. A passing existing suite is not a claim that future roadmap
 features or known audit repairs are implemented.
@@ -61,7 +61,7 @@ comparison. All those commands run outside the source tree.
 Distribution checks inspect source members and executable modes, build and install
 a wheel in a clean venv, and exercise tasks/sequences from outside the source tree.
 Source distributions include the root self-tracking files, seeder and its frozen
-input; wheels contain only the reusable runtime package and console entrypoint.
+input; wheels contain the reusable runtime package, console entrypoint and optional Bash-completion asset.
 
 Lifecycle coverage adds impact diamonds, unit inheritance, automatic/final gates,
 sequence suffixes and optional branches; required rationale and exact decisions;
@@ -88,8 +88,8 @@ pending/done/removed/optional work through commands, checks byte/mtime preservat
 and verifies the hypothetical ready delta against an actual single completion.
 
 ```bash
-python verification/0.9.0/gate_acceptance.py
-python verification/0.9.0/verify_archive.py /path/to/queuetie-0.9.0.zip --output /tmp/archive-check.json
+python verification/0.10.0/gate_acceptance.py
+python verification/0.10.0/verify_archive.py /path/to/queuetie-0.10.0.zip --output /tmp/archive-check.json
 ```
 
 ## Scope and limits
@@ -127,9 +127,9 @@ barriers; timeouts are hang guards, not performance assertions.
 `capture_scenario.py` combines newcomer capture, retirement, sequences, four
 simultaneous additions, stdin, editor completion and concurrent conflict recovery.
 The ordinary CLI test and the isolated installed-wheel test run the same scenario.
-Fresh-wrapper acceptance for this release exercises the waiting scenario;
+Fresh-wrapper acceptance for this release exercises the combined polish and JSON scenarios;
 source and installed-package capture remain in the full suite. The final
-counts/outcomes are recorded under verification/0.9.0 rather than assumed here.
+counts/outcomes are recorded under verification/0.10.0 rather than assumed here.
 Linux execution is evidence only for the recorded interpreter/platform; macOS
 and Python 3.11 execution remain pending in task 07.01.
 
@@ -149,7 +149,48 @@ separate disposable projects. It checks no-Git sequence eligibility and retained
 notes, unborn repositories, real first-parent merge counting, rewritten anchors,
 mode changes, cancellation, and restoration without silently reinstating waits.
 
-The release-specific evidence is under `verification/0.9.0/`. Earlier exploratory
+The release-specific evidence is under `verification/0.10.0/`. Earlier exploratory
 runs are retained with their actual outcomes; only the final full run is release
 passing evidence. Platform execution is limited to the interpreter/OS recorded in
 that result. The pending platform-matrix task is not closed by this feature work.
+
+
+## Command-contract and polish verification
+
+The current `test_contract.py` cases exercise every canonical verb and distinguish
+valid empty data, comparison differences, usage errors, identity/prerequisite
+failures, publication conflicts, pending recovery, broken pipes and interruption.
+Expected errors are assigned codes at their source, not classified by English text.
+The editor regressions retain diagnostic output separately on JSON-mode failures
+with redirected stderr, exposing the private draft/output paths as structured data.
+Interactive editors retain TTY access. JSON success diagnostics do not enter stdout.
+
+`test_previews.py` checks the shared staged-generation path for tasks and sequences,
+exact field/message/diff output, no-op and retry cases, no reserved ID, graph and
+journal validation, changed inputs, pending recovery, and byte/mtime preservation
+including a missing lock file. Previews cannot invoke an editor or finish recovery.
+
+`test_defaults.py` verifies all three settings, partial/builtin fallback, explicit
+flag precedence, raw-config preservation, rejection of invalid values, and every
+mutation's regenerated TODO. Changing default priority/group affects new items,
+not existing task identities or priorities. `test_shell_completion.py` exercises
+parser-derived vocabulary, appropriate task/sequence candidates, choices and path
+quoting through the real Bash asset, with isolated Python lookup and no bootstrap,
+repair, content execution or project writes.
+
+`tests/polish_scenario.py` combines nondefault paths/settings, JSON and human-facing
+command responsibilities, previews and actual publication, lifecycle cycles,
+completion lookup and journal preservation. The source module and isolated installed
+wheel run it through the suite. `verification/0.10.0/gate_acceptance.py` additionally
+runs it and `contract_scenario.py` through a freshly bootstrapped source wrapper.
+`verify_archive.py` tests the exact ZIP and verifies its packaged input hashes.
+
+Run `python verification/0.10.0/run_checks.py` to record a full-suite log and hashes
+before and after execution; the report rejects a changing set of tested inputs.
+Development failures remain in the evidence directory with their actual outcomes.
+They do not count as passing evidence. Only a completed final run and its explicit
+installed-package and wrapper checks establish this release's verification.
+
+Bash completion is shipped for Bash only. The script uses Bash 3.2-compatible syntax,
+but this release's executable shell evidence is Bash 5.2 on Linux. macOS, Bash 3.2,
+zsh and fish are not claimed as tested; the latter two have no shipped asset.

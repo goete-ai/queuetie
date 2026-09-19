@@ -23,8 +23,11 @@ def read_text_file(path, config: Config, kind: str) -> str:
     try:
         if stdin:
             stream = getattr(sys.stdin, 'buffer', sys.stdin)
-            require(callable(getattr(stream, 'read', None)), f'{kind} stdin is unavailable')
-            raw = stream.read()
+            require(callable(getattr(stream, 'read', None)), f'{kind} stdin is unavailable', code='io_error')
+            try:
+                raw = stream.read()
+            except (OSError, ValueError) as error:
+                raise TaskError(f'{kind} stdin: {error}', code='io_error') from error
             value = raw.decode('utf-8') if isinstance(raw, bytes) else raw
         else:
             actual = Path(path).resolve()
@@ -37,7 +40,8 @@ def read_text_file(path, config: Config, kind: str) -> str:
         raise
     except (OSError, ValueError) as error:
         source = 'stdin' if stdin else 'file'
-        raise TaskError(f'{kind} {source}: {error}') from error
+        raise TaskError(f'{kind} {source}: {error}',
+                        code='io_error' if isinstance(error, OSError) else 'invalid_data') from error
 
 
 @dataclass(frozen=True)
@@ -50,7 +54,7 @@ class TextInput:
     def validate(self, current: Config) -> None:
         require(current.root == self.config.root and current.raw == self.config.raw and
                 current.names == self.config.names,
-                'configuration changed while reading text; inspect the bindings and retry')
+                'configuration changed while reading text; inspect the bindings and retry', code='conflict')
         if not (isinstance(self.path, str) and self.path == '-'):
             _separate(Path(self.path).resolve(), current, self.kind)
 

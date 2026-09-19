@@ -1,6 +1,6 @@
 """Project discovery, configurable relative paths, and optional-group policy."""
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
@@ -11,6 +11,7 @@ from .errors import TaskError, require
 from .storage import decode_json, optional_bytes
 
 CONFIG_NAME = 'queuetie.toml'
+DEFAULTS = {'forecast_length': 10, 'priority': 100, 'group': '01'}
 DEFAULT_FILES = {'tasks': 'TASKS.md', 'todo': 'TODO.md', 'done': 'DONE.md',
                  'state': 'task-state.json', 'policy': 'task-policy.json'}
 
@@ -20,10 +21,20 @@ class Config:
     root: Path
     names: dict[str, str]
     raw: bytes | None = None
+    defaults: dict = field(default_factory=lambda: dict(DEFAULTS))
 
     def __post_init__(self):
         object.__setattr__(self, 'root', Path(self.root).resolve())
         require(set(self.names) == set(DEFAULT_FILES), 'invalid configured file fields')
+        require(isinstance(self.defaults, dict) and set(self.defaults) == set(DEFAULTS),
+                'invalid project defaults fields')
+        require(type(self.defaults['forecast_length']) is int and self.defaults['forecast_length'] > 0,
+                'forecast_length must be a positive integer')
+        require(type(self.defaults['priority']) is int and self.defaults['priority'] >= 0,
+                'default priority must be a nonnegative integer')
+        require(isinstance(self.defaults['group'], str) and re.fullmatch(r'[0-9]{2}', self.defaults['group']),
+                'default group must be an ASCII two-digit string')
+        object.__setattr__(self, 'defaults', dict(self.defaults))
         self.validate_paths()
 
     @classmethod
@@ -33,12 +44,13 @@ class Config:
         require(not path.is_symlink(), f'refusing symlink configuration: {path}')
         raw = optional_bytes(path)
         names = dict(DEFAULT_FILES)
+        defaults = dict(DEFAULTS)
         if raw is not None:
             try:
                 data = tomllib.loads(raw.decode('utf-8'))
             except (UnicodeError, tomllib.TOMLDecodeError) as error:
                 raise TaskError(f'{path}: {error}') from error
-            require(isinstance(data, dict) and set(data) <= {'schema', 'files'},
+            require(isinstance(data, dict) and set(data) <= {'schema', 'files', 'defaults'},
                     f'{path}: unknown configuration fields')
             require(type(data.get('schema')) is int and data['schema'] == 1,
                     f'{path}: unsupported configuration schema (expected 1)')
@@ -46,7 +58,11 @@ class Config:
             require(isinstance(files, dict) and set(files) <= set(DEFAULT_FILES),
                     f'{path}: unknown file configuration fields')
             names.update(files)
-        return cls(root, names, raw)
+            settings = data.get('defaults', {})
+            require(isinstance(settings, dict) and set(settings) <= set(DEFAULTS),
+                    f'{path}: unknown project defaults fields')
+            defaults.update(settings)
+        return cls(root, names, raw, defaults)
 
     def path(self, key: str) -> Path:
         return self.root / self.names[key]
@@ -93,7 +109,9 @@ class Config:
     def text(self):
         return ('# queuetie project configuration\nschema = 1\n\n[files]\n' +
                 ''.join(f'{key} = {json.dumps(name, ensure_ascii=False)}\n'
-                        for key, name in self.names.items()))
+                        for key, name in self.names.items()) + '\n[defaults]\n' +
+                ''.join(f'{key} = {json.dumps(value, ensure_ascii=False)}\n'
+                        for key, value in self.defaults.items()))
 
     def link(self, target: str, source: str) -> str:
         relative = os.path.relpath(self.path(target), self.path(source).parent)

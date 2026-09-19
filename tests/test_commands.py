@@ -45,12 +45,12 @@ class CommandTests(ProductCase):
         self.setup_tasks()
         self.cli('edit', '01.02', '--requires', '01.01')
         before = self.files()
-        forecast = json.loads(self.cli('plan', '--json').stdout)
-        ready = json.loads(self.cli('plan', '--ready', '--json').stdout)
+        forecast = json.loads(self.cli('plan', '--json').stdout)['data']
+        ready = json.loads(self.cli('plan', '--ready', '--json').stdout)['data']
         self.assertEqual([r['tasks'] for r in forecast['forecast']], [['01.01'], ['01.02']])
         self.assertEqual([r['tasks'] for r in ready], [['01.01']])
         self.assertEqual(self.cli('plan', '--id').stdout.strip(), '01.01')
-        self.assertEqual(len(json.loads(self.cli('plan', '--id', '--json').stdout)['forecast']), 1)
+        self.assertEqual(len(json.loads(self.cli('plan', '--id', '--json').stdout)['data']['forecast']), 1)
         self.assertIn('01.01 — ready', self.cli('plan', '--ready').stdout)
         self.assertEqual(before, self.files())
 
@@ -58,10 +58,10 @@ class CommandTests(ProductCase):
         self.setup_tasks()
         self.cli('edit', '01.02', '--requires', '01.01')
         before = self.files()
-        data = json.loads(self.cli('status', '01.02', '--json').stdout)
+        data = json.loads(self.cli('status', '01.02', '--json').stdout)['data']
         self.assertEqual(data['status'], 'blocked')
         self.assertEqual(data['dependencies'][0]['task'], '01.01')
-        context = json.loads(self.cli('status', '01.02', '--context', '--json').stdout)
+        context = json.loads(self.cli('status', '01.02', '--context', '--json').stdout)['data']
         self.assertEqual(context, Tracker(self.root).status('01.02', context=True))
         self.assertEqual(before, self.files())
 
@@ -127,10 +127,10 @@ class CommandTests(ProductCase):
 
     def test_parser_has_no_custom_error_handling_or_subcommand_aliases(self):
         parser = build_parser()
-        self.assertIs(type(parser), argparse.ArgumentParser)
+        self.assertIsInstance(parser, argparse.ArgumentParser)
         commands, = [a for a in parser._actions if isinstance(a, argparse._SubParsersAction)]
         for subparser in commands.choices.values():
-            self.assertIs(type(subparser), argparse.ArgumentParser)
+            self.assertIsInstance(subparser, argparse.ArgumentParser)
             self.assertFalse(subparser.allow_abbrev)
             # Only conventional short help/message flags have a second spelling.
             for action in subparser._actions:

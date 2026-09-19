@@ -1,0 +1,40 @@
+"""Shared real-process checks of JSON streams, exit codes and canonical operations."""
+import json
+import os
+from pathlib import Path
+import subprocess
+
+
+def run_scenario(command, root, *, env=None):
+    root = Path(root); root.mkdir(parents=True)
+    records=[]; seen=set()
+    def run(*args, expected=0):
+        argv=[*map(str,command),'--root',str(root),*map(str,args),'--json']
+        p=subprocess.run(argv,env=env,cwd=root,text=True,encoding='utf-8',capture_output=True,timeout=60)
+        records.append(dict(argv=argv,exit=p.returncode,stdout=p.stdout,stderr=p.stderr))
+        assert p.returncode==expected, (argv,p.stdout,p.stderr)
+        assert not (p.stderr if expected in (0,1,3) else p.stdout)
+        value=json.loads(p.stdout if expected in (0,1,3) else p.stderr)
+        assert value['schema_version']==1 and value['exit_code']==expected
+        assert value['ok']==(expected in (0,1,3))
+        if value['ok']:seen.add(args[0])
+        return value['data'] if value['ok'] else value['error']
+    run('init')
+    first=run('add','--title','First café'); assert first['task']=='01.01'
+    run('edit','01.01','--priority','4')
+    run('status','01.01'); run('plan'); run('select','01.01');run('select','--clear')
+    run('defer','01.01','--reason','Waiting');run('undefer','01.01')
+    run('done','01.01','-m','Verified');run('reopen','01.01','--reason','Review')
+    run('remove','01.01');run('restore','01.01');run('sync');run('check','--generated')
+    run('compare',root/'TASKS.md')
+    run('add','--title','Second','--requires','01.01')
+    assert run('status','99.99',expected=2)['code']=='unknown_identity'
+    assert run('done','01.02','--no-message',expected=2)['code']=='unmet_prerequisites'
+    assert run('add','01.01','--title','Duplicate',expected=2)['code']=='conflict'
+    assert run('status','--unknown-flag',expected=2)['code']=='invalid_arguments'
+    message=root/'invalid.txt';message.write_bytes(b'\xff')
+    assert run('done','01.01','--message-file',message,expected=2)['code']=='invalid_data'
+    incoming=root/'incoming.md';incoming.write_bytes((root/'TASKS.md').read_bytes().replace(b'"priority": 4',b'"priority": 7'))
+    assert run('compare',incoming,expected=1)['metadata_changes']
+    assert seen=={'init','add','remove','edit','done','reopen','restore','status','plan','select','defer','undefer','sync','check','compare'}
+    return dict(passed=True,records=records)

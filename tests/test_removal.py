@@ -167,7 +167,7 @@ class RemovalTests(ProductCase):
         self.setup_tasks()
         change_state(self.root, 'select', ident='01.01')
         before = self.files()
-        result = json.loads(self.cli('remove', '01.01', '--dry-run', '--json').stdout)
+        result = json.loads(self.cli('remove', '01.01', '--dry-run', '--json').stdout)['data']
         self.assertTrue(result['dry_run'])
         self.assertTrue(result['cleared_current'])
         self.assertEqual(result['removed'], ['01.01'])
@@ -181,13 +181,13 @@ class RemovalTests(ProductCase):
         self.cli('remove', '01.01')
         self.cli('add', '01.01', '--title', 'Cannot recycle', expected=2)
         self.assertEqual(before, self.files())
-        status = json.loads(self.cli('status', '01.01', '--json').stdout)
+        status = json.loads(self.cli('status', '01.01', '--json').stdout)['data']
         self.assertEqual(status['status'], 'removed')
         self.assertEqual(status['title'], 'First')
         self.assertIn('Status: removed', self.cli('status', '01.01').stdout)
         self.assertIn('First acceptance criteria.', self.cli('status', '01.01', '--context').stdout)
         self.assertEqual(before, self.files())
-        self.assertEqual(json.loads(self.cli('status', '--json').stdout)['removed'], 1)
+        self.assertEqual(json.loads(self.cli('status', '--json').stdout)['data']['removed'], 1)
 
     def test_mixed_already_retired_and_live_items(self):
         self.setup_tasks()

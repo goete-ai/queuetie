@@ -7,8 +7,11 @@ view. `DONE.md` is a completion journal whose existing notes are preserved.
 This source bundle tracks its own work: see [the live catalogue](TASKS.md),
 [remaining work](TODO.md), and [the contributor workflow](docs/BACKLOG.md).
 Sequence support, journal integrity, explicit lifecycle correction, and searchable
-catalogue discovery, automatic IDs, piped text, and explicit editor authoring are implemented.
-The remaining usability roadmap stays pending in the live queue.
+catalogue discovery, automatic IDs, piped text, explicit editor authoring, and
+Git-independent waiting are implemented. Version 0.10.0 adds
+[structured CLI results](docs/CLI-CONTRACT.md), [safe previews](docs/PREVIEWS.md),
+[project defaults](docs/DEFAULTS.md), and [optional Bash completion](docs/SHELL-COMPLETION.md).
+Platform acceptance and optional follow-ups remain in the live queue.
 
 ## Quick start
 
@@ -106,7 +109,7 @@ directory**, rather than unexpectedly initializing an enclosing project.
 ### Capture without bookkeeping
 
 ```bash
-queuetie add --title "Write instructions"          # defaults to group 01
+queuetie add --title "Write instructions"          # built-in default group is 01
 queuetie add --group 04 --title "A grouped task"   # choose a numeric group
 queuetie add --parent 04.01 --title "A child"      # numbering, not a dependency
 printf '%s\n' 'Acceptance criteria.' | queuetie add --title "Piped" --description-file -
@@ -134,7 +137,7 @@ queuetie edit 01.01 --clear-unit
 ```
 
 Smaller priority numbers are more urgent; priorities are nonnegative integers,
-with new tasks defaulting to 100. Unspecified fields are retained. A task's ID
+with new tasks using the project default (built-in: 100). Unspecified fields are retained. A task's ID
 and completion checkbox are not ordinary editable fields. Invalid dependencies,
 cycles, malformed metadata, and conflicting joint work units fail before
 publication. `edit` permits clarification of completed definitions, but does not
@@ -378,7 +381,7 @@ adopted, removed, or modified.
 ```bash
 python3 scripts/test.py                   # Run the bundled suite.
 queuetie check                           # Validate canonical files and dependencies.
-queuetie check --generated               # Also verify the default 10-unit TODO view.
+queuetie check --generated               # Verify the configured TODO forecast (built-in: 10 units).
 queuetie sync --next 20
 queuetie check --generated --next 20      # Match an explicitly longer forecast.
 ```

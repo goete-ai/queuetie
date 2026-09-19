@@ -51,9 +51,9 @@ class EditorRevision:
                 (self.root, self.operation, self.ident, self.sequence),
                 'editor revision belongs to a different operation or target')
         require(tracker.config.raw == self.config and tracker.policy_bytes == self.policy,
-                'project configuration or policy changed during editor session; review before retrying')
+                'project configuration or policy changed during editor session; review before retrying', code='conflict')
         require(_signature(tracker, ident, sequence) == self.signature,
-                f'{ident or "new item"}: target changed during editor session; review the saved draft and retry')
+                f'{ident or "new item"}: target changed during editor session; review the saved draft and retry', code='conflict')
 
 
 @dataclass
@@ -61,12 +61,23 @@ class EditorDraft:
     path: Path
     revision: EditorRevision
     text: str = ''
+    editor_output: Path | None = None
+
+    def replay_diagnostics(self):
+        if self.editor_output is not None:
+            # Stream only after publication; a failure must retain one JSON
+            # error on redirected stderr, not an unparseable diagnostic prefix.
+            with self.editor_output.open(encoding='utf-8', errors='replace') as stream:
+                shutil.copyfileobj(stream, sys.stderr)
 
     def discard(self):
         shutil.rmtree(self.path.parent)
 
     def retained_error(self, error):
-        return TaskError(f'{error}; draft retained at {self.path}')
+        return TaskError(f'{error}; draft retained at {self.path}',
+                         code=getattr(error, 'code', 'io_error' if isinstance(error, OSError) else 'invalid_data'),
+                         details={**getattr(error, 'details', {}), 'draft_path': str(self.path),
+                                  **({'editor_output_path': str(self.editor_output)} if self.editor_output else {})})
 
 
 def _read_draft(path: Path) -> str:
@@ -79,7 +90,7 @@ def _read_draft(path: Path) -> str:
 
 
 def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
-                   parent=None, include_optional=False) -> EditorDraft:
+                   parent=None, include_optional=False, json_mode=False) -> EditorDraft:
     """Capture one target, edit without locks, return text plus its revision token.
 
     On failure, an existing draft stays in its private directory; the error names
@@ -100,10 +111,10 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
         from .sequences import SEQUENCE_ID
         require(isinstance(ident, str) and re.fullmatch(SEQUENCE_ID, ident), 'invalid sequence name')
     if operation == 'add':
-        require(ident not in items, f'duplicate {"sequence" if sequence else "task"} {ident}')
+        require(ident not in items, f'duplicate {"sequence" if sequence else "task"} {ident}', code='conflict')
         if not sequence:
             require(ident is None or isinstance(ident, str) and re.fullmatch(ID, ident), 'invalid numbered task ID')
-            require(ident not in tracker.state.get('removed', {}), f'{ident} is a retired ID')
+            require(ident not in tracker.state.get('removed', {}), f'{ident} is a retired ID', code='conflict')
             require(ident is None or group is None and parent is None,
                     'explicit ID cannot be combined with group or parent')
             if ident is None:
@@ -111,12 +122,12 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
                 allocate_id(tracker, group=group, parent=parent)  # validate selectors; do not reserve
         seed = ''
     else:
-        require(ident in items, f'unknown {"sequence" if sequence else "task"} {ident}')
+        require(ident in items, f'unknown {"sequence" if sequence else "task"} {ident}', code='unknown_identity')
         if operation == 'done':
             task = tracker.tasks[ident]
-            require(not task.done, f'{ident} is already complete; editor authoring cannot amend its evidence')
-            require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work')
-            require(not tracker.blockers(task.key), f'{ident} has unmet prerequisites')
+            require(not task.done, f'{ident} is already complete; editor authoring cannot amend its evidence', code='conflict')
+            require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work', code='conflict')
+            require(not tracker.blockers(task.key), f'{ident} has unmet prerequisites', code='unmet_prerequisites')
             seed = ''  # Past evidence is never recycled as a new completion claim.
         else:
             seed = items[ident].description
@@ -135,11 +146,20 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
         # Shell syntax is parsed only into argv, not evaluated. A GUI editor can
         # run without a terminal; terminal-only editors report their own errors.
         # Keep JSON stdout clean even when the editor writes diagnostics there.
-        completed = subprocess.run([*argv, str(draft.path)], stdout=sys.stderr, check=False)
+        if json_mode and not sys.stderr.isatty():
+            # Capture both descriptors when stderr is a machine-readable pipe.
+            # Interactive terminal editors retain the original TTY behavior.
+            draft.editor_output = directory / 'editor-output.log'
+            with draft.editor_output.open('xb') as diagnostics:
+                os.fchmod(diagnostics.fileno(), 0o600)
+                completed = subprocess.run([*argv, str(draft.path)], stdout=diagnostics,
+                                           stderr=diagnostics, check=False)
+        else:
+            completed = subprocess.run([*argv, str(draft.path)], stdout=sys.stderr, check=False)
         require(completed.returncode == 0, f'editor exited with status {completed.returncode}; no publication attempted')
         draft.text = _read_draft(draft.path)
         return draft
     except KeyboardInterrupt as error:
-        raise draft.retained_error('editor cancelled; no publication attempted') from error
+        raise draft.retained_error(TaskError('editor cancelled; no publication attempted', code='interrupted')) from error
     except (TaskError, OSError, UnicodeError) as error:
         raise draft.retained_error(error) from error

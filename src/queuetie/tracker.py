@@ -46,13 +46,13 @@ class Tracker:
         self.state = read_json(path) if state is None else state
         self.validate_state()
         require(not self.state.get('pending_completion') or _allow_pending_completion,
-                'interrupted completion is pending; run queuetie sync or retry the same done command')
+                'interrupted completion is pending; run queuetie sync or retry the same done command', code='recovery_pending')
         correction = self.state.get('pending_lifecycle')
         require(not correction or _allow_pending_lifecycle,
-                'interrupted lifecycle operation is pending; run queuetie sync or retry the same command')
+                'interrupted lifecycle operation is pending; run queuetie sync or retry the same command', code='recovery_pending')
         pending = self.state.get('pending_removal')
         require(not pending or _allow_pending_removal,
-                'interrupted removal is pending; run queuetie sync or retry the same remove command')
+                'interrupted removal is pending; run queuetie sync or retry the same remove command', code='recovery_pending')
         overlap = self.tasks.keys() & self.state.get('removed', {}).keys()
         require(not overlap or pending and overlap <= set(pending['tasks']) or
                 correction and correction['event']['operation'] == 'restore' and overlap == {correction['event']['task']},
@@ -76,7 +76,7 @@ class Tracker:
             if task.gate and task.done:
                 missing = [x for x, kinds in self.edges[task.id].items()
                            if x not in self.done]
-                require(not missing, f'{task.id}: completed gate has unfinished members {missing}; reopen the affected gate')
+                require(not missing, f'{task.id}: completed gate has unfinished members {missing}; reopen the affected gate', code='unmet_prerequisites')
 
     def reopen_impact(self, ident):
         from .impact import reopen_impact
@@ -120,7 +120,7 @@ class Tracker:
                         'invalid pending removal catalogue hash')
         require(isinstance(value['deferrals'], dict), 'deferrals must be an object')
         for ident, entry in value['deferrals'].items():
-            require(ident in self.tasks, f'deferral references unknown task {ident}')
+            require(ident in self.tasks, f'deferral references unknown task {ident}', code='unknown_identity')
             self.validate_deferral(ident, entry, history=True)
         require(value['current'] is None or isinstance(value['current'], dict) and bool(value['current']),
                 'current must be null or a selection record')
@@ -211,7 +211,7 @@ class Tracker:
                     other = self.tasks[target].key
                     if other == key:
                         require('after' not in kinds and not any(k.startswith('sequence ') for k in kinds),
-                                f'{ident}: durable ordering inside joint unit conflicts with {target}')
+                                f'{ident}: durable ordering inside joint unit conflicts with {target}', code='conflict')
                     else:
                         graph[key][other] = (ident, target, kinds)
         visiting, visited, chain = set(), set(), []
@@ -284,7 +284,8 @@ class Tracker:
                 rows.append({'unit': key, 'tasks': members, 'deferrals': self.unit_deferrals(key)})
         return rows
 
-    def plan(self, count=10):
+    def plan(self, count=None):
+        count = self.config.defaults['forecast_length'] if count is None else count
         require(type(count) is int and count > 0, 'next count must be positive')
         done = set(self.done); entries = []; remaining = ''
         current = self.active(); active_key = self.tasks[current['task']].key if current else None
@@ -356,7 +357,7 @@ class Tracker:
                 'optional_included': self.include_optional}
 
     def _task_detail(self, ident):
-        require(ident in self.tasks, f'unknown task {ident}')
+        require(ident in self.tasks, f'unknown task {ident}', code='unknown_identity')
         task = self.tasks[ident]
         return {'task': ident, 'title': task.title, 'complete': task.done,
                 'enabled': self.enabled(ident), 'priority': task.metadata['priority'],
@@ -367,7 +368,7 @@ class Tracker:
                 'deferrals': self.unit_deferrals(task.key)}
 
     def _task_context(self, ident):
-        require(ident in self.tasks, f'unknown task {ident}')
+        require(ident in self.tasks, f'unknown task {ident}', code='unknown_identity')
         task = self.tasks[ident]
         members = [{**self._task_detail(member), 'definition': self.tasks[member].body}
                    for member in self.units[task.key]]
@@ -391,7 +392,7 @@ class Tracker:
         """Inspect named ordering, without modifying state or selecting any work."""
         if ident is None:
             return {'sequences': [self.sequence_status(key) for key in self.sequences]}
-        require(ident in self.sequences, f'unknown sequence {ident}')
+        require(ident in self.sequences, f'unknown sequence {ident}', code='unknown_identity')
         sequence = self.sequences[ident]
         members = [self.status(item) for item in sequence.items]
         pending = [member for member in members if not member['complete']]
@@ -401,7 +402,7 @@ class Tracker:
                 'pending': len(pending), 'next': pending[0]['task'] if pending else None,
                 'status': 'empty' if not members else pending[0]['status'] if pending else 'done'}
 
-    def markdown(self, count=10):
+    def markdown(self, count=None):
         from .rendering import render_todo
         return render_todo(self, count)
 

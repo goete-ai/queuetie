@@ -28,7 +28,7 @@ class DiscoveryTests(ProductCase):
         return Tracker(self.root)
 
     def report(self, *args):
-        return json.loads(self.cli('status', *args, '--json').stdout)
+        return json.loads(self.cli('status', *args, '--json').stdout)['data']
 
     def ids(self, report):
         return [r['task'] for r in report['items']]
@@ -118,7 +118,7 @@ class DiscoveryTests(ProductCase):
         self.assertIn('1 displayed / 4 matched / 7 total', human)
         self.assertIn('--offset 1', human)
         self.assertIn('Parser repairs', human)
-        self.assertEqual(self.report('--state', 'removed'), json.loads(self.cli('--json', 'status', '--state', 'removed').stdout))
+        self.assertEqual(self.report('--state', 'removed'), json.loads(self.cli('--json', 'status', '--state', 'removed').stdout)['data'])
 
     def test_unknown_group_and_bad_values_fail_without_writes(self):
         self.populate()

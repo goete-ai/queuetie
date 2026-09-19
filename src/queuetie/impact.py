@@ -27,7 +27,7 @@ def reverse_dependencies(tracker):
 
 def dependant_paths(tracker, ident, *, reverse=None):
     """One deterministic shortest path to each dependant; internal edges are not barriers."""
-    require(isinstance(ident, str) and ident in tracker.tasks, f'unknown live task {ident}')
+    require(isinstance(ident, str) and ident in tracker.tasks, f'unknown live task {ident}', code='unknown_identity')
     reverse = reverse_dependencies(tracker) if reverse is None else reverse
     paths = {ident: []}
     queue = deque([ident])
@@ -42,8 +42,8 @@ def dependant_paths(tracker, ident, *, reverse=None):
 
 
 def reopen_impact(tracker, ident):
-    require(isinstance(ident, str) and ident in tracker.tasks, f'unknown live task {ident}')
-    require(ident in tracker.done, f'{ident} is not complete; there is no completion to reopen')
+    require(isinstance(ident, str) and ident in tracker.tasks, f'unknown live task {ident}', code='unknown_identity')
+    require(ident in tracker.done, f'{ident} is not complete; there is no completion to reopen', code='conflict')
     paths = dependant_paths(tracker, ident)
     affected = [dict(task=key, title=task.title, direct=len(paths[key]) == 1,
                      path=paths[key], optional=task.group in tracker.optional_groups)
@@ -78,4 +78,4 @@ def require_decisions(impact, also):
     require(result['can_apply'], 'reopen requires exact affected-item decisions; missing --also: ' +
             (', '.join(result['missing_decisions']) or 'none') + '; unexpected: ' +
             (', '.join(result['unexpected_decisions']) or 'none') +
-            ('. Relationships: ' + relationships if relationships else ''))
+            ('. Relationships: ' + relationships if relationships else ''), code='conflict')

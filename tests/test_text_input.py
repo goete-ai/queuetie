@@ -39,7 +39,7 @@ class TextInputTests(ProductCase):
         once=self.files()
         self.pipe(['done','01.01','--message-file','-'],text)
         self.assertEqual(once,self.files())
-        history=json.loads(self.cli('status','01.01','--history','--json').stdout)
+        history=json.loads(self.cli('status','01.01','--history','--json').stdout)['data']
         self.assertIn('Evidence café\r\nSecond 雪',json.dumps(history,ensure_ascii=False).replace('\\r','\r').replace('\\n','\n'))
         self.assertIn(b'Evidence caf\xc3\xa9\r\nSecond', (self.root/'DONE.md').read_bytes())
         self.cli('check','--generated','--strict-evidence')

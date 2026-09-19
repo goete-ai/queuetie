@@ -1,0 +1,150 @@
+"""Read-only Bash completion lookup. Never dispatch a task operation or bootstrap a venv."""
+from __future__ import annotations
+import argparse
+from pathlib import Path
+import sys
+
+# Run the packaged helper by its absolute path using Python -I -B. Resolve only
+# this installation's package, never a module in the user's current project.
+if __name__ == '__main__' and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from queuetie.shell_completion import main
+    raise SystemExit(main())
+
+from .cli import build_parser, COMMANDS
+from .config import discover_root
+from .errors import TaskError
+from .tracker import Tracker
+
+
+def _options(parser):
+    return {name: action for action in parser._actions for name in action.option_strings}
+
+
+def _context(words):
+    parser = build_parser()
+    commands = next(a.choices for a in parser._actions if isinstance(a, argparse._SubParsersAction))
+    command, values, positional, expected, literal = None, {}, [], None, False
+    options = _options(parser)
+    for word in words:
+        if expected is not None:
+            # nargs '*' and '+' continue until the next option; scalar options
+            # consume one word, including a title which happens to name a verb.
+            if expected.nargs not in ('*', '+') or not word.startswith('-'):
+                if expected.nargs in ('*', '+'):
+                    values[expected.dest].append(word)
+                else:
+                    values[expected.dest] = word
+                    expected = None
+                continue
+            expected = None
+        if word == '--' and not literal:
+            literal = True
+        elif not literal and word.startswith('-'):
+            key, sep, value = word.partition('=')
+            action = options.get(key)
+            if action is None:
+                return None
+            if action.nargs == 0:
+                if sep: return None
+                values[action.dest] = True
+            elif sep:
+                values[action.dest] = [value] if action.nargs in ('*', '+') else value
+            else:
+                values[action.dest] = [] if action.nargs in ('*', '+') else None
+                expected = action
+        elif command is None:
+            if word not in commands: return None
+            command = word
+            options = _options(commands[command])
+        else:
+            positional.append(word)
+    return command, values, positional, expected, literal, options
+
+
+def suggest(words):
+    """Words exclude executable name and include the current (possibly empty) word."""
+    if not words: words = ['']
+    current = words[-1]
+    context = _context(words[:-1])
+    if context is None: return []
+    command, values, positional, expected, literal, options = context
+    prefix = ''
+    if not literal and current.startswith('--') and '=' in current:
+        name, current = current.split('=', 1)
+        expected = options.get(name)
+        if expected is None or expected.nargs == 0: return []
+        prefix = name + '='
+    elif not literal and current.startswith('-'):
+        names = list(options)
+        if values.get('sequence'):
+            forbidden = {'priority','requires','after','unit','clear_unit','in_sequence','group','parent',
+                         'include_optional','context','history','impact','dependencies','all','search','state',
+                         'min_priority','max_priority','sort','limit','offset','allow_done'}
+            names = [n for n in names if options[n].dest not in forbidden]
+        else:
+            names = [n for n in names if options[n].dest != 'items']
+        return sorted(n for n in names if n.startswith(current))
+    if expected is not None and expected.choices:
+        candidates = list(expected.choices)
+    elif command is None and expected is None:
+        candidates = list(COMMANDS)
+    else:
+        dest = expected.dest if expected is not None else 'task'
+        identity_fields = {'task','items','also','requires','after','parent','in_sequence','unit','group','optional_group'}
+        if dest not in identity_fields: return []
+        if dest == 'task' and command == 'add': return []  # A new identity, never an existing task/name.
+        if dest == 'task' and command in {'init','plan','sync','check','compare'}: return []
+        if dest == 'task' and positional and (command != 'remove' or values.get('sequence')): return []
+        if dest == 'task' and command == 'status' and any(k in values for k in
+                ('all','search','state','group','min_priority','max_priority','sort','limit','offset')): return []
+        root = Path(values['root']) if values.get('root') is not None else discover_root()
+        tracker = Tracker(root, include_optional=bool(values.get('include_optional')))
+        if dest == 'in_sequence' or dest == 'task' and values.get('sequence'):
+            candidates = list(tracker.sequences)
+        elif dest in {'group','optional_group'}:
+            candidates = sorted({t.group for t in tracker.tasks.values()} | set(tracker.optional_groups) |
+                                {tracker.config.defaults['group']})
+        elif dest == 'unit':
+            candidates = sorted({t.metadata['unit'] for t in tracker.tasks.values() if t.metadata['unit']})
+        elif dest == 'also':
+            candidates = tracker.reopen_impact(positional[0])['required_also'] if positional else []
+        elif dest in {'items','requires','after','parent'}:
+            candidates = [i for i,t in tracker.tasks.items() if dest != 'parent' or not t.gate]
+            if dest in {'requires','after'}:
+                candidates += sorted({'G'+t.group for t in tracker.tasks.values() if t.gate})
+                candidates = [i for i in candidates if i not in positional]
+        elif command == 'restore':
+            candidates = list(tracker.state.get('removed', {}))
+        elif command == 'undefer':
+            candidates = list(tracker.state['deferrals'])
+        else:
+            candidates=[]
+            for ident, task in tracker.tasks.items():
+                enabled = tracker.enabled(ident)
+                if command == 'select' and not tracker.status(ident)['selectable']: continue
+                if command == 'done' and (task.done or not enabled or tracker.blockers(task.key)): continue
+                if command == 'reopen' and (not task.done or not enabled): continue
+                if command == 'remove' and task.done and not values.get('allow_done'): continue
+                if command == 'defer':
+                    active = tracker.active()
+                    if task.done or not enabled or active and tracker.tasks[active['task']].key == task.key: continue
+                candidates.append(ident)
+            if command == 'status': candidates.extend(tracker.state.get('removed', {}))
+        used = values.get(dest, []) if expected is not None and expected.nargs in ('*','+') else positional
+        candidates = [c for c in candidates if c not in used]
+    return [prefix+c for c in candidates if c.startswith(current)]
+
+
+def main(argv=None):
+    try:
+        for candidate in suggest(list(sys.argv[1:] if argv is None else argv)):
+            print(candidate)
+    except (TaskError, OSError, UnicodeError, ValueError):
+        # A partial or corrupt project is not permission to initialize or recover.
+        return 0
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

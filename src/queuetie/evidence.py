@@ -15,10 +15,10 @@ def completion_evidence(done_text, task, payload, head, *, cycle, recorded_at,
         entry = matches[0]
         require(entry.task == task.id and entry.digest == digest and entry.payload == payload and
                 entry.head == head and entry.recorded_at == recorded_at,
-                f'{done_name}: recorded evidence for {task.id} was altered or conflicts with this cycle')
+                f'{done_name}: recorded evidence for {task.id} was altered or conflicts with this cycle', code='conflict')
         return done_text, True
     require(not task.done, f'{task.id} is already complete with different or legacy evidence; '
-            'review the existing record, or explicitly reopen the task before recording a new completion')
+            'review the existing record, or explicitly reopen the task before recording a new completion', code='conflict')
     opening = f'<!-- task-completion: {task.id} cycle={cycle} {digest} -->\n'
     closing = f'<!-- /task-completion: {task.id} cycle={cycle} {digest} -->'
     history = f'Recorded at HEAD `{head}`.' if head else 'Recorded without Git history.'

@@ -59,9 +59,9 @@ def _fold(text: str) -> str:
 
 
 def _choices(values, name, allowed):
-    require(isinstance(values, (list, tuple)), f'{name} must be a list of values')
+    require(isinstance(values, (list, tuple)), f'{name} must be a list of values', code='invalid_arguments')
     require(all(isinstance(v, str) and v in allowed for v in values),
-            f'unknown {name}; choose from {", ".join(sorted(allowed))}')
+            f'unknown {name}; choose from {", ".join(sorted(allowed))}', code='invalid_arguments')
     return sorted(set(values))
 
 
@@ -73,26 +73,26 @@ def inventory(tracker, *, search=None, states=(), groups=(), min_priority=None,
     Pagination is a stable slice of this snapshot, not a persistent cursor.
     """
     require(search is None or isinstance(search, str) and bool(search.strip()),
-            'search must be a nonempty literal phrase')
+            'search must be a nonempty literal phrase', code='invalid_arguments')
     states = _choices(states, 'lifecycle state', ('pending', 'done', 'removed'))
     require(isinstance(groups, (list, tuple)) and
             all(isinstance(g, str) and re.fullmatch(r'[0-9]{2}', g) for g in groups),
-            'group must be an ASCII two-digit ID')
+            'group must be an ASCII two-digit ID', code='invalid_arguments')
     groups = sorted(set(groups))
     for name, value in (('minimum priority', min_priority), ('maximum priority', max_priority)):
-        require(value is None or type(value) is int and value >= 0, f'{name} must be a nonnegative integer')
+        require(value is None or type(value) is int and value >= 0, f'{name} must be a nonnegative integer', code='invalid_arguments')
     require(min_priority is None or max_priority is None or min_priority <= max_priority,
-            'minimum priority must not exceed maximum priority')
-    require(sort in ('catalogue', 'id', 'priority', 'title'), 'unknown inventory sort')
-    require(limit is None or type(limit) is int and limit > 0, 'limit must be a positive integer')
-    require(type(offset) is int and offset >= 0, 'offset must be a nonnegative integer')
+            'minimum priority must not exceed maximum priority', code='invalid_arguments')
+    require(sort in ('catalogue', 'id', 'priority', 'title'), 'unknown inventory sort', code='invalid_arguments')
+    require(limit is None or type(limit) is int and limit > 0, 'limit must be a positive integer', code='invalid_arguments')
+    require(type(offset) is int and offset >= 0, 'offset must be a nonnegative integer', code='invalid_arguments')
     archived = tracker.state.get('removed', {})
     ordered = [*tracker.tasks, *sorted(archived, key=lambda ident:
                (archived[ident]['removed_at'], task_id_key(ident)))]
     rows = [item_record(tracker, ident) for ident in ordered]
     totals = {state: sum(row['state'] == state for row in rows) for state in ('pending', 'done', 'removed')}
     known_groups = {row['group'] for row in rows}
-    require(set(groups) <= known_groups, 'unknown group(s): ' + ', '.join(sorted(set(groups) - known_groups)))
+    require(set(groups) <= known_groups, 'unknown group(s): ' + ', '.join(sorted(set(groups) - known_groups)), code='unknown_identity')
     phrase = _fold(search) if search is not None else None
     matches = [row for row in rows if
                (not states or row['state'] in states) and

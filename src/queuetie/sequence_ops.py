@@ -20,7 +20,7 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
     require(operation in {'add', 'edit', 'remove'}, 'invalid sequence operation')
     require(isinstance(ident, str) and re.fullmatch(SEQUENCE_ID, ident),
             'sequence ID must be lowercase kebab-case, such as trust-and-correction')
-    require(not dry_run or operation == 'remove', 'sequence dry-run is available for remove')
+    require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
     require(description is None or description_file is None, 'choose description or description file, not both')
     require(items is None or isinstance(items, (list, tuple)), 'sequence items must be a list of task IDs')
     if operation == 'remove':
@@ -38,7 +38,8 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
         text = tracker.catalogue_text
         exists = ident in tracker.sequences
         require(not exists if operation == 'add' else exists,
-                f'duplicate sequence {ident}' if operation == 'add' else f'unknown sequence {ident}')
+                f'duplicate sequence {ident}' if operation == 'add' else f'unknown sequence {ident}',
+                code='conflict' if operation == 'add' else 'unknown_identity')
         if source is not None:
             source.validate(tracker.config)
             description = source.text
@@ -78,12 +79,18 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
         active = updated.active()
         if active:
             require(not updated.blockers(updated.tasks[active['task']].key),
-                    'sequence change would block active work; clear its selection explicitly first')
+                    'sequence change would block active work; clear its selection explicitly first', code='conflict')
+        outputs = [(updated.config.tasks, text), (updated.config.todo, updated.markdown())]
         if not dry_run:
-            _publish(updated, files, [(updated.config.tasks, text), (updated.config.todo, updated.markdown())])
+            _publish(updated, files, outputs)
         report = {'operation': operation, 'result': 'ok', 'sequence': ident, 'dry_run': dry_run}
         if operation == 'remove':
             report.update(items=list(tracker.sequences[ident].items), tasks_preserved=True, done_preserved=True)
         else:
             report.update(updated.sequence_status(ident))
+        if dry_run:
+            from .preview import describe
+            report.update(describe(tracker, updated, outputs, operation=operation, sequence=ident,
+                          tasks=list(dict.fromkeys([*(tracker.sequences[ident].items if ident in tracker.sequences else ()),
+                                                   *(updated.sequences[ident].items if ident in updated.sequences else ())]))))
         return updated, report

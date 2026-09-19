@@ -1,0 +1,78 @@
+"""Explain an already validated proposal without reserving identities or writing files."""
+from __future__ import annotations
+from copy import deepcopy
+import difflib
+from .catalogue import read_tasks
+
+
+def _record(tracker, ident):
+    task = tracker.tasks.get(ident)
+    if task is None:
+        archived = tracker.state.get('removed', {}).get(ident)
+        if archived is None:
+            return None
+        task = read_tasks(tracker.config.tasks, text=archived['block'])[ident]
+        state = 'removed'
+    else:
+        state = 'done' if task.done else 'pending'
+    return {'title': task.title, 'description': task.description,
+            **deepcopy(task.metadata), 'state': state,
+            'sequence': tracker.sequence_membership.get(ident)}
+
+
+def _edges(tracker):
+    return {(owner, target, kind) for owner, targets in tracker.edges.items()
+            for target, kinds in targets.items() for kind in kinds}
+
+
+def describe(before, after, outputs, *, operation, tasks=(), sequence=None, completion=None):
+    """The caller supplies the *same* proposed generation used by execution.
+
+    UUIDs and timestamps can be created in memory for full proposal validation;
+    they are intentionally not promises, receipts or externally usable IDs.
+    """
+    ids = list(dict.fromkeys([*before.tasks, *after.tasks,
+                             *before.state.get('removed', {}), *after.state.get('removed', {})]))
+    fields = {}
+    eligibility = []
+    for ident in ids:
+        old, new = _record(before, ident), _record(after, ident)
+        delta = {key: {'before': old.get(key) if old else None, 'after': new.get(key) if new else None}
+                 for key in dict.fromkeys([*(old or {}), *(new or {})])
+                 if (old.get(key) if old else None) != (new.get(key) if new else None)}
+        if delta:
+            fields[ident] = delta
+        old_status = before.status(ident)['status'] if old else None
+        new_status = after.status(ident)['status'] if new else None
+        if old_status != new_status:
+            eligibility.append({'task': ident, 'before': old_status, 'after': new_status})
+    sequences = {}
+    for name in dict.fromkeys([*before.sequences, *after.sequences]):
+        def value(tracker):
+            s = tracker.sequences.get(name)
+            return None if s is None else dict(title=s.title, description=s.description, items=list(s.items))
+        old, new = value(before), value(after)
+        if old != new:
+            sequences[name] = {'before': old, 'after': new}
+    old_edges, new_edges = _edges(before), _edges(after)
+    def edge_rows(edges):
+        return [dict(task=owner, prerequisite=target, kind=kind) for owner, target, kind in sorted(edges)]
+    # Final outputs only: intermediate recovery receipts are not proposed user data.
+    files = {p: text for p, text in outputs}
+    result = dict(operation=operation, dry_run=True, can_apply=True, tasks=list(tasks),
+                  fields=fields, sequences=sequences,
+                  selection={'before': deepcopy(before.state['current']), 'after': deepcopy(after.state['current'])},
+                  files=[{'path': str(p.relative_to(before.root)),
+                          'changed': before._files.get(p) != text.encode('utf-8')}
+                         for p, text in files.items()],
+                  dependencies={'added': edge_rows(new_edges-old_edges), 'removed': edge_rows(old_edges-new_edges)},
+                  eligibility_changes=eligibility,
+                  catalogue_diff=''.join(difflib.unified_diff(before.catalogue_text.splitlines(keepends=True),
+                            after.catalogue_text.splitlines(keepends=True),
+                            fromfile=before.config.names['tasks'], tofile=after.config.names['tasks'])),
+                  revalidate_on_apply=True, event_identity_reserved=False)
+    if sequence is not None:
+        result['sequence'] = sequence
+    if completion is not None:
+        result['completion'] = completion
+    return result

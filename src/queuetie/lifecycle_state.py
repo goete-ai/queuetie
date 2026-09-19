@@ -47,7 +47,7 @@ def validate_event(event, known, validate_archive):
     require(isinstance(event, dict) and set(event) == EVENT_FIELDS, 'invalid lifecycle event fields')
     op = event['operation']
     require(op in ('reopen', 'restore', 'remove'), 'invalid lifecycle operation')
-    require(isinstance(event['task'], str) and event['task'] in known, 'lifecycle event references unknown task')
+    require(isinstance(event['task'], str) and event['task'] in known, 'lifecycle event references unknown task', code='unknown_identity')
     ids = event['tasks']
     require(isinstance(ids, list) and bool(ids) and all(isinstance(i, str) and i in known for i in ids)
             and len(set(ids)) == len(ids) and ids[0] == event['task'], 'invalid lifecycle targets')
@@ -108,7 +108,7 @@ def validate_state(state, known, validate_archive):
     pending = state['pending_lifecycle']
     if pending is None:
         return
-    require(not state.get('pending_completion') and not state.get('pending_removal'), 'conflicting publication receipts')
+    require(not state.get('pending_completion') and not state.get('pending_removal'), 'conflicting publication receipts', code='conflict')
     fields = {'schema', 'event', 'edits', 'before', 'after_tasks', 'state_sha256', 'files', 'intent_sha256'}
     require(isinstance(pending, dict) and set(pending) == fields and type(pending['schema']) is int and pending['schema'] == 1,
             'invalid pending lifecycle receipt')
@@ -135,7 +135,7 @@ def validate_state(state, known, validate_archive):
                 type(edit['start']) is int and edit['start'] >= end and
                 all(isinstance(edit[k], str) and bool(edit[k]) for k in ('before', 'after')), 'invalid lifecycle edit')
         end = edit['start'] + len(edit['before'])
-    require(state_digest(state) == pending['state_sha256'], 'state changed after interrupted lifecycle operation; reconcile without overwriting history')
+    require(state_digest(state) == pending['state_sha256'], 'state changed after interrupted lifecycle operation; reconcile without overwriting history', code='conflict')
 
 
 def evidence_cutoff(state, ident):

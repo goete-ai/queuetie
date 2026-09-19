@@ -142,6 +142,61 @@
       "task": "G05.1",
       "reason": "Close the coherent waiting delivery with the completed focused, full-suite, installed-wheel and fresh-wrapper evidence before taking independent platform or polish work.",
       "at_commit": null
+    },
+    {
+      "task": "06.01",
+      "reason": "Continue the ready polish sequence: stabilize machine output before previews, defaults and completion.",
+      "at_commit": null
+    },
+    {
+      "task": "06.02",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "06.03",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "06.04",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "G06.1",
+      "reason": "Verify the combined polish delivery and installed package before the independent platform-matrix task.",
+      "at_commit": null
+    },
+    {
+      "task": "06.01",
+      "reason": "Repair the reproduced JSON/editor boundary before revalidating downstream polish delivery.",
+      "at_commit": null
+    },
+    {
+      "task": "06.01",
+      "reason": "Finish verified polish work in dependency order; reuse the final unchanged-source test evidence.",
+      "at_commit": null
+    },
+    {
+      "task": "06.02",
+      "reason": "Finish verified polish work in dependency order; reuse the final unchanged-source test evidence.",
+      "at_commit": null
+    },
+    {
+      "task": "06.03",
+      "reason": "Finish verified polish work in dependency order; reuse the final unchanged-source test evidence.",
+      "at_commit": null
+    },
+    {
+      "task": "06.04",
+      "reason": "Finish verified polish work in dependency order; reuse the final unchanged-source test evidence.",
+      "at_commit": null
+    },
+    {
+      "task": "G06.1",
+      "reason": "Finish verified polish work in dependency order; reuse the final unchanged-source test evidence.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -332,6 +387,70 @@
         "recorded_at": "2026-09-16T06:11:15+00:00",
         "head": null
       }
+    ],
+    "06.01": [
+      {
+        "cycle": "beb5aedda869430284ff215e325aead1",
+        "digest": "68203aa47b64bec7111c421e3366985422ebea153bc09eba01bac29ef71652a1",
+        "recorded_at": "2026-09-16T07:05:11+00:00",
+        "head": null
+      },
+      {
+        "cycle": "3274eaddb4004a61942940a9b08c1b84",
+        "digest": "fe95c1567f847f99b6d98bb4961c0f8349f5ac3e90d0e98649a7bdbf896fff5b",
+        "recorded_at": "2026-09-16T07:44:23+00:00",
+        "head": null
+      }
+    ],
+    "06.02": [
+      {
+        "cycle": "d0ece46bdcdf4377b31880ac67592d53",
+        "digest": "b063d6aa0bab3eb2edefbee8461229dfe0f82bb00534ebe867cb667a08bdaab6",
+        "recorded_at": "2026-09-16T07:09:39+00:00",
+        "head": null
+      },
+      {
+        "cycle": "2b4c318d76594073a996859e394ee6b8",
+        "digest": "85575e6d1f1add4af79567ac5f16887a9d0de5dd4f1f24329ee6caae0de6d017",
+        "recorded_at": "2026-09-16T07:44:27+00:00",
+        "head": null
+      }
+    ],
+    "06.03": [
+      {
+        "cycle": "189553b4110a42ef8310adae8b65b29b",
+        "digest": "c6f69357680b3b0ddcd87dc3ca9c39b821bf1d84ebe9005821de42506ae57499",
+        "recorded_at": "2026-09-16T07:11:18+00:00",
+        "head": null
+      },
+      {
+        "cycle": "843d92d5724e4ed2bc91e5d3b83fc789",
+        "digest": "cf6ad90b5bd0131231f7fcbfc6ff54dde95e640469ff1b6c0682930adbed4505",
+        "recorded_at": "2026-09-16T07:44:30+00:00",
+        "head": null
+      }
+    ],
+    "06.04": [
+      {
+        "cycle": "c80ecb97e6664e9c93db83aebadaf77c",
+        "digest": "8bfe0fed206da310ee70360c02969e938b6b09b4321d42b3c555313e4e1c6a7b",
+        "recorded_at": "2026-09-16T07:15:46+00:00",
+        "head": null
+      },
+      {
+        "cycle": "89807287d0ce4efabe40a24f6d371550",
+        "digest": "1448daff0800e61f3146f11e13a9632cc360bb814e41c82efa98e924bd46b06d",
+        "recorded_at": "2026-09-16T07:44:34+00:00",
+        "head": null
+      }
+    ],
+    "G06.1": [
+      {
+        "cycle": "85adba210af44d7a8695894038eefddb",
+        "digest": "7cd83119b32bf22f46fcb10ae4f2130a238bb6d40e9d95b1c6e3a063d4b15326",
+        "recorded_at": "2026-09-16T07:44:37+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -366,6 +485,28 @@
       "completion_counts": {
         "04.03": 1,
         "04.04": 1
+      },
+      "archives": {},
+      "source": "recorded"
+    },
+    {
+      "operation_id": "a772732909e74a79bdd40c7ee319dd83",
+      "operation": "reopen",
+      "task": "06.01",
+      "tasks": [
+        "06.01",
+        "06.02",
+        "06.03",
+        "06.04"
+      ],
+      "reason": "Integration review found editor diagnostics could contaminate redirected JSON stderr; preserve diagnostics separately before final command-contract acceptance.",
+      "recorded_at": "2026-09-16T07:19:22+00:00",
+      "head": null,
+      "completion_counts": {
+        "06.01": 1,
+        "06.02": 1,
+        "06.03": 1,
+        "06.04": 1
       },
       "archives": {},
       "source": "recorded"

@@ -13,7 +13,7 @@ def validate_journal(tracker, raw):
     for record in journal.records:
         require(record.task in known,
                 f'{name}:{record.line}: managed completion references unknown task {record.task}; '
-                'restore its catalogue or removal archive')
+                'restore its catalogue or removal archive', code='unknown_identity')
     tracked = {}
     for ident, history in tracker.state.get('completions', {}).items():
         for event in history:
@@ -39,7 +39,7 @@ def validate_journal(tracker, raw):
     return journal
 
 
-def check_project(tracker, *, generated=False, count=10, strict_evidence=False):
+def check_project(tracker, *, generated=False, count=None, strict_evidence=False):
     """Read-only validation; a historical entry never sets a current checkbox."""
     for operation in ('removal', 'completion', 'lifecycle'):
         require(not tracker.state.get('pending_' + operation),

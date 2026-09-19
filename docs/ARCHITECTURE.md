@@ -232,3 +232,20 @@ Indefinite evaluation does not walk Git ancestry. Numeric expiry follows the
 existing captured first-parent identity. Ordering puts finite deferred alternatives
 before indefinite ones; an indefinite member prevents a joint unit from acquiring
 a fake numeric expiry. Filler never updates the virtual completed-task set.
+
+## CLI polish boundary
+
+`contract.py` formats versioned stdout success and stderr failure envelopes;
+validation sites attach typed codes without matching message text. No alternate
+command vocabulary or old-output mode exists. Python return values remain native.
+
+`preview.py` explains the same in-memory generation the mutation would publish.
+Dry runs capture coherent read-only inputs and skip exclusive locking, recovery
+and publication. They never reserve task/event IDs. `config.py` validates the
+three defaults; Tracker planning/rendering resolves forecast length uniformly,
+including every recovery path. Existing configuration bytes are preserved.
+
+`shell_completion.py` is an optional line-oriented lookup helper, not a mutation
+dispatcher. Its Bash asset derives options from the normal parser and uses
+read-only snapshots for identities. It bypasses wrapper bootstrap and executes
+no task content. The helper and asset ship together in the Python package.

@@ -82,7 +82,7 @@ def publish(outputs, expected, *, writer=atomic_write, validate_paths=None):
         if validate_paths:
             validate_paths()
         require(all(optional_bytes(p) == old for p, old in expected.items()),
-                'tracker files changed during publication; inspect the changes and retry')
+                'tracker files changed during publication; inspect the changes and retry', code='conflict')
         raw = text.encode('utf-8')
         if expected.get(path) != raw:
             writer(path, text)

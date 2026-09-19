@@ -24,7 +24,7 @@ def _incoming_text(local, path):
         raw = path.read_bytes()
         if path.read_bytes() == raw:
             return raw.decode('utf-8')
-    raise TaskError(f'{path}: incoming catalogue changed repeatedly while reading; retry comparison')
+    raise TaskError(f'{path}: incoming catalogue changed repeatedly while reading; retry comparison', code='conflict')
 
 
 def compare_catalogues(local, path):

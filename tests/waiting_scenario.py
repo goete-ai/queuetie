@@ -27,7 +27,7 @@ def run_scenario(command, root, *, env=None):
         return invoke([*command, '--root', cwd, *args], cwd, expected)
 
     def row(*args, **kwargs):
-        return json.loads(run(*args, '--json', **kwargs).stdout)
+        return json.loads(run(*args, '--json', **kwargs).stdout)['data']
 
     def git(cwd, *args):
         return invoke(['git', '-c', 'user.name=Waiting Test', '-c', 'user.email=wait@example.invalid',

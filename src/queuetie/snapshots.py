@@ -77,4 +77,4 @@ def capture_project(root: Path) -> ProjectSnapshot:
             return result
         except _ChangedDuringRead:
             continue
-    raise TaskError('project files or writer lock changed repeatedly while reading; retry the inspection')
+    raise TaskError('project files or writer lock changed repeatedly while reading; retry the inspection', code='conflict')

@@ -16,7 +16,7 @@ from test_product import ProductCase, ROOT
 class AllocationTests(ProductCase):
     def test_title_only_auto_add_returns_real_identity_and_pending_view(self):
         initialize(self.root)
-        row = json.loads(self.cli('add', '--title', 'Capture café 雪', '--json').stdout)
+        row = json.loads(self.cli('add', '--title', 'Capture café 雪', '--json').stdout)['data']
         self.assertEqual(row['task'], '01.01')
         self.assertEqual(row['state'], 'pending')
         self.assertIn('TASKS.md#todo-01-01', (self.root / 'TODO.md').read_text())
@@ -88,7 +88,7 @@ class AllocationTests(ProductCase):
             for child in children:
                 out, err = child.communicate(timeout=30)
                 self.assertEqual(child.returncode, 0, out + err)
-                rows.append(json.loads(out))
+                rows.append(json.loads(out)['data'])
         finally:
             for child in children:
                 if child.poll() is None:

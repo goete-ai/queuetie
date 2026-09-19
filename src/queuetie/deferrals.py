@@ -48,7 +48,7 @@ def validate_events(state: dict, known: set[str]) -> None:
         require(isinstance(event, dict) and set(event) ==
                 {'task', 'operation', 'recorded_at', 'head', 'record'}, 'invalid deferral event fields')
         ident = event['task']
-        require(isinstance(ident, str) and ident in known, 'deferral event references unknown task')
+        require(isinstance(ident, str) and ident in known, 'deferral event references unknown task', code='unknown_identity')
         require(event['operation'] in ('defer', 'undefer'), 'invalid deferral event operation')
         require(event['head'] is None or commit_id(event['head']), 'invalid deferral event commit')
         stamp = event['recorded_at']

@@ -43,7 +43,7 @@ def main(argv=None):
                 args.log.write_text(''.join(json.dumps(row, ensure_ascii=False) + '\n' for row in records), encoding='utf-8')
             if result.returncode:
                 raise ValueError('queuetie failed; partial progress is retained for inspection: ' + result.stderr.strip())
-            return json.loads(result.stdout)
+            return json.loads(result.stdout)['data']
         optional = [s['group'] for s in data['sequences'] if s['optional']]
         run('init', *(arg for group in optional for arg in ('--optional-group', group)))
         with tempfile.TemporaryDirectory(prefix='queuetie-seed-inputs-') as directory:

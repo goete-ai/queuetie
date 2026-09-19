@@ -177,7 +177,7 @@ class DependencyInspectionTests(CatalogueCase):
     def test_cli_human_and_json_views_are_side_effect_free_and_match_snapshot(self):
         self.catalogue(task('01.01'), task('01.02', requires=['01.01']), task('01.03', requires=['01.02']))
         before = self.snapshot(); report = self.inspect('01.01')
-        self.assertEqual(json.loads(self.assert_cli_ok('status', '01.01', '--dependencies', '--json').stdout), report)
+        self.assertEqual(json.loads(self.assert_cli_ok('status', '01.01', '--dependencies', '--json').stdout)['data'], report)
         human = self.assert_cli_ok('status', '01.01', '--dependencies').stdout
         for text in ('direct', 'transitive', 'requires', 'newly selectable', 'Still waiting for: 01.02', 'Conditional newly selectable units: 01.02'):
             self.assertIn(text, human)

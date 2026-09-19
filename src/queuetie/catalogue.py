@@ -77,7 +77,7 @@ def read_tasks(path, *, metadata=True, text=None):
         if text is None:
             text = path.read_bytes().decode('utf-8')
     except (OSError, UnicodeError) as error:
-        raise TaskError(str(error)) from error
+        raise TaskError(str(error), code='io_error' if isinstance(error, OSError) else 'invalid_data') from error
     visible = structure_text(text)
     headers = list(HEADER.finditer(visible))
     require(bool(headers) or not re.search(r'^- \[|<!-- task:', visible, re.M),

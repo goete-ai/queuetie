@@ -1,6 +1,7 @@
 """Validated, locked mutations over the same catalogue used by read-only commands."""
 from __future__ import annotations
 from copy import deepcopy
+from contextlib import nullcontext
 import json
 from pathlib import Path
 import re
@@ -27,7 +28,7 @@ def _load(root, *, read_only=False):
         return tracker, dict(tracker._files)
     config = Config.load(root)
     files = snapshot(config.managed_paths())
-    require(files[config.config_file] == config.raw, 'configuration changed while reading; retry')
+    require(files[config.config_file] == config.raw, 'configuration changed while reading; retry', code='conflict')
     require(files[config.tasks] is not None, f'{config.tasks}: missing catalogue; run queuetie init')
     text = files[config.tasks].decode('utf-8')
     require(files[config.state] is not None, f'{config.state}: missing task state; run queuetie init')
@@ -58,7 +59,13 @@ def _state_text(tracker, files):
 
 def _publish(tracker, files, outputs):
     outputs = list(outputs)
-    publish(outputs, files, writer=atomic_write, validate_paths=tracker.config.validate_paths)
+    try:
+        publish(outputs, files, writer=atomic_write, validate_paths=tracker.config.validate_paths)
+    except (TaskError, OSError) as error:
+        error.details = {**getattr(error, 'details', {}), 'publication': 'may-have-started',
+                         'files': [str(p.relative_to(tracker.root)) for p, _ in outputs],
+                         'recovery': 'inspect task status; run sync for a pending receipt or stale TODO'}
+        raise
     tracker._files = {**files, **{path: text.encode('utf-8') for path, text in outputs}}
 
 
@@ -75,16 +82,16 @@ def initialize(root, *, paths=None, optional_groups=None):
     names = {**existing.names, **paths}
     require(existing.raw is None or names == existing.names,
             'project is already initialized with different paths; edit queuetie.toml explicitly')
-    config = Config(root, names, existing.raw)
+    config = Config(root, names, existing.raw, existing.defaults)
     root.mkdir(parents=True, exist_ok=True)
     with state_lock(root):
         # Another initializer may have published its configuration while we waited.
         current = Config.load(root)
         require(current.raw is None or current.names == names,
                 'project was initialized with different paths; reload its configuration')
-        config = Config(root, names, current.raw)
+        config = Config(root, names, current.raw, current.defaults)
         files = snapshot(config.managed_paths())
-        require(files[config.config_file] == config.raw, 'configuration changed during init; retry')
+        require(files[config.config_file] == config.raw, 'configuration changed during init; retry', code='conflict')
         require(files[config.tasks] is not None or
                 (files[config.state] is None and files[config.todo] is None),
                 'catalogue is missing but state or TODO already exists; restore the catalogue or choose distinct paths')
@@ -132,7 +139,7 @@ def _title(value):
     return value.strip()
 
 
-def edit_task(root, ident, *, changes=None, description_file=None, include_optional=False, expected_revision=None):
+def edit_task(root, ident, *, changes=None, description_file=None, include_optional=False, expected_revision=None, dry_run=False):
     """Replace selected fields, keeping IDs, checkboxes, other tasks, and notes intact."""
     changes = dict(changes or {})
     require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit'},
@@ -142,10 +149,11 @@ def edit_task(root, ident, *, changes=None, description_file=None, include_optio
             'choose a description or description file, not both')
     from .text_input import acquire_text
     source = acquire_text(root, description_file, 'description') if description_file is not None else None
-    with state_lock(Path(root).resolve()):
-        tracker, files = _load(root)
+    require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
+    with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
+        tracker, files = _load(root, read_only=dry_run)
         tracker.include_optional = include_optional
-        require(ident in tracker.tasks, f'unknown task {ident}')
+        require(ident in tracker.tasks, f'unknown task {ident}', code='unknown_identity')
         if expected_revision is not None:
             expected_revision.validate(tracker, operation='edit', ident=ident)
         if source is not None:
@@ -176,13 +184,17 @@ def edit_task(root, ident, *, changes=None, description_file=None, include_optio
             text = text[:start] + value + text[end:]
         updated = _updated(tracker, catalogue=text)
         require(updated.tasks.keys() == tracker.tasks.keys(), 'edit cannot add, remove, or rename task IDs')
-        _publish(updated, files, [(updated.config.tasks, text),
-                                 (updated.config.todo, updated.markdown())])
+        outputs = [(updated.config.tasks, text), (updated.config.todo, updated.markdown())]
+        if dry_run:
+            from .preview import describe
+            updated.preview = describe(tracker, updated, outputs, operation='edit', tasks=[ident])
+        else:
+            _publish(updated, files, outputs)
         return updated
 
 
-def add_task(root, ident=None, *, title, description='', description_file=None, priority=100,
-             requires=(), after=(), unit=None, in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None):
+def add_task(root, ident=None, *, title, description='', description_file=None, priority=None,
+             requires=(), after=(), unit=None, in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False):
     automatic = ident is None
     require(automatic or group is None and parent is None, 'explicit ID cannot be combined with group or parent')
     require(automatic or isinstance(ident, str) and re.fullmatch(ID, ident),
@@ -191,20 +203,22 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
     require(description_file is None or not description, 'choose description or description file, not both')
     from .text_input import acquire_text
     source = acquire_text(root, description_file, 'description') if description_file is not None else None
-    with state_lock(Path(root).resolve()):
-        tracker, files = _load(root)
+    require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
+    with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
+        tracker, files = _load(root, read_only=dry_run)
         tracker.include_optional = include_optional
         if expected_revision is not None:
             expected_revision.validate(tracker, operation='add', ident=ident)
         if automatic:
             from .allocation import allocate_id
             ident = allocate_id(tracker, group=group, parent=parent)
-        require(ident not in tracker.tasks, f'duplicate task {ident}; use edit to change an existing item')
-        require(ident not in tracker.state.get('removed', {}), f'{ident} is a retired ID; use a fresh task ID')
+        require(ident not in tracker.tasks, f'duplicate task {ident}; use edit to change an existing item', code='conflict')
+        require(ident not in tracker.state.get('removed', {}), f'{ident} is a retired ID; use a fresh task ID', code='conflict')
         if source is not None:
             source.validate(tracker.config)
             description = source.text
         description = _description(description)
+        priority = tracker.config.defaults['priority'] if priority is None else priority
         metadata = {'requires': list(requires), 'after': list(after), 'priority': priority, 'unit': unit}
         newline = '\r\n' if '\r\n' in tracker.catalogue_text else '\n'
         anchor = 'todo-' + ident.lower().replace('.', '-')
@@ -242,28 +256,38 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         require(ident in updated.tasks and len(updated.tasks) == len(tracker.tasks) + 1,
                 'new task was not parsed as a distinct canonical block')
         try:
-            _publish(updated, files, [(updated.config.tasks, text),
-                                     (updated.config.todo, updated.markdown())])
+            outputs = [(updated.config.tasks, text), (updated.config.todo, updated.markdown())]
+            if dry_run:
+                from .preview import describe
+                updated.preview = describe(tracker, updated, outputs, operation='add', tasks=[ident])
+                updated.preview['candidate_id'] = ident
+            else:
+                _publish(updated, files, outputs)
         except (OSError, TaskError) as error:
             if not automatic:
                 raise
-            raise type(error)(f'add candidate {ident}: {error}; publication may have succeeded. '
-                              f'Inspect status {ident} and run sync before adding again; '
-                              'another automatic add is a new request.') from error
+            message = (f'add candidate {ident}: {error}; publication may have succeeded. '
+                       f'Inspect status {ident} and run sync before adding again; '
+                       'another automatic add is a new request.')
+            wrapped = (TaskError(message, code=error.code) if isinstance(error, TaskError)
+                       else OSError(message))
+            wrapped.details = {**getattr(error, 'details', {}), 'candidate_id': ident,
+                               'publication': 'may-have-started', 'recovery': 'inspect status and run sync'}
+            raise wrapped from error
         # Operation result on the returned snapshot, not persistent state.
         updated.added_task = ident
         return updated
 
 
-def done_task(root, ident, *, message_file=None, message=None, no_message=False, include_optional=False, expected_revision=None):
+def done_task(root, ident, *, message_file=None, message=None, no_message=False, include_optional=False, expected_revision=None, dry_run=False):
     """Record one identified completion; exact retries never create a new cycle."""
     from .completion import record_completion
     return record_completion(root, ident, message_file=message_file, message=message,
-                             no_message=no_message, include_optional=include_optional, expected_revision=expected_revision)
+                             no_message=no_message, include_optional=include_optional, expected_revision=expected_revision, dry_run=dry_run)
 
 
 def change_state(root, operation, *, ident=None, clear=False, reason='',
-                 interval=None, indefinite=False, include_optional=False, count=10):
+                 interval=None, indefinite=False, include_optional=False, count=None):
     """Apply sync/select/defer/undefer; clear is a mode of select, not an operation."""
     require(operation in {'sync', 'select', 'defer', 'undefer'}, f'unknown state operation {operation}')
     require(type(clear) is bool, 'clear must be a boolean')
@@ -280,7 +304,7 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
     require(not clear or not reason, 'select with clear does not accept a reason')
     root = Path(root).resolve()
     with state_lock(root):
-        require(type(count) is int and count > 0, 'next count must be positive')
+        require(count is None or type(count) is int and count > 0, 'next count must be positive')
         if operation == 'sync':
             from .lifecycle import recover_lifecycle
             recover_lifecycle(root, count=count, include_optional=include_optional)
@@ -294,18 +318,18 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
         if state['current'] and state['current']['task'] in tracker.done:
             state['current'] = None
         if not clear and operation in ('select', 'defer', 'undefer'):
-            require(ident in tracker.tasks, f'unknown task {ident}')
+            require(ident in tracker.tasks, f'unknown task {ident}', code='unknown_identity')
         if not clear and operation in ('select', 'defer'):
-            require(ident not in tracker.done, f'{ident} is already complete')
-            require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work')
+            require(ident not in tracker.done, f'{ident} is already complete', code='conflict')
+            require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work', code='conflict')
         if operation == 'select' and clear:
             state['current'] = None
         elif operation == 'select':
             blockers = tracker.blockers(tracker.tasks[ident].key)
-            require(not blockers, f'{ident} has unmet prerequisites: {", ".join(x["task"] for x in blockers)}')
+            require(not blockers, f'{ident} has unmet prerequisites: {", ".join(x["task"] for x in blockers)}', code='unmet_prerequisites')
             deferrals = tracker.unit_deferrals(tracker.tasks[ident].key)
             require(not any(x['state'] == 'deferred' for x in deferrals),
-                    'remove or expire this work unit’s deferral before selecting it')
+                    'remove or expire this work unit’s deferral before selecting it', code='conflict')
             plan = tracker.plan(1)['forecast']
             recommendation = plan[0]['tasks'] if plan else []
             require(ident in recommendation or reason.strip(), 'choosing another ready task requires a brief reason')
@@ -319,7 +343,7 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
                         'commit-based deferral requires Git history with an existing HEAD')
                 active = tracker.active()
                 require(not active or tracker.tasks[active['task']].key != tracker.tasks[ident].key,
-                        'cannot defer an active work unit; finish it or explicitly clear its selection')
+                        'cannot defer an active work unit; finish it or explicitly clear its selection', code='conflict')
             from .validation import validate_journal
             from .deferrals import change
             journal = validate_journal(tracker, files[tracker.config.done])

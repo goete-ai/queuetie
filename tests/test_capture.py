@@ -11,7 +11,7 @@ class CaptureTests(ProductCase):
     def test_minimal_three_task_workflow_needs_no_git_or_metadata(self):
         self.cli('init')
         for title, ident in zip(('Draft', 'Examples', 'Publish'), ('01.01', '01.02', '01.03')):
-            data=json.loads(self.cli('add', '--title', title, '--json').stdout)
+            data=json.loads(self.cli('add', '--title', title, '--json').stdout)['data']
             self.assertEqual(data['task'], ident)
             self.assertEqual(data['priority'], 100)
             self.assertFalse(data['dependencies'])
@@ -24,15 +24,15 @@ class CaptureTests(ProductCase):
     def test_group_choice_creates_section_and_does_not_change_default(self):
         self.cli('init')
         for group in ('00', '04', '99'):
-            data=json.loads(self.cli('add', '--group', group, '--title', 'Grouped', '--json').stdout)
+            data=json.loads(self.cli('add', '--group', group, '--title', 'Grouped', '--json').stdout)['data']
             self.assertEqual(data['task'], group+'.01')
-        self.assertEqual(json.loads(self.cli('add','--title','Default','--json').stdout)['task'],'01.01')
+        self.assertEqual(json.loads(self.cli('add','--title','Default','--json').stdout)['data']['task'],'01.01')
 
     def test_child_identity_is_not_a_dependency_or_inherited_completion(self):
         initialize(self.root)
         add_task(self.root, '02.04', title='Parent')
         done_task(self.root, '02.04', message='Parent complete.')
-        child=json.loads(self.cli('add', '--parent', '02.04', '--title', 'Child', '--json').stdout)
+        child=json.loads(self.cli('add', '--parent', '02.04', '--title', 'Child', '--json').stdout)['data']
         self.assertEqual(child['task'], '02.04.01')
         self.assertEqual(child['state'], 'pending')
         self.assertTrue(child['selectable'])
@@ -73,7 +73,7 @@ class CaptureTests(ProductCase):
 
     def test_optional_group_capture_remains_excluded(self):
         self.cli('init','--optional-group','90')
-        row=json.loads(self.cli('add','--group','90','--title','Later','--json').stdout)
+        row=json.loads(self.cli('add','--group','90','--title','Later','--json').stdout)['data']
         self.assertEqual(row['task'],'90.01')
         self.assertFalse(row['enabled'])
         self.assertEqual(self.cli('plan','--id').stdout.strip(),'no_task')
@@ -84,10 +84,10 @@ class CaptureTests(ProductCase):
         self.cli('init')
         self.cli('add','--sequence','work','--title','Work')
         row=json.loads(self.cli('add','--group','04','--title','Parent',
-                                '--in-sequence','work','--json').stdout)
+                                '--in-sequence','work','--json').stdout)['data']
         self.assertEqual((row['task'],row['sequence']),('04.01','work'))
         row=json.loads(self.cli('add','--parent','04.01','--title','Child',
-                                '--in-sequence','work','--json').stdout)
+                                '--in-sequence','work','--json').stdout)['data']
         self.assertEqual(row['task'],'04.01.01')
         self.assertEqual(row['blockers'][0]['task'],'04.01')
         self.assertEqual(Tracker(self.root).sequences['work'].items,('04.01','04.01.01'))

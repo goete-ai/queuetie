@@ -269,7 +269,7 @@ class WorkflowTests(CatalogueCase):
     def test_defaults_are_ten_forecast_units_and_five_commits(self):
         self.catalogue(*(task(f'06.{i:02}') for i in range(1, 13)))
         result = self.assert_cli_ok('plan', '--json')
-        self.assertEqual(len(json.loads(result.stdout)['forecast']), 10)
+        self.assertEqual(len(json.loads(result.stdout)['data']['forecast']), 10)
         self.assert_cli_ok('defer', '06.01', '--reason', 'Waiting for related work to settle', '--for-commits', '5')
         record = self.state()['deferrals']['06.01']
         self.assertEqual(record['for_commits'], 5)
@@ -461,11 +461,11 @@ class WorkflowTests(CatalogueCase):
         self.assertTrue(result.stderr.strip())
         machine_result = self.cli('plan', '--id', '--json')
         self.assertEqual(machine_result.returncode, 0)
-        machine_plan = json.loads(machine_result.stdout)
+        machine_plan = json.loads(machine_result.stdout)['data']
         self.assertEqual([row['tasks'] for row in machine_plan['forecast']], [['06.01']])
         self.assertTrue(machine_plan['forecast'][0]['fallback'])
         self.assertEqual(machine_plan['pending_tasks'], 2)
-        plan = json.loads(self.assert_cli_ok('plan', '--json').stdout)
+        plan = json.loads(self.assert_cli_ok('plan', '--json').stdout)['data']
         self.assertEqual([row['tasks'] for row in plan['forecast']], [['06.01']])
         self.assertTrue(plan['forecast'][0]['fallback'])
         self.assertFalse(plan['forecast'][0]['ready_now'])
@@ -513,7 +513,7 @@ class WorkflowTests(CatalogueCase):
             json.dumps({'phase': 'initial', 'current_task_id': '06.99'}))
         before = self.snapshot()
         result = self.assert_cli_ok('plan', '--json')
-        self.assertIsNone(json.loads(result.stdout)['current'])
+        self.assertIsNone(json.loads(result.stdout)['data']['current'])
         self.assertEqual(self.snapshot(), before)
 
     def test_foreign_checkpoint_contents_cannot_opt_in_to_task_ownership(self):
@@ -529,7 +529,7 @@ class WorkflowTests(CatalogueCase):
                 path.write_text(json.dumps(value))
                 before = self.snapshot()
                 result = self.assert_cli_ok('plan', '--json')
-                self.assertIsNone(json.loads(result.stdout)['current'])
+                self.assertIsNone(json.loads(result.stdout)['data']['current'])
                 self.assertEqual(self.snapshot(), before)
 
     def test_compare_detects_title_only_changes_and_preserves_inputs(self):
@@ -661,7 +661,7 @@ class TaskContextTests(CatalogueCase):
         self.assertIn('Prerequisites:', json.dumps(shown['group_context']))
         self.assertIn({'label': 'the editing contract', 'target': 'doc/editing.md#dispatch'}, shown['documents'])
         self.assertIn({'label': 'the provider contract', 'target': 'doc/provider.md'}, shown['documents'])
-        machine = json.loads(self.assert_cli_ok('status', '--context', '06.01', '--json').stdout)
+        machine = json.loads(self.assert_cli_ok('status', '--context', '06.01', '--json').stdout)['data']
         self.assertEqual(machine, shown)
         human = self.assert_cli_ok('status', '--context', '06.01').stdout
         for detail in ['06.01', '06.02', '05.01', 'doc/editing.md#dispatch', 'Prerequisites:']:
@@ -672,9 +672,9 @@ class TaskContextTests(CatalogueCase):
         self.optional_policy("13")
         self.catalogue(task('06.01', done=True), task('13.01'))
         before = self.snapshot()
-        optional = json.loads(self.assert_cli_ok('status', '--context', '13.01', '--json').stdout)
+        optional = json.loads(self.assert_cli_ok('status', '--context', '13.01', '--json').stdout)['data']
         self.assertFalse(optional['members'][0]['enabled'])
-        completed = json.loads(self.assert_cli_ok('status', '--context', '06.01', '--json').stdout)
+        completed = json.loads(self.assert_cli_ok('status', '--context', '06.01', '--json').stdout)['data']
         self.assertTrue(completed['members'][0]['complete'])
         result = self.cli('status', '--context', '06.99')
         self.assertEqual(result.returncode, 2)

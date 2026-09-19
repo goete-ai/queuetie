@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.10.0
+
+- Deliver a version-1 JSON success/error contract with explicit stable failure codes,
+  preserved exit meanings, actual created IDs, and publication/draft diagnostics.
+- Add side-effect-free proposals to add/edit/done and sequence authoring; enrich
+  removal/reopen/restore previews with the same validated field/file/graph effects.
+- Persist exactly three project defaults: forecast length, new-task priority and
+  default group, with shared renderer resolution and explicit CLI precedence.
+- Ship optional parser-backed Bash completion in source and wheel distributions,
+  without bootstrapping a venv, modifying tracker files or executing task content.
+- Retain the 15 canonical verbs and state schema 6. Platform acceptance and optional
+  follow-ups remain tracked separately; no runtime dependencies were added.
+
 ## 0.9.0
 
 - Deliver 05.01: reasoned indefinite deferral is the same default in ordinary

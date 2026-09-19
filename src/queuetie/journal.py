@@ -75,7 +75,7 @@ def _provenance(context: str, location: str):
         require(re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})', head),
                 f'{location}: invalid recorded commit {head!r}')
     no_git = 'Recorded without Git history.' in context
-    require(not (head and no_git), f'{location}: conflicting commit provenance')
+    require(not (head and no_git), f'{location}: conflicting commit provenance', code='conflict')
     return recorded_at, head, 'git' if head else 'no-git' if no_git else 'unknown'
 
 
@@ -110,7 +110,7 @@ def parse_journal(text: str, *, name: str = 'DONE.md') -> Journal:
             else:
                 require(not (heading and current and sections[current].title is None),
                         f'{location}: {ident}: task heading does not match preceding anchor {current}')
-                require(ident not in sections, f'{location}: {ident}: duplicate task section or anchor')
+                require(ident not in sections, f'{location}: {ident}: duplicate task section or anchor', code='conflict')
                 if current is not None:
                     sections[current] = replace(sections[current], end=offset)
                 sections[ident] = JournalSection(ident, heading[2] if heading else None,

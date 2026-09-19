@@ -23,11 +23,11 @@ class SequenceTests(ProductCase):
     def test_empty_sequence_and_read_only_inventory(self):
         initialize(self.root)
         before = self.files()
-        self.assertEqual(json.loads(self.cli('status', '--sequence', '--json').stdout), {'sequences': []})
+        self.assertEqual(json.loads(self.cli('status', '--sequence', '--json').stdout)['data'], {'sequences': []})
         self.assertEqual(before, self.files())
         self.sequence(description='Scope and exit criteria.')
         before = self.files()
-        status = json.loads(self.cli('status', '--sequence', 'delivery', '--json').stdout)
+        status = json.loads(self.cli('status', '--sequence', 'delivery', '--json').stdout)['data']
         self.assertEqual((status['total'], status['status'], status['items']), (0, 'empty', []))
         self.assertEqual(status['description'], 'Scope and exit criteria.')
         self.cli('status', '--sequence')
@@ -89,7 +89,7 @@ class SequenceTests(ProductCase):
         edit_task(self.root, '01.02', changes={'requires': ['01.01']})
         self.sequence(items=['01.01', '01.02'])
         before = self.files()
-        preview = json.loads(self.cli('remove', '--sequence', 'delivery', '--dry-run', '--json').stdout)
+        preview = json.loads(self.cli('remove', '--sequence', 'delivery', '--dry-run', '--json').stdout)['data']
         self.assertTrue(preview['tasks_preserved'])
         self.assertEqual(before, self.files())
         self.cli('remove', '--sequence', 'delivery')

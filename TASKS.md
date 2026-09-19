@@ -548,7 +548,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-06-01"></a>
 
-- [ ] **06.01 — Specify and implement stable JSON success and error contracts**
+- [x] **06.01 — Specify and implement stable JSON success and error contracts**
 
 <!-- task: {"requires": ["01.06"], "after": [], "priority": 50, "unit": null} -->
 
@@ -567,7 +567,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-06-02"></a>
 
-- [ ] **06.02 — Provide side-effect-free previews for consequential catalogue and lifecycle changes**
+- [x] **06.02 — Provide side-effect-free previews for consequential catalogue and lifecycle changes**
 
 <!-- task: {"requires": ["06.01", "02.03"], "after": [], "priority": 50, "unit": null} -->
 
@@ -586,7 +586,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-06-03"></a>
 
-- [ ] **06.03 — Persist only useful project defaults with clear precedence**
+- [x] **06.03 — Persist only useful project defaults with clear precedence**
 
 <!-- task: {"requires": ["06.02", "04.02"], "after": [], "priority": 60, "unit": null} -->
 
@@ -605,7 +605,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-06-04"></a>
 
-- [ ] **06.04 — Ship lightweight shell completion for supported commands and identities**
+- [x] **06.04 — Ship lightweight shell completion for supported commands and identities**
 
 <!-- task: {"requires": ["06.03"], "after": [], "priority": 60, "unit": null} -->
 
@@ -624,7 +624,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-g06-1"></a>
 
-- [ ] **G06.1 — Verify the documented command contract for people and scripts**
+- [x] **G06.1 — Verify the documented command contract for people and scripts**
 
 <!-- task: {"requires": ["06.04"], "after": [], "priority": 80, "unit": null} -->
 
