@@ -92,6 +92,46 @@
       "task": "G03.1",
       "reason": "Verify the completed discovery sequence as one integrated delivery before moving to capture work.",
       "at_commit": null
+    },
+    {
+      "task": "04.01",
+      "reason": "Implement the next capture sequence: safe automatic IDs, lightweight onboarding, stdin, and explicit editor authoring.",
+      "at_commit": null
+    },
+    {
+      "task": "04.02",
+      "reason": "Wire explicit group and child identity organization into the minimal capture workflow, without adding implicit dependencies.",
+      "at_commit": null
+    },
+    {
+      "task": "04.03",
+      "reason": "Acquire piped and file-based UTF-8 authoring text before locking, preserving file-binding checks and ordinary completion validation.",
+      "at_commit": null
+    },
+    {
+      "task": "04.04",
+      "reason": "Implement explicit VISUAL/EDITOR sessions over private drafts with unlocked authoring and optimistic target/lifecycle revision checks.",
+      "at_commit": null
+    },
+    {
+      "task": "G04.1",
+      "reason": "Verify the complete delivered capture sequence through source, wrapper and isolated installation before moving to independent waiting work.",
+      "at_commit": null
+    },
+    {
+      "task": "04.03",
+      "reason": "Repair the concrete unavailable/closed stdin failure before rerunning capture acceptance.",
+      "at_commit": null
+    },
+    {
+      "task": "04.04",
+      "reason": "Revalidate editor authoring after its explicitly reopened stdin prerequisite; reuse the fresh full and input/editor test results.",
+      "at_commit": null
+    },
+    {
+      "task": "G04.1",
+      "reason": "Close the combined capture delivery checkpoint using the repaired full-suite, installed-wheel, and fresh-wrapper evidence before moving to independent waiting work.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -214,6 +254,58 @@
         "recorded_at": "2026-09-16T04:19:47+00:00",
         "head": null
       }
+    ],
+    "04.01": [
+      {
+        "cycle": "40337ff41d53423fb4c63d06b5c11016",
+        "digest": "d4a1ed5f57428c42bde572cebb3e53c55e2d1b95f08a78fdec1a96cd0666dabe",
+        "recorded_at": "2026-09-16T04:45:27+00:00",
+        "head": null
+      }
+    ],
+    "04.02": [
+      {
+        "cycle": "e4f59c35f89a44919d8def496ed469c7",
+        "digest": "b4c0f87734ba032184af479e4b40a5e753fe5d729f4af3bafca1fbf6e703b874",
+        "recorded_at": "2026-09-16T04:48:41+00:00",
+        "head": null
+      }
+    ],
+    "04.03": [
+      {
+        "cycle": "95e08f74ae5140b5b1aa891f4b86d2a7",
+        "digest": "ae433a567e0ece5fed030e164dd50e01b2f9c67537ef4022390b9d11f4677a44",
+        "recorded_at": "2026-09-16T04:51:52+00:00",
+        "head": null
+      },
+      {
+        "cycle": "a5da63ea4b1946729eacfd7defa170a8",
+        "digest": "de5d2a0627844a60be5e99616f5e0a9017594fda783116c80524a29e6275553b",
+        "recorded_at": "2026-09-16T05:12:50+00:00",
+        "head": null
+      }
+    ],
+    "04.04": [
+      {
+        "cycle": "278e10e65963441c99786745db0ecb5d",
+        "digest": "83ffd0894f2aa0a6a79a19f6661fdd617b191e2d20e54aba94cdfe23f6e2dfa4",
+        "recorded_at": "2026-09-16T04:54:45+00:00",
+        "head": null
+      },
+      {
+        "cycle": "fa8ad940c3f7489193248111849c6716",
+        "digest": "19c2ffeba040d3e131444ccecd9bc75266b928ae503e22ccc0147cc4301c3269",
+        "recorded_at": "2026-09-16T05:12:52+00:00",
+        "head": null
+      }
+    ],
+    "G04.1": [
+      {
+        "cycle": "a061a476a256483b8ffd4ff6ab33beb6",
+        "digest": "5fcf45b7b67c2b3514254318144284e6c285eb8f13a3d5bb8b9343b8ccbde412",
+        "recorded_at": "2026-09-16T05:12:53+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -230,6 +322,24 @@
       "head": null,
       "completion_counts": {
         "02.02": 1
+      },
+      "archives": {},
+      "source": "recorded"
+    },
+    {
+      "operation_id": "5fca261ec2a14950989e4ab1aa0dde85",
+      "operation": "reopen",
+      "task": "04.03",
+      "tasks": [
+        "04.03",
+        "04.04"
+      ],
+      "reason": "Gate review reproduced a traceback for --description-file - when file descriptor 0 is closed: Python exposes sys.stdin as None. Treat unavailable or already-closed standard input as a clean workflow error, retain files, and add real CLI and API regressions before accepting authoring delivery.",
+      "recorded_at": "2026-09-16T05:00:19+00:00",
+      "head": null,
+      "completion_counts": {
+        "04.03": 1,
+        "04.04": 1
       },
       "archives": {},
       "source": "recorded"

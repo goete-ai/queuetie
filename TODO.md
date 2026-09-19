@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts include still-deferred alternatives, ordered by soonest expiry, for reconsideration.
 
-**Remaining required tasks:** 16.
+**Remaining required tasks:** 11.
 **Excluded optional tasks:** 4.
 This generated snapshot may lag commits. Run `queuetie plan` for live deferral status.
 
@@ -17,16 +17,16 @@ This generated snapshot may lag commits. Run `queuetie plan` for live deferral s
 
 ## Recommended next work
 
-1. [04.01](TASKS.md#todo-04-01) — Allocate stable automatic task IDs under the existing writer lock (ready now).
-2. [04.02](TASKS.md#todo-04-02) — Make a three-task project usable without learning gates or work units (after earlier forecast work).
-3. [04.03](TASKS.md#todo-04-03) — Read description and completion-message files from standard input with dash (after earlier forecast work).
-4. [04.04](TASKS.md#todo-04-04) — Add explicit editor authoring with optimistic conflict detection (after earlier forecast work).
-5. [05.01](TASKS.md#todo-05-01) — Support indefinite reasoned deferral in ordinary and Git-backed projects (ready now).
-6. [06.01](TASKS.md#todo-06-01) — Specify and implement stable JSON success and error contracts (ready now).
-7. [06.02](TASKS.md#todo-06-02) — Provide side-effect-free previews for consequential catalogue and lifecycle changes (after earlier forecast work).
-8. [06.03](TASKS.md#todo-06-03) — Persist only useful project defaults with clear precedence (after earlier forecast work).
-9. [06.04](TASKS.md#todo-06-04) — Ship lightweight shell completion for supported commands and identities (after earlier forecast work).
-10. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (ready now).
+1. [05.01](TASKS.md#todo-05-01) — Support indefinite reasoned deferral in ordinary and Git-backed projects (ready now).
+2. [06.01](TASKS.md#todo-06-01) — Specify and implement stable JSON success and error contracts (ready now).
+3. [06.02](TASKS.md#todo-06-02) — Provide side-effect-free previews for consequential catalogue and lifecycle changes (after earlier forecast work).
+4. [06.03](TASKS.md#todo-06-03) — Persist only useful project defaults with clear precedence (after earlier forecast work).
+5. [06.04](TASKS.md#todo-06-04) — Ship lightweight shell completion for supported commands and identities (after earlier forecast work).
+6. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (ready now).
+7. [07.02](TASKS.md#todo-07-02) — Verify complete source distributions and isolated installation without bundled runtime cruft (after earlier forecast work).
+8. [G05.1](TASKS.md#todo-g05-1) — Verify consistent postponement and reconsideration behavior (after earlier forecast work).
+9. [G06.1](TASKS.md#todo-g06-1) — Verify the documented command contract for people and scripts (after earlier forecast work).
+10. [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary (after earlier forecast work).
 
 ## Temporary deferrals
 
@@ -62,13 +62,9 @@ No remaining items.
 
 ### capture — Capture and author tasks with little bookkeeping
 
-0/5 complete.
+5/5 complete.
 
-- [04.01](TASKS.md#todo-04-01) — Allocate stable automatic task IDs under the existing writer lock
-- [04.02](TASKS.md#todo-04-02) — Make a three-task project usable without learning gates or work units
-- [04.03](TASKS.md#todo-04-03) — Read description and completion-message files from standard input with dash
-- [04.04](TASKS.md#todo-04-04) — Add explicit editor authoring with optimistic conflict detection
-- [G04.1](TASKS.md#todo-g04-1) — Verify lightweight capture and composable authoring
+No remaining items.
 
 ### waiting — Postpone work without requiring Git
 

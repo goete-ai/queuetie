@@ -112,14 +112,8 @@ def initialize(root, *, paths=None, optional_groups=None):
 
 
 def _text_file(path, config, kind):
-    path = Path(path).resolve()
-    managed = [*config.managed_paths(), config.root / '.task-state.lock']
-    require(not any(path == item.resolve() or (path.exists() and item.exists() and path.samefile(item))
-                    for item in managed), f'{kind} file must be separate from tracker output files')
-    try:
-        return path.read_bytes().decode('utf-8')
-    except (OSError, UnicodeError) as error:
-        raise TaskError(f'{kind} file: {error}') from error
+    from .text_input import read_text_file
+    return read_text_file(path, config, kind)
 
 
 def _description(value):
@@ -138,7 +132,7 @@ def _title(value):
     return value.strip()
 
 
-def edit_task(root, ident, *, changes=None, description_file=None, include_optional=False):
+def edit_task(root, ident, *, changes=None, description_file=None, include_optional=False, expected_revision=None):
     """Replace selected fields, keeping IDs, checkboxes, other tasks, and notes intact."""
     changes = dict(changes or {})
     require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit'},
@@ -146,12 +140,17 @@ def edit_task(root, ident, *, changes=None, description_file=None, include_optio
     require(changes or description_file is not None, 'edit requires at least one field change')
     require(description_file is None or 'description' not in changes,
             'choose a description or description file, not both')
+    from .text_input import acquire_text
+    source = acquire_text(root, description_file, 'description') if description_file is not None else None
     with state_lock(Path(root).resolve()):
         tracker, files = _load(root)
         tracker.include_optional = include_optional
         require(ident in tracker.tasks, f'unknown task {ident}')
-        if description_file is not None:
-            changes['description'] = _text_file(description_file, tracker.config, 'description')
+        if expected_revision is not None:
+            expected_revision.validate(tracker, operation='edit', ident=ident)
+        if source is not None:
+            source.validate(tracker.config)
+            changes['description'] = source.text
         task = tracker.tasks[ident]
         text = tracker.catalogue_text
         replacements = []
@@ -182,19 +181,29 @@ def edit_task(root, ident, *, changes=None, description_file=None, include_optio
         return updated
 
 
-def add_task(root, ident, *, title, description='', description_file=None, priority=100,
-             requires=(), after=(), unit=None, in_sequence=None, include_optional=False):
-    require(isinstance(ident, str) and re.fullmatch(ID, ident),
+def add_task(root, ident=None, *, title, description='', description_file=None, priority=100,
+             requires=(), after=(), unit=None, in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None):
+    automatic = ident is None
+    require(automatic or group is None and parent is None, 'explicit ID cannot be combined with group or parent')
+    require(automatic or isinstance(ident, str) and re.fullmatch(ID, ident),
             'ID must use a stable numbered form such as 01.01, 01.01.1, or G01.1')
     title = _title(title)
     require(description_file is None or not description, 'choose description or description file, not both')
+    from .text_input import acquire_text
+    source = acquire_text(root, description_file, 'description') if description_file is not None else None
     with state_lock(Path(root).resolve()):
         tracker, files = _load(root)
         tracker.include_optional = include_optional
+        if expected_revision is not None:
+            expected_revision.validate(tracker, operation='add', ident=ident)
+        if automatic:
+            from .allocation import allocate_id
+            ident = allocate_id(tracker, group=group, parent=parent)
         require(ident not in tracker.tasks, f'duplicate task {ident}; use edit to change an existing item')
         require(ident not in tracker.state.get('removed', {}), f'{ident} is a retired ID; use a fresh task ID')
-        if description_file is not None:
-            description = _text_file(description_file, tracker.config, 'description')
+        if source is not None:
+            source.validate(tracker.config)
+            description = source.text
         description = _description(description)
         metadata = {'requires': list(requires), 'after': list(after), 'priority': priority, 'unit': unit}
         newline = '\r\n' if '\r\n' in tracker.catalogue_text else '\n'
@@ -232,16 +241,25 @@ def add_task(root, ident, *, title, description='', description_file=None, prior
         updated = _updated(tracker, catalogue=text)
         require(ident in updated.tasks and len(updated.tasks) == len(tracker.tasks) + 1,
                 'new task was not parsed as a distinct canonical block')
-        _publish(updated, files, [(updated.config.tasks, text),
-                                 (updated.config.todo, updated.markdown())])
+        try:
+            _publish(updated, files, [(updated.config.tasks, text),
+                                     (updated.config.todo, updated.markdown())])
+        except (OSError, TaskError) as error:
+            if not automatic:
+                raise
+            raise type(error)(f'add candidate {ident}: {error}; publication may have succeeded. '
+                              f'Inspect status {ident} and run sync before adding again; '
+                              'another automatic add is a new request.') from error
+        # Operation result on the returned snapshot, not persistent state.
+        updated.added_task = ident
         return updated
 
 
-def done_task(root, ident, *, message_file=None, message=None, no_message=False, include_optional=False):
+def done_task(root, ident, *, message_file=None, message=None, no_message=False, include_optional=False, expected_revision=None):
     """Record one identified completion; exact retries never create a new cycle."""
     from .completion import record_completion
     return record_completion(root, ident, message_file=message_file, message=message,
-                             no_message=no_message, include_optional=include_optional)
+                             no_message=no_message, include_optional=include_optional, expected_revision=expected_revision)
 
 
 def change_state(root, operation, *, ident=None, clear=False, reason='',

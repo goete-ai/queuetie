@@ -411,7 +411,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-04-01"></a>
 
-- [ ] **04.01 — Allocate stable automatic task IDs under the existing writer lock**
+- [x] **04.01 — Allocate stable automatic task IDs under the existing writer lock**
 
 <!-- task: {"requires": ["01.04"], "after": [], "priority": 40, "unit": null} -->
 
@@ -430,7 +430,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-04-02"></a>
 
-- [ ] **04.02 — Make a three-task project usable without learning gates or work units**
+- [x] **04.02 — Make a three-task project usable without learning gates or work units**
 
 <!-- task: {"requires": ["04.01"], "after": [], "priority": 40, "unit": null} -->
 
@@ -449,7 +449,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-04-03"></a>
 
-- [ ] **04.03 — Read description and completion-message files from standard input with dash**
+- [x] **04.03 — Read description and completion-message files from standard input with dash**
 
 <!-- task: {"requires": ["04.02"], "after": [], "priority": 40, "unit": null} -->
 
@@ -468,7 +468,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-04-04"></a>
 
-- [ ] **04.04 — Add explicit editor authoring with optimistic conflict detection**
+- [x] **04.04 — Add explicit editor authoring with optimistic conflict detection**
 
 <!-- task: {"requires": ["04.03", "01.05"], "after": [], "priority": 40, "unit": null} -->
 
@@ -487,7 +487,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-g04-1"></a>
 
-- [ ] **G04.1 — Verify lightweight capture and composable authoring**
+- [x] **G04.1 — Verify lightweight capture and composable authoring**
 
 <!-- task: {"requires": ["04.04"], "after": [], "priority": 80, "unit": null} -->
 

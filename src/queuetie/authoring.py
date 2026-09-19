@@ -1,0 +1,145 @@
+"""Explicit editor sessions with private drafts and optimistic target validation.
+
+Only the user's chosen editor is executed, never catalogue contents. The editor
+runs outside project locks. Application operations remain the sole publishers.
+"""
+from __future__ import annotations
+from copy import deepcopy
+from dataclasses import dataclass
+import os
+from pathlib import Path
+import re
+import shlex
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+from .catalogue import ID
+from .errors import TaskError, require
+from .tracker import Tracker
+
+
+def _signature(tracker, ident, sequence):
+    if sequence:
+        item = tracker.sequences.get(ident)
+        return None if item is None else (item.title, item.description, item.items)
+    item = tracker.tasks.get(ident)
+    return deepcopy({
+        'body': None if item is None else item.body,
+        'edges': tracker.edges.get(ident),
+        'members': None if item is None else tracker.units[item.key],
+        'sequence': tracker.sequence_membership.get(ident),
+        'archive': tracker.state.get('removed', {}).get(ident),
+        'completions': tracker.state.get('completions', {}).get(ident, []),
+        'lifecycle': [e for e in tracker.state.get('lifecycle', []) if ident in e['tasks']],
+    })
+
+
+@dataclass(frozen=True)
+class EditorRevision:
+    root: Path
+    operation: str
+    ident: str | None
+    sequence: bool
+    config: bytes | None
+    policy: bytes | None
+    signature: object
+
+    def validate(self, tracker, *, operation, ident, sequence=False):
+        require((tracker.root, operation, ident, sequence) ==
+                (self.root, self.operation, self.ident, self.sequence),
+                'editor revision belongs to a different operation or target')
+        require(tracker.config.raw == self.config and tracker.policy_bytes == self.policy,
+                'project configuration or policy changed during editor session; review before retrying')
+        require(_signature(tracker, ident, sequence) == self.signature,
+                f'{ident or "new item"}: target changed during editor session; review the saved draft and retry')
+
+
+@dataclass
+class EditorDraft:
+    path: Path
+    revision: EditorRevision
+    text: str = ''
+
+    def discard(self):
+        shutil.rmtree(self.path.parent)
+
+    def retained_error(self, error):
+        return TaskError(f'{error}; draft retained at {self.path}')
+
+
+def _read_draft(path: Path) -> str:
+    # Editors often save by rename. Accept a new regular inode, but not a symlink
+    # or a FIFO that would make reading hang or silently read a managed output.
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, 'rb') as stream:
+        require(stat.S_ISREG(os.fstat(stream.fileno()).st_mode), 'editor draft must be a regular file')
+        return stream.read().decode('utf-8')
+
+
+def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
+                   parent=None, include_optional=False) -> EditorDraft:
+    """Capture one target, edit without locks, return text plus its revision token.
+
+    On failure, an existing draft stays in its private directory; the error names
+    its path. On success the caller removes it only after ordinary publication.
+    """
+    require(operation in ('add', 'edit', 'done'), 'editor supports add, edit, and done only')
+    require(not sequence or operation != 'done', 'sequence completion is not an editor operation')
+    command = os.environ.get('VISUAL', '').strip() or os.environ.get('EDITOR', '').strip()
+    require(bool(command), 'set VISUAL or EDITOR before using --editor; no editor is launched by default')
+    try:
+        argv = shlex.split(command)
+    except ValueError as error:
+        raise TaskError(f'invalid editor command: {error}') from error
+    require(bool(argv) and bool(argv[0]) and all('\0' not in a for a in argv), 'invalid editor command')
+    tracker = Tracker(root, include_optional=include_optional)  # shared lock ends before launching
+    items = tracker.sequences if sequence else tracker.tasks
+    if sequence:
+        from .sequences import SEQUENCE_ID
+        require(isinstance(ident, str) and re.fullmatch(SEQUENCE_ID, ident), 'invalid sequence name')
+    if operation == 'add':
+        require(ident not in items, f'duplicate {"sequence" if sequence else "task"} {ident}')
+        if not sequence:
+            require(ident is None or isinstance(ident, str) and re.fullmatch(ID, ident), 'invalid numbered task ID')
+            require(ident not in tracker.state.get('removed', {}), f'{ident} is a retired ID')
+            require(ident is None or group is None and parent is None,
+                    'explicit ID cannot be combined with group or parent')
+            if ident is None:
+                from .allocation import allocate_id
+                allocate_id(tracker, group=group, parent=parent)  # validate selectors; do not reserve
+        seed = ''
+    else:
+        require(ident in items, f'unknown {"sequence" if sequence else "task"} {ident}')
+        if operation == 'done':
+            task = tracker.tasks[ident]
+            require(not task.done, f'{ident} is already complete; editor authoring cannot amend its evidence')
+            require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work')
+            require(not tracker.blockers(task.key), f'{ident} has unmet prerequisites')
+            seed = ''  # Past evidence is never recycled as a new completion claim.
+        else:
+            seed = items[ident].description
+    revision = EditorRevision(tracker.root, operation, ident, sequence, tracker.config.raw,
+                              tracker.policy_bytes, _signature(tracker, ident, sequence))
+    directory = Path(tempfile.mkdtemp(prefix=f'queuetie-{operation}-'))
+    draft = EditorDraft(directory / 'draft.md', revision)
+    try:
+        with draft.path.open('xb') as stream:
+            os.fchmod(stream.fileno(), 0o600)
+            stream.write(seed.encode('utf-8'))
+    except BaseException:
+        draft.discard()
+        raise
+    try:
+        # Shell syntax is parsed only into argv, not evaluated. A GUI editor can
+        # run without a terminal; terminal-only editors report their own errors.
+        # Keep JSON stdout clean even when the editor writes diagnostics there.
+        completed = subprocess.run([*argv, str(draft.path)], stdout=sys.stderr, check=False)
+        require(completed.returncode == 0, f'editor exited with status {completed.returncode}; no publication attempted')
+        draft.text = _read_draft(draft.path)
+        return draft
+    except KeyboardInterrupt as error:
+        raise draft.retained_error('editor cancelled; no publication attempted') from error
+    except (TaskError, OSError, UnicodeError) as error:
+        raise draft.retained_error(error) from error

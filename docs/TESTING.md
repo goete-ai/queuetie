@@ -1,4 +1,4 @@
-# Verification — queuetie 0.7.0
+# Verification — queuetie 0.8.0
 
 ## Run the tests
 
@@ -13,9 +13,9 @@ backend is absent. The release environment supplies it, so distribution coverage
 must actually run. Wrapper and installation tests disable package-index access.
 
 The release's actual results, interpreter/platform, test count and exit status
-are in [verification/result.json](../verification/0.7.0/result.json), with the
-[full log](../verification/0.7.0/unittest.log). The input manifest records tested inputs;
-the final [source manifest](../verification/0.7.0/source-inputs.json) records packaged
+are in [verification/result.json](../verification/0.8.0/result.json), with the
+[full log](../verification/0.8.0/unittest.log). The input manifest records tested inputs;
+the final [source manifest](../verification/0.8.0/source-inputs.json) records packaged
 files. Final fresh-extraction checks have their own command transcript and result
 in verification. A passing existing suite is not a claim that future roadmap
 features or known audit repairs are implemented.
@@ -88,8 +88,8 @@ pending/done/removed/optional work through commands, checks byte/mtime preservat
 and verifies the hypothetical ready delta against an actual single completion.
 
 ```bash
-python verification/0.7.0/gate_acceptance.py
-python verification/0.7.0/verify_archive.py /path/to/queuetie-0.7.0.zip --output /tmp/archive-check.json
+python verification/0.8.0/gate_acceptance.py
+python verification/0.8.0/verify_archive.py /path/to/queuetie-0.8.0.zip --output /tmp/archive-check.json
 ```
 
 ## Scope and limits
@@ -106,3 +106,28 @@ text and implementation evidence do not assert present queuetie capabilities,
 and no Plymux application test is run by this project. Negative tests intentionally
 exercise invalid arguments, failed dependency installation and injected writes;
 those expected outcomes are neither test failures nor skipped tests.
+
+
+## Capture verification
+
+`test_allocation.py` and `test_capture.py` cover automatic/explicit ID capture,
+live and archived numeric reservations, retained anchors, large decimal components,
+concurrent callers, interruption candidates, groups/children, optional policy and
+sequence appends. `test_text_input.py` exercises stdin/file equivalence, Unicode,
+CRLF, empty/invalid/broken input, literal dash filenames, binding changes, and a
+real slow-pipe barrier with an independent writer.
+
+`test_authoring.py` uses the bundled deterministic `fake_editor.py` executable.
+It checks seed text, private permissions, argv quoting, no implicit invocation,
+non-TTY use, cancellation/failure, atomic saves, invalid/nonregular outputs,
+unchanged text, cleanup and publication errors, target/lifecycle conflicts,
+unrelated writer progress, and delayed allocation. Tests explicitly release
+barriers; timeouts are hang guards, not performance assertions.
+
+`capture_scenario.py` combines newcomer capture, retirement, sequences, four
+simultaneous additions, stdin, editor completion and concurrent conflict recovery.
+The ordinary CLI test and the isolated installed-wheel test run the same scenario.
+The release also runs it through a freshly extracted Bash wrapper. The final
+counts/outcomes are recorded under verification/0.8.0 rather than assumed here.
+Linux execution is evidence only for the recorded interpreter/platform; macOS
+and Python 3.11 execution remain pending in task 07.01.

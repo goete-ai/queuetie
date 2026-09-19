@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.0
+
+- Finish the capture sequence: optional automatically allocated numbered task IDs,
+  explicit group/child creation, stdin descriptions/messages, and explicit editor
+  sessions through the existing add/edit/done verbs.
+- Allocate above live, archived and retained-anchor numeric prefixes under the
+  writer lock; return the actual ID and report its candidate on publication error.
+- Acquire slow text input without a writer lock and revalidate configuration/file
+  bindings before publication. Exact `-` is stdin; `./-` remains a literal file.
+- Run VISUAL/EDITOR with private drafts and no shell interpolation. Reject stale
+  target/lifecycle revisions, preserve unrelated writers, retain drafts on failure,
+  and leave completed evidence unchanged unless an ordinary new completion occurs.
+- Add capture, stdin, real-editor and installed-package integration regressions;
+  preserve existing tests, fixtures, command vocabulary, and state schema 5.
+
+
 ## 0.7.0
 
 - Complete the self-tracked discovery sequence (03.01–03.03 and G03.1), extending

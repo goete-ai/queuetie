@@ -5,13 +5,13 @@ import json
 from pathlib import Path
 import re
 from .errors import require
-from .operations import _description, _load, _publish, _text_file, _title, _updated
+from .operations import _description, _load, _publish, _title, _updated
 from .sequences import SEQUENCE_ID
 from .storage import state_lock
 
 
 def change_sequence(root, operation, ident, *, title=None, description=None,
-                    description_file=None, items=None, dry_run=False):
+                    description_file=None, items=None, dry_run=False, expected_revision=None):
     """Validate the complete graph before publishing TASKS then regenerating TODO.
 
     Empty sequences are permitted. Removing a sequence only removes its container
@@ -29,14 +29,19 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
     if operation == 'edit':
         require(any(v is not None for v in (title, description, description_file, items)),
                 'edit sequence requires at least one field change')
+    from .text_input import acquire_text
+    source = acquire_text(root, description_file, 'description') if description_file is not None else None
     with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
         tracker, files = _load(root, read_only=dry_run)
+        if expected_revision is not None:
+            expected_revision.validate(tracker, operation=operation, ident=ident, sequence=True)
         text = tracker.catalogue_text
         exists = ident in tracker.sequences
         require(not exists if operation == 'add' else exists,
                 f'duplicate sequence {ident}' if operation == 'add' else f'unknown sequence {ident}')
-        if description_file is not None:
-            description = _text_file(description_file, tracker.config, 'description')
+        if source is not None:
+            source.validate(tracker.config)
+            description = source.text
         if title is not None:
             title = _title(title)
         if description is not None:

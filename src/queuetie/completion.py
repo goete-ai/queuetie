@@ -92,13 +92,20 @@ def recover_completion(root, *, requested=None, payload=None, count=10, include_
     return updated
 
 
-def record_completion(root, ident, *, message=None, message_file=None, no_message=False, include_optional=False):
+def record_completion(root, ident, *, message=None, message_file=None, no_message=False, include_optional=False, expected_revision=None):
     require(sum((message_file is not None, message is not None, bool(no_message))) == 1,
             'done requires one of --message, --message-file, or explicit --no-message')
     root = Path(root).resolve()
+    from .text_input import acquire_text
+    source = acquire_text(root, message_file, 'message') if message_file is not None else None
     with state_lock(root):
         config = Config.load(root)
-        payload = _payload(config, message, message_file, no_message)
+        if source is not None:
+            source.validate(config)
+        payload = _payload(config, source.text if source else message, None, no_message)
+        if expected_revision is not None:
+            captured, _ = _load(root)
+            expected_revision.validate(captured, operation='done', ident=ident)
         recovered = recover_completion(root, requested=ident, payload=payload, include_optional=include_optional)
         if recovered is not None:
             return recovered

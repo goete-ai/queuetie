@@ -240,3 +240,82 @@ All runtime/test inputs were unchanged during the passing full run. The full sui
 Limits: macOS and the minimum Python 3.11 runtime were not executed here (tracked in 07.01); a Python 3.11 grammar check is not runtime evidence. Offset pages are separate snapshots, not persistent cursors across intervening edits. Remaining capture, waiting, polish, release and optional tasks remain pending. The exact final archive receives a separate fresh-extraction check after this completion and packaging; that later report is not claimed by this message.
 <!-- /task-completion: G03.1 cycle=3d649e745d0a4effbdd6aebeb7e20d29 36b7893223f9ee24c1ec3419c06b5e30ee82752501e20ba137db0759733cd15f -->
 
+<a id="todo-04-01"></a>
+## 04.01 — Allocate stable automatic task IDs under the existing writer lock
+
+### Completion recorded 2026-09-16T04:45:27+00:00
+
+Canonical task: [04.01](TASKS.md#todo-04-01). Recorded without Git history.
+
+<!-- task-completion: 04.01 cycle=40337ff41d53423fb4c63d06b5c11016 d4a1ed5f57428c42bde572cebb3e53c55e2d1b95f08a78fdec1a96cd0666dabe -->
+Implemented locked automatic numbered-ID allocation in allocation.py and add_task, exposed actual assigned identity in CLI/JSON and the returned snapshot. Accounts for live/archived IDs, retained anchors, descendant prefixes, numeric gaps, and leading zeros without integer conversion limits. Documents no group rollover and inspection/sync after interrupted creation in docs/CAPTURE.md. PYTHONPATH=src:tests python -m unittest test_allocation -v passed all 14 tests, including eight simultaneous CLI additions, Unicode, a 4,500-digit component, completed gates and before/after-publication faults; evidence: verification/0.8.0/allocation-tests.log. Linux Python runtime only; full suite and capture integration remain to run.
+<!-- /task-completion: 04.01 cycle=40337ff41d53423fb4c63d06b5c11016 d4a1ed5f57428c42bde572cebb3e53c55e2d1b95f08a78fdec1a96cd0666dabe -->
+
+<a id="todo-04-02"></a>
+## 04.02 — Make a three-task project usable without learning gates or work units
+
+### Completion recorded 2026-09-16T04:48:41+00:00
+
+Canonical task: [04.02](TASKS.md#todo-04-02). Recorded without Git history.
+
+<!-- task-completion: 04.02 cycle=e4f59c35f89a44919d8def496ed469c7 b4c0f87734ba032184af479e4b40a5e753fe5d729f4af3bafca1fbf6e703b874 -->
+Delivered title-only newcomer capture, explicit --group and --parent choices, same-publication sequence append, and conflict rejection. Children are fresh identities of live non-gate parents, not implicit prerequisites or inherited completion; optional groups remain excluded until explicitly enabled for scheduling/completion. Documented defaults and exact minimal workflow in docs/CAPTURE.md. Allocation/capture/command suite passed 41 tests with stable source inputs (verification/0.8.0/capture-combined.log). Real source-wrapper plus isolated offline-installed wheel passed 20 command outcomes, including title-only three-task workflow and child capture (verification/0.8.0/newcomer_smoke.json); installed package location confirmed outside source. Earlier short tool timeout interrupted a development test invocation without a complete verdict; only the complete rerun is passing evidence.
+<!-- /task-completion: 04.02 cycle=e4f59c35f89a44919d8def496ed469c7 b4c0f87734ba032184af479e4b40a5e753fe5d729f4af3bafca1fbf6e703b874 -->
+
+<a id="todo-04-03"></a>
+## 04.03 — Read description and completion-message files from standard input with dash
+
+### Completion recorded 2026-09-16T04:51:52+00:00
+
+Canonical task: [04.03](TASKS.md#todo-04-03). Recorded without Git history.
+
+<!-- task-completion: 04.03 cycle=95e08f74ae5140b5b1aa891f4b86d2a7 ae433a567e0ece5fed030e164dd50e01b2f9c67537ef4022390b9d11f4677a44 -->
+Implemented shared UTF-8 text acquisition before writer locking for task and sequence descriptions and completion messages. Exact string dash reads stdin once; ./- and Path objects remain real files. Revalidates configuration/file bindings after acquisition, retaining managed-path and hardlink protections. Empty descriptions clear; empty messages, invalid UTF-8/NUL and reserved structure reject without publication. PYTHONPATH=src:tests python -m unittest test_text_input test_product test_completion_cycles test_sequences -v passed all 92 tests with unchanged runtime/test inputs (verification/0.8.0/text-input.log and text-input.result.json). New cases cover CRLF/Unicode/file equivalence, empty and broken inputs, literal filenames, configuration races, and an actual pipe barrier proving an independent completion finishes before pipe EOF. This completion itself is recorded through --message-file -.
+<!-- /task-completion: 04.03 cycle=95e08f74ae5140b5b1aa891f4b86d2a7 ae433a567e0ece5fed030e164dd50e01b2f9c67537ef4022390b9d11f4677a44 -->
+
+### Completion recorded 2026-09-16T05:12:50+00:00
+
+Canonical task: [04.03](TASKS.md#todo-04-03). Recorded without Git history.
+
+<!-- task-completion: 04.03 cycle=a5da63ea4b1946729eacfd7defa170a8 de5d2a0627844a60be5e99616f5e0a9017594fda783116c80524a29e6275553b -->
+Revalidated stdin authoring after gate review reproduced a traceback when fd 0 was closed. The input reader now rejects an unavailable stream and wraps already-closed-stream errors as clean workflow errors, with exit 2 and no managed-file changes. Earlier completion evidence is preserved, not replaced.
+
+The repaired [input/editor run](verification/0.8.0/stdin-repair.log) passed all 45 tests; the final [full suite](verification/0.8.0/unittest.log) passed 417 tests with zero failures, errors or skips on Linux x86-64 / Python 3.13.5. Input hashes did not change during either run. Regressions include actual Bash closed-fd stdin, programmatic None/closed streams, strict UTF-8 and CRLF, literal ./-, slow input with an independent writer, reserved text and no-mutation refusals. The final wrapper scenario also passed on this repaired source. Python 3.11 and macOS remain unexecuted task 07.01.
+<!-- /task-completion: 04.03 cycle=a5da63ea4b1946729eacfd7defa170a8 de5d2a0627844a60be5e99616f5e0a9017594fda783116c80524a29e6275553b -->
+
+<a id="todo-04-04"></a>
+## 04.04 — Add explicit editor authoring with optimistic conflict detection
+
+### Completion recorded 2026-09-16T04:54:45+00:00
+
+Canonical task: [04.04](TASKS.md#todo-04-04). Recorded without Git history.
+
+<!-- task-completion: 04.04 cycle=278e10e65963441c99786745db0ecb5d 83ffd0894f2aa0a6a79a19f6661fdd617b191e2d20e54aba94cdfe23f6e2dfa4 -->
+Implemented explicit --editor authoring for task/sequence descriptions and task completion using VISUAL then EDITOR, argv parsing without shell evaluation, private 0700 draft directories and 0600 seed files. Editor sessions hold no project writer lock; ordinary operations revalidate target definition, effective relationships, configuration/policy and recorded lifecycle state under the lock. Unrelated writes survive; stale edits and complete/reopen ABA transitions refuse. Successful drafts are removed; errors preserve recoverable text; blank messages still fail. PYTHONPATH=src:tests python -m unittest test_authoring -v passed 25 real-editor/concurrency and focused tests with stable source inputs (verification/0.8.0/authoring.log and authoring.result.json). The first test run exposed an overbroad subprocess mock that interrupted Git preflight rather than editor execution; that test fixture was corrected and the complete rerun passed. This completion message is itself authored through --editor; integrated installed capture acceptance remains G04.1.
+<!-- /task-completion: 04.04 cycle=278e10e65963441c99786745db0ecb5d 83ffd0894f2aa0a6a79a19f6661fdd617b191e2d20e54aba94cdfe23f6e2dfa4 -->
+
+### Completion recorded 2026-09-16T05:12:52+00:00
+
+Canonical task: [04.04](TASKS.md#todo-04-04). Recorded without Git history.
+
+<!-- task-completion: 04.04 cycle=fa8ad940c3f7489193248111849c6716 19c2ffeba040d3e131444ccecd9bc75266b928ae503e22ccc0147cc4301c3269 -->
+Revalidated explicit editor authoring after the stdin prerequisite correction, retaining the original completion and reopening events. The implementation still runs the chosen VISUAL/EDITOR outside project locks with private drafts, no shell interpolation, target/lifecycle/configuration validation at publication, and recovery draft retention on rejection.
+
+The fresh [input/editor run](verification/0.8.0/stdin-repair.log) passed all 45 tests, including 30 editor tests. The final [full suite](verification/0.8.0/unittest.log) passed 417 tests with no failures, errors or skips. Coverage includes real process barriers, unrelated writer progress, target edit/removal-restoration/sequence conflicts, delayed ID allocation, private modes, atomic saves, cancellation, invalid/nonregular output, cleanup errors, and edited-completion recovery after interruption without rerunning the editor. The installed wheel and [fresh source wrapper](verification/0.8.0/wrapper-gate-final.log) both exercised the combined capture scenario. This completion message was itself submitted through --editor using the deterministic bundled editor fixture. No macOS or Python 3.11 execution is claimed.
+<!-- /task-completion: 04.04 cycle=fa8ad940c3f7489193248111849c6716 19c2ffeba040d3e131444ccecd9bc75266b928ae503e22ccc0147cc4301c3269 -->
+
+<a id="todo-g04-1"></a>
+## G04.1 — Verify lightweight capture and composable authoring
+
+### Completion recorded 2026-09-16T05:12:53+00:00
+
+Canonical task: [G04.1](TASKS.md#todo-g04-1). Recorded without Git history.
+
+<!-- task-completion: G04.1 cycle=a061a476a256483b8ffd4ff6ab33beb6 5fcf45b7b67c2b3514254318144284e6c285eb8f13a3d5bb8b9343b8ccbde412 -->
+The complete capture sequence is delivered through public commands: title-only automatic IDs, group/child identities without hidden dependencies, sequence append, piped descriptions/messages, and explicit editor authoring with conflict preservation. All four implementation items are complete after explicit correction and revalidation of the unavailable-stdin gate finding.
+
+The final [full suite](verification/0.8.0/unittest.log) passed 417 tests, zero failures/errors/skips, including real offline wheel installation and the source/installed capture integration. The repaired [fresh-wrapper acceptance](verification/0.8.0/wrapper-gate-final.log) passed the 39-command capture scenario with actual venv creation/reuse. The shared scenario exercises a fresh no-Git three-task workflow, populated sequences/archives, four simultaneous automatic additions, Unicode piped text, editor completion, independent writer progress, stale draft refusal, retained handwritten DONE notes and strict/generated validation with no pending receipt. [Preservation checks](verification/0.8.0/preservation.json) retain all 348 previous test methods, original Plymux bytes, and the frozen backlog seed. All tested source inputs stayed unchanged during the final full run; only final tracker completions follow it.
+
+Build is queuetie 0.8.0 on Linux x86-64 / Python 3.13.5. Source and installed workflows use the same runtime with no new dependencies or verbs; state schema remains 5. macOS and Python 3.11 execution remain pending in 07.01. Waiting, polish, release and optional roadmap items are not completed by this gate. Earlier interrupted development runs are retained but not counted as passing results. Final exact-ZIP checks are a separate distribution record, not presumed evidence here.
+<!-- /task-completion: G04.1 cycle=a061a476a256483b8ffd4ff6ab33beb6 5fcf45b7b67c2b3514254318144284e6c285eb8f13a3d5bb8b9343b8ccbde412 -->
+

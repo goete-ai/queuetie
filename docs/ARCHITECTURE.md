@@ -186,3 +186,23 @@ Removal snapshots survive subsequent restoration in lifecycle history, with old
 selection/deferral data remaining historical. Current removal also records a real
 operation identity; old archives remain explicitly unidentified. History ordering
 uses captured completion positions rather than clocks. See [LIFECYCLE.md](LIFECYCLE.md).
+
+
+## Capture and editor sessions
+
+`allocation.py` computes a fresh numbered identity from the same snapshot locked
+for insertion. It shares ordinary add validation/publication, returning the
+assigned ID on the result snapshot without introducing persistent allocator state.
+Retained anchors and descendants reserve numeric prefixes; no gaps are filled.
+
+`text_input.py` reads file/stdin bytes once, outside writer locks, then validates
+configuration and managed-output separation again after lock acquisition.
+`authoring.py` runs only explicitly selected editor commands over private drafts.
+Its in-memory revision token binds the addressed operation/definition, effective
+relationships and target completion/correction history. No writer lock or ID
+reservation survives across editor execution. All publication still flows through
+add/edit/sequence/completion operations, with the existing receipt and conflict
+rules. Editor failures retain private recovery text outside the project.
+
+These features add no state schema, task execution engine, compatibility verbs,
+or third-party runtime dependency. See [capture contracts](CAPTURE.md).

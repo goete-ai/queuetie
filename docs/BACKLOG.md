@@ -12,17 +12,17 @@ Run these commands from the unpacked source root:
 ```bash
 ./queuetie status
 ./queuetie status --sequence
-./queuetie status --sequence discovery
+./queuetie status --sequence capture
 ./queuetie plan --next 10
-./queuetie status 04.01 --context
-./queuetie select 04.01
+./queuetie status 05.01 --context
+./queuetie select 05.01
 ```
 
 Only select an item when starting it. The delivered catalogue leaves future work
 unselected. After implementing an item and running its actual checks:
 
 ```bash
-./queuetie done 04.01 --message-file /path/to/actual-implementation-notes.md
+./queuetie done 05.01 --message-file /path/to/actual-implementation-notes.md
 ./queuetie check --generated
 ```
 
@@ -129,8 +129,8 @@ The seed contains the machine-readable form; status comes from TASKS, not this t
 | filters sort limits | [03.02](../TASKS.md#todo-03-02) |
 | reverse dependencies | [03.03](../TASKS.md#todo-03-03) |
 | sequence inspection | [03.03](../TASKS.md#todo-03-03) |
-| automatic ids | [04.01](../TASKS.md#todo-04-01) |
-| concurrent capture | [04.01](../TASKS.md#todo-04-01) |
+| automatic ids | [05.01](../TASKS.md#todo-04-01) |
+| concurrent capture | [05.01](../TASKS.md#todo-04-01) |
 | simple onboarding | [04.02](../TASKS.md#todo-04-02) |
 | group child capture | [04.02](../TASKS.md#todo-04-02) |
 | stdin descriptions | [04.03](../TASKS.md#todo-04-03) |

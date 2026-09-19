@@ -29,7 +29,8 @@ def _fields(parser, *, add=False):
     parser.add_argument('--title', required=add, help='single-line title')
     description = parser.add_mutually_exclusive_group()
     description.add_argument('--description', help='Markdown description; an empty string clears it')
-    description.add_argument('--description-file', type=Path, help='UTF-8 Markdown description file')
+    description.add_argument('--description-file', help='UTF-8 Markdown file, or - for stdin')
+    description.add_argument('--editor', action='store_true', help='explicitly edit the description using VISUAL or EDITOR')
     parser.add_argument('--priority', type=int, default=None,
                         help='nonnegative integer; lower numbers are more urgent (default for new tasks: 100)')
     for name in ('requires', 'after'):
@@ -75,12 +76,16 @@ def build_parser():
         if name in {'add', 'edit'}:
             sub.add_argument('--items', nargs='*', metavar='ID', help='ordered item IDs for --sequence; empty clears membership')
         if name == 'add':
+            location = sub.add_mutually_exclusive_group()
+            location.add_argument('--group', metavar='NN', help='allocate in this two-digit group (default: 01)')
+            location.add_argument('--parent', metavar='ID', help='allocate a child of a live non-gate task; no implicit dependency')
             sub.add_argument('--in-sequence', metavar='NAME', help='append the new task to this sequence atomically')
         if name in {'plan', 'sync', 'check'}:
             sub.add_argument('--next', type=int, default=None if name == 'plan' else 10,
                              help='forecast length in work units (default: 10)')
         if name in {'defer', 'undefer', 'edit', 'done', 'add', 'reopen', 'restore'}:
-            sub.add_argument('task', help='task ID such as 01.01, or sequence name when --sequence is supplied')
+            sub.add_argument('task', nargs='?' if name == 'add' else None,
+                             help='task ID (add allocates when omitted), or sequence name with --sequence')
         if name in {'reopen', 'restore'}:
             sub.add_argument('--reason', required=name == 'reopen', default='', help='rationale for this correction')
             sub.add_argument('--dry-run', action='store_true', help='inspect changes without writing or recovering files')
@@ -126,8 +131,9 @@ def build_parser():
         if name == 'done':
             message = sub.add_mutually_exclusive_group(required=True)
             message.add_argument('-m', '--message', help='nonempty completion message (Markdown)')
-            message.add_argument('--message-file', type=Path, help='nonempty UTF-8 Markdown completion message file')
+            message.add_argument('--message-file', help='nonempty UTF-8 Markdown message file, or - for stdin')
             message.add_argument('--no-message', action='store_true', help='explicitly omit the message; the journal records that omission')
+            message.add_argument('--editor', action='store_true', help='explicitly author a completion message using VISUAL or EDITOR')
         if name in {'select', 'defer'}:
             sub.add_argument('--reason', default='', help='rationale for the selection or deferral')
         if name == 'defer':
@@ -348,10 +354,14 @@ def main(argv=None):
         parser.error('status --sequence already includes its description and members; --context is for tasks')
     if command in {'add', 'edit'}:
         if sequence:
-            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'in_sequence')) or getattr(args, 'clear_unit', False):
-                parser.error('sequence fields are --title, --description/--description-file, and --items')
+            if not args.task:
+                parser.error('add --sequence requires a sequence name')
+            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'in_sequence', 'group', 'parent')) or getattr(args, 'clear_unit', False):
+                parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), and --items')
         elif args.items is not None:
             parser.error('--items requires --sequence')
+    if command == 'add' and args.task and (args.group is not None or args.parent is not None):
+        parser.error('explicit ID cannot be combined with --group or --parent')
     if sequence and command == 'remove' and (len(args.tasks) != 1 or args.allow_done):
         parser.error('remove --sequence takes one sequence ID and does not accept --allow-done')
     inventory_view = command == 'status' and (args.all or any(
@@ -374,13 +384,24 @@ def main(argv=None):
             parser.error('plan --next cannot be combined with --id or --ready')
         args.next = 1 if args.id else args.next if args.next is not None else 10
     root = (args.root or (Path.cwd() if command == 'init' else discover_root())).resolve()
+    draft = None
     try:
+        if getattr(args, 'editor', False):
+            from .authoring import prepare_editor
+            draft = prepare_editor(root, command, args.task, sequence=sequence,
+                                   group=getattr(args, 'group', None), parent=getattr(args, 'parent', None),
+                                   include_optional=args.include_optional)
+            if command == 'done':
+                args.message = draft.text
+            else:
+                args.description = draft.text
+        revision = draft.revision if draft is not None else None
         if sequence and command in {'add', 'edit', 'remove'}:
             tracker, result = change_sequence(
                 root, command, args.tasks[0] if command == 'remove' else args.task,
                 title=getattr(args, 'title', None), description=getattr(args, 'description', None),
                 description_file=getattr(args, 'description_file', None), items=getattr(args, 'items', None),
-                dry_run=getattr(args, 'dry_run', False))
+                dry_run=getattr(args, 'dry_run', False), expected_revision=revision)
         elif command == 'init':
             paths = {key: getattr(args, key + '_file') for key in ('tasks', 'todo', 'done', 'state', 'policy')
                      if getattr(args, key + '_file') is not None}
@@ -388,7 +409,7 @@ def main(argv=None):
             result = {'operation': 'init', 'result': 'ok', **_summary(tracker)}
         elif command == 'done':
             tracker = done_task(root, args.task, message_file=args.message_file, message=args.message,
-                                    no_message=args.no_message, include_optional=args.include_optional)
+                                    no_message=args.no_message, include_optional=args.include_optional, expected_revision=revision)
             result = {'operation': 'done', 'task': args.task, 'result': 'ok',
                       'current': tracker.state['current'], 'head': tracker.head}
         elif command in {'reopen', 'restore'}:
@@ -408,15 +429,15 @@ def main(argv=None):
             if args.clear_unit:
                 changes['unit'] = None
             tracker = edit_task(root, args.task, changes=changes, description_file=args.description_file,
-                                include_optional=args.include_optional)
+                                include_optional=args.include_optional, expected_revision=revision)
             result = {'operation': 'edit', 'result': 'ok', **tracker.status(args.task)}
         elif command == 'add':
             tracker = add_task(root, args.task, title=args.title, description=args.description or '',
                                description_file=args.description_file, priority=100 if args.priority is None else args.priority,
-                               in_sequence=args.in_sequence,
+                               in_sequence=args.in_sequence, group=args.group, parent=args.parent,
                                requires=args.requires or [], after=args.after or [], unit=args.unit,
-                               include_optional=args.include_optional)
-            result = {'operation': 'add', 'result': 'ok', **tracker.status(args.task)}
+                               include_optional=args.include_optional, expected_revision=revision)
+            result = {'operation': 'add', 'result': 'ok', **tracker.status(tracker.added_task)}
         elif command in {'sync', 'select', 'defer', 'undefer'}:
             tracker = change_state(root, command, ident=getattr(args, 'task', None),
                              clear=getattr(args, 'clear', False), reason=getattr(args, 'reason', ''),
@@ -455,6 +476,12 @@ def main(argv=None):
                 result = compare_catalogues(tracker, args.catalogue)
                 print(json.dumps(result, indent=2, ensure_ascii=False))
                 return int(any(result.values()))
+        if draft is not None:
+            try:
+                draft.discard()
+            except OSError as error:
+                print(f'queuetie: update published, but draft cleanup failed at {draft.path}: {error}', file=sys.stderr)
+            draft = None
         if args.json:
             print(json.dumps(result, indent=2, ensure_ascii=False))
         elif sequence:
@@ -496,7 +523,7 @@ def main(argv=None):
             print('Completion journal and selection history retained; IDs remain reserved.')
         elif command in {'add', 'edit'}:
             print(f'{command.capitalize()}ed {args.task}: {result["title"]} (priority {result["priority"]}).'
-                  if command == 'edit' else f'Added {args.task}: {result["title"]}.')
+                  if command == 'edit' else f'Added {result["task"]}: {result["title"]}.')
         elif command == 'done':
             print(f'Completed {args.task}; recorded in {tracker.config.names["done"]} and refreshed {tracker.config.names["todo"]}.')
         elif command == 'init':
@@ -504,9 +531,17 @@ def main(argv=None):
         else:
             print(json.dumps(result, indent=2, ensure_ascii=False))
         return 3 if command == 'plan' and args.id and not result['forecast'] and result['pending_tasks'] else 0
+    except KeyboardInterrupt:
+        message = 'interrupted; inspect task status and run sync if publication had begun'
+        if draft is not None:
+            message = str(draft.retained_error(message))
+        print(f'queuetie: {message}', file=sys.stderr)
+        return 130
     except BrokenPipeError:
         return 0
     except (TaskError, OSError, UnicodeError) as error:
+        if draft is not None:
+            error = draft.retained_error(error)
         print(f'queuetie: {error}', file=sys.stderr)
         return 2
 

@@ -47,6 +47,10 @@ class DistributionTests(unittest.TestCase):
                                  'src/queuetie/lifecycle.py', 'tests/test_lifecycle_recovery.py', 'tests/test_task_history.py',
                                  'src/queuetie/inventory.py', 'src/queuetie/dependencies.py', 'tests/test_inventory.py',
                                  'tests/test_discovery.py', 'tests/test_dependencies.py', 'tests/discovery_scenario.py',
+                                 'src/queuetie/allocation.py', 'src/queuetie/text_input.py', 'src/queuetie/authoring.py',
+                                 'tests/test_allocation.py', 'tests/test_capture.py', 'tests/test_text_input.py',
+                                 'tests/test_authoring.py', 'tests/capture_scenario.py', 'tests/fake_editor.py',
+                                 'tests/test_capture_integration.py', 'docs/CAPTURE.md',
                                  'TASKS.md', 'TODO.md', 'DONE.md', 'task-state.json', 'task-policy.json',
                                  'queuetie.toml', 'scripts/seed_backlog.py', 'scripts/backlog-seed.json'):
                     self.assertTrue(any(n.endswith('/' + relative) for n in names), relative)
@@ -216,6 +220,13 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(discovery['passed'])
             self.assertTrue(discovery['inspections_preserved_bytes_and_mtimes'])
             self.assertTrue(discovery['hypothetical_matches_actual_ready_delta'])
+
+            # G04.1: source-free installed capture with automatic IDs, stdin and real editor conflicts.
+            from capture_scenario import run_scenario as capture_scenario
+            capture = capture_scenario([command], root / 'capture acceptance', env=env, editor_python=python)
+            self.assertTrue(capture['passed'])
+            self.assertTrue(capture['independent_writer_finished_during_editor'])
+            self.assertTrue(capture['editor_conflict_preserved_draft'])
 
 
 if __name__ == '__main__':

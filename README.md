@@ -7,7 +7,7 @@ view. `DONE.md` is a completion journal whose existing notes are preserved.
 This source bundle tracks its own work: see [the live catalogue](TASKS.md),
 [remaining work](TODO.md), and [the contributor workflow](docs/BACKLOG.md).
 Sequence support, journal integrity, explicit lifecycle correction, and searchable
-catalogue discovery are implemented.
+catalogue discovery, automatic IDs, piped text, and explicit editor authoring are implemented.
 The remaining usability roadmap stays pending in the live queue.
 
 ## Quick start
@@ -21,7 +21,7 @@ Unpack the source bundle and invoke the executable `queuetie` Bash wrapper:
 ```bash
 # From the unpacked queuetie source directory:
 ./queuetie --root /path/to/my-project init
-./queuetie --root /path/to/my-project add 01.01 \
+./queuetie --root /path/to/my-project add \
   --title "Ship the first useful feature" \
   --description $'- Implement the behavior.\n- Add focused regression tests.'
 ./queuetie --root /path/to/my-project status 01.01
@@ -32,7 +32,8 @@ Unpack the source bundle and invoke the executable `queuetie` Bash wrapper:
 ```
 
 For a multiline description, use a UTF-8 Markdown file and
-`--description-file criteria.md`, or Bash's `$'first line\nsecond line'` syntax.
+`--description-file criteria.md`, `--description-file -` for stdin, explicit
+`--editor` using VISUAL/EDITOR, or Bash's `$'first line\nsecond line'` syntax.
 Ordinary double-quoted arguments do not interpret `\n` as a newline.
 
 The wrapper creates `.venv` beside the source, serializes simultaneous bootstrap
@@ -70,7 +71,7 @@ No PyPI publication is implied by this source release.
 | Verb | Meaning |
 | --- | --- |
 | `init` | Create missing tracker files or adopt a catalogue without resetting it. |
-| `add ID --title TEXT` | Create a pending item with a fresh, stable ID. |
+| `add [ID] --title TEXT` | Create a pending item; allocate its stable ID when omitted. |
 | `remove ID [ID ...]` | Remove explicitly named definitions, retaining history and retired IDs. |
 | `edit ID ...` | Change an existing title, description, priority, or dependency/unit metadata. |
 | `done ID -m TEXT` | Record completion and its message, retaining the definition in TASKS. |
@@ -101,6 +102,24 @@ Every verb accepts `--json`, `--root PATH`, and `--include-optional`.
 Without `--root`, commands discover the closest enclosing `queuetie.toml` or
 unconfigured `TASKS.md`, stopping at a Git boundary. **`init` defaults to the current
 directory**, rather than unexpectedly initializing an enclosing project.
+
+### Capture without bookkeeping
+
+```bash
+queuetie add --title "Write instructions"          # defaults to group 01
+queuetie add --group 04 --title "A grouped task"   # choose a numeric group
+queuetie add --parent 04.01 --title "A child"      # numbering, not a dependency
+printf '%s\n' 'Acceptance criteria.' | queuetie add --title "Piped" --description-file -
+queuetie edit 04.01 --editor                      # explicitly edit its description
+```
+
+IDs are allocated under the insertion lock, above live/archived/retained-anchor
+numbers. Explicit IDs, group selection, and parent selection are exclusive. The
+assigned ID and optional sequence membership are returned in human/JSON output.
+Children do not inherit completion or dependencies. Read [capture and text
+inputs](docs/CAPTURE.md) for concurrent capture, stdin/file equivalence, editor
+selection and private-draft recovery. An editor holds no project lock; conflicting
+target/lifecycle changes retain the draft instead of silently overwriting work.
 
 ### Edit exactly the requested fields
 
@@ -294,7 +313,7 @@ partway through a result. See [architecture](docs/ARCHITECTURE.md).
 ## Named ordered sequences
 
 Use `add --sequence NAME --title TEXT` to create an ordered container,
-`add ID --title TEXT --in-sequence NAME` to append a new task,
+`add [ID] --title TEXT --in-sequence NAME` to append a new task,
 `edit --sequence NAME --items ID ...` to set its order, and
 `status --sequence [NAME]` to inspect progress. `remove --sequence NAME`
 removes only the container, preserving tasks and completion notes.
@@ -373,7 +392,8 @@ tests. Test fixtures are copied to temporary directories before mutations.
 
 Exit codes: **0** success; **1** differences from `compare`; **2** invalid arguments,
 configuration, data, or I/O/workflow errors; **3** pending work with no next
-recommendation. A deferred fallback from `plan --id` still exits 0 with a warning on
+recommendation; **130** an interrupted CLI operation. An editor process exiting
+nonzero is reported as a workflow error, with its exit status and retained draft. A deferred fallback from `plan --id` still exits 0 with a warning on
 stderr; callers must inspect its eligibility before selection.
 
 See [architecture and durability](docs/ARCHITECTURE.md) for ownership and recovery
@@ -381,7 +401,7 @@ limits, and [test results](docs/TESTING.md) for the release verification record.
 
 ## Project status and provenance
 
-This is version **0.7.0**, with one canonical command vocabulary, derived from the
+This is version **0.8.0**, with one canonical command vocabulary, derived from the
 user-supplied Projector/Plymux tracker. See [provenance](docs/PROVENANCE.md).
 No license has been selected or added; the project owner has not supplied one.
 The package is not represented as licensed open-source software.
