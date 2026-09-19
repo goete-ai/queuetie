@@ -1,5 +1,5 @@
 {
-  "schema": 6,
+  "schema": 7,
   "current": null,
   "deferrals": {
     "07.01": {
@@ -238,6 +238,11 @@
     {
       "task": "90.01",
       "reason": "Core features and packaging are delivered; actual minimum-Python/macOS evidence remains unavailable. Implement the independent optional date-wait capability under the explicitly revised scheduling prerequisite, leaving both release acceptance items open and optional policy unchanged.",
+      "at_commit": null
+    },
+    {
+      "task": "90.02",
+      "reason": "Implement independent optional progress notes using delivered lifecycle history and installed-package foundations while actual minimum-Python/macOS verification remains explicitly deferred; no platform evidence or final acceptance is waived.",
       "at_commit": null
     }
   ],
@@ -531,6 +536,14 @@
         "recorded_at": "2026-09-16T16:16:13+00:00",
         "head": null
       }
+    ],
+    "90.02": [
+      {
+        "cycle": "f52f585e80774e6f913bbba7f700f40f",
+        "digest": "89085e333f7722887b9eef515dd16ea4e9dab335a765d627fc3b8419f2b882a9",
+        "recorded_at": "2026-09-16T17:40:27+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -645,6 +658,44 @@
         "at_commit": null,
         "history": []
       }
+    }
+  ],
+  "notes": [
+    {
+      "operation_id": "fe04156fafac4c9688e6086e95c1bd07",
+      "task": "90.02",
+      "message": "Implemented a separate state-only progress observation path, shared message/editor input, explicit keyed retries, and timeline positions. Focused regressions and installed-package integration are being verified; this is not a completion claim.\n",
+      "digest": "8113a12978acc621238c8e649764814a708171042a0f530221ecc28383426ad7",
+      "request_id": "development-0.13-design",
+      "recorded_at": "2026-09-16T17:26:52+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "d1b3eeff58d8465eba7b51024c389307",
+      "task": "90.02",
+      "message": "Source-command note workflow passed. Corrected two test-fixture issues: first-run wrapper bootstrap diagnostics are permitted without contaminating JSON stdout, and editor mocks now delegate non-editor subprocesses to real Git. Expanded interruption, schema-preservation, and history regressions are being rechecked; feature completion remains pending.\n",
+      "digest": "864c91078cbde55c67e95fb25a82e246f96ae1d3f0a8cfba2f2fb6b5d53c217a",
+      "request_id": "development-0.13-integration",
+      "recorded_at": "2026-09-16T17:31:53+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "73d95134e4164003a855b49f900d3744",
+      "task": "90.02",
+      "message": "Verified 38 focused note tests, the isolated sdist-to-wheel installation test, and 48 command/history/documentation regressions; all passed with no failures or skips. Recording focused completion before the separate exact-archive full-suite acceptance; platform verification remains open.\n",
+      "digest": "341ed57a6fa5fe6da6ce354900fd8b4f7baefe31f028db8270899b0e97fc3c23",
+      "request_id": "development-0.13-focused-verification",
+      "recorded_at": "2026-09-16T17:40:25+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
     }
   ]
 }

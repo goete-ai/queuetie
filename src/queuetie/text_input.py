@@ -63,3 +63,21 @@ def acquire_text(root, path, kind: str) -> TextInput:
     """Never called inside the writer lock: pipes and files may be slow or fail."""
     config = Config.load(root)
     return TextInput(config, path, kind, read_text_file(path, config, kind))
+
+
+def message_text(value: str, *, kind: str = 'completion') -> str:
+    """Validate explicit journal-style text without executing or interpreting it."""
+    import re
+    from .catalogue import ID, structure_text
+    require(isinstance(value, str) and bool(value.strip()),
+            f'{kind} message must contain a nonempty Markdown body')
+    try:
+        value.encode('utf-8')
+    except UnicodeError as error:
+        raise TaskError(f'{kind} message must be UTF-8 text') from error
+    visible = structure_text(value)
+    require('\0' not in value and not re.search(r'<!--\s*/?task-completion\b', visible),
+            'message contains a reserved completion marker or NUL')
+    require(not re.search(r'^<a id="todo-|^## (' + ID + r') — ', visible, re.M),
+            'message contains reserved task-section structure; use a fenced code block for examples')
+    return value.rstrip('\r\n') + '\n'

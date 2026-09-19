@@ -104,7 +104,7 @@ def change(tracker, state: dict, journal, ident: str, *, reason: str, interval: 
     upgraded = upgrade(tracker, journal)
     # Keep any ordinary selection reconciliation performed by the caller.
     upgraded['current'] = deepcopy(state['current'])
-    upgraded['schema'] = 6
+    upgraded['schema'] = max(6, upgraded['schema'])
     upgraded.setdefault('deferral_events', [])
     if cancel:
         del upgraded['deferrals'][ident]

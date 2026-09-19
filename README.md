@@ -86,6 +86,7 @@ No PyPI publication is implied by this source release.
 | `add [ID] --title TEXT` | Create a pending item; allocate its stable ID when omitted. |
 | `remove ID [ID ...]` | Remove explicitly named definitions, retaining history and retired IDs. |
 | `edit ID ...` | Change an existing title, description, priority, or dependency/unit metadata. |
+| `note ID -m TEXT` | Append a progress observation; leave definitions, completion and scheduling unchanged. |
 | `done ID -m TEXT` | Record completion and its message, retaining the definition in TASKS. |
 | `reopen ID --reason TEXT` | Return a completion to pending; name affected completed claims with `--also`. |
 | `restore ID` | Recover the same archived identity without reviving old selections or deferrals. |
@@ -98,7 +99,8 @@ No PyPI publication is implied by this source release.
 | `check` | Validate tracker files without writing. |
 | `compare PATH` | Compare another catalogue without modifying either file. |
 
-There are **15 public verbs and no command aliases**. In particular, `done` is not
+There are **16 public verbs and no command aliases**. `note` appends an observation
+without changing definitions, scheduling, or completion. See [progress notes](docs/NOTES.md). In particular, `done` is not
 `remove`: completion keeps the definition and checks its box; removal retires an
 item without claiming it was completed. `edit` changes fields but cannot create,
 remove, rename, or complete IDs. `select --clear` only clears the current selection;
@@ -442,7 +444,7 @@ existing completion/correction history. Active units cannot be silently deferred
 An explicit completion may record work that actually finished while postponed;
 its historical wait remains inspectable. [Waiting rules and examples](docs/WAITING.md)
 document mode changes, read-only computation, archives, and failure recovery.
-Writing a deferral change uses state schema 6; use this release thereafter.
+Writing a deferral change uses at least state schema 6; use this release thereafter.
 
 
 ### Wait until a UTC date
@@ -457,4 +459,23 @@ job. Today/past dates are accepted as explicit immediate reconsideration. Read-o
 commands evaluate the captured UTC day without changing history; run `sync` to
 refresh a TODO snapshot that spans a date boundary. Mixed date/commit waits are
 shown separately, never converted into estimated commits. Use 0.12.0 or newer for
-projects containing date records, including historical ones; state schema stays 6.
+projects containing date records, including historical ones; date waiting needs no schema beyond 6 and preserves newer schemas.
+
+
+## Progress observations without completion
+
+```bash
+queuetie note 01.01 -m "Reproduced the failure; investigation continues."
+queuetie note 01.01 --message-file investigation.md --request-id investigation-01
+queuetie note 01.01 --editor
+queuetie status 01.01 --history
+```
+
+Notes require text and append only to the configured state file. They preserve
+task definitions, checkboxes, selection, waits and DONE. Identical unkeyed calls
+are distinct observations; an exact `--request-id` retry returns the original
+note without duplicating it, including after removal/restoration. New notes
+require a live identity. `--dry-run`, UTF-8 stdin/file input, ordinary editor
+conflict handling, structured results, and Bash completion are supported. The
+first note upgrades state to **schema 7**, requiring queuetie 0.13.0+. See the
+[notes contract](docs/NOTES.md) for failure recovery and timeline ordering.

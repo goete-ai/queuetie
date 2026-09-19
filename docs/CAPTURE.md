@@ -156,3 +156,10 @@ return all observable fields to identical values without recorded lifecycle even
 are not detectable, whether made through the CLI or an external editor.
 The selected editor is trusted software, not a sandbox; it can independently edit
 files outside its supplied draft. Queuetie never executes task descriptions.
+
+
+Progress observations use the same authoring boundaries: `note ID --message-file -`
+reads UTF-8 stdin before the writer lock; `note ID --editor` starts a blank private
+draft with ordinary target-revision validation and recovery paths. A concurrent
+note alone does not change the addressed definition or lifecycle. See
+[progress notes](NOTES.md).

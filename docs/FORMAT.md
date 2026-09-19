@@ -145,7 +145,7 @@ prose/historical anchors are valid. Explicit dependency metadata must not refere
 a removed ID; group membership edges are rebuilt from the remaining live tasks.
 `status ID` returns `status: "removed"`, the archived `definition`, historical
 `complete`, removal time/commit, previous deferral, and matching selections. Its
-shape is deliberately different from a live item's status. State schemas 2 through 6 are validated strictly; unknown fields are not silently ignored.
+shape is deliberately different from a live item's status. State schemas 2 through 7 are validated strictly; unknown fields are not silently ignored.
 
 
 ## Completion cycles and state schema 4
@@ -240,3 +240,23 @@ Evaluated views provide `remaining_days` and `evaluated_on`; these are derived,
 not persisted timer events. `until` is a not-before date, not a deadline.
 See [waiting](WAITING.md) for the fixed UTC boundary, mixed clocks and retries.
 Older releases reject the new mode; they do not silently convert it to commits.
+
+
+## Progress notes and state schema 7
+
+The first `note` publication retains all schema-6 fields and adds `notes`, an
+append-only array. Each entry has exactly `operation_id` (32 lowercase hex digits),
+`task`, `message`, `digest` (SHA-256 of exact normalized UTF-8 message bytes),
+`recorded_at` (UTC timestamp), `head` (Git identity or null), `request_id` (token or
+null), `completion_count`, `lifecycle_count`, and `complete` (the captured checkbox
+boolean, not an assertion of evidence). The two nonnegative counts identify the
+recorded timeline position, not an estimate or task-completion counter.
+
+Event identities cannot collide with other notes, completion cycles or recorded
+lifecycle IDs. Supplied request keys are unique across the project. State checks
+validate payload hashes, text, identities, provenance shapes and lifecycle
+positions; journal-aware checks also require referenced completion history. Notes
+may reference an archived identity only because they were recorded before its
+removal. There is no pending-note receipt: publication changes only state.
+Read commands do not upgrade schemas. See [progress notes](NOTES.md) for exact
+retry, removal/restoration and history rules. Schema-7 projects require 0.13.0+.

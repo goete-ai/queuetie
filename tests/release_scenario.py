@@ -39,6 +39,8 @@ def run_scenario(command, root, *, env=None):
     assert second['task'] == '01.02'
     run('add', '02.01', '--title', 'Independent work')
     run('add', '90.01', '--title', 'Optional experiment')
+    observation = run('note', '02.01', '--message', 'Recorded progress, not completion.', '--request-id', 'release-note')
+    assert observation['note']['completion_evidence'] is False
     before = bytes_()
     run('edit', '01.01', '--priority', '0', '--dry-run')
     assert before == bytes_()

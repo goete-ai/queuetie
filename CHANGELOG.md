@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.13.0
+
+- Add the canonical `note` verb for explicit append-only observations; require
+  inline/file/stdin/editor text, preserve definitions/checkmarks and DONE, and
+  expose honest provenance and event kind in `status --history`.
+- Support optional project-wide request IDs for exact retries without content-only
+  deduplication. New notes require live identities; retained requests can replay
+  across completion, reopening, removal and restoration.
+- Add state schema 7, structural timeline positions and validation. Single-file
+  atomic publication does not need a recovery receipt. Waiting operations preserve
+  higher schemas. Notes do not satisfy strict completion-evidence checks.
+- Integrate safe previews, shared authoring, JSON results, Bash completion, the
+  all-verb walkthrough, source-wrapper scenarios and sdist-built wheel testing.
+- Keep real minimum-Python/macOS verification and final core acceptance open.
+
+
 ## 0.12.0
 
 - Add explicit `defer --until YYYY-MM-DD` with a fixed 00:00 UTC day boundary,

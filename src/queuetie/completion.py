@@ -26,13 +26,8 @@ from .validation import validate_journal
 def _payload(config, message, message_file, no_message):
     value = (_text_file(message_file, config, 'message') if message_file is not None
              else '*No completion message supplied (--no-message).*\n' if no_message else message)
-    require(isinstance(value, str) and value.strip(), 'completion message must contain a nonempty Markdown body')
-    visible = structure_text(value)
-    require('\0' not in value and not re.search(r'<!--\s*/?task-completion\b', visible),
-            'message contains a reserved completion marker or NUL')
-    require(not re.search(r'^<a id="todo-|^## (' + ID + r') — ', visible, re.M),
-            'message contains reserved task-section structure; use a fenced code block for examples')
-    return value.rstrip('\r\n') + '\n'
+    from .text_input import message_text
+    return message_text(value)
 
 
 def _finished(tracker, state, event, ident, catalogue):

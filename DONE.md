@@ -537,3 +537,49 @@ Delivered optional UTC calendar-date waiting through the existing `defer` verb.
 The [explicit scheduling decision](verification/0.12.0/date-task-description.md) allows this independent optional task to follow delivered G05.1 and 07.02 while real minimum-Python/macOS execution is unavailable. Tasks 07.01 and G07.1 remain open. This feature is not platform acceptance; Group 90 remains optional and the other optional tasks remain pending. No Python 3.11, macOS or Bash 3.2 execution is claimed. See [waiting semantics](docs/WAITING.md) and [actual environment](verification/0.12.0/environment.json).
 <!-- /task-completion: 90.01 cycle=7c57c8bf0de84fb5b8d23987bc9ca145 f37ab5ca404b5ffe0fe72cc686ec3903741b3abf11c86875bf121ae096ba02a5 -->
 
+<a id="todo-90-02"></a>
+## 90.02 — Optionally append small progress notes without changing definitions or completion state
+
+### Completion recorded 2026-09-16T17:40:27+00:00
+
+Canonical task: [90.02](TASKS.md#todo-90-02). Recorded without Git history.
+
+<!-- task-completion: 90.02 cycle=f52f585e80774e6f913bbba7f700f40f 89085e333f7722887b9eef515dd16ea4e9dab335a765d627fc3b8419f2b882a9 -->
+Delivered append-only progress notes through one new canonical `note` verb and
+`note_task` implementation entrypoint. Inline/file/stdin/editor input shares
+validated authoring behavior; new observations require a live identity but no
+scheduling or optional-group enablement. Notes publish only state, retaining
+TASKS, TODO, DONE, active selection, deferrals and all prior evidence. Schema 7
+stores explicit note IDs, exact payload hashes, UTC/Git provenance, optional
+project-wide retry keys and structural history positions. Identical unkeyed calls
+are distinct observations; exact keyed retries remain no-ops across completion,
+reopening, removal and restoration. Conflicting key reuse rejects without writes.
+
+History interleaves notes by captured completion/lifecycle positions, not wall
+clock order, and labels notes `completion_evidence: false`. Dry-run previews are
+side-effect free and revalidate on execution. Interruption before/after the single
+atomic state replacement is covered; notes never finish unrelated recovery.
+Shared editor conflicts preserve useful drafts. Other mutations preserve schema
+7 and note history; no runtime dependency, alias, background scheduler or separate
+managed file was added.
+
+Focused verification on Linux x86-64 / Python 3.13.5 / Bash 5.2.37:
+[38 note tests](verification/0.13/notes-tests.log) passed without failures, errors
+or skips, covering state preservation, malformed data, keyed retries, history
+ordering, publication faults, concurrency, Git, closed stdin, editor revisions,
+custom paths, source CLI and fresh Bash/venv execution. The
+[isolated distribution test](verification/0.13/distribution-tests.log) passed the
+notes workflow using a wheel built from the extracted sdist. A further
+[48 command/history/documentation regressions](verification/0.13/commands-history-docs-tests.log)
+passed. These selected runs overlap the complete suite; no full-suite result is
+claimed by adding their totals. Every one of the 595 prior test methods and all
+original fixtures remain retained. Earlier wrapper/editor test-fixture failures
+were repaired and their diagnostics preserved in the verification directory.
+
+The final source ZIP will be checked by the maintained exact-archive verifier,
+including a fresh extracted full-suite run; its external report is separate from
+this focused completion evidence. The note contract and product boundary are in
+[NOTES.md](docs/NOTES.md). Real minimum-Python/macOS execution (07.01) and final
+core release acceptance (G07.1) remain open, not waived by this optional delivery.
+<!-- /task-completion: 90.02 cycle=f52f585e80774e6f913bbba7f700f40f 89085e333f7722887b9eef515dd16ea4e9dab335a765d627fc3b8419f2b882a9 -->
+

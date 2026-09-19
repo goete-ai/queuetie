@@ -96,8 +96,8 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
     On failure, an existing draft stays in its private directory; the error names
     its path. On success the caller removes it only after ordinary publication.
     """
-    require(operation in ('add', 'edit', 'done'), 'editor supports add, edit, and done only')
-    require(not sequence or operation != 'done', 'sequence completion is not an editor operation')
+    require(operation in ('add', 'edit', 'done', 'note'), 'editor supports add, edit, done, and note only')
+    require(not sequence or operation not in ('done', 'note'), 'sequence completion or notes are not editor operations')
     command = os.environ.get('VISUAL', '').strip() or os.environ.get('EDITOR', '').strip()
     require(bool(command), 'set VISUAL or EDITOR before using --editor; no editor is launched by default')
     try:
@@ -129,6 +129,8 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
             require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work', code='conflict')
             require(not tracker.blockers(task.key), f'{ident} has unmet prerequisites', code='unmet_prerequisites')
             seed = ''  # Past evidence is never recycled as a new completion claim.
+        elif operation == 'note':
+            seed = ''  # Notes neither replace descriptions nor recycle completion evidence.
         else:
             seed = items[ident].description
     revision = EditorRevision(tracker.root, operation, ident, sequence, tracker.config.raw,

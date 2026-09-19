@@ -51,6 +51,8 @@ class DistributionTests(unittest.TestCase):
                                  'tests/test_authoring.py', 'tests/capture_scenario.py', 'tests/fake_editor.py',
                                  'tests/test_capture_integration.py', 'docs/CAPTURE.md',
                                  'src/queuetie/deferrals.py', 'tests/test_deferrals.py',
+                                 'src/queuetie/notes.py', 'tests/test_notes.py', 'tests/notes_scenario.py',
+                                 'tests/test_notes_integration.py', 'docs/NOTES.md',
                                  'src/queuetie/contract.py', 'src/queuetie/preview.py',
                                  'src/queuetie/shell_completion.py', 'src/queuetie/shell/queuetie.bash',
                                  'tests/test_contract.py', 'tests/test_previews.py', 'tests/test_defaults.py',
@@ -290,6 +292,11 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             dated = date_waiting_scenario([command], root / 'date waiting acceptance', env=env)
             self.assertTrue(dated['passed'])
             self.assertTrue(dated['history_and_handwritten_notes_preserved'])
+
+            from notes_scenario import run_scenario as notes_scenario
+            notes = notes_scenario([command], root / 'notes acceptance', env=env, editor_python=python)
+            self.assertTrue(notes['passed'])
+            self.assertTrue(notes['completion_evidence_preserved'])
 
             # 07.02/07.03: the exact newcomer/maintainer examples and all-verb
             # walkthrough also run through the sdist-built installed wheel.

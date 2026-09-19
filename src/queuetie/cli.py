@@ -53,6 +53,7 @@ COMMANDS = {
     'reopen': 'return completed work to pending with explicit affected-item decisions',
     'restore': 'recover a removed task as the same archived identity',
     'done': 'record completion and a required message (unless explicitly omitted)',
+    'note': 'append a progress observation without changing definitions or completion state',
     'status': 'inspect or search tasks, sequences, history, and dependency consequences',
     'plan': 'inspect recommendations, or prerequisite-ready units with --ready',
     'select': 'record active work, or clear that selection with --clear',
@@ -88,9 +89,10 @@ def build_parser(*, json_mode=False):
         if name in {'plan', 'sync', 'check'}:
             sub.add_argument('--next', type=int, default=None,
                              help='forecast length in work units (project default, otherwise 10)')
-        if name in {'defer', 'undefer', 'edit', 'done', 'add', 'reopen', 'restore'}:
+        if name in {'defer', 'undefer', 'edit', 'done', 'note', 'add', 'reopen', 'restore'}:
             sub.add_argument('task', nargs='?' if name == 'add' else None,
-                             help='task ID (add allocates when omitted), or sequence name with --sequence')
+                             help=('task ID (allocated when omitted), or sequence name with --sequence' if name == 'add' else
+                                   'task ID, or sequence name with --sequence' if name == 'edit' else 'task ID'))
         if name in {'reopen', 'restore'}:
             sub.add_argument('--reason', required=name == 'reopen', default='', help='rationale for this correction')
             sub.add_argument('--dry-run', action='store_true', help='inspect changes without writing or recovering files')
@@ -133,14 +135,18 @@ def build_parser(*, json_mode=False):
                              help='declare an optional two-digit group; repeat for more groups')
         if name in {'edit', 'add'}:
             _fields(sub, add=name == 'add')
-        if name in {'add', 'edit', 'done'}:
+        if name in {'add', 'edit', 'done', 'note'}:
             sub.add_argument('--dry-run', action='store_true', help='validate and explain changes without writing or reserving identities')
-        if name == 'done':
+        if name in {'done', 'note'}:
+            kind = 'completion' if name == 'done' else 'progress note'
             message = sub.add_mutually_exclusive_group(required=True)
-            message.add_argument('-m', '--message', help='nonempty completion message (Markdown)')
+            message.add_argument('-m', '--message', help=f'nonempty {kind} message (Markdown)')
             message.add_argument('--message-file', help='nonempty UTF-8 Markdown message file, or - for stdin')
-            message.add_argument('--no-message', action='store_true', help='explicitly omit the message; the journal records that omission')
-            message.add_argument('--editor', action='store_true', help='explicitly author a completion message using VISUAL or EDITOR')
+            if name == 'done':
+                message.add_argument('--no-message', action='store_true', help='explicitly omit the message; the journal records that omission')
+            else:
+                sub.add_argument('--request-id', help='project-wide retry key; the same task and text replay the existing note')
+            message.add_argument('--editor', action='store_true', help=f'explicitly author a {kind} using VISUAL or EDITOR')
         if name in {'select', 'defer'}:
             sub.add_argument('--reason', default='', help='rationale for the selection or deferral')
         if name == 'defer':
@@ -270,7 +276,7 @@ def _human_history(result):
         if event['operation'] == 'remove':
             print('   Completed before removal:', event['complete_before'])
     if not result['history']:
-        print('No managed completion or lifecycle events recorded.')
+        print('No managed completion, lifecycle, or progress-note events recorded.')
     if result.get('deferral_history'):
         print('\nDeferral history (recorded scheduling order; not a merged lifecycle timeline):')
         for event in result['deferral_history']:
@@ -383,6 +389,10 @@ def _human_preview(result):
     if result.get('completion'):
         print('Completion:', 'new event' if result['completion']['new_event'] else 'exact retry; no new event')
         print(result['completion']['message'].rstrip())
+    if result.get('note'):
+        print('Progress note:', 'new observation' if result['note']['new_event'] else 'exact retry; no new note')
+        print(result['note']['message'].rstrip())
+        print('Not completion evidence; task definition, selection, and scheduling are unchanged.')
     if result.get('catalogue_diff'):
         print(result['catalogue_diff'], end='')
     print('Applying later revalidates the current project; this preview is not a reservation.')
@@ -441,7 +451,7 @@ def main(argv=None):
             draft = prepare_editor(root, command, args.task, sequence=sequence,
                                    group=getattr(args, 'group', None), parent=getattr(args, 'parent', None),
                                    include_optional=args.include_optional, json_mode=args.json)
-            if command == 'done':
+            if command in {'done', 'note'}:
                 args.message = draft.text
             else:
                 args.description = draft.text
@@ -457,6 +467,10 @@ def main(argv=None):
                      if getattr(args, key + '_file') is not None}
             tracker = initialize(root, paths=paths, optional_groups=args.optional_group)
             result = {'operation': 'init', 'result': 'ok', **_summary(tracker)}
+        elif command == 'note':
+            from .notes import note_task
+            tracker, result = note_task(root, args.task, message=args.message, message_file=args.message_file,
+                                        request_id=args.request_id, expected_revision=revision, dry_run=args.dry_run)
         elif command == 'done':
             tracker = done_task(root, args.task, message_file=args.message_file, message=args.message,
                                     no_message=args.no_message, include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run)
@@ -588,6 +602,9 @@ def main(argv=None):
             print(f'Deferred {args.task}: {wait_label(result["deferral"])}; {result["deferral"]["reason"]}')
         elif command == 'undefer':
             print(f'Cleared deferral for {args.task}; prior reasons retained in status --history.')
+        elif command == 'note':
+            label = 'Already recorded' if result['already_recorded'] else 'Recorded'
+            print(f'{label} progress note {result["note"]["operation_id"]} for {args.task}; no completion or scheduling changes.')
         elif command == 'done':
             print(f'Completed {args.task}; recorded in {tracker.config.names["done"]} and refreshed {tracker.config.names["todo"]}.')
         elif command == 'init':

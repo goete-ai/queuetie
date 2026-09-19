@@ -25,6 +25,7 @@ executable coverage; [DONE.md](../DONE.md) retains the actual recorded evidence.
 | Standard input and explicit text editor | `--description-file -`, `--message-file -`, `--editor` | [04.03–04.04](../TASKS.md#todo-04-03) | [Text input](../tests/test_text_input.py), [authoring](../tests/test_authoring.py) |
 | Waiting without Git; optional commit-based expiry | `defer`, `undefer` | [05.01](../TASKS.md#todo-05-01) | [Deferrals](../tests/test_deferrals.py), [waiting](../tests/test_waiting_integration.py) |
 | Optional UTC-date postponement without a scheduler | `defer --until YYYY-MM-DD` | [90.01](../TASKS.md#todo-90-01) | [Date waiting](../tests/test_date_deferrals.py), [public integration](../tests/test_date_waiting_integration.py) |
+| Optional append-only progress observations | `note ID`, `status ID --history` | [90.02](../TASKS.md#todo-90-02) | [Notes](../tests/test_notes.py), [public integration](../tests/test_notes_integration.py) |
 | Machine-readable results and meaningful errors | `--json` | [06.01](../TASKS.md#todo-06-01) | [Contract](../tests/test_contract.py) |
 | Safe previews with the same validation as application | `--dry-run` | [06.02](../TASKS.md#todo-06-02) | [Previews](../tests/test_previews.py) |
 | Small persistent defaults and optional Bash completion | TOML defaults; packaged shell asset | [06.03–06.04](../TASKS.md#todo-06-03) | [Defaults](../tests/test_defaults.py), [completion](../tests/test_shell_completion.py) |
@@ -34,7 +35,7 @@ executable coverage; [DONE.md](../DONE.md) retains the actual recorded evidence.
 The syntax slashes in this table separate choices, not combined flag spellings.
 `status` describes what exists. `plan` recommends pending work. `edit` changes
 fields; it does not complete, remove, restore, or rename identities. There are
-15 canonical verbs and no command aliases; see the [command contract](CLI-CONTRACT.md).
+16 canonical verbs and no command aliases; see the [command contract](CLI-CONTRACT.md).
 
 ## Executable newcomer workflow
 
@@ -66,7 +67,7 @@ For an actual project, use `plan` and `status ID --context` before selecting wor
 Completion messages must describe actual implementation and verification results.
 A preview is not a reservation; execution rechecks current inputs. A failed or
 unexecuted check is not passing evidence. The [release walkthrough fixture](../tests/release_scenario.py)
-additionally asserts all 15 verbs, configured paths, byte-preserving previews,
+additionally asserts all 16 verbs, configured paths, byte-preserving previews,
 Unicode stdin, same-message completion cycles, explicit dependency failure,
 semantic comparison and unchanged handwritten notes through public commands.
 
@@ -75,7 +76,7 @@ semantic comparison and unchanged handwritten notes through public commands.
 TASKS owns stable definitions, completion checkboxes and named sequence order.
 TODO is derived and may be regenerated. DONE is retained history, not a disposable
 mirror. State owns advisory selection/deferral history, removal archives, recorded
-cycle identities and recovery receipts. Config/policy are explicit project inputs.
+cycle identities, append-only progress notes and recovery receipts. Config/policy are explicit project inputs.
 
 Groups are organization and gate scope. Sequences impose explicit order. Joint
 units permit coupled implementation with shared external prerequisites. Numeric
@@ -104,7 +105,9 @@ workflow scripting. The developer test/release scripts test queuetie itself; the
 are not task-runner features.
 
 Group 90 remains explicitly optional. Date-based deferral is delivered in 0.12.0;
-progress notes, explicit batches, and a demand-led label decision remain pending.
+progress notes are delivered in 0.13.0. Explicit batches and the demand-led label
+decision remain pending. Notes use delivered history/package foundations without
+waiving outstanding platform acceptance; see [notes](NOTES.md).
 The date task was explicitly rescheduled onto delivered waiting/packaging
 prerequisites while real platform acceptance remains open; its completion does
 not waive or satisfy 07.01/G07.1. Deadlines, arbitrary checkbox-list import, custom fields and additional

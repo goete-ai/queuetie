@@ -38,6 +38,8 @@ def task_history(tracker, ident):
                             recorded_at=record.recorded_at, head=record.head,
                             provenance=record.provenance, source='managed-journal'))
         history.extend(buckets.get(index, []))
+    from .notes import merge_notes
+    history = merge_notes(tracker.state, ident, history)
     section = journal.sections.get(ident)
     context = ''
     if section:
@@ -53,5 +55,5 @@ def task_history(tracker, ident):
                 history=history, journal_context=context, journal=tracker.config.names['done'],
                 deferral_history=retained_history(tracker, ident),
                 retained_deferral=deepcopy(archive['deferral'] if archive else tracker.state['deferrals'].get(ident)),
-                ordering='Recorded completion order with lifecycle transitions at captured completion positions; unknown times stay unknown.',
-                evidence_notice='Messages record caller-supplied evidence, not tests executed or certified by queuetie.')
+                ordering='Recorded completion order with lifecycle transitions and progress notes at captured positions; unknown times stay unknown.',
+                evidence_notice='Progress notes are observations, not completion evidence. Completion messages record caller-supplied evidence, not tests executed or certified by queuetie.')

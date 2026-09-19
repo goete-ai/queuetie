@@ -22,6 +22,8 @@ def run_scenario(command, root, *, env=None):
     run('init')
     first=run('add','--title','First café'); assert first['task']=='01.01'
     run('edit','01.01','--priority','4')
+    observed=run('note','01.01','-m','Observed, not completed','--request-id','contract-note')
+    assert not observed['note']['completion_evidence']
     run('status','01.01'); run('plan'); run('select','01.01');run('select','--clear')
     run('defer','01.01','--reason','Waiting');run('undefer','01.01')
     run('done','01.01','-m','Verified');run('reopen','01.01','--reason','Review')
@@ -36,5 +38,5 @@ def run_scenario(command, root, *, env=None):
     assert run('done','01.01','--message-file',message,expected=2)['code']=='invalid_data'
     incoming=root/'incoming.md';incoming.write_bytes((root/'TASKS.md').read_bytes().replace(b'"priority": 4',b'"priority": 7'))
     assert run('compare',incoming,expected=1)['metadata_changes']
-    assert seen=={'init','add','remove','edit','done','reopen','restore','status','plan','select','defer','undefer','sync','check','compare'}
+    assert seen=={'init','add','remove','edit','done','reopen','restore','status','plan','select','defer','undefer','sync','check','compare','note'}
     return dict(passed=True,records=records)

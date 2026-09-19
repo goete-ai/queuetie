@@ -95,9 +95,9 @@ class Tracker:
 
     def validate_state(self):
         value = self.state
-        require(isinstance(value, dict), 'invalid task state fields (expected schema 2, 3, 4, 5 or 6)')
+        require(isinstance(value, dict), 'invalid task state fields (expected schema 2, 3, 4, 5, 6 or 7)')
         schema = value.get('schema')
-        require(type(schema) is int and schema in (2, 3, 4, 5, 6), 'unsupported task state schema')
+        require(type(schema) is int and schema in (2, 3, 4, 5, 6, 7), 'unsupported task state schema')
         fields = {'schema', 'current', 'deferrals', 'selections'}
         if schema >= 3:
             fields |= {'removed', 'pending_removal'}
@@ -107,7 +107,9 @@ class Tracker:
             fields |= {'lifecycle', 'pending_lifecycle'}
         if schema >= 6:
             fields |= {'deferral_events'}
-        require(set(value) == fields, 'invalid task state fields (expected schema 2, 3, 4, 5 or 6)')
+        if schema >= 7:
+            fields |= {'notes'}
+        require(set(value) == fields, 'invalid task state fields (expected schema 2, 3, 4, 5, 6 or 7)')
         removed = value.get('removed', {})
         require(isinstance(removed, dict), 'removed must be an object')
         self._archived_tasks = {}
@@ -153,6 +155,10 @@ class Tracker:
 
         if schema >= 6:
             validate_events(value, set(self.tasks) | set(removed))
+
+        if schema >= 7:
+            from .notes import validate_note_state
+            validate_note_state(value, set(self.tasks) | set(removed))
 
     def validate_archive(self, ident, entry):
         require(isinstance(ident, str) and re.fullmatch(ID, ident), 'invalid retired task ID')

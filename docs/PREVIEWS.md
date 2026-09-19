@@ -52,3 +52,9 @@ staged Tracker carrying `preview`. Removal, sequence and lifecycle functions kee
 their `(tracker, report)` return structure with the same explanatory report keys.
 Preview snapshots are not persistent state and must not be treated as published
 project generations.
+
+
+Progress notes also accept `--dry-run`. The proposal contains the message and
+request key, an append-versus-retry indicator, and only a potential state-file
+change. It neither reserves the key/identity nor changes task fields, checkboxes,
+scheduling, or completion evidence. See [notes](NOTES.md).

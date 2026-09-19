@@ -266,3 +266,19 @@ modes reuse schema 6, the same atomic state/history publication, and existing
 lifecycle recovery. No timer queue, notification process, new configuration key,
 command verb, database or runtime dependency was introduced. Mixed clocks remain
 separate conditions; their display order is not a duration conversion.
+
+
+## Progress-note publication
+
+`notes.py` owns append-only observations, project-wide optional request keys,
+structural validation and history-position merging. Text acquisition and Markdown
+validation are shared with completion; editor sessions use the existing captured
+target revision. Notes publish one complete state generation under the existing
+writer lock, with no TASKS/TODO/DONE write and no multi-file receipt. An uncertain
+keyed retry returns the stored event, not a fresh event with matching content.
+
+State schema 7 adds `notes` without changing existing record meanings. Completion
+and lifecycle counts position each note in a task's history; wall-clock order is
+not authoritative. The state retains observations through retirement/restoration.
+Waiting mutations preserve higher schemas instead of downgrading to schema 6.
+See [the notes contract](NOTES.md); these observations never certify completion.

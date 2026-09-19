@@ -761,9 +761,9 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-90-02"></a>
 
-- [ ] **90.02 — Optionally append small progress notes without changing definitions or completion state**
+- [x] **90.02 — Optionally append small progress notes without changing definitions or completion state**
 
-<!-- task: {"requires": ["G07.1", "02.04"], "after": [], "priority": 210, "unit": null} -->
+<!-- task: {"requires": ["02.04", "07.02"], "after": [], "priority": 210, "unit": null} -->
 
 **Outcome:** Users can record a useful progress observation without replacing the task description or claiming work is done.
 
@@ -776,7 +776,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 **Verification and completion evidence:** Test repeated notes, Unicode, stdin/file input, concurrent append, removed/restored identities and interrupted publication. Assert unchanged task definitions/checkmarks, no lost existing evidence and truthful event kind/provenance.
 
-**Dependencies and boundaries:** Optional after core history and release; this is not threaded discussion, mentions, attachments, comments hosting, activity analytics or a general messaging subsystem.
+**Dependencies and boundaries:** Optional after core history and installed-package foundations; real platform verification (07.01) and final core release acceptance (G07.1) remain open and are not waived; this is not threaded discussion, mentions, attachments, comments hosting, activity analytics or a general messaging subsystem.
 
 <a id="todo-90-03"></a>
 

@@ -44,7 +44,7 @@ class ContractTests(unittest.TestCase):
 
     def test_every_canonical_command_has_a_versioned_success(self):
         cases = [('init',), ('add', '--title', 'Café'), ('edit', '01.01', '--priority', '12'),
-                 ('status', '01.01'), ('plan',), ('select', '01.01'), ('select', '--clear'),
+                 ('note', '01.01', '-m', 'Progress, not completion'), ('status', '01.01'), ('plan',), ('select', '01.01'), ('select', '--clear'),
                  ('defer', '01.01', '--reason', 'Wait'), ('undefer', '01.01'),
                  ('done', '01.01', '-m', 'Verified'), ('reopen', '01.01', '--reason', 'Review'),
                  ('remove', '01.01'), ('restore', '01.01'), ('sync',), ('check', '--generated'),

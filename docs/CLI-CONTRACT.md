@@ -77,6 +77,7 @@ These details are diagnostics, not authorization or transactional rollback.
 | `plan`, `plan --id` | Object with forecast, deferrals, counts, current work, policy and advisory flags. |
 | `plan --ready` | Array of prerequisite-ready units with deferrals. Empty is `[]`. |
 | `sync`, `select`, `defer`, `undefer` | Operation/result, HEAD/current; waiting operations also include task and nullable current deferral. |
+| `note ID` | Object with operation/result, task, already_recorded and note event; note events explicitly have completion_evidence false. |
 | `check` | Counts, journal record count, evidence policy and warnings. |
 | `compare` | Named difference arrays/objects; all empty means equal. Without `--json`, the existing diff object is printed directly. |
 
@@ -101,3 +102,15 @@ firing. Existing modes keep their result fields. A mixed forecast unit's detaile
 does not necessarily mean an indefinite wait. Inspect the mode of each record.
 Invalid date arguments or conflicting lifetime flags return `invalid_arguments`;
 a malformed stored date or unsupported stored timezone is `invalid_data`.
+
+
+## Progress-note results
+
+`note` records an observation, not completion. Its `note` result has operation
+`note`, `operation_id`, `message`, `digest`, `request_id` (nullable), `recorded_at`,
+`head` (nullable), `provenance`, `source: "task-state"`, `complete_at_recording`,
+and `completion_evidence: false`. `already_recorded` is true only when an explicit
+request key replays that same target and normalized text. Conflicting reuse is
+`conflict`; unknown targets are `unknown_identity`; new notes on retired tasks
+are `conflict`. There is no empty-message mode. Preview adds a `note` proposal to
+the common preview data. See [notes](NOTES.md) for the complete contract.

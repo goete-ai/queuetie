@@ -36,6 +36,8 @@ def validate_journal(tracker, raw):
         for ident, count in event['completion_counts'].items():
             require(count <= sum(r.task == ident for r in journal.records),
                     f'{name}: {ident}: lifecycle refers to missing completion history')
+    from .notes import validate_note_history
+    validate_note_history(tracker.state, journal)
     return journal
 
 
