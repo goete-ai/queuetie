@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.9.0
+
+- Deliver 05.01: reasoned indefinite deferral is the same default in ordinary
+  directories, unborn repositories, and Git-backed projects. `--indefinite` is
+  explicit; `--for-commits N` keeps first-parent expiry as a separate choice.
+- Distinguish manual waiting from numeric expiry throughout status, plans, joint
+  units, dependency inspection, generated TODO, and human/JSON output. Indefinite
+  filler is last, never completes work virtually or unlocks a dependant.
+- Retain renewal/mode-change and cancellation reasons in state schema 6, including
+  history after removal/restoration. Preserve existing journals and imported
+  commit records. Exact identical deferral retries do not duplicate history.
+- Add focused waiting validation, Git/no-Git, concurrency, and publication-failure
+  cases plus a shared public-command scenario for source and installed packages.
+- Keep the 15 canonical verbs and dependency-free runtime. Date waiting, reminders,
+  scheduling services, and the still-pending polish/release queue are not delivered.
+
 ## 0.8.0
 
 - Finish the capture sequence: optional automatically allocated numbered task IDs,

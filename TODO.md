@@ -7,9 +7,9 @@ Definitions, dependencies and completion checkboxes live in [TASKS.md](TASKS.md)
 
 If you know there are other more important tasks to do first, do that instead; respect prerequisites and record the choice.
 Later recommendations assume preceding work completes; they never assume future commits.
-Short forecasts include still-deferred alternatives, ordered by soonest expiry, for reconsideration.
+Short forecasts include deferred alternatives for review: commit-based waits by soonest expiry, indefinite waits last.
 
-**Remaining required tasks:** 11.
+**Remaining required tasks:** 9.
 **Excluded optional tasks:** 4.
 This generated snapshot may lag commits. Run `queuetie plan` for live deferral status.
 
@@ -17,20 +17,19 @@ This generated snapshot may lag commits. Run `queuetie plan` for live deferral s
 
 ## Recommended next work
 
-1. [05.01](TASKS.md#todo-05-01) — Support indefinite reasoned deferral in ordinary and Git-backed projects (ready now).
-2. [06.01](TASKS.md#todo-06-01) — Specify and implement stable JSON success and error contracts (ready now).
-3. [06.02](TASKS.md#todo-06-02) — Provide side-effect-free previews for consequential catalogue and lifecycle changes (after earlier forecast work).
-4. [06.03](TASKS.md#todo-06-03) — Persist only useful project defaults with clear precedence (after earlier forecast work).
-5. [06.04](TASKS.md#todo-06-04) — Ship lightweight shell completion for supported commands and identities (after earlier forecast work).
-6. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (ready now).
-7. [07.02](TASKS.md#todo-07-02) — Verify complete source distributions and isolated installation without bundled runtime cruft (after earlier forecast work).
-8. [G05.1](TASKS.md#todo-g05-1) — Verify consistent postponement and reconsideration behavior (after earlier forecast work).
-9. [G06.1](TASKS.md#todo-g06-1) — Verify the documented command contract for people and scripts (after earlier forecast work).
-10. [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary (after earlier forecast work).
+1. [06.01](TASKS.md#todo-06-01) — Specify and implement stable JSON success and error contracts (ready now).
+2. [06.02](TASKS.md#todo-06-02) — Provide side-effect-free previews for consequential catalogue and lifecycle changes (after earlier forecast work).
+3. [06.03](TASKS.md#todo-06-03) — Persist only useful project defaults with clear precedence (after earlier forecast work).
+4. [06.04](TASKS.md#todo-06-04) — Ship lightweight shell completion for supported commands and identities (after earlier forecast work).
+5. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (ready now).
+6. [07.02](TASKS.md#todo-07-02) — Verify complete source distributions and isolated installation without bundled runtime cruft (after earlier forecast work).
+7. [G06.1](TASKS.md#todo-g06-1) — Verify the documented command contract for people and scripts (after earlier forecast work).
+8. [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary (after earlier forecast work).
+9. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (after earlier forecast work).
 
-## Temporary deferrals
+## Deferrals
 
-None. Dependency waits and durable ordering constraints are not expiring deferrals.
+None. Dependencies and durable ordering are separate from explicit deferrals.
 
 ## Sequences
 
@@ -68,10 +67,9 @@ No remaining items.
 
 ### waiting — Postpone work without requiring Git
 
-0/2 complete.
+2/2 complete.
 
-- [05.01](TASKS.md#todo-05-01) — Support indefinite reasoned deferral in ordinary and Git-backed projects
-- [G05.1](TASKS.md#todo-g05-1) — Verify consistent postponement and reconsideration behavior
+No remaining items.
 
 ### polish — Predictable CLI contracts and small conveniences
 

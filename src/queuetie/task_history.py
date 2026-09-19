@@ -3,6 +3,7 @@ from __future__ import annotations
 from copy import deepcopy
 from .lifecycle_state import counts
 from .validation import validate_journal
+from .deferrals import retained_history
 
 OMITTED_MESSAGE = '*No completion message supplied (--no-message).*'
 
@@ -50,5 +51,7 @@ def task_history(tracker, ident):
     return dict(task=ident, title=detail['title'], status=detail['status'], live=ident in tracker.tasks,
                 complete=ident in tracker.done, archived_complete=detail['complete'] if archive is not None else None,
                 history=history, journal_context=context, journal=tracker.config.names['done'],
+                deferral_history=retained_history(tracker, ident),
+                retained_deferral=deepcopy(archive['deferral'] if archive else tracker.state['deferrals'].get(ident)),
                 ordering='Recorded completion order with lifecycle transitions at captured completion positions; unknown times stay unknown.',
                 evidence_notice='Messages record caller-supplied evidence, not tests executed or certified by queuetie.')

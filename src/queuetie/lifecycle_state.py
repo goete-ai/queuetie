@@ -29,7 +29,7 @@ def counts(journal, identifiers):
 
 def upgrade(tracker, journal):
     state = upgrade_state(tracker.state)
-    state['schema'] = 5
+    state['schema'] = max(5, state['schema'])
     state.setdefault('lifecycle', [])
     state.setdefault('pending_lifecycle', None)
     # Pre-correction archives have a real removal timestamp but no operation ID.

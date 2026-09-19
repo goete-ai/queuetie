@@ -8,7 +8,7 @@ from .catalogue import HEADER, ID, META, read_tasks, structure_text
 from .config import Config, DEFAULT_FILES, validate_policy
 from .errors import TaskError, require
 from .storage import atomic_write, decode_json, publish, snapshot, state_lock
-from .tracker import DEFAULT_DEFERRAL_COMMITS, Tracker, empty_state
+from .tracker import Tracker, empty_state
 
 
 def _json(value) -> str:
@@ -263,10 +263,18 @@ def done_task(root, ident, *, message_file=None, message=None, no_message=False,
 
 
 def change_state(root, operation, *, ident=None, clear=False, reason='',
-                 interval=DEFAULT_DEFERRAL_COMMITS, include_optional=False, count=10):
+                 interval=None, indefinite=False, include_optional=False, count=10):
     """Apply sync/select/defer/undefer; clear is a mode of select, not an operation."""
     require(operation in {'sync', 'select', 'defer', 'undefer'}, f'unknown state operation {operation}')
     require(type(clear) is bool, 'clear must be a boolean')
+    require(type(indefinite) is bool, 'indefinite must be a boolean')
+    require(not indefinite or interval is None, 'choose indefinite or for-commits, not both')
+    require(operation == 'defer' or interval is None and not indefinite, 'only defer accepts a lifetime')
+    if operation == 'defer':
+        require(isinstance(reason, str) and reason.strip() and '\0' not in reason,
+                'deferral requires a nonempty reason without NUL')
+        require(interval is None or type(interval) is int and interval > 0,
+                'deferral lifetime must be positive')
     require(not clear or operation == 'select', 'only select accepts clear')
     require(not clear or ident is None, 'select with clear cannot also name a task')
     require(not clear or not reason, 'select with clear does not accept a reason')
@@ -305,20 +313,18 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
             if state['current'] != selection:
                 state['selections'].append(selection)
             state['current'] = selection
-        elif operation == 'defer':
-            require(tracker.head is not None, 'commit-based deferral requires Git history with an existing HEAD')
-            require(reason.strip(), 'deferral requires a reason')
-            require(type(interval) is int and interval > 0, 'deferral lifetime must be positive')
-            active = tracker.active()
-            require(not active or tracker.tasks[active['task']].key != tracker.tasks[ident].key,
-                    'cannot defer an active work unit; finish it or explicitly clear its selection')
-            previous = state['deferrals'].get(ident)
-            history = previous['history'] + [{k: v for k, v in previous.items() if k != 'history'}] if previous else []
-            state['deferrals'][ident] = {'reason': reason.strip(), 'at_commit': tracker.head,
-                                        'for_commits': interval, 'history': history}
-        elif operation == 'undefer':
-            require(ident in state['deferrals'], f'{ident} has no deferral')
-            del state['deferrals'][ident]
+        elif operation in ('defer', 'undefer'):
+            if operation == 'defer':
+                require(interval is None or tracker.head is not None,
+                        'commit-based deferral requires Git history with an existing HEAD')
+                active = tracker.active()
+                require(not active or tracker.tasks[active['task']].key != tracker.tasks[ident].key,
+                        'cannot defer an active work unit; finish it or explicitly clear its selection')
+            from .validation import validate_journal
+            from .deferrals import change
+            journal = validate_journal(tracker, files[tracker.config.done])
+            state = change(tracker, state, journal, ident, reason=reason,
+                           interval=interval, cancel=operation == 'undefer')
         updated = _updated(tracker, state=state)
         _publish(updated, files, [(updated.config.state, _state_text(updated, files)),
                                  (updated.config.todo, updated.markdown(count))])

@@ -51,6 +51,8 @@ class DistributionTests(unittest.TestCase):
                                  'tests/test_allocation.py', 'tests/test_capture.py', 'tests/test_text_input.py',
                                  'tests/test_authoring.py', 'tests/capture_scenario.py', 'tests/fake_editor.py',
                                  'tests/test_capture_integration.py', 'docs/CAPTURE.md',
+                                 'src/queuetie/deferrals.py', 'tests/test_deferrals.py',
+                                 'tests/waiting_scenario.py', 'tests/test_waiting_integration.py', 'docs/WAITING.md',
                                  'TASKS.md', 'TODO.md', 'DONE.md', 'task-state.json', 'task-policy.json',
                                  'queuetie.toml', 'scripts/seed_backlog.py', 'scripts/backlog-seed.json'):
                     self.assertTrue(any(n.endswith('/' + relative) for n in names), relative)
@@ -227,6 +229,13 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(capture['passed'])
             self.assertTrue(capture['independent_writer_finished_during_editor'])
             self.assertTrue(capture['editor_conflict_preserved_draft'])
+
+            # G05.1: no-Git waiting and actual first-parent expiry via installed commands.
+            from waiting_scenario import run_scenario as waiting_scenario
+            waiting = waiting_scenario([command], root / 'waiting acceptance', env=env)
+            self.assertTrue(waiting['passed'])
+            self.assertTrue(waiting['sequence_filler_did_not_unlock_dependants'])
+            self.assertTrue(waiting['deferral_history_survives_cancel_remove_restore'])
 
 
 if __name__ == '__main__':

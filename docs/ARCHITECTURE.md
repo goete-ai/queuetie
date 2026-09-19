@@ -136,7 +136,7 @@ user-supplied completion message proves the tests actually ran.
 Removal does not write DONE. It validates the entire remaining dependency graph,
 then publishes four steps while holding the ordinary writer lock:
 
-1. State schema 5, including removal event identity and retained history: the exact removed blocks, historical metadata/deferrals,
+1. State schema 5 or later, including removal event identity and retained history: the exact removed blocks, historical metadata/deferrals,
    preserved selections, and a pending-removal receipt. The receipt contains the
    exact requested live IDs and SHA-256 identities of the before/after catalogues.
 2. TASKS: remove those definitions, retaining small non-task anchors for links.
@@ -206,3 +206,29 @@ rules. Editor failures retain private recovery text outside the project.
 
 These features add no state schema, task execution engine, compatibility verbs,
 or third-party runtime dependency. See [capture contracts](CAPTURE.md).
+
+
+## Waiting publication
+
+`deferrals.py` owns explicit indefinite/commit modes, validated retained records,
+expiry ordering, labels shared by the human CLI and TODO renderer, and scheduling
+history. A deferral change takes the existing writer lock and publishes one state
+replacement containing both the current record and its history. It then regenerates
+TODO. TASKS and DONE are never written by defer/undefer.
+
+State schema 6 adds scheduling events without repurposing completion identities or
+lifecycle receipts. Current renewal chains and cancelled records retain their
+original reasons, including imported untagged commit records. Lifecycle upgrades
+use a minimum schema rather than downgrading newer state and dropping its meaning.
+
+A failure before state publication leaves the earlier wait in force; a failure
+after it requires only `sync` to repair the derived view. Retrying an identical
+`defer` at the same captured HEAD is also idempotent. `undefer` still rejects a
+missing record, so after interrupted cancellation use status/history and sync,
+not a second unrelated cancellation. Cooperating readers see coherent generations;
+noncooperating changes detected by publication checks are not overwritten.
+
+Indefinite evaluation does not walk Git ancestry. Numeric expiry follows the
+existing captured first-parent identity. Ordering puts finite deferred alternatives
+before indefinite ones; an indefinite member prevents a joint unit from acquiring
+a fake numeric expiry. Filler never updates the virtual completed-task set.

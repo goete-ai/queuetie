@@ -9,8 +9,8 @@ from .errors import TaskError, require
 from .history import git, git_head, commit_id
 from .storage import read_json, decode_json, optional_bytes
 from .sequences import read_sequences, validate_sequences
+from .deferrals import evaluated, mode, remaining_for_unit, expiry_order, validate_record, validate_events
 
-DEFAULT_DEFERRAL_COMMITS = 5
 _UNSET = object()
 
 
@@ -89,17 +89,19 @@ class Tracker:
 
     def validate_state(self):
         value = self.state
-        require(isinstance(value, dict), 'invalid task state fields (expected schema 2, 3, 4 or 5)')
+        require(isinstance(value, dict), 'invalid task state fields (expected schema 2, 3, 4, 5 or 6)')
         schema = value.get('schema')
-        require(type(schema) is int and schema in (2, 3, 4, 5), 'unsupported task state schema')
+        require(type(schema) is int and schema in (2, 3, 4, 5, 6), 'unsupported task state schema')
         fields = {'schema', 'current', 'deferrals', 'selections'}
         if schema >= 3:
             fields |= {'removed', 'pending_removal'}
         if schema >= 4:
             fields |= {'completions', 'pending_completion'}
-        if schema == 5:
+        if schema >= 5:
             fields |= {'lifecycle', 'pending_lifecycle'}
-        require(set(value) == fields, 'invalid task state fields (expected schema 2, 3, 4 or 5)')
+        if schema >= 6:
+            fields |= {'deferral_events'}
+        require(set(value) == fields, 'invalid task state fields (expected schema 2, 3, 4, 5 or 6)')
         removed = value.get('removed', {})
         require(isinstance(removed, dict), 'removed must be an object')
         self._archived_tasks = {}
@@ -139,9 +141,12 @@ class Tracker:
             from .completion_state import validate_completion_state
             validate_completion_state(value, set(self.tasks) | set(removed))
 
-        if schema == 5:
+        if schema >= 5:
             from .lifecycle_state import validate_state
             validate_state(value, set(self.tasks) | set(removed), self.validate_archive)
+
+        if schema >= 6:
+            validate_events(value, set(self.tasks) | set(removed))
 
     def validate_archive(self, ident, entry):
         require(isinstance(ident, str) and re.fullmatch(ID, ident), 'invalid retired task ID')
@@ -162,16 +167,7 @@ class Tracker:
         return archived[ident]
 
     def validate_deferral(self, ident, entry, *, history):
-        fields = {'reason', 'at_commit', 'for_commits'} | ({'history'} if history else set())
-        require(isinstance(entry, dict) and set(entry) == fields, f'{ident}: invalid deferral fields')
-        require(isinstance(entry['reason'], str) and entry['reason'].strip(), f'{ident}: deferral needs a reason')
-        require(commit_id(entry['at_commit']), f'{ident}: invalid deferral commit')
-        require(type(entry['for_commits']) is int and entry['for_commits'] > 0,
-                f'{ident}: deferral lifetime must be positive')
-        if history:
-            require(isinstance(entry['history'], list), f'{ident}: invalid renewal history')
-            for old in entry['history']:
-                self.validate_deferral(ident, old, history=False)
+        validate_record(ident, entry, history=history, tagged=self.state['schema'] >= 6)
 
     def expand(self, reference):
         if reference in self.tasks:
@@ -262,18 +258,13 @@ class Tracker:
         entry = self.state['deferrals'].get(ident)
         if entry is None:
             return None
+        if mode(entry) == 'indefinite':
+            return evaluated(ident, entry)
         if self.commit_distances is None:
             self.commit_distances = {oid: distance for distance, oid in enumerate(
                 git(self.root, 'rev-list', '--first-parent', self.head).splitlines())} if self.head else {}
-        elapsed = self.commit_distances.get(entry['at_commit'])
-        # Rewritten or unavailable history must resurface work, not restart its timer.
-        remaining = max(0, entry['for_commits'] - elapsed) if elapsed is not None else 0
-        return {'task': ident, 'reason': entry['reason'], 'at_commit': entry['at_commit'],
-                'for_commits': entry['for_commits'], 'elapsed_commits': elapsed,
-                'remaining_commits': remaining, 'state': 'deferred' if remaining else 'reconsider now',
-                'history_note': None if elapsed is not None else
-                'Recorded commit is not on the current first-parent history; reconsider this deferral.',
-                'renewals': len(entry['history'])}
+        # Rewritten or unavailable history resurfaces work, never restarts it.
+        return evaluated(ident, entry, self.commit_distances.get(entry['at_commit']))
 
     def unit_deferrals(self, key, done=None):
         done = self.done if done is None else done
@@ -341,9 +332,9 @@ class Tracker:
                                    'titles': [self.tasks[x].title for x in members],
                                    'ready_now': False, 'fallback': True,
                                    'blockers': self.blockers(key), 'deferrals': deferrals,
-                                   'remaining_commits': max(d['remaining_commits'] for d in deferrals),
+                                   'remaining_commits': remaining_for_unit(deferrals),
                                    'priority': min(self.tasks[x].metadata['priority'] for x in members)})
-            candidates.sort(key=lambda row: (row['remaining_commits'], row['priority'],
+            candidates.sort(key=lambda row: (*expiry_order(row), row['priority'],
                                              min(self.tasks[x].position for x in row['tasks'])))
             entries.extend(candidates[:count - len(entries)])
         deferred = []
@@ -351,7 +342,7 @@ class Tracker:
             entry = self.deferral(task.id)
             if entry and not task.done and self.enabled(task.id):
                 deferred.append({**entry, 'blockers': self.blockers(task.key)})
-        deferred.sort(key=lambda row: (row['remaining_commits'], self.tasks[row['task']].position))
+        deferred.sort(key=lambda row: (*expiry_order(row), self.tasks[row['task']].position))
         pending_tasks = sum(len(x) for x in self.pending_units().values())
         total_pending_tasks = len(self.tasks) - len(self.done)
         queue_status = ('active' if current else 'ready' if original_ready else

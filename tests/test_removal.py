@@ -425,9 +425,9 @@ class RemovalRecoveryTests(ProductCase):
 class RemovalHistoryTests(CatalogueCase):
     def test_deferral_and_renewal_history_archived_without_aging_or_affecting_other_records(self):
         self.catalogue(task('06.01'), task('06.02'))
-        change_state(self.root, 'defer', ident='06.01', reason='Original')
+        change_state(self.root, 'defer', ident='06.01', reason='Original', interval=5)
         change_state(self.root, 'defer', ident='06.01', reason='Renewed', interval=7)
-        change_state(self.root, 'defer', ident='06.02', reason='Other')
+        change_state(self.root, 'defer', ident='06.02', reason='Other', interval=5)
         before = self.tracker()
         updated, _ = remove_tasks(self.root, ['06.01'])
         self.assertEqual(updated.state['removed']['06.01']['deferral'], before.state['deferrals']['06.01'])

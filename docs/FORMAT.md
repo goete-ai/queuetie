@@ -99,7 +99,7 @@ Required tasks may not depend on optional tasks, even under that flag.
 
 ## Commit-based deferrals
 
-`defer ID --reason TEXT [--for-commits N]` defaults to five first-parent commits.
+`defer ID --reason TEXT --for-commits N` explicitly chooses a positive first-parent commit lifetime.
 It requires a real Git HEAD; `init` never creates a commit to satisfy it. A merge
 counts once along the first-parent chain. Completing tasks, changing checkboxes,
 rendering, and syncing do not age the timer. Expired records remain available for
@@ -162,7 +162,7 @@ effect. Exact fields and recovery semantics are in [JOURNAL.md](JOURNAL.md).
 
 The first current removal, reopen or restore adds `lifecycle` (an ordered list) and
 `pending_lifecycle` (null or a correction receipt) to the schema-4 fields. Later
-completion and removal operations retain schema 5; read commands never upgrade it.
+completion and removal operations retain at least schema 5; read commands never upgrade it.
 Each event has exactly `operation_id`, `operation`, `task`, `tasks`, `reason`,
 `recorded_at`, `head`, `completion_counts`, `archives`, and `source`. Operations
 are `remove`, `reopen`, or `restore`; completion events remain in the existing
@@ -184,3 +184,40 @@ state hash excludes only the pending correction receipt. `intent_sha256` covers
 the complete receipt except its own digest, detecting changed event/rationale fields. Recovery re-derives the
 permitted operation from the reconstructed input, not merely the stored edit list.
 See [LIFECYCLE.md](LIFECYCLE.md) for complete CLI and recovery semantics.
+
+
+## Waiting modes and state schema 6
+
+`defer ID --reason TEXT` defaults to indefinite waiting in both Git and ordinary
+projects. `--indefinite` is explicit, and cannot be combined with `--for-commits N`.
+The first defer/undefer write needing the new representation upgrades state to
+schema 6, retaining all schema-5 fields and adding `deferral_events`, an ordered
+list of recorded scheduling changes. Later completion/removal/correction operations
+preserve the newer schema. Reads never upgrade it.
+
+A current indefinite record has exactly these fields (HEAD may instead be a real
+captured Git object ID, recorded as provenance rather than an expiry clock):
+
+```json
+{"mode": "indefinite", "reason": "Waiting for review", "at_commit": null, "history": []}
+```
+
+A new commit record adds `"mode": "commits"` to the previous commit record's fields
+and requires a positive integer `for_commits` and real `at_commit`. Renewal history
+contains earlier records without their nested `history` field. Untagged original
+commit records and their archives remain valid historical data without rewriting.
+An indefinite record containing `for_commits` is invalid, including a null/zero
+value. Evaluated JSON views instead consistently expose `for_commits`,
+`elapsed_commits`, and `remaining_commits` as null for indefinite waits.
+
+Each `deferral_events` entry contains `task`, `operation` (`defer` or `undefer`),
+`recorded_at` (UTC), `head` (actual Git identity or null), and the retained `record`.
+Cancellation removes only the current deferral, not these recorded reasons.
+The history view exposes these entries as a separate `deferral_history` list and
+the live or archived record as `retained_deferral`. This does not claim that a
+recorded deferral date is an earlier imported renewal date, nor invent a merged
+chronology with imported completion/correction records.
+
+Schema 2–5 untagged commit records retain their original meaning. Tagged records
+require schema 6. Previous releases do not understand schema 6; do not use them to
+write such a project. See [WAITING.md](WAITING.md) for eligibility and recovery.

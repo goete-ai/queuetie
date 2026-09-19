@@ -508,7 +508,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-05-01"></a>
 
-- [ ] **05.01 — Support indefinite reasoned deferral in ordinary and Git-backed projects**
+- [x] **05.01 — Support indefinite reasoned deferral in ordinary and Git-backed projects**
 
 <!-- task: {"requires": ["01.05"], "after": [], "priority": 40, "unit": null} -->
 
@@ -527,7 +527,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-g05-1"></a>
 
-- [ ] **G05.1 — Verify consistent postponement and reconsideration behavior**
+- [x] **G05.1 — Verify consistent postponement and reconsideration behavior**
 
 <!-- task: {"requires": ["05.01"], "after": [], "priority": 80, "unit": null} -->
 

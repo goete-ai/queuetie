@@ -80,7 +80,7 @@ No PyPI publication is implied by this source release.
 | `status [ID]` | Inspect an item or sequence; search/filter the inventory, or inspect dependencies/history. |
 | `plan` | Forecast work; `--id` prints one recommendation and `--ready` lists prerequisite-ready units. |
 | `select ID` | Record active work; `select --clear` clears only the active selection. |
-| `defer ID --reason TEXT` | Postpone work for a number of Git commits. |
+| `defer ID --reason TEXT` | Postpone until explicitly undeferred; use `--for-commits N` for a commit lifetime. |
 | `undefer ID` | Cancel an existing explicit deferral. |
 | `sync` | Reconcile initialized state and regenerate TODO; recover interrupted completion, removal, or correction. |
 | `check` | Validate tracker files without writing. |
@@ -282,7 +282,7 @@ queuetie check --generated --next 20
 queuetie check --strict-evidence      # Require managed evidence for completed items.
 ```
 
-`plan --ready` includes labeled temporary deferrals; prerequisite-ready does not
+`plan --ready` includes labeled deferrals; prerequisite-ready does not
 necessarily mean selectable now. `plan --id` retains the old one-recommendation
 contract: a deferred fallback is explicitly warned about on stderr, and `--json`
 returns the complete one-unit forecast including eligibility. `--ready` and `--id`
@@ -401,7 +401,33 @@ limits, and [test results](docs/TESTING.md) for the release verification record.
 
 ## Project status and provenance
 
-This is version **0.8.0**, with one canonical command vocabulary, derived from the
+This is version **0.9.0**, with one canonical command vocabulary, derived from the
 user-supplied Projector/Plymux tracker. See [provenance](docs/PROVENANCE.md).
 No license has been selected or added; the project owner has not supplied one.
 The package is not represented as licensed open-source software.
+
+
+## Waiting without Git
+
+```bash
+queuetie defer 01.01 --reason "Waiting for external review"
+queuetie status 01.01
+queuetie status 01.01 --history
+queuetie undefer 01.01
+
+# An explicitly finite lifetime in a project with a real Git HEAD:
+queuetie defer 01.01 --reason "Revisit after integration" --for-commits 5
+```
+
+The default is **indefinite in every project**, not a mode chosen by detecting Git.
+`--indefinite` states that intent explicitly and is mutually exclusive with
+`--for-commits N`. Indefinite waits have no remaining-commit count and never expire
+because a task finished, a command ran, or Git advanced. They remain visible pending
+work; dependent tasks do not become ready through deferred forecast filler.
+
+`status ID --history` retains scheduling changes and cancellations as well as the
+existing completion/correction history. Active units cannot be silently deferred.
+An explicit completion may record work that actually finished while postponed;
+its historical wait remains inspectable. [Waiting rules and examples](docs/WAITING.md)
+document mode changes, read-only computation, archives, and failure recovery.
+Writing a deferral change uses state schema 6; use this release thereafter.

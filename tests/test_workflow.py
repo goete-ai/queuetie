@@ -164,7 +164,7 @@ class DependencyTests(CatalogueCase):
 
     def test_malformed_commit_state_fails_without_mutation(self):
         self.catalogue(task('06.01'))
-        change_state(self.root, 'defer', ident='06.01', reason='Waiting for independent work')
+        change_state(self.root, 'defer', ident='06.01', reason='Waiting for independent work', interval=5)
         original = self.state()
         for field, value in [('at_commit', 'HEAD'), ('at_commit', ['bad']),
                              ('for_commits', True), ('for_commits', 0),
@@ -270,14 +270,14 @@ class WorkflowTests(CatalogueCase):
         self.catalogue(*(task(f'06.{i:02}') for i in range(1, 13)))
         result = self.assert_cli_ok('plan', '--json')
         self.assertEqual(len(json.loads(result.stdout)['forecast']), 10)
-        self.assert_cli_ok('defer', '06.01', '--reason', 'Waiting for related work to settle')
+        self.assert_cli_ok('defer', '06.01', '--reason', 'Waiting for related work to settle', '--for-commits', '5')
         record = self.state()['deferrals']['06.01']
         self.assertEqual(record['for_commits'], 5)
         self.assertEqual(record['at_commit'], self.git('rev-parse', 'HEAD'))
 
     def test_commits_expire_without_sync_and_reads_preserve_record(self):
         self.catalogue(task('06.01'), task('06.02'))
-        change_state(self.root, 'defer', ident='06.01', reason='Finish the provider branch')
+        change_state(self.root, 'defer', ident='06.01', reason='Finish the provider branch', interval=5)
         record = self.state()['deferrals']['06.01'].copy()
         for number in range(4):
             self.commit(f'Unrelated change {number}')
@@ -296,7 +296,7 @@ class WorkflowTests(CatalogueCase):
 
     def test_completions_and_sync_do_not_age_deferrals_without_commits(self):
         self.catalogue(task('06.01'), *(task(f'05.{i:02}') for i in range(1, 5)), task('G05.1'))
-        change_state(self.root, 'defer', ident='06.01', reason='Finish the provider branch')
+        change_state(self.root, 'defer', ident='06.01', reason='Finish the provider branch', interval=5)
         head = self.git('rev-parse', 'HEAD')
         for ident in ['05.01', '05.02', '05.03', '05.04', 'G05.1']:
             self.complete(ident)
@@ -334,7 +334,7 @@ class WorkflowTests(CatalogueCase):
         change_state(self.root, 'defer', ident='06.01', reason='Updated reason after review', interval=3)
         record = self.state()['deferrals']['06.01']
         self.assertEqual(record['at_commit'], later_head)
-        self.assertEqual(record['history'], [{'reason': 'First rationale', 'at_commit': first_head, 'for_commits': 1}])
+        self.assertEqual(record['history'], [{'mode': 'commits', 'reason': 'First rationale', 'at_commit': first_head, 'for_commits': 1}])
         self.assertEqual(self.tracker().deferral('06.01')['remaining_commits'], 3)
 
     def test_longer_interval_cli_and_explicit_undefer(self):
@@ -356,8 +356,8 @@ class WorkflowTests(CatalogueCase):
     def test_explicit_undefer_can_clean_completed_and_disabled_optional_records(self):
         self.optional_policy("13")
         self.catalogue(task('06.01'), task('13.01'))
-        change_state(self.root, 'defer', ident='06.01', reason='Reconsider after other work')
-        change_state(self.root, 'defer', ident='13.01', reason='Optional follow-up later', include_optional=True)
+        change_state(self.root, 'defer', ident='06.01', reason='Reconsider after other work', interval=5)
+        change_state(self.root, 'defer', ident='13.01', reason='Optional follow-up later', include_optional=True, interval=5)
         self.complete('06.01')
         change_state(self.root, 'sync')
         self.assertEqual(set(self.state()['deferrals']), {'06.01', '13.01'})
@@ -444,7 +444,7 @@ class WorkflowTests(CatalogueCase):
 
     def test_plan_status_and_check_are_read_only(self):
         self.catalogue(task('06.01'), task('06.02'))
-        change_state(self.root, 'defer', ident='06.01', reason='Related change pending')
+        change_state(self.root, 'defer', ident='06.01', reason='Related change pending', interval=5)
         before = self.snapshot()
         for args in [('plan', '--json'), ('plan', '--id'), ('plan', '--ready'), ('status', '06.01'), ('check',)]:
             with self.subTest(args=args):
@@ -453,7 +453,7 @@ class WorkflowTests(CatalogueCase):
 
     def test_all_ready_deferred_is_reconsideration_not_completion(self):
         self.catalogue(task('06.01'), task('06.02', requires=['06.01']))
-        change_state(self.root, 'defer', ident='06.01', reason='Need to reassess priority')
+        change_state(self.root, 'defer', ident='06.01', reason='Need to reassess priority', interval=5)
         result = self.cli('plan', '--id')
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout.strip(), '06.01')
@@ -502,7 +502,7 @@ class WorkflowTests(CatalogueCase):
         self.assertEqual(plan['forecast'][0]['tasks'], ['06.01'])
         change_state(self.root, 'select', ident='06.01')
         self.assertEqual(self.tracker().active()['task'], '06.01')
-        change_state(self.root, 'defer', ident='06.02', reason='Independent work')
+        change_state(self.root, 'defer', ident='06.02', reason='Independent work', interval=5)
         change_state(self.root, 'select', clear=True)
         change_state(self.root, 'sync')
         self.assertEqual(checkpoint.read_bytes(), before)
@@ -621,11 +621,12 @@ class PersistenceTests(CatalogueCase):
                 self.fail('concurrent state updates timed out; unfinished PID:wait-channel ' + ', '.join(waiting))
             # A reader must always see complete JSON, even while writers publish.
             state = json.loads((self.root / 'task-state.json').read_text())
-            self.assertEqual(state['schema'], 2)
+            self.assertIn(state['schema'], (2, 6))
             time.sleep(0.005)
         for process in processes:
             stdout, stderr = process.communicate(timeout=1)
             self.assertEqual(process.returncode, 0, stderr or stdout)
+        self.assertEqual(self.state()['schema'], 6)
         self.assertEqual(set(self.state()['deferrals']), {f'06.{i:02}' for i in range(1, 9)})
         self.assertNotIn('completed_ids', self.state())
         self.assert_cli_ok('check', '--generated')
@@ -646,7 +647,7 @@ class TaskContextTests(CatalogueCase):
             '  1. Follow [the editing contract](doc/editing.md#dispatch) and '
             '[the provider contract](doc/provider.md).', 1)
         path.write_text(contents)
-        change_state(self.root, 'defer', ident='06.02', reason='Finish the provider first')
+        change_state(self.root, 'defer', ident='06.02', reason='Finish the provider first', interval=5)
         before = self.snapshot()
         shown = self.tracker().status('06.01', context=True)
         self.assertEqual(shown['task'], '06.01')
@@ -694,7 +695,7 @@ class CompletionTests(CatalogueCase):
     def test_done_preserves_catalogue_bytes_records_evidence_and_refreshes_view(self):
         self.catalogue(task('06.01'), task('06.02'))
         evidence = self.evidence('- `focused-check` passed; output was café.\n')
-        change_state(self.root, 'defer', ident='06.02', reason='Independent work needs review')
+        change_state(self.root, 'defer', ident='06.02', reason='Independent work needs review', interval=5)
         change_state(self.root, 'select', ident='06.01')
         catalogue = self.root / 'TASKS.md'
         catalogue.write_bytes(catalogue.read_bytes().replace(b'\n', b'\r\n'))
@@ -835,7 +836,7 @@ class CompletionTests(CatalogueCase):
 
     def test_done_keeps_completed_task_deferral_and_other_selection(self):
         self.catalogue(task('06.01'), task('06.02'))
-        change_state(self.root, 'defer', ident='06.01', reason='Retain this historical rationale')
+        change_state(self.root, 'defer', ident='06.01', reason='Retain this historical rationale', interval=5)
         for number in range(5):
             self.commit(f'Allow deferred work to resurface {number}')
         change_state(self.root, 'select', ident='06.02', reason='Independent work is also in progress')

@@ -319,3 +319,40 @@ The final [full suite](verification/0.8.0/unittest.log) passed 417 tests, zero f
 Build is queuetie 0.8.0 on Linux x86-64 / Python 3.13.5. Source and installed workflows use the same runtime with no new dependencies or verbs; state schema remains 5. macOS and Python 3.11 execution remain pending in 07.01. Waiting, polish, release and optional roadmap items are not completed by this gate. Earlier interrupted development runs are retained but not counted as passing results. Final exact-ZIP checks are a separate distribution record, not presumed evidence here.
 <!-- /task-completion: G04.1 cycle=a061a476a256483b8ffd4ff6ab33beb6 5fcf45b7b67c2b3514254318144284e6c285eb8f13a3d5bb8b9343b8ccbde412 -->
 
+<a id="todo-05-01"></a>
+## 05.01 — Support indefinite reasoned deferral in ordinary and Git-backed projects
+
+### Completion recorded 2026-09-16T06:11:12+00:00
+
+Canonical task: [05.01](TASKS.md#todo-05-01). Recorded without Git history.
+
+<!-- task-completion: 05.01 cycle=efadab715eb24a9b8a78146f72c4e664 933985973778b3ef847b7ce24b98520de6251b115f4348bafe1802ab9d9ae740 -->
+Implemented reasoned indefinite waiting as the same default in ordinary directories, unborn repositories, and Git-backed projects. `--indefinite` explicitly chooses that mode; `--for-commits N` remains the separate positive, real-first-parent lifetime. No Git repository or synthetic commit is created.
+
+- Shared deferral validation/evaluation/labels cover status, history, plans, prerequisite-ready views, joint work units, dependency explanations and generated TODO. Indefinite commit counts are null and human output says "until explicitly undeferred"; fallback visibility never virtually completes a deferred task or unlocks its dependants. Active work, optional opt-in and actual prerequisite guards remain enforced.
+- State schema 6 retains mode/reason changes and explicit cancellation events. Old untagged commit records and removed archives retain their fields and values. Deferring and cancelling publish the current record and scheduling history together under the writer lock, then refresh TODO; neither writes TASKS or DONE. Exact same-mode/reason/HEAD retries do not append duplicate renewals. Completion, removal, reopening and restoration preserve history without resurrecting cancelled or archived waits.
+- Verification: `python3 scripts/test.py` passed **455 tests, zero failures/errors/skips**, including all 417 inherited test methods and 38 additions. The 37 new focused deferral cases and shared 75-command scenario cover ordinary/unborn/real/rewritten Git histories, mode changes, prerequisites/sequences, current/optional/joint work, null labels, UTF-8/CRLF/custom paths, concurrency and publication faults. Source-distribution and isolated installed-wheel acceptance actually ran and passed. [Full log](verification/0.9.0/unittest.log); [actual result and input scope](verification/0.9.0/result.json).
+- Additional evidence: the fresh Bash wrapper/venv gate passed **76 command outcomes**; **26** additional before/after completion/reopening/restoration recovery cases preserved schema-6 scheduling history. [Wrapper gate](verification/0.9.0/gate-acceptance.json); [recovery results](verification/0.9.0/schema6-recovery.json). All four original Plymux fixtures and the frozen backlog seed are unchanged. During the full suite only documentation wording and a module docstring were corrected; [executable-AST equivalence](verification/0.9.0/docstring-equivalence.json) and [exact changed identities](verification/0.9.0/documentation-only-changes.json) are recorded.
+- The project's actual `defer 06.01 --reason ...` command exercised non-Git postponement while waiting-sequence acceptance was underway; that task is still pending and is to be explicitly released after G05.1. The real [development transcript](verification/0.9.0/development-commands.jsonl) records selection and progress.
+
+Build: queuetie 0.9.0, Linux x86-64, Python 3.13.5. No new runtime dependency or top-level verb was added. macOS and Python 3.11 runtime execution remain 07.01; date waiting remains optional 90.01. No future capability is marked complete by this record.
+<!-- /task-completion: 05.01 cycle=efadab715eb24a9b8a78146f72c4e664 933985973778b3ef847b7ce24b98520de6251b115f4348bafe1802ab9d9ae740 -->
+
+<a id="todo-g05-1"></a>
+## G05.1 — Verify consistent postponement and reconsideration behavior
+
+### Completion recorded 2026-09-16T06:11:15+00:00
+
+Canonical task: [G05.1](TASKS.md#todo-g05-1). Recorded without Git history.
+
+<!-- task-completion: G05.1 cycle=ffab6d29f5634f8bb2dba6639c542030 9ed28dfad72b2e16a56df4c66a2e09c67694c658e9f84c089a91269ebc170cf9 -->
+Verified the combined waiting delivery after 05.01 implementation and its stated prerequisites completed. Both indefinite waiting and explicit first-parent commit expiry work through ordinary public commands without treating postponement as completion or hiding actual prerequisites.
+
+- `python3 scripts/test.py` passed **455 tests with zero failures, errors or skips**. The run includes the shared 75-command waiting scenario through the source CLI and again through the independently installed wheel, alongside inherited sequence, lifecycle, discovery, capture, journal/recovery and wrapper coverage. [Actual full-suite result](verification/0.9.0/result.json); [full output](verification/0.9.0/unittest.log).
+- `python3 verification/0.9.0/gate_acceptance.py --output ...` passed **76 command outcomes** using a freshly copied source tree and actual newly created/reused Bash-wrapper venv. The fixture uses ordinary and unborn directories, real isolated Git commits/merge/amend, a sequence, blocked work, optional tasks, explicit cancellation and mode changes. Plans, statuses, history and TODO agree; finite fallback comes before indefinite work, no deferred filler unlocks a dependant, and handwritten DONE content and canonical definitions are retained. [Exact commands and results](verification/0.9.0/gate-acceptance.json).
+- `python3 verification/0.9.0/schema6_recovery.py` passed **26 additional before/after publication interruptions** across completion, reopening and restoration, followed by supported recovery and strict checks. Scheduling events and independent waiting survive without schema downgrade or an archived wait silently reactivating. [Results](verification/0.9.0/schema6-recovery.json).
+- The source-root project's pending 06.01 was deliberately deferred with the new non-Git default during this work; it is explicitly undeferred after recording this gate. That is use of the delivered capability, not completion of the interface-contract task. Both commands and their retained reasons are in the [development transcript](verification/0.9.0/development-commands.jsonl).
+
+Evidence reuses the preceding focused results, actual full-suite run and installed-package checks rather than launching an unrelated campaign. During the full run three documentation files and one module docstring received wording-only corrections, with executable AST unchanged; the report identifies those exact inputs. Tested build: queuetie 0.9.0 on Linux x86-64, Python 3.13.5, Git 2.47.3. macOS and minimum-runtime execution are not claimed and remain 07.01. Dates/recurrence/reminders and the pending polish/release queue remain unimplemented. No unresolved waiting-sequence failure remains.
+<!-- /task-completion: G05.1 cycle=ffab6d29f5634f8bb2dba6639c542030 9ed28dfad72b2e16a56df4c66a2e09c67694c658e9f84c089a91269ebc170cf9 -->
+

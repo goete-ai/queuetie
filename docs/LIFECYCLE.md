@@ -97,7 +97,7 @@ has no persisted operation ID and is not a reservation: application revalidates.
 Reopen and restore share the existing exclusive writer lock and durable per-file
 publication primitives. Publication is:
 
-1. State schema 5 with a pending correction receipt, before/after identities,
+1. State schema 5 or later with a pending correction receipt, before/after identities,
    unchanged-input hashes, configured paths, event metadata and localized edits.
    An intent digest binds all receipt fields, including the rationale.
 2. The validated TASKS generation.

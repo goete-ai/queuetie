@@ -11,7 +11,8 @@ from .errors import TaskError
 from .operations import add_task, done_task, edit_task, initialize, change_state
 from .removal import remove_tasks
 from .sequence_ops import change_sequence
-from .tracker import DEFAULT_DEFERRAL_COMMITS, Tracker
+from .tracker import Tracker
+from .deferrals import wait_label
 
 
 def _common(parser, *, suppress=False):
@@ -54,7 +55,7 @@ COMMANDS = {
     'status': 'inspect or search tasks, sequences, history, and dependency consequences',
     'plan': 'inspect recommendations, or prerequisite-ready units with --ready',
     'select': 'record active work, or clear that selection with --clear',
-    'defer': 'postpone work for a number of Git commits',
+    'defer': 'postpone work until undefer (default), or for an explicit Git commit count',
     'undefer': 'cancel an existing explicit deferral',
     'sync': 'reconcile initialized state and regenerate TODO; recover interrupted publication',
     'check': 'validate tracker files without changing them',
@@ -137,8 +138,11 @@ def build_parser():
         if name in {'select', 'defer'}:
             sub.add_argument('--reason', default='', help='rationale for the selection or deferral')
         if name == 'defer':
-            sub.add_argument('--for-commits', type=int, default=DEFAULT_DEFERRAL_COMMITS,
-                             help='expire after N first-parent commits (default: 5)')
+            lifetime = sub.add_mutually_exclusive_group()
+            lifetime.add_argument('--indefinite', action='store_true',
+                                  help='wait until explicitly undeferred (the default; no Git required)')
+            lifetime.add_argument('--for-commits', type=int, metavar='N',
+                                  help='reconsider after N first-parent Git commits; requires an existing HEAD')
         if name == 'check':
             sub.add_argument('--strict-evidence', action='store_true',
                              help='also reject completed checkboxes without managed evidence')
@@ -202,7 +206,7 @@ def _human_dependencies(result):
         if row['blockers_after']:
             print('    Still waiting for:', ', '.join(b['task'] for b in row['blockers_after']))
         for entry in row['deferrals']:
-            print(f'    Deferral: {entry["reason"]} [{entry["state"]}]')
+            print(f'    Deferral: {entry["reason"]} [{entry["state"]}; {wait_label(entry)}]')
         if not row['enabled']:
             print('    Optional work is excluded by policy.')
     if not result['dependants']:
@@ -235,7 +239,7 @@ def _human_status(result):
         state = 'done' if dependency['complete'] else 'pending'
         print(f"  {dependency['task']}: {state} ({', '.join(dependency['kinds'])})")
     for entry in result['deferrals']:
-        print(f'Deferral {entry["task"]}: {entry["state"]}; {entry["remaining_commits"]} commits remaining; {entry["reason"]}')
+        print(f'Deferral {entry["task"]}: {entry["state"]}; {wait_label(entry)}; {entry["reason"]}')
         if entry['history_note']:
             print(entry['history_note'])
     if result['description']:
@@ -259,6 +263,20 @@ def _human_history(result):
             print('   Completed before removal:', event['complete_before'])
     if not result['history']:
         print('No managed completion or lifecycle events recorded.')
+    if result.get('deferral_history'):
+        print('\nDeferral history (recorded scheduling order; not a merged lifecycle timeline):')
+        for event in result['deferral_history']:
+            record = event['record']
+            lifetime = 'until explicitly undeferred' if event['mode'] == 'indefinite' else f"{record['for_commits']} commits"
+            print(f"  {event['operation']} — {event['recorded_at']}; {lifetime}; {record['reason']}")
+            print('    Recorded at:', event['head'] or 'without Git history')
+            for old in record['history']:
+                prior = 'indefinite' if old.get('mode') == 'indefinite' else f"{old['for_commits']} commits"
+                print(f"    Prior rationale ({prior}): {old['reason']}")
+    if result.get('retained_deferral'):
+        record = result['retained_deferral']
+        print('\nRetained deferral record (may be historical):')
+        print(json.dumps(record, indent=2, ensure_ascii=False))
     if result['journal_context'].strip():
         print('\nRetained journal section context (not independently verified):')
         print(result['journal_context'].rstrip('\r\n'))
@@ -283,7 +301,7 @@ def _human_plan(result):
         label = ' + '.join(f'{ident} — {title}' for ident, title in zip(row['tasks'], row['titles']))
         availability = 'ready now' if row['ready_now'] else 'after prior forecast work'
         if row['fallback']:
-            availability = f'still deferred; {row["remaining_commits"]} commits remaining'
+            availability = f'still deferred; {wait_label(row)}'
         if row['blockers']:
             availability += '; waiting for ' + ', '.join(x['task'] for x in row['blockers'])
         if any(x['state'] == 'reconsider now' for x in row['deferrals']):
@@ -291,9 +309,9 @@ def _human_plan(result):
         print(f'{index}. {label} [{availability}]')
     if not result['forecast'] or result['after_forecast'] in {'all ready work deferred', 'unmet prerequisites'}:
         print('Forecast status:', result['after_forecast'])
-    print('\nTemporary deferrals:')
+    print('\nDeferrals:')
     for row in result['deferred']:
-        print(f'{row["task"]}: {row["reason"]} ({row["remaining_commits"]} commits remaining; {row["state"]})')
+        print(f'{row["task"]}: {row["reason"]} ({wait_label(row)}; {row["state"]})')
         if row['history_note']:
             print(row['history_note'])
     if not result['deferred']:
@@ -319,7 +337,7 @@ def _human_context(result):
             print('Optional work: excluded from default selection.')
     print('\nOutstanding work-unit prerequisites:', ', '.join(x['task'] for x in result['blockers']) or 'none')
     for entry in result['deferrals']:
-        print(f'Deferral {entry["task"]}: {entry["reason"]} ({entry["remaining_commits"]} commits remaining; {entry["state"]})')
+        print(f'Deferral {entry["task"]}: {entry["reason"]} ({wait_label(entry)}; {entry["state"]})')
     print('\nLinked documents (relative to the catalogue):')
     for link in result['documents']:
         print(f'- {link["label"]}: {link["target"]}')
@@ -441,9 +459,12 @@ def main(argv=None):
         elif command in {'sync', 'select', 'defer', 'undefer'}:
             tracker = change_state(root, command, ident=getattr(args, 'task', None),
                              clear=getattr(args, 'clear', False), reason=getattr(args, 'reason', ''),
-                             interval=getattr(args, 'for_commits', DEFAULT_DEFERRAL_COMMITS),
+                             interval=getattr(args, 'for_commits', None),
+                             indefinite=getattr(args, 'indefinite', False),
                              include_optional=args.include_optional, count=getattr(args, 'next', 10))
             result = {'operation': command, 'head': tracker.head, 'current': tracker.state['current'], 'result': 'ok'}
+            if command in {'defer', 'undefer'}:
+                result.update(task=args.task, deferral=tracker.deferral(args.task))
         else:
             tracker = Tracker(root, include_optional=args.include_optional)
             if command == 'status':
@@ -503,7 +524,7 @@ def main(argv=None):
             if args.ready:
                 for row in result:
                     labels = ', '.join(row['tasks'])
-                    deferrals = '; '.join(f"{d['task']}: {d['state']} ({d['remaining_commits']} commits)"
+                    deferrals = '; '.join(f"{d['task']}: {d['state']} ({wait_label(d)})"
                                           for d in row['deferrals'])
                     print(labels + (' — ' + deferrals if deferrals else ' — ready'))
                 if not result:
@@ -524,6 +545,10 @@ def main(argv=None):
         elif command in {'add', 'edit'}:
             print(f'{command.capitalize()}ed {args.task}: {result["title"]} (priority {result["priority"]}).'
                   if command == 'edit' else f'Added {result["task"]}: {result["title"]}.')
+        elif command == 'defer':
+            print(f'Deferred {args.task}: {wait_label(result["deferral"])}; {result["deferral"]["reason"]}')
+        elif command == 'undefer':
+            print(f'Cleared deferral for {args.task}; prior reasons retained in status --history.')
         elif command == 'done':
             print(f'Completed {args.task}; recorded in {tracker.config.names["done"]} and refreshed {tracker.config.names["todo"]}.')
         elif command == 'init':

@@ -79,7 +79,7 @@ class DependencyInspectionTests(CatalogueCase):
     def test_optional_and_deferred_units_are_not_implicitly_enabled_or_aged(self):
         self.optional_policy('90')
         self.catalogue(task('01.01'), task('02.01', requires=['01.01']), task('90.01', requires=['01.01']))
-        change_state(self.root, 'defer', ident='02.01', reason='Wait for external review')
+        change_state(self.root, 'defer', ident='02.01', reason='Wait for external review', interval=5)
         report = self.inspect('01.01')
         effect = report['hypothetical_completion']
         self.assertEqual([r['unit'] for r in effect['newly_prerequisite_ready_units']], ['02.01', '90.01'])

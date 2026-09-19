@@ -1,5 +1,8 @@
 """Derived TODO rendering; canonical definitions and DONE notes are not regenerated."""
 
+from .deferrals import wait_label
+
+
 def render_todo(self, count=10):
     result = self.plan(count)
     catalogue_link = self.config.link('tasks', 'todo')
@@ -10,7 +13,7 @@ def render_todo(self, count=10):
              f'[{self.config.names["done"]}]({done_link}) records completion messages. Use queuetie for selection and deferrals.', '',
              'If you know there are other more important tasks to do first, do that instead; respect prerequisites and record the choice.',
              'Later recommendations assume preceding work completes; they never assume future commits.',
-             'Short forecasts include still-deferred alternatives, ordered by soonest expiry, for reconsideration.', '',
+             'Short forecasts include deferred alternatives for review: commit-based waits by soonest expiry, indefinite waits last.', '',
              f'**Remaining required tasks:** {sum(not t.done and t.group not in self.optional_groups for t in self.tasks.values())}.',
              f'**Excluded optional tasks:** {result["optional_excluded_pending"]}.',
              'This generated snapshot may lag commits. Run `queuetie plan` for live deferral status.', '']
@@ -25,7 +28,7 @@ def render_todo(self, count=10):
         labels = '; '.join(f'[{x}]({catalogue_link}#{self.tasks[x].anchor}) — {self.tasks[x].title}' for x in row['tasks'])
         suffix = 'ready now' if row['ready_now'] else 'after earlier forecast work'
         if row['fallback']:
-            suffix = f'still deferred; {row["remaining_commits"]} commits remaining; shown to fill the requested list'
+            suffix = f'still deferred; {wait_label(row)}; shown to fill the requested list'
             if row['blockers']:
                 suffix += '; also waits for ' + ', '.join(x['task'] for x in row['blockers'])
         if len(row['tasks']) > 1:
@@ -37,16 +40,16 @@ def render_todo(self, count=10):
         lines.append('No selectable recommendation: ' + result['after_forecast'] + '.')
     elif result['after_forecast'] in ('all ready work deferred', 'unmet prerequisites'):
         lines += ['', 'Forecast stops: ' + result['after_forecast'] + '. Reconsider deferred ready work; this is not completion.']
-    lines += ['', '## Temporary deferrals', '']
+    lines += ['', '## Deferrals', '']
     if result['deferred']:
         for row in result['deferred']:
             ident = row['task']; blocked = ', '.join(x['task'] for x in row['blockers'])
-            detail = f'{row["remaining_commits"]} more commits' if row['remaining_commits'] else 'reconsider now'
+            detail = wait_label(row)
             lines.append(f'- [{ident}]({catalogue_link}#{self.tasks[ident].anchor}): {row["reason"]} — {detail}.'
                          + (f' Also waits for {blocked}.' if blocked else '')
                          + (f' {row["history_note"]}' if row['history_note'] else ''))
     else:
-        lines.append('None. Dependency waits and durable ordering constraints are not expiring deferrals.')
+        lines.append('None. Dependencies and durable ordering are separate from explicit deferrals.')
     if self.sequences:
         lines += ['', '## Sequences', '',
                   'Items within each sequence are ordered; separate sequences share only explicit prerequisites.', '']

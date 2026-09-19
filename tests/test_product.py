@@ -406,7 +406,7 @@ class StatusAndCompletionTests(ProductCase):
     def test_deferral_requires_git_but_regular_commands_do_not(self):
         self.setup_tasks()
         before = self.files()
-        failure = self.cli('defer', '01.01', '--reason', 'Wait for commits', expected=2)
+        failure = self.cli('defer', '01.01', '--for-commits', '5', '--reason', 'Wait for commits', expected=2)
         self.assertIn('requires Git history', failure.stderr)
         self.assertEqual(before, self.files())
         self.cli('status')

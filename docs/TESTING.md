@@ -1,4 +1,4 @@
-# Verification — queuetie 0.8.0
+# Verification — queuetie 0.9.0
 
 ## Run the tests
 
@@ -13,11 +13,11 @@ backend is absent. The release environment supplies it, so distribution coverage
 must actually run. Wrapper and installation tests disable package-index access.
 
 The release's actual results, interpreter/platform, test count and exit status
-are in [verification/result.json](../verification/0.8.0/result.json), with the
-[full log](../verification/0.8.0/unittest.log). The input manifest records tested inputs;
-the final [source manifest](../verification/0.8.0/source-inputs.json) records packaged
-files. Final fresh-extraction checks have their own command transcript and result
-in verification. A passing existing suite is not a claim that future roadmap
+are in [verification/result.json](../verification/0.9.0/result.json), with the
+[full log](../verification/0.9.0/unittest.log). The input manifest records tested inputs;
+the final [source manifest](../verification/0.9.0/source-inputs.json) records packaged
+files. Fresh-extraction checks write their transcript and result to the requested output
+path; the final report is distributed alongside the ZIP. A passing existing suite is not a claim that future roadmap
 features or known audit repairs are implemented.
 
 ## Coverage
@@ -88,8 +88,8 @@ pending/done/removed/optional work through commands, checks byte/mtime preservat
 and verifies the hypothetical ready delta against an actual single completion.
 
 ```bash
-python verification/0.8.0/gate_acceptance.py
-python verification/0.8.0/verify_archive.py /path/to/queuetie-0.8.0.zip --output /tmp/archive-check.json
+python verification/0.9.0/gate_acceptance.py
+python verification/0.9.0/verify_archive.py /path/to/queuetie-0.9.0.zip --output /tmp/archive-check.json
 ```
 
 ## Scope and limits
@@ -127,7 +127,29 @@ barriers; timeouts are hang guards, not performance assertions.
 `capture_scenario.py` combines newcomer capture, retirement, sequences, four
 simultaneous additions, stdin, editor completion and concurrent conflict recovery.
 The ordinary CLI test and the isolated installed-wheel test run the same scenario.
-The release also runs it through a freshly extracted Bash wrapper. The final
-counts/outcomes are recorded under verification/0.8.0 rather than assumed here.
+Fresh-wrapper acceptance for this release exercises the waiting scenario;
+source and installed-package capture remain in the full suite. The final
+counts/outcomes are recorded under verification/0.9.0 rather than assumed here.
 Linux execution is evidence only for the recorded interpreter/platform; macOS
 and Python 3.11 execution remain pending in task 07.01.
+
+
+## Waiting verification
+
+`tests/test_deferrals.py` covers indefinite and commit modes, actual Git ancestry,
+no-Git and unborn directories, explicit-mode validation, mixed joint-unit waits,
+optional/current work, completed and archived histories, schema preservation,
+concurrency, and failures before and after state/TODO publication. Earlier commit
+expiry regressions now explicitly request five commits instead of relying on the
+previous default; those assertions and cases remain in the suite.
+
+`tests/waiting_scenario.py` is the shared real-command acceptance case. The source
+CLI integration test, installed-wheel test, and fresh-wrapper gate execute it in
+separate disposable projects. It checks no-Git sequence eligibility and retained
+notes, unborn repositories, real first-parent merge counting, rewritten anchors,
+mode changes, cancellation, and restoration without silently reinstating waits.
+
+The release-specific evidence is under `verification/0.9.0/`. Earlier exploratory
+runs are retained with their actual outcomes; only the final full run is release
+passing evidence. Platform execution is limited to the interpreter/OS recorded in
+that result. The pending platform-matrix task is not closed by this feature work.
