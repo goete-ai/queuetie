@@ -453,3 +453,66 @@ Accepted the combined command-contract delivery after 06.01–06.04 were complet
 The gate reused these unchanged-source results rather than treating completion recording as another test campaign. Both discovered JSON error-boundary defects were repaired and the full suite rerun. All 455 prior test methods and original Plymux/frozen-seed inputs are retained. The public vocabulary remains 15 canonical verbs; state schema remains 6 and there are no new runtime dependencies. Python 3.11/macOS/Bash 3.2 execution and remaining release work are not certified by this Linux/Python 3.13.5 gate.
 <!-- /task-completion: G06.1 cycle=85adba210af44d7a8695894038eefddb 7cd83119b32bf22f46fcb10ae4f2130a238bb6d40e9d95b1c6e3a063d4b15326 -->
 
+<a id="todo-07-01-1"></a>
+## 07.01.1 — Deliver a reusable release-platform harness and honest per-row evidence
+
+### Completion recorded 2026-09-16T14:52:10+00:00
+
+Canonical task: [07.01.1](TASKS.md#todo-07-01-1). Recorded without Git history.
+
+<!-- task-completion: 07.01.1 cycle=2288034f8c674a5bbcb309a99c4c99fe f4c405931f6f0ef0ffeef04c53b2b86db8a3fe92783239de50bd34a4132ebdf3 -->
+Delivered the reusable one-row platform verifier, import-safe structured unittest reporter, explicit shell selection, prerequisite checks, source-copy/input identity verification, process-group timeout/interruption handling, and a manually triggered four-row Linux/macOS Python 3.11/3.13 workflow. The workflow is configuration only; no hosted row was executed.
+
+Verification: `python scripts/test.py --pattern test_release_tools.py` passed all 20 focused cases. The actual clean-environment `scripts/verify_platform.py --expect-python 3.13 --expect-system Linux --expect-machine x86_64 --bash /bin/bash` run passed all 546 discovered tests with zero failures/errors/skips/expected failures/unexpected successes in 243.289 seconds. It includes the real source wrapper, isolated installed wheel and existing concurrency/recovery suites. See verification/0.11.0/harness-clean/result.json, unittest.json, inputs.json and unittest.log; both source and copied inputs remained unchanged.
+
+Preflight exposed a wheel-detection issue: setuptools provides its own usable vendored wheel. The verifier now initializes the installed build backend before checking importability/version; this does not install anything. The clean test venv was prepared offline from byte-identical already-installed setuptools 82.0.1 and wheel 0.46.3 distributions; origins/hashes are recorded in verification/0.11.0/environment-setup.json. Two earlier prerequisite-error reports and an explicitly interrupted duplicate run are retained and are not passing evidence.
+
+Linux x86-64 / CPython 3.13.5 / Bash 5.2.37 / Git 2.47.3 is the only executed row. Python 3.11 acquisition failed at DNS/download setup; macOS and Bash 3.2 were not executed. 07.01 and G07.1 remain pending. The release sequence now consumes this usable harness for package/docs work before its final platform acceptance; no support requirement was removed.
+<!-- /task-completion: 07.01.1 cycle=2288034f8c674a5bbcb309a99c4c99fe f4c405931f6f0ef0ffeef04c53b2b86db8a3fe92783239de50bd34a4132ebdf3 -->
+
+### Completion recorded 2026-09-16T14:58:27+00:00
+
+Canonical task: [07.01.1](TASKS.md#todo-07-01-1). Recorded without Git history.
+
+<!-- task-completion: 07.01.1 cycle=30aa5b2753e44d1cad24b06f2d83fdc8 a42f808f62b8aa73896ec4ba4fc964df30e674766a373792b444af445dbced32 -->
+Refined the result-acceptance boundary found while reviewing the distribution verifier. Non-object reports, malformed counts, and boolean schema/discovery values now return a failed acceptance verdict rather than throwing an unstructured exception or accepting integer-like booleans.
+
+Verification: `python -B scripts/test.py --pattern test_release_tools.py --json-report verification/0.11.0/harness-report-hardening.json` passed all 21 focused tests with zero failures, errors or skips. The preceding `verification/0.11.0/harness-clean/result.json` records an actual 546-test clean-copy run on Linux x86-64, Python 3.13.5, Bash 5.2.37; that earlier run predates this additional acceptance-boundary regression and is not presented as an exact final source run. The full packaged-source suite is still required for 07.02.
+
+The reusable runner, individual outcomes, explicit runtime/system assertions, exact shell selection, clean source manifest and manual CI configuration are delivered. Actual Python 3.11/macOS/Bash 3.2 execution remains unavailable and is not certified; 07.01 and G07.1 stay open. Existing completion evidence is preserved through this explicit correction cycle.
+<!-- /task-completion: 07.01.1 cycle=30aa5b2753e44d1cad24b06f2d83fdc8 a42f808f62b8aa73896ec4ba4fc964df30e674766a373792b444af445dbced32 -->
+
+<a id="todo-07-02"></a>
+## 07.02 — Verify complete source distributions and isolated installation without bundled runtime cruft
+
+### Completion recorded 2026-09-16T15:02:59+00:00
+
+Canonical task: [07.02](TASKS.md#todo-07-02). Recorded without Git history.
+
+<!-- task-completion: 07.02 cycle=96caa26eb60f45eba29bc61c80205a9e 704e32e87ef9053f10f746c6254a7d203709197c143c9d8ca97b2bc00dfe723e -->
+Delivered reusable `scripts/build_bundle.py` and `scripts/verify_bundle.py` using shared source selection. Complete source ZIPs include modules, tests, unchanged original fixtures, documentation/examples, requirements, executable wrapper, CI and authoritative self-tracking files, plus retained completion evidence. They exclude virtual environments, caches, local locks, build outputs and unrelated roots. Every member is bound by SHA-256, size and mode; fixed ordering/timestamps produce repeatable bytes for identical inputs. Existing outputs, source/version drift, missing inputs and nonexecutable wrappers are rejected. Extraction validates paths, uniqueness, modes, hashes and membership before executing trusted bundled code.
+
+The distribution test now verifies every maintained input in the sdist, builds the wheel from its extraction, and runs the installed CLI from outside both source trees. It retains all older integration scenarios and adds the all-verb walkthrough and exact newcomer/maintainer examples.
+
+Verification: 14 focused bundle tests and the isolated distribution test passed. Then `scripts/verify_bundle.py /mnt/data/qwork/queuetie-0.11.0-candidate.zip --output /mnt/data/qwork/candidate-verification` verified 391 packaged inputs, fresh wrapper bootstrap/reuse, the self-tracker, and the public-command walkthrough, and passed all 563 tests in 236.407 seconds with zero failures, errors, skips, expected failures or unexpected successes. Candidate evidence is in [result](verification/0.11.0/candidate/result.json), [full log](verification/0.11.0/candidate/unittest.log) and [input manifest](verification/0.11.0/candidate/inputs.json). All extracted inputs stayed unchanged. The final downloadable ZIP will have a distinct identity after these real tracking commands and will be verified separately.
+
+All 526 prior test methods, the four Plymux fixture bytes, the frozen seed and prior completion/selection history are preserved; see [preservation](verification/0.11.0/preservation.json). No license was invented. Executed platform: Linux x86-64, Python 3.13.5, Bash 5.2.37. Missing Python 3.11/macOS execution remains 07.01, not a passed check.
+<!-- /task-completion: 07.02 cycle=96caa26eb60f45eba29bc61c80205a9e 704e32e87ef9053f10f746c6254a7d203709197c143c9d8ca97b2bc00dfe723e -->
+
+<a id="todo-07-03"></a>
+## 07.03 — Close the core usability crosswalk and document the deliberate product boundary
+
+### Completion recorded 2026-09-16T15:03:29+00:00
+
+Canonical task: [07.03](TASKS.md#todo-07-03). Recorded without Git history.
+
+<!-- task-completion: 07.03 cycle=6063229c3c064e209fb2f68834ffa54b 2e375a1695d8bd63d0108539841aa2926653e2ae99854e06fcdec4e24849d91b -->
+Delivered [the core product crosswalk](docs/PRODUCT.md) mapping each required capability to its actual public interface, canonical task owner and focused tests. Updated README, contributor backlog, testing, platform and distribution instructions to the current implementation and staged release acceptance. Corrected stale automatic-ID ownership labels and removed obsolete current-release instructions that pointed to historical per-version verification scripts. Historical evidence itself remains intact.
+
+The executable [newcomer](docs/examples/newcomer.sh) and [maintainer](docs/examples/maintainer.sh) examples use canonical verbs only. They distinguish illustrative messages from actual implementation evidence and demonstrate capture, sequence ordering, previews, lifecycle correction/history, indefinite waiting and restoration. Documentation explains TASKS/TODO/DONE/state authority, groups versus sequences and joint units, recovery limits, meaningful JSON errors, excluded optional work and the deliberate small-product boundary.
+
+Verification: the candidate's complete 563-test run passed, including both exact examples through a fresh source-wrapper venv and through an isolated installed wheel built from the sdist. The same run executes the all-15-verb release walkthrough, custom paths, Unicode input, dependency rejection, retained handwritten history and optional-policy checks. Reused [candidate evidence](verification/0.11.0/candidate/result.json); no runtime/test/documentation input changed afterward. A focused final `scripts/test.py --pattern test_docs.py` rerun passed both tests in 7.982 seconds; see [report](verification/0.11.0/docs-acceptance.json) and [log](verification/0.11.0/docs-acceptance.log). Maintained local documentation links resolve; original task/DONE anchors remain valid.
+
+The crosswalk explicitly identifies outstanding real Python 3.11/macOS execution in 07.01 and final acceptance G07.1. It does not claim either is complete. Group 90 remains optional and unimplemented; no accounts, cloud sync, calendars/reminders, time tracking, automatic task/test execution, AI agents, service sync, plugins or workflow scripting were added. These developer scripts verify queuetie itself, not user tasks.
+<!-- /task-completion: 07.03 cycle=6063229c3c064e209fb2f68834ffa54b 2e375a1695d8bd63d0108539841aa2926653e2ae99854e06fcdec4e24849d91b -->
+

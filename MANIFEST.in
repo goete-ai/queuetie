@@ -6,3 +6,7 @@ recursive-include docs *.md
 include TASKS.md TODO.md DONE.md task-state.json task-policy.json queuetie.toml
 recursive-include scripts *.json
 recursive-include src/queuetie/shell *.bash
+include .gitattributes
+recursive-include ci *.json
+recursive-include .github/workflows *.yml
+recursive-include docs *.sh

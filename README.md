@@ -6,16 +6,25 @@ view. `DONE.md` is a completion journal whose existing notes are preserved.
 
 This source bundle tracks its own work: see [the live catalogue](TASKS.md),
 [remaining work](TODO.md), and [the contributor workflow](docs/BACKLOG.md).
-Sequence support, journal integrity, explicit lifecycle correction, and searchable
-catalogue discovery, automatic IDs, piped text, explicit editor authoring, and
-Git-independent waiting are implemented. Version 0.10.0 adds
-[structured CLI results](docs/CLI-CONTRACT.md), [safe previews](docs/PREVIEWS.md),
-[project defaults](docs/DEFAULTS.md), and [optional Bash completion](docs/SHELL-COMPLETION.md).
-Platform acceptance and optional follow-ups remain in the live queue.
+The core supports named sequences, journal validation and recovery, explicit
+lifecycle correction, searchable inventory and dependency explanations, automatic
+IDs, stdin/editor authoring, Git-independent waiting, structured CLI results,
+safe previews, project defaults, and optional Bash completion. Version 0.11.0 adds
+reusable [platform verification](docs/PLATFORMS.md) and [complete-bundle
+verification](docs/RELEASING.md), plus an [evidence-linked capability crosswalk
+and executable examples](docs/PRODUCT.md).
+
+**Platform acceptance is still open.** Executed evidence currently covers Linux
+x86-64 with Python 3.13.5 and Bash 5.2.37. The minimum Python 3.11 runtime and real
+macOS rows have not run here; a configured CI matrix is not a passing result.
+Task 07.01 and final release gate G07.1 remain pending. Optional Group 90 is not
+part of required acceptance.
 
 ## Quick start
 
-Requires **Python 3.11 or later**, Bash, and a POSIX filesystem (Linux or macOS).
+The intended runtime contract is **Python 3.11 or later**, Bash, and a local POSIX
+filesystem on Linux or macOS; see the [executed-versus-target platform
+matrix](docs/PLATFORMS.md) before relying on an unverified row.
 There are **no third-party runtime dependencies**; behavior tests use the standard library. Git is optional for
 ordinary task operations; commit-based deferrals need an existing Git history.
 

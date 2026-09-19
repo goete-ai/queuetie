@@ -47,7 +47,7 @@ Specify machine-readable results/errors, consistent safe previews, a few persist
 
 ## Sequence release — Verify and document a complete small product
 
-<!-- sequence: {"items": ["07.01", "07.02", "07.03", "G07.1"]} -->
+<!-- sequence: {"items": ["07.01.1", "07.02", "07.03", "07.01", "G07.1"]} -->
 
 Verify the declared Python/POSIX support matrix, installation and source distributions; then close a bounded user-workflow and scope crosswalk. Required delivery includes Groups 01–07 only. Optional Group 90 neither blocks release nor becomes approved implementation merely by appearing in the backlog. Stop expanding scope without a concrete user need.
 
@@ -647,7 +647,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 - [ ] **07.01 — Run a modest supported-platform and minimum-Python verification matrix**
 
-<!-- task: {"requires": ["00.01"], "after": [], "priority": 70, "unit": null} -->
+<!-- task: {"requires": ["00.01", "07.01.1"], "after": [], "priority": 70, "unit": null} -->
 
 **Outcome:** The declared Python 3.11+ POSIX support contract is backed by executed evidence instead of a single interpreter claim.
 
@@ -664,9 +664,9 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-07-02"></a>
 
-- [ ] **07.02 — Verify complete source distributions and isolated installation without bundled runtime cruft**
+- [x] **07.02 — Verify complete source distributions and isolated installation without bundled runtime cruft**
 
-<!-- task: {"requires": ["07.01"], "after": [], "priority": 70, "unit": null} -->
+<!-- task: {"requires": ["07.01.1"], "after": [], "priority": 70, "unit": null} -->
 
 **Outcome:** Every release can be installed and tested from its delivered source bundle without depending on the author’s checkout.
 
@@ -683,7 +683,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-07-03"></a>
 
-- [ ] **07.03 — Close the core usability crosswalk and document the deliberate product boundary**
+- [x] **07.03 — Close the core usability crosswalk and document the deliberate product boundary**
 
 <!-- task: {"requires": ["07.02", "G01.1", "G02.1", "G03.1", "G04.1", "G05.1", "G06.1"], "after": [], "priority": 80, "unit": null} -->
 
@@ -699,6 +699,25 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 **Verification and completion evidence:** Run the documented end-to-end CLI workflows from a fresh source extraction and isolated install, check local documentation links and help examples, inspect the capability-to-task crosswalk, and confirm the default plan excludes Group 90.
 
 **Dependencies and boundaries:** Depends on required feature gates and package verification. Defer deadlines and arbitrary checkbox imports until concrete need; labels remain demand-led. Close the small product and stop adding scope without new evidence.
+
+<a id="todo-07-01-1"></a>
+
+- [x] **07.01.1 — Deliver a reusable release-platform harness and honest per-row evidence**
+
+<!-- task: {"requires": ["00.01"], "after": [], "priority": 65, "unit": null} -->
+
+**Outcome:** Contributors can execute a real, repeatable release verification row on their chosen Python and Bash and obtain machine-readable evidence tied to the exact sources, without mistaking configured CI for executed platform coverage.
+
+**Implementation scope:**
+1. Deliver a standard-library platform runner with prerequisite preflight, explicit expected Python/OS checks, a source manifest, complete unittest outcomes including skips and unexpected successes, and durable reports for failed or interrupted runs. Use the actual selected Bash for wrapper and completion checks; do not silently substitute a newer shell.
+2. Add a small manually triggered Linux/macOS CI matrix using Python 3.11 and 3.13. Preserve per-row reports even on failure. Do not run a whole matrix on every small change or introduce a release service, credentials, registry publishing, or runtime dependencies.
+3. Run the complete suite and real clean-wrapper/installed-package workflows on available local interpreters. Record unavailable interpreters, network setup failures, and unexecuted macOS rows as limitations. A local passing result cannot complete 07.01 or G07.1 by itself.
+
+**Acceptance criteria:** The runner is import-safe, reports exact discovery and execution counts, fails closed for missing prerequisites, zero tests, failures, skips, truncated execution, or source drift, and never mutates the source-root tracker or claims an unexecuted platform. Tests cover the reporting and failure decisions separately from actual execution evidence.
+
+**Verification and completion evidence:** Run focused harness regressions and the complete available-host suite, exercise a selected Bash in a path containing spaces, and retain the actual local report. Verify that the configured macOS/minimum-Python rows remain pending until someone runs them on the required environments.
+
+**Dependencies and boundaries:** Refines the infrastructure portion of 07.01, requiring the completed bootstrap. 07.02 consumes this usable harness rather than depending on unavailable platform execution. The release sequence schedules final platform acceptance after packaging and documentation, while G07.1 still requires every Group 07 implementation, including 07.01. This is staged delivery, not a relaxation of support acceptance.
 
 <a id="todo-g07-1"></a>
 

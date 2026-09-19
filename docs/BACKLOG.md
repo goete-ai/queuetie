@@ -12,17 +12,19 @@ Run these commands from the unpacked source root:
 ```bash
 ./queuetie status
 ./queuetie status --sequence
-./queuetie status --sequence capture
+./queuetie status --sequence release
 ./queuetie plan --next 10
-./queuetie status 05.01 --context
-./queuetie select 05.01
+./queuetie status 07.01 --context
+# Only after the required real runner is available:
+./queuetie undefer 07.01   # Only when status reports an explicit deferral.
+./queuetie select 07.01
 ```
 
 Only select an item when starting it. The delivered catalogue leaves future work
 unselected. After implementing an item and running its actual checks:
 
 ```bash
-./queuetie done 05.01 --message-file /path/to/actual-implementation-notes.md
+./queuetie done 07.01 --message-file /path/to/actual-implementation-notes.md
 ./queuetie check --generated
 ```
 
@@ -77,14 +79,21 @@ silently reset state or journal history. To rehearse creation, choose a fresh ta
 
 ## Delivered versus planned
 
-0.4.0 delivered sequences and self-tracking; 0.5.0 completed integrity, and 0.6.0
-completed lifecycle correction/history. 0.7.0 delivers complete inventory, search,
-filters and dependency explanations. Actual task checkboxes and [completion
-evidence](../DONE.md) record acceptance; the frozen seed is deliberately not
-rewritten. Groups 04–07 and optional Group 90 retain their pending scope, including
-automatic IDs, stdin/editor authoring, indefinite waiting, remaining CLI polish
-and supported-platform checks. The current development transcript is
-[verification/0.7.0/development-commands.jsonl](../verification/0.7.0/development-commands.jsonl).
+Groups 00–06 have delivered the required feature work. Version 0.11.0 supplies
+the reusable release runner, complete source-bundle/install checks, and the
+[capability-to-command/test crosswalk](PRODUCT.md). The authoritative checkboxes
+and [completion evidence](../DONE.md), not this prose, determine what is complete.
+The current development transcript is
+[verification/0.11.0/workflow.jsonl](../verification/0.11.0/workflow.jsonl).
+
+Task **07.01 remains open** for actual Python 3.11 and macOS execution, and G07.1
+cannot close before that evidence exists. The new child 07.01.1 delivers only the
+reusable harness; 07.02 consumes that usable infrastructure. The explicit release
+sequence is now `07.01.1 → 07.02 → 07.03 → 07.01 → G07.1`, permitting package and
+documentation delivery before final platform acceptance without dropping any gate
+requirement. These refinements, selections, completions and any reasoned waiting
+are made through queuetie's own commands. The original frozen seed remains intact.
+The four Group 90 follow-ups remain optional and unimplemented.
 
 No hosted accounts, permissions, cloud synchronization, real-time collaboration,
 boards/Gantt/calendar/reminders/recurrence, time tracking/estimates, workload or
@@ -129,8 +138,8 @@ The seed contains the machine-readable form; status comes from TASKS, not this t
 | filters sort limits | [03.02](../TASKS.md#todo-03-02) |
 | reverse dependencies | [03.03](../TASKS.md#todo-03-03) |
 | sequence inspection | [03.03](../TASKS.md#todo-03-03) |
-| automatic ids | [05.01](../TASKS.md#todo-04-01) |
-| concurrent capture | [05.01](../TASKS.md#todo-04-01) |
+| automatic ids | [04.01](../TASKS.md#todo-04-01) |
+| concurrent capture | [04.01](../TASKS.md#todo-04-01) |
 | simple onboarding | [04.02](../TASKS.md#todo-04-02) |
 | group child capture | [04.02](../TASKS.md#todo-04-02) |
 | stdin descriptions | [04.03](../TASKS.md#todo-04-03) |
@@ -143,6 +152,7 @@ The seed contains the machine-readable form; status comes from TASKS, not this t
 | consistent dry run | [06.02](../TASKS.md#todo-06-02) |
 | persistent defaults | [06.03](../TASKS.md#todo-06-03) |
 | shell completion | [06.04](../TASKS.md#todo-06-04) |
+| reusable release harness | [07.01.1](../TASKS.md#todo-07-01-1) |
 | platform matrix | [07.01](../TASKS.md#todo-07-01) |
 | minimum python | [07.01](../TASKS.md#todo-07-01) |
 | macos verification | [07.01](../TASKS.md#todo-07-01) |

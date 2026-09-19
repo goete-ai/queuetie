@@ -1,0 +1,89 @@
+"""The documented newcomer/maintainer walkthrough, through all canonical verbs."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import subprocess
+
+
+def run_scenario(command, root, *, env=None):
+    root = Path(root)
+    root.mkdir(parents=True, exist_ok=False)
+    environment = dict(os.environ if env is None else env)
+    records = []
+    def run(*args, expected=0, input=None):
+        argv = [*map(str, command), '--root', str(root), *map(str, args), '--json']
+        p = subprocess.run(argv, cwd=root, env=environment, text=True, encoding='utf-8',
+                           input=input, capture_output=True, timeout=90)
+        records.append(dict(argv=argv, exit_code=p.returncode, expected=expected,
+                            stdout=p.stdout, stderr=p.stderr))
+        assert p.returncode == expected, (argv, p.stdout, p.stderr)
+        value = json.loads(p.stdout if expected in (0, 1, 3) else p.stderr)
+        assert value['schema_version'] == 1 and value['exit_code'] == expected
+        return value['data'] if value['ok'] else value['error']
+    def bytes_():
+        return {str(p.relative_to(root)): (p.read_bytes(), p.stat().st_mtime_ns)
+                for p in root.rglob('*') if p.is_file()}
+
+    run('init', '--tasks-file', 'planning/TASKS.md', '--todo-file', 'queue/TODO.md',
+        '--done-file', 'history/DONE.md', '--optional-group', '90')
+    journal = root / 'history/DONE.md'
+    handwritten = journal.read_bytes() + b'\nHandwritten release notes remain verbatim.\n'
+    journal.write_bytes(handwritten)
+    run('add', '--sequence', 'delivery', '--title', 'Deliver a change')
+    first = run('add', '--title', 'Implement the change', '--in-sequence', 'delivery',
+                '--description-file', '-', input='Handle empty input and café.\n')
+    assert first['task'] == '01.01'
+    second = run('add', '--title', 'Review the change', '--in-sequence', 'delivery')
+    assert second['task'] == '01.02'
+    run('add', '02.01', '--title', 'Independent work')
+    run('add', '90.01', '--title', 'Optional experiment')
+    before = bytes_()
+    run('edit', '01.01', '--priority', '0', '--dry-run')
+    assert before == bytes_()
+    run('edit', '01.01', '--priority', '0')
+    assert run('status', '01.01')['priority'] == 0
+    assert run('status', '--search', 'café')['matched'] == 1
+    dependencies = run('status', '01.02', '--dependencies')
+    assert dependencies['task'] == '01.02'
+    plan = run('plan')
+    assert all('90.01' not in row['tasks'] for row in plan['forecast'])
+    run('select', '01.01')
+    assert run('done', '01.02', '--no-message', expected=2)['code'] == 'unmet_prerequisites'
+    run('done', '01.01', '--message', 'Implemented; focused tests passed.')
+    run('done', '01.02', '--no-message')
+    before_journal = journal.read_bytes()
+    run('reopen', '01.01', '--reason', 'Regression found', '--also', '01.02')
+    assert journal.read_bytes() == before_journal
+    run('done', '01.01', '--message', 'Implemented; focused tests passed.')
+    run('done', '01.02', '--no-message')
+    history = run('status', '01.01', '--history')['history']
+    assert [entry['operation'] for entry in history] == ['done', 'reopen', 'done']
+    assert history[0]['cycle'] != history[2]['cycle']
+    run('defer', '02.01', '--reason', 'Waiting on an external decision')
+    assert run('status', '02.01')['deferred']
+    run('undefer', '02.01')
+    run('select', '02.01')
+    run('select', '--clear')
+    run('remove', '02.01')
+    assert run('status', '02.01')['status'] == 'removed'
+    run('restore', '02.01')
+    assert run('status', '02.01')['status'] == 'ready'
+    catalogue = root / 'planning/TASKS.md'
+    incoming = root / 'incoming.md'
+    incoming.write_bytes(catalogue.read_bytes())
+    run('compare', incoming)
+    incoming.write_bytes(incoming.read_bytes().replace(b'"priority": 0', b'"priority": 1', 1))
+    run('compare', incoming, expected=1)
+    run('sync')
+    run('check', '--generated', '--strict-evidence')
+    assert journal.read_bytes().startswith(handwritten)
+    summary = run('status')
+    assert summary['current'] is None and summary['optional_excluded_pending'] == 1
+    assert not any(value for key, value in json.loads((root/'task-state.json').read_text()).items()
+                   if key.startswith('pending_'))
+    return dict(passed=True, commands=len(records), records=records,
+                all_canonical_verbs_exercised=True, previews_preserved_files=True,
+                handwritten_history_preserved=True, optional_work_excluded=True,
+                lifecycle_cycles_preserved=True, no_unresolved_receipts=True)

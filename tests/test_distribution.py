@@ -33,10 +33,9 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
                 return result
             run([sys.executable, '-c',
-                 'from setuptools.build_meta import build_sdist, build_wheel; '
-                 'import sys; destination = sys.argv[1]; build_sdist(destination); build_wheel(destination)', str(output)])
+                 'from setuptools.build_meta import build_sdist; '
+                 'import sys; build_sdist(sys.argv[1])', str(output)])
             sdist, = output.glob('*.tar.gz')
-            wheel, = output.glob('*.whl')
             with tarfile.open(sdist) as archive:
                 names = archive.getnames()
                 for relative in ('pyproject.toml', 'requirements.txt', 'queuetie', 'scripts/bootstrap.py',
@@ -63,6 +62,36 @@ class DistributionTests(unittest.TestCase):
                     self.assertTrue(any(n.endswith('/' + relative) for n in names), relative)
                 self.assertFalse(any('/.venv/' in n or '/__pycache__/' in n for n in names))
                 self.assertEqual(archive.getmember(f'queuetie-{__version__}/queuetie').mode & 0o111, 0o111)
+            # Verify every maintained input, not a hand-maintained short subset.
+            # Build the actual installed wheel from the delivered sdist, not the
+            # original checkout; missing fixtures/scripts must be caught here.
+            sys.path.insert(0, str(SOURCE / 'scripts'))
+            from release_support import manifest, digest
+            expected_inputs = manifest(source)
+            unpacked = root / 'unpacked sdist'
+            unpacked.mkdir()
+            with tarfile.open(sdist) as archive:
+                for relative, entry in expected_inputs.items():
+                    member = archive.getmember(f'queuetie-{__version__}/' + relative)
+                    self.assertEqual(digest(archive.extractfile(member).read()), entry['sha256'], relative)
+                    self.assertEqual(member.mode & 0o777, entry['mode'], relative)
+                for member in archive.getmembers():
+                    relative = Path(member.name)
+                    self.assertFalse(relative.is_absolute())
+                    self.assertNotIn('..', relative.parts)
+                    self.assertEqual(relative.parts[0], f'queuetie-{__version__}')
+                    self.assertTrue(member.isdir() or member.isfile())
+                    target = unpacked / relative
+                    if member.isdir():
+                        target.mkdir(parents=True, exist_ok=True)
+                    else:
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        target.write_bytes(archive.extractfile(member).read())
+                        target.chmod(member.mode & 0o777)
+            delivered_source = unpacked / f'queuetie-{__version__}'
+            run([sys.executable, '-c', 'from setuptools.build_meta import build_wheel; '
+                 'import sys; build_wheel(sys.argv[1])', str(output)], cwd=delivered_source)
+            wheel, = output.glob('*.whl')
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/cli.py', archive.namelist())
                 self.assertIn('queuetie/shell/queuetie.bash', archive.namelist())
@@ -255,6 +284,14 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(waiting['passed'])
             self.assertTrue(waiting['sequence_filler_did_not_unlock_dependants'])
             self.assertTrue(waiting['deferral_history_survives_cancel_remove_restore'])
+
+            # 07.02/07.03: the exact newcomer/maintainer examples and all-verb
+            # walkthrough also run through the sdist-built installed wheel.
+            from release_scenario import run_scenario as release_scenario
+            self.assertTrue(release_scenario([command], root / 'release acceptance', env=env)['passed'])
+            from test_docs import run_examples
+            examples = run_examples(command, root / 'installed documented examples', env=env)
+            self.assertTrue(all(row['exit_code'] == 0 for row in examples))
 
 
 if __name__ == '__main__':

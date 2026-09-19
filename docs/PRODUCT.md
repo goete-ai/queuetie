@@ -1,0 +1,109 @@
+# Queuetie: the small-product contract
+
+Queuetie is a local, file-based task tracker for people and scripts. It captures,
+organizes, inspects, completes and safely revises work; it does not execute that
+work. The core feature sequences are delivered. **Platform acceptance remains
+open** under [07.01](../TASKS.md#todo-07-01), and the final
+[G07.1 gate](../TASKS.md#todo-g07-1) is not claimed complete by this document.
+
+## Capability crosswalk
+
+The task links are the live owners, not a second status database. Test links name
+executable coverage; [DONE.md](../DONE.md) retains the actual recorded evidence.
+
+| Capability | Public interface | Ownership | Focused verification |
+| --- | --- | --- | --- |
+| Empty-project initialization and configurable paths | `init` | [Bootstrap](../TASKS.md#todo-00-02) | [Product](../tests/test_product.py), [wrapper](../tests/test_wrapper.py) |
+| Named ordered sequences | `add/edit/remove/status --sequence` | [00.01](../TASKS.md#todo-00-01) | [Sequences](../tests/test_sequences.py) |
+| Journal structure, evidence policy and semantic comparison | `check --strict-evidence`, `compare` | [01.01–01.06](../TASKS.md#todo-01-01) | [Journal](../tests/test_journal.py), [validation](../tests/test_validation.py), [comparison](../tests/test_comparison.py) |
+| Coherent reads and interrupted-publication recovery | `status`, `sync` | [01.04–01.05](../TASKS.md#todo-01-04) | [Snapshots](../tests/test_snapshots.py), [completion recovery](../tests/test_completion_recovery.py) |
+| Correct completion and recover retired identities | `done`, `reopen`, `remove`, `restore` | [Lifecycle](../TASKS.md#todo-02-01) | [Reopen](../tests/test_reopen.py), [restore](../tests/test_restore.py), [lifecycle recovery](../tests/test_lifecycle_recovery.py) |
+| Inspect historical messages, corrections and provenance | `status ID --history` | [02.04](../TASKS.md#todo-02-04) | [History](../tests/test_task_history.py), [cycles](../tests/test_completion_cycles.py) |
+| Search every live and archived record | `status --all/--search/--state/--group` | [03.01–03.02](../TASKS.md#todo-03-01) | [Inventory](../tests/test_inventory.py), [discovery](../tests/test_discovery.py) |
+| Explain prerequisites and reverse dependencies | `status ID --dependencies/--impact` | [03.03](../TASKS.md#todo-03-03), [02.01](../TASKS.md#todo-02-01) | [Dependencies](../tests/test_dependencies.py), [impact](../tests/test_impact.py) |
+| Capture without manual numbering; explicit groups and children | `add [ID] --title`, `--group`, `--parent` | [04.01–04.02](../TASKS.md#todo-04-01) | [Allocation](../tests/test_allocation.py), [capture](../tests/test_capture.py) |
+| Standard input and explicit text editor | `--description-file -`, `--message-file -`, `--editor` | [04.03–04.04](../TASKS.md#todo-04-03) | [Text input](../tests/test_text_input.py), [authoring](../tests/test_authoring.py) |
+| Waiting without Git; optional commit-based expiry | `defer`, `undefer` | [05.01](../TASKS.md#todo-05-01) | [Deferrals](../tests/test_deferrals.py), [waiting](../tests/test_waiting_integration.py) |
+| Machine-readable results and meaningful errors | `--json` | [06.01](../TASKS.md#todo-06-01) | [Contract](../tests/test_contract.py) |
+| Safe previews with the same validation as application | `--dry-run` | [06.02](../TASKS.md#todo-06-02) | [Previews](../tests/test_previews.py) |
+| Small persistent defaults and optional Bash completion | TOML defaults; packaged shell asset | [06.03–06.04](../TASKS.md#todo-06-03) | [Defaults](../tests/test_defaults.py), [completion](../tests/test_shell_completion.py) |
+| Reproducible source bundles and source-free installation | Developer release scripts, ordinary installed `queuetie` | [07.02](../TASKS.md#todo-07-02) | [Bundles](../tests/test_bundles.py), [distribution](../tests/test_distribution.py) |
+| Honest platform acceptance | Developer platform runner; manual CI matrix | [07.01.1](../TASKS.md#todo-07-01-1), [07.01](../TASKS.md#todo-07-01) | [Runner](../tests/test_release_tools.py); real missing platform rows remain open |
+
+The syntax slashes in this table separate choices, not combined flag spellings.
+`status` describes what exists. `plan` recommends pending work. `edit` changes
+fields; it does not complete, remove, restore, or rename identities. There are
+15 canonical verbs and no command aliases; see the [command contract](CLI-CONTRACT.md).
+
+## Executable newcomer workflow
+
+The [newcomer example](examples/newcomer.sh) initializes a fresh directory, adds
+one automatically numbered task, inspects/edits/selects it, records a caller's
+completion message, and validates the generated files. The example's message is
+explicitly illustrative; queuetie never certifies an implementation by itself.
+
+```bash
+# From the queuetie source directory; use a fresh destination.
+export QUEUETIE="$PWD/queuetie"
+example="$PWD/docs/examples/newcomer.sh"
+mkdir /tmp/queuetie-newcomer-demo
+(cd /tmp/queuetie-newcomer-demo && bash "$example")
+```
+
+For an installed package, set QUEUETIE to its console script's absolute path.
+The same example is tested through the source wrapper and installed wheel.
+
+## Executable maintainer workflow
+
+The [maintainer example](examples/maintainer.sh) creates ordered review work and
+an independent item, previews an edit, completes and explicitly reopens an affected
+sequence, records a new completion cycle, inspects history, defers/undefers,
+removes/restores, and checks the final state. It also retains an excluded optional
+item. Run it from a separate fresh directory with the same QUEUETIE setting.
+
+For an actual project, use `plan` and `status ID --context` before selecting work.
+Completion messages must describe actual implementation and verification results.
+A preview is not a reservation; execution rechecks current inputs. A failed or
+unexecuted check is not passing evidence. The [release walkthrough fixture](../tests/release_scenario.py)
+additionally asserts all 15 verbs, configured paths, byte-preserving previews,
+Unicode stdin, same-message completion cycles, explicit dependency failure,
+semantic comparison and unchanged handwritten notes through public commands.
+
+## File authority and correction
+
+TASKS owns stable definitions, completion checkboxes and named sequence order.
+TODO is derived and may be regenerated. DONE is retained history, not a disposable
+mirror. State owns advisory selection/deferral history, removal archives, recorded
+cycle identities and recovery receipts. Config/policy are explicit project inputs.
+
+Groups are organization and gate scope. Sequences impose explicit order. Joint
+units permit coupled implementation with shared external prerequisites. Numeric
+children do not automatically imply dependencies. See [sequences](SEQUENCES.md)
+and the [format](FORMAT.md) rather than treating numbering as execution order.
+
+`reopen` returns completion to pending without erasing messages. Name affected
+completed claims with `--also`; there is no silent cascade. `remove` retires an
+identity without claiming success; `restore` recovers that same identity without
+reviving old active selection or waiting. See [lifecycle](LIFECYCLE.md).
+
+For an interrupted managed publication, inspect the error and use `sync` or the
+exact documented retry. Conflicting external edits require reconciliation; the
+tool will not overwrite them merely to finish recovery. Preserve a normal backup
+or version-control commit. Advisory locks and individual atomic replacements are
+not universal database transactions. See [architecture](ARCHITECTURE.md).
+
+## Deliberate boundary
+
+Readable files and a dependable CLI are the extension mechanism. Core scope does
+not include hosted accounts, authentication/permissions, cloud synchronization,
+real-time collaboration, Kanban/Gantt/calendar systems, reminders/recurrence,
+estimates, time tracking, workload or productivity analytics, automatic task or
+test execution, AI agents, issue-service synchronization, plugins, or arbitrary
+workflow scripting. The developer test/release scripts test queuetie itself; they
+are not task-runner features.
+
+Group 90 remains explicitly optional: date-based deferral, progress notes, explicit
+batches, and a demand-led label decision are not implemented by appearing in the
+backlog. Deadlines, arbitrary checkbox-list import, custom fields and additional
+shell interfaces require a concrete user need. Do not grow the product to close
+a list of speculative possibilities.

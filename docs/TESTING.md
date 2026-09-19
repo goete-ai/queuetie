@@ -1,4 +1,4 @@
-# Verification — queuetie 0.10.0
+# Verification — queuetie 0.11.0
 
 ## Run the tests
 
@@ -12,13 +12,31 @@ setuptools, declared in requirements-dev.txt; it explicitly skips only when that
 backend is absent. The release environment supplies it, so distribution coverage
 must actually run. Wrapper and installation tests disable package-index access.
 
-The release's actual results, interpreter/platform, test count and exit status
-are in [verification/result.json](../verification/0.10.0/result.json), with the
-[full log](../verification/0.10.0/unittest.log). The input manifest records tested inputs;
-the final [source manifest](../verification/0.10.0/source-inputs.json) records packaged
-files. Fresh-extraction checks write their transcript and result to the requested output
-path; the final report is distributed alongside the ZIP. A passing existing suite is not a claim that future roadmap
-features or known audit repairs are implemented.
+The maintained release entrypoints are:
+
+```bash
+# Individual test outcomes as well as the human log:
+python3 scripts/test.py --json-report /tmp/queuetie-tests.json
+# One real platform row, including clean source copy and full suite:
+python3 scripts/verify_platform.py --bash /bin/bash --output /tmp/queuetie-row
+# Build and verify exactly what will be delivered:
+python3 scripts/build_bundle.py --output /tmp/queuetie-source.zip
+python3 scripts/verify_bundle.py /tmp/queuetie-source.zip --output /tmp/queuetie-archive-check
+```
+
+Choose new output paths; existing evidence is not overwritten. The release runner
+requires complete, nonempty discovery and zero skips/expected failures as well as
+zero failures/errors. It verifies source preservation and records actual Python,
+OS, architecture, shell and backend identities. A focused `--pattern` run is useful
+during development but cannot masquerade as full-suite release evidence. See
+[platforms](PLATFORMS.md) and [packaging](RELEASING.md).
+
+This delivery's per-run logs and results live under `verification/0.11.0/` in the
+complete ZIP. The final exact-ZIP report and full log accompany the archive rather
+than being inserted into the archive they identify. The embedded
+`BUNDLE-MANIFEST.json` binds every packaged input, including retained evidence,
+with SHA-256, size and mode. Historical verification results retain their original
+scope; they are not claims that later code or unavailable platforms passed.
 
 ## Coverage
 
@@ -58,8 +76,10 @@ handwritten notes, repeated identical completion cycles, a real installed-proces
 failure injection, sync recovery, strict checks, payload corruption and priority-only
 comparison. All those commands run outside the source tree.
 
-Distribution checks inspect source members and executable modes, build and install
-a wheel in a clean venv, and exercise tasks/sequences from outside the source tree.
+Distribution checks inspect every required source input and executable mode,
+extract the source distribution, build the wheel from that extraction (not the
+development checkout), install in a clean venv, and exercise tasks/sequences
+from outside the source tree.
 Source distributions include the root self-tracking files, seeder and its frozen
 input; wheels contain the reusable runtime package, console entrypoint and optional Bash-completion asset.
 
@@ -87,10 +107,9 @@ isolated installed-wheel test, and the reproducible gate runner. It creates mixe
 pending/done/removed/optional work through commands, checks byte/mtime preservation,
 and verifies the hypothetical ready delta against an actual single completion.
 
-```bash
-python verification/0.10.0/gate_acceptance.py
-python verification/0.10.0/verify_archive.py /path/to/queuetie-0.10.0.zip --output /tmp/archive-check.json
-```
+The version-specific scripts under verification are retained historical evidence,
+not the maintained release entrypoints. Use scripts/verify_platform.py and
+scripts/verify_bundle.py for current source and archive verification.
 
 ## Scope and limits
 
@@ -127,9 +146,9 @@ barriers; timeouts are hang guards, not performance assertions.
 `capture_scenario.py` combines newcomer capture, retirement, sequences, four
 simultaneous additions, stdin, editor completion and concurrent conflict recovery.
 The ordinary CLI test and the isolated installed-wheel test run the same scenario.
-Fresh-wrapper acceptance for this release exercises the combined polish and JSON scenarios;
+Fresh-wrapper acceptance exercises the combined release walkthrough;
 source and installed-package capture remain in the full suite. The final
-counts/outcomes are recorded under verification/0.10.0 rather than assumed here.
+counts/outcomes are recorded under verification/0.11.0 rather than assumed here.
 Linux execution is evidence only for the recorded interpreter/platform; macOS
 and Python 3.11 execution remain pending in task 07.01.
 
@@ -149,7 +168,7 @@ separate disposable projects. It checks no-Git sequence eligibility and retained
 notes, unborn repositories, real first-parent merge counting, rewritten anchors,
 mode changes, cancellation, and restoration without silently reinstating waits.
 
-The release-specific evidence is under `verification/0.10.0/`. Earlier exploratory
+The current release evidence is under `verification/0.11.0/`. Earlier exploratory
 runs are retained with their actual outcomes; only the final full run is release
 passing evidence. Platform execution is limited to the interpreter/OS recorded in
 that result. The pending platform-matrix task is not closed by this feature work.
@@ -181,15 +200,28 @@ repair, content execution or project writes.
 `tests/polish_scenario.py` combines nondefault paths/settings, JSON and human-facing
 command responsibilities, previews and actual publication, lifecycle cycles,
 completion lookup and journal preservation. The source module and isolated installed
-wheel run it through the suite. `verification/0.10.0/gate_acceptance.py` additionally
-runs it and `contract_scenario.py` through a freshly bootstrapped source wrapper.
-`verify_archive.py` tests the exact ZIP and verifies its packaged input hashes.
+wheel run it through the suite. The older per-version scripts retain their original
+results. New release checks use the maintained developer scripts listed above;
+they discover all current tests without version-specific hardcoded counts or task
+completion assumptions. Development failures remain in the evidence directory
+with their actual outcomes and do not count as passing evidence.
 
-Run `python verification/0.10.0/run_checks.py` to record a full-suite log and hashes
-before and after execution; the report rejects a changing set of tested inputs.
-Development failures remain in the evidence directory with their actual outcomes.
-They do not count as passing evidence. Only a completed final run and its explicit
-installed-package and wrapper checks establish this release's verification.
+## Release tooling and documentation
+
+`test_release_tools.py` verifies individual outcome reporting, incomplete/empty or
+malformed reports, real prerequisite checks, shell selection, environment/source
+preservation and timeout/interruption handling. `test_bundles.py` verifies complete
+manifests, deterministic archive bytes, executable modes, source-drift rejection,
+non-overwriting output and guarded extraction of malformed archives. Hashes detect
+corruption; they are not signatures or a reason to execute untrusted code.
+
+`tests/release_scenario.py` asserts every canonical verb using only public commands,
+including configured paths, Unicode/stdin, previews, dependency errors, lifecycle
+history, indefinite waiting, archived restoration, semantic comparison and retained
+handwritten notes. `test_docs.py` runs the exact newcomer and maintainer shell
+examples against a freshly bootstrapped wrapper and checks maintained local links.
+The isolated distribution test repeats those same examples against the installed
+wheel built from the sdist. All original scenarios and test methods remain.
 
 Bash completion is shipped for Bash only. The script uses Bash 3.2-compatible syntax,
 but this release's executable shell evidence is Bash 5.2 on Linux. macOS, Bash 3.2,

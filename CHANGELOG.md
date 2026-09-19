@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.11.0
+
+- Add a reusable real-platform runner with source identities, explicit expected
+  interpreter/OS checks, exact Bash selection, complete per-test outcomes, and
+  failure/skip/interruption reporting. Configure a manually triggered four-row CI
+  matrix without claiming that hosted or unavailable runtime rows ran.
+- Deliver complete deterministic source ZIP construction and guarded exact-archive
+  verification, including manifest hashes/modes, fresh wrapper bootstrap/reuse,
+  the whole extracted test suite and all canonical verbs in a shared walkthrough.
+- Build the installed wheel from the actual sdist and verify all source/test inputs,
+  original fixtures, executable assets and self-tracking files in that distribution.
+- Add executable newcomer/maintainer examples, maintained local-link checks, and
+  a capability-to-owner/test crosswalk documenting the deliberate product boundary.
+- Track harness delivery in 07.01.1, allowing packaging/documentation before final
+  platform acceptance. Python 3.11, real macOS and Bash 3.2 execution remain open in
+  07.01; G07.1 is not complete. No optional feature is implied by this release.
+- Retain all 15 public verbs, state schema 6 and zero third-party runtime dependencies.
+
 ## 0.10.0
 
 - Deliver a version-1 JSON success/error contract with explicit stable failure codes,

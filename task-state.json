@@ -1,7 +1,14 @@
 {
   "schema": 6,
   "current": null,
-  "deferrals": {},
+  "deferrals": {
+    "07.01": {
+      "mode": "indefinite",
+      "reason": "Await independently executed Python 3.11 and real macOS release rows, including the system Bash. This environment only executes Linux x86-64/Python 3.13.5/Bash 5.2.37; external Python 3.11 downloads failed and no macOS runner was executed. The reusable local runner and manual CI matrix are delivered, but configuration is not evidence. Undefer when an actual required runtime/host is available, verify the delivered sources, and keep G07.1 open until acceptance is supported.",
+      "at_commit": null,
+      "history": []
+    }
+  },
   "selections": [
     {
       "task": "01.01",
@@ -196,6 +203,36 @@
     {
       "task": "G06.1",
       "reason": "Finish verified polish work in dependency order; reuse the final unchanged-source test evidence.",
+      "at_commit": null
+    },
+    {
+      "task": "07.01",
+      "reason": "Prepare the release matrix, verify available runtimes, and keep unexecuted platform rows explicit.",
+      "at_commit": null
+    },
+    {
+      "task": "07.01.1",
+      "reason": "Deliver the executable matrix harness independently; real minimum-Python and macOS acceptance remain required under 07.01.",
+      "at_commit": null
+    },
+    {
+      "task": "07.02",
+      "reason": "Verify complete source delivery, build the installed wheel from the sdist, and exercise the exact final ZIP without weakening platform acceptance.",
+      "at_commit": null
+    },
+    {
+      "task": "07.01.1",
+      "reason": "",
+      "at_commit": null
+    },
+    {
+      "task": "07.02",
+      "reason": "Resume complete bundle and sdist-derived installation verification after the harness report-validation repair.",
+      "at_commit": null
+    },
+    {
+      "task": "07.03",
+      "reason": "Review and close the capability crosswalk using the exact source-wrapper and sdist-derived installed workflows already verified in the candidate suite.",
       "at_commit": null
     }
   ],
@@ -451,6 +488,36 @@
         "recorded_at": "2026-09-16T07:44:37+00:00",
         "head": null
       }
+    ],
+    "07.01.1": [
+      {
+        "cycle": "2288034f8c674a5bbcb309a99c4c99fe",
+        "digest": "f4c405931f6f0ef0ffeef04c53b2b86db8a3fe92783239de50bd34a4132ebdf3",
+        "recorded_at": "2026-09-16T14:52:10+00:00",
+        "head": null
+      },
+      {
+        "cycle": "30aa5b2753e44d1cad24b06f2d83fdc8",
+        "digest": "a42f808f62b8aa73896ec4ba4fc964df30e674766a373792b444af445dbced32",
+        "recorded_at": "2026-09-16T14:58:27+00:00",
+        "head": null
+      }
+    ],
+    "07.02": [
+      {
+        "cycle": "96caa26eb60f45eba29bc61c80205a9e",
+        "digest": "704e32e87ef9053f10f746c6254a7d203709197c143c9d8ca97b2bc00dfe723e",
+        "recorded_at": "2026-09-16T15:02:59+00:00",
+        "head": null
+      }
+    ],
+    "07.03": [
+      {
+        "cycle": "6063229c3c064e209fb2f68834ffa54b",
+        "digest": "2e375a1695d8bd63d0108539841aa2926653e2ae99854e06fcdec4e24849d91b",
+        "recorded_at": "2026-09-16T15:03:29+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -510,6 +577,22 @@
       },
       "archives": {},
       "source": "recorded"
+    },
+    {
+      "operation_id": "7b32658961d542478a0d9cc87207f933",
+      "operation": "reopen",
+      "task": "07.01.1",
+      "tasks": [
+        "07.01.1"
+      ],
+      "reason": "Packaging review found malformed unittest report shapes could raise an unstructured exception instead of yielding a failed row. Harden the report acceptance boundary before the final archive run.",
+      "recorded_at": "2026-09-16T14:57:12+00:00",
+      "head": null,
+      "completion_counts": {
+        "07.01.1": 1
+      },
+      "archives": {},
+      "source": "recorded"
     }
   ],
   "pending_lifecycle": null,
@@ -534,6 +617,18 @@
       "record": {
         "mode": "indefinite",
         "reason": "Keep interface-contract work postponed while completing and verifying the waiting sequence; explicitly release it after G05.1.",
+        "at_commit": null,
+        "history": []
+      }
+    },
+    {
+      "task": "07.01",
+      "operation": "defer",
+      "recorded_at": "2026-09-16T15:03:29+00:00",
+      "head": null,
+      "record": {
+        "mode": "indefinite",
+        "reason": "Await independently executed Python 3.11 and real macOS release rows, including the system Bash. This environment only executes Linux x86-64/Python 3.13.5/Bash 5.2.37; external Python 3.11 downloads failed and no macOS runner was executed. The reusable local runner and manual CI matrix are delivered, but configuration is not evidence. Undefer when an actual required runtime/host is available, verify the delivered sources, and keep G07.1 open until acceptance is supported.",
         "at_commit": null,
         "history": []
       }

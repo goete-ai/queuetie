@@ -1,0 +1,172 @@
+"""Shared source selection and subprocess helpers for local release verification.
+
+No runtime dependency: these functions belong to developer tooling, not queuetie.
+"""
+from __future__ import annotations
+
+from contextlib import contextmanager
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import stat
+import subprocess
+import tempfile
+import time
+
+ROOT_FILES = frozenset({'.gitignore', '.gitattributes', 'README.md', 'CHANGELOG.md',
+                       'pyproject.toml', 'MANIFEST.in', 'requirements.txt', 'requirements-dev.txt',
+                       'queuetie', 'TASKS.md', 'TODO.md', 'DONE.md', 'queuetie.toml',
+                       'task-state.json', 'task-policy.json'})
+ROOT_DIRS = frozenset({'src', 'tests', 'scripts', 'docs', 'ci', '.github'})
+TRACKER_FILES = frozenset({'TASKS.md', 'TODO.md', 'DONE.md', 'queuetie.toml',
+                           'task-state.json', 'task-policy.json'})
+IGNORED_DIRS = frozenset({'.git', '.venv', 'venv', '__pycache__', '.pytest_cache',
+                         'build', 'dist', 'htmlcov'})
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f'duplicate JSON field: {key}')
+        result[key] = value
+    return result
+
+
+def source_files(root, *, evidence=False):
+    """Curated top-level ownership; no accidental sibling projects or local venvs.
+
+    Historical verification records are retained only in the complete ZIP, to
+    preserve DONE links. They are not executable test inputs or wheel contents.
+    """
+    root = Path(root).resolve()
+    directories = ROOT_DIRS | ({'verification'} if evidence else set())
+
+    def walk(folder):
+        for path in sorted(folder.iterdir()):
+            if path.name in IGNORED_DIRS or path.name.endswith('.egg-info'):
+                continue
+            if path.name.endswith(('.pyc', '.pyo', '.lock', '.swp', '.swo')) or path.name == '.DS_Store':
+                continue
+            if path.is_symlink():
+                raise ValueError(f'source delivery cannot contain symlinks: {path.relative_to(root)}')
+            if path.is_dir():
+                if (path / 'pyvenv.cfg').exists():
+                    continue
+                yield from walk(path)
+            elif path.is_file():
+                yield path
+            else:
+                raise ValueError(f'source delivery cannot contain special files: {path.relative_to(root)}')
+
+    for path in sorted(root.iterdir()):
+        if path.name not in ROOT_FILES and path.name not in directories:
+            continue
+        if path.is_symlink():
+            raise ValueError(f'source delivery cannot contain symlinks: {path.name}')
+        if path.name in directories:
+            if not path.is_dir():
+                raise ValueError(f'expected source directory: {path.name}')
+            yield from walk(path)
+        else:
+            if not path.is_file():
+                raise ValueError(f'expected source file: {path.name}')
+            yield path
+
+
+def manifest(root, *, evidence=False):
+    root = Path(root).resolve()
+    return {p.relative_to(root).as_posix(): dict(sha256=digest(p.read_bytes()),
+                                              size=p.stat().st_size,
+                                              mode=stat.S_IMODE(p.stat().st_mode) & 0o777)
+            for p in source_files(root, evidence=evidence)}
+
+
+def copy_sources(root, destination):
+    """Copy only source inputs into a fresh disposable checkout, preserving modes."""
+    import shutil
+    root, destination = Path(root).resolve(), Path(destination)
+    before = manifest(root)
+    destination.mkdir(parents=True, exist_ok=False)
+    for relative in before:
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(root / relative, target)
+    if before != manifest(root) or before != manifest(destination):
+        raise ValueError('source changed while copying; rerun on a stable checkout')
+    return before
+
+
+def clean_environment(*, python=None):
+    """Remove ambient interpreter/runner policy while retaining OS tool discovery."""
+    env = {k: v for k, v in os.environ.items()
+           if not k.startswith(('PYTHON', 'QUEUETIE_', 'PIP_', 'GIT_'))
+           and k not in {'BASH_ENV', 'ENV', 'VIRTUAL_ENV'}}
+    env.update(PIP_NO_INDEX='1', PIP_DISABLE_PIP_VERSION_CHECK='1',
+               PYTHONDONTWRITEBYTECODE='1', PYTHONNOUSERSITE='1',
+               GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull)
+    if python is not None:
+        env['QUEUETIE_PYTHON'] = str(python)
+    return env
+
+
+@contextmanager
+def selected_bash(bash, *, python=None):
+    """All `bash` calls, including env shebangs in children, use the selected shell."""
+    bash = Path(bash).absolute()
+    with tempfile.TemporaryDirectory(prefix='queuetie shell selection ') as directory:
+        link = Path(directory) / 'bash'
+        link.symlink_to(bash)
+        env = clean_environment(python=python)
+        env['PATH'] = directory + os.pathsep + env.get('PATH', '')
+        yield env
+
+
+def run_process(argv, *, cwd, env, log, timeout=1800):
+    """Bound a whole process group, not only the parent test process."""
+    argv = [str(a) for a in argv]
+    started = time.monotonic()
+    process = None
+    outcome = 'exited'
+    with Path(log).open('w', encoding='utf-8') as stream:
+        stream.write('$ ' + repr(argv) + '\n')
+        stream.flush()
+        try:
+            process = subprocess.Popen(argv, cwd=cwd, env=env, stdout=stream,
+                                       stderr=subprocess.STDOUT, start_new_session=True)
+            code = process.wait(timeout=timeout)
+        except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
+            outcome = 'timeout' if isinstance(error, subprocess.TimeoutExpired) else 'interrupted'
+            if process is not None:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.wait()
+            code = 124 if outcome == 'timeout' else 130
+        except OSError as error:
+            outcome, code = 'setup_error', 2
+            stream.write(str(error) + '\n')
+    return dict(argv=argv, exit_code=code, outcome=outcome,
+                seconds=time.monotonic() - started, log=Path(log).name,
+                log_sha256=digest(Path(log).read_bytes()))
+
+
+def save_json(path, value):
+    """Durable-enough evidence publication; never truncate a previously saved report."""
+    path = Path(path)
+    fd, name = tempfile.mkstemp(prefix='.' + path.name + '-', dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as stream:
+            json.dump(value, stream, indent=2, ensure_ascii=False)
+            stream.write('\n')
+        os.replace(name, path)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)

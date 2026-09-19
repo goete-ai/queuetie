@@ -1,0 +1,6 @@
+{"include": [
+  {"id": "linux-minimum", "runner": "ubuntu-24.04", "python": "3.11", "system": "Linux", "machine": "x86_64"},
+  {"id": "linux-newer", "runner": "ubuntu-24.04", "python": "3.13", "system": "Linux", "machine": "x86_64"},
+  {"id": "macos-intel-minimum", "runner": "macos-15-intel", "python": "3.11", "system": "Darwin", "machine": "x86_64"},
+  {"id": "macos-arm-newer", "runner": "macos-15", "python": "3.13", "system": "Darwin", "machine": "arm64"}
+]}

@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts include deferred alternatives for review: commit-based waits by soonest expiry, indefinite waits last.
 
-**Remaining required tasks:** 4.
+**Remaining required tasks:** 2.
 **Excluded optional tasks:** 4.
 This generated snapshot may lag commits. Run `queuetie plan` for live deferral status.
 
@@ -17,14 +17,13 @@ This generated snapshot may lag commits. Run `queuetie plan` for live deferral s
 
 ## Recommended next work
 
-1. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (ready now).
-2. [07.02](TASKS.md#todo-07-02) — Verify complete source distributions and isolated installation without bundled runtime cruft (after earlier forecast work).
-3. [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary (after earlier forecast work).
-4. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (after earlier forecast work).
+1. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (still deferred; until explicitly undeferred; shown to fill the requested list).
+
+Forecast stops: all ready work deferred. Reconsider deferred ready work; this is not completion.
 
 ## Deferrals
 
-None. Dependencies and durable ordering are separate from explicit deferrals.
+- [07.01](TASKS.md#todo-07-01): Await independently executed Python 3.11 and real macOS release rows, including the system Bash. This environment only executes Linux x86-64/Python 3.13.5/Bash 5.2.37; external Python 3.11 downloads failed and no macOS runner was executed. The reusable local runner and manual CI matrix are delivered, but configuration is not evidence. Undefer when an actual required runtime/host is available, verify the delivered sources, and keep G07.1 open until acceptance is supported. — until explicitly undeferred.
 
 ## Sequences
 
@@ -74,11 +73,9 @@ No remaining items.
 
 ### release — Verify and document a complete small product
 
-0/4 complete.
+3/5 complete.
 
 - [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix
-- [07.02](TASKS.md#todo-07-02) — Verify complete source distributions and isolated installation without bundled runtime cruft
-- [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary
 - [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep
 
 ### followups — Optional, demand-led improvements
