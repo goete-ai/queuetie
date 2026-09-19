@@ -35,6 +35,8 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
         tracker, files = _load(root, read_only=dry_run)
         if expected_revision is not None:
             expected_revision.validate(tracker, operation=operation, ident=ident, sequence=True)
+        if items is not None:
+            items = [tracker.resolve_id(i) for i in items]
         text = tracker.catalogue_text
         exists = ident in tracker.sequences
         require(not exists if operation == 'add' else exists,

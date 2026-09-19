@@ -86,7 +86,7 @@ def suggest(words):
         if values.get('sequence'):
             forbidden = {'priority','requires','after','unit','clear_unit','in_sequence','group','parent',
                          'include_optional','context','history','impact','dependencies','all','search','state',
-                         'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label'}
+                         'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label','aliases'}
             if command == 'done':
                 forbidden.discard('include_optional')
             names = [n for n in names if options[n].dest not in forbidden]
@@ -102,7 +102,7 @@ def suggest(words):
         identity_fields = {'task','items','also','requires','after','parent','in_sequence','unit','group','optional_group','labels','label'}
         if dest not in identity_fields: return []
         if dest == 'task' and command == 'add': return []  # A new identity, never an existing task/name.
-        if dest == 'task' and command in {'init','plan','sync','check','compare'}: return []
+        if dest == 'task' and command in {'init','plan','next','sync','check','compare'}: return []
         if dest == 'task' and positional and (command != 'remove' or values.get('sequence')): return []
         if dest == 'task' and command == 'status' and any(k in values for k in
                 ('all','search','state','group','label','min_priority','max_priority','sort','limit','offset')): return []

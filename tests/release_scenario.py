@@ -49,6 +49,7 @@ def run_scenario(command, root, *, env=None):
     assert run('status', '--search', 'café')['matched'] == 1
     dependencies = run('status', '01.02', '--dependencies')
     assert dependencies['task'] == '01.02'
+    assert run('next', '--id')['task'] == '01.01'
     plan = run('plan')
     assert all('90.01' not in row['tasks'] for row in plan['forecast'])
     run('select', '01.01')

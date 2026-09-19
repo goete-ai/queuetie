@@ -116,8 +116,11 @@ def read_tasks(path, *, metadata=True, text=None):
                 value = decode_json(matches[0][1], f'{path}: {ident}: metadata')
             except TaskError as error:
                 raise TaskError(f'{ident}: malformed task metadata: {error}') from error
-            require(isinstance(value, dict) and FIELDS <= set(value) <= FIELDS | {'labels'},
-                    f'{ident}: metadata fields must be {sorted(FIELDS)} with optional labels')
+            require(isinstance(value, dict) and FIELDS <= set(value) <= FIELDS | {'labels', 'aliases'},
+                    f'{ident}: metadata fields must be {sorted(FIELDS)} with optional labels and aliases')
+            if 'aliases' in value:
+                from .identities import normalize_aliases
+                value['aliases'] = normalize_aliases(value['aliases'], code='invalid_data')
             if 'labels' in value:
                 require(isinstance(value['labels'], list), f'{ident}: labels must be a list of strings')
                 value['labels'] = normalize_labels(value['labels'], code='invalid_data')

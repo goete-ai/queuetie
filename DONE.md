@@ -843,3 +843,95 @@ Accepted the scoped epoch-delivery integration on the exact 0.18.0 candidate fab
 See verification/0.18.0/QUALIFICATION.md and linked structured reports for commands, source/archive hashes, baseline and intermediate outcomes, and exact limitations. No new Neovim/macOS/Codette execution or historical receipt validation is asserted. Independent platform acceptance 07.01/G07.1 remains pending. Final local release packaging and external final-ZIP verification retain this evidence without rewriting completion history.
 <!-- /task-completion: G10.1 cycle=1672e8b73eb34054b698418a631fbb3d 9a79a338b464e6772824375a9da485aba0ac0a95287a4bc52f7608eb07c08574 -->
 
+<a id="todo-11-01"></a>
+## 11.01 — Provide strict native selection and explicit task aliases
+
+### Completion recorded 2026-09-19T20:15:11+00:00
+
+Canonical task: [11.01](TASKS.md#todo-11-01). Recorded without Git history.
+
+<!-- task-completion: 11.01 cycle=e5b787a536aa466fa5711f5f7db91edd 742973b488d22c61f36165a22239921fd525bb55421fc30c394be818b7233cc9 -->
+Implemented native strict next selection, explicit alias metadata, canonical resolution across inspection and locked lifecycle/sequence operations, archived alias reservation, and editor/retry safety. Native advisory plan behavior remains unchanged. Focused verification: 35 tests passed with zero failures/errors/skips in verification/0.19.0/native-core.json; 19 shell-completion tests passed in shell-completion.json. Tested actual CLI source processes as well as in-process failure boundaries. Platform execution: Linux x86_64 / Python 3.13.5; this is not new macOS or minimum-Python certification. Full inherited/release qualification remains owned by 11.04.
+<!-- /task-completion: 11.01 cycle=e5b787a536aa466fa5711f5f7db91edd 742973b488d22c61f36165a22239921fd525bb55421fc30c394be818b7233cc9 -->
+
+<a id="todo-11-02"></a>
+## 11.02 — Generate and validate configurable roadmap views natively
+
+### Completion recorded 2026-09-19T20:15:11+00:00
+
+Canonical task: [11.02](TASKS.md#todo-11-02). Recorded without Git history.
+
+<!-- task-completion: 11.02 cycle=2b5a8544d6b049dcbc5f414455c33346 a92dc9548f89910baf0d1f9fadf7297df5516d813dd45a6c500985a0a61ea82b -->
+Implemented optional native pending/completed/deferred views in the common snapshot/publication path; native mutations, sync, dry runs and generated checks use one renderer. Preserve task/sequence descriptions, final gates and current-cycle completion commentary. Keep the journal authoritative and separate; no external adapter, migration backup or views manifest is required. Focused native-core verification passed 35 cases, covering defaults, ownership, collision/symlink/hardlink/invalid-input guards, immutable checks, classification, notes/reopening, and interrupted projection retry without duplicate acceptance. Publication is atomic per file, not an all-files transaction; failures can require sync. Full release qualification remains in 11.04.
+<!-- /task-completion: 11.02 cycle=2b5a8544d6b049dcbc5f414455c33346 a92dc9548f89910baf0d1f9fadf7297df5516d813dd45a6c500985a0a61ea82b -->
+
+<a id="todo-11-03"></a>
+## 11.03 — Replace the Neovim adapter with native commands and project data
+
+### Completion recorded 2026-09-19T20:15:12+00:00
+
+Canonical task: [11.03](TASKS.md#todo-11-03). Recorded without Git history.
+
+<!-- task-completion: 11.03 cycle=0c60aae3fc2b4b59ae95fb9a8337394a 0d82a70c689faf23393bcaf5a462eba1d341d3c1062222efbf85dd626c87fdb4 -->
+Converted the provided Neovim overlay to explicit native aliases and configured views, native Codette commands, and a minimal argument-forwarding submodule launcher. Six black-box tests use temporary catalogues rather than fixed live-project migration counts. The new maintained overlay has no roadmap.py, old importer, migration-dependent test runner, vendored tool source or migration/verification runtime inputs. Preserved all 189 task identities, 31 sequence definitions, 171 completions, exact requirements/order and 18 optional pending tasks. Added 169 explicit alias tokens to 165 definitions. Completion journal, task-state and task-policy bytes remain identical; all non-prompt Codette settings and original AGENTS authorization retained. See neovim-preservation.json and neovim-integration.log. The user SSH remote was not accessed/published; deployment must commit the actual new queuetie sources and update the parent gitlink, not fabricate a new commit.
+<!-- /task-completion: 11.03 cycle=0c60aae3fc2b4b59ae95fb9a8337394a 0d82a70c689faf23393bcaf5a462eba1d341d3c1062222efbf85dd626c87fdb4 -->
+
+<a id="todo-11-04"></a>
+## 11.04 — Qualify and package native workflow release
+
+### Completion recorded 2026-09-19T20:37:13+00:00
+
+Canonical task: [11.04](TASKS.md#todo-11-04). Recorded without Git history.
+
+<!-- task-completion: 11.04 cycle=7d7012fae0a9407a9b8fb581758514ef 7657c1371658b0e64d920dc2c64a1d50bbe35e948fd68d52d4485c96a84cd1a9 -->
+Qualified native workflows and prepared the source/submodule update delivery.
+
+The frozen candidate archive passed 829/829 tests with zero failures, errors or
+skips; pristine 0.18.0 independently passed 793/793. Independent complete discovery
+matches every shard ID exactly once. All inherited test methods remain, with 36
+additions and documented command-surface assertion updates. Actual source CLI,
+Bash bootstrap/reuse, sdist-built offline wheel installation and the native
+workflow scenario passed.
+
+Refreshed source and Neovim patches passed in real local submodules, including a
+fresh recursive clone, read-only/idempotent update preflight, modified-file
+refusal, byte-preserved journal/state/policy, and all six project tests. The
+parent contains no vendored sources or tracking adapter; aliases, selection,
+projections and recovery are native. The delivery preserves Neovim's 189 tasks,
+171 managed completions, 31 sequences and optional-work boundary.
+
+See [qualification](verification/0.19.0/QUALIFICATION.md), the candidate/baseline
+aggregate reports and [submodule execution](verification/0.19.0/submodule-candidate3.json).
+Final archive identity/checks are external to avoid checksum self-reference.
+Executed on Linux x86_64 / Python 3.13.5 / Bash 5.2.37. No macOS/minimum-Python,
+Obsidian/Neovim/npm runtime gate, remote publication or actual new Git pin is
+claimed; 07.01 and G07.1 stay open.
+<!-- /task-completion: 11.04 cycle=7d7012fae0a9407a9b8fb581758514ef 7657c1371658b0e64d920dc2c64a1d50bbe35e948fd68d52d4485c96a84cd1a9 -->
+
+<a id="todo-g11-1"></a>
+## G11.1 — Accept native workflow integration
+
+### Completion recorded 2026-09-19T20:37:13+00:00
+
+Canonical task: [G11.1](TASKS.md#todo-g11-1). Recorded without Git history.
+
+<!-- task-completion: G11.1 cycle=9b4bf6d761e845539e2128769ac1ebf0 6a55461f764d06f178cb3ee8b404493f88c5641ef9e49dbd3bb0e9826aa66f9b -->
+Accepted native strict selection, explicit aliases and configurable roadmap views.
+
+Tasks 11.01 through 11.04 have passed their scoped criteria. Neovim's complete
+tracker operates without scripts/roadmap.py or historical migration inputs;
+its launcher forwards native arguments and the policy/presentation remain
+project data. Exact candidate source archive qualification passed all 829 tests
+and all six local submodule/project integration tests. Baseline coverage retains
+793 existing test methods and all default clients remain covered. Gate closure,
+commentary, dry-run/conflict guards and interrupted-publication recovery use
+native queuetie implementations, not a second project lifecycle.
+
+[Qualification and limits](verification/0.19.0/QUALIFICATION.md) and its bound
+aggregate/submodule reports identify the executed evidence. The final released
+archive receives independent external verification without embedding a circular
+self-checksum record. No remote ref was created/pushed or new Git pin invented.
+Linux/Python 3.13.5 execution does not establish macOS/minimum-Python or Obsidian
+runtime acceptance. Independent 07.01/G07.1 remain pending.
+<!-- /task-completion: G11.1 cycle=9b4bf6d761e845539e2128769ac1ebf0 6a55461f764d06f178cb3ee8b404493f88c5641ef9e49dbd3bb0e9826aa66f9b -->
+

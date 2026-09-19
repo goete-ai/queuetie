@@ -18,7 +18,7 @@ from test_product import ProductCase
 class CommandTests(ProductCase):
     def test_exact_public_vocabulary_has_no_aliases_or_duplicate_parsers(self):
         commands = {'init', 'add', 'remove', 'edit', 'done', 'status', 'plan',
-                    'select', 'defer', 'undefer', 'sync', 'check', 'compare', 'reopen', 'restore', 'note'}
+                    'select', 'defer', 'undefer', 'sync', 'check', 'compare', 'reopen', 'restore', 'note', 'next'}
         parser = build_parser()
         action, = [a for a in parser._actions if isinstance(a, argparse._SubParsersAction)]
         self.assertEqual(set(action.choices), commands)
@@ -29,7 +29,7 @@ class CommandTests(ProductCase):
 
     def test_unknown_verbs_are_ordinary_argument_errors_without_migration_hints(self):
         self.setup_tasks()
-        for command in ('update', 'mutate', 'complete', 'list', 'next', 'ready',
+        for command in ('update', 'mutate', 'complete', 'list', 'next-task', 'ready',
                         'why', 'show', 'render', 'clear-current', 'not-a-command'):
             with self.subTest(command=command):
                 before = self.files()
@@ -146,7 +146,7 @@ class CommandTests(ProductCase):
         with mock.patch('queuetie.cli.discover_root') as discover, \
              mock.patch('queuetie.config.Config.load') as load, \
              mock.patch('queuetie.operations.state_lock') as lock:
-            for command in ('update', 'mutate', 'complete', 'list', 'next', 'ready',
+            for command in ('update', 'mutate', 'complete', 'list', 'next-task', 'ready',
                             'why', 'show', 'render', 'clear-current', 'not-a-command'):
                 for args in ([command, '--help'], ['--root', str(target), command, '--json']):
                     with self.subTest(args=args):
@@ -245,7 +245,7 @@ class CommandTests(ProductCase):
         self.assertIn('queuetie done', catalogue)
         self.assertIn('queuetie sync', todo)
         self.assertIn('queuetie status ID', todo)
-        for command in ('update', 'mutate', 'complete', 'list', 'next', 'ready',
+        for command in ('update', 'mutate', 'complete', 'list', 'next-task', 'ready',
                         'why', 'show', 'render', 'clear-current'):
             with self.subTest(command=command):
                 self.assertNotIn('queuetie ' + command, catalogue + todo)

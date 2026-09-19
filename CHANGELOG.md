@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.19.0 — Native strict workflows and roadmap views
+
+- Add opt-in `next` / `next --id`: declaration-order, non-skipping authorized
+  selection, explicit blocked/deferred/other-active failures and true completion.
+  The advisory planner and existing default behavior remain unchanged.
+- Add explicit native task aliases, canonicalized task/dependency/sequence
+  operands, archived alias reservation, editor-revision checks and retry recovery.
+- Add configurable full pending/completed/deferred projections to the native
+  publication and generated-check paths, preserving descriptions, gates and
+  current completion commentary without a project shim or manifest.
+- Expose containing sequence/gate context in native task inspection. Preserve
+  private-operation locking, validation, dry runs, exact retries and recovery.
+- Move reusable regression coverage into queuetie; replace the Neovim adapter
+  with native CLI configuration and a tiny submodule launcher.
+- Qualify the supported local execution environment without claiming new macOS
+  or minimum-interpreter acceptance; existing platform gates remain open.
+
 ## 0.18.0 — Evidence-backed epoch closure
 
 - Add `done --sequence NAME`, also spelled `--epoch` or `--series`, to close an

@@ -14,7 +14,8 @@ import re
 from .catalogue import ID, structure_text
 from .config import Config
 from .errors import TaskError, require
-from .operations import _json, _load, _policy, _publish, _updated
+from .operations import _json, _load, _policy, _publish, _updated, _resolve_requested
+from .identities import TOKEN
 from .storage import decode_json, snapshot, state_lock
 from .tracker import Tracker
 
@@ -110,14 +111,18 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
         ids = list(identifiers)
     except TypeError as error:
         raise TaskError('pass a sequence of task IDs') from error
-    require(ids and all(isinstance(i, str) and re.fullmatch(ID, i) for i in ids),
-            'remove requires numbered task IDs such as 01.01')
+    require(ids and all(isinstance(i, str) and re.fullmatch(TOKEN, i) for i in ids),
+            'remove requires numbered task IDs or explicit aliases')
     require(len(ids) == len(set(ids)), 'duplicate task ID in removal request', code='conflict')
     with (nullcontext() if dry_run else state_lock(root)):
+        original_ids = list(ids)
+        ids = _resolve_requested(root, ids, dry_run=dry_run)
+        require(len(ids) == len(set(ids)), 'duplicate task through removal alias', code='conflict')
         # A dry run must never change files to recover an interrupted request.
         if not dry_run:
             recover_removal(root, requested=ids, include_optional=include_optional)
         tracker, files = _load(root, read_only=dry_run)
+        require([tracker.resolve_id(i) for i in original_ids] == ids, 'removal aliases changed; retry', code='conflict')
         tracker.include_optional = include_optional
         archives = tracker.state.get('removed', {})
         unknown = [i for i in ids if i not in tracker.tasks and i not in archives]

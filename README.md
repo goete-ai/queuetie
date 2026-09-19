@@ -22,6 +22,22 @@ macOS rows have not run here; a configured CI matrix is not a passing result.
 Task 07.01 and final release gate G07.1 remain pending. Optional Group 90 is not
 part of required acceptance.
 
+## Native automation and roadmap views in 0.19.0
+
+`next --id` is a strict, read-only automation selector distinct from the advisory
+`plan --id`: it follows declared sequence/member order, excludes optional work
+unless explicitly included, and refuses to skip a blocked or deferred first item.
+Only a successfully drained queue prints `no_task`.
+
+Explicit task `aliases` are native metadata, accepted by task inspection and
+lifecycle commands. They are never extracted from titles. Optional `[views]`
+configuration generates full pending/completed/deferred documents, including
+sequence descriptions, gate contracts and completion commentary. Native writes
+and `sync` publish these views; `check --generated` checks their exact contents.
+There is no project adapter or required views manifest. Defaults remain unchanged.
+See [native workflows](docs/NATIVE-WORKFLOW.md) for configuration, safety,
+automation results, source ownership, and upgrade instructions.
+
 ## Evidence-backed epoch closure in 0.18.0
 
 Named sequences retain their full descriptions and now close explicitly through
@@ -118,15 +134,16 @@ No PyPI publication is implied by this source release.
 | `reopen ID --reason TEXT` | Return a completion to pending; name affected completed claims with `--also`. |
 | `restore ID` | Recover the same archived identity without reviving old selections or deferrals. |
 | `status [ID]` | Inspect an item or sequence; search/filter the inventory, or inspect dependencies/history. |
+| `next --id` | Strictly identify the first unfinished authorized task, or refuse a blocked/deferred boundary. |
 | `plan` | Forecast work; `--id` prints one recommendation and `--ready` lists prerequisite-ready units. |
 | `select ID` | Record active work; `select --clear` clears only the active selection. |
 | `defer ID --reason TEXT` | Postpone indefinitely, until a UTC date (`--until`), or for N Git commits (`--for-commits`). |
 | `undefer ID` | Cancel an existing explicit deferral. |
-| `sync` | Reconcile initialized state and regenerate TODO; recover interrupted completion, removal, or correction. |
+| `sync` | Reconcile initialized state and regenerate the forecast and configured views; recover interrupted completion, removal, or correction. |
 | `check` | Validate tracker files without writing. |
 | `compare PATH` | Compare another catalogue without modifying either file. |
 
-There are **16 public verbs and no command aliases**. `note` appends an observation
+There are **17 public verbs and no command aliases**. `note` appends an observation
 without changing definitions, scheduling, or completion. See [progress notes](docs/NOTES.md). In particular, `done` is not
 `remove`: completion keeps the definition and checks its box; removal retires an
 item without claiming it was completed. `edit` changes fields but cannot create,
@@ -442,7 +459,7 @@ limits, and [test results](docs/TESTING.md) for the release verification record.
 
 ## Project status and provenance
 
-This is version **0.14.0**, with one canonical command vocabulary, derived from the
+This is version **0.19.0**, with one canonical command vocabulary, derived from the
 user-supplied Projector/Plymux tracker. See [provenance](docs/PROVENANCE.md).
 No license has been selected or added; the project owner has not supplied one.
 The package is not represented as licensed open-source software.

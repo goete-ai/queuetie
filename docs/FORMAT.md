@@ -29,8 +29,15 @@ gate headings `### G01 — Group checks`. Group headings and unindented HTML anc
 end the preceding task description; ordinary Markdown description headings are
 allowed. Use fenced examples for reserved structural syntax.
 
-The four scheduling metadata fields are required; `labels` is the only optional
-field. Other unknown keys and duplicate JSON object keys are rejected.
+The four scheduling metadata fields are required; `labels` and `aliases` are optional
+fields. Other unknown keys and duplicate JSON object keys are rejected.
+`aliases` is an ordered list of explicit, unique, case-sensitive alternate task
+tokens; absence or an empty list means no aliases. They must match
+`[A-Za-z0-9][A-Za-z0-9._-]*`, and cannot be canonical IDs, gate-group IDs, or
+`no_task`. Live and archived identities reserve their aliases. Aliases do not
+rename canonical IDs or rewrite old journal records. See
+[native workflows](NATIVE-WORKFLOW.md).
+
 `labels` is a normalized set of strings; absent or empty means unlabeled. See
 [labels](LABELS.md) for token syntax, comparison and archive preservation. `requires` and `after` are lists of IDs (or gate-group IDs such as `G01`).
 `priority` is a nonnegative integer, never a boolean. `unit` is null or a lowercase

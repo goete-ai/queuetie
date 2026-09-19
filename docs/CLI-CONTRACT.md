@@ -16,7 +16,7 @@ Success has `schema_version: 1`, `command` (canonical verb), `ok: true`,
 errors before dispatch), `ok: false`, `exit_code`, and `error` with `code`,
 `message`, and `details` (an object, possibly empty). Clients should accept new
 object keys; never interpret English `message` strings as an error category.
-This is the sole JSON format; there is no old-output mode or alias dispatcher.
+This is the sole JSON format; there is no old-output mode or command-alias dispatcher.
 
 ## Exit status
 
@@ -71,10 +71,11 @@ These details are diagnostics, not authorization or transactional rollback.
 | `status --sequence` | Object with `sequences` array in catalogue order. |
 | Task `status` | Live eligibility/definition object or explicitly archived `status: removed` object. |
 | Inventory `status` | Object with `items`, total/matched/displayed counts, filters, sort and pagination. See DISCOVERY.md. |
-| `status ID --context` | Object with full joint definitions, group prose, document links, prerequisites and selection. |
+| `status ID --context` | Object with full joint definitions, group prose, document links, prerequisites, selection and nullable `sequence_context`. |
 | `status ID --history` | Object with retained event/message history, provenance and separately ordered deferral history. |
 | `status ID --impact` | Object with affected completed claims, explanatory paths and required explicit decisions. |
 | `status ID --dependencies` | Object with prerequisite/dependant paths, sequence position and hypothetical completion consequences. |
+| `next`, `next --id` | Strict selection with `selection_status`, canonical `task` or null, and explicit optional-policy scope. |
 | `plan`, `plan --id` | Object with forecast, deferrals, counts, current work, policy and advisory flags. |
 | `plan --ready` | Array of prerequisite-ready units with deferrals. Empty is `[]`. |
 | `sync`, `select`, `defer`, `undefer` | Operation/result, HEAD/current; waiting operations also include task and nullable current deferral. |
@@ -136,3 +137,30 @@ normalized `filters.labels`. Compare uses `metadata_changes[].fields.labels`
 and previews use `fields[ID].labels` before/after arrays. These are additive data
 fields under the existing JSON envelope version 1. Empty versus missing metadata
 is equivalent; read-only commands do not rewrite spelling. See [labels](LABELS.md).
+
+## Native strict selection and explicit identities (0.19.0)
+
+`next` never substitutes the advisory planner. In declaration/member order,
+then unsequenced catalogue order, the first incomplete enabled task either has
+`selection_status: "ready"` and a canonical `task` ID, or fails with exit 2.
+Ready results also contain `title`, lifecycle `status`, `sequence`, `unit`,
+`members` and `include_optional`. An empty authorized queue returns
+`selection_status: "complete"`, `status: "complete"`, `task: null` and
+`include_optional`. `next --id` prints the ID or `no_task` on success; JSON mode
+always retains the envelope and data object.
+
+Blocked work has error code `unmet_prerequisites`; an active deferral or another
+active work unit has `conflict`. `error.details.selection_status` is respectively
+`blocked`, `deferred`, or `other-active`, with `task`, `blockers`, `deferrals` and
+`current` for inspection. No task token is printed on failure. Do not convert
+nonzero exit status into `no_task`. `plan --id` keeps its existing advisory and
+deferred-fallback behavior, including exit 3 for a valid plan without a recommendation.
+
+Task operands accept explicitly recorded aliases, but IDs in results, dependency
+metadata, sequence members, receipts and journals remain canonical. `--aliases`
+on add/edit supplies a replacement ordered list; empty clears it. It is not a
+sequence field or a command alias. `status ID --context` adds nullable
+`sequence_context`: `sequence`, `title`, `description`, ordered `items`, and
+nullable `gate` (`task`, `description`, `closed`). Use the exact returned sequence
+name with `status --epoch NAME`, and the gate ID with `status ID --history`.
+Numeric epoch shorthand and parsing task titles are not part of this interface.

@@ -168,12 +168,16 @@ the existing completed-prefix/closed-gate rules; revise and reopen deliberately.
 ## Generated roadmap views and the completion journal
 
 The configured `done` file is the **authoritative completion journal**, not a
-throwaway view. Do not overwrite it when generating a reader-facing DONE.md.
-Projects that need full regenerated TODO/DONE/DEFERRED documents can configure
-`done = "COMPLETIONS.md"` and `todo = ".queuetie/QUEUE.md"`, then render their
-three documents from a coherent `Tracker` snapshot plus `validate_journal`.
-Commit the catalogue, journal, state, policy and configuration; generated documents
-are projections only. A project-specific deterministic renderer should detect
-stale views and refuse unrelated-file collisions, never infer status by reparsing
-its own generated checkboxes. Preserve legacy inputs and explicit migration
-provenance separately; imported historical completion is not a new test run.
+throwaway view. Native optional `[views]` configuration generates full reading
+views separately. Set `done = "COMPLETIONS.md"` and
+`todo = ".queuetie/QUEUE.md"` before assigning `TODO.md`, `DONE.md` and
+`DEFERRED.md` to the pending/completed/deferred outputs. Native lifecycle writes
+and `sync` regenerate them; `check --generated` checks the same renderer.
+No project-specific renderer, private `Tracker` imports, migration backups or
+hash manifest are necessary. See [native workflows](NATIVE-WORKFLOW.md).
+
+Sequence descriptions and gate requirements remain canonical data. Current gate
+completion commentary is rendered from the managed journal; notes cannot certify
+completion and reopened cycles do not reuse old acceptance. Imported historical
+completion must be labelled as such in project documentation or view preamble,
+not represented as a new test run. Preserve its provenance separately.

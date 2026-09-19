@@ -50,6 +50,8 @@ class Tracker:
         require(state is not None or path.exists(), f'{path.name} is missing; initialize it with queuetie init')
         self.state = read_json(path) if state is None else state
         self.validate_state()
+        from .identities import alias_index
+        self.aliases = alias_index([*self.tasks.values(), *self._archived_tasks.values()])
         require(not self.state.get('pending_completion') or _allow_pending_completion,
                 'interrupted completion is pending; run queuetie sync or retry the same done command', code='recovery_pending')
         correction = self.state.get('pending_lifecycle')
@@ -83,9 +85,20 @@ class Tracker:
                            if x not in self.done]
                 require(not missing, f'{task.id}: completed gate has unfinished members {missing}; reopen the affected gate', code='unmet_prerequisites')
 
+    def resolve_id(self, ident):
+        require(isinstance(ident, str), 'task identity must be a string', code='invalid_arguments')
+        if re.fullmatch(ID, ident):
+            return ident
+        require(ident in self.aliases, f'unknown task or alias {ident}', code='unknown_identity')
+        return self.aliases[ident]
+
+    def resolve_reference(self, ident):
+        # Preserve existing gate-group shorthand and unknown-reference diagnostics.
+        return self.aliases.get(ident, ident)
+
     def reopen_impact(self, ident):
         from .impact import reopen_impact
-        return reopen_impact(self, ident)
+        return reopen_impact(self, self.resolve_id(ident))
 
     def file_bytes(self, key):
         """Return captured input bytes; staged internal snapshots have no disk view."""
@@ -277,6 +290,7 @@ class Tracker:
                 sorted(result.items(), key=lambda pair: self.tasks[pair[0]].position)]
 
     def deferral(self, ident):
+        ident = self.resolve_id(ident)
         entry = self.state['deferrals'].get(ident)
         if entry is None:
             return None
@@ -305,6 +319,10 @@ class Tracker:
             if not self.blockers(key):
                 rows.append({'unit': key, 'tasks': members, 'deferrals': self.unit_deferrals(key)})
         return rows
+
+    def next_task(self):
+        from .selection import next_task
+        return next_task(self)
 
     def plan(self, count=None):
         from .planning import forecast
@@ -337,7 +355,15 @@ class Tracker:
             link = {'label': label, 'target': target.strip().strip('<>')}
             if link not in documents:
                 documents.append(link)
+        sequence = self.sequences.get(self.sequence_membership.get(ident))
+        epoch = None
+        if sequence is not None:
+            gate = self.tasks[sequence.items[-1]] if sequence.items and self.tasks[sequence.items[-1]].gate else None
+            epoch = {'sequence': sequence.id, 'title': sequence.title, 'description': sequence.description,
+                     'items': list(sequence.items), 'gate': None if gate is None else
+                     {'task': gate.id, 'description': gate.description, 'closed': gate.done}}
         return {'task': ident, 'head': self.head, 'catalogue': str(self.config.tasks),
+                'sequence_context': epoch,
                 'unit': task.key, 'members': members, 'group_context': context,
                 'documents': documents, 'blockers': self.blockers(task.key),
                 'deferrals': self.unit_deferrals(task.key), 'current': self.active()}
@@ -377,6 +403,7 @@ class Tracker:
         """Inspect a live or archived item, optionally including context or history."""
         require(sum(bool(v) for v in (context, history, dependencies)) <= 1,
                 'choose one item view: context, history, or dependencies')
+        ident = self.resolve_id(ident)
         if dependencies:
             from .dependencies import dependency_status
             return dependency_status(self, ident)

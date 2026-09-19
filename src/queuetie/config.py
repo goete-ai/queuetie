@@ -22,6 +22,7 @@ class Config:
     names: dict[str, str]
     raw: bytes | None = None
     defaults: dict = field(default_factory=lambda: dict(DEFAULTS))
+    views: dict = field(default_factory=dict)
 
     def __post_init__(self):
         object.__setattr__(self, 'root', Path(self.root).resolve())
@@ -35,6 +36,8 @@ class Config:
         require(isinstance(self.defaults['group'], str) and re.fullmatch(r'[0-9]{2}', self.defaults['group']),
                 'default group must be an ASCII two-digit string')
         object.__setattr__(self, 'defaults', dict(self.defaults))
+        from .views import validate_settings
+        object.__setattr__(self, 'views', validate_settings(self.views))
         self.validate_paths()
 
     @classmethod
@@ -45,12 +48,13 @@ class Config:
         raw = optional_regular_bytes(path)
         names = dict(DEFAULT_FILES)
         defaults = dict(DEFAULTS)
+        views = {}
         if raw is not None:
             try:
                 data = tomllib.loads(raw.decode('utf-8'))
             except (UnicodeError, tomllib.TOMLDecodeError) as error:
                 raise TaskError(f'{path}: {error}') from error
-            require(isinstance(data, dict) and set(data) <= {'schema', 'files', 'defaults'},
+            require(isinstance(data, dict) and set(data) <= {'schema', 'files', 'defaults', 'views'},
                     f'{path}: unknown configuration fields')
             require(type(data.get('schema')) is int and data['schema'] == 1,
                     f'{path}: unsupported configuration schema (expected 1)')
@@ -62,7 +66,8 @@ class Config:
             require(isinstance(settings, dict) and set(settings) <= set(DEFAULTS),
                     f'{path}: unknown project defaults fields')
             defaults.update(settings)
-        return cls(root, names, raw, defaults)
+            views = data.get('views', {})
+        return cls(root, names, raw, defaults, views)
 
     def path(self, key: str) -> Path:
         return self.root / self.names[key]
@@ -81,11 +86,16 @@ class Config:
     def config_file(self): return self.root / CONFIG_NAME
 
     def managed_paths(self):
-        return [self.config_file, *(self.path(key) for key in DEFAULT_FILES)]
+        return [self.config_file, *(self.path(key) for key in DEFAULT_FILES),
+                *(self.root / name for name in self.view_paths().values())]
+
+    def view_paths(self):
+        from .views import path_settings
+        return path_settings(self.views)
 
     def validate_paths(self):
         paths = [self.root / CONFIG_NAME, self.root / '.task-state.lock']
-        for key, name in self.names.items():
+        for key, name in {**self.names, **self.view_paths()}.items():
             require(isinstance(name, str) and bool(name.strip()) and
                     not any(c in name for c in '\0\r\n\\'),
                     f'{key}: expected a nonempty relative file path')
@@ -111,7 +121,9 @@ class Config:
                 ''.join(f'{key} = {json.dumps(name, ensure_ascii=False)}\n'
                         for key, name in self.names.items()) + '\n[defaults]\n' +
                 ''.join(f'{key} = {json.dumps(value, ensure_ascii=False)}\n'
-                        for key, value in self.defaults.items()))
+                        for key, value in self.defaults.items()) +
+                ('\n[views]\n' + ''.join(f'{key} = {json.dumps(value, ensure_ascii=False)}\n'
+                        for key, value in self.views.items()) if self.views else ''))
 
     def link(self, target: str, source: str) -> str:
         relative = os.path.relpath(self.path(target), self.path(source).parent)

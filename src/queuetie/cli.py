@@ -40,6 +40,8 @@ def _fields(parser, *, add=False):
                             help=f'replace {name} dependencies; pass no IDs to clear')
     parser.add_argument('--labels', nargs='*', metavar='LABEL',
                         help='replace the task label set; pass no labels to clear; no scheduling effect')
+    parser.add_argument('--aliases', nargs='*', metavar='TOKEN',
+                        help='replace explicit alternate task IDs; pass no tokens to clear')
     unit = parser.add_mutually_exclusive_group()
     unit.add_argument('--unit', help='joint work-unit name (lowercase kebab-case)')
     if not add:
@@ -58,6 +60,7 @@ COMMANDS = {
     'note': 'append a progress observation without changing definitions or completion state',
     'status': 'inspect or search tasks, sequences, history, and dependency consequences',
     'plan': 'inspect recommendations, or prerequisite-ready units with --ready',
+    'next': 'strict next work in declared sequence order; never skip a blocked or deferred unit',
     'select': 'record active work, or clear that selection with --clear',
     'defer': 'postpone work until undefer (default), a UTC date, or an explicit Git commit count',
     'undefer': 'cancel an existing explicit deferral',
@@ -130,6 +133,8 @@ def build_parser(*, json_mode=False):
             choice = sub.add_mutually_exclusive_group(required=True)
             choice.add_argument('task', nargs='?', help='ready task ID to select')
             choice.add_argument('--clear', action='store_true', help='clear active selection without removing/completing work')
+        if name == 'next':
+            sub.add_argument('--id', action='store_true', help='print the canonical next ID, or no_task only when production is finished')
         if name == 'plan':
             view = sub.add_mutually_exclusive_group()
             view.add_argument('--id', action='store_true', help='print one recommended ID (or no_task); JSON retains the one-unit plan')
@@ -167,7 +172,7 @@ def build_parser(*, json_mode=False):
         if name == 'check':
             sub.add_argument('--strict-evidence', action='store_true',
                              help='also reject completed checkboxes without managed evidence')
-            sub.add_argument('--generated', action='store_true', help='also require TODO to match this forecast')
+            sub.add_argument('--generated', action='store_true', help='also require the queue and all configured roadmap views to match the captured inputs')
         if name == 'compare':
             sub.add_argument('catalogue', type=Path)
     return parser
@@ -427,7 +432,7 @@ def _run(argv=None):
         if sequence:
             if not args.task:
                 parser.error('add --sequence requires a sequence name')
-            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'in_sequence', 'group', 'parent')) or getattr(args, 'clear_unit', False):
+            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'in_sequence', 'group', 'parent')) or getattr(args, 'clear_unit', False):
                 parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), and --items')
         elif args.items is not None:
             parser.error('--items requires --sequence')
@@ -514,7 +519,7 @@ def _run(argv=None):
             tracker, result = remove_tasks(root, args.tasks, allow_done=args.allow_done,
                                            dry_run=args.dry_run, include_optional=args.include_optional)
         elif command == 'edit':
-            changes = {key: getattr(args, key) for key in ('title', 'priority', 'description', 'requires', 'after', 'unit', 'labels')
+            changes = {key: getattr(args, key) for key in ('title', 'priority', 'description', 'requires', 'after', 'unit', 'labels', 'aliases')
                        if getattr(args, key) is not None}
             if args.clear_unit:
                 changes['unit'] = None
@@ -523,12 +528,12 @@ def _run(argv=None):
             result = ({'operation': 'edit', 'result': 'ok', 'tasks': tracker.edited_tasks,
                        'items': [tracker.status(i) for i in tracker.edited_tasks],
                        'head': tracker.head, 'current': tracker.state['current']} if args.also else
-                      {'operation': 'edit', 'result': 'ok', **tracker.status(args.task)})
+                      {'operation': 'edit', 'result': 'ok', **tracker.status(tracker.edited_tasks[0])})
         elif command == 'add':
             tracker = add_task(root, args.task, title=args.title, description=args.description or '',
                                description_file=args.description_file, priority=args.priority,
                                in_sequence=args.in_sequence, group=args.group, parent=args.parent,
-                               requires=args.requires or [], after=args.after or [], unit=args.unit, labels=args.labels or [],
+                               requires=args.requires or [], after=args.after or [], unit=args.unit, labels=args.labels or [], aliases=args.aliases or [],
                                include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run)
             result = {'operation': 'add', 'result': 'ok', **tracker.status(tracker.added_task)}
         elif command in {'sync', 'select', 'defer', 'undefer'}:
@@ -539,7 +544,7 @@ def _run(argv=None):
                              include_optional=args.include_optional, count=getattr(args, 'next', None))
             result = {'operation': command, 'head': tracker.head, 'current': tracker.state['current'], 'result': 'ok'}
             if command in {'defer', 'undefer'}:
-                result.update(task=args.task, deferral=tracker.deferral(args.task))
+                result.update(task=tracker.resolve_id(args.task), deferral=tracker.deferral(args.task))
         else:
             tracker = Tracker(root, include_optional=args.include_optional)
             if command == 'status':
@@ -550,6 +555,8 @@ def _run(argv=None):
                                             offset=0 if args.offset is None else args.offset) if inventory_view else
                           tracker.reopen_impact(args.task) if args.impact else
                           tracker.status(args.task, context=args.context, history=args.history, dependencies=args.dependencies) if args.task else _summary(tracker))
+            elif command == 'next':
+                result = tracker.next_task()
             elif command == 'plan':
                 result = tracker.ready_units() if args.ready else tracker.plan(args.next)
                 if args.id and not args.json:
@@ -600,10 +607,17 @@ def _run(argv=None):
                 _human_history(result)
             elif args.impact:
                 _human_impact(result)
-            elif args.context and args.task in tracker.tasks:
+            elif args.context and tracker.resolve_id(args.task) in tracker.tasks:
                 _human_context(result)
             else:
                 _human_status(result)
+        elif command == 'next':
+            if args.id:
+                print(result['task'] or 'no_task')
+            elif result['task']:
+                print(f"{result['task']} — {result['title']} [{result['status']}]")
+            else:
+                print('No unfinished authorized work.')
         elif command == 'plan':
             if args.ready:
                 for row in result:

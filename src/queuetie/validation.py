@@ -60,6 +60,9 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
     if generated:
         require(tracker.file_bytes('todo') == tracker.markdown(count).encode('utf-8'),
                 f'{tracker.config.names["todo"]} is stale; run queuetie sync')
+    if generated:
+        from .views import check_views
+        check_views(tracker)
     return {'result': 'ok', 'tasks': len(tracker.tasks), 'work_units': len(tracker.units),
             'sequences': len(tracker.sequences), 'head': tracker.head, 'cycles': 0,
             'journal': {'file': tracker.config.names['done'], 'managed_records': len(journal.records)},

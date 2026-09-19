@@ -103,6 +103,12 @@ class ShellCompletionTests(unittest.TestCase):
         self.assertNotIn('--priority',options);self.assertNotIn('--requires',options)
         self.assertEqual(self.words('add','--in-sequence','d'),['delivery'])
 
+    def test_native_next_has_no_task_operand_and_aliases_are_task_metadata(self):
+        self.assertIn('next', self.words('n'))
+        self.assertEqual(self.words('next', ''), [])
+        self.assertIn('--aliases', self.words('edit', '01.02', '--ali'))
+        self.assertNotIn('--aliases', self.words('edit', '--sequence', 'delivery', '--ali'))
+
     def test_items_and_prerequisites_do_not_repeat_used_or_self_ids(self):
         self.assertNotIn('01.02',self.words('edit','01.02','--requires',''))
         self.assertNotIn('01.02',self.words('edit','--sequence','delivery','--items','01.02',''))

@@ -25,6 +25,9 @@ def _signature(tracker, ident, sequence):
         item = tracker.sequences.get(ident)
         return None if item is None else (item.title, item.description, item.items,
             _signature(tracker, item.items[-1], False) if item.items and tracker.tasks[item.items[-1]].gate else None)
+    if ident in tracker.aliases:
+        resolved = tracker.resolve_id(ident)
+        return (resolved, _signature(tracker, resolved, False))
     item = tracker.tasks.get(ident)
     return deepcopy({
         'body': None if item is None else item.body,
@@ -110,6 +113,11 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
         raise TaskError(f'invalid editor command: {error}') from error
     require(bool(argv) and bool(argv[0]) and all('\0' not in a for a in argv), 'invalid editor command')
     tracker = Tracker(root, include_optional=include_optional)  # shared lock ends before launching
+    requested_ident = ident
+    if not sequence and operation != 'add':
+        ident = tracker.resolve_id(ident)
+    if parent is not None:
+        parent = tracker.resolve_id(parent)
     items = tracker.sequences if sequence else tracker.tasks
     if sequence:
         from .sequences import SEQUENCE_ID
@@ -138,8 +146,8 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
             seed = ''  # Notes neither replace descriptions nor recycle completion evidence.
         else:
             seed = items[ident].description
-    revision = EditorRevision(tracker.root, operation, ident, sequence, tracker.config.raw,
-                              tracker.policy_bytes, _signature(tracker, ident, sequence))
+    revision = EditorRevision(tracker.root, operation, requested_ident, sequence, tracker.config.raw,
+                              tracker.policy_bytes, _signature(tracker, requested_ident, sequence))
     directory = Path(tempfile.mkdtemp(prefix=f'queuetie-{operation}-'))
     draft = EditorDraft(directory / 'draft.md', revision)
     try:

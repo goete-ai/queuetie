@@ -771,6 +771,46 @@
         "recorded_at": "2026-09-19T18:44:42+00:00",
         "head": null
       }
+    ],
+    "11.01": [
+      {
+        "cycle": "e5b787a536aa466fa5711f5f7db91edd",
+        "digest": "742973b488d22c61f36165a22239921fd525bb55421fc30c394be818b7233cc9",
+        "recorded_at": "2026-09-19T20:15:11+00:00",
+        "head": null
+      }
+    ],
+    "11.02": [
+      {
+        "cycle": "2b5a8544d6b049dcbc5f414455c33346",
+        "digest": "a92dc9548f89910baf0d1f9fadf7297df5516d813dd45a6c500985a0a61ea82b",
+        "recorded_at": "2026-09-19T20:15:11+00:00",
+        "head": null
+      }
+    ],
+    "11.03": [
+      {
+        "cycle": "0c60aae3fc2b4b59ae95fb9a8337394a",
+        "digest": "0d82a70c689faf23393bcaf5a462eba1d341d3c1062222efbf85dd626c87fdb4",
+        "recorded_at": "2026-09-19T20:15:12+00:00",
+        "head": null
+      }
+    ],
+    "11.04": [
+      {
+        "cycle": "7d7012fae0a9407a9b8fb581758514ef",
+        "digest": "7657c1371658b0e64d920dc2c64a1d50bbe35e948fd68d52d4485c96a84cd1a9",
+        "recorded_at": "2026-09-19T20:37:13+00:00",
+        "head": null
+      }
+    ],
+    "G11.1": [
+      {
+        "cycle": "9b4bf6d761e845539e2128769ac1ebf0",
+        "digest": "6a55461f764d06f178cb3ee8b404493f88c5641ef9e49dbd3bb0e9826aa66f9b",
+        "recorded_at": "2026-09-19T20:37:13+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -1175,6 +1215,30 @@
       "digest": "84256feaac2440e23a313c2d73ca01f463e192ccfa5e14bd402b3921b40af7d7",
       "request_id": null,
       "recorded_at": "2026-09-19T18:25:31+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "2a2a81e1744649a5b165816a67e5285d",
+      "task": "11.04",
+      "message": "Full original 0.18 baseline and candidate regression suites are running. Candidate-1 found one expected public-verb-count assertion (16 -> 17 for native next), now corrected; no inherited test method was removed. Final source-distribution/wheel/native-submodule and exact-artifact qualification remain required.\n",
+      "digest": "8015a9fc85072913c6a88e6730430399f65b4c4e7a33b9afb5e7bc6075358b6e",
+      "request_id": "native-release-qualification-progress",
+      "recorded_at": "2026-09-19T20:15:12+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "e2143966727d412ca5ab2e9f4a34815c",
+      "task": "11.04",
+      "message": "Fresh-source qualification exposed a test harness treating legitimate first-bootstrap stderr as a CLI error. The source-only scenario and project integration tests now use the native module entry point; actual launcher bootstrap is independently covered by submodule/fresh-clone qualification. Follow-up within the native view scope also escapes bracketed configured filenames and rejects NUL introduction files. All 35 focused cases and real local submodule/fresh-clone/update-safety checks pass. Complete baseline and candidate suites are now running in an isolated Python 3.13.5 environment with the existing optional build backend; no runtime behavior is bypassed.\n",
+      "digest": "cf2a898ed74e8baf5ce9c9bf614bc44bbc1be71c92a57870b93ff4a91da12dcf",
+      "request_id": "native-clean-environment-qualification",
+      "recorded_at": "2026-09-19T20:30:49+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

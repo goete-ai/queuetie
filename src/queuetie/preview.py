@@ -57,6 +57,9 @@ def describe(before, after, outputs, *, operation, tasks=(), sequence=None, comp
     old_edges, new_edges = _edges(before), _edges(after)
     def edge_rows(edges):
         return [dict(task=owner, prerequisite=target, kind=kind) for owner, target, kind in sorted(edges)]
+    # Use the execution renderer and ownership checks, without publishing.
+    from .views import publication_outputs
+    outputs = publication_outputs(after, before._files, list(outputs))
     # Final outputs only: intermediate recovery receipts are not proposed user data.
     files = {p: text for p, text in outputs}
     result = dict(operation=operation, dry_run=True, can_apply=True, tasks=list(tasks),

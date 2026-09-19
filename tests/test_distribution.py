@@ -141,6 +141,14 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(str(environment), location)
             self.assertNotIn(str(SOURCE), location)
 
+            # 11.04: native automation also runs from the actual sdist-built wheel.
+            from native_workflow_scenario import run_scenario as native_scenario
+            native = native_scenario([command], root / 'native workflow acceptance', env=env)
+            self.assertTrue(native['passed'])
+            with zipfile.ZipFile(wheel) as archive:
+                for module in ('identities.py', 'selection.py', 'views.py'):
+                    self.assertIn('queuetie/' + module, archive.namelist())
+
             # 90.04: classification uses the exact same source-free installed workflow.
             from labels_scenario import run_scenario as labels_scenario
             labels = labels_scenario([command], root / 'label acceptance', env=env)

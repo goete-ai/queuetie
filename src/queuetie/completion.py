@@ -102,7 +102,7 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
         if source is not None:
             source.validate(config)
         payload = _payload(config, source.text if source else message, None, no_message)
-        if sequence:
+        if sequence or not re.fullmatch(ID, ident):
             # Resolve under the same writer lock as completion, including exact
             # retries of an evidence-first receipt. Never resolve outside the lock
             # and then complete a gate from a different sequence generation.
@@ -114,7 +114,7 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
                 state=decode_json(captured_files[config.state], str(config.state)),
                 catalogue_text=captured_files[config.tasks].decode('utf-8'),
                 _allow_pending_completion=not dry_run)
-            ident = captured.closing_gate(requested_ident)
+            ident = (captured.closing_gate(requested_ident) if sequence else captured.resolve_id(requested_ident))
         if expected_revision is not None:
             captured, _ = _load(root, read_only=dry_run)
             expected_revision.validate(captured, operation='done', ident=requested_ident, sequence=sequence)
@@ -124,6 +124,8 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
                 return recovered
         tracker, files = _load(root, read_only=dry_run)
         config = tracker.config
+        if not sequence:
+            require(tracker.resolve_id(requested_ident) == ident, 'task alias changed while reading; retry', code='conflict')
         if sequence:
             require(tracker.closing_gate(requested_ident) == ident,
                     'sequence closing gate changed while reading; retry', code='conflict')

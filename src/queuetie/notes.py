@@ -145,6 +145,7 @@ def note_task(root, ident, *, message=None, message_file=None, request_id=None,
         journal = validate_journal(tracker, files[tracker.config.done])
         if expected_revision is not None:
             expected_revision.validate(tracker, operation='note', ident=ident)
+        ident = tracker.resolve_id(ident)
         previous = next((n for n in tracker.state.get('notes', [])
                          if request_id is not None and n['request_id'] == request_id), None)
         if previous is not None:

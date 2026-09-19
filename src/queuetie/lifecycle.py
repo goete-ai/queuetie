@@ -17,7 +17,7 @@ from .config import Config
 from .errors import require
 from .impact import decisions, effective_dependencies, require_decisions
 from .lifecycle_state import counts, intent_digest, state_digest, upgrade
-from .operations import _json, _load, _policy, _publish, _updated
+from .operations import _json, _load, _policy, _publish, _updated, _resolve_requested
 from .removal import _retired_anchor
 from .storage import decode_json, snapshot, state_lock
 from .tracker import Tracker
@@ -169,11 +169,16 @@ def _correct(root, operation, ident, *, reason, also=(), dry_run=False, include_
     decisions({'required_also': []}, also)
     root = Path(root).resolve()
     with (nullcontext() if dry_run else state_lock(root)):
+        originals = [ident, *also]
+        resolved = _resolve_requested(root, originals, dry_run=dry_run)
+        require(len(resolved) == len(set(resolved)), 'duplicate affected-item alias')
+        ident, *also = resolved
         if not dry_run:
             recovered = recover_lifecycle(root, requested=(operation, ident, also, reason), include_optional=include_optional)
             if recovered is not None:
                 return recovered
         tracker, files = _load(root, read_only=dry_run)
+        require([tracker.resolve_id(i) for i in originals] == resolved, 'lifecycle aliases changed; retry', code='conflict')
         tracker.include_optional = include_optional
         require(ident in tracker.tasks or ident in tracker.state.get('removed', {}), f'unknown task {ident}', code='unknown_identity')
         journal = validate_journal(tracker, files[tracker.config.done])

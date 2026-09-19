@@ -1032,3 +1032,51 @@ Document descriptions, final-gate closure, progress and evidence lookup, and ind
 
 Close only after 10.01 and 10.02 pass their scoped acceptance criteria. Record full runnable-suite results, migration checks and exact candidate bundle qualification. Do not close independent pending macOS/minimum-Python qualification.
 
+## 11 — Tasks
+
+<a id="todo-11-01"></a>
+
+- [x] **11.01 — Provide strict native selection and explicit task aliases**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+Implement opt-in native next selection in declared sequence order; never skip blocked or still-deferred first production work, never report blocked as complete, and exclude optional groups unless explicitly authorized. Preserve advisory plan behavior. Add explicit, validated task alias metadata with canonical resolution in reads and locked mutations, retaining aliases through removal/restore; eliminate title-parsing requirements. Cover validation, joint units, nonnumeric sequence order, completion and alias lifecycle with focused regressions.
+
+<a id="todo-11-02"></a>
+
+- [x] **11.02 — Generate and validate configurable roadmap views natively**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+Add opt-in pending/completed/deferred Markdown projections, preserving descriptions, sequence descriptions, gate contracts and exact completion commentary. Keep completion journal separate. Use native snapshots and writer publication for freshness, automatic mutation regeneration, dry runs, path collision/symlink/unrelated-file protection and recoverable interrupted publication; no project-private imports or required migration backups. Keep all default behavior unchanged.
+
+<a id="todo-11-03"></a>
+
+- [x] **11.03 — Replace the Neovim adapter with native commands and project data**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+Update the supplied neovim-for-obsidian overlay to native queuetie operations and a minimal submodule launcher. Preserve all canonical task identities, order, requirements and completion history; convert aliases to explicit metadata. Remove runtime dependencies on roadmap.py and historical migration fixtures, retain focused small-fixture integration coverage, and archive migration provenance separately. Preserve non-prompt Codette settings and unrelated instructions.
+
+<a id="todo-11-04"></a>
+
+- [x] **11.04 — Qualify and package native workflow release**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+Run all runnable inherited and added tests, verify installed and checkout CLI paths and exact packaged artifacts, preserve original tests, record scope and failures honestly, and package complete 0.19.0 sources/tests/docs plus Neovim update without vendoring dependency source in the maintained parent. Do not claim unavailable macOS/minimum-Python/runtime qualification or publication to the private Git remote.
+
+<a id="todo-g11-1"></a>
+
+- [x] **G11.1 — Accept native workflow integration**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+Close after 11.01 through 11.04 have passed scoped criteria, the project adapter can be removed with all required behavior native, and exact source bundle/integration checks pass. Record evidence without closing independent platform acceptance 07.01/G07.1.
+
+## Sequence native-workflow — Native strict selection, aliases and roadmap views
+
+<!-- sequence: {"items": ["11.01", "11.02", "11.03", "11.04", "G11.1"]} -->
+
+Replace the Neovim project tracker shim with reusable opt-in queuetie capabilities and project configuration. Preserve default clients, evidence-first lifecycle recovery and historic Neovim requirements.
+

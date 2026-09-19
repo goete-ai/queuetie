@@ -9,6 +9,7 @@ from .catalogue import HEADER, ID, META, read_tasks, structure_text
 from .config import Config, DEFAULT_FILES, validate_policy
 from .errors import TaskError, require
 from .labels import normalize_labels
+from .identities import normalize_aliases, TOKEN
 from .storage import atomic_write, decode_json, publish, snapshot, state_lock
 from .tracker import Tracker, empty_state
 
@@ -23,7 +24,7 @@ def _policy(config, files):
     return validate_policy(value, str(config.policy)), raw
 
 
-def _load(root, *, read_only=False):
+def _load(root, *, read_only=False, allow_pending=False):
     if read_only:
         tracker = Tracker(root)
         return tracker, dict(tracker._files)
@@ -35,9 +36,18 @@ def _load(root, *, read_only=False):
     require(files[config.state] is not None, f'{config.state}: missing task state; run queuetie init')
     state = decode_json(files[config.state], str(config.state))
     tracker = Tracker(root, config=config, policy=_policy(config, files),
-                      catalogue_text=text, state=state)
+                      catalogue_text=text, state=state,
+                      _allow_pending_completion=allow_pending, _allow_pending_lifecycle=allow_pending,
+                      _allow_pending_removal=allow_pending)
     tracker._files = dict(files)
     return tracker, files
+
+
+def _resolve_requested(root, ids, *, dry_run=False):
+    if all(isinstance(i, str) and re.fullmatch(ID, i) for i in ids):
+        return list(ids)
+    tracker, _ = _load(root, read_only=dry_run, allow_pending=not dry_run)
+    return [tracker.resolve_id(i) for i in ids]
 
 
 def _updated(tracker, *, state=None, catalogue=None):
@@ -59,13 +69,14 @@ def _state_text(tracker, files):
 
 
 def _publish(tracker, files, outputs):
-    outputs = list(outputs)
+    from .views import publication_outputs
+    outputs = publication_outputs(tracker, files, list(outputs))
     try:
         publish(outputs, files, writer=atomic_write, validate_paths=tracker.config.validate_paths)
     except (TaskError, OSError) as error:
         error.details = {**getattr(error, 'details', {}), 'publication': 'may-have-started',
                          'files': [str(p.relative_to(tracker.root)) for p, _ in outputs],
-                         'recovery': 'inspect task status; run sync for a pending receipt or stale TODO'}
+                         'recovery': 'inspect task status; run sync for a pending receipt or stale generated views'}
         raise
     tracker._files = {**files, **{path: text.encode('utf-8') for path, text in outputs}}
 
@@ -83,14 +94,14 @@ def initialize(root, *, paths=None, optional_groups=None):
     names = {**existing.names, **paths}
     require(existing.raw is None or names == existing.names,
             'project is already initialized with different paths; edit queuetie.toml explicitly')
-    config = Config(root, names, existing.raw, existing.defaults)
+    config = Config(root, names, existing.raw, existing.defaults, existing.views)
     root.mkdir(parents=True, exist_ok=True)
     with state_lock(root):
         # Another initializer may have published its configuration while we waited.
         current = Config.load(root)
         require(current.raw is None or current.names == names,
                 'project was initialized with different paths; reload its configuration')
-        config = Config(root, names, current.raw, current.defaults)
+        config = Config(root, names, current.raw, current.defaults, current.views)
         files = snapshot(config.managed_paths())
         require(files[config.config_file] == config.raw, 'configuration changed during init; retry', code='conflict')
         require(files[config.tasks] is not None or
@@ -148,8 +159,8 @@ def _edit_targets(ident, also=()):
         ids = [ident, *also]
     except TypeError as error:
         raise TaskError('also must be an ordered sequence of task IDs', code='invalid_arguments') from error
-    require(all(isinstance(i, str) and re.fullmatch(ID, i) for i in ids),
-            'edit targets must be explicit numbered task IDs', code='invalid_arguments')
+    require(all(isinstance(i, str) and re.fullmatch(TOKEN, i) for i in ids),
+            'edit targets must be explicit numbered task IDs or aliases', code='invalid_arguments')
     require(len(set(ids)) == len(ids), 'duplicate edit target; name each task exactly once', code='invalid_arguments')
     return ids
 
@@ -169,6 +180,11 @@ def _edited_catalogue(tracker, ids, changes):
         for field in ('priority', 'requires', 'after', 'unit'):
             if field in changes:
                 metadata[field] = changes[field]
+        if 'aliases' in changes:
+            if changes['aliases']:
+                metadata['aliases'] = list(changes['aliases'])
+            else:
+                metadata.pop('aliases', None)
         if 'labels' in changes:
             if changes['labels']:
                 metadata['labels'] = list(changes['labels'])
@@ -200,8 +216,10 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
     """
     ids = _edit_targets(ident, also)
     changes = deepcopy(dict(changes or {}))
-    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit', 'labels'},
+    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit', 'labels', 'aliases'},
             'unknown editable field')
+    if 'aliases' in changes:
+        changes['aliases'] = normalize_aliases(changes['aliases'])
     if 'labels' in changes:
         changes['labels'] = normalize_labels(changes['labels'])
     require(changes or description_file is not None, 'edit requires at least one field change')
@@ -215,6 +233,11 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
     with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
         tracker, files = _load(root, read_only=dry_run)
         tracker.include_optional = include_optional
+        ids = [tracker.resolve_id(i) for i in ids]
+        require(len(set(ids)) == len(ids), 'duplicate edit target through alias', code='invalid_arguments')
+        for field in ('requires', 'after'):
+            if field in changes and isinstance(changes[field], (list, tuple)):
+                changes[field] = [tracker.resolve_reference(i) for i in changes[field]]
         missing = [i for i in ids if i not in tracker.tasks and i not in tracker.state.get('removed', {})]
         require(not missing, 'unknown task ' + ', '.join(missing), code='unknown_identity', details={'tasks': missing})
         removed = [i for i in ids if i in tracker.state.get('removed', {})]
@@ -255,8 +278,9 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
 
 
 def add_task(root, ident=None, *, title, description='', description_file=None, priority=None,
-             requires=(), after=(), unit=None, labels=(), in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False):
+             requires=(), after=(), unit=None, labels=(), aliases=(), in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False):
     labels = normalize_labels(labels)
+    aliases = normalize_aliases(aliases)
     automatic = ident is None
     require(automatic or group is None and parent is None, 'explicit ID cannot be combined with group or parent')
     require(automatic or isinstance(ident, str) and re.fullmatch(ID, ident),
@@ -271,6 +295,10 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         tracker.include_optional = include_optional
         if expected_revision is not None:
             expected_revision.validate(tracker, operation='add', ident=ident)
+        if parent is not None:
+            parent = tracker.resolve_id(parent)
+        requires = [tracker.resolve_reference(i) for i in requires]
+        after = [tracker.resolve_reference(i) for i in after]
         if automatic:
             from .allocation import allocate_id
             ident = allocate_id(tracker, group=group, parent=parent)
@@ -284,6 +312,8 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         metadata = {'requires': list(requires), 'after': list(after), 'priority': priority, 'unit': unit}
         if labels:
             metadata['labels'] = labels
+        if aliases:
+            metadata['aliases'] = aliases
         newline = '\r\n' if '\r\n' in tracker.catalogue_text else '\n'
         anchor = 'todo-' + ident.lower().replace('.', '-')
         require(not re.search(r'<a id="' + re.escape(anchor) + r'"></a>',
@@ -387,6 +417,7 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
         if state['current'] and state['current']['task'] in tracker.done:
             state['current'] = None
         if not clear and operation in ('select', 'defer', 'undefer'):
+            ident = tracker.resolve_id(ident)
             require(ident in tracker.tasks, f'unknown task {ident}', code='unknown_identity')
         if not clear and operation in ('select', 'defer'):
             require(ident not in tracker.done, f'{ident} is already complete', code='conflict')
