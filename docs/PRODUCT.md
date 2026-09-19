@@ -27,6 +27,7 @@ executable coverage; [DONE.md](../DONE.md) retains the actual recorded evidence.
 | Optional UTC-date postponement without a scheduler | `defer --until YYYY-MM-DD` | [90.01](../TASKS.md#todo-90-01) | [Date waiting](../tests/test_date_deferrals.py), [public integration](../tests/test_date_waiting_integration.py) |
 | Optional append-only progress observations | `note ID`, `status ID --history` | [90.02](../TASKS.md#todo-90-02) | [Notes](../tests/test_notes.py), [public integration](../tests/test_notes_integration.py) |
 | Optional shared-field changes on explicit task sets | `edit ID --also ID ...` | [90.03](../TASKS.md#todo-90-03) | [Batch edits](../tests/test_batch_edits.py), [public integration](../tests/test_batch_integration.py) |
+| Optional cross-cutting labels without scheduling effects | `add/edit --labels`, `status --label` | [90.04](../TASKS.md#todo-90-04) | [Labels](../tests/test_labels.py), [public integration](../tests/test_labels_integration.py) |
 | Machine-readable results and meaningful errors | `--json` | [06.01](../TASKS.md#todo-06-01) | [Contract](../tests/test_contract.py) |
 | Safe previews with the same validation as application | `--dry-run` | [06.02](../TASKS.md#todo-06-02) | [Previews](../tests/test_previews.py) |
 | Small persistent defaults and optional Bash completion | TOML defaults; packaged shell asset | [06.03–06.04](../TASKS.md#todo-06-03) | [Defaults](../tests/test_defaults.py), [completion](../tests/test_shell_completion.py) |
@@ -107,7 +108,8 @@ are not task-runner features.
 
 Group 90 remains explicitly optional. Date-based deferral is delivered in 0.12.0;
 progress notes are delivered in 0.13.0 and explicit shared-field edits in 0.14.0.
-The demand-led label decision remains pending. Notes use delivered history/package foundations without
+The demand-led label evaluation adopts a small independent label set in 0.15.0;
+see the concrete working set and limits in [labels](LABELS.md). Notes use delivered history/package foundations without
 waiving outstanding platform acceptance; see [notes](NOTES.md).
 The date task was explicitly rescheduled onto delivered waiting/packaging
 prerequisites while real platform acceptance remains open; its completion does

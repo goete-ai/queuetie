@@ -9,8 +9,10 @@ This source bundle tracks its own work: see [the live catalogue](TASKS.md),
 The core supports named sequences, journal validation and recovery, explicit
 lifecycle correction, searchable inventory and dependency explanations, automatic
 IDs, stdin/editor authoring, Git-independent waiting, structured CLI results,
-safe previews, project defaults, and optional Bash completion. Version 0.12.0 adds explicit [UTC-date postponement](docs/WAITING.md)
-without a scheduler. The source also includes reusable [platform verification](docs/PLATFORMS.md) and [complete-bundle
+safe previews, project defaults, and optional Bash completion. Optional additions
+include [UTC-date postponement](docs/WAITING.md), [progress notes](docs/NOTES.md),
+[explicit-set edits](docs/BATCHES.md), and [cross-cutting labels](docs/LABELS.md).
+Labels classify work without changing scheduling or adding new verbs. The source also includes reusable [platform verification](docs/PLATFORMS.md) and [complete-bundle
 verification](docs/RELEASING.md), plus an [evidence-linked capability crosswalk
 and executable examples](docs/PRODUCT.md).
 

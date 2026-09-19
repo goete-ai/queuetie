@@ -4,6 +4,7 @@ from copy import deepcopy
 import re
 import unicodedata
 from .errors import require
+from .labels import normalize_labels
 
 
 def task_id_key(ident: str) -> tuple:
@@ -25,7 +26,7 @@ def item_record(tracker, ident: str) -> dict:
         return {'task': ident, 'title': task.title, 'description': task.description,
                 'state': 'removed', 'status': 'removed', 'complete': entry['complete'],
                 'current_complete': None, 'group': task.group, 'gate': task.gate,
-                'priority': task.metadata['priority'], 'metadata': deepcopy(task.metadata),
+                'priority': task.metadata['priority'], 'metadata': deepcopy(task.metadata), 'labels': task.labels,
                 'unit': task.key, 'members': [], 'sequence': None, 'position': None,
                 'optional': task.group in tracker.optional_groups, 'enabled': False,
                 'active': False, 'deferred': False, 'prerequisite_ready': False, 'selectable': False,
@@ -49,7 +50,7 @@ def item_record(tracker, ident: str) -> dict:
             'active': active, 'deferred': deferred,
             'prerequisite_ready': not task.done and not detail['blockers'],
             'selectable': not task.done and detail['enabled'] and not detail['blockers'] and not deferred,
-            'description': task.description, 'metadata': deepcopy(task.metadata),
+            'description': task.description, 'metadata': deepcopy(task.metadata), 'labels': task.labels,
             'sequence': tracker.sequence_membership.get(ident), 'archive': None,
             'catalogue': str(tracker.config.tasks), 'head': tracker.head}
 
@@ -65,7 +66,7 @@ def _choices(values, name, allowed):
     return sorted(set(values))
 
 
-def inventory(tracker, *, search=None, states=(), groups=(), min_priority=None,
+def inventory(tracker, *, search=None, states=(), groups=(), labels=(), min_priority=None,
               max_priority=None, sort='catalogue', limit=None, offset=0) -> dict:
     """Literal search and small, composable filters over a captured inventory.
 
@@ -79,6 +80,7 @@ def inventory(tracker, *, search=None, states=(), groups=(), min_priority=None,
             all(isinstance(g, str) and re.fullmatch(r'[0-9]{2}', g) for g in groups),
             'group must be an ASCII two-digit ID', code='invalid_arguments')
     groups = sorted(set(groups))
+    labels = normalize_labels(labels)
     for name, value in (('minimum priority', min_priority), ('maximum priority', max_priority)):
         require(value is None or type(value) is int and value >= 0, f'{name} must be a nonnegative integer', code='invalid_arguments')
     require(min_priority is None or max_priority is None or min_priority <= max_priority,
@@ -97,6 +99,7 @@ def inventory(tracker, *, search=None, states=(), groups=(), min_priority=None,
     matches = [row for row in rows if
                (not states or row['state'] in states) and
                (not groups or row['group'] in groups) and
+               (not labels or set(labels).intersection(row['labels'])) and
                (min_priority is None or row['priority'] >= min_priority) and
                (max_priority is None or row['priority'] <= max_priority) and
                (phrase is None or phrase in _fold(row['title']) or phrase in _fold(row['description']))]
@@ -110,6 +113,6 @@ def inventory(tracker, *, search=None, states=(), groups=(), min_priority=None,
     return {'view': 'inventory', 'items': shown, 'total': len(rows), 'matched': len(matches),
             'displayed': len(shown), 'totals': totals, 'sort': sort, 'offset': offset,
             'limit': limit, 'next_offset': following if following < len(matches) else None,
-            'filters': {'search': search, 'states': states, 'groups': groups,
+            'filters': {'search': search, 'states': states, 'groups': groups, 'labels': labels,
                         'min_priority': min_priority, 'max_priority': max_priority}}
 

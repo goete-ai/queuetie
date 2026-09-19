@@ -433,10 +433,10 @@ class Tracker:
         from .inventory import item_record
         return item_record(self, ident)
 
-    def inventory(self, *, search=None, states=(), groups=(), min_priority=None,
+    def inventory(self, *, search=None, states=(), groups=(), labels=(), min_priority=None,
                   max_priority=None, sort='catalogue', limit=None, offset=0):
         """Inspect every live and archived identity without changing the forecast."""
         from .inventory import inventory
-        return inventory(self, search=search, states=states, groups=groups,
+        return inventory(self, search=search, states=states, groups=groups, labels=labels,
                          min_priority=min_priority, max_priority=max_priority,
                          sort=sort, limit=limit, offset=offset)

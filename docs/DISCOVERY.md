@@ -131,3 +131,10 @@ reports the completion barrier separately rather than changing either behavior.
 `--impact` instead calculates the explicit completed claims that must be named
 when **reopening** a completed item. Neither view authorizes or performs a cascade.
 Neither combines with collection filters or the other individual views.
+
+## Cross-cutting label membership
+
+`status --label LABEL` filters the optional normalized label set across live and
+archived tasks. Repeat for OR, combine with search/state/group/priority for AND.
+Unknown valid labels match nothing. Labels do not feed the planner; see
+[LABELS.md](LABELS.md) for the exact set and normalization contract.

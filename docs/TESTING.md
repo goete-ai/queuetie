@@ -255,3 +255,11 @@ logs preserve initial fixture mistakes; only complete passing reruns count as
 verification. The final suite and archive reports identify exact tested inputs
 and execution scope. Real macOS, Python 3.11 and Bash 3.2 acceptance is still owned
 by 07.01, not implied by tests on a different Linux/Python/Bash environment.
+
+## Label-set verification (0.15.0)
+
+Run `python3 scripts/test.py --pattern 'test_labels*.py'` for focused labels and
+public source/wrapper integration. The existing isolated distribution test now
+also runs `labels_scenario.py` using the installed wheel from the extracted sdist.
+No old test method or original Plymux fixture is removed. The final release log
+reports actually executed counts; real macOS/Python 3.11 rows remain unexecuted.

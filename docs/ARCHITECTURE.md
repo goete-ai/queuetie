@@ -295,3 +295,12 @@ are outputs, so a batch needs no separate multi-authority receipt or state schem
 A single catalogue replace contains every edit; `sync` repairs a stale view
 without replaying fields over later edits. Existing pending receipts still block
 batch mutation and preview. See [batch contract](BATCHES.md).
+
+## Optional labels
+
+`labels.py` owns normalization of scheduling-independent task label sets. The
+optional metadata key remains in TASKS; the existing archive retains its exact
+block. Catalogue parsing normalizes label sets in memory, inventory exposes
+detached arrays, and comparison treats sets semantically. Label-only writes
+use the existing edit publication; they never modify state or DONE or inject
+planning edges. State schema remains 7. See [labels](LABELS.md).

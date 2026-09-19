@@ -141,6 +141,14 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(str(environment), location)
             self.assertNotIn(str(SOURCE), location)
 
+            # 90.04: classification uses the exact same source-free installed workflow.
+            from labels_scenario import run_scenario as labels_scenario
+            labels = labels_scenario([command], root / 'label acceptance', env=env)
+            self.assertTrue(labels['passed'])
+            self.assertTrue(labels['archived_labels_restored'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/labels.py', archive.namelist())
+
             # G01.1: a real installed-CLI workflow combines history, cycles,
             # durable recovery, strict checks and metadata-only comparison.
             project = root / 'integrity acceptance'

@@ -52,3 +52,7 @@ complete -r queuetie ./queuetie
 unset -f _queuetie_complete
 unset _queuetie_completion_helper
 ```
+
+Existing label names from live and archived definitions are suggested for
+`add/edit --labels` and `status --label`; completion neither registers new names
+nor changes labels. Task-label flags are not offered for sequence containers.

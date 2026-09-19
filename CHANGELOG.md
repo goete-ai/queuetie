@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.15.0
+
+- Adopt optional task label sets after an evidence-led self-catalogue evaluation.
+  Add/edit `--labels` replaces the set; `status --label` filters exact normalized
+  membership across live and archived items. No new verbs or command aliases.
+- Normalize Unicode NFC before/after case folding, deduplicate and sort; reject
+  malformed tokens and metadata. Reads do not rewrite raw catalogue bytes.
+- Include labels in status, previews, semantic comparison and read-only Bash
+  completion. Removal/restoration retain the original set; labels have no effect
+  on dependencies, gates, selection, deferrals, completion or history.
+- Reuse explicit batch edits, writer locks and conflict checks. State schema 7
+  and runtime requirements are unchanged; label-bearing catalogues require 0.15.0.
+- Add focused, source/wrapper/installed and unchanged-Plymux verification. Keep
+  real minimum-Python/macOS execution and final release acceptance open.
+
 ## 0.14.0
 
 - Extend `edit` with `--also ID ...` for one shared set of fields on explicitly

@@ -249,6 +249,11 @@
       "task": "90.03",
       "reason": "Deliver narrowly scoped explicit batch edits on the verified preview/lifecycle/packaging foundations. Real platform acceptance remains deferred and G07.1 remains open.",
       "at_commit": null
+    },
+    {
+      "task": "90.04",
+      "reason": "Evaluate cross-cutting classification against the actual 39-item self catalogue. Discovery, polish and packaging are delivered; no technical dependency on unexecuted macOS acceptance. Keep 07.01 and G07.1 open.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -557,6 +562,14 @@
         "recorded_at": "2026-09-16T19:12:40+00:00",
         "head": null
       }
+    ],
+    "90.04": [
+      {
+        "cycle": "baf847be0e9f453d8ead3eefea9dec44",
+        "digest": "121eba0a7f58665f0bec5732964b118be69ace84d47725c180341ecac1a56a0b",
+        "recorded_at": "2026-09-16T20:08:18+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -741,6 +754,42 @@
       "digest": "b3c9a61b93a58fe38d15ec111f9c3e40c59557a42e0b6d58dd3adab7c545591b",
       "request_id": "queuetie-014-batch-verification",
       "recorded_at": "2026-09-16T19:12:38+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "a32d1ef593f14b6ebde0216b3a0ca61f",
+      "task": "90.04",
+      "message": "Evaluating an explicit catalogue-writer review set across integrity, lifecycle, capture and batch-edit work. Text search for publication also returns incidental consumers and validation tasks; numeric groups and single-membership sequences cannot express this cross-cutting subset without changing organization or ordering. Adopt only a set of labels for inspection, never scheduling or a custom-field framework. Platform setup retry failed on DNS; no platform evidence is waived.\n",
+      "digest": "01fd2d537ac997b57e3d6fc57cb6a3149b157dc107cce039abc7450810f65ad6",
+      "request_id": null,
+      "recorded_at": "2026-09-16T19:40:08+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "7b0266323fea45098ed938b831481605",
+      "task": "90.04",
+      "message": "The first 25 label regressions passed. A subsequent Greek combining-mark probe exposed normalization-order sensitivity: casefolding before NFC could attach an accent to the wrong letter. Added a failing canonical-equivalence regression, normalized both before and after casefold, and verified the regression passes. Full integration and release verification remain pending.\n",
+      "digest": "1d3624d0d7f18933ae4e317ce24b9fbccd3b8ce0a5bf307d7288f064da0e73b3",
+      "request_id": null,
+      "recorded_at": "2026-09-16T19:43:51+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "af384a90dd614b0387af57cdad7d24dc",
+      "task": "90.04",
+      "message": "The source and fresh-wrapper label scenarios pass, and the full 391-task Plymux adoption regression preserves every unaddressed definition, checkbox, state and journal byte. The 91 affected discovery/comparison/preview/completion/batch regressions also pass. Applied publication-review to five explicit owners in our own catalogue; no new verbs or scheduling changes. Beginning the complete release-suite verification; platform acceptance remains open.\n",
+      "digest": "790d0e2c04def2e44d9fab110b8c746c5cb1cddf3cbf3116fe651933a228477e",
+      "request_id": null,
+      "recorded_at": "2026-09-16T19:47:27+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

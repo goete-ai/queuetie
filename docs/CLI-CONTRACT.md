@@ -125,3 +125,14 @@ shape lists all named tasks, including no-op members; an unknown member reports
 `invalid_arguments`. Errors never return a successful partial `items` array. A
 publication error includes `details.tasks` and guidance to inspect the catalogue
 and use `sync` for a stale TODO. See [explicit sets](BATCHES.md).
+
+## Optional labels (0.15.0)
+
+Task `add/edit --labels [LABEL ...]` replaces the entire label set, with no values
+meaning clear. `status --label LABEL` filters exact normalized membership and
+may be repeated for OR. There is no sequence-container label option or new verb.
+Status/inventory rows include `labels: []` for unlabeled items; inventory echoes
+normalized `filters.labels`. Compare uses `metadata_changes[].fields.labels`
+and previews use `fields[ID].labels` before/after arrays. These are additive data
+fields under the existing JSON envelope version 1. Empty versus missing metadata
+is equivalent; read-only commands do not rewrite spelling. See [labels](LABELS.md).

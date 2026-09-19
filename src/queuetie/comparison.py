@@ -42,8 +42,9 @@ def compare_catalogues(local, path):
     metadata_changes = []
     for ident in shared:
         fields = {}
-        for field in ('priority', 'requires', 'after', 'unit'):
-            left, right = local.tasks[ident].metadata[field], incoming.tasks[ident].metadata[field]
+        for field in ('priority', 'requires', 'after', 'unit', 'labels'):
+            left = local.tasks[ident].metadata.get(field, [])
+            right = incoming.tasks[ident].metadata.get(field, [])
             if field in ('requires', 'after'):
                 left, right = sorted(left), sorted(right)
             if left != right:

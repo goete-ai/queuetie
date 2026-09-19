@@ -10,7 +10,7 @@ Later recommendations assume preceding work completes; they never assume future 
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
 **Remaining required tasks:** 2.
-**Excluded optional tasks:** 1.
+**Excluded optional tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
@@ -80,9 +80,9 @@ No remaining items.
 
 ### followups — Optional, demand-led improvements
 
-3/4 complete.
+4/4 complete.
 
-- [90.04](TASKS.md#todo-90-04) — Evaluate simple labels only after search and grouping reveal a concrete need (optional, excluded by default)
+No remaining items.
 
 
 ## All remaining unsequenced tasks by group

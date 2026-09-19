@@ -38,6 +38,8 @@ def _fields(parser, *, add=False):
     for name in ('requires', 'after'):
         parser.add_argument('--' + name, nargs='*', metavar='ID',
                             help=f'replace {name} dependencies; pass no IDs to clear')
+    parser.add_argument('--labels', nargs='*', metavar='LABEL',
+                        help='replace the task label set; pass no labels to clear; no scheduling effect')
     unit = parser.add_mutually_exclusive_group()
     unit.add_argument('--unit', help='joint work-unit name (lowercase kebab-case)')
     if not add:
@@ -117,6 +119,8 @@ def build_parser(*, json_mode=False):
             sub.add_argument('--state', action='append', choices=('pending', 'done', 'removed'),
                              help='filter lifecycle state; repeat for OR, combine other filters with AND')
             sub.add_argument('--group', action='append', metavar='NN', help='filter a known numeric group; repeat for OR')
+            sub.add_argument('--label', action='append', metavar='LABEL',
+                             help='filter exact normalized label membership; repeat for OR, combine other filters with AND')
             sub.add_argument('--min-priority', type=int, metavar='N', help='inclusive minimum priority number')
             sub.add_argument('--max-priority', type=int, metavar='N', help='inclusive maximum priority number')
             sub.add_argument('--sort', choices=('catalogue', 'id', 'priority', 'title'), help='inventory order, not a recommendation')
@@ -187,6 +191,8 @@ def _human_inventory(result):
             detail += '; sequence ' + row['sequence']
         if row['optional']:
             detail += '; optional'
+        if row['labels']:
+            detail += '; labels ' + ', '.join(row['labels'])
         print(f'{row["task"]} — {row["title"]} [{detail}]')
     if not result['items']:
         print('No matching tasks.')
@@ -246,6 +252,8 @@ def _human_status(result):
         print('Git HEAD:', result['head'] or 'unavailable (ordinary task operations still work)')
         return
     print(f'{result["task"]} — {result["title"]}')
+    if result.get('labels'):
+        print('Labels:', ', '.join(result['labels']))
     if result['status'] == 'removed':
         print(f"Status: removed; removed at: {result['removed_at']}; previously complete: {result['complete']}")
         print('\n' + result['definition'])
@@ -416,7 +424,7 @@ def main(argv=None):
         if sequence:
             if not args.task:
                 parser.error('add --sequence requires a sequence name')
-            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'in_sequence', 'group', 'parent')) or getattr(args, 'clear_unit', False):
+            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'in_sequence', 'group', 'parent')) or getattr(args, 'clear_unit', False):
                 parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), and --items')
         elif args.items is not None:
             parser.error('--items requires --sequence')
@@ -436,7 +444,7 @@ def main(argv=None):
         parser.error('remove --sequence takes one sequence ID and does not accept --allow-done')
     inventory_view = command == 'status' and (args.all or any(
         getattr(args, name) is not None for name in
-        ('search', 'state', 'group', 'min_priority', 'max_priority', 'sort', 'limit', 'offset')))
+        ('search', 'state', 'group', 'label', 'min_priority', 'max_priority', 'sort', 'limit', 'offset')))
     if inventory_view and (args.task or sequence or args.context or args.history or args.impact or args.dependencies):
         parser.error('inventory filters/--all cannot be combined with a task ID, --sequence, or an item view')
     if command == 'status' and args.history and (not args.task or sequence):
@@ -501,7 +509,7 @@ def main(argv=None):
             tracker, result = remove_tasks(root, args.tasks, allow_done=args.allow_done,
                                            dry_run=args.dry_run, include_optional=args.include_optional)
         elif command == 'edit':
-            changes = {key: getattr(args, key) for key in ('title', 'priority', 'description', 'requires', 'after', 'unit')
+            changes = {key: getattr(args, key) for key in ('title', 'priority', 'description', 'requires', 'after', 'unit', 'labels')
                        if getattr(args, key) is not None}
             if args.clear_unit:
                 changes['unit'] = None
@@ -515,7 +523,7 @@ def main(argv=None):
             tracker = add_task(root, args.task, title=args.title, description=args.description or '',
                                description_file=args.description_file, priority=args.priority,
                                in_sequence=args.in_sequence, group=args.group, parent=args.parent,
-                               requires=args.requires or [], after=args.after or [], unit=args.unit,
+                               requires=args.requires or [], after=args.after or [], unit=args.unit, labels=args.labels or [],
                                include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run)
             result = {'operation': 'add', 'result': 'ok', **tracker.status(tracker.added_task)}
         elif command in {'sync', 'select', 'defer', 'undefer'}:
@@ -531,7 +539,7 @@ def main(argv=None):
             tracker = Tracker(root, include_optional=args.include_optional)
             if command == 'status':
                 result = (tracker.sequence_status(args.task) if sequence else
-                          tracker.inventory(search=args.search, states=args.state or [], groups=args.group or [],
+                          tracker.inventory(search=args.search, states=args.state or [], groups=args.group or [], labels=args.label or [],
                                             min_priority=args.min_priority, max_priority=args.max_priority,
                                             sort=args.sort or 'catalogue', limit=args.limit,
                                             offset=0 if args.offset is None else args.offset) if inventory_view else

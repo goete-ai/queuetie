@@ -86,7 +86,7 @@ def suggest(words):
         if values.get('sequence'):
             forbidden = {'priority','requires','after','unit','clear_unit','in_sequence','group','parent',
                          'include_optional','context','history','impact','dependencies','all','search','state',
-                         'min_priority','max_priority','sort','limit','offset','allow_done','also'}
+                         'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label'}
             names = [n for n in names if options[n].dest not in forbidden]
         else:
             names = [n for n in names if options[n].dest != 'items']
@@ -97,13 +97,13 @@ def suggest(words):
         candidates = list(COMMANDS)
     else:
         dest = expected.dest if expected is not None else 'task'
-        identity_fields = {'task','items','also','requires','after','parent','in_sequence','unit','group','optional_group'}
+        identity_fields = {'task','items','also','requires','after','parent','in_sequence','unit','group','optional_group','labels','label'}
         if dest not in identity_fields: return []
         if dest == 'task' and command == 'add': return []  # A new identity, never an existing task/name.
         if dest == 'task' and command in {'init','plan','sync','check','compare'}: return []
         if dest == 'task' and positional and (command != 'remove' or values.get('sequence')): return []
         if dest == 'task' and command == 'status' and any(k in values for k in
-                ('all','search','state','group','min_priority','max_priority','sort','limit','offset')): return []
+                ('all','search','state','group','label','min_priority','max_priority','sort','limit','offset')): return []
         root = Path(values['root']) if values.get('root') is not None else discover_root()
         tracker = Tracker(root, include_optional=bool(values.get('include_optional')))
         if dest == 'in_sequence' or dest == 'task' and values.get('sequence'):
@@ -111,6 +111,9 @@ def suggest(words):
         elif dest in {'group','optional_group'}:
             candidates = sorted({t.group for t in tracker.tasks.values()} | set(tracker.optional_groups) |
                                 {tracker.config.defaults['group']})
+        elif dest in {'labels', 'label'}:
+            candidates = sorted({label for task in [*tracker.tasks.values(), *tracker._archived_tasks.values()]
+                                 for label in task.labels})
         elif dest == 'unit':
             candidates = sorted({t.metadata['unit'] for t in tracker.tasks.values() if t.metadata['unit']})
         elif dest == 'also':

@@ -8,6 +8,7 @@ from bisect import bisect_right
 import json
 import re
 from .errors import TaskError, require
+from .labels import normalize_labels
 
 ID = r'(?:G)?[0-9]{2}\.[0-9]+(?:\.[0-9]+)*'
 HEADER = re.compile(r'^- \[([ xX])\] \*\*(' + ID + r') — (.+?)\*\*[ \t]*\r?$', re.M)
@@ -54,6 +55,10 @@ class Task:
     def description(self):
         match = META.search(structure_text(self.body))
         return self.body[match.end():].strip() if match else ''
+
+    @property
+    def labels(self):
+        return list(self.metadata.get('labels', []))
 
     @property
     def group(self):
@@ -109,8 +114,11 @@ def read_tasks(path, *, metadata=True, text=None):
                 value = json.loads(matches[0][1], object_pairs_hook=_unique_metadata)
             except json.JSONDecodeError as error:
                 raise TaskError(f'{ident}: malformed task metadata: {error}') from error
-            require(isinstance(value, dict) and set(value) == FIELDS,
-                    f'{ident}: metadata fields must be {sorted(FIELDS)}')
+            require(isinstance(value, dict) and FIELDS <= set(value) <= FIELDS | {'labels'},
+                    f'{ident}: metadata fields must be {sorted(FIELDS)} with optional labels')
+            if 'labels' in value:
+                require(isinstance(value['labels'], list), f'{ident}: labels must be a list of strings')
+                value['labels'] = normalize_labels(value['labels'], code='invalid_data')
             for field in ('requires', 'after'):
                 require(isinstance(value[field], list) and all(isinstance(x, str) for x in value[field]),
                         f'{ident}: {field} must be a list of IDs')

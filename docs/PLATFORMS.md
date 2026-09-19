@@ -81,11 +81,13 @@ these services.
 
 ## This delivery's limitations
 
-Executed 0.12.0 verification uses Linux x86-64, Python 3.13.5 and Bash 5.2.37.
-The full-suite report and exact input identities are under `verification/0.12.0/`.
-The current runtime search found no Python 3.11 executable, and download-host DNS
-lookups failed; the earlier 0.11.0 download failures remain historical evidence.
-Neither attempt executed Python 3.11. macOS and Bash 3.2 were not executed.
-Task 07.01 and final release gate G07.1 stay pending until missing real platform
-evidence exists. Python 3.11 grammar parsing alone cannot close them. Optional
-date-wait delivery is not a platform-acceptance claim.
+The 0.15.0 work executes on Linux x86-64, Python 3.13.5 and Bash 5.2.37.
+A fresh `uv python install 3.11` attempt failed after retries because download-host
+DNS lookup failed; the setup log is retained in `verification/0.15.0/` in the
+complete ZIP. This is a setup failure, not a Python 3.11 test result. No macOS
+or Bash 3.2 runtime was executed. An offered remote-computer connection has not
+established any additional execution evidence.
+
+Task 07.01 and final release gate G07.1 remain open. The locally verified labels
+work does not change or waive those platform acceptance requirements. Real
+runtime reports, not syntax parsing or configured CI jobs, must close them.

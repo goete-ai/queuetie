@@ -160,7 +160,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 - [x] **01.04 — Recover interrupted completion publication from an explicit durable receipt**
 
-<!-- task: {"requires": ["01.03"], "after": [], "priority": 5, "unit": null} -->
+<!-- task: {"requires": ["01.03"], "after": [], "priority": 5, "unit": null, "labels": ["publication-review"]} -->
 
 **Outcome:** An interruption between DONE, TASKS, state and TODO is recognized and safely recoverable through sync or an exact retry.
 
@@ -257,7 +257,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 - [x] **02.02 — Implement reopen with a reason, preserved evidence, and a new completion cycle**
 
-<!-- task: {"requires": ["02.01", "01.04"], "after": [], "priority": 20, "unit": null} -->
+<!-- task: {"requires": ["02.01", "01.04"], "after": [], "priority": 20, "unit": null, "labels": ["publication-review"]} -->
 
 **Outcome:** Completed work can return to pending through an explicit command without manual checkbox editing or destruction of its history.
 
@@ -276,7 +276,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 - [x] **02.03 — Restore a removed task as the same archived identity**
 
-<!-- task: {"requires": ["02.02"], "after": [], "priority": 20, "unit": null} -->
+<!-- task: {"requires": ["02.02"], "after": [], "priority": 20, "unit": null, "labels": ["publication-review"]} -->
 
 **Outcome:** A mistaken retirement is reversible without recycling its ID for unrelated work or losing removal history.
 
@@ -413,7 +413,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 - [x] **04.01 — Allocate stable automatic task IDs under the existing writer lock**
 
-<!-- task: {"requires": ["01.04"], "after": [], "priority": 40, "unit": null} -->
+<!-- task: {"requires": ["01.04"], "after": [], "priority": 40, "unit": null, "labels": ["publication-review"]} -->
 
 **Outcome:** Adding a task can omit its ID without creating duplicates or forcing users to manage a numbering scheme.
 
@@ -782,7 +782,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 - [x] **90.03 — Optionally apply narrowly scoped batch changes to explicitly named IDs**
 
-<!-- task: {"requires": ["06.02", "07.02", "G02.1"], "after": [], "priority": 220, "unit": null} -->
+<!-- task: {"requires": ["06.02", "07.02", "G02.1"], "after": [], "priority": 220, "unit": null, "labels": ["publication-review"]} -->
 
 **Outcome:** A repetitive edit or transition can target a deliberate named set without hidden search-based bulk mutation.
 
@@ -799,9 +799,9 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-90-04"></a>
 
-- [ ] **90.04 — Evaluate simple labels only after search and grouping reveal a concrete need**
+- [x] **90.04 — Evaluate simple labels only after search and grouping reveal a concrete need**
 
-<!-- task: {"requires": ["G07.1", "G03.1"], "after": [], "priority": 220, "unit": null} -->
+<!-- task: {"requires": ["G03.1", "G06.1", "07.02"], "after": [], "priority": 220, "unit": null} -->
 
 **Outcome:** Cross-cutting labels are either justified by actual use and delivered narrowly, or explicitly deferred without weakening the core product.
 
@@ -814,5 +814,5 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 **Verification and completion evidence:** For adoption, cover label normalization/duplicates, search intersections, Unicode, removals/restoration, comparison and unchanged scheduling. For deferral, document the actual usage evidence and the existing workflow that suffices.
 
-**Dependencies and boundaries:** Optional after core discovery/release. Do not expand into arbitrary custom fields, reports, workflow rules, assignees/permissions or an extensible project-management platform.
+**Dependencies and boundaries:** Optional after delivered discovery, command-contract and packaging foundations. This independent evaluation does not waive real platform verification or final release acceptance under 07.01/G07.1. Do not expand into arbitrary custom fields, reports, workflow rules, assignees/permissions or an extensible project-management platform.
 

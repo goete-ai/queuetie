@@ -8,6 +8,7 @@ import re
 from .catalogue import HEADER, ID, META, read_tasks, structure_text
 from .config import Config, DEFAULT_FILES, validate_policy
 from .errors import TaskError, require
+from .labels import normalize_labels
 from .storage import atomic_write, decode_json, publish, snapshot, state_lock
 from .tracker import Tracker, empty_state
 
@@ -168,6 +169,11 @@ def _edited_catalogue(tracker, ids, changes):
         for field in ('priority', 'requires', 'after', 'unit'):
             if field in changes:
                 metadata[field] = changes[field]
+        if 'labels' in changes:
+            if changes['labels']:
+                metadata['labels'] = list(changes['labels'])
+            else:
+                metadata.pop('labels', None)
         if metadata != task.metadata:
             replacements.append((task.metadata_start, task.metadata_end,
                                  json.dumps(metadata, ensure_ascii=False)))
@@ -195,8 +201,10 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
     """
     ids = _edit_targets(ident, also)
     changes = deepcopy(dict(changes or {}))
-    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit'},
+    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit', 'labels'},
             'unknown editable field')
+    if 'labels' in changes:
+        changes['labels'] = normalize_labels(changes['labels'])
     require(changes or description_file is not None, 'edit requires at least one field change')
     require(description_file is None or 'description' not in changes,
             'choose a description or description file, not both')
@@ -248,7 +256,8 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
 
 
 def add_task(root, ident=None, *, title, description='', description_file=None, priority=None,
-             requires=(), after=(), unit=None, in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False):
+             requires=(), after=(), unit=None, labels=(), in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False):
+    labels = normalize_labels(labels)
     automatic = ident is None
     require(automatic or group is None and parent is None, 'explicit ID cannot be combined with group or parent')
     require(automatic or isinstance(ident, str) and re.fullmatch(ID, ident),
@@ -274,6 +283,8 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         description = _description(description)
         priority = tracker.config.defaults['priority'] if priority is None else priority
         metadata = {'requires': list(requires), 'after': list(after), 'priority': priority, 'unit': unit}
+        if labels:
+            metadata['labels'] = labels
         newline = '\r\n' if '\r\n' in tracker.catalogue_text else '\n'
         anchor = 'todo-' + ident.lower().replace('.', '-')
         require(not re.search(r'<a id="' + re.escape(anchor) + r'"></a>',

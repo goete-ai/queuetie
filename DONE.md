@@ -602,3 +602,65 @@ Verification: [the complete platform report](verification/0.14.0/platform/result
 The [batch contract](docs/BATCHES.md), `tests/test_batch_edits.py`, `tests/batch_scenario.py`, and `tests/test_batch_integration.py` describe implementation and risk coverage. Queuetie used its own commands to select this work, append progress notes, preview and apply `edit 90.03 --also 90.04 --priority 220`, and record completion. Only 90.03 is closed by this message. Scheduling it on delivered 06.02/07.02/G02.1 foundations did not waive 07.01's real-platform requirements or G07.1's final acceptance. Python 3.11, macOS, and Bash 3.2 remain unexecuted; labels evaluation 90.04 remains pending.
 <!-- /task-completion: 90.03 cycle=a8ef5d672092413d86f18708d915b8d9 6aa821ffb0f0a0a75595d61fc9bcd72a2789fbb2148f0d15cd825b852912a042 -->
 
+<a id="todo-90-04"></a>
+## 90.04 — Evaluate simple labels only after search and grouping reveal a concrete need
+
+### Completion recorded 2026-09-16T20:08:18+00:00
+
+Canonical task: [90.04](TASKS.md#todo-90-04). Recorded without Git history.
+
+<!-- task-completion: 90.04 cycle=baf847be0e9f453d8ead3eefea9dec44 121eba0a7f58665f0bec5732964b118be69ace84d47725c180341ecac1a56a0b -->
+## Decision and delivered behavior
+
+Adopted a small optional task label set after a concrete self-tracker evaluation,
+not an arbitrary custom-field framework. The recorded publication text search
+returned 22 of 39 tasks; a chosen five-task publication review spans four
+sequences. The publication-review label now records that exact chosen scope
+without changing task prose or imposing ordering. The decision and boundaries
+are documented in [Labels](docs/LABELS.md).
+
+Implemented add/edit --labels (replace; empty clears; omitted preserves), repeated
+status --label exact filters (OR within labels and AND with other categories),
+normalized labels in human/JSON inspection, archived-label inspection and
+restoration, semantic metadata comparison, shared-field batch editing, dry-run
+reports and read-only Bash completion. Unicode NFC normalization before and after
+case folding preserves canonical equivalence, including the reproduced Greek
+combining-mark case. Reads do not rewrite manually formatted metadata; equivalent
+edits are byte/mtime no-ops. Labels never affect priority, dependencies, sequence
+ordering, gates, selection, waits, checkboxes or completion evidence. Label-only
+edits leave current TODO, state and DONE unchanged.
+
+No new top-level verb, alias, runtime dependency, label registry or state schema
+was introduced. State remains schema 7. Catalogues with labels require 0.15.0+
+so older readers reject rather than ignore the new optional field.
+
+## Actual verification
+
+The final stable-source Linux row passed all **692 tests** in one uninterrupted
+run, with **zero failures, errors or skips**. Every one of the 663 previous test
+methods is retained; 29 new methods cover labels and their integration. The row
+ran from a clean copied source tree; both its copy and the source inputs remained
+unchanged. Its [receipt](verification/0.15.0/linux-verified/result.json),
+[per-case report](verification/0.15.0/linux-verified/unittest.json),
+[full log](verification/0.15.0/linux-verified/unittest.log) and
+[input identities](verification/0.15.0/linux-verified/inputs.json) are retained.
+
+The full suite includes the same ordinary label workflow through source CLI,
+fresh real Bash/venv bootstrap, and an isolated installed wheel built from the
+extracted source distribution. The 391-task Plymux adoption case preserves all
+389 unaddressed definitions, all checkboxes, TODO, state, journal and planning
+while editing only two labelled definitions in a disposable copy. The four
+original Plymux fixtures and frozen seed remain byte-identical to 0.14.0.
+Concurrent edits, publication interruption, stale external edits, input validation,
+Unicode equivalence, archive corruption, filtering/pagination and completed-gate
+safety all pass. Earlier focused/integration results and the failing-then-repaired
+Greek regression are retained in [the verification index](verification/0.15.0/README.md).
+
+Executed environment: CPython 3.13.5, Linux x86-64, Bash 5.2.37 and Git 2.47.3.
+Python 3.11 installation still failed at DNS resolution; no macOS or Bash 3.2
+execution is claimed. The earlier deliberately interrupted row is not counted
+as passing evidence. Required 07.01 and final gate G07.1 remain open. Group 90
+stays optional. Completion of this adopted label feature does not waive platform
+acceptance and does not certify unexecuted environments.
+<!-- /task-completion: 90.04 cycle=baf847be0e9f453d8ead3eefea9dec44 121eba0a7f58665f0bec5732964b118be69ace84d47725c180341ecac1a56a0b -->
+

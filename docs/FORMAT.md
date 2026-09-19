@@ -29,8 +29,10 @@ gate headings `### G01 — Group checks`. Group headings and unindented HTML anc
 end the preceding task description; ordinary Markdown description headings are
 allowed. Use fenced examples for reserved structural syntax.
 
-All four metadata fields are required, with no unknown keys or duplicate JSON
-keys. `requires` and `after` are lists of IDs (or gate-group IDs such as `G01`).
+The four scheduling metadata fields are required; `labels` is the only optional
+field. Other unknown keys and duplicate JSON object keys are rejected.
+`labels` is a normalized set of strings; absent or empty means unlabeled. See
+[labels](LABELS.md) for token syntax, comparison and archive preservation. `requires` and `after` are lists of IDs (or gate-group IDs such as `G01`).
 `priority` is a nonnegative integer, never a boolean. `unit` is null or a lowercase
 kebab-case name. Dependencies come from explicit task/sequence metadata and automatic group gates:
 prose links never create scheduling edges. The [sequence contract](SEQUENCES.md)
