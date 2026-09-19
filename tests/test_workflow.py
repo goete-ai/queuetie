@@ -64,6 +64,9 @@ class CatalogueCase(unittest.TestCase):
         if initialize:
             tasks = read_tasks(self.root / 'TASKS.md')
             self.write_state(empty_state())
+            # A fully initialized fixture includes its required completion journal.
+            # Reset this with the other fixture authority, never during checkbox edits.
+            (self.root / 'DONE.md').write_text('# Completed work\n', encoding='utf-8')
         return self.root
 
     def write_catalogue(self):
@@ -871,14 +874,21 @@ class CompletionTests(CatalogueCase):
                 with mock.patch('queuetie.operations.atomic_write', side_effect=publish):
                     with self.assertRaises((OSError, TaskError)):
                         done_task(self.root, '06.01', message_file=evidence)
-                if boundary in ['DONE.md', 'TASKS.md']:
+                if boundary != 'TODO.md':
                     self.assertEqual((self.root / 'TASKS.md').read_bytes(), before['TASKS.md'])
                 else:
                     self.assertTrue(self.tracker().tasks['06.01'].done)
-                if boundary == 'DONE.md':
+                if boundary == 'task-state.json':
+                    # The intent write failed before any evidence or checkbox publication.
                     self.assertEqual(self.workflow_bytes(), before)
-                else:
+                elif boundary in ['DONE.md', 'TASKS.md']:
+                    self.assertIsNotNone(self.state()['pending_completion'])
+                    with self.assertRaisesRegex(TaskError, 'interrupted completion'):
+                        self.tracker()
+                if boundary in ['TASKS.md', 'TODO.md']:
                     self.assertEqual((self.root / 'DONE.md').read_text().count(evidence.read_text().strip()), 1)
+                else:
+                    self.assertFalse((self.root / 'DONE.md').exists())
                 done_task(self.root, '06.01', message_file=evidence)
                 self.assertTrue(self.tracker().tasks['06.01'].done)
                 self.assertIsNone(self.state()['current'])

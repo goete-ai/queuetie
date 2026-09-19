@@ -6,7 +6,6 @@ from pathlib import Path
 import re
 import sys
 from . import __version__
-from .catalogue import META, read_tasks
 from .config import discover_root
 from .errors import TaskError
 from .operations import add_task, done_task, edit_task, initialize, change_state
@@ -48,13 +47,15 @@ COMMANDS = {
     'add': 'create a pending item, or a named ordered sequence with --sequence',
     'remove': 'retire items, or remove a sequence container while retaining its items',
     'edit': 'change an item, or a sequence title, description, and ordered items',
+    'reopen': 'return completed work to pending with explicit affected-item decisions',
+    'restore': 'recover a removed task as the same archived identity',
     'done': 'record completion and a required message (unless explicitly omitted)',
-    'status': 'inspect a project or item; use --context for its full working context',
+    'status': 'inspect project/item status, working context, history, or reopen impact',
     'plan': 'inspect recommendations, or prerequisite-ready units with --ready',
     'select': 'record active work, or clear that selection with --clear',
     'defer': 'postpone work for a number of Git commits',
     'undefer': 'cancel an existing explicit deferral',
-    'sync': 'reconcile initialized state and regenerate TODO; recover interrupted removal',
+    'sync': 'reconcile initialized state and regenerate TODO; recover interrupted publication',
     'check': 'validate tracker files without changing them',
     'compare': 'compare another catalogue without modifying either one',
 }
@@ -78,15 +79,23 @@ def build_parser():
         if name in {'plan', 'sync', 'check'}:
             sub.add_argument('--next', type=int, default=None if name == 'plan' else 10,
                              help='forecast length in work units (default: 10)')
-        if name in {'defer', 'undefer', 'edit', 'done', 'add'}:
+        if name in {'defer', 'undefer', 'edit', 'done', 'add', 'reopen', 'restore'}:
             sub.add_argument('task', help='task ID such as 01.01, or sequence name when --sequence is supplied')
+        if name in {'reopen', 'restore'}:
+            sub.add_argument('--reason', required=name == 'reopen', default='', help='rationale for this correction')
+            sub.add_argument('--dry-run', action='store_true', help='inspect changes without writing or recovering files')
+            if name == 'reopen':
+                sub.add_argument('--also', nargs='+', default=[], metavar='ID', help='explicitly reopen exactly these affected completed items too')
         if name == 'remove':
             sub.add_argument('tasks', nargs='+', metavar='ID', help='explicit item IDs; never cascades')
             sub.add_argument('--allow-done', action='store_true', help='permit removing completed items; keep DONE unchanged')
             sub.add_argument('--dry-run', action='store_true', help='validate and preview removal without writing')
         if name == 'status':
             sub.add_argument('task', nargs='?', help='task ID; omit for a project summary')
-            sub.add_argument('--context', action='store_true', help='include full joint-unit definitions, group context, and links')
+            view = sub.add_mutually_exclusive_group()
+            view.add_argument('--history', action='store_true', help='show retained completion messages and correction history')
+            view.add_argument('--impact', action='store_true', help='explain the completed claims affected by reopening this task')
+            view.add_argument('--context', action='store_true', help='include full joint-unit definitions, group context, and links')
         if name == 'select':
             choice = sub.add_mutually_exclusive_group(required=True)
             choice.add_argument('task', nargs='?', help='ready task ID to select')
@@ -114,6 +123,8 @@ def build_parser():
             sub.add_argument('--for-commits', type=int, default=DEFAULT_DEFERRAL_COMMITS,
                              help='expire after N first-parent commits (default: 5)')
         if name == 'check':
+            sub.add_argument('--strict-evidence', action='store_true',
+                             help='also reject completed checkboxes without managed evidence')
             sub.add_argument('--generated', action='store_true', help='also require TODO to match this forecast')
         if name == 'compare':
             sub.add_argument('catalogue', type=Path)
@@ -154,6 +165,39 @@ def _human_status(result):
             print(entry['history_note'])
     if result['description']:
         print('\n' + result['description'])
+
+
+def _human_history(result):
+    print(f"{result['task']} — {result['title']} (current status: {result['status']})")
+    print(result['evidence_notice'])
+    for index, event in enumerate(result['history'], 1):
+        print(f"\n{index}. {event['operation']} — {event['recorded_at'] or 'time unknown'}")
+        print('   Operation/cycle:', event['operation_id'] or 'unknown (historical record)')
+        print('   Provenance:', event['head'] or event['provenance'])
+        if event.get('requested_task') not in (None, result['task']):
+            print('   Explicit affected-item decision for:', event['requested_task'])
+        if event.get('reason'):
+            print('   Reason:', event['reason'])
+        if 'message' in event:
+            print(event['message'].rstrip('\r\n'))
+        if event['operation'] == 'remove':
+            print('   Completed before removal:', event['complete_before'])
+    if not result['history']:
+        print('No managed completion or lifecycle events recorded.')
+    if result['journal_context'].strip():
+        print('\nRetained journal section context (not independently verified):')
+        print(result['journal_context'].rstrip('\r\n'))
+
+
+def _human_impact(result):
+    print('Reopen impact for', result['task'])
+    for row in result['affected']:
+        print(f"  {row['task']} — {row['title']} ({'direct' if row['direct'] else 'transitive'})")
+        for edge in row['path']:
+            via = ' via joint member ' + edge['member'] if edge['member'] != edge['task'] else ''
+            print(f"    {edge['task']} depends on {edge['prerequisite']} ({', '.join(edge['kinds'])}){via}")
+    print('Required --also IDs:', ', '.join(result['required_also']) or 'none')
+    print('Pending dependants (unchanged):', ', '.join(result['pending_dependants']) or 'none')
 
 
 def _human_plan(result):
@@ -241,6 +285,10 @@ def main(argv=None):
             parser.error('--items requires --sequence')
     if sequence and command == 'remove' and (len(args.tasks) != 1 or args.allow_done):
         parser.error('remove --sequence takes one sequence ID and does not accept --allow-done')
+    if command == 'status' and args.history and (not args.task or sequence):
+        parser.error('status --history requires a task ID and cannot address a sequence')
+    if command == 'status' and args.impact and (not args.task or sequence):
+        parser.error('status --impact requires a task ID and cannot address a sequence')
     if command == 'status' and args.context and not args.task:
         parser.error('status --context requires a task ID')
     if command == 'select' and args.clear and args.reason:
@@ -267,6 +315,14 @@ def main(argv=None):
                                     no_message=args.no_message, include_optional=args.include_optional)
             result = {'operation': 'done', 'task': args.task, 'result': 'ok',
                       'current': tracker.state['current'], 'head': tracker.head}
+        elif command in {'reopen', 'restore'}:
+            from .lifecycle import reopen_task, restore_task
+            if command == 'reopen':
+                tracker, result = reopen_task(root, args.task, reason=args.reason, also=args.also,
+                                              dry_run=args.dry_run, include_optional=args.include_optional)
+            else:
+                tracker, result = restore_task(root, args.task, reason=args.reason, dry_run=args.dry_run,
+                                               include_optional=args.include_optional)
         elif command == 'remove':
             tracker, result = remove_tasks(root, args.tasks, allow_done=args.allow_done,
                                            dry_run=args.dry_run, include_optional=args.include_optional)
@@ -295,7 +351,8 @@ def main(argv=None):
             tracker = Tracker(root, include_optional=args.include_optional)
             if command == 'status':
                 result = (tracker.sequence_status(args.task) if sequence else
-                          tracker.status(args.task, context=args.context) if args.task else _summary(tracker))
+                          tracker.reopen_impact(args.task) if args.impact else
+                          tracker.status(args.task, context=args.context, history=args.history) if args.task else _summary(tracker))
             elif command == 'plan':
                 result = tracker.ready_units() if args.ready else tracker.plan(args.next)
                 if args.id and not args.json:
@@ -310,25 +367,12 @@ def main(argv=None):
                     print('No recommendation: ' + result['after_forecast'], file=sys.stderr)
                     return 3
             elif command == 'check':
-                if args.generated and (not tracker.config.todo.exists() or
-                                       tracker.config.todo.read_bytes() != tracker.markdown(args.next).encode('utf-8')):
-                    raise TaskError(f'{tracker.config.todo.name} is stale; run queuetie sync')
-                result = {'result': 'ok', 'tasks': len(tracker.tasks), 'work_units': len(tracker.units),
-                          'head': tracker.head, 'cycles': 0}
+                from .validation import check_project
+                result = check_project(tracker, generated=args.generated, count=args.next,
+                                       strict_evidence=args.strict_evidence)
             elif command == 'compare':
-                other = read_tasks(args.catalogue, metadata=False)
-                def normalized(body):
-                    return re.sub(r'\s+', ' ', META.sub('', body).replace('TODO.md', 'TASKS.md')).strip()
-                shared = tracker.tasks.keys() & other.keys()
-                result = {'only_local': sorted(tracker.tasks.keys() - other.keys()),
-                          'only_incoming': sorted(other.keys() - tracker.tasks.keys()),
-                          'state_changes': [{'task': x, 'local_complete': tracker.tasks[x].done,
-                                             'incoming_complete': other[x].done} for x in other if x in shared
-                                            and tracker.tasks[x].done != other[x].done],
-                          'definition_changes': [x for x in other if x in shared and (
-                              tracker.tasks[x].title != other[x].title or
-                              normalized(tracker.tasks[x].body).split('**', 2)[-1] !=
-                              normalized(other[x].body).split('**', 2)[-1])]}
+                from .comparison import compare_catalogues
+                result = compare_catalogues(tracker, args.catalogue)
                 print(json.dumps(result, indent=2, ensure_ascii=False))
                 return int(any(result.values()))
         if args.json:
@@ -336,7 +380,11 @@ def main(argv=None):
         elif sequence:
             _human_sequence(result)
         elif command == 'status':
-            if args.context and args.task in tracker.tasks:
+            if args.history:
+                _human_history(result)
+            elif args.impact:
+                _human_impact(result)
+            elif args.context and args.task in tracker.tasks:
                 _human_context(result)
             else:
                 _human_status(result)
@@ -351,6 +399,12 @@ def main(argv=None):
                     print('No prerequisite-ready work units.')
             else:
                 _human_plan(result)
+        elif command in {'reopen', 'restore'}:
+            if result.get('affected') is not None:
+                _human_impact(result)
+            label = 'Would apply' if args.dry_run and result['can_apply'] else 'Needs explicit decisions' if args.dry_run else 'Already applied' if result['already_applied'] else 'Applied'
+            print(label + ': ' + command + ' ' + ', '.join(result.get('tasks', [args.task])))
+            print('Completion journal preserved; no work automatically selected.')
         elif command == 'remove':
             print(('Would remove: ' if args.dry_run else 'Removed: ') + (', '.join(result['removed']) or 'none'))
             if result['already_removed']:

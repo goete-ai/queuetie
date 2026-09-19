@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts include still-deferred alternatives, ordered by soonest expiry, for reconsideration.
 
-**Remaining required tasks:** 32.
+**Remaining required tasks:** 20.
 **Excluded optional tasks:** 4.
 This generated snapshot may lag commits. Run `queuetie plan` for live deferral status.
 
@@ -17,16 +17,16 @@ This generated snapshot may lag commits. Run `queuetie plan` for live deferral s
 
 ## Recommended next work
 
-1. [01.01](TASKS.md#todo-01-01) — Parse and validate managed completion records without altering handwritten history (ready now).
-2. [01.02](TASKS.md#todo-01-02) — Make check validate journal presence, managed evidence, and unresolved operations (after earlier forecast work).
-3. [01.03](TASKS.md#todo-01-03) — Give each completion cycle an identity distinct from message content (after earlier forecast work).
-4. [01.04](TASKS.md#todo-01-04) — Recover interrupted completion publication from an explicit durable receipt (after earlier forecast work).
-5. [01.05](TASKS.md#todo-01-05) — Give cooperating readers a coherent validated project snapshot (after earlier forecast work).
-6. [01.06](TASKS.md#todo-01-06) — Compare authoritative scheduling metadata and sequence order as well as task prose (after earlier forecast work).
-7. [02.01](TASKS.md#todo-02-01) — Compute lifecycle impact and require explicit choices for affected completed claims (after earlier forecast work).
-8. [02.02](TASKS.md#todo-02-02) — Implement reopen with a reason, preserved evidence, and a new completion cycle (after earlier forecast work).
-9. [02.03](TASKS.md#todo-02-03) — Restore a removed task as the same archived identity (after earlier forecast work).
-10. [02.04](TASKS.md#todo-02-04) — Expose completion and lifecycle history through status (after earlier forecast work).
+1. [03.01](TASKS.md#todo-03-01) — Build a deterministic inventory of live and archived task records (ready now).
+2. [03.02](TASKS.md#todo-03-02) — Add title and description search, practical filters, and predictable result limits to status (after earlier forecast work).
+3. [03.03](TASKS.md#todo-03-03) — Explain reverse dependencies, sequence position, and what a task would unblock (after earlier forecast work).
+4. [04.01](TASKS.md#todo-04-01) — Allocate stable automatic task IDs under the existing writer lock (ready now).
+5. [04.02](TASKS.md#todo-04-02) — Make a three-task project usable without learning gates or work units (after earlier forecast work).
+6. [04.03](TASKS.md#todo-04-03) — Read description and completion-message files from standard input with dash (after earlier forecast work).
+7. [04.04](TASKS.md#todo-04-04) — Add explicit editor authoring with optimistic conflict detection (after earlier forecast work).
+8. [05.01](TASKS.md#todo-05-01) — Support indefinite reasoned deferral in ordinary and Git-backed projects (ready now).
+9. [06.01](TASKS.md#todo-06-01) — Specify and implement stable JSON success and error contracts (ready now).
+10. [06.02](TASKS.md#todo-06-02) — Provide side-effect-free previews for consequential catalogue and lifecycle changes (after earlier forecast work).
 
 ## Temporary deferrals
 
@@ -44,25 +44,15 @@ No remaining items.
 
 ### integrity — Trustworthy journals, recovery, reads, and comparison
 
-0/7 complete.
+7/7 complete.
 
-- [01.01](TASKS.md#todo-01-01) — Parse and validate managed completion records without altering handwritten history
-- [01.02](TASKS.md#todo-01-02) — Make check validate journal presence, managed evidence, and unresolved operations
-- [01.03](TASKS.md#todo-01-03) — Give each completion cycle an identity distinct from message content
-- [01.04](TASKS.md#todo-01-04) — Recover interrupted completion publication from an explicit durable receipt
-- [01.05](TASKS.md#todo-01-05) — Give cooperating readers a coherent validated project snapshot
-- [01.06](TASKS.md#todo-01-06) — Compare authoritative scheduling metadata and sequence order as well as task prose
-- [G01.1](TASKS.md#todo-g01-1) — Verify the integrated evidence and recovery contract
+No remaining items.
 
 ### lifecycle — Correct mistakes without losing history
 
-0/5 complete.
+5/5 complete.
 
-- [02.01](TASKS.md#todo-02-01) — Compute lifecycle impact and require explicit choices for affected completed claims
-- [02.02](TASKS.md#todo-02-02) — Implement reopen with a reason, preserved evidence, and a new completion cycle
-- [02.03](TASKS.md#todo-02-03) — Restore a removed task as the same archived identity
-- [02.04](TASKS.md#todo-02-04) — Expose completion and lifecycle history through status
-- [G02.1](TASKS.md#todo-g02-1) — Verify correction and history through ordinary commands
+No remaining items.
 
 ### discovery — Find and inspect existing work
 

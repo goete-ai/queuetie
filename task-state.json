@@ -1,6 +1,187 @@
 {
-  "schema": 2,
+  "schema": 5,
   "current": null,
   "deferrals": {},
-  "selections": []
+  "selections": [
+    {
+      "task": "01.01",
+      "reason": "Implement the next integrity item: a lossless journal parser and corruption diagnostics.",
+      "at_commit": null
+    },
+    {
+      "task": "01.02",
+      "reason": "Use the validated journal parser in check, with truthful manual/imported evidence policy.",
+      "at_commit": null
+    },
+    {
+      "task": "01.03",
+      "reason": "Separate completion cycle identity from payload integrity before adding durable recovery receipts.",
+      "at_commit": null
+    },
+    {
+      "task": "01.04",
+      "reason": "Finish public sync recovery and verify the durable completion receipt at every write boundary.",
+      "at_commit": null
+    },
+    {
+      "task": "01.05",
+      "reason": "Make one inspection capture coherent TASKS, state, journal, config and policy without creating a lock file.",
+      "at_commit": null
+    },
+    {
+      "task": "01.06",
+      "reason": "Fix metadata-only and sequence-order comparison using coherent catalogue snapshots.",
+      "at_commit": null
+    },
+    {
+      "task": "G01.1",
+      "reason": "Close the implemented integrity sequence with installed CLI integration and the complete runnable regression suite before starting lifecycle consumers.",
+      "at_commit": null
+    },
+    {
+      "task": "02.01",
+      "reason": "Continue the queue with lifecycle impact analysis before explicit reopen and restoration.",
+      "at_commit": null
+    },
+    {
+      "task": "02.02",
+      "reason": "Use the verified impact policy for recoverable explicit reopening.",
+      "at_commit": null
+    },
+    {
+      "task": "02.03",
+      "reason": "Complete archived-identity restoration and its removal/history round trips on the shared correction publisher.",
+      "at_commit": null
+    },
+    {
+      "task": "02.02",
+      "reason": "Repair the reproduced receipt-integrity gap, preserving the earlier completion evidence.",
+      "at_commit": null
+    },
+    {
+      "task": "02.03",
+      "reason": "Finish restoration after the corrected lifecycle receipt passes verification.",
+      "at_commit": null
+    },
+    {
+      "task": "02.04",
+      "reason": "Complete read-only history over the verified journal and lifecycle event sources.",
+      "at_commit": null
+    },
+    {
+      "task": "G02.1",
+      "reason": "Verify lifecycle correction, archive restoration, history and recovery together through ordinary commands and the installed package.",
+      "at_commit": null
+    }
+  ],
+  "removed": {},
+  "pending_removal": null,
+  "completions": {
+    "01.03": [
+      {
+        "cycle": "91c23bccff914de7be71ab667527a53f",
+        "digest": "da85dde186702cd90a891e6ba48bd795c39e3409aae6bd938271854a2addcf22",
+        "recorded_at": "2026-09-16T01:13:03+00:00",
+        "head": null
+      }
+    ],
+    "01.04": [
+      {
+        "cycle": "b68e49189cd64de9862619db336a5ba9",
+        "digest": "7f43e1508be1ed30eaaf014e19e301077bdaeedf6190f1cfe39a209426ed2bbb",
+        "recorded_at": "2026-09-16T01:13:31+00:00",
+        "head": null
+      }
+    ],
+    "01.05": [
+      {
+        "cycle": "5016c29731124ec8804cf86afc64349f",
+        "digest": "a0b6579df42e06546b1ee3b06bab323fdd638d2ef574113b959f0a3a2a1370a6",
+        "recorded_at": "2026-09-16T01:15:51+00:00",
+        "head": null
+      }
+    ],
+    "01.06": [
+      {
+        "cycle": "ecef07841c1a47a48ce1445e3ca4affd",
+        "digest": "44e52f48fe24bcb69a0111d1e36e317060398f2bad1ab66703f422fbfb93206b",
+        "recorded_at": "2026-09-16T01:17:05+00:00",
+        "head": null
+      }
+    ],
+    "G01.1": [
+      {
+        "cycle": "2d29db70ffa64b1baa85d07f6b521ad7",
+        "digest": "94fa173fc54bf186c97534bcb2070cd77d348898467eeec6c67d4ba308fad3e9",
+        "recorded_at": "2026-09-16T01:36:26+00:00",
+        "head": null
+      }
+    ],
+    "02.01": [
+      {
+        "cycle": "cfd5c5fda8af4ab7aee6cb8ae1c12860",
+        "digest": "e534d9581e665b0678e37186254b20cf51d3926d0e5b311e78a31ff9642276a7",
+        "recorded_at": "2026-09-16T02:44:53+00:00",
+        "head": null
+      }
+    ],
+    "02.02": [
+      {
+        "cycle": "652276a1cf534fe49644c35a873faac6",
+        "digest": "57c578b249f22e98fd19d96a60e125d2232202a513f10c397dc2b3edbd969e82",
+        "recorded_at": "2026-09-16T02:51:54+00:00",
+        "head": null
+      },
+      {
+        "cycle": "386dac0af82a476984cc00f8f2a61061",
+        "digest": "29fc8c5e81f456fc794f23ff01497b7584540b79e38ffce9c3ddfb9def81e39a",
+        "recorded_at": "2026-09-16T02:57:27+00:00",
+        "head": null
+      }
+    ],
+    "02.03": [
+      {
+        "cycle": "2a5387106eb042b8bd9673da4ad16024",
+        "digest": "1f5a6d4c59f6bcdef9859b49b307e84a3db5d6b0ade47093a50c73e14de81927",
+        "recorded_at": "2026-09-16T02:57:30+00:00",
+        "head": null
+      }
+    ],
+    "02.04": [
+      {
+        "cycle": "96865d19a6c34361a7d054e17d6b162c",
+        "digest": "f584f30d2c75a810b1b96ee81f529b71041df6b725d8e9572f91a0675fc0b9c3",
+        "recorded_at": "2026-09-16T02:57:35+00:00",
+        "head": null
+      }
+    ],
+    "G02.1": [
+      {
+        "cycle": "5d8faca1f34f433298d94654b0a811f1",
+        "digest": "8865f87e50eb8b1d0023d8a370881d0ddf5304af6297b0420520a4453f7e4b7e",
+        "recorded_at": "2026-09-16T03:04:18+00:00",
+        "head": null
+      }
+    ]
+  },
+  "pending_completion": null,
+  "lifecycle": [
+    {
+      "operation_id": "ec5bbf4b7abb4b13a614838ab4ae3d35",
+      "operation": "reopen",
+      "task": "02.02",
+      "tasks": [
+        "02.02"
+      ],
+      "reason": "Review reproduced acceptance of an altered rationale inside a pending correction receipt. Bind every intent field and add the missing regression before continuing dependent restoration.",
+      "recorded_at": "2026-09-16T02:55:32+00:00",
+      "head": null,
+      "completion_counts": {
+        "02.02": 1
+      },
+      "archives": {},
+      "source": "recorded"
+    }
+  ],
+  "pending_lifecycle": null
 }

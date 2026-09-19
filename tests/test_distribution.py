@@ -2,6 +2,7 @@
 from __future__ import annotations
 import importlib.util
 import json
+from queuetie import __version__
 import os
 from pathlib import Path
 import shutil
@@ -27,9 +28,9 @@ class DistributionTests(unittest.TestCase):
             output.mkdir()
             env = dict(os.environ, PIP_NO_INDEX='1', PYTHONNOUSERSITE='1')
             env.pop('PYTHONPATH', None)
-            def run(argv, cwd=source):
+            def run(argv, cwd=source, expected=0):
                 result = subprocess.run(argv, cwd=cwd, env=env, text=True, capture_output=True, timeout=120)
-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
                 return result
             run([sys.executable, '-c',
                  'from setuptools.build_meta import build_sdist, build_wheel; '
@@ -43,11 +44,12 @@ class DistributionTests(unittest.TestCase):
                                  'tests/fixtures/plymux/TASKS.md', 'tests/test_commands.py',
                                  'tests/test_removal.py', 'src/queuetie/removal.py', 'src/queuetie/cli.py',
                                  'src/queuetie/sequences.py', 'tests/test_sequences.py', 'tests/test_backlog.py',
+                                 'src/queuetie/lifecycle.py', 'tests/test_lifecycle_recovery.py', 'tests/test_task_history.py',
                                  'TASKS.md', 'TODO.md', 'DONE.md', 'task-state.json', 'task-policy.json',
                                  'queuetie.toml', 'scripts/seed_backlog.py', 'scripts/backlog-seed.json'):
                     self.assertTrue(any(n.endswith('/' + relative) for n in names), relative)
                 self.assertFalse(any('/.venv/' in n or '/__pycache__/' in n for n in names))
-                self.assertEqual(archive.getmember('queuetie-0.4.0/queuetie').mode & 0o111, 0o111)
+                self.assertEqual(archive.getmember(f'queuetie-{__version__}/queuetie').mode & 0o111, 0o111)
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/cli.py', archive.namelist())
                 self.assertTrue(any(n.endswith('entry_points.txt') for n in archive.namelist()))
@@ -89,10 +91,122 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(unknown.returncode, 2)
             self.assertIn("invalid choice: 'complete'", unknown.stderr)
             self.assertNotIn('retired', unknown.stderr)
-            self.assertEqual(run([str(python), '-m', 'queuetie', '--version'], cwd=project).stdout.strip(), 'queuetie 0.4.0')
+            self.assertEqual(run([str(python), '-m', 'queuetie', '--version'], cwd=project).stdout.strip(), f'queuetie {__version__}')
             location = run([str(python), '-c', 'import queuetie; print(queuetie.__file__)'], cwd=project).stdout
             self.assertIn(str(environment), location)
             self.assertNotIn(str(SOURCE), location)
+
+            # G01.1: a real installed-CLI workflow combines history, cycles,
+            # durable recovery, strict checks and metadata-only comparison.
+            project = root / 'integrity acceptance'
+            project.mkdir()
+            run([command, 'init', '--tasks-file', 'planning/TASKS.md',
+                 '--todo-file', 'planning/TODO.md', '--done-file', 'history/DONE.md'], cwd=project)
+            run([command, 'add', '--sequence', 'delivery', '--title', 'Installed integrity'], cwd=project)
+            for ident in ('01.01', '01.02'):
+                run([command, 'add', ident, '--title', 'Installed ' + ident, '--in-sequence', 'delivery'], cwd=project)
+            journal_path = project / 'history/DONE.md'
+            handwritten = journal_path.read_bytes() + b'\nHandwritten history stays intact.\n'
+            journal_path.write_bytes(handwritten)
+            run([command, 'done', '01.01', '-m', 'Repeated report.'], cwd=project)
+            once = journal_path.read_bytes()
+            run([command, 'done', '01.01', '-m', 'Repeated report.'], cwd=project)
+            self.assertEqual(journal_path.read_bytes(), once)
+            catalogue = project / 'planning/TASKS.md'
+            catalogue.write_bytes(catalogue.read_bytes().replace(b'- [x] **01.01', b'- [ ] **01.01'))
+            run([command, 'sync'], cwd=project)
+            run([command, 'done', '01.01', '-m', 'Repeated report.'], cwd=project)
+            self.assertTrue(journal_path.read_bytes().startswith(handwritten))
+            self.assertEqual(journal_path.read_text().count('Repeated report.'), 2)
+            fault = """
+from unittest.mock import patch
+from queuetie.cli import main
+from queuetie.storage import atomic_write
+
+def writer(path, text):
+    atomic_write(path, text)
+    if path.name == 'DONE.md':
+        raise OSError('installed acceptance: interruption after journal publication')
+
+with patch('queuetie.operations.atomic_write', side_effect=writer):
+    assert main(['done', '01.02', '--no-message']) == 2
+"""
+            run([str(python), '-c', fault], cwd=project)
+            pending = run([command, 'check', '--generated'], cwd=project, expected=2)
+            self.assertIn('interrupted completion', pending.stderr)
+            run([command, 'sync'], cwd=project)
+            run([command, 'check', '--generated', '--strict-evidence'], cwd=project)
+            state = json.loads((project / 'task-state.json').read_text())
+            self.assertIsNone(state['pending_completion'])
+            self.assertEqual(len(state['completions']['01.01']), 2)
+            self.assertEqual(len(state['completions']['01.02']), 1)
+            valid = journal_path.read_bytes()
+            journal_path.write_bytes(valid.replace(b'Repeated report.', b'Tampered report.', 1))
+            damaged = run([command, 'check'], cwd=project, expected=2)
+            self.assertIn('altered', damaged.stderr)
+            self.assertEqual(journal_path.read_bytes(), valid.replace(b'Repeated report.', b'Tampered report.', 1))
+            journal_path.write_bytes(valid)
+            incoming = project / 'incoming.md'
+            incoming.write_text(catalogue.read_text().replace('"priority": 100', '"priority": 99', 1))
+            compared = json.loads(run([command, 'compare', str(incoming)], cwd=project, expected=1).stdout)
+            self.assertEqual(compared['metadata_changes'][0]['task'], '01.01')
+            self.assertEqual(compared['metadata_changes'][0]['fields']['priority']['incoming'], 99)
+            run([command, 'check', '--generated', '--strict-evidence'], cwd=project)
+
+            # G02.1: public correction/history with explicit sequence/gate impact.
+            project = root / 'lifecycle acceptance'
+            project.mkdir()
+            run([command, 'init'], cwd=project)
+            for ident in ('01.01', '01.02', 'G01.1', '02.01'):
+                run([command, 'add', ident, '--title', 'Lifecycle ' + ident], cwd=project)
+            run([command, 'add', '--sequence', 'order', '--title', 'Ordered work', '--items', '01.01', '01.02'], cwd=project)
+            journal_path = project / 'DONE.md'
+            handwritten = journal_path.read_bytes() + b'\nHandwritten lifecycle acceptance notes.\n'
+            journal_path.write_bytes(handwritten)
+            for ident in ('01.01', '01.02', 'G01.1'):
+                run([command, 'done', ident, '-m', 'Repeated acceptance message.'], cwd=project)
+            run([command, 'select', '02.01'], cwd=project)
+            before_journal = journal_path.read_bytes()
+            impact = json.loads(run([command, 'status', '01.01', '--impact', '--json'], cwd=project).stdout)
+            self.assertEqual(impact['required_also'], ['01.02', 'G01.1'])
+            run([command, 'reopen', '01.01', '--reason', 'Correct the acceptance'], cwd=project, expected=2)
+            run([command, 'reopen', '01.01', '--reason', 'Correct the acceptance', '--also', '01.02', 'G01.1'], cwd=project)
+            self.assertEqual(journal_path.read_bytes(), before_journal)
+            self.assertEqual(json.loads(run([command, 'status', '--json'], cwd=project).stdout)['current']['task'], '02.01')
+            run([command, 'done', '01.01', '-m', 'Repeated acceptance message.'], cwd=project)
+            run([command, 'edit', '--sequence', 'order', '--items', '01.02'], cwd=project)
+            run([command, 'remove', '01.01', '--allow-done'], cwd=project)
+            run([command, 'restore', '01.01', '--reason', 'Recover the same identity'], cwd=project)
+            history = json.loads(run([command, 'status', '01.01', '--history', '--json'], cwd=project).stdout)
+            self.assertEqual([e['operation'] for e in history['history']], ['done', 'reopen', 'done', 'remove', 'restore'])
+            self.assertTrue(journal_path.read_bytes().startswith(handwritten))
+            run([command, 'edit', '--sequence', 'order', '--items', '01.01', '01.02'], cwd=project)
+            for ident in ('01.02', 'G01.1'):
+                run([command, 'done', ident, '-m', 'Repeated acceptance message.'], cwd=project)
+            before_journal = journal_path.read_bytes()
+            fault = """
+from unittest.mock import patch
+from queuetie.cli import main
+from queuetie.storage import atomic_write
+
+def writer(path, text):
+    atomic_write(path, text)
+    if path.name == 'TASKS.md':
+        raise OSError('installed lifecycle acceptance: after catalogue publication')
+
+with patch('queuetie.operations.atomic_write', side_effect=writer):
+    assert main(['reopen', 'G01.1', '--reason', 'Review gate again']) == 2
+"""
+            run([str(python), '-c', fault], cwd=project)
+            run([command, 'check'], cwd=project, expected=2)
+            run([command, 'sync'], cwd=project)
+            run([command, 'reopen', 'G01.1', '--reason', 'Review gate again'], cwd=project)
+            self.assertEqual(journal_path.read_bytes(), before_journal)
+            run([command, 'check', '--generated', '--strict-evidence'], cwd=project)
+            state = json.loads((project / 'task-state.json').read_text())
+            self.assertIsNone(state['pending_lifecycle'])
+            self.assertEqual(state['current']['task'], '02.01')
+            self.assertEqual(len(state['completions']['01.01']), 2)
 
 
 if __name__ == '__main__':

@@ -6,7 +6,8 @@ view. `DONE.md` is a completion journal whose existing notes are preserved.
 
 This source bundle tracks its own work: see [the live catalogue](TASKS.md),
 [remaining work](TODO.md), and [the contributor workflow](docs/BACKLOG.md).
-The new sequence support is implemented; the larger feature roadmap remains planned.
+Sequence support, journal integrity, and explicit lifecycle correction are implemented.
+The remaining usability roadmap stays pending in the live queue.
 
 ## Quick start
 
@@ -72,16 +73,18 @@ No PyPI publication is implied by this source release.
 | `remove ID [ID ...]` | Remove explicitly named definitions, retaining history and retired IDs. |
 | `edit ID ...` | Change an existing title, description, priority, or dependency/unit metadata. |
 | `done ID -m TEXT` | Record completion and its message, retaining the definition in TASKS. |
-| `status [ID]` | Inspect project/item status and dependencies; add `--context` for full working context. |
+| `reopen ID --reason TEXT` | Return a completion to pending; name affected completed claims with `--also`. |
+| `restore ID` | Recover the same archived identity without reviving old selections or deferrals. |
+| `status [ID]` | Inspect status; use `--context`, `--impact`, or `--history` for a specific view. |
 | `plan` | Forecast work; `--id` prints one recommendation and `--ready` lists prerequisite-ready units. |
 | `select ID` | Record active work; `select --clear` clears only the active selection. |
 | `defer ID --reason TEXT` | Postpone work for a number of Git commits. |
 | `undefer ID` | Cancel an existing explicit deferral. |
-| `sync` | Reconcile initialized state and regenerate TODO; recover interrupted removal. |
+| `sync` | Reconcile initialized state and regenerate TODO; recover interrupted completion, removal, or correction. |
 | `check` | Validate tracker files without writing. |
 | `compare PATH` | Compare another catalogue without modifying either file. |
 
-There are **13 public verbs and no command aliases**. In particular, `done` is not
+There are **15 public verbs and no command aliases**. In particular, `done` is not
 `remove`: completion keeps the definition and checks its box; removal retires an
 item without claiming it was completed. `edit` changes fields but cannot create,
 remove, rename, or complete IDs. `select --clear` only clears the current selection;
@@ -140,19 +143,45 @@ Exactly one of these choices is required. Empty/whitespace messages and empty
 message files are errors. `--no-message` records an
 explicit **“No completion message supplied”** entry, not invented verification.
 
-DONE is written **before** the canonical checkbox. Repeating the same completion
+A durable completion intent is recorded first; DONE is then written **before**
+the canonical checkbox. Repeating the same completion
 message is idempotent, including after interrupted publication. A different
 message on an already-completed item is rejected; existing handwritten evidence
 is never overwritten. Completion requires actual prerequisites even with
 `--no-message` or `--include-optional`. Queuetie records what the caller says;
 it does **not** run tests or certify the implementation automatically.
 
-`sync` does not invent DONE messages for manually checked items. To record normal
-completion use `done`, rather than manually checking a box. There is no dedicated
-reopen verb in this release: a deliberate manual reopen must preserve DONE,
-reopen affected completed gates as necessary, and be followed by `sync`. Use a
-new message for the new completion; reusing an earlier message is treated as a
-retry of that earlier record.
+An interrupted completion can be finished by `queuetie sync` without the original
+message file. Inspection and unrelated writes report its pending receipt instead
+of silently treating the work as complete. Recovery checks recorded input hashes
+and refuses changed catalogues, journals, state, configuration or policy rather
+than overwriting them. Once the receipt is finalized, `sync` can repair a stale
+TODO. [Journal and recovery contract](docs/JOURNAL.md).
+
+`sync` does not invent DONE messages for manually checked items. Use `done` for
+normal completion and `reopen` for explicit corrections. Old evidence does not
+certify a manually rechecked box after an explicit reopen. Every later completion
+has its own cycle identity; exact retries do not create extra evidence.
+
+### Correct completed or retired work
+
+```bash
+queuetie status 01.01 --impact
+queuetie reopen 01.01 --reason "Regression found" --dry-run
+# When impact reports these completed dependants, explicitly name all of them:
+queuetie reopen 01.01 --reason "Regression found" --also 01.02 G01.1
+queuetie restore 01.04 --reason "Retired the wrong item"
+queuetie status 01.01 --history
+```
+
+Reopening requires a reason and the exact affected completed set. Pending work is
+not silently reopened; independent selections/deferrals and all previous messages
+are preserved. Restoration recovers the exact archived definition and validates
+its dependencies, gates and retained marker before writing. It never recycles an
+ID, implicitly rebuilds sequence membership or reactivates an old deferral.
+Both support `--dry-run` and recoverable intent through `sync`. A missing-decision
+preview reports `can_apply: false` without writing; application requires explicit
+consent. [Full lifecycle, retry, recovery and history contract](docs/LIFECYCLE.md).
 
 ### Remove exactly the requested items
 
@@ -164,6 +193,8 @@ queuetie remove 01.05 01.06         # Explicit batch; never cascade.
 queuetie remove 01.07 --allow-done  # Completed items require explicit permission.
 queuetie status 01.04              # Read the archived definition/history.
 ```
+
+`restore ID` is the inverse for the same retired identity.
 
 `remove` deletes the task definition from the live TASKS catalogue and refreshes
 TODO. It retains the canonical anchor and a short HTML comment (not a task), so
@@ -204,6 +235,7 @@ queuetie select 01.02
 queuetie select --clear
 queuetie sync --next 20
 queuetie check --generated --next 20
+queuetie check --strict-evidence      # Require managed evidence for completed items.
 ```
 
 `plan --ready` includes labeled temporary deferrals; prerequisite-ready does not
@@ -211,8 +243,28 @@ necessarily mean selectable now. `plan --id` retains the old one-recommendation
 contract: a deferred fallback is explicitly warned about on stderr, and `--json`
 returns the complete one-unit forecast including eligibility. `--ready` and `--id`
 are mutually exclusive and cannot be combined with `--next`. `status --context`
-requires an ID. These modes select the scope/output of one verb, not a second
+requires an ID, as do the mutually exclusive `--history` and `--impact` modes. These modes select the scope/output of one verb, not a second
 spelling for a command.
+
+### Journal checks and catalogue comparison
+
+Normal `check` validates the configured completion journal, including exact UTF-8
+payload digests, managed identities and cycle metadata. Missing or corrupted
+managed history is an error. Completed checkboxes without managed records generate
+explicit `unmanaged-completion` warnings; `--strict-evidence` makes those unknown
+historical claims an error. Handwritten notes are retained, never certified or
+converted into invented evidence. `--generated` independently checks TODO.
+
+`compare PATH` reports task presence/completion, titles/descriptions, priority,
+prerequisite/ordering sets, joint units, task document order, and sequence
+membership/order. Incoming metadata and graphs must be valid. Exit status is
+0 for identical catalogues, 1 for differences and 2 for invalid input. JSON key
+ordering, dependency-list ordering and CRLF/LF are cosmetic; internal prose
+whitespace and filenames are not rewritten. Comparison never merges anything.
+
+Normal inspections capture all project inputs under a shared existing writer
+lock. They do not create lock files, run recovery, or reread a changed journal
+partway through a result. See [architecture](docs/ARCHITECTURE.md).
 
 ## Named ordered sequences
 

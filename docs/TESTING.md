@@ -1,4 +1,4 @@
-# Verification — queuetie 0.4.0
+# Verification — queuetie 0.6.0
 
 ## Run the tests
 
@@ -13,9 +13,9 @@ backend is absent. The release environment supplies it, so distribution coverage
 must actually run. Wrapper and installation tests disable package-index access.
 
 The release's actual results, interpreter/platform, test count and exit status
-are in [verification/result.json](../verification/result.json), with the
-[full log](../verification/unittest.log). The input manifest records tested inputs;
-the final [source manifest](../verification/source-inputs.json) records packaged
+are in [verification/result.json](../verification/0.6.0/result.json), with the
+[full log](../verification/0.6.0/unittest.log). The input manifest records tested inputs;
+the final [source manifest](../verification/0.6.0/source-inputs.json) records packaged
 files. Final fresh-extraction checks have their own command transcript and result
 in verification. A passing existing suite is not a claim that future roadmap
 features or known audit repairs are implemented.
@@ -42,10 +42,37 @@ fresh temporary target. Assertions compare its definitions, dependencies, actual
 membership and generated TODO with the input. Repeated seeding or orphaned input
 is refused without resetting or overwriting a user's project.
 
+Integrity coverage adds lossless journal parsing, strict versus unknown-evidence
+policy, repeated identical/no-message completion cycles, ledger corruption,
+evidence-first recovery at all five before/after publication boundaries, conflicts
+on every captured input, and repeated interruption. Shared-read tests use spawned
+processes and explicit pipe barriers rather than sleep-based timing assertions.
+Comparison cases cover scheduling metadata, task/sequence order, meaningful prose,
+invalid input and byte/mtime preservation. Workflow fixtures now explicitly create
+the required journal; interruption assertions inspect pending receipts rather
+than treating partial publication as an ordinary readable state.
+
+The test runner is import-safe for spawned workers, preventing child processes
+from recursively executing the entire suite. Installed-wheel acceptance combines
+handwritten notes, repeated identical completion cycles, a real installed-process
+failure injection, sync recovery, strict checks, payload corruption and priority-only
+comparison. All those commands run outside the source tree.
+
 Distribution checks inspect source members and executable modes, build and install
 a wheel in a clean venv, and exercise tasks/sequences from outside the source tree.
 Source distributions include the root self-tracking files, seeder and its frozen
 input; wheels contain only the reusable runtime package and console entrypoint.
+
+Lifecycle coverage adds impact diamonds, unit inheritance, automatic/final gates,
+sequence suffixes and optional branches; required rationale and exact decisions;
+identical-message completion cycles, manual recheck detection, legacy evidence;
+archived identity/CRLF/Unicode/deferral round trips, marker and dependency conflicts,
+concurrent restoration, and no-side-effect previews. Before/after fault injection
+covers each changed publication stage, exact command and sync recovery, repeated
+interruption, changed inputs and semantically altered receipts. History tests cover
+same-second ordering, unknown legacy provenance, retained prose and malformed data.
+The installed-wheel scenario exercises correction/history with an actual sequence,
+completed gate, independent active work and a recoverable process interruption.
 
 ## Scope and limits
 

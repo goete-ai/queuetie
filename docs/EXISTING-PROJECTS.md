@@ -50,3 +50,12 @@ it, or rewrites it. Keep any external runner integration explicit.
 Historical invocations in these unchanged fixtures are inert source data, not
 current usage instructions. Queuetie never rewrites or executes commands embedded
 in task definitions or completion notes. Use the command reference in the README.
+
+
+Normal checks now validate DONE and report imported/manual completed checkboxes
+without managed evidence as warnings. Use `check --strict-evidence` only when
+managed evidence is required for every current completed item. This option does
+not reinterpret handwritten notes as a verified machine record. Existing
+pre-cycle records remain readable and unchanged; new completions use explicit
+schema-4 cycles. Keep the state ledger together with its journal, and use 0.5.0
+or later after recording new cycles. See [JOURNAL.md](JOURNAL.md).

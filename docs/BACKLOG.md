@@ -12,17 +12,17 @@ Run these commands from the unpacked source root:
 ```bash
 ./queuetie status
 ./queuetie status --sequence
-./queuetie status --sequence integrity
+./queuetie status --sequence lifecycle
 ./queuetie plan --next 10
-./queuetie status 01.01 --context
-./queuetie select 01.01
+./queuetie status 03.01 --context
+./queuetie select 03.01
 ```
 
 Only select an item when starting it. The delivered catalogue leaves future work
 unselected. After implementing an item and running its actual checks:
 
 ```bash
-./queuetie done 01.01 --message-file /path/to/actual-implementation-notes.md
+./queuetie done 03.01 --message-file /path/to/actual-implementation-notes.md
 ./queuetie check --generated
 ```
 
@@ -77,11 +77,13 @@ silently reset state or journal history. To rehearse creation, choose a fresh ta
 
 ## Delivered versus planned
 
-0.4.0 implements named sequences and self-tracking, not the entire feature audit.
-Only Group 00 is marked complete after verification. All required Groups 01–07 and
-optional Group 90 start pending. Known 0.3.0 audit findings, including journal-aware
-checking, completion-cycle/recovery gaps and metadata comparison, have concrete
-owners here; passing the existing suite does not mean those future repairs exist.
+0.4.0 delivered named sequences and self-tracking. The 0.5.0 integrity work
+implements journal-aware checks, distinct completion cycles, durable completion
+recovery, coherent readers and full metadata/sequence comparison. Actual task
+checkboxes and [completion evidence](../DONE.md) record acceptance; the frozen
+seed is deliberately not rewritten. Groups 02–07 and optional Group 90 retain
+their planned scope, including public reopen/restore and supported-platform checks.
+The current development transcript is [verification/development-commands.jsonl](../verification/development-commands.jsonl).
 
 No hosted accounts, permissions, cloud synchronization, real-time collaboration,
 boards/Gantt/calendar/reminders/recurrence, time tracking/estimates, workload or
@@ -112,8 +114,8 @@ The seed contains the machine-readable form; status comes from TASKS, not this t
 | read only contract | [01.05](../TASKS.md#todo-01-05) |
 | metadata comparison | [01.06](../TASKS.md#todo-01-06) |
 | sequence comparison | [01.06](../TASKS.md#todo-01-06) |
-| reopen impact | [02.01](../TASKS.md#todo-02-01) |
-| no implicit cascade | [02.01](../TASKS.md#todo-02-01) |
+| reopen impact | [03.01](../TASKS.md#todo-02-01) |
+| no implicit cascade | [03.01](../TASKS.md#todo-02-01) |
 | reopen | [02.02](../TASKS.md#todo-02-02) |
 | repeated completion | [02.02](../TASKS.md#todo-02-02) |
 | restore | [02.03](../TASKS.md#todo-02-03) |

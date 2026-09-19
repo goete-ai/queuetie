@@ -212,7 +212,7 @@ class RemovalTests(ProductCase):
         self.cli('remove', '01.01')
         tracker = Tracker(self.root)
         self.assertEqual(tracker.tasks, {})
-        self.assertEqual(tracker.state['schema'], 3)
+        self.assertEqual(tracker.state['schema'], 5)
         self.assertFalse((self.root / 'TASKS.md').exists())
         self.assertEqual((self.root / 'notes/HISTORY.md').read_bytes(), done)
         self.cli('check', '--generated')
@@ -438,6 +438,9 @@ class RemovalHistoryTests(CatalogueCase):
 
     def test_no_done_file_is_created_by_removing_a_pending_item(self):
         self.catalogue(task('06.01'))
+        # The shared fixture now includes a journal for evidence-aware checks.
+        # This case deliberately starts without one: removal must not create it.
+        (self.root / 'DONE.md').unlink()
         self.assertFalse((self.root / 'DONE.md').exists())
         remove_tasks(self.root, ['06.01'])
         self.assertFalse((self.root / 'DONE.md').exists())

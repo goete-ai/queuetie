@@ -116,7 +116,7 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
         # A dry run must never change files to recover an interrupted request.
         if not dry_run:
             recover_removal(root, requested=ids, include_optional=include_optional)
-        tracker, files = _load(root)
+        tracker, files = _load(root, read_only=dry_run)
         tracker.include_optional = include_optional
         archives = tracker.state.get('removed', {})
         unknown = [i for i in ids if i not in tracker.tasks and i not in archives]
@@ -143,7 +143,13 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
         require(not references,
                 'removal would break explicit dependencies: ' + '; '.join(references) +
                 '. Edit those dependencies or explicitly include their owners in the removal; no cascade is performed')
-        state = deepcopy(tracker.state)
+        from .lifecycle_state import upgrade
+        from .validation import validate_journal
+        raw = files[tracker.config.done]
+        # Retirement never creates a journal. With no retained managed evidence,
+        # its absence need not prevent curation of an uncompleted catalogue.
+        journal = validate_journal(tracker, b'' if raw is None and not tracker.state.get('completions') else raw)
+        state = upgrade(tracker, journal)
         current = state['current']
         clear = current is not None and current['task'] in removing
         report = {'operation': 'remove', 'result': 'ok', 'tasks': ids, 'removed': live,
@@ -153,7 +159,7 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
             if not dry_run:
                 _publish(tracker, files, [(tracker.config.todo, tracker.markdown())])
             return tracker, report
-        state.update(schema=3, removed=deepcopy(archives), pending_removal=None)
+        state.update(schema=max(3, state['schema']), removed=deepcopy(archives), pending_removal=None)
         now = datetime.now(timezone.utc).isoformat(timespec='seconds')
         for ident in live:
             task = tracker.tasks[ident]
@@ -163,6 +169,13 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
                 'at_commit': tracker.head, 'removed_at': now,
                 'deferral': state['deferrals'].pop(ident, None),
             }
+        if state['schema'] >= 5:
+            import uuid
+            from .lifecycle_state import counts
+            state['lifecycle'].append(dict(operation_id=uuid.uuid4().hex, operation='remove',
+                task=live[0], tasks=live, reason=None, recorded_at=now, head=tracker.head,
+                completion_counts=counts(journal, live), archives={i: deepcopy(state['removed'][i]) for i in live},
+                source='recorded'))
         if clear:
             state['current'] = None
         catalogue = _without(tracker, live, state['removed'])

@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.6.0
+
+- Added explicit `reopen` with a required reason, exact `--also` decisions, and
+  read-only preview; `status ID --impact` explains completed downstream claims.
+- Added `restore` for the same archived identity, preserving exact definitions,
+  completion history and old deferral/selection records without reactivating them.
+- Added schema-5 lifecycle events and conflict-checked, localized recovery receipts.
+  `sync` and exact retries recover interrupted corrections; DONE remains unchanged.
+- Added `status ID --history` with actual messages, reasons, recorded identities,
+  original provenance and retained section context; unknown history stays unknown.
+- Current removals retain real operation identities and each archived definition.
+  Repeated restore cannot overwrite later edits, and manually rechecked explicit
+  reopens cannot reuse old evidence as current verification.
+- Retained all previous tests; extended installed-wheel lifecycle acceptance and
+  added focused impact, correction, restoration, history and recovery regressions.
+- Completed the self-tracked lifecycle sequence through the CLI, with evidence in
+  DONE.md and verification/0.6.0. Other roadmap sequences remain pending.
+
+
+## 0.5.0 — Journal integrity and recoverable completion
+
+- Lossless managed-journal parsing and evidence-aware checks, with explicit unknown-history warnings and strict-evidence mode.
+- Distinct completion cycles and a retained ledger, detecting altered payloads/provenance and missing managed records.
+- Durable completion intent and evidence-first publication; sync or an exact retry recovers recognized generations without the original message file.
+- Shared-lock project snapshots with no read-time lock creation, bounded conflict detection, and captured-byte validation.
+- Semantic comparison includes all scheduling fields, task tie-break order and named sequences; no lossy prose normalization.
+- Development is selected and completed through queuetie's own commands. Root TASKS/DONE/state/TODO track this release; future lifecycle work remains pending.
+- Retained all existing workflow regression scenarios, adding integrity, concurrency, recovery and installed-CLI coverage.
+
 ## 0.4.0
 
 - Named ordered sequences use the existing add/edit/remove/status verbs; task creation can append atomically.

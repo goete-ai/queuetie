@@ -30,7 +30,7 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
         require(any(v is not None for v in (title, description, description_file, items)),
                 'edit sequence requires at least one field change')
     with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
-        tracker, files = _load(root)
+        tracker, files = _load(root, read_only=dry_run)
         text = tracker.catalogue_text
         exists = ident in tracker.sequences
         require(not exists if operation == 'add' else exists,

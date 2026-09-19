@@ -101,7 +101,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-01-01"></a>
 
-- [ ] **01.01 — Parse and validate managed completion records without altering handwritten history**
+- [x] **01.01 — Parse and validate managed completion records without altering handwritten history**
 
 <!-- task: {"requires": [], "after": [], "priority": 5, "unit": null} -->
 
@@ -120,7 +120,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-01-02"></a>
 
-- [ ] **01.02 — Make check validate journal presence, managed evidence, and unresolved operations**
+- [x] **01.02 — Make check validate journal presence, managed evidence, and unresolved operations**
 
 <!-- task: {"requires": ["01.01"], "after": [], "priority": 5, "unit": null} -->
 
@@ -139,7 +139,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-01-03"></a>
 
-- [ ] **01.03 — Give each completion cycle an identity distinct from message content**
+- [x] **01.03 — Give each completion cycle an identity distinct from message content**
 
 <!-- task: {"requires": ["01.02"], "after": [], "priority": 5, "unit": null} -->
 
@@ -158,7 +158,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-01-04"></a>
 
-- [ ] **01.04 — Recover interrupted completion publication from an explicit durable receipt**
+- [x] **01.04 — Recover interrupted completion publication from an explicit durable receipt**
 
 <!-- task: {"requires": ["01.03"], "after": [], "priority": 5, "unit": null} -->
 
@@ -177,7 +177,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-01-05"></a>
 
-- [ ] **01.05 — Give cooperating readers a coherent validated project snapshot**
+- [x] **01.05 — Give cooperating readers a coherent validated project snapshot**
 
 <!-- task: {"requires": ["01.04"], "after": [], "priority": 10, "unit": null} -->
 
@@ -196,7 +196,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-01-06"></a>
 
-- [ ] **01.06 — Compare authoritative scheduling metadata and sequence order as well as task prose**
+- [x] **01.06 — Compare authoritative scheduling metadata and sequence order as well as task prose**
 
 <!-- task: {"requires": ["01.05"], "after": [], "priority": 10, "unit": null} -->
 
@@ -215,7 +215,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-g01-1"></a>
 
-- [ ] **G01.1 — Verify the integrated evidence and recovery contract**
+- [x] **G01.1 — Verify the integrated evidence and recovery contract**
 
 <!-- task: {"requires": ["01.06"], "after": [], "priority": 80, "unit": null} -->
 
@@ -236,7 +236,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-02-01"></a>
 
-- [ ] **02.01 — Compute lifecycle impact and require explicit choices for affected completed claims**
+- [x] **02.01 — Compute lifecycle impact and require explicit choices for affected completed claims**
 
 <!-- task: {"requires": ["01.04"], "after": [], "priority": 20, "unit": null} -->
 
@@ -255,7 +255,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-02-02"></a>
 
-- [ ] **02.02 — Implement reopen with a reason, preserved evidence, and a new completion cycle**
+- [x] **02.02 — Implement reopen with a reason, preserved evidence, and a new completion cycle**
 
 <!-- task: {"requires": ["02.01", "01.04"], "after": [], "priority": 20, "unit": null} -->
 
@@ -274,7 +274,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-02-03"></a>
 
-- [ ] **02.03 — Restore a removed task as the same archived identity**
+- [x] **02.03 — Restore a removed task as the same archived identity**
 
 <!-- task: {"requires": ["02.02"], "after": [], "priority": 20, "unit": null} -->
 
@@ -293,7 +293,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-02-04"></a>
 
-- [ ] **02.04 — Expose completion and lifecycle history through status**
+- [x] **02.04 — Expose completion and lifecycle history through status**
 
 <!-- task: {"requires": ["02.03", "01.01"], "after": [], "priority": 30, "unit": null} -->
 
@@ -312,7 +312,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-g02-1"></a>
 
-- [ ] **G02.1 — Verify correction and history through ordinary commands**
+- [x] **G02.1 — Verify correction and history through ordinary commands**
 
 <!-- task: {"requires": ["02.04"], "after": [], "priority": 80, "unit": null} -->
 

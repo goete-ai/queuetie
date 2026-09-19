@@ -1,0 +1,147 @@
+"""Cycle-aware completion with state-first intent and evidence-first publication.
+
+A receipt stores just the new payload, immutable event metadata and exact input
+identities, not duplicate copies of the entire catalogue or historical journal.
+Only sync or an exact done retry may finish a pending receipt.
+"""
+from __future__ import annotations
+from copy import deepcopy
+from dataclasses import replace
+from datetime import datetime, timezone
+from pathlib import Path
+import re
+import uuid
+from .catalogue import ID, structure_text
+from .completion_state import digest, state_digest, upgrade_state
+from .config import Config
+from .errors import require
+from .evidence import completion_evidence
+from .operations import _json, _load, _policy, _publish, _state_text, _text_file, _updated
+from .storage import decode_json, snapshot, state_lock
+from .tracker import Tracker
+from .validation import validate_journal
+
+
+def _payload(config, message, message_file, no_message):
+    value = (_text_file(message_file, config, 'message') if message_file is not None
+             else '*No completion message supplied (--no-message).*\n' if no_message else message)
+    require(isinstance(value, str) and value.strip(), 'completion message must contain a nonempty Markdown body')
+    visible = structure_text(value)
+    require('\0' not in value and not re.search(r'<!--\s*/?task-completion\b', visible),
+            'message contains a reserved completion marker or NUL')
+    require(not re.search(r'^<a id="todo-|^## (' + ID + r') — ', visible, re.M),
+            'message contains reserved task-section structure; use a fenced code block for examples')
+    return value.rstrip('\r\n') + '\n'
+
+
+def _finished(tracker, state, event, ident, catalogue):
+    final = deepcopy(state)
+    final['pending_completion'] = None
+    final['completions'].setdefault(ident, []).append(dict(event))
+    if final['current'] and (final['current']['task'] == ident or final['current']['task'] in tracker.done):
+        final['current'] = None
+    return _updated(tracker, state=final, catalogue=catalogue)
+
+
+def recover_completion(root, *, requested=None, payload=None, count=10, include_optional=False):
+    """Roll forward a known generation under the caller's exclusive writer lock."""
+    config = Config.load(root)
+    files = snapshot(config.managed_paths())
+    if files[config.state] is None:
+        return None
+    state = decode_json(files[config.state], str(config.state))
+    receipt = state.get('pending_completion') if isinstance(state, dict) else None
+    if receipt is None:
+        return None
+    require(files[config.tasks] is not None, 'missing catalogue during completion recovery; restore its recorded generation')
+    tracker = Tracker(root, config=config, policy=_policy(config, files), state=state,
+                      catalogue_text=files[config.tasks].decode('utf-8'), include_optional=include_optional,
+                      _allow_pending_completion=True)
+    ident, event = receipt['task'], receipt['event']
+    require(requested is None or (requested == ident and payload == receipt['payload']),
+            f'another completion or message is pending for {ident}; run queuetie sync or retry the exact done request')
+    require(config.names == receipt['files'], 'configured paths changed after interrupted completion; restore the recorded bindings')
+    before, after = receipt['before'], receipt['after']
+    for key, path in [('config', config.config_file), ('policy', config.policy), ('todo', config.todo)]:
+        require(digest(files[path]) == before[key],
+                f'{path.name} changed after interrupted completion; reconcile the recorded generation (no files overwritten)')
+    task_hash, done_hash = digest(files[config.tasks]), digest(files[config.done])
+    require(task_hash in {before['tasks'], after['tasks']} and done_hash in {before['done'], after['done']},
+            'catalogue or journal changed after interrupted completion; restore a recorded generation (no files overwritten)')
+    require(task_hash != after['tasks'] or done_hash == after['done'],
+            'completion generation violates evidence-first ordering; restore the recorded journal')
+    task = tracker.tasks[ident]
+    # The after-catalogue is already checked. Rendering the stored intent still
+    # refers to the same originally pending task, never to a new completion cycle.
+    journal_text = files[config.done].decode('utf-8') if files[config.done] is not None else ''
+    if done_hash == before['done']:
+        journal_text, _ = completion_evidence(journal_text, replace(task, done=False), receipt['payload'], event['head'],
+                            cycle=event['cycle'], recorded_at=event['recorded_at'],
+                            catalogue_link=config.link('tasks', 'done'), done_name=config.names['done'])
+    require(digest(journal_text.encode('utf-8')) == after['done'], 'completion receipt cannot reproduce its journal generation')
+    catalogue = tracker.catalogue_text
+    if task_hash == before['tasks']:
+        require(not task.done, 'pending completion before-catalogue is already complete')
+        catalogue = catalogue[:task.checkbox_offset] + 'x' + catalogue[task.checkbox_offset + 1:]
+    require(digest(catalogue.encode('utf-8')) == after['tasks'], 'completion receipt cannot reproduce its catalogue generation')
+    updated = _finished(tracker, state, event, ident, catalogue)
+    validate_journal(updated, journal_text.encode('utf-8'))
+    rendered = updated.markdown(count)
+    _publish(updated, files, [(config.done, journal_text), (config.tasks, catalogue),
+                             (config.state, _json(updated.state)), (config.todo, rendered)])
+    return updated
+
+
+def record_completion(root, ident, *, message=None, message_file=None, no_message=False, include_optional=False):
+    require(sum((message_file is not None, message is not None, bool(no_message))) == 1,
+            'done requires one of --message, --message-file, or explicit --no-message')
+    root = Path(root).resolve()
+    with state_lock(root):
+        config = Config.load(root)
+        payload = _payload(config, message, message_file, no_message)
+        recovered = recover_completion(root, requested=ident, payload=payload, include_optional=include_optional)
+        if recovered is not None:
+            return recovered
+        tracker, files = _load(root)
+        tracker.include_optional = include_optional
+        require(ident in tracker.tasks, f'unknown task {ident}')
+        task = tracker.tasks[ident]
+        require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work')
+        blockers = {target for member in tracker.units[task.key] for target in tracker.edges[member]
+                    if target not in tracker.done and target not in tracker.units[task.key]}
+        require(not blockers, f'{ident} has unmet prerequisites: {", ".join(sorted(blockers))}')
+        raw = files[config.done]
+        # Existing uninitialized/import fixtures may have no journal yet. Never
+        # recreate one when the ledger says previous managed cycles must exist.
+        journal = validate_journal(tracker, b'' if raw is None and not tracker.state.get('completions') else raw)
+        if task.done:
+            entries = [entry for entry in journal.records if entry.task == ident]
+            from .lifecycle_state import evidence_cutoff
+            require(len(entries) > evidence_cutoff(tracker.state, ident) and entries[-1].payload == payload,
+                    f'{ident} is already complete with different or legacy evidence; review the existing record before reopening')
+            state = deepcopy(tracker.state)
+            if state['current'] and state['current']['task'] in tracker.done:
+                state['current'] = None
+            updated = _updated(tracker, state=state)
+            _publish(updated, files, [(config.state, _state_text(updated, files)), (config.todo, updated.markdown())])
+            return updated
+        event = {'cycle': uuid.uuid4().hex, 'digest': digest(payload.encode('utf-8')),
+                 'recorded_at': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'head': tracker.head}
+        done_text, _ = completion_evidence(journal.text, task, payload, event['head'], cycle=event['cycle'],
+                        recorded_at=event['recorded_at'], catalogue_link=config.link('tasks', 'done'),
+                        done_name=config.names['done'])
+        catalogue = tracker.catalogue_text
+        catalogue = catalogue[:task.checkbox_offset] + 'x' + catalogue[task.checkbox_offset + 1:]
+        state = upgrade_state(tracker.state)
+        receipt = {'schema': 1, 'task': ident, 'event': event, 'payload': payload,
+                   'before': {key: digest(files[path]) for key, path in
+                              [('tasks', config.tasks), ('done', config.done), ('todo', config.todo),
+                               ('config', config.config_file), ('policy', config.policy)]},
+                   'after': {'tasks': digest(catalogue.encode('utf-8')), 'done': digest(done_text.encode('utf-8'))},
+                   'state_sha256': state_digest(state), 'files': dict(config.names)}
+        updated = _finished(tracker, state, event, ident, catalogue)
+        validate_journal(updated, done_text.encode('utf-8'))
+        updated.markdown()  # Validate the whole proposal before even publishing intent.
+        state['pending_completion'] = receipt
+        _publish(updated, files, [(config.state, _json(state))])
+        return recover_completion(root, requested=ident, payload=payload, include_optional=include_optional)

@@ -1,0 +1,54 @@
+"""Read-only history assembled from retained journal text and correction events."""
+from __future__ import annotations
+from copy import deepcopy
+from .lifecycle_state import counts
+from .validation import validate_journal
+
+OMITTED_MESSAGE = '*No completion message supplied (--no-message).*'
+
+
+def task_history(tracker, ident):
+    detail = tracker.status(ident)
+    journal = validate_journal(tracker, tracker.file_bytes('done'))
+    records = [r for r in journal.records if r.task == ident]
+    transitions = [e for e in tracker.state.get('lifecycle', []) if ident in e['tasks']]
+    archive = tracker.state.get('removed', {}).get(ident)
+    if archive is not None and not transitions:
+        transitions = [dict(operation='remove', operation_id=None, task=ident, tasks=[ident],
+            reason=None, recorded_at=archive['removed_at'], head=archive['at_commit'],
+            completion_counts=counts(journal, [ident]), archives={ident: archive}, source='archive')]
+    buckets = {}
+    for event in transitions:
+        # The captured completion position, not a wall-clock sort, orders the
+        # transition. Same-second events and unknown legacy times remain stable.
+        row = dict(operation=event['operation'], operation_id=event['operation_id'],
+                   requested_task=event['task'], reason=event['reason'], recorded_at=event['recorded_at'],
+                   head=event['head'], provenance='git' if event['head'] else 'no-git', source=event['source'])
+        if event['operation'] == 'remove':
+            old = event['archives'][ident]
+            row.update(complete_before=old['complete'], archived_definition=old['block'],
+                       archived_deferral=deepcopy(old['deferral']))
+        buckets.setdefault(event['completion_counts'][ident], []).append(row)
+    history = list(buckets.get(0, []))
+    for index, record in enumerate(records, 1):
+        history.append(dict(operation='done', operation_id=record.cycle, cycle=record.cycle,
+                            digest=record.digest, message=record.payload,
+                            message_omitted=record.payload.strip() == OMITTED_MESSAGE,
+                            recorded_at=record.recorded_at, head=record.head,
+                            provenance=record.provenance, source='managed-journal'))
+        history.extend(buckets.get(index, []))
+    section = journal.sections.get(ident)
+    context = ''
+    if section:
+        cursor = section.start
+        chunks = []
+        for record in records:
+            chunks.append(journal.text[cursor:record.start])
+            cursor = record.end
+        chunks.append(journal.text[cursor:section.end])
+        context = ''.join(chunks)
+    return dict(task=ident, title=detail['title'], status=detail['status'], live=ident in tracker.tasks,
+                complete=ident in tracker.done, archived_complete=detail['complete'] if archive is not None else None,
+                history=history, journal_context=context, journal=tracker.config.names['done'],
+                ordering='Recorded completion order with lifecycle transitions at captured completion positions; unknown times stay unknown.',
+                evidence_notice='Messages record caller-supplied evidence, not tests executed or certified by queuetie.')

@@ -19,6 +19,13 @@ forecast. `rendering.py` generates only TODO. `evidence.py` merges completion
 messages into DONE while preserving existing handwritten notes and stable
 sections.
 
+`journal.py` parses exact managed payloads and their recorded provenance;
+`validation.py` owns evidence-aware project checks. `completion_state.py` validates
+the cycle ledger and receipt shape. `completion.py` coordinates identified cycles
+and deterministic completion recovery; `evidence.py` only prepares journal text.
+`snapshots.py` captures coherent inputs for readers, and `comparison.py` compares
+validated authoritative definitions and scheduling metadata.
+
 `operations.py` coordinates init/add/edit/completion and advisory state mutations.
 `removal.py` owns explicit batch retirement, archive records, and removal recovery.
 It validates a proposed generation before publishing any file, and never relies
@@ -42,7 +49,10 @@ current verbs and options. Unknown inputs receive ordinary argument errors,
 before project discovery or file access.
 
 Python callers use `initialize`, `add_task`, `edit_task`, `done_task`, and
-`remove_tasks` for catalogue operations. Completion accepts keyword-only
+`remove_tasks` for catalogue operations. `lifecycle.py` exports `reopen_task` and
+`restore_task`; `impact.py` computes their effective-graph impact and
+`lifecycle_state.py` validates event/receipt state. `task_history.py` assembles
+read-only history through `Tracker.status(ID, history=True)`. Completion accepts keyword-only
 `message`, `message_file`, or `no_message`; exactly one must be supplied.
 `change_state` accepts only `sync`, `select`, `defer`, and `undefer`. Clearing the
 selection is `change_state(root, 'select', clear=True)`; it cannot also name a task
@@ -57,7 +67,8 @@ are private implementation helpers, not additional public inspection interfaces.
 ## File ownership
 
 TASKS is authoritative for definitions and checkboxes. State is authoritative for
-explicit advisory selections, deferral history, and retired-item archives. TODO is derived and may be
+explicit advisory selections, deferral history, retired-item archives, completion
+cycle identities, and unfinished publication intents. TODO is derived and may be
 regenerated. DONE is a retained journal, not a disposable generated mirror.
 Config and policy are explicit inputs. The core never reads or writes a foreign
 runner's checkpoint and does not execute commands found in task descriptions.
@@ -77,19 +88,28 @@ temporary file, fsyncs it, uses `os.replace`, and fsyncs the containing director
 UTF-8 is explicit, CRLF is not implicitly translated, and an existing file's mode
 is retained. Temporary files are removed on ordinary failures.
 
-**This is not a multi-file database transaction.** Readers are side-effect free
-and may observe a publication between individual replacements. A noncooperating
-editor can also race the final compare/replace window. Advisory locks and fsync
-semantics depend on the filesystem; local POSIX filesystems are the intended
-setting. Windows native execution and arbitrary network-filesystem durability
-are not claimed.
+**This is not a multi-file database transaction.** Cooperating readers share the
+existing writer lock, opened read-only, and capture config, policy, TASKS, state,
+DONE, TODO and Git HEAD as one snapshot. A missing lock is not created by a read:
+if a first writer creates it during capture, the reader retries under that inode.
+Observable editor changes trigger bounded recapture (three attempts), then an
+explicit conflict. Snapshot-based checks reuse captured journal/view bytes.
+Explicit staged `Tracker` construction inside a writer uses already captured
+inputs and does not reacquire a shared lock, preventing nested-lock deadlocks.
 
-Completion publishes DONE first, then TASKS, then state, then TODO. Therefore a
-newly checked task is never intentionally published before its message. Stable
-payload-digest markers detect exact retries and changed records. Retry the same
-`done` invocation after an interrupted completion to converge without duplicate
-messages. `--no-message` has a stable explicit-omission payload and the same retry
-behavior.
+A noncooperating editor can still race final snapshot validation or the final
+compare/replace window. Advisory locks and fsync semantics depend on the filesystem;
+local POSIX filesystems and cooperating processes are the supported scope. Native
+Windows and arbitrary network-filesystem durability are not claimed.
+
+Completion publishes an explicit state receipt, then DONE, TASKS, finalized state,
+and TODO. The receipt fixes one cycle identity and the intended payload/provenance,
+with exact before/after file hashes, unchanged-input identities and path bindings.
+Normal readers diagnose a pending receipt; only `sync` or an exact `done` retry
+finishes it. Repeating a completed cycle is idempotent; after a deliberate reopen,
+a later cycle has a new identity even with identical payload. The finalized ledger
+lets `check` detect removed managed records as well as altered payload/provenance.
+See [journal schema and publication boundaries](JOURNAL.md).
 
 Edits and additions publish TASKS before TODO. If the canonical write succeeded
 but the derived write failed, `sync` repairs TODO. Repeating the same
@@ -107,7 +127,7 @@ user-supplied completion message proves the tests actually ran.
 Removal does not write DONE. It validates the entire remaining dependency graph,
 then publishes four steps while holding the ordinary writer lock:
 
-1. State schema 3: the exact removed blocks, historical metadata/deferrals,
+1. State schema 5, including removal event identity and retained history: the exact removed blocks, historical metadata/deferrals,
    preserved selections, and a pending-removal receipt. The receipt contains the
    exact requested live IDs and SHA-256 identities of the before/after catalogues.
 2. TASKS: remove those definitions, retaining small non-task anchors for links.
@@ -134,5 +154,26 @@ Retired IDs may occur in historical selections but not the current selection or
 live deferrals. The archive retains any removed deferral with its renewal history.
 Only current TASKS checkboxes determine live completion. The archive's historical
 `complete` flag describes the removed version and does not count as current work.
-Reintroducing a retired ID into TASKS fails validation. Keeping the small anchor
+Manually reintroducing a retired ID into TASKS fails validation; only the explicit
+`restore` transition reconciles its retained identity and archive. Keeping the small anchor
 also blocks accidental reuse after losing an unreferenced archive entry.
+
+
+## Lifecycle correction
+
+`status --impact` and correction preflight use the same graph as planning, with
+joint-unit external requirements applied to every completed member. Reopen requires
+an exact explicitly named affected set. Reopen and restore use the existing storage
+lock/CAS/fsync publisher, with a localized schema-5 correction receipt, TASKS,
+finalized event state, then derived TODO. No correction writes DONE.
+
+The receipt binds original state semantics, configured paths and all unchanged
+inputs. Recovery reconstructs before/after text, re-derives allowed edits and
+validates the complete graph and journal. It permits temporary live/archive overlap
+only for the exact pending restoration identity. Readers and unrelated mutations
+refuse pending corrections. `sync` and matching retries alone finish them.
+
+Removal snapshots survive subsequent restoration in lifecycle history, with old
+selection/deferral data remaining historical. Current removal also records a real
+operation identity; old archives remain explicitly unidentified. History ordering
+uses captured completion positions rather than clocks. See [LIFECYCLE.md](LIFECYCLE.md).

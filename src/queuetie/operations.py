@@ -7,7 +7,6 @@ import re
 from .catalogue import HEADER, ID, META, read_tasks, structure_text
 from .config import Config, DEFAULT_FILES, validate_policy
 from .errors import TaskError, require
-from .evidence import completion_evidence
 from .storage import atomic_write, decode_json, publish, snapshot, state_lock
 from .tracker import DEFAULT_DEFERRAL_COMMITS, Tracker, empty_state
 
@@ -22,7 +21,10 @@ def _policy(config, files):
     return validate_policy(value, str(config.policy)), raw
 
 
-def _load(root):
+def _load(root, *, read_only=False):
+    if read_only:
+        tracker = Tracker(root)
+        return tracker, dict(tracker._files)
     config = Config.load(root)
     files = snapshot(config.managed_paths())
     require(files[config.config_file] == config.raw, 'configuration changed while reading; retry')
@@ -32,6 +34,7 @@ def _load(root):
     state = decode_json(files[config.state], str(config.state))
     tracker = Tracker(root, config=config, policy=_policy(config, files),
                       catalogue_text=text, state=state)
+    tracker._files = dict(files)
     return tracker, files
 
 
@@ -39,7 +42,8 @@ def _updated(tracker, *, state=None, catalogue=None):
     result = Tracker(tracker.root, include_optional=tracker.include_optional,
                      config=tracker.config, policy=(tracker.optional_policy, tracker.policy_bytes),
                      state=deepcopy(tracker.state) if state is None else state,
-                     catalogue_text=tracker.catalogue_text if catalogue is None else catalogue)
+                     catalogue_text=tracker.catalogue_text if catalogue is None else catalogue,
+                     _head=tracker.head)
     # Publication reflects one captured history identity even if HEAD moves meanwhile.
     result.head = tracker.head
     return result
@@ -53,7 +57,9 @@ def _state_text(tracker, files):
 
 
 def _publish(tracker, files, outputs):
+    outputs = list(outputs)
     publish(outputs, files, writer=atomic_write, validate_paths=tracker.config.validate_paths)
+    tracker._files = {**files, **{path: text.encode('utf-8') for path, text in outputs}}
 
 
 def initialize(root, *, paths=None, optional_groups=None):
@@ -94,6 +100,8 @@ def initialize(root, *, paths=None, optional_groups=None):
         state = empty_state() if files[config.state] is None else decode_json(files[config.state], str(config.state))
         tracker = Tracker(root, config=config, state=state, catalogue_text=catalogue, policy=policy)
         done = files[config.done].decode('utf-8') if files[config.done] is not None else '# Completed work\n'
+        from .validation import validate_journal
+        validate_journal(tracker, files[config.done] if state.get('completions') else done.encode('utf-8'))
         outputs = [(config.config_file, config.raw.decode('utf-8') if config.raw else config.text()),
                    (config.tasks, catalogue), (config.state, _state_text(tracker, files)), (config.done, done)]
         if optional_groups is not None and files[config.policy] is None:
@@ -230,41 +238,10 @@ def add_task(root, ident, *, title, description='', description_file=None, prior
 
 
 def done_task(root, ident, *, message_file=None, message=None, no_message=False, include_optional=False):
-    """Write completion evidence first, then the checkbox, state, and pending view."""
-    require(sum((message_file is not None, message is not None, bool(no_message))) == 1,
-            'done requires one of --message, --message-file, or explicit --no-message')
-    with state_lock(Path(root).resolve()):
-        tracker, files = _load(root)
-        tracker.include_optional = include_optional
-        payload = (_text_file(message_file, tracker.config, 'message') if message_file is not None
-                   else '*No completion message supplied (--no-message).*\n' if no_message else message)
-        require(isinstance(payload, str) and payload.strip(), 'completion message must contain a nonempty Markdown body')
-        require('\0' not in payload and not re.search(r'<!-- /?task-completion:', payload),
-                'message contains a reserved completion marker or NUL')
-        require(not re.search(r'^<a id="todo-|^## (' + ID + r') — ', structure_text(payload), re.M),
-                'message contains reserved task-section structure; use a fenced code block for examples')
-        payload = payload.rstrip('\r\n') + '\n'
-        require(ident in tracker.tasks, f'unknown task {ident}')
-        task = tracker.tasks[ident]
-        require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work')
-        blockers = {target for member in tracker.units[task.key] for target in tracker.edges[member]
-                    if target not in tracker.done and target not in tracker.units[task.key]}
-        require(not blockers, f'{ident} has unmet prerequisites: {", ".join(sorted(blockers))}')
-        done_raw = files[tracker.config.done]
-        done_text = done_raw.decode('utf-8') if done_raw is not None else ''
-        new_done, _ = completion_evidence(done_text, task, payload, tracker.head,
-                                          catalogue_link=tracker.config.link('tasks', 'done'),
-                                          done_name=tracker.config.names['done'])
-        catalogue = tracker.catalogue_text
-        new_catalogue = catalogue[:task.checkbox_offset] + 'x' + catalogue[task.checkbox_offset + 1:]
-        state = deepcopy(tracker.state)
-        if state['current'] and (state['current']['task'] == ident or state['current']['task'] in tracker.done):
-            state['current'] = None
-        updated = _updated(tracker, state=state, catalogue=new_catalogue)
-        _publish(updated, files, [(updated.config.done, new_done), (updated.config.tasks, new_catalogue),
-                                 (updated.config.state, _state_text(updated, files)),
-                                 (updated.config.todo, updated.markdown())])
-        return updated
+    """Record one identified completion; exact retries never create a new cycle."""
+    from .completion import record_completion
+    return record_completion(root, ident, message_file=message_file, message=message,
+                             no_message=no_message, include_optional=include_optional)
 
 
 def change_state(root, operation, *, ident=None, clear=False, reason='',
@@ -279,6 +256,10 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
     with state_lock(root):
         require(type(count) is int and count > 0, 'next count must be positive')
         if operation == 'sync':
+            from .lifecycle import recover_lifecycle
+            recover_lifecycle(root, count=count, include_optional=include_optional)
+            from .completion import recover_completion
+            recover_completion(root, count=count, include_optional=include_optional)
             from .removal import recover_removal
             recover_removal(root, count=count, include_optional=include_optional)
         tracker, files = _load(root)

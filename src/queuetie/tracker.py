@@ -7,10 +7,11 @@ from .catalogue import ID, read_tasks
 from .config import Config, read_policy
 from .errors import TaskError, require
 from .history import git, git_head, commit_id
-from .storage import read_json
+from .storage import read_json, decode_json, optional_bytes
 from .sequences import read_sequences, validate_sequences
 
 DEFAULT_DEFERRAL_COMMITS = 5
+_UNSET = object()
 
 
 def empty_state():
@@ -18,8 +19,18 @@ def empty_state():
 
 
 class Tracker:
-    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False):
+    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _head=_UNSET):
         self.root = Path(root).resolve()
+        self._files = None
+        if all(value is None for value in (state, catalogue_text, config, policy)):
+            from .snapshots import capture_project
+            captured = capture_project(self.root)
+            config, policy, _head = captured.config, captured.policy, captured.head
+            self._files = dict(captured.files)
+            require(self._files[config.tasks] is not None, f'{config.tasks}: missing catalogue; run queuetie init')
+            require(self._files[config.state] is not None, f'{config.state}: missing task state; run queuetie init')
+            catalogue_text = self._files[config.tasks].decode('utf-8')
+            state = decode_json(self._files[config.state], str(config.state))
         self.config = config or Config.load(self.root)
         self.optional_policy, self.policy_bytes = read_policy(self.config) if policy is None else policy
         self.optional_groups = frozenset(self.optional_policy['optional_groups'])
@@ -34,13 +45,19 @@ class Tracker:
         require(state is not None or path.exists(), f'{path.name} is missing; initialize it with queuetie init')
         self.state = read_json(path) if state is None else state
         self.validate_state()
+        require(not self.state.get('pending_completion') or _allow_pending_completion,
+                'interrupted completion is pending; run queuetie sync or retry the same done command')
+        correction = self.state.get('pending_lifecycle')
+        require(not correction or _allow_pending_lifecycle,
+                'interrupted lifecycle operation is pending; run queuetie sync or retry the same command')
         pending = self.state.get('pending_removal')
         require(not pending or _allow_pending_removal,
                 'interrupted removal is pending; run queuetie sync or retry the same remove command')
         overlap = self.tasks.keys() & self.state.get('removed', {}).keys()
-        require(not overlap or pending and overlap <= set(pending['tasks']),
+        require(not overlap or pending and overlap <= set(pending['tasks']) or
+                correction and correction['event']['operation'] == 'restore' and overlap == {correction['event']['task']},
                 f'retired task IDs reintroduced into the catalogue: {sorted(overlap)}')
-        self.head = git_head(self.root)
+        self.head = git_head(self.root) if _head is _UNSET else _head
         self.commit_distances = None
         self.done = {t.id for t in self.tasks.values() if t.done}
         self.units = {}
@@ -61,33 +78,32 @@ class Tracker:
                            if x not in self.done]
                 require(not missing, f'{task.id}: completed gate has unfinished members {missing}; reopen the affected gate')
 
+    def reopen_impact(self, ident):
+        from .impact import reopen_impact
+        return reopen_impact(self, ident)
+
+    def file_bytes(self, key):
+        """Return captured input bytes; staged internal snapshots have no disk view."""
+        require(self._files is not None, 'staged tracker has no published file snapshot')
+        return self._files[self.config.path(key)]
+
     def validate_state(self):
         value = self.state
-        require(isinstance(value, dict), 'invalid task state fields (expected schema 2 or 3)')
+        require(isinstance(value, dict), 'invalid task state fields (expected schema 2, 3, 4 or 5)')
         schema = value.get('schema')
-        require(type(schema) is int and schema in (2, 3), 'unsupported task state schema')
+        require(type(schema) is int and schema in (2, 3, 4, 5), 'unsupported task state schema')
         fields = {'schema', 'current', 'deferrals', 'selections'}
-        if schema == 3:
+        if schema >= 3:
             fields |= {'removed', 'pending_removal'}
-        require(set(value) == fields, 'invalid task state fields (expected schema 2 or 3)')
+        if schema >= 4:
+            fields |= {'completions', 'pending_completion'}
+        if schema == 5:
+            fields |= {'lifecycle', 'pending_lifecycle'}
+        require(set(value) == fields, 'invalid task state fields (expected schema 2, 3, 4 or 5)')
         removed = value.get('removed', {})
         require(isinstance(removed, dict), 'removed must be an object')
         for ident, entry in removed.items():
-            require(isinstance(ident, str) and re.fullmatch(ID, ident), 'invalid retired task ID')
-            require(isinstance(entry, dict) and set(entry) ==
-                    {'title', 'complete', 'block', 'at_commit', 'removed_at', 'deferral'},
-                    f'{ident}: invalid removal archive fields')
-            require(isinstance(entry['title'], str) and type(entry['complete']) is bool and
-                    isinstance(entry['block'], str), f'{ident}: invalid archived definition')
-            archived = read_tasks(self.config.tasks, text=entry['block'])
-            require(set(archived) == {ident} and archived[ident].title == entry['title'] and
-                    archived[ident].done == entry['complete'], f'{ident}: inconsistent archived definition')
-            require(entry['at_commit'] is None or commit_id(entry['at_commit']), f'{ident}: invalid removal commit')
-            require(isinstance(entry['removed_at'], str) and
-                    re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\+00:00', entry['removed_at']),
-                    f'{ident}: invalid removal timestamp')
-            if entry['deferral'] is not None:
-                self.validate_deferral(ident, entry['deferral'], history=True)
+            self.validate_archive(ident, entry)
         pending = value.get('pending_removal')
         require(pending is None or isinstance(pending, dict) and set(pending) ==
                 {'tasks', 'before_sha256', 'after_sha256'}, 'invalid pending removal receipt')
@@ -117,6 +133,31 @@ class Tracker:
 
         require(value['current'] is None or value['current']['task'] in self.tasks,
                 'current selection references missing task')
+
+        if schema >= 4:
+            from .completion_state import validate_completion_state
+            validate_completion_state(value, set(self.tasks) | set(removed))
+
+        if schema == 5:
+            from .lifecycle_state import validate_state
+            validate_state(value, set(self.tasks) | set(removed), self.validate_archive)
+
+    def validate_archive(self, ident, entry):
+        require(isinstance(ident, str) and re.fullmatch(ID, ident), 'invalid retired task ID')
+        require(isinstance(entry, dict) and set(entry) ==
+                {'title', 'complete', 'block', 'at_commit', 'removed_at', 'deferral'},
+                f'{ident}: invalid removal archive fields')
+        require(isinstance(entry['title'], str) and type(entry['complete']) is bool and
+                isinstance(entry['block'], str), f'{ident}: invalid archived definition')
+        archived = read_tasks(self.config.tasks, text=entry['block'])
+        require(set(archived) == {ident} and archived[ident].title == entry['title'] and
+                archived[ident].done == entry['complete'], f'{ident}: inconsistent archived definition')
+        require(entry['at_commit'] is None or commit_id(entry['at_commit']), f'{ident}: invalid removal commit')
+        require(isinstance(entry['removed_at'], str) and
+                re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\+00:00', entry['removed_at']),
+                f'{ident}: invalid removal timestamp')
+        if entry['deferral'] is not None:
+            self.validate_deferral(ident, entry['deferral'], history=True)
 
     def validate_deferral(self, ident, entry, *, history):
         fields = {'reason', 'at_commit', 'for_commits'} | ({'history'} if history else set())
@@ -371,8 +412,12 @@ class Tracker:
         from .rendering import render_todo
         return render_todo(self, count)
 
-    def status(self, ident, *, context=False):
-        """Inspect a live or archived item, optionally including its working context."""
+    def status(self, ident, *, context=False, history=False):
+        """Inspect a live or archived item, optionally including context or history."""
+        require(not (context and history), 'choose context or history, not both')
+        if history:
+            from .task_history import task_history
+            return task_history(self, ident)
         if ident in self.state.get('removed', {}):
             entry = self.state['removed'][ident]
             return {'task': ident, 'title': entry['title'], 'status': 'removed',

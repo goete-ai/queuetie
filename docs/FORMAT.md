@@ -75,7 +75,7 @@ blockers; edits do not silently replace the active selection.
 
 ## State and optional policy
 
-Projects without removal archives use schema 2:
+Projects without new completion cycles or removal archives use schema 2:
 
 ```json
 {"schema": 2, "current": null, "deferrals": {}, "selections": []}
@@ -113,8 +113,8 @@ nested project directories or Git worktrees. Git history is only read, not chang
 
 ## Removed items and state schema 3
 
-A first successful removal extends the state object without replacing its
-selection history:
+Earlier removal-only projects used this schema-3 shape. Current removal operations
+preserve these fields and additionally retain schema-5 lifecycle events:
 
 ```json
 {
@@ -145,5 +145,42 @@ prose/historical anchors are valid. Explicit dependency metadata must not refere
 a removed ID; group membership edges are rebuilt from the remaining live tasks.
 `status ID` returns `status: "removed"`, the archived `definition`, historical
 `complete`, removal time/commit, previous deferral, and matching selections. Its
-shape is deliberately different from a live item's status. Both schema-2
-and schema-3 state are validated strictly; unknown fields are not silently ignored.
+shape is deliberately different from a live item's status. State schemas 2, 3, 4 and 5 are validated strictly; unknown fields are not silently ignored.
+
+
+## Completion cycles and state schema 4
+
+The first current-format completion adds `completions` and `pending_completion`
+to the schema-3 fields and sets `schema` to 4. Each task maps to an ordered list
+of event identities: `cycle`, `digest`, `recorded_at`, and `head`. This is historical
+provenance, not another authority for the current checkbox. Removal retains this
+ledger and does not downgrade the schema. Readers never upgrade state as a side
+effect. Exact fields and recovery semantics are in [JOURNAL.md](JOURNAL.md).
+
+
+## Lifecycle events and state schema 5
+
+The first current removal, reopen or restore adds `lifecycle` (an ordered list) and
+`pending_lifecycle` (null or a correction receipt) to the schema-4 fields. Later
+completion and removal operations retain schema 5; read commands never upgrade it.
+Each event has exactly `operation_id`, `operation`, `task`, `tasks`, `reason`,
+`recorded_at`, `head`, `completion_counts`, `archives`, and `source`. Operations
+are `remove`, `reopen`, or `restore`; completion events remain in the existing
+completion ledger and journal. The `task` is the requested root; `tasks` includes
+explicitly affected IDs. Removal events retain original archive snapshots.
+
+New events have real UUID identities and captured UTC/Git provenance. Imported
+archive events have a null operation ID and `source: archive`, using the actual
+retained removal timestamp, not a fictitious historical operation. Completion
+positions interleave events with journal records without ordering by possibly
+identical timestamps. Positions, event uniqueness, identity existence, archive
+consistency and removal/restoration order are validated.
+
+A correction receipt has exactly `schema`, `event`, `edits`, `before`,
+`after_tasks`, `state_sha256`, `files`, and `intent_sha256`. Schema 1 localized edits contain
+`start`, `before`, and `after`; they target checkbox characters or the exact
+retirement marker. Input hashes bind TASKS, DONE, TODO, config and policy. The
+state hash excludes only the pending correction receipt. `intent_sha256` covers
+the complete receipt except its own digest, detecting changed event/rationale fields. Recovery re-derives the
+permitted operation from the reconstructed input, not merely the stored edit list.
+See [LIFECYCLE.md](LIFECYCLE.md) for complete CLI and recovery semantics.

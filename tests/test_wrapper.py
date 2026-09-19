@@ -1,6 +1,7 @@
 """Exercise the real Bash entrypoint and isolated venv setup, not a mocked wrapper."""
 from __future__ import annotations
 import json
+from queuetie import __version__
 import os
 from pathlib import Path
 import shutil
@@ -38,7 +39,7 @@ class WrapperTests(unittest.TestCase):
 
     def test_bootstrap_is_offline_and_reuses_venv_without_touching_marker(self):
         first = self.invoke('--version')
-        self.assertEqual(first.stdout.strip(), 'queuetie 0.4.0')
+        self.assertEqual(first.stdout.strip(), f'queuetie {__version__}')
         self.assertIn('creating virtual environment', first.stderr)
         marker = self.source / '.venv/.queuetie-bootstrap.json'
         before = (marker.read_bytes(), marker.stat().st_mtime_ns,
@@ -90,7 +91,7 @@ class WrapperTests(unittest.TestCase):
             for child in children:
                 out, err = child.communicate(timeout=90)
                 self.assertEqual(child.returncode, 0, out + err)
-                self.assertEqual(out.strip(), 'queuetie 0.4.0')
+                self.assertEqual(out.strip(), f'queuetie {__version__}')
                 outputs.append(err)
         finally:
             for child in children:
@@ -129,7 +130,7 @@ class WrapperTests(unittest.TestCase):
         (poison / 'json.py').write_text('raise SystemExit(96)\n')
         env = dict(self.env, PYTHONPATH=str(poison))
         result = self.invoke('--version', env=env)
-        self.assertEqual(result.stdout.strip(), 'queuetie 0.4.0')
+        self.assertEqual(result.stdout.strip(), f'queuetie {__version__}')
 
     def test_missing_python_fails_clearly_without_creating_a_venv(self):
         env = dict(self.env, QUEUETIE_PYTHON='queuetie-no-such-python')

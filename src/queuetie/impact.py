@@ -1,0 +1,68 @@
+"""Deterministic lifecycle impact over the planner's effective work-unit graph."""
+from __future__ import annotations
+from collections import deque
+from .errors import require
+
+
+def effective_dependencies(tracker, ident):
+    """Completion claims inherit every external prerequisite of their joint unit.
+
+    Internal requires edges intentionally do not force co-members to reopen:
+    those members may already be completed separately by the ordinary done verb.
+    """
+    members = tracker.units[tracker.tasks[ident].key]
+    return [dict(task=ident, prerequisite=target, member=member, kinds=sorted(kinds))
+            for member in members for target, kinds in tracker.edges[member].items()
+            if target not in members]
+
+
+def reopen_impact(tracker, ident):
+    require(isinstance(ident, str) and ident in tracker.tasks, f'unknown live task {ident}')
+    require(ident in tracker.done, f'{ident} is not complete; there is no completion to reopen')
+    reverse = {key: [] for key in tracker.tasks}
+    for key in tracker.tasks:
+        for edge in effective_dependencies(tracker, key):
+            reverse[edge['prerequisite']].append(edge)
+    paths = {ident: []}
+    queue = deque([ident])
+    while queue:
+        target = queue.popleft()
+        for edge in reverse[target]:
+            owner = edge['task']
+            if owner not in paths:
+                paths[owner] = paths[target] + [edge]
+                queue.append(owner)
+    affected = [dict(task=key, title=task.title, direct=len(paths[key]) == 1,
+                     path=paths[key], optional=task.group in tracker.optional_groups)
+                for key, task in tracker.tasks.items()
+                if key != ident and key in paths and task.done]
+    return dict(task=ident, operation='reopen', affected=affected,
+                required_also=[row['task'] for row in affected],
+                pending_dependants=[key for key in tracker.tasks if key in paths and key not in tracker.done],
+                policy='Name every affected completed item with --also; pending dependants are not changed.')
+
+
+def decisions(impact, also):
+    require(not isinstance(also, str), 'also must be a sequence of task IDs')
+    try:
+        chosen = list(also)
+    except TypeError:
+        require(False, 'also must be a sequence of task IDs')
+    require(all(isinstance(i, str) for i in chosen), 'also must contain task IDs')
+    require(len(chosen) == len(set(chosen)), 'duplicate affected-item decision')
+    required = impact['required_also']
+    return dict(missing_decisions=[i for i in required if i not in chosen],
+                unexpected_decisions=sorted(set(chosen) - set(required)),
+                can_apply=set(chosen) == set(required))
+
+
+def require_decisions(impact, also):
+    result = decisions(impact, also)
+    relationships = '; '.join(
+        row['task'] + ': ' + ' -> '.join(
+            edge['prerequisite'] + ' [' + ', '.join(edge['kinds']) + '] ' + edge['task']
+            for edge in row['path']) for row in impact['affected'])
+    require(result['can_apply'], 'reopen requires exact affected-item decisions; missing --also: ' +
+            (', '.join(result['missing_decisions']) or 'none') + '; unexpected: ' +
+            (', '.join(result['unexpected_decisions']) or 'none') +
+            ('. Relationships: ' + relationships if relationships else ''))
