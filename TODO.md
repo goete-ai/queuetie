@@ -109,6 +109,15 @@ No remaining items.
 No remaining items.
 
 
+## Organizational hierarchy
+
+Parentage is organization only, not dependency or execution order. Completed parents do not complete their children.
+
+- [12.02](TASKS.md#todo-12-02) — Audit and optimize independent parent edges with self-hosted evidence (done)
+  - [12.02.01](TASKS.md#todo-12-02-01) — Repair editor parent-identity conflicts and audit edge correctness (done)
+  - [12.02.02](TASKS.md#todo-12-02-02) — Optimize hierarchy editing and deep-tree presentation (done)
+  - [12.02.03](TASKS.md#todo-12-02-03) — Qualify and bundle the parent-edge audit release (done)
+
 ## All remaining unsequenced tasks by group
 
 The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.

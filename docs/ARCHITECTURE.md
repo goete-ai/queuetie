@@ -379,3 +379,15 @@ locking prevents concurrent opposite reparenting from committing a cycle.
 Removal refuses live orphans; archived parent metadata is historical until
 restoration revalidates it. No hierarchy index is persisted in state, used by
 the scheduler, or used as a completion roll-up. See [parentage](HIERARCHY.md).
+
+## Parent-edge audit in 0.20.1
+
+Organizational edits still build a fully validated proposed Tracker under the
+normal writer lock. `hierarchy.py` remains independent of dependency indexes;
+there is no incremental or cross-call cache to invalidate. Batch authoring joins
+ordered source spans once instead of repeatedly copying the complete catalogue.
+Completed-prerequisite comparison is needed only for changes to `requires`,
+`after` or `unit`; full graph validation is never skipped. Human hierarchy
+rendering bounds indentation, not depth, and names exact parents/depths when
+compacted. Editor revisions preserve the selected parent alias binding while
+allowing unrelated parent prose changes. See `HIERARCHY.md` and the audit record.

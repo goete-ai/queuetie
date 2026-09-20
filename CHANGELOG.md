@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.20.1 — Parent-edge correctness and measured performance
+
+- Preserve the selected parent identity across an external editor session. If its
+  alias is reassigned or the parent disappears, fail with a typed conflict, retain
+  the draft and publish no edge. Unrelated parent prose edits remain admissible.
+- Assemble batch catalogue edits with one ordered splice rather than repeatedly
+  copying the full text; preserve untouched spans, Unicode and CRLF line endings.
+- Skip completed-prerequisite comparison for fields that cannot alter dependency
+  edges, including parent-only changes. Still fully validate every proposed
+  catalogue, dependency graph and parent forest; mixed dependency edits retain
+  the completed-claim safety checks.
+- Bound human/generated tree indentation at 16 levels, annotating every deeper
+  row with its exact depth and canonical parent. Omit no items and impose no
+  hierarchy depth limit; flat JSON and dependency semantics are unchanged.
+- Add differential edge-mutation, editor/installed-CLI, copied-character and deep
+  output regression tests plus a reproducible before/after benchmark script.
+- Track the audit through queuetie task 12.02 and its organizational children;
+  explicit acceptance dependencies remain separate. Platform tasks 07.01 and
+  G07.1 remain open.
+
 ## 0.20.0 — Independent organizational parentage
 
 - Persist optional canonical parent metadata. Support automatic and explicit-ID

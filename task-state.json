@@ -334,6 +334,21 @@
       "task": "12.01",
       "reason": "Implement the requested independent organizational parentage.",
       "at_commit": "17400f89953ee7ffd89b061a1a51f26cc79c5242"
+    },
+    {
+      "task": "12.02.01",
+      "reason": "User-requested parent-edge correctness audit; establish reproductions before implementation.",
+      "at_commit": null
+    },
+    {
+      "task": "12.02.02",
+      "reason": "Parent correctness regressions pass; verify performance measurements and complete release qualification.",
+      "at_commit": null
+    },
+    {
+      "task": "12.02.03",
+      "reason": "Correctness and performance audit tasks are complete with passing source tests and measured evidence; verify the preclosure package, then close and qualify the exact delivered ZIP.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -824,6 +839,38 @@
         "recorded_at": "2026-09-19T22:52:22+00:00",
         "head": "f1b7f063a3b654e06719ef1332f0e974d0ecf764"
       }
+    ],
+    "12.02.01": [
+      {
+        "cycle": "5367f3ff7204483b973a7899d5c6cc02",
+        "digest": "3dff3ec81e7f20f365590580519c31b723857ee1c75e519bf6d890f7fd2438bc",
+        "recorded_at": "2026-09-19T23:32:43+00:00",
+        "head": null
+      }
+    ],
+    "12.02.02": [
+      {
+        "cycle": "0029d2a569284681aaeca47c634d79fb",
+        "digest": "b236ee48682e4c61a07904cfc03ac0a67f1c7e07a05468d702722371371ba0e2",
+        "recorded_at": "2026-09-19T23:43:54+00:00",
+        "head": null
+      }
+    ],
+    "12.02.03": [
+      {
+        "cycle": "eccd4be98dfc4f498e0d816c74edddf9",
+        "digest": "4d406c1878b950b63e9946ac1f0b12621c991997132aac38b37b02cbc8fdc7b9",
+        "recorded_at": "2026-09-19T23:46:45+00:00",
+        "head": null
+      }
+    ],
+    "12.02": [
+      {
+        "cycle": "1197a9ed2c3f4ec6a095a346018dc416",
+        "digest": "1ebb3bc39f473bf4b1e5103b933bf60483f66019e2f5d31fe1ad39c047355206",
+        "recorded_at": "2026-09-19T23:46:47+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -1252,6 +1299,102 @@
       "digest": "cf2a898ed74e8baf5ce9c9bf614bc44bbc1be71c92a57870b93ff4a91da12dcf",
       "request_id": "native-clean-environment-qualification",
       "recorded_at": "2026-09-19T20:30:49+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "069cfc349be2407495fe22f4ba391069",
+      "task": "12.02.01",
+      "message": "Confirmed on pristine 0.20.0: an editor draft naming parent alias bucket silently publishes parent 01.02 when the alias originally resolved to 01.01 and is reassigned while the draft is open. The real CLI reproduction succeeds incorrectly; targeted audit has 23 tests, 12 failing pre-fix expectations spanning alias conflict classification and the three planned performance guards. Retained verification/0.20.1/pre-fix-audit.log; unaffected edge-cycle and independent-dependency tests pass.\n",
+      "digest": "dc8404ad4da743ac779abdc4d1ab09bd859578d8eee7ef7c108d6defb88ef069",
+      "request_id": null,
+      "recorded_at": "2026-09-19T23:18:52+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "8d50a725d6004241852f7b14665a15e1",
+      "task": "12.02.02",
+      "message": "Source audit identifies repeated full-string copies per batch metadata replacement, per-completed-item effective-dependency rescans even for parent-only edits, and unbounded indentation in generated TODO plus human tree output. Added deterministic copied-character and output-size guards before implementation; deep presentation is the target, not a restriction on parentage depth. Wall-clock comparisons will be run after test jobs finish.\n",
+      "digest": "49f2cdd7b44ccb01d4e53b249a415d9a960ba97c1fa54e2f4d38f3dbf779e53d",
+      "request_id": null,
+      "recorded_at": "2026-09-19T23:18:53+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "4e406a07912f4ff6b85a683d87633ae1",
+      "task": "12.02.01",
+      "message": "Repair complete in source: editor revisions retain the selected parent reference and canonical live identity; changed/missing references fail as parent-specific conflicts and preserve reviewed drafts. Unrelated parent prose remains admissible, and current-forest cycles still reject under the lock. All 24 final audit tests and all 50 inherited hierarchy tests pass, including the extended public CLI scenario reused by installed-wheel qualification. Full-suite qualification remains pending.\n",
+      "digest": "fa7712b47869b6207fd51e4211b30c04301dc1f81212fa6b13e109904272f802",
+      "request_id": null,
+      "recorded_at": "2026-09-19T23:23:16+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "e1e0d011054743cc8a7da0cac89ac95c",
+      "task": "12.02.01",
+      "message": "Independent model evidence: verification/0.20.1/parent-models.json checks all 7,776 five-node parent maps (1,296 acyclic accepted; 6,480 cyclic rejected with valid witnesses), plus a 100,001-node child-first chain, cycle and clear-edge recovery without changing recursion limits. Self-edge transcript confirms real CLI detach/re-attach preserves dependencies and rejects a cyclic addition without managed-file writes. Full pristine/source suites are still running; no qualification is claimed yet.\n",
+      "digest": "36ed136c159aa217f26de42704c39053ceede3c23788a3605846e9121187fe48",
+      "request_id": null,
+      "recorded_at": "2026-09-19T23:30:22+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "f5e39f4563864d24946d38ec0f076629",
+      "task": "12.02.03",
+      "message": "The deliverable 0.20.1 wheel was built from an actual extracted source distribution, with all 184 maintained input hashes/modes checked in the sdist and every package payload checked against the build source. Offline installation into a fresh venv used no source PYTHONPATH. The installed 29-command hierarchy scenario passed add/clear/re-add, cyclic refusal, independent dependencies, archive/restore, strict generated/evidence checking and the editor parent-alias conflict. Evidence: verification/0.20.1/delivery-wheel/result.json and source-inputs.json. The build source precedes audit completion records; final bundle payload identity will be checked separately. Full pristine and frozen-source suites remain in progress.\n",
+      "digest": "e31409ffc7b76d3da4ef092e3287b283dbc5a8fa21344550dbd441890f8e735d",
+      "request_id": null,
+      "recorded_at": "2026-09-19T23:33:32+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "85f11500d4294c1eaefba66ffe08be9d",
+      "task": "12.02.03",
+      "message": "Qualification environment adjustment: host /opt/python-hooks startup instrumentation made subprocess-heavy tests unusually slow. Preserve the interrupted instrumented source-row as non-acceptance evidence and rerun the identical 184-input frozen snapshot, unfiltered, in a clean Python 3.13.5 venv. The local setuptools 82.0.1 distribution was copied byte-for-byte without network access; standard-library startup remains intact. See clean-environment.json and superseded-runs.json. The untouched baseline continues independently; no tests or acceptance criteria were removed.\n",
+      "digest": "7430ea39ea9ab1c000c9c2ad3a5cc9284a17de76fcf58b428afddb030d8b5836",
+      "request_id": null,
+      "recorded_at": "2026-09-19T23:37:51+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "e07e727ac4074c5e9e202f2e72132562",
+      "task": "12.02.03",
+      "message": "Pristine baseline qualification is complete: 879/879 tests passed, zero failures, errors, skips or expected failures, on the untouched supplied 0.20.0 extraction. All 1,171 input hashes and modes still match the supplied archive manifest after execution. Reports: pristine-baseline-tests.json/.log and pristine-baseline-identity.json. The clean updated-source full row remains in progress.\n",
+      "digest": "c5707a07187cc47b3a52fe8777a5bb087c6ad6803f56105b18cde2b0f182f28e",
+      "request_id": null,
+      "recorded_at": "2026-09-19T23:40:03+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "9660bf99f1ef4eab8793422ae54740bf",
+      "task": "12.02.03",
+      "message": "Full clean-source qualification passed: 903/903 tests, zero failures/errors/skips/expected failures. All 879 baseline case IDs remain, with exactly 24 added audit tests. The platform runner verified all 184 original and copied maintained inputs unchanged before/after the suite; runtime, test and script bytes still match the working tree. See source-row-clean/result.json, unittest.json/.log, inputs.json and suite-comparison.json. Only documentation clarification and native self-tracking progress differ from the frozen source; the final delivered archive will be separately re-extracted and tested.\n",
+      "digest": "c02dd8324b2f6a7d156e02715e05279c570aea7652aafb3c3b7022d673c0b081",
+      "request_id": null,
+      "recorded_at": "2026-09-19T23:42:56+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

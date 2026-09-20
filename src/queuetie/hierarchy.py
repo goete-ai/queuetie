@@ -80,3 +80,21 @@ def tree_status(tracker, root=None):
                      'optional': task.group in tracker.optional_groups})
     return {'view': 'tree', 'root': root, 'items': rows, 'total': len(rows),
             'roots': [r['task'] for r in rows if r['depth'] == 0]}
+
+
+# Presentation only, never a limit on stored parentage or iterative traversal.
+# Repeating all ancestor indentation for N items in a chain emits O(N**2) spaces,
+# including on every mutation that regenerates TODO. Keep shallow output intact;
+# deeper rows name their exact depth and parent instead of silently flattening.
+MAX_TEXT_INDENT_DEPTH = 16
+
+
+def text_tree_layout(depth, parent):
+    """Return bounded indentation plus an exact annotation for compacted rows.
+
+    A subtree's depth is relative to its requested root, matching tree JSON.
+    The parent remains the actual canonical identity in the full forest.
+    """
+    indent = '  ' * min(depth, MAX_TEXT_INDENT_DEPTH)
+    annotation = f' (depth {depth}; parent {parent})' if depth > MAX_TEXT_INDENT_DEPTH else ''
+    return indent, annotation

@@ -2,5 +2,5 @@
 from .errors import TaskError
 from .tracker import Tracker
 
-__version__ = '0.20.0'
+__version__ = '0.20.1'
 __all__ = ['TaskError', 'Tracker', '__version__']

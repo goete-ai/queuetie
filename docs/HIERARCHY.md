@@ -43,8 +43,23 @@ set, validating the complete proposed forest before replacing the catalogue.
 `--clear-parent` makes that set roots. These options are mutually exclusive and
 are not sequence-container fields. Dry runs use the same validation and do not
 write, reserve IDs or launch an editor. A parent-only edit leaves task-state and
-completion-journal bytes unchanged. Existing editor-revision and publication
-conflict checks remain in force.
+completion-journal bytes unchanged. Repeating the same successful assignment or
+clear is a byte-and-mtime no-op when generated views are fresh. A first clear may
+normalize an explicitly stored `"parent": null` by omitting that key; both
+representations mean a root.
+
+Adding or replacing an edge can fail with a reported parent cycle. Self-parenting
+and longer cycles reject the whole change; a rejected replacement retains the
+old parent. Clearing an edge removes only that relationship, not either item or
+its descendants, and cannot create a parent cycle.
+
+An external editor may stay open while another process writes. The parent
+operand and its canonical identity are bound when the editor starts. If that
+binding disappears or changes before publication, queuetie rejects the operation
+as a `conflict` and keeps the draft rather than silently choosing a different
+parent. Unrelated parent prose edits remain allowed. The final current forest
+is still validated under the writer lock. Existing target-editor revision and
+publication conflict checks remain in force.
 
 ## Two independent graphs
 
@@ -101,6 +116,15 @@ its first row has relative depth zero but retains its actual parent ID. Sibling
 and root ordering is stable catalogue order, never priority or execution order.
 Tree mode cannot combine with inventory filters, other item views or `--sequence`.
 
+Human trees and the generated organizational hierarchy indent normally through
+depth 16. Beyond that, indentation stays at 32 spaces and **every** deeper row
+adds `(depth N; parent ID)`. This avoids quadratic indentation expansion when a
+long chain regenerates TODO on every mutation. No rows or edges are omitted; the
+annotation disambiguates parents and siblings. This is a presentation boundary,
+not a depth restriction on the model. Subtree depths are relative to the selected
+root; canonical parent IDs remain absolute. JSON retains exact numeric depths
+and its original flat shape.
+
 Under `--json`, the `data` object has `view: "tree"`, `root`, `roots`, `total` and
 an `items` array. Each row has `task`, `title`, `parent`, immediate `children`,
 relative `depth`, `state` and `optional`. The result is a **flat preorder**, not
@@ -136,9 +160,13 @@ Use `add_task(..., parent="01.01")`,
 `Tracker.parents`, `Tracker.children`, and `Tracker.depths` hold the validated
 live indexes, separate from `Tracker.edges`. `Tracker.tree(root=None)` returns
 the same detached data as the CLI. The parent-index validation is O(V) time and
-space because each of V items has at most one parent. Indented text output can
-naturally be larger for deep trees; flat JSON avoids repeated indentation of
-ancestor chains.
+space because each of V items has at most one parent. Text output uses bounded
+indentation and exact annotations for deeper rows;
+flat JSON avoids presentation indentation entirely. Batch text construction
+copies each untouched source span once after ordering replacements. Parent-only
+edits do not rescan completed-work prerequisites, but all loads and proposals
+still validate both independent graphs in full; no stale cross-call graph cache
+is introduced.
 
 ## Regression coverage
 
@@ -150,3 +178,20 @@ restoration, parent-aware comparison, shell suggestions and all independent
 scheduling boundaries. `tests/hierarchy_scenario.py` is shared by the source CLI
 acceptance and the isolated installation test, whose wheel is built from the
 actual source distribution. Existing regressions are retained.
+
+## 0.20.1 audit and reproducible performance evidence
+
+`tests/test_parent_audit.py` retains the editor alias-race reproductions and
+uses deterministic copied-character/output-size guards instead of flaky timing
+thresholds. It also exercises randomized additions/replacements/removals against
+an independent cycle model, write-free rejection/preview, no-op retries, detached
+ancestor subtrees and mixed parent/dependency edits on completed joint work.
+The shared installed CLI scenario replays the parent alias conflict and verifies
+that the reviewed draft survives without publishing the unreviewed edge.
+
+Run `python scripts/benchmark_hierarchy.py --output /tmp/parent-benchmark.json`.
+Use `--source-root /path/to/another/source` to measure the same script and fixtures
+against an earlier release. All mutations occur in disposable temporary projects;
+wall times are local observations, while the regression tests enforce structural
+work bounds. See `docs/PARENT-AUDIT-0201.md` and `verification/0.20.1/` for the
+retained baseline, source qualification, measurements and self-tracking transcript.

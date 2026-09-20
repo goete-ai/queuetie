@@ -1090,3 +1090,35 @@ Replace the Neovim project tracker shim with reusable opt-in queuetie capabiliti
 
 Support one optional live parent per task at arbitrary depth. Keep the organizational forest independent of dependency/sequence/gate scheduling. Prevent self and indirect parenthood cycles on all loads and writes; handle batch, alias, editor, concurrent, preview and recovery paths. Expose parent/children/depth and a tree/subtree view without recursive JSON. Preserve legacy dotted IDs, exact archived metadata and independent completion/deferral semantics; refuse orphaning removals and validate restoration. Verify inherited and added tests, actual source and installed CLI workflows, source integrity and a complete downloadable bundle. Record implementation and execution evidence without closing independent 07.01/G07.1 platform acceptance.
 
+<a id="todo-12-02"></a>
+
+- [x] **12.02 — Audit and optimize independent parent edges with self-hosted evidence**
+
+<!-- task: {"requires": ["12.02.01", "12.02.02", "12.02.03"], "after": [], "priority": 100, "unit": null} -->
+
+Use queuetie itself to track this audit. Verify explicit parent assignment, replacement and clearing, cycle rejection without writes, arbitrary-depth forests and independent dependency scheduling. Find and reproduce correctness defects; optimize measured hierarchy-related hotspots without weakening validation, transactional publication or lifecycle safety. Deliver complete sources, tests, documentation and retained evidence. Leave 07.01 and G07.1 open until their external platform evidence is available.
+
+<a id="todo-12-02-01"></a>
+
+- [x] **12.02.01 — Repair editor parent-identity conflicts and audit edge correctness**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "parent": "12.02"} -->
+
+Reproduce parent alias retargeting during add/edit editor sessions. Preserve the intended parent identity through optimistic concurrency checks while allowing unrelated changes. Test add, replace, clear, self/indirect cycles, aliases, batch edits, dry runs, read-only rejection, and dependency independence. Retain failing baseline evidence and passing regression tests.
+
+<a id="todo-12-02-02"></a>
+
+- [x] **12.02.02 — Optimize hierarchy editing and deep-tree presentation**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "parent": "12.02"} -->
+
+Measure and remove repeated full-catalogue copies in batch editing and unnecessary completed-dependency scans for organizational-only changes. Bound indentation expansion in generated and human hierarchy views without imposing a model depth limit or truncating nodes. Retain stable order, exact depth/parent information and full validation; record before/after timings and output sizes with reproducible benchmarks and deterministic regression coverage.
+
+<a id="todo-12-02-03"></a>
+
+- [x] **12.02.03 — Qualify and bundle the parent-edge audit release**
+
+<!-- task: {"requires": ["12.02.01", "12.02.02"], "after": [], "priority": 100, "unit": null, "parent": "12.02"} -->
+
+Run the untouched inherited baseline, all runnable updated tests and exact source-bundle verification, installed-wheel and wrapper coverage. Record actual platform scope and counts, keep unrelated platform acceptance open, update hierarchy documentation and changelog, complete tracked work only with supporting evidence, and deliver source/tests/docs/evidence plus checksums.
+

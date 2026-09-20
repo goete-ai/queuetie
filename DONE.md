@@ -970,3 +970,47 @@ in the ZIP whose hash it verifies. Independent macOS/minimum-Python acceptance
 07.01/G07.1 remains open; no remote publication is claimed.
 <!-- /task-completion: 12.01 cycle=54b9247400a14edca47d7165e945aab3 9f87b6b4532b15b3d9de9f456dd534820bcd8d9c906f72341b43b35be1434d2c -->
 
+<a id="todo-12-02-01"></a>
+## 12.02.01 — Repair editor parent-identity conflicts and audit edge correctness
+
+### Completion recorded 2026-09-19T23:32:43+00:00
+
+Canonical task: [12.02.01](TASKS.md#todo-12-02-01). Recorded without Git history.
+
+<!-- task-completion: 12.02.01 cycle=5367f3ff7204483b973a7899d5c6cc02 3dff3ec81e7f20f365590580519c31b723857ee1c75e519bf6d890f7fd2438bc -->
+Implemented and verified: EditorRevision retains the selected parent operand and canonical live identity, rechecked under the publication lock before resolving a new edit edge. A retargeted/disappearing parent alias or removed parent now raises a parent-specific conflict and retains the draft; unrelated parent prose changes are accepted, and final current-forest cycle validation remains mandatory. Existing edit --parent and --clear-parent operations were verified for add/replace/detach, cycle witnesses, write-free previews/rejections, retries, subtree preservation and unchanged independent dependencies. Evidence: pre-fix-audit.log retains 12 expected baseline failures; focused-final.json reports 24/24 passing tests; hierarchy-regressions.json reports 50/50 passing inherited hierarchy tests; parent-models.json verifies all 7,776 five-node maps plus a 100,001-node chain/cycle; self-edge-checks.json records real self-catalogue edge operations. The full-suite and artifact qualification remain tracked independently under 12.02.03; no external platform acceptance is claimed.
+<!-- /task-completion: 12.02.01 cycle=5367f3ff7204483b973a7899d5c6cc02 3dff3ec81e7f20f365590580519c31b723857ee1c75e519bf6d890f7fd2438bc -->
+
+<a id="todo-12-02-02"></a>
+## 12.02.02 — Optimize hierarchy editing and deep-tree presentation
+
+### Completion recorded 2026-09-19T23:43:54+00:00
+
+Canonical task: [12.02.02](TASKS.md#todo-12-02-02). Recorded without Git history.
+
+<!-- task-completion: 12.02.02 cycle=0029d2a569284681aaeca47c634d79fb b236ee48682e4c61a07904cfc03ac0a67f1c7e07a05468d702722371371ba0e2 -->
+Implemented three general optimizations without weakening final graph validation: join ordered catalogue spans once rather than recopying the full source per field; skip completed-prerequisite comparison only when requires/after/unit are unchanged; cap human/generated indentation at 16 levels and annotate every deeper row with exact depth and parent, without truncating nodes or limiting the model. Deterministic copied-character/output-size regressions and mixed dependency-edit safety tests pass in the 903-test clean source suite. Same-script, same-interpreter before/after benchmarks ran after the full test jobs completed. At 6,000 items, median batch text assembly changed from 0.731608s to 0.033639s (21.75x); the completed-joint-unit public parent-edit stress case from 6.748336s to 0.375054s (17.99x). Deep TODO output changed from 36,637,173 to 1,006,388 bytes (97.25% smaller); human tree output from 36,183,837 to 553,047 bytes (98.47% smaller). Batch output hashes match at 1,000/3,000/6,000 items. These are local isolated/public-API stress measurements, not general CLI latency promises. Evidence: benchmark-before.json, benchmark-after.json, benchmark-comparison.json, benchmark-execution.json and scripts/benchmark_hierarchy.py.
+<!-- /task-completion: 12.02.02 cycle=0029d2a569284681aaeca47c634d79fb b236ee48682e4c61a07904cfc03ac0a67f1c7e07a05468d702722371371ba0e2 -->
+
+<a id="todo-12-02-03"></a>
+## 12.02.03 — Qualify and bundle the parent-edge audit release
+
+### Completion recorded 2026-09-19T23:46:45+00:00
+
+Canonical task: [12.02.03](TASKS.md#todo-12-02-03). Recorded without Git history.
+
+<!-- task-completion: 12.02.03 cycle=eccd4be98dfc4f498e0d816c74edddf9 4d406c1878b950b63e9946ac1f0b12621c991997132aac38b37b02cbc8fdc7b9 -->
+Qualified the delivered implementation: untouched 0.20.0 baseline 879/879 and frozen clean 0.20.1 source 903/903 passed with no failures/errors/skips; all inherited case IDs, test modules, fixtures and prior evidence are preserved. Verified the actual sdist-built installable wheel and its source-free 29-command parent workflow. Exact preclosure ZIP 928f254aedbad8d533142cd9da91415f81343f62c34c084834145ce2a36159a8 passed all 1,228 member hashes/sizes/modes, 138 qualified runtime/test/script input identities, fresh wrapper bootstrap/reuse, strict self-check, and real release/hierarchy scenarios without changing packaged inputs. Reports: QUALIFICATION.md, source-row-clean/, delivery-wheel/, preclosure/result.json, suite-comparison.json and benchmark records. Documented the parent-identity repair, explicit add/clear edge operations, independent dependencies, bounded rendering and measured optimization limits. The final closure-bearing archive receives an additional full exact-ZIP test run, with its receipt external to avoid circular checksums. Existing 07.01/G07.1 platform acceptance remains open.
+<!-- /task-completion: 12.02.03 cycle=eccd4be98dfc4f498e0d816c74edddf9 4d406c1878b950b63e9946ac1f0b12621c991997132aac38b37b02cbc8fdc7b9 -->
+
+<a id="todo-12-02"></a>
+## 12.02 — Audit and optimize independent parent edges with self-hosted evidence
+
+### Completion recorded 2026-09-19T23:46:47+00:00
+
+Canonical task: [12.02](TASKS.md#todo-12-02). Recorded without Git history.
+
+<!-- task-completion: 12.02 cycle=1197a9ed2c3f4ec6a095a346018dc416 1ebb3bc39f473bf4b1e5103b933bf60483f66019e2f5d31fe1ad39c047355206 -->
+Accepted the scoped parent-edge audit after explicit completion of 12.02.01, 12.02.02 and 12.02.03. Queuetie itself tracked definitions, independent requires edges, organizational parents, selections, progress notes and completion evidence through its public CLI. Parent add/replace/clear and cycle refusal are verified independently of dependency scheduling; the editor parent-alias race is fixed. General batch-copy, completed-claim comparison and deep-output costs were reduced with preserved full graph validation. The inherited 879-test baseline and updated 903-test suite pass, as do model/deep-tree, actual installed-wheel and exact preclosure-package checks. See verification/0.20.1/QUALIFICATION.md and workflow.jsonl. The final exact-delivery receipt is supplied beside the archive. All 60 inherited task definitions and 990 prior evidence files are unchanged; 07.01 and G07.1 remain open without invented macOS or minimum-Python results.
+<!-- /task-completion: 12.02 cycle=1197a9ed2c3f4ec6a095a346018dc416 1ebb3bc39f473bf4b1e5103b933bf60483f66019e2f5d31fe1ad39c047355206 -->
+

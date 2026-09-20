@@ -22,6 +22,16 @@ macOS rows have not run here; a configured CI matrix is not a passing result.
 Task 07.01 and final release gate G07.1 remain pending. Optional Group 90 is not
 part of required acceptance.
 
+## Parent-edge audit in 0.20.1
+
+Parent edges can be added/replaced with `edit CHILD --parent PARENT` and removed
+with `edit CHILD --clear-parent`; cycle rejection and dependencies remain
+independent. This patch fixes parent-alias reassignment during editor sessions,
+reduces batch-edit copying and organizational-edit overhead, and makes deep
+text trees compact without limiting stored depth or omitting items. The source
+tracks this work with queuetie task 12.02 and its children. See the
+[audit and measurement guide](docs/PARENT-AUDIT-0201.md).
+
 ## Organizational parentage in 0.20.0
 
 Items now have explicit, cycle-safe parents at arbitrary depth, independently of
@@ -470,7 +480,7 @@ limits, and [test results](docs/TESTING.md) for the release verification record.
 
 ## Project status and provenance
 
-This is version **0.20.0**, with one canonical command vocabulary, derived from the
+This is version **0.20.1**, with one canonical command vocabulary, derived from the
 user-supplied Projector/Plymux tracker. See [provenance](docs/PROVENANCE.md).
 No license has been selected or added; the project owner has not supplied one.
 The package is not represented as licensed open-source software.

@@ -64,9 +64,11 @@ def render_todo(self, count=None):
                 lines.append('No remaining items.' if sequence.items else 'No items yet.')
             lines.append('')
     if any(parent is not None for parent in self.parents.values()):
-        from .hierarchy import walk_tree
+        from .hierarchy import walk_tree, text_tree_layout, MAX_TEXT_INDENT_DEPTH
         lines += ['', '## Organizational hierarchy', '',
                   'Parentage is organization only, not dependency or execution order. Completed parents do not complete their children.', '']
+        if any(depth > MAX_TEXT_INDENT_DEPTH for depth in self.depths.values()):
+            lines += [f'Indentation is compact beyond depth {MAX_TEXT_INDENT_DEPTH}; every deeper row names its exact depth and parent. No items are omitted.', '']
         for root, parent in self.parents.items():
             if parent is not None or not self.children[root]:
                 continue
@@ -75,7 +77,8 @@ def render_todo(self, count=None):
                 label = 'done' if task.done else 'pending'
                 if task.group in self.optional_groups:
                     label += '; optional'
-                lines.append('  ' * depth + f'- [{ident}]({catalogue_link}#{task.anchor}) — {task.title} ({label})')
+                indent, annotation = text_tree_layout(depth, task.parent)
+                lines.append(indent + f'- [{ident}]({catalogue_link}#{task.anchor}) — {task.title} ({label})' + annotation)
     lines += ['', '## All remaining unsequenced tasks by group' if self.sequences else '## All remaining tasks by group', '',
               'The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.', '']
     groups = sorted({t.group for t in self.tasks.values() if not t.done and t.id not in self.sequence_membership})

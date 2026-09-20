@@ -256,10 +256,14 @@ def _human_dependencies(result):
 
 def _human_status(result):
     if result.get('view') == 'tree':
+        from .hierarchy import text_tree_layout, MAX_TEXT_INDENT_DEPTH
         print('Organizational tree (not dependency or execution order):')
+        if any(row['depth'] > MAX_TEXT_INDENT_DEPTH for row in result['items']):
+            print(f'Indentation is compact beyond depth {MAX_TEXT_INDENT_DEPTH}; deeper rows name their exact depth and parent. No items are omitted.')
         for row in result['items']:
             suffix = '; optional' if row['optional'] else ''
-            print('  ' * row['depth'] + f"{row['task']} — {row['title']} [{row['state']}{suffix}]")
+            indent, annotation = text_tree_layout(row['depth'], row['parent'])
+            print(indent + f"{row['task']} — {row['title']} [{row['state']}{suffix}]" + annotation)
         if not result['items']:
             print('No tasks.')
         return

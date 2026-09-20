@@ -49,6 +49,7 @@ class EditorRevision:
     config: bytes | None
     policy: bytes | None
     signature: object
+    parent_reference: tuple[str, str] | None = None
 
     def validate(self, tracker, *, operation, ident, sequence=False):
         require((tracker.root, operation, ident, sequence) ==
@@ -58,6 +59,15 @@ class EditorRevision:
                 'project configuration or policy changed during editor session; review before retrying', code='conflict')
         require(_signature(tracker, ident, sequence) == self.signature,
                 f'{ident or "new item"}: target changed during editor session; review the saved draft and retry', code='conflict')
+        if self.parent_reference is not None:
+            requested, expected = self.parent_reference
+            actual = tracker.aliases.get(requested, requested)
+            if actual not in tracker.tasks:
+                actual = None
+            require(actual == expected,
+                    f'{requested}: selected parent changed during editor session; review the saved draft and retry',
+                    code='conflict', details={'relationship': 'parent', 'reference': requested,
+                                              'expected_parent': expected, 'actual_parent': actual})
 
 
 @dataclass
@@ -117,6 +127,7 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
     if not sequence and operation != 'add':
         ident = tracker.resolve_id(ident)
     from .hierarchy import resolve_parent
+    requested_parent = parent
     parent = resolve_parent(tracker, parent)
     items = tracker.sequences if sequence else tracker.tasks
     if sequence:
@@ -147,8 +158,12 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
             seed = ''  # Notes neither replace descriptions nor recycle completion evidence.
         else:
             seed = items[ident].description
+    # Preserve a selected parent's identity, not its title/body or ancestor chain.
+    # An alias may be reassigned while the editor runs outside the writer lock;
+    # silently resolving it to a different item would publish an unreviewed edge.
     revision = EditorRevision(tracker.root, operation, requested_ident, sequence, tracker.config.raw,
-                              tracker.policy_bytes, _signature(tracker, requested_ident, sequence))
+                              tracker.policy_bytes, _signature(tracker, requested_ident, sequence),
+                              (requested_parent, parent) if parent is not None else None)
     directory = Path(tempfile.mkdtemp(prefix=f'queuetie-{operation}-'))
     draft = EditorDraft(directory / 'draft.md', revision)
     try:

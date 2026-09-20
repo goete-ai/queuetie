@@ -207,9 +207,18 @@ def _edited_catalogue(tracker, ids, changes):
                 value = value.replace('\n', newline)
                 replacements.append((start, task.end, newline * 2 + value + newline * 2))
     text = tracker.catalogue_text
-    for start, end, value in sorted(replacements, reverse=True):
-        text = text[:start] + value + text[end:]
-    return text
+    if not replacements:
+        return text
+    # All offsets address the same immutable catalogue. Copy each untouched span
+    # once instead of rebuilding the entire string for every changed field.
+    # Construction is O(source + output) after O(K log K) ordering of K edits.
+    parts, cursor = [], 0
+    for start, end, value in sorted(replacements):
+        require(cursor <= start <= end <= len(text), 'overlapping catalogue edit spans')
+        parts.extend((text[cursor:start], value))
+        cursor = end
+    parts.append(text[cursor:])
+    return ''.join(parts)
 
 
 def edit_task(root, ident, *, also=(), changes=None, description_file=None, include_optional=False, expected_revision=None, dry_run=False):
@@ -243,9 +252,6 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
         for field in ('requires', 'after'):
             if field in changes and isinstance(changes[field], (list, tuple)):
                 changes[field] = [tracker.resolve_reference(i) for i in changes[field]]
-        if 'parent' in changes:
-            from .hierarchy import resolve_parent
-            changes['parent'] = resolve_parent(tracker, changes['parent'])
         missing = [i for i in ids if i not in tracker.tasks and i not in tracker.state.get('removed', {})]
         require(not missing, 'unknown task ' + ', '.join(missing), code='unknown_identity', details={'tasks': missing})
         removed = [i for i in ids if i in tracker.state.get('removed', {})]
@@ -253,6 +259,9 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
                 code='conflict', details={'tasks': removed})
         if expected_revision is not None:
             expected_revision.validate(tracker, operation='edit', ident=ident)
+        if 'parent' in changes:
+            from .hierarchy import resolve_parent
+            changes['parent'] = resolve_parent(tracker, changes['parent'])
         if source is not None:
             source.validate(tracker.config)
             changes['description'] = source.text
@@ -262,13 +271,18 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
         # Joint-unit changes can affect a completed peer not named in this request.
         # Do not silently invalidate a recorded claim; callers reopen the explicit
         # affected set first. Already-existing imported inconsistencies are not new edits.
-        from .impact import effective_dependencies
-        for done in tracker.done:
-            before = {e['prerequisite'] for e in effective_dependencies(tracker, done)}
-            after = {e['prerequisite'] for e in effective_dependencies(updated, done)}
-            missing = (after - before) - updated.done
-            require(not missing, f'{done}: edit would invalidate a completed claim; reopen affected work first',
-                    code='unmet_prerequisites', details={'task': done, 'blockers': sorted(missing)})
+        # Only these fields can change effective prerequisites in an item edit.
+        # The entire proposed catalogue, parent forest and dependency graph have
+        # still been validated by _updated above. Parent/title/prose/label edits
+        # cannot introduce completion prerequisites, even for large joint units.
+        if {'requires', 'after', 'unit'} & changes.keys():
+            from .impact import effective_dependencies
+            for done in tracker.done:
+                before = {e['prerequisite'] for e in effective_dependencies(tracker, done)}
+                after = {e['prerequisite'] for e in effective_dependencies(updated, done)}
+                missing = (after - before) - updated.done
+                require(not missing, f'{done}: edit would invalidate a completed claim; reopen affected work first',
+                        code='unmet_prerequisites', details={'task': done, 'blockers': sorted(missing)})
         outputs = [(updated.config.tasks, text), (updated.config.todo, updated.markdown())]
         if dry_run:
             from .preview import describe
