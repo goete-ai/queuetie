@@ -22,6 +22,17 @@ macOS rows have not run here; a configured CI matrix is not a passing result.
 Task 07.01 and final release gate G07.1 remain pending. Optional Group 90 is not
 part of required acceptance.
 
+## Organizational parentage in 0.20.0
+
+Items now have explicit, cycle-safe parents at arbitrary depth, independently of
+dependencies. Use `add --parent ID`, `edit ID --parent PARENT`,
+`edit ID --clear-parent`, and `status --tree` (or `status ID --tree`). Explicit
+new IDs can also have parents. Existing dotted IDs are not silently interpreted
+as relationships; establish those links explicitly without renaming tasks.
+Parent-only edits do not change readiness, completion or scheduling. See the
+[parentage guide](docs/HIERARCHY.md) for metadata, JSON output, removal/restore
+integrity, compatibility and regression coverage.
+
 ## Native automation and roadmap views in 0.19.0
 
 `next --id` is a strict, read-only automation selector distinct from the advisory
@@ -128,7 +139,7 @@ No PyPI publication is implied by this source release.
 | `init` | Create missing tracker files or adopt a catalogue without resetting it. |
 | `add [ID] --title TEXT` | Create a pending item; allocate its stable ID when omitted. |
 | `remove ID [ID ...]` | Remove explicitly named definitions, retaining history and retired IDs. |
-| `edit ID ...` | Change an existing title, description, priority, or dependency/unit metadata. |
+| `edit ID ...` | Change title, description, priority, dependency/unit metadata, or organizational parent. |
 | `note ID -m TEXT` | Append a progress observation; leave definitions, completion and scheduling unchanged. |
 | `done ID -m TEXT` | Record completion and its message, retaining the definition in TASKS. |
 | `reopen ID --reason TEXT` | Return a completion to pending; name affected completed claims with `--also`. |
@@ -166,13 +177,13 @@ directory**, rather than unexpectedly initializing an enclosing project.
 ```bash
 queuetie add --title "Write instructions"          # built-in default group is 01
 queuetie add --group 04 --title "A grouped task"   # choose a numeric group
-queuetie add --parent 04.01 --title "A child"      # numbering, not a dependency
+queuetie add --parent 04.01 --title "A child"      # stored parent, no dependency
 printf '%s\n' 'Acceptance criteria.' | queuetie add --title "Piped" --description-file -
 queuetie edit 04.01 --editor                      # explicitly edit its description
 ```
 
 IDs are allocated under the insertion lock, above live/archived/retained-anchor
-numbers. Explicit IDs, group selection, and parent selection are exclusive. The
+numbers. Explicit IDs may have a parent; `--group` cannot combine with an explicit ID or `--parent`. The
 assigned ID and optional sequence membership are returned in human/JSON output.
 Children do not inherit completion or dependencies. Read [capture and text
 inputs](docs/CAPTURE.md) for concurrent capture, stdin/file equivalence, editor
@@ -459,7 +470,7 @@ limits, and [test results](docs/TESTING.md) for the release verification record.
 
 ## Project status and provenance
 
-This is version **0.19.0**, with one canonical command vocabulary, derived from the
+This is version **0.20.0**, with one canonical command vocabulary, derived from the
 user-supplied Projector/Plymux tracker. See [provenance](docs/PROVENANCE.md).
 No license has been selected or added; the project owner has not supplied one.
 The package is not represented as licensed open-source software.

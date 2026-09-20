@@ -84,7 +84,7 @@ def suggest(words):
     elif not literal and current.startswith('-'):
         names = list(options)
         if values.get('sequence'):
-            forbidden = {'priority','requires','after','unit','clear_unit','in_sequence','group','parent',
+            forbidden = {'priority','requires','after','unit','clear_unit','clear_parent','tree','in_sequence','group','parent',
                          'include_optional','context','history','impact','dependencies','all','search','state',
                          'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label','aliases'}
             if command == 'done':
@@ -126,7 +126,13 @@ def suggest(words):
             candidates = ([i for i in tracker.tasks if i not in positional] if command == 'edit' else
                           tracker.reopen_impact(positional[0])['required_also'] if positional else [])
         elif dest in {'items','requires','after','parent'}:
-            candidates = [i for i,t in tracker.tasks.items() if dest != 'parent' or not t.gate]
+            candidates = [i for i,t in tracker.tasks.items()
+                          if dest != 'parent' or command != 'add' or positional or not t.gate]
+            if dest == 'parent' and command == 'edit':
+                from .hierarchy import walk_tree
+                targets = [tracker.resolve_id(i) for i in [*positional, *values.get('also', [])]]
+                excluded = {i for target in targets if target in tracker.tasks for i, _ in walk_tree(tracker, target)}
+                candidates = [i for i in candidates if i not in excluded]
             if dest in {'requires','after'}:
                 candidates += sorted({'G'+t.group for t in tracker.tasks.values() if t.gate})
                 candidates = [i for i in candidates if i not in positional]

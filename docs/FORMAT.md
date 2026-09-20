@@ -29,7 +29,7 @@ gate headings `### G01 — Group checks`. Group headings and unindented HTML anc
 end the preceding task description; ordinary Markdown description headings are
 allowed. Use fenced examples for reserved structural syntax.
 
-The four scheduling metadata fields are required; `labels` and `aliases` are optional
+The four scheduling metadata fields are required; `labels`, `aliases`, and `parent` are optional
 fields. Other unknown keys and duplicate JSON object keys are rejected.
 `aliases` is an ordered list of explicit, unique, case-sensitive alternate task
 tokens; absence or an empty list means no aliases. They must match
@@ -44,6 +44,15 @@ rename canonical IDs or rewrite old journal records. See
 kebab-case name. Dependencies come from explicit task/sequence metadata and automatic group gates:
 prose links never create scheduling edges. The [sequence contract](SEQUENCES.md)
 defines named ordered task lists stored in this same catalogue.
+
+## Organizational parentage
+
+Optional `parent` is a canonical live task ID or null; absence also means a root.
+It forms an arbitrary-depth, cycle-free forest validated independently of
+scheduling. Dotted IDs do not imply parents. Parentage neither adds dependencies
+nor propagates completion, priority, optional policy or deferrals. Use
+`edit ID --parent PARENT` or `--clear-parent` and inspect with `status --tree`.
+See [parentage](HIERARCHY.md) for read, mutation, archive and JSON contracts.
 
 ## Prerequisites, ordering, and gates
 

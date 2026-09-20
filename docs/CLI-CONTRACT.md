@@ -164,3 +164,17 @@ sequence field or a command alias. `status ID --context` adds nullable
 nullable `gate` (`task`, `description`, `closed`). Use the exact returned sequence
 name with `status --epoch NAME`, and the gate ID with `status ID --history`.
 Numeric epoch shorthand and parsing task titles are not part of this interface.
+
+## Organizational parentage (0.20.0)
+
+Task add/edit/status/inventory rows add `parent`, immediate `children`, and
+absolute `depth`. Archived rows retain historical `parent`, empty `children`,
+and null `depth`. The existing envelope remains version 1.
+
+`status [ID] --tree` returns `view: "tree"`, optional `root`, `roots`, `total`,
+and flat preorder `items`; rows contain `task`, `title`, `parent`, `children`,
+relative `depth`, `state`, and `optional`. This is not dependency order or a
+recursive JSON structure. Parent-cycle errors retain `invalid_data` with
+`details.relationship: "parent"` and a closed `details.cycle` witness. Invalid
+parent references supplied for writes report `unknown_identity`; orphaning
+removal reports `conflict`, not `unmet_prerequisites`. See [parentage](HIERARCHY.md).

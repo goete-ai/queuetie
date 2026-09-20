@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.20.0 — Independent organizational parentage
+
+- Persist optional canonical parent metadata. Support automatic and explicit-ID
+  child creation, alias resolution, reparenting, clearing and atomic batch edits.
+- Validate live parent references and reject self/indirect cycles independently
+  of dependencies, using linear iterative validation with no fixed depth cap.
+- Add `status --tree` and subtree inspection, flat JSON preorder, parent/children/
+  depth status fields, queue hierarchy and canonical parent links in roadmap views.
+- Preserve scheduling, sequence/gate rules, state and completion semantics.
+  Refuse orphaning removal; retain archived parents and validate parent-first restore.
+- Extend previews, comparison, editor/recovery checks and shell completion;
+  preserve legacy catalogues without inferring parents from dotted IDs.
+- Add focused deep-tree/concurrency/independence regressions and a shared actual
+  CLI acceptance scenario also executed from the source-distribution-built wheel.
+  Independent minimum-Python/macOS release acceptance remains open.
+
 ## 0.19.0 — Native strict workflows and roadmap views
 
 - Add opt-in `next` / `next --id`: declaration-order, non-skipping authorized

@@ -137,6 +137,11 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
                        if ident in tracker.sequence_membership]
         require(not memberships, 'remove items from their sequences first with edit --sequence: ' +
                 ', '.join(memberships) + '; ordering is never silently dropped')
+        children = [f'{task.id} parent {task.parent}' for task in tracker.tasks.values()
+                    if task.id not in removing and task.parent in removing]
+        require(not children, 'removal would orphan children: ' + '; '.join(children) +
+                '. Reparent or clear their parent first, or explicitly include them in the removal; no cascade is performed',
+                code='conflict', details={'relationship': 'parent', 'children': children})
         references = []
         for task in tracker.tasks.values():
             if task.id in removing:

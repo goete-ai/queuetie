@@ -138,3 +138,12 @@ Neither combines with collection filters or the other individual views.
 archived tasks. Repeat for OR, combine with search/state/group/priority for AND.
 Unknown valid labels match nothing. Labels do not feed the planner; see
 [LABELS.md](LABELS.md) for the exact set and normalization contract.
+
+## Organizational tree (0.20.0)
+
+`status --tree` shows all live organizational roots and descendants, including
+completed/optional tasks. `status ID --tree` selects one subtree. Siblings follow
+catalogue order. This view does not traverse scheduling edges and cannot combine
+with inventory filters or another item view. JSON is flat preorder with parent,
+children and depth fields, supporting arbitrarily deep forests. Normal status
+and inventory also expose parentage. See [parentage](HIERARCHY.md).

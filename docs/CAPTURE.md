@@ -48,12 +48,15 @@ queuetie check --generated --strict-evidence
 `add --parent 04.20 --title ...` allocates `04.20.01`, then `04.20.02`, etc., above
 all reserved children/descendants of that exact parent spelling. The parent must
 be a live non-gate task; a completed parent is permitted. Parent/child numbering is
-**identity organization only**, not a dependency or inherited completion. Supply
+**organization only**, not a dependency or inherited completion. In 0.20.0 this
+also persists explicit parent metadata, rather than only allocating the number. Supply
 `--requires` or use a sequence when ordering is intended. Completed group gates
 still reject additional unfinished work until explicitly reopened.
 
-Explicit ID, `--group`, and `--parent` are exclusive choices, even when a redundant
-combination would agree. Optional groups may receive new tasks without enabling
+An explicit ID can be combined with `--parent` without matching its numeric
+prefix. `--group` cannot combine with either an explicit ID or `--parent`.
+Use `edit ID --parent PARENT` to move an existing subtree or `--clear-parent`
+to make its root independent. See [parentage](HIERARCHY.md). Optional groups may receive new tasks without enabling
 them for planning or completion. The allocator never changes the optional policy.
 
 `--in-sequence NAME` appends the actual allocated ID in the same publication as

@@ -141,6 +141,13 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(str(environment), location)
             self.assertNotIn(str(SOURCE), location)
 
+            # Parentage must work from the actual source-distribution-built wheel.
+            from hierarchy_scenario import run_scenario as hierarchy_scenario
+            hierarchy = hierarchy_scenario([command], root / 'hierarchy acceptance', env=env)
+            self.assertTrue(hierarchy['passed'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/hierarchy.py', archive.namelist())
+
             # 11.04: native automation also runs from the actual sdist-built wheel.
             from native_workflow_scenario import run_scenario as native_scenario
             native = native_scenario([command], root / 'native workflow acceptance', env=env)

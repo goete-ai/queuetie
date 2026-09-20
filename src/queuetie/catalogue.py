@@ -63,6 +63,10 @@ class Task:
         return list(self.metadata.get('labels', []))
 
     @property
+    def parent(self):
+        return self.metadata.get('parent')
+
+    @property
     def group(self):
         return self.id.lstrip('G').split('.')[0]
 
@@ -116,8 +120,11 @@ def read_tasks(path, *, metadata=True, text=None):
                 value = decode_json(matches[0][1], f'{path}: {ident}: metadata')
             except TaskError as error:
                 raise TaskError(f'{ident}: malformed task metadata: {error}') from error
-            require(isinstance(value, dict) and FIELDS <= set(value) <= FIELDS | {'labels', 'aliases'},
-                    f'{ident}: metadata fields must be {sorted(FIELDS)} with optional labels and aliases')
+            require(isinstance(value, dict) and FIELDS <= set(value) <= FIELDS | {'labels', 'aliases', 'parent'},
+                    f'{ident}: metadata fields must be {sorted(FIELDS)} with optional labels, aliases and parent')
+            parent = value.get('parent')
+            require(parent is None or isinstance(parent, str) and re.fullmatch(ID, parent),
+                    f'{ident}: parent must be a canonical task ID or null')
             if 'aliases' in value:
                 from .identities import normalize_aliases
                 value['aliases'] = normalize_aliases(value['aliases'], code='invalid_data')

@@ -116,8 +116,8 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
     requested_ident = ident
     if not sequence and operation != 'add':
         ident = tracker.resolve_id(ident)
-    if parent is not None:
-        parent = tracker.resolve_id(parent)
+    from .hierarchy import resolve_parent
+    parent = resolve_parent(tracker, parent)
     items = tracker.sequences if sequence else tracker.tasks
     if sequence:
         from .sequences import SEQUENCE_ID
@@ -127,8 +127,9 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
         if not sequence:
             require(ident is None or isinstance(ident, str) and re.fullmatch(ID, ident), 'invalid numbered task ID')
             require(ident not in tracker.state.get('removed', {}), f'{ident} is a retired ID', code='conflict')
-            require(ident is None or group is None and parent is None,
-                    'explicit ID cannot be combined with group or parent')
+            require(ident is None or group is None,
+                    'explicit ID cannot be combined with group')
+            require(group is None or parent is None, 'choose group or parent, not both')
             if ident is None:
                 from .allocation import allocate_id
                 allocate_id(tracker, group=group, parent=parent)  # validate selectors; do not reserve

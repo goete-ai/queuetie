@@ -329,6 +329,11 @@
       "task": "G09.1",
       "reason": "Run the complete repaired-source suite including final closed-output-pipe regressions and installed integration.",
       "at_commit": null
+    },
+    {
+      "task": "12.01",
+      "reason": "Implement the requested independent organizational parentage.",
+      "at_commit": "17400f89953ee7ffd89b061a1a51f26cc79c5242"
     }
   ],
   "removed": {},
@@ -810,6 +815,14 @@
         "digest": "6a55461f764d06f178cb3ee8b404493f88c5641ef9e49dbd3bb0e9826aa66f9b",
         "recorded_at": "2026-09-19T20:37:13+00:00",
         "head": null
+      }
+    ],
+    "12.01": [
+      {
+        "cycle": "54b9247400a14edca47d7165e945aab3",
+        "digest": "9f87b6b4532b15b3d9de9f456dd534820bcd8d9c906f72341b43b35be1434d2c",
+        "recorded_at": "2026-09-19T22:52:22+00:00",
+        "head": "f1b7f063a3b654e06719ef1332f0e974d0ecf764"
       }
     ]
   },

@@ -367,3 +367,15 @@ A consumer closing a pipe cannot leave a buffered failure for interpreter
 shutdown. Only an output descriptor whose flush reports BrokenPipe is redirected;
 no global SIGPIPE policy is installed. Accepted mutations are never replayed or
 rolled back because a consumer stopped reading their response.
+
+## Organizational parentage (0.20.0)
+
+`hierarchy.py` validates and indexes optional `parent` pointers separately from
+`Tracker.edges`. Iterative parent-chain walks take O(V) time/space and report
+actual cycle witnesses, without recursion-limit modifications. The flat tree
+response has detached child lists and numeric depth rather than recursive JSON.
+Loaded catalogues and final proposed edits share validation. Existing writer
+locking prevents concurrent opposite reparenting from committing a cycle.
+Removal refuses live orphans; archived parent metadata is historical until
+restoration revalidates it. No hierarchy index is persisted in state, used by
+the scheduler, or used as a completion roll-up. See [parentage](HIERARCHY.md).

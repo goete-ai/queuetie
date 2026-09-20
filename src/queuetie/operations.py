@@ -180,6 +180,11 @@ def _edited_catalogue(tracker, ids, changes):
         for field in ('priority', 'requires', 'after', 'unit'):
             if field in changes:
                 metadata[field] = changes[field]
+        if 'parent' in changes:
+            if changes['parent'] is None:
+                metadata.pop('parent', None)
+            else:
+                metadata['parent'] = changes['parent']
         if 'aliases' in changes:
             if changes['aliases']:
                 metadata['aliases'] = list(changes['aliases'])
@@ -216,7 +221,7 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
     """
     ids = _edit_targets(ident, also)
     changes = deepcopy(dict(changes or {}))
-    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit', 'labels', 'aliases'},
+    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent'},
             'unknown editable field')
     if 'aliases' in changes:
         changes['aliases'] = normalize_aliases(changes['aliases'])
@@ -238,6 +243,9 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
         for field in ('requires', 'after'):
             if field in changes and isinstance(changes[field], (list, tuple)):
                 changes[field] = [tracker.resolve_reference(i) for i in changes[field]]
+        if 'parent' in changes:
+            from .hierarchy import resolve_parent
+            changes['parent'] = resolve_parent(tracker, changes['parent'])
         missing = [i for i in ids if i not in tracker.tasks and i not in tracker.state.get('removed', {})]
         require(not missing, 'unknown task ' + ', '.join(missing), code='unknown_identity', details={'tasks': missing})
         removed = [i for i in ids if i in tracker.state.get('removed', {})]
@@ -282,7 +290,8 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
     labels = normalize_labels(labels)
     aliases = normalize_aliases(aliases)
     automatic = ident is None
-    require(automatic or group is None and parent is None, 'explicit ID cannot be combined with group or parent')
+    require(automatic or group is None, 'explicit ID cannot be combined with group')
+    require(group is None or parent is None, 'choose group or parent, not both')
     require(automatic or isinstance(ident, str) and re.fullmatch(ID, ident),
             'ID must use a stable numbered form such as 01.01, 01.01.1, or G01.1')
     title = _title(title)
@@ -295,8 +304,8 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         tracker.include_optional = include_optional
         if expected_revision is not None:
             expected_revision.validate(tracker, operation='add', ident=ident)
-        if parent is not None:
-            parent = tracker.resolve_id(parent)
+        from .hierarchy import resolve_parent
+        parent = resolve_parent(tracker, parent)
         requires = [tracker.resolve_reference(i) for i in requires]
         after = [tracker.resolve_reference(i) for i in after]
         if automatic:
@@ -310,6 +319,8 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         description = _description(description)
         priority = tracker.config.defaults['priority'] if priority is None else priority
         metadata = {'requires': list(requires), 'after': list(after), 'priority': priority, 'unit': unit}
+        if parent is not None:
+            metadata['parent'] = parent
         if labels:
             metadata['labels'] = labels
         if aliases:

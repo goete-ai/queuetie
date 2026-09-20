@@ -1080,3 +1080,13 @@ Close after 11.01 through 11.04 have passed scoped criteria, the project adapter
 
 Replace the Neovim project tracker shim with reusable opt-in queuetie capabilities and project configuration. Preserve default clients, evidence-first lifecycle recovery and historic Neovim requirements.
 
+## 12 — Tasks
+
+<a id="todo-12-01"></a>
+
+- [x] **12.01 — Add cycle-safe organizational parentage independent of dependencies**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+Support one optional live parent per task at arbitrary depth. Keep the organizational forest independent of dependency/sequence/gate scheduling. Prevent self and indirect parenthood cycles on all loads and writes; handle batch, alias, editor, concurrent, preview and recovery paths. Expose parent/children/depth and a tree/subtree view without recursive JSON. Preserve legacy dotted IDs, exact archived metadata and independent completion/deferral semantics; refuse orphaning removals and validate restoration. Verify inherited and added tests, actual source and installed CLI workflows, source integrity and a complete downloadable bundle. Record implementation and execution evidence without closing independent 07.01/G07.1 platform acceptance.
+

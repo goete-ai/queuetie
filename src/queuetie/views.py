@@ -114,6 +114,10 @@ def render_views(tracker, files):
                 lines.extend([task.description, ''])
             if task.metadata.get('aliases'):
                 lines.extend(['Aliases: ' + ', '.join('`' + a + '`' for a in task.metadata['aliases']) + '.', ''])
+            if task.parent is not None:
+                parent = tracker.tasks[task.parent]
+                lines.extend(['Organizational parent: [' + parent.id + '](' +
+                              _link(config, 'tasks', path, parent.anchor) + '). No implied dependency.', ''])
             lines.extend(['[Canonical definition](' + _link(config, 'tasks', path, task.anchor) + ').', ''])
             if gate:
                 lines.extend([f'Closing gate: `{task.id}` — {"closed" if task.done else "pending"}.', ''])

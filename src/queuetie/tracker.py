@@ -45,6 +45,8 @@ class Tracker:
         except (OSError, UnicodeError) as error:
             raise TaskError(f'TASKS.md: {error}') from error
         self.tasks = read_tasks(self.config.tasks, text=self.catalogue_text)
+        from .hierarchy import index_parents
+        self.parents, self.children, self.depths = index_parents(self.tasks)
         self.include_optional = include_optional
         path = self.config.state
         require(state is not None or path.exists(), f'{path.name} is missing; initialize it with queuetie init')
@@ -333,6 +335,7 @@ class Tracker:
         task = self.tasks[ident]
         return {'task': ident, 'title': task.title, 'complete': task.done,
                 'enabled': self.enabled(ident), 'priority': task.metadata['priority'],
+                'parent': task.parent, 'children': list(self.children[ident]), 'depth': self.depths[ident],
                 'unit': task.key, 'members': list(self.units[task.key]),
                 'dependencies': [{'task': target, 'kinds': list(kinds), 'complete': target in self.done}
                                  for target, kinds in self.edges[ident].items()],
@@ -363,6 +366,7 @@ class Tracker:
                      'items': list(sequence.items), 'gate': None if gate is None else
                      {'task': gate.id, 'description': gate.description, 'closed': gate.done}}
         return {'task': ident, 'head': self.head, 'catalogue': str(self.config.tasks),
+                'parent': task.parent, 'children': list(self.children[ident]), 'depth': self.depths[ident],
                 'sequence_context': epoch,
                 'unit': task.key, 'members': members, 'group_context': context,
                 'documents': documents, 'blockers': self.blockers(task.key),
@@ -414,6 +418,10 @@ class Tracker:
             return self._task_context(ident)
         from .inventory import item_record
         return item_record(self, ident)
+
+    def tree(self, root=None):
+        from .hierarchy import tree_status
+        return tree_status(self, root)
 
     def inventory(self, *, search=None, states=(), groups=(), labels=(), min_priority=None,
                   max_priority=None, sort='catalogue', limit=None, offset=0):

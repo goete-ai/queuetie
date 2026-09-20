@@ -301,3 +301,12 @@ checks shared strict decoding and JSON CLI failures without publication.
 record traversal, legacy/CRLF evidence, notes, lifecycle and reopening cutoffs.
 `input_integrity_scenario.py` runs from the source CLI, fresh wrapper and isolated
 sdist-built wheel. See [review and measurement details](HARDENING-017.md).
+
+## Parentage regressions (0.20.0)
+
+`python3 scripts/test.py --pattern test_hierarchy.py` exercises the independent
+organizational forest, including 2,501-item deep chains/cycles, a 1,301-item CLI
+workflow, concurrency, preservation, archives and scheduling independence.
+`tests/hierarchy_scenario.py` runs through the source CLI and the actual isolated
+sdist-built wheel in `test_distribution.py`. Focused execution is not a substitute
+for complete discovery. Version-specific evidence is in `verification/0.20.0/`.

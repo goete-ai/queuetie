@@ -63,6 +63,19 @@ def render_todo(self, count=None):
             if not pending:
                 lines.append('No remaining items.' if sequence.items else 'No items yet.')
             lines.append('')
+    if any(parent is not None for parent in self.parents.values()):
+        from .hierarchy import walk_tree
+        lines += ['', '## Organizational hierarchy', '',
+                  'Parentage is organization only, not dependency or execution order. Completed parents do not complete their children.', '']
+        for root, parent in self.parents.items():
+            if parent is not None or not self.children[root]:
+                continue
+            for ident, depth in walk_tree(self, root):
+                task = self.tasks[ident]
+                label = 'done' if task.done else 'pending'
+                if task.group in self.optional_groups:
+                    label += '; optional'
+                lines.append('  ' * depth + f'- [{ident}]({catalogue_link}#{task.anchor}) — {task.title} ({label})')
     lines += ['', '## All remaining unsequenced tasks by group' if self.sequences else '## All remaining tasks by group', '',
               'The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.', '']
     groups = sorted({t.group for t in self.tasks.values() if not t.done and t.id not in self.sequence_membership})

@@ -935,3 +935,38 @@ Linux/Python 3.13.5 execution does not establish macOS/minimum-Python or Obsidia
 runtime acceptance. Independent 07.01/G07.1 remain pending.
 <!-- /task-completion: G11.1 cycle=9b4bf6d761e845539e2128769ac1ebf0 6a55461f764d06f178cb3ee8b404493f88c5641ef9e49dbd3bb0e9826aa66f9b -->
 
+<a id="todo-12-01"></a>
+## 12.01 — Add cycle-safe organizational parentage independent of dependencies
+
+### Completion recorded 2026-09-19T22:52:22+00:00
+
+Canonical task: [12.01](TASKS.md#todo-12-01). Recorded at HEAD `f1b7f063a3b654e06719ef1332f0e974d0ecf764`.
+
+<!-- task-completion: 12.01 cycle=54b9247400a14edca47d7165e945aab3 9f87b6b4532b15b3d9de9f456dd534820bcd8d9c906f72341b43b35be1434d2c -->
+Implemented optional organizational parentage in local commit f1b7f063a3b654e06719ef1332f0e974d0ecf764.
+
+Parent metadata now supports automatic and explicit-ID child creation, aliases,
+reparenting/clearing and atomic batches. Iterative forest validation rejects
+self/indirect cycles independently of dependency/sequence/gate scheduling; no
+fixed depth or recursion-limit adjustment is used. Tree/subtree output, status,
+comparison, previews, generated views, editor checks and shell completion expose
+the relationship. Completion, deferral, readiness and selection remain
+independent. Orphaning removal is refused and archived definitions preserve
+parentage for validated parent-first restore. Legacy dotted IDs are not inferred.
+
+Original 0.19.0 suite: 829/829 passed. Updated source suite: 879/879 passed,
+including 50 new hierarchy tests, no failures/errors/skips. The actual
+sdist-built, offline-installed wheel passed the shared hierarchy scenario;
+2,501-item catalogue, 1,301-item CLI and 100,001-item direct-index probes passed.
+All inherited tests are retained; the distribution test only adds coverage.
+Maintained input hashes matched across the full source run. A complete source
+snapshot passed manifest/member verification before this completion was recorded.
+
+Evidence and implementation details: verification/0.20.0/QUALIFICATION.md,
+verification/0.20.0/candidate-clean.json, verification/0.20.0/suite-comparison.json,
+verification/0.20.0/deep-index-probe.json and docs/HIERARCHY.md. Final exact-archive
+qualification is retained externally alongside the delivered ZIP, not embedded
+in the ZIP whose hash it verifies. Independent macOS/minimum-Python acceptance
+07.01/G07.1 remains open; no remote publication is claimed.
+<!-- /task-completion: 12.01 cycle=54b9247400a14edca47d7165e945aab3 9f87b6b4532b15b3d9de9f456dd534820bcd8d9c906f72341b43b35be1434d2c -->
+

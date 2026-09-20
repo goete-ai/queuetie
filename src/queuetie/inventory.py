@@ -26,6 +26,7 @@ def item_record(tracker, ident: str) -> dict:
         return {'task': ident, 'title': task.title, 'description': task.description,
                 'state': 'removed', 'status': 'removed', 'complete': entry['complete'],
                 'current_complete': None, 'group': task.group, 'gate': task.gate,
+                'parent': task.parent, 'children': [], 'depth': None,
                 'priority': task.metadata['priority'], 'metadata': deepcopy(task.metadata), 'labels': task.labels,
                 'unit': task.key, 'members': [], 'sequence': None, 'position': None,
                 'optional': task.group in tracker.optional_groups, 'enabled': False,
