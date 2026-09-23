@@ -356,3 +356,27 @@ The existing normalized-label context test now checks ASCII-escaped source JSON
 and independently decodes it back to `café`; human/structured label assertions
 remain unchanged. This is the explicit metadata-writer encoding change required
 by 13.01, not a relaxation of the label normalization contract.
+
+
+## Atomic model authoring qualification (13.03)
+
+```bash
+python3 scripts/test.py --pattern 'test_model_authoring*.py'
+```
+
+The 47 focused cases in `test_model_authoring.py` cover add/edit/native API,
+whole-pair set/replace/clear/no-op, explicit aliases/batches and invalid target
+sets, preview before/after data and unreserved IDs, preserved CRLF/modes/prose,
+Unicode/BOM/control/delimiter strings, bounded binary/text streams and partial
+UTF-8 reads, file/stdin separation, managed aliases, nonregular inputs and clean
+errors. A real pipe barrier permits an independent writer while model input is
+blocked. Editor cases test capture-before-editor, failed/invalid drafts,
+concurrent target/configuration conflicts and no-op descriptions. Completion
+checks cover static model options and paths with spaces, without plugin imports.
+
+`model_authoring_scenario.py` is shared by two source/fresh-wrapper tests and the
+existing real sdist-built installed-wheel test. No old test is removed or weakened.
+The complete suite (not just this pattern) is the completion gate. Evidence is
+under `verification/task-13.03/`; baseline/environment attempts keep their actual
+outcomes. This task does not qualify unavailable macOS/minimum-Python rows or
+implement provider authoring policy (16.01).

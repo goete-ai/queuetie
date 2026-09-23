@@ -27,6 +27,17 @@ def _common(parser, *, suppress=False):
                         help='include explicitly optional groups in selection/planning/completion')
 
 
+class _Once(argparse.Action):
+    """An atomic model request must not silently accept last-option-wins input."""
+    def __call__(self, parser, namespace, values, option_string=None):
+        # Empty strings are supplied values too, so use a separate seen marker.
+        marker = '_seen_' + self.dest
+        if getattr(namespace, marker, False):
+            parser.error(f'{option_string} may only be supplied once')
+        setattr(namespace, marker, True)
+        setattr(namespace, self.dest, self.const if self.nargs == 0 else values)
+
+
 def _fields(parser, *, add=False):
     parser.add_argument('--title', required=add, help='single-line title')
     description = parser.add_mutually_exclusive_group()
@@ -42,6 +53,15 @@ def _fields(parser, *, add=False):
                         help='replace the task label set; pass no labels to clear; no scheduling effect')
     parser.add_argument('--aliases', nargs='*', metavar='TOKEN',
                         help='replace explicit alternate task IDs; pass no tokens to clear')
+    parser.add_argument('--model-provider', action=_Once, metavar='PROVIDER',
+                        help='provider identifier; requires one model specification source (structural validation only)')
+    model = parser.add_mutually_exclusive_group()
+    model.add_argument('--model-spec', action=_Once, metavar='SPEC',
+                       help='exact opaque Unicode model specification; replace the whole pair')
+    model.add_argument('--model-spec-file', action=_Once, metavar='FILE',
+                       help='UTF-8 model specification file, or - for stdin; preserve all text (16384 bytes maximum)')
+    model.add_argument('--clear-model', action=_Once, nargs=0, const=True, default=False,
+                       help='remove the entire model override; do not change other fields')
     unit = parser.add_mutually_exclusive_group()
     unit.add_argument('--unit', help='joint work-unit name (lowercase kebab-case)')
     if not add:
@@ -454,10 +474,17 @@ def _run(argv=None):
         if sequence:
             if not args.task:
                 parser.error('add --sequence requires a sequence name')
-            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'in_sequence', 'group', 'parent')) or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
+            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file')) or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
                 parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), and --items')
         elif args.items is not None:
             parser.error('--items requires --sequence')
+        from .model_authoring import check_model_options
+        try:
+            check_model_options(provider=args.model_provider, spec=args.model_spec,
+                                spec_file=args.model_spec_file, clear=args.clear_model,
+                                description_file=args.description_file)
+        except TaskError as error:
+            parser.error(str(error))
     if command == 'edit' and args.also:
         if sequence:
             parser.error('--also addresses tasks, not sequence containers')
@@ -497,6 +524,12 @@ def _run(argv=None):
     draft = None
     try:
         root = (args.root or (Path.cwd() if command == 'init' else discover_root())).resolve()
+        model_input = None
+        if command in {'add', 'edit'} and not sequence:
+            from .model_authoring import capture_model_input
+            model_input = capture_model_input(root, provider=args.model_provider, spec=args.model_spec,
+                                              spec_file=args.model_spec_file, clear=args.clear_model,
+                                              description_file=args.description_file)
         if getattr(args, 'editor', False):
             from .authoring import prepare_editor
             draft = prepare_editor(root, command, args.task, sequence=sequence,
@@ -548,7 +581,7 @@ def _run(argv=None):
             if args.clear_unit:
                 changes['unit'] = None
             tracker = edit_task(root, args.task, also=args.also, changes=changes, description_file=args.description_file,
-                                include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run)
+                                include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run, _model_input=model_input)
             result = ({'operation': 'edit', 'result': 'ok', 'tasks': tracker.edited_tasks,
                        'items': [tracker.status(i) for i in tracker.edited_tasks],
                        'head': tracker.head, 'current': tracker.state['current']} if args.also else
@@ -558,7 +591,7 @@ def _run(argv=None):
                                description_file=args.description_file, priority=args.priority,
                                in_sequence=args.in_sequence, group=args.group, parent=args.parent,
                                requires=args.requires or [], after=args.after or [], unit=args.unit, labels=args.labels or [], aliases=args.aliases or [],
-                               include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run)
+                               include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run, _model_input=model_input)
             result = {'operation': 'add', 'result': 'ok', **tracker.status(tracker.added_task)}
         elif command in {'sync', 'select', 'defer', 'undefer'}:
             tracker = change_state(root, command, ident=getattr(args, 'task', None),

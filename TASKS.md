@@ -1224,7 +1224,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-13-03"></a>
 
-- [ ] **13.03 — Author and clear atomic overrides across task edit paths**
+- [x] **13.03 — Author and clear atomic overrides across task edit paths**
 
 <!-- task: {"requires": ["13.02"], "after": [], "priority": 100, "unit": null} -->
 

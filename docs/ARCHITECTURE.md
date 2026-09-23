@@ -391,3 +391,24 @@ Completed-prerequisite comparison is needed only for changes to `requires`,
 rendering bounds indentation, not depth, and names exact parents/depths when
 compacted. Editor revisions preserve the selected parent alias binding while
 allowing unrelated parent prose changes. See `HIERARCHY.md` and the audit record.
+
+
+## Native model authoring (13.03)
+
+`model_authoring.py` checks the complete CLI option set and captures an immutable
+whole-pair request before any editor or publication lock. It has no provider
+imports/discovery and performs only the structural `model_overrides.py` contract.
+`text_input.py` provides opt-in bounded UTF-8 acquisition; existing unbounded
+Markdown-description/journal readers retain their behavior. Bounded binary reads
+consume at most limit + 1 bytes, tolerate short reads, and never resample a source.
+Regular-file descriptor checks refuse FIFOs/devices (stdin remains the pipe API).
+Captured configuration and managed-file separation are rechecked by the writer.
+
+`add_task(model_override=pair)` and `edit_task(changes={'model_override': pair})`
+use the existing staged publisher. `changes={'model_override': None}` means clear,
+not stored null. CLI captures use an internal immutable handoff; no sidecar,
+provider cache or extra task-state schema is introduced. Edits deep-copy the pair,
+replace only a changed metadata span, validate the final catalogue/graph, and
+reuse the existing all-target publication and optimistic-editor checks. Preview
+uses that same generation but publishes nothing. No new rollback guarantee is
+made for an interrupted derived-file write; existing recovery rules still apply.

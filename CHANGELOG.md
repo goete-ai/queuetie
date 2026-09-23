@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased — Atomic model-override authoring (13.03)
+
+- Add `--model-provider` with exactly one `--model-spec`/`--model-spec-file`
+  source, and `--clear-model`, to task add/edit. Reject partial, conflicting and
+  repeated model options, two stdin consumers and sequence-container use.
+- Preserve exact decoded UTF-8, BOMs, mixed line endings and significant
+  whitespace; capture files/stdin once before editors and writer locks with a
+  16,384-byte bound. Refuse nonregular specification files and managed-file aliases;
+  validate captured configuration/bindings again before publication.
+- Apply native whole-pair edits through explicit alias-aware multi-item sets,
+  the existing description editor and before/after previews. Preserve genuine
+  no-ops, unrelated source bytes/modes and description-only edits; do not reserve
+  preview IDs or publish a successful subset of invalid batch requests.
+- Add model-file Bash completion, 47 focused tests and a shared source/fresh-wrapper/
+  installed-wheel acceptance scenario. Provider discovery/validation is not invoked;
+  authoring policy remains task 16.01. Runtime version remains 0.20.1 for this
+  development snapshot.
+
 ## Unreleased — Native model-override storage (13.02)
 
 - Parse the native optional `model_override` as a strict atomic provider/spec pair;

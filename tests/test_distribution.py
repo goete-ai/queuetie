@@ -149,6 +149,14 @@ class DistributionTests(unittest.TestCase):
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/model_overrides.py', archive.namelist())
 
+            # 13.03: the same whole-pair authoring/input/preview scenario must
+            # work from the sdist-built installed wheel with no source PYTHONPATH.
+            from model_authoring_scenario import run_scenario as model_authoring_scenario
+            authored = model_authoring_scenario([command], root / 'model authoring acceptance', env=env)
+            self.assertTrue(authored['passed'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/model_authoring.py', archive.namelist())
+
             # Parentage must work from the actual source-distribution-built wheel.
             from hierarchy_scenario import run_scenario as hierarchy_scenario
             hierarchy = hierarchy_scenario([command], root / 'hierarchy acceptance', env=env)

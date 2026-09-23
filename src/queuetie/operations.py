@@ -180,6 +180,11 @@ def _edited_catalogue(tracker, ids, changes):
         for field in ('priority', 'requires', 'after', 'unit'):
             if field in changes:
                 metadata[field] = changes[field]
+        if 'model_override' in changes:
+            if changes['model_override'] is None:
+                metadata.pop('model_override', None)
+            else:
+                metadata['model_override'] = deepcopy(changes['model_override'])
         if 'parent' in changes:
             if changes['parent'] is None:
                 metadata.pop('parent', None)
@@ -221,7 +226,7 @@ def _edited_catalogue(tracker, ids, changes):
     return ''.join(parts)
 
 
-def edit_task(root, ident, *, also=(), changes=None, description_file=None, include_optional=False, expected_revision=None, dry_run=False):
+def edit_task(root, ident, *, also=(), changes=None, description_file=None, include_optional=False, expected_revision=None, dry_run=False, _model_input=None):
     """Apply the same explicitly supplied fields to an explicitly named set.
 
     All targets and the final graph validate before one atomic TASKS replacement;
@@ -230,7 +235,15 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
     """
     ids = _edit_targets(ident, also)
     changes = deepcopy(dict(changes or {}))
-    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent'},
+    if _model_input is not None:
+        from .model_authoring import ModelInput
+        require(isinstance(_model_input, ModelInput) and 'model_override' not in changes,
+                'choose a model override or captured model input, not both', code='invalid_arguments')
+        changes['model_override'] = _model_input.value
+    if changes.get('model_override') is not None:
+        from .model_overrides import validate_model_override
+        validate_model_override(changes['model_override'])
+    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent', 'model_override'},
             'unknown editable field')
     if 'aliases' in changes:
         changes['aliases'] = normalize_aliases(changes['aliases'])
@@ -259,6 +272,8 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
                 code='conflict', details={'tasks': removed})
         if expected_revision is not None:
             expected_revision.validate(tracker, operation='edit', ident=ident)
+        if _model_input is not None:
+            _model_input.validate(tracker.config)
         if 'parent' in changes:
             from .hierarchy import resolve_parent
             changes['parent'] = resolve_parent(tracker, changes['parent'])
@@ -300,9 +315,18 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
 
 
 def add_task(root, ident=None, *, title, description='', description_file=None, priority=None,
-             requires=(), after=(), unit=None, labels=(), aliases=(), in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False):
+             requires=(), after=(), unit=None, labels=(), aliases=(), in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False, model_override=None, _model_input=None):
     labels = normalize_labels(labels)
     aliases = normalize_aliases(aliases)
+    if _model_input is not None:
+        from .model_authoring import ModelInput
+        require(isinstance(_model_input, ModelInput) and model_override is None,
+                'choose a model override or captured model input, not both', code='invalid_arguments')
+        model_override = _model_input.value
+    model_override = deepcopy(model_override)
+    if model_override is not None:
+        from .model_overrides import validate_model_override
+        validate_model_override(model_override)
     automatic = ident is None
     require(automatic or group is None, 'explicit ID cannot be combined with group')
     require(group is None or parent is None, 'choose group or parent, not both')
@@ -318,6 +342,8 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         tracker.include_optional = include_optional
         if expected_revision is not None:
             expected_revision.validate(tracker, operation='add', ident=ident)
+        if _model_input is not None:
+            _model_input.validate(tracker.config)
         from .hierarchy import resolve_parent
         parent = resolve_parent(tracker, parent)
         requires = [tracker.resolve_reference(i) for i in requires]
@@ -333,6 +359,8 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         description = _description(description)
         priority = tracker.config.defaults['priority'] if priority is None else priority
         metadata = {'requires': list(requires), 'after': list(after), 'priority': priority, 'unit': unit}
+        if model_override is not None:
+            metadata['model_override'] = model_override
         if parent is not None:
             metadata['parent'] = parent
         if labels:

@@ -1118,3 +1118,42 @@ The final closure-bearing ZIP receives independent exact-archive qualification;
 its receipt accompanies the archive to avoid circular checksums.
 <!-- /task-completion: 13.02 cycle=5b5ba57e1798457fae82e3766105af6a e89aeb129fda71457373b24463c10f87bb5a60fddc12faaa3359a51b40bed3c7 -->
 
+<a id="todo-13-03"></a>
+## 13.03 — Author and clear atomic overrides across task edit paths
+
+### Completion recorded 2026-09-23T14:33:35+00:00
+
+Canonical task: [13.03](TASKS.md#todo-13-03). Recorded without Git history.
+
+<!-- task-completion: 13.03 cycle=44568c21bc5247ff955d17c10f183139 8b22a427934f9fd9e2612e8741838fe0f0bec3aa357f977aacde9b2b2e34b227 -->
+Implemented structural atomic model-override authoring for add/edit, explicit
+multi-item edits, aliases, previews and existing description-editor composition.
+The whole provider/specification pair is supplied together; --clear-model removes
+the field. Exact UTF-8 file/stdin capture is bounded to 16,384 bytes and happens
+before locking or editor invocation. Conflicting inputs, invalid target sets,
+invalid final graphs and stale editor/input bindings do not publish a subset.
+No-op requests preserve metadata spelling, source spans and file modes. Provider
+plugins and provider-validation policy remain future work owned by 16.01 and the
+provider sequences; existing editor/batch restrictions remain unchanged.
+
+Added 49 test methods and the shared public source/fresh-wrapper/installed-wheel
+authoring scenario. The original 968 cases and 88 contract fixtures are retained.
+Before completion: corrected unmodified baseline 968/968, final frozen full suite
+1017/1017, new focused/integration tests 49/49, model contract 29/29 and docs 2/2;
+all passing runs have zero failures, errors, skips or expected failures. Testing
+ran non-root with offline Python 3.13.5 on Linux x86-64. macOS and minimum-Python
+qualification are not claimed. The initial environment-only baseline failures
+and one document line-wrap assertion failure are retained honestly, corrected,
+and followed by complete successful reruns; no tests were removed or weakened.
+
+See [user guide](docs/MODEL-AUTHORING.md),
+[qualification](verification/task-13.03/README.md),
+[full suite](verification/task-13.03/candidate-final.json),
+[execution](verification/task-13.03/candidate-final-command.json) and
+[baseline](verification/task-13.03/baseline-corrected-env.json).
+This closes only 13.03; 13.04 is next in the model-overrides sequence. The declared
+version remains 0.20.1 for this development snapshot. The final closure-bearing
+ZIP receives independent exact-archive qualification, with its immutable receipt
+supplied alongside the archive rather than creating a circular checksum.
+<!-- /task-completion: 13.03 cycle=44568c21bc5247ff955d17c10f183139 8b22a427934f9fd9e2612e8741838fe0f0bec3aa357f977aacde9b2b2e34b227 -->
+

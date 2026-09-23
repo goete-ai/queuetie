@@ -179,6 +179,38 @@ recursive JSON structure. Parent-cycle errors retain `invalid_data` with
 parent references supplied for writes report `unknown_identity`; orphaning
 removal reports `conflict`, not `unmet_prerequisites`. See [parentage](HIERARCHY.md).
 
+## Atomic model authoring (13.03)
+
+Task `add`/`edit` accept `--model-provider PROVIDER` paired with exactly one of
+`--model-spec SPEC` or `--model-spec-file FILE`. `FILE=-` consumes UTF-8 stdin.
+`--clear-model` removes the whole override; clearing an absent override is a
+no-op. The same option on add explicitly delegates (no stored field). No model
+option may be repeated. No provider-only or specification-only replacement is
+accepted. Sequence containers reject model options.
+
+The existing `edit --also ID...` applies one shared pair or clear operation to
+an explicit alias-aware set. An invalid target/final graph publishes no subset.
+`--dry-run` reports one `fields.ID.model_override` before/after object (null means
+absence) without reserving an ID or creating a missing lock. Unchanged pairs
+produce no field delta. Normal results retain the existing `metadata` shape;
+batch `data.items` has the per-item snapshots. Dedicated top-level inspection is
+owned by 13.05, not added implicitly here.
+
+`--editor` still edits only the description; supplied model flags compose with
+that edit. It cannot be combined with `--also` or `--dry-run`. A model file/stdin
+source is captured and structurally checked before launching the editor, never
+resampled after it. At most one of description/specification may consume stdin;
+separate real files are allowed. File paths are relative to the invocation's
+working directory; use `./-` for a literal dash filename. Specification input
+has the [native format](MODEL-OVERRIDES.md) 16,384-byte UTF-8 bound and preserves
+all decoded text. Special specification files are rejected; pipe via stdin.
+
+Argument conflicts use `invalid_arguments`; malformed model data uses
+`invalid_data`; I/O failures use `io_error`; stale configuration/editor bindings
+use `conflict`. These remain exit 2 under this contract. There is no provider
+availability requirement or provider validation/result claim in structural
+13.03 authoring. See [the authoring guide](MODEL-AUTHORING.md) for examples.
+
 ## Upcoming model-request inspection contract (13.01)
 
 The [native format contract](MODEL-OVERRIDES.md#5-raw-inspection-schema) defines a

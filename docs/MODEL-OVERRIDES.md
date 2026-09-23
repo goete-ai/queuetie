@@ -2,9 +2,11 @@
 
 **Contract: `queuetie.model-override.v1`; owner: task 13.01.** The requirements in
 this document are normative. Task **13.02 implements native catalogue structural
-validation and safe serialization** in this development snapshot. Authoring flags
-(13.03), dedicated raw inspection, lifecycle qualification and provider resolution
-are **not yet implemented** and retain their later owners. The package version
+validation and safe serialization** in this development snapshot. Task **13.03**
+implements [structural model authoring](MODEL-AUTHORING.md), including bounded
+file/stdin capture and existing batch/preview/editor paths. Dedicated raw
+inspection, lifecycle qualification and provider resolution are **not yet implemented**
+and retain their later owners. The package version
 remains 0.20.1 pending release qualification; the unmodified 0.20.1 release does
 not accept this field. JSON examples below require safe comment encoding when
 embedded in Markdown, not literal pasting of delimiter-containing raw strings.
@@ -161,7 +163,7 @@ retain the final newline and all significant whitespace. UTF-8 BOM bytes in a
 specification input decode to U+FEFF data; do not strip them. This does not change
 the catalogue/config file's own existing BOM policy.
 
-These are input contracts for 13.03, not new options in 13.01. Capture is bounded;
+Task 13.03 implements these input contracts. Capture is bounded;
 invalid/oversized input must not allocate an ID, partially change a pair or
 publish a task edit. The specification limit counts decoded UTF-8 data, not a
 text-mode operating system transformation.
@@ -270,6 +272,7 @@ python3 scripts/test.py --pattern 'test_model_override_storage*.py'
 ```
 
 The source CLI, fresh Bash wrapper and actual sdist-built wheel all exercise the
-same native-storage scenario. Task 13.03 owns new model authoring/input capture;
+same native-storage scenario. Task 13.03 adds a separate production authoring
+scenario and focused tests; see [authoring](MODEL-AUTHORING.md).
 13.04–13.08 own the remaining lifecycle/views/units/publication and full feature
 qualification. Those tasks and all provider tasks remain separate.
