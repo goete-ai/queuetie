@@ -1,0 +1,361 @@
+# Native model overrides and provider plugins — implementation plan
+
+**Status: accepted scope, implementation pending.** This planning bundle retains
+queuetie runtime version **0.20.1**. It adds 11 sequences, 58 implementation items
+and 11 acceptance gates to the live [TASKS catalogue](../TASKS.md); it does not
+implement model overrides or any provider. All 69 new items start pending and
+unselected. Existing completion evidence and independent platform requirements
+remain intact. This document records the accepted design; individual status and
+implementation notes belong to TASKS and DONE, not a second roadmap database.
+
+The scope includes native per-item requests, trusted local validation and JSON
+interpretation, and real first-party plugins for **codex, claude, grok, kimi and
+deepseek**. The old requirement to support readers/writers from 0.20.1 is removed.
+
+## Sequence and dependency map
+
+| Sequence | Implementation items | Acceptance gate | Responsibility |
+| --- | --- | --- | --- |
+| model-overrides | 13.01–13.08 | G13.1 | Native format, authoring, lifecycle, raw views, units and publication. |
+| provider-runtime | 14.01–14.08 | G14.1 | SDK, strict JSON, bounded workers, resolution, provenance and conformance. |
+| provider-discovery | 15.01–15.08 | G15.1 | Always-present bundled path, user/project files, entry points, trust and configuration. |
+| model-cli | 16.01–16.08 | G16.1 | Authoring policies, inspection, describe/check, errors and stale-validation protection. |
+| provider-codex | 17.01–17.03 | G17.1 | Codex grammar, bundled implementation and verification. |
+| provider-claude | 18.01–18.03 | G18.1 | Claude grammar, bundled implementation and verification. |
+| provider-grok | 19.01–19.03 | G19.1 | Grok grammar, bundled implementation and verification. |
+| provider-kimi | 20.01–20.03 | G20.1 | Kimi grammar, bundled implementation and verification. |
+| provider-deepseek | 21.01–21.03 | G21.1 | DeepSeek grammar, bundled implementation and verification. |
+| model-integration | 22.01–22.06 | G22.1 | Five-provider distributions, common acceptance, performance and documentation. |
+| model-release | 23.01–23.05 | G23.1 | Complete tests, actual platform scope, exact bundle and evidence-backed closure. |
+
+Every sequence has an explicit final gate. Its members have executable sequence
+ordering. Cross-sequence `requires` edges identify usable prerequisites, not a
+blanket requirement to finish all earlier numeric groups. In particular, the five
+provider sequences do not depend on one another: grammar work can start after the
+shared contract exists, and implementation consumes the public runtime and
+registry. The integrated gate depends on every provider gate. Dependencies form a
+validated acyclic graph, including the automatic group-gate dependencies.
+
+Start by inspecting [13.01](../TASKS.md#todo-13-01). Existing release sequence
+07.01/G07.1 remains pending and is not reordered, reopened, completed or made a
+prerequisite of independent feature implementation. A global strict `next` may
+still encounter that older blocked sequence; use a named sequence for focused
+inspection rather than deleting the old requirement.
+
+Commands available in the unchanged runtime:
+
+```bash
+./queuetie status --sequence model-overrides --json
+./queuetie status 13.01 --context --json
+./queuetie plan --next 10
+./queuetie check --generated
+```
+
+Select a task only when actually starting its implementation. Record completion
+with `done` and real implementation/test notes only after its criteria pass.
+
+## 1. Native request data and exact preservation
+
+Each actual task, including a gate or organizational parent task, may have one
+optional native `model_override` object with exactly `provider` and `spec`.
+Absent storage means no override; inspection consistently returns a pair or null.
+Setting/replacing the whole pair is atomic and clearing removes the object.
+Partial pairs, unknown nested fields, duplicate keys and wrong types are errors.
+No extension comment, sidecar assignment file or old-output mode is introduced.
+Old catalogues without the optional field remain naturally readable.
+
+The provider identifier is case-sensitive lowercase ASCII matching
+`[a-z][a-z0-9_-]{0,63}`. It is neither an import path nor a command. The specification
+is a nonblank Unicode string owned by the plugin's grammar. The core enforces
+encoding, NUL/invalid-Unicode and size constraints, and defines how other controls
+are rejected or safely escaped. File/stdin input permits multiline specifications.
+The exact decoded string is authoritative: no trimming, environment expansion,
+interpolation, shell evaluation, canonical replacement or account-dependent
+rewriting. Markdown comment delimiters and reserved structure must be safely
+serialized; unrelated source spans, CRLF and file modes are preserved.
+
+A plugin description is derived data. It is not persisted as a second authority,
+and it is never presented as evidence that a model was invoked. All snapshots,
+archives, comparisons, views, lifecycle operations and recovery inputs must carry
+the native request consistently.
+
+Owners: 13.01–13.05, 13.07, 16.01, 16.07.
+
+## 2. Meaning, delegation and joint work
+
+An explicit pair replaces the executor's normal model choice for that task. An
+absent pair delegates the choice to the executor. There is no project model
+default, inheritance from parent/group/sequence/dependency, automatic ranking,
+phase-specific selection or silent fallback. Model requests do not change
+priority, prerequisites, readiness, optional policy, deferrals or completion.
+
+Retain every joint-unit member's raw request and emit one summary:
+
+| Aggregate | Definition |
+| --- | --- |
+| delegate | All members have no override. |
+| uniform | Every member has the same explicit pair. |
+| mixed | Some members delegate and the explicit members share one pair. |
+| conflict | Two or more distinct explicit pairs exist. |
+
+Compare exact stored pairs, not allegedly equivalent plugin descriptions. Mixed
+and conflict are valid catalogue data; no member inherits a sibling's choice.
+An explicit single-model-unit check rejects unresolved mixed/conflict aggregates.
+Executors remain responsible for choosing or rejecting a unit-level policy.
+
+Owners: 13.06, 16.02, 16.04, 22.03.
+
+## 3. Public plugin API and JSON boundary
+
+Provide a supported Python Protocol, result/diagnostic types and documented
+exceptions. A file module exports `plugin`; an entry point resolves to the same
+object contract. Require `api_version`, `provider_id`, `plugin_version`,
+`description_schema` and `parse_model_spec(raw_spec, *, config)`. Do not require
+inheritance from a private implementation. Explicitly check runtime member types,
+call contract, identity, supported API and all results.
+
+One operation validates and interprets. Invalid specifications, invalid plugin
+configuration and unexpected execution failures remain distinct. Pass only raw
+text and explicit non-secret provider settings, not tracker or publication
+handles. Require deterministic local/offline interpretation and declared,
+revisioned interpretation data; no ambient credentials, account state, network
+catalogue or local vendor-client settings. The runtime cannot turn arbitrary
+trusted Python into a sandbox, so side-effect restrictions are also an explicit
+plugin contract.
+
+Return a strict JSON object with string keys, finite numbers, valid Unicode,
+bounded depth/size and structured diagnostics. Reject arbitrary Python objects,
+cycles, malformed transport and misleading success values. Queuetie serializes
+all CLI output. Descriptions are versioned provider-specific interpretations, not
+shell commands, authenticated API request bodies or execution policies.
+Implementation, API and description versions have separate meanings. Any
+canonical spelling is advisory and never replaces the raw request automatically.
+
+Owners: 14.01–14.04, 14.07, 22.02.
+
+## 4. Explicit resolution outcomes and provenance
+
+Every result preserves the raw pair and reports one status:
+`not_applicable`, `unchecked`, `valid`, `unvalidated`, `invalid` or `plugin_error`.
+Missing/disabled/untrusted providers are unvalidated, not invalid specifications.
+Ambiguity, broken configuration, import/handshake failure, exceptions and timeout
+have stable diagnostic reasons; they never silently choose a different provider.
+Failed resolution has a null description. Successful interpretation may carry
+warnings and always states its local validation scope.
+
+Expose selected source/candidate, provider and plugin/API/description versions,
+code/dependency artifact identity and non-secret configuration fingerprint.
+Descriptions for archived tasks computed now are current interpretations, not
+historical execution facts. Account access, quotas, reachability and current
+service availability are not promised by offline validation.
+
+Deduplicate identical requests within an invocation using all captured relevant
+identities. Return detached results, bound the cache and retain exact-string
+keys. No persistent cache or persisted validation status is required.
+
+Owners: 14.02, 14.05–14.06, 16.02–16.04.
+
+## 5. Always-present first-party source/package directory
+
+The chosen future source layout is:
+
+```text
+src/queuetie/provider_plugins/
+    __init__.py
+    codex.py
+    claude.py
+    grok.py
+    kimi.py
+    deepseek.py
+```
+
+This directory is deliberately **inside the importable queuetie package**, so it
+can ship with source ZIPs, sdists, wheels and editable installations. Resolve it
+relative to the running package, not CWD, project root, a sibling checkout or an
+arbitrary project-supplied path. Every provider-discovery operation includes it,
+even when extra user/project roots or entry-point sources are configured. The
+bundled root cannot be removed by configuration. Disabled bundled candidates
+remain visible in inventory. A missing/corrupt installed directory receives an
+explicit diagnostic rather than silently changing search policy.
+
+Discovery is lazy: ordinary task reads, scheduling, comparison and lifecycle
+operations need not enumerate or import providers at all. "Always look" means
+that every actual provider discovery includes the installation's bundled root,
+not that every tracker operation executes Python plugins.
+
+Only the running installation's own bundled artifacts inherit its code trust. A
+repository containing a same-named directory does not become trusted. External
+providers may deliberately replace a bundled provider only through the explicit
+binding/trust rules. Both candidate origins and the selected implementation stay
+visible. There is no silent filesystem-order override.
+
+Owners: 15.01, 15.04, 15.08, 22.01, 22.04.
+
+## 6. External discovery, configuration and trust
+
+Support file plugins from the documented XDG user directory and explicit extra
+roots, project-relative roots resolved against the captured project, and the
+`queuetie.providers` installed entry-point group in the active interpreter.
+Metadata-only listing/help/completion must not import plugin code. Diagnose wrong
+interpreter installations and malformed registrations without automatic install,
+update, dependency fetch or arbitrary recursive filesystem scanning.
+
+Use explicit provider-to-candidate bindings. Otherwise choose the only eligible
+trusted candidate; multiple eligible candidates are an ambiguity error. Untrusted
+project code cannot shadow a trusted candidate. Define safe filename, symlink,
+special-file, duplicate-path, disabled-state and stale-binding behavior.
+
+Keep project approval outside project-controlled files in user-local state.
+Approval is bound to resolved code/artifact identity, including declared local
+helpers/resources/dependencies; pinning only one file while allowing unapproved
+imports is insufficient. Approval and execution must use the same captured
+artifact. Changed pinned code requires renewed approval. Provide revoke and a
+clearly distinct deliberate directory-level trust policy for user-managed code.
+Fingerprints are identities, not signatures or a sandbox.
+
+Native `queuetie.toml` settings may describe discovery, provider configuration,
+bindings and default authoring policy. Define CLI/user/project/built-in precedence;
+projects cannot approve their own code, remove bundled discovery or raise user
+execution ceilings. Only explicit non-secret configuration reaches plugins.
+
+Owners: 15.02–15.07, 16.07.
+
+## 7. Authoring policies and command interfaces
+
+The feature commands/flags below are **planned**, not available in this 0.20.1
+planning bundle. Extend `add`/`edit` with `--model-provider`, one of `--model-spec`
+or `--model-spec-file` (stdin `-`), and `--clear-model`. Support aliases, explicit
+multi-item sets, editor sessions, previews and real no-ops. Reject incomplete or
+conflicting arguments before publication.
+
+Use `--model-validation auto|required|skip`. Auto validates newly supplied pairs
+when a trusted provider is available; invalid/plugin errors reject, while missing,
+disabled or untrusted providers permit storage with an explicit warning. Required
+accepts only successful provider validation. Skip performs structural checks only
+and reports unchecked. Ambiguous selection never silently chooses an
+implementation. Clearing, unrelated edits and historical lifecycle restoration
+need no provider execution.
+
+Raw inspection stays cheap; explicit `status ... --resolve-model` adds derived
+results. Inventories/context/plan/next/selection outputs carry the raw pair and
+relevant member aggregation without changing ID-only formats. Provide provider
+and override-presence filters, safe compact human views and complete detailed raw
+strings. Implement standalone `model describe --provider ... --spec ...` with
+file/stdin and strict options without initializing a project.
+
+`check --models` reports all live tasks, including completed ones, and fails for
+invalid/plugin errors. Strict model checking also fails for unvalidated outcomes.
+Archived definitions are an explicit scope option. Add `--single-model-units` for
+consumers requiring uniform/delegate units, deterministic complete issue reports
+and scope/count information. Ordinary `check` remains structural and plugin-free.
+
+Provide provider list/show/check plus explicit approval/revoke operations.
+`providers show --load` and `check` explicitly execute trusted code; listing and
+shell completion do not. No command automatically installs or invokes a model.
+
+Retain the existing success/error envelope and stream conventions. Inspection can
+succeed while reporting an invalid resolution as data; required checks and
+authoring fail with exit 2 and structured full results. Define stable
+`model_validation_failed` and per-result reasons rather than parsing English
+messages. Capture incidental plugin output so it cannot corrupt JSON stdout or
+expected structured errors.
+
+Owners: 13.03, 15.07, 16.01–16.06.
+
+## 8. Bounded execution and safe publication
+
+Run selected provider import/initialization and parsing in a worker. Bound total
+load-plus-call time, result/diagnostic output, depth and cache size. Proposed
+starting defaults are 16 KiB raw spec, 1 MiB result, depth 32 and five seconds per
+request; task work must test/document them and any user-bounded overrides.
+Capture noisy output, signal/terminate/reap supported worker/process groups on
+timeout/interruption, and record platform-specific limitations. Fault containment
+is not a security sandbox.
+
+Validate proposed edits outside the writer lock against captured task, config,
+plugin/dependency identity, binding and trust inputs. Before publishing, verify
+relevant inputs still match; bounded revalidation or an explicit conflict is
+required if they changed. No stale successful validation may authorize a different
+request or different code. Preserve existing coherent snapshots, localized edits,
+recovery and durability semantics; do not claim multi-file transaction rollback.
+
+Owners: 13.07, 14.03–14.06, 16.07, 22.03–22.05.
+
+## 9. First-party provider deliverables
+
+Each provider has a dedicated three-item sequence: audit and specify its grammar,
+implement its real plugin, then verify/document source and installed use. Every
+implementation must use the public interface and normal bundled discovery, not a
+special core branch. Standard-library/offline operation needs no vendor SDK,
+client executable, credentials or network access. Each has a versioned description
+schema, syntax help, meaningful positive/negative examples and conformance corpus.
+
+Grammars may share utilities, but provider option names, accepted values and
+cross-field restrictions remain provider-owned. Define bare-name and structured
+option forms unambiguously, reject unknown/duplicate options and wrong types, and
+preserve omitted versus explicitly requested settings. A well-formed unknown
+model is not automatically a currently supported service model: define syntax-only
+versus known-capability behavior and warnings, with an optional explicit strict
+known-model policy where justified. Do not infer capabilities from substrings,
+apply a universal effort scale, silently clamp parameters or expand an
+account-dependent alias into an invented concrete model.
+
+Concrete model identifiers and option support must be verified against primary
+sources at implementation time and recorded with observation/revision information.
+There is no frozen "latest model" claim in this plan. The provider tasks require
+capability fixtures rather than passing all strings unchanged.
+
+### Planning research and implementation starting points
+
+The following primary pages were inspected during planning on September 22, 2026
+(America/Los_Angeles). They inform the need for provider-specific controls; they
+are not vendored specifications, permanent compatibility promises or live tests.
+
+| Provider | Primary starting point | Planning observation |
+| --- | --- | --- |
+| codex | [Official configuration reference](https://developers.openai.com/codex/config-reference/) | Model and reasoning settings are documented separately; supported controls may depend on the model/client. |
+| claude | [Official model configuration](https://code.claude.com/docs/en/model-config) | Aliases and effort/thinking controls need explicit interpretation without relying on account settings. |
+| grok | [Official reasoning documentation](https://docs.x.ai/developers/model-capabilities/text/reasoning) | Effort and other accepted fields depend on the selected model and API surface. |
+| kimi | [Official thinking-model guide](https://platform.kimi.ai/docs/guide/use-thinking-models) and [reasoning-effort guide](https://platform.kimi.ai/docs/guide/use-reasoning-effort) | Thinking/reasoning parameters differ among model families. |
+| deepseek | [Official API documentation](https://api-docs.deepseek.com/) | Retrieval failed during planning; 21.01 explicitly requires successful verification before freezing semantics or concrete examples. |
+
+No statement in this plan asserts that any account can access a particular model.
+
+Owners: 17.01–21.03, G17.1–G21.1, 22.01–22.02.
+
+## 10. Verification, documentation and release closure
+
+Ship the public SDK, two genuinely different example grammars (file and packaged
+entry point), reusable conformance tooling, every first-party plugin/resource,
+format/config/CLI/trust guidance, and executable source/installed examples.
+Regression coverage must include metadata fidelity, all policies/outcomes,
+malformed result types, import exceptions, worker hangs/noise/descendants,
+trust/binding changes, no-import basic commands, every lifecycle, coherent
+publication and arbitrary-CWD package discovery. Preserve every inherited test
+and fixture. Use structural/call-count performance assertions instead of fragile
+host-time limits or mandatory long soaking.
+
+Groups 22 and 23 qualify complete source/wrapper/sdist-wheel/editable paths,
+blocked-network/no-credentials operation, the five-provider corpus, maintained
+documentation links and actual available platform rows. Run full discovery, record
+all outcomes and missing prerequisites honestly, build complete manifest-bound
+artifacts, verify a fresh exact extraction and use non-root execution where
+possible. External exact-ZIP evidence accompanies the artifact it identifies
+rather than being inserted into that same immutable ZIP.
+
+Keep existing 07.01/G07.1 requirements intact until real platform evidence exists.
+No planned item is marked complete in this delivery; authoring this plan is not
+implementation of 13.01. Planning creation/validation evidence is under
+[verification/model-provider-plan](../verification/model-provider-plan/README.md).
+The frozen input/transcript there is provenance, never a replacement live tracker.
+
+## Non-goals
+
+This feature does not execute models/tasks/tests, manage credentials, check live
+access/quotas/prices, rank intelligence, infer task models from prose, auto-install
+or auto-update providers, silently fallback, inherit model defaults, add phase
+policies, or create a general arbitrary workflow plugin system. Trust
+administration is narrowly for validation code, not hosted user accounts or
+collaboration permissions. Executors still own actual invocation and execution
+evidence. Dropping 0.20.1 compatibility does not excuse regressions in unrelated
+tracker behavior.

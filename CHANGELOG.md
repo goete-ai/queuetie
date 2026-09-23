@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — Model/provider implementation planning
+
+- Add 11 self-hosted sequences with 58 implementation items and 11 acceptance
+  gates for native model overrides, a trusted provider runtime/discovery/CLI,
+  five first-party providers, integration and release qualification.
+- Specify always-present package-relative discovery from
+  `src/queuetie/provider_plugins/`, alongside explicit external provider sources.
+- Include dedicated codex, claude, grok, kimi and deepseek delivery sequences,
+  detailed acceptance/verification criteria and executable prerequisite edges.
+- Record the accepted native-format design without 0.20.1 reader compatibility;
+  keep runtime/source/tests unchanged and every new item pending. No provider
+  implementation or model command is delivered by this planning update.
+
 ## 0.20.1 — Parent-edge correctness and measured performance
 
 - Preserve the selected parent identity across an external editor session. If its

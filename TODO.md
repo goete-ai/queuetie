@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 2.
+**Remaining required tasks:** 71.
 **Excluded optional tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -17,9 +17,16 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (still deferred; until explicitly undeferred; shown to fill the requested list).
-
-Forecast stops: all ready work deferred. Reconsider deferred ready work; this is not completion.
+1. [13.01](TASKS.md#todo-13-01) — Specify native override schemas and executor boundaries (ready now).
+2. [13.02](TASKS.md#todo-13-02) — Parse and serialize strict native model overrides (after earlier forecast work).
+3. [13.03](TASKS.md#todo-13-03) — Author and clear atomic overrides across task edit paths (after earlier forecast work).
+4. [13.04](TASKS.md#todo-13-04) — Preserve overrides throughout lifecycle and definition snapshots (after earlier forecast work).
+5. [13.05](TASKS.md#todo-13-05) — Expose raw overrides in inventory views and semantic comparisons (after earlier forecast work).
+6. [13.06](TASKS.md#todo-13-06) — Summarize joint-unit requests without changing scheduling (after earlier forecast work).
+7. [13.07](TASKS.md#todo-13-07) — Protect override publication and localized concurrent edits (after earlier forecast work).
+8. [13.08](TASKS.md#todo-13-08) — Qualify structural model metadata through real CLI workflows (after earlier forecast work).
+9. [G13.1](TASKS.md#todo-g13-1) — Accept native model metadata and semantics (after earlier forecast work).
+10. [14.01](TASKS.md#todo-14-01) — Publish the versioned provider plugin SDK contract (after earlier forecast work).
 
 ## Deferrals
 
@@ -107,6 +114,130 @@ No remaining items.
 5/5 complete.
 
 No remaining items.
+
+### model-overrides — Native model metadata and task semantics
+
+0/9 complete.
+
+- [13.01](TASKS.md#todo-13-01) — Specify native override schemas and executor boundaries
+- [13.02](TASKS.md#todo-13-02) — Parse and serialize strict native model overrides
+- [13.03](TASKS.md#todo-13-03) — Author and clear atomic overrides across task edit paths
+- [13.04](TASKS.md#todo-13-04) — Preserve overrides throughout lifecycle and definition snapshots
+- [13.05](TASKS.md#todo-13-05) — Expose raw overrides in inventory views and semantic comparisons
+- [13.06](TASKS.md#todo-13-06) — Summarize joint-unit requests without changing scheduling
+- [13.07](TASKS.md#todo-13-07) — Protect override publication and localized concurrent edits
+- [13.08](TASKS.md#todo-13-08) — Qualify structural model metadata through real CLI workflows
+- [G13.1](TASKS.md#todo-g13-1) — Accept native model metadata and semantics
+
+### provider-runtime — Versioned plugin API and bounded validation runtime
+
+0/9 complete.
+
+- [14.01](TASKS.md#todo-14-01) — Publish the versioned provider plugin SDK contract
+- [14.02](TASKS.md#todo-14-02) — Validate strict JSON descriptions and typed model outcomes
+- [14.03](TASKS.md#todo-14-03) — Load and execute plugins through an isolated worker protocol
+- [14.04](TASKS.md#todo-14-04) — Bound worker time output cancellation and process cleanup
+- [14.05](TASKS.md#todo-14-05) — Resolve providers lazily with complete provenance and failure reasons
+- [14.06](TASKS.md#todo-14-06) — Deduplicate deterministic resolution within coherent invocations
+- [14.07](TASKS.md#todo-14-07) — Ship plugin conformance tooling and two genuinely different examples
+- [14.08](TASKS.md#todo-14-08) — Qualify the runtime fault matrix and plugin-free fast paths
+- [G14.1](TASKS.md#todo-g14-1) — Accept versioned provider runtime and conformance
+
+### provider-discovery — Always-present bundled discovery and explicit trust
+
+0/9 complete.
+
+- [15.01](TASKS.md#todo-15-01) — Always discover the bundled source and installed plugin directory
+- [15.02](TASKS.md#todo-15-02) — Discover configured user and project file providers without importing
+- [15.03](TASKS.md#todo-15-03) — Discover installed entry-point providers in the active interpreter
+- [15.04](TASKS.md#todo-15-04) — Resolve duplicate provider registrations through explicit bindings
+- [15.05](TASKS.md#todo-15-05) — Approve revoke and fingerprint external plugin trust safely
+- [15.06](TASKS.md#todo-15-06) — Validate provider configuration and user-controlled execution policy
+- [15.07](TASKS.md#todo-15-07) — Expose provider discovery inspection checks and trust administration
+- [15.08](TASKS.md#todo-15-08) — Qualify bundled-root invariants and safe discovery across installations
+- [G15.1](TASKS.md#todo-g15-1) — Accept unconditional bundled discovery and trust policy
+
+### model-cli — Model authoring policies and consumer-facing CLI
+
+0/9 complete.
+
+- [16.01](TASKS.md#todo-16-01) — Integrate auto required and skip policies into model authoring
+- [16.02](TASKS.md#todo-16-02) — Resolve model descriptions in task context and selection outputs
+- [16.03](TASKS.md#todo-16-03) — Describe standalone specifications without creating a tracker
+- [16.04](TASKS.md#todo-16-04) — Check all model requests and optional single-model-unit policy
+- [16.05](TASKS.md#todo-16-05) — Complete human presentation filters help and safe shell completion
+- [16.06](TASKS.md#todo-16-06) — Finalize stable model CLI envelopes reason codes and exit behavior
+- [16.07](TASKS.md#todo-16-07) — Reject stale validation before publication without locking workers
+- [16.08](TASKS.md#todo-16-08) — Qualify end-to-end model workflows in source wrapper and wheel
+- [G16.1](TASKS.md#todo-g16-1) — Accept model validation and description CLI integration
+
+### provider-codex — First-party Codex provider
+
+0/4 complete.
+
+- [17.01](TASKS.md#todo-17-01) — Specify Codex grammar capability scope and fixtures
+- [17.02](TASKS.md#todo-17-02) — Implement bundled Codex validation and description
+- [17.03](TASKS.md#todo-17-03) — Qualify Codex plugin errors examples and installed use
+- [G17.1](TASKS.md#todo-g17-1) — Accept first-party Codex provider
+
+### provider-claude — First-party Claude provider
+
+0/4 complete.
+
+- [18.01](TASKS.md#todo-18-01) — Specify Claude grammar capability scope and fixtures
+- [18.02](TASKS.md#todo-18-02) — Implement bundled Claude validation and description
+- [18.03](TASKS.md#todo-18-03) — Qualify Claude plugin errors examples and installed use
+- [G18.1](TASKS.md#todo-g18-1) — Accept first-party Claude provider
+
+### provider-grok — First-party Grok provider
+
+0/4 complete.
+
+- [19.01](TASKS.md#todo-19-01) — Specify Grok grammar capability scope and fixtures
+- [19.02](TASKS.md#todo-19-02) — Implement bundled Grok validation and description
+- [19.03](TASKS.md#todo-19-03) — Qualify Grok plugin errors examples and installed use
+- [G19.1](TASKS.md#todo-g19-1) — Accept first-party Grok provider
+
+### provider-kimi — First-party Kimi provider
+
+0/4 complete.
+
+- [20.01](TASKS.md#todo-20-01) — Specify Kimi grammar capability scope and fixtures
+- [20.02](TASKS.md#todo-20-02) — Implement bundled Kimi validation and description
+- [20.03](TASKS.md#todo-20-03) — Qualify Kimi plugin errors examples and installed use
+- [G20.1](TASKS.md#todo-g20-1) — Accept first-party Kimi provider
+
+### provider-deepseek — First-party DeepSeek provider
+
+0/4 complete.
+
+- [21.01](TASKS.md#todo-21-01) — Specify DeepSeek grammar capability scope and fixtures
+- [21.02](TASKS.md#todo-21-02) — Implement bundled DeepSeek validation and description
+- [21.03](TASKS.md#todo-21-03) — Qualify DeepSeek plugin errors examples and installed use
+- [G21.1](TASKS.md#todo-g21-1) — Accept first-party DeepSeek provider
+
+### model-integration — Five-provider packaging and integrated product acceptance
+
+0/7 complete.
+
+- [22.01](TASKS.md#todo-22-01) — Ship all five providers and resources in every distribution
+- [22.02](TASKS.md#todo-22-02) — Cross-check provider schemas corpora and interpretation boundaries
+- [22.03](TASKS.md#todo-22-03) — Qualify lifecycle concurrency and failure behavior with all providers
+- [22.04](TASKS.md#todo-22-04) — Verify no-network no-vendor-dependency installs and discovery
+- [22.05](TASKS.md#todo-22-05) — Measure bounded lookup validation and reporting work
+- [22.06](TASKS.md#todo-22-06) — Document native models provider authoring and executor consumption
+- [G22.1](TASKS.md#todo-g22-1) — Accept integrated native models and five bundled providers
+
+### model-release — Evidence-backed model/provider release qualification
+
+0/6 complete.
+
+- [23.01](TASKS.md#todo-23-01) — Freeze the model-provider release acceptance matrix
+- [23.02](TASKS.md#todo-23-02) — Run all inherited and new runnable regressions and acceptance scenarios
+- [23.03](TASKS.md#todo-23-03) — Qualify actual available platform rows and preserve external gaps
+- [23.04](TASKS.md#todo-23-04) — Build and verify the exact complete model-provider release bundle
+- [23.05](TASKS.md#todo-23-05) — Reconcile final evidence documentation and task closure
+- [G23.1](TASKS.md#todo-g23-1) — Accept the native model/provider feature release
 
 
 ## Organizational hierarchy

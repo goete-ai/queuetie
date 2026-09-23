@@ -102,9 +102,17 @@ Readable files and a dependable CLI are the extension mechanism. Core scope does
 not include hosted accounts, authentication/permissions, cloud synchronization,
 real-time collaboration, Kanban/Gantt/calendar systems, reminders/recurrence,
 estimates, time tracking, workload or productivity analytics, automatic task or
-test execution, AI agents, issue-service synchronization, plugins, or arbitrary
-workflow scripting. The developer test/release scripts test queuetie itself; they
+test execution, AI agents, issue-service synchronization, general-purpose
+plugins, or arbitrary workflow scripting. The developer test/release scripts test queuetie itself; they
 are not task-runner features.
+
+The [accepted model/provider plan](MODEL-OVERRIDES-PLAN.md) introduces one narrow,
+still-pending exception: plugins locally validate and interpret native per-task
+model specifications. The planned first-party set is codex, claude, grok, kimi
+and deepseek, always discoverable inside the running queuetie package. This does
+not introduce model/task execution, credentials, live availability checks or
+arbitrary workflow scripting. Groups 13–23 track delivery; the current 0.20.1
+runtime does not yet provide those capabilities.
 
 Group 90 remains explicitly optional. Date-based deferral is delivered in 0.12.0;
 progress notes are delivered in 0.13.0 and explicit shared-field edits in 0.14.0.

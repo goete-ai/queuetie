@@ -1122,3 +1122,1195 @@ Measure and remove repeated full-catalogue copies in batch editing and unnecessa
 
 Run the untouched inherited baseline, all runnable updated tests and exact source-bundle verification, installed-wheel and wrapper coverage. Record actual platform scope and counts, keep unrelated platform acceptance open, update hierarchy documentation and changelog, complete tracked work only with supporting evidence, and deliver source/tests/docs/evidence plus checksums.
 
+## Sequence model-overrides — Native model metadata and task semantics
+
+<!-- sequence: {"items": ["13.01", "13.02", "13.03", "13.04", "13.05", "13.06", "13.07", "13.08", "G13.1"]} -->
+
+Implement the optional atomic provider/spec pair as native task metadata, without 0.20.1 compatibility. Preserve source fidelity, lifecycle and scheduling independence. This sequence does not require provider plugins to execute.
+
+## Sequence provider-runtime — Versioned plugin API and bounded validation runtime
+
+<!-- sequence: {"items": ["14.01", "14.02", "14.03", "14.04", "14.05", "14.06", "14.07", "14.08", "G14.1"]} -->
+
+Deliver a public parse-and-validate API, strict result protocol, explicit outcomes, bounded workers, provenance and conformance tools. Runtime safety is fault containment for trusted code, not a sandbox.
+
+## Sequence provider-discovery — Always-present bundled discovery and explicit trust
+
+<!-- sequence: {"items": ["15.01", "15.02", "15.03", "15.04", "15.05", "15.06", "15.07", "15.08", "G15.1"]} -->
+
+Always include src/queuetie/provider_plugins/ relative to the running source/package, alongside user/configured file and entry-point sources. Keep discovery separate from execution and trust; repositories cannot approve their own code.
+
+## Sequence model-cli — Model authoring policies and consumer-facing CLI
+
+<!-- sequence: {"items": ["16.01", "16.02", "16.03", "16.04", "16.05", "16.06", "16.07", "16.08", "G16.1"]} -->
+
+Connect native metadata to explicit validation/description/checking while retaining the existing JSON/stream contract, raw inspection and plugin-free tracking. Validate outside publication locks against captured inputs.
+
+## Sequence provider-codex — First-party Codex provider
+
+<!-- sequence: {"items": ["17.01", "17.02", "17.03", "G17.1"]} -->
+
+Deliver a real, bundled codex provider at src/queuetie/provider_plugins/codex.py using the public plugin API. Audit its grammar, implement offline interpretation, and qualify source/installed behavior independently of the other provider sequences.
+
+## Sequence provider-claude — First-party Claude provider
+
+<!-- sequence: {"items": ["18.01", "18.02", "18.03", "G18.1"]} -->
+
+Deliver a real, bundled claude provider at src/queuetie/provider_plugins/claude.py using the public plugin API. Audit its grammar, implement offline interpretation, and qualify source/installed behavior independently of the other provider sequences.
+
+## Sequence provider-grok — First-party Grok provider
+
+<!-- sequence: {"items": ["19.01", "19.02", "19.03", "G19.1"]} -->
+
+Deliver a real, bundled grok provider at src/queuetie/provider_plugins/grok.py using the public plugin API. Audit its grammar, implement offline interpretation, and qualify source/installed behavior independently of the other provider sequences.
+
+## Sequence provider-kimi — First-party Kimi provider
+
+<!-- sequence: {"items": ["20.01", "20.02", "20.03", "G20.1"]} -->
+
+Deliver a real, bundled kimi provider at src/queuetie/provider_plugins/kimi.py using the public plugin API. Audit its grammar, implement offline interpretation, and qualify source/installed behavior independently of the other provider sequences.
+
+## Sequence provider-deepseek — First-party DeepSeek provider
+
+<!-- sequence: {"items": ["21.01", "21.02", "21.03", "G21.1"]} -->
+
+Deliver a real, bundled deepseek provider at src/queuetie/provider_plugins/deepseek.py using the public plugin API. Audit its grammar, implement offline interpretation, and qualify source/installed behavior independently of the other provider sequences.
+
+## Sequence model-integration — Five-provider packaging and integrated product acceptance
+
+<!-- sequence: {"items": ["22.01", "22.02", "22.03", "22.04", "22.05", "22.06", "G22.1"]} -->
+
+Integrate all five first-party providers, native tracker workflows, offline constraints, documentation and clean installation paths. Close only after the framework and every provider meet their own acceptance criteria.
+
+## Sequence model-release — Evidence-backed model/provider release qualification
+
+<!-- sequence: {"items": ["23.01", "23.02", "23.03", "23.04", "23.05", "G23.1"]} -->
+
+Run all runnable inherited/new tests, qualify real available environments, verify exact artifacts and close feature gates with honest evidence. Existing independent minimum-Python/macOS gates remain independent and open without their actual evidence.
+
+## 13 — Tasks
+
+<a id="todo-13-01"></a>
+
+- [ ] **13.01 — Specify native override schemas and executor boundaries**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Turn the accepted model/provider design into normative format and executor contracts before implementing storage.
+
+**Acceptance criteria.** Define an optional model_override object with exactly provider and spec; absent storage means delegation and JSON inspection emits null. Require lowercase provider identifiers matching [a-z][a-z0-9_-]{0,63}, nonblank Unicode specs and documented limits. Preserve the decoded raw string without trimming, interpolation or canonical replacement. Explicitly remove old-reader compatibility and extension/sidecar workarounds; old catalogues with no override remain naturally valid.
+
+**Verification.** Add contract fixtures for absent, complete, partial, null, extra-key and wrong-type objects. Document whether all remaining scalar controls are rejected or safely escaped, with byte-limit and multiline rules.
+
+**Boundaries.** No default model, inheritance, phase overrides, credentials, ranking, execution, network checks or persisted derived description.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-13-02"></a>
+
+- [ ] **13.02 — Parse and serialize strict native model overrides**
+
+<!-- task: {"requires": ["13.01"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Extend catalogue validation, source spans and serialization to the new native field.
+
+**Acceptance criteria.** Reject partial pairs, unknown nested fields, duplicate keys, invalid identifiers, blank specs, invalid Unicode and limit violations. Round-trip the exact decoded specification, including leading/trailing significant text, Unicode and multiline input. Escape comment delimiters and reserved Markdown structure safely; localized changes preserve unrelated task bytes, line endings and modes.
+
+**Verification.** Exercise malformed nested JSON, delimiter-like strings, NUL/surrogates, boundary sizes, CRLF, fenced examples and repeated parse/write cycles. Verify failures publish nothing.
+
+**Boundaries.** No provider imports in parsing or structural checks.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-13-03"></a>
+
+- [ ] **13.03 — Author and clear atomic overrides across task edit paths**
+
+<!-- task: {"requires": ["13.02"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Add structural model authoring to add/edit and explicit-set batch/editor/preview paths.
+
+**Acceptance criteria.** Provide --model-provider plus exactly one of --model-spec or --model-spec-file; - reads UTF-8 stdin once. Require the whole pair on replacement, reject conflicting/missing options, and make --clear-model remove the entire object. Support aliases and explicit multi-item sets, dry-run before/after data, editor changes and genuine no-ops. Description edits preserve metadata; one invalid target rejects the proposed set.
+
+**Verification.** Test add/edit/batch/editor, clear/absent clear, string/file/stdin, Unicode/newlines, aliases, conflicting inputs and previews without reserved IDs or writes.
+
+**Boundaries.** Provider authoring policy is integrated in 16.01; do not add independent provider/spec mutation semantics.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-13-04"></a>
+
+- [ ] **13.04 — Preserve overrides throughout lifecycle and definition snapshots**
+
+<!-- task: {"requires": ["13.02"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Carry native model metadata through completion, reopening, removal, restoration, archived definitions and recovery snapshots.
+
+**Acceptance criteria.** Complete/reopen retain the pair. Remove/restore round-trip exact metadata even when a provider is absent or now rejects the spec. All definition snapshots, receipts and revision identities include the field; archived requests are not execution evidence. Preserve journal semantics and unrelated historical notes.
+
+**Verification.** Cover complete/reopen cycles, retired identities, restore, custom paths, old archives without the field, interrupted publication and recovery with provider loading made to fail if called.
+
+**Boundaries.** Do not revalidate unchanged historical overrides or retroactively describe them as successfully executed.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-13-05"></a>
+
+- [ ] **13.05 — Expose raw overrides in inventory views and semantic comparisons**
+
+<!-- task: {"requires": ["13.03", "13.04"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Include native model requests in detached task reports, working context, comparisons and derived views.
+
+**Acceptance criteria.** Return model_override consistently as a pair or null, support provider and override-presence filters without plugins, and render compact human indicators with safe escaping. Comparisons and previews identify model_override changes separately from prose and include before/after values. Regenerated TODO/roadmap projections preserve request information without persisting resolution results.
+
+**Verification.** Test every definition-output builder, empty inventories, filtering/sorting/pagination, detached mutation isolation, context, view freshness, changed-only pairs and raw-string differences.
+
+**Boundaries.** No plugin imports, model ranking or reclassification as description changes.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-13-06"></a>
+
+- [ ] **13.06 — Summarize joint-unit requests without changing scheduling**
+
+<!-- task: {"requires": ["13.05"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Define per-member and aggregate model information for jointly implemented units.
+
+**Acceptance criteria.** Emit delegate when all pairs are absent, uniform when every member has the same pair, mixed for explicit-plus-absent members with one pair, and conflict for distinct explicit pairs. Compare exact stored pairs, retain all members, and never synthesize inheritance. All actual task/gate items may have overrides; parent/group/sequence relations, readiness, priorities and optional policy remain independent.
+
+**Verification.** Cover every aggregate, differing specs with equal plugin descriptions, parent/gate/sequence cases, partial completion and unit membership edits. Differentially verify unchanged scheduling, deferrals and selection.
+
+**Boundaries.** Mixed/conflict remains valid catalogue data; strict executor policy is opt-in and owned by 16.04.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-13-07"></a>
+
+- [ ] **13.07 — Protect override publication and localized concurrent edits**
+
+<!-- task: {"requires": ["13.03", "13.04"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Apply existing coherent-snapshot and writer/publication protections to model metadata.
+
+**Acceptance criteria.** Validate complete proposed generations; protect pair identity across aliases/editor sessions and concurrent same-field updates while allowing independent safe edits. Include overrides in stale-input comparisons and recovery artifacts, preserve file modes/CRLF and deterministic no-ops, and provide a clean pre-publication hook for later model validation.
+
+**Verification.** Exercise cooperating writers, external editors, alias retargeting, stale snapshots, failure injection before/after individual file replacement and recovered exact retries.
+
+**Boundaries.** No plugin execution under the writer lock and no new claim of multi-file database transactions.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-13-08"></a>
+
+- [ ] **13.08 — Qualify structural model metadata through real CLI workflows**
+
+<!-- task: {"requires": ["13.06", "13.07"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Provide a shared source/wrapper/installed acceptance scenario for plugin-free metadata behavior.
+
+**Acceptance criteria.** Run the scenario across all structural authoring, inspection, comparison and lifecycle paths, including joint-unit summaries, custom files and optional work. Establish regression ownership for the new field without weakening inherited tests. Ordinary tracker operations succeed with missing or deliberately broken provider candidates.
+
+**Verification.** Execute focused regressions and the same public workflow from source, a fresh wrapper and an isolated sdist-built wheel; retain commands and actual results.
+
+**Boundaries.** This gate qualifies storage and task semantics, not provider validation or the full release.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-g13-1"></a>
+
+- [ ] **G13.1 — Accept native model metadata and semantics**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept the complete native, plugin-independent task override lifecycle and scheduling contract.
+
+**Acceptance criteria.** Every implementation member in this group meets its acceptance criteria. Record actual commands, outcomes, relevant fixtures and limitations in a completion message; reuse valid focused evidence instead of imposing repeated broad audits.
+
+**Verification.** Run the integrated checks for this group and queuetie check --generated. Verify the failure paths and promised source/wrapper/installed coverage using real execution, not configuration or placeholder results.
+
+**Boundaries.** A planned item is not completed work. Do not close unrelated platform tasks 07.01 or G07.1, mark downstream work complete, or claim model execution or live service access.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+## 14 — Tasks
+
+<a id="todo-14-01"></a>
+
+- [ ] **14.01 — Publish the versioned provider plugin SDK contract**
+
+<!-- task: {"requires": ["13.01"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Create supported Protocol/result/diagnostic/exception types for file and entry-point plugins.
+
+**Acceptance criteria.** Require an exported plugin object with api_version, provider_id, plugin_version, description_schema and parse_model_spec(raw_spec, *, config). One operation validates and describes. Distinguish invalid-spec, invalid-config and unexpected failures; keep implementation/API/description versions separate. Pass only explicit non-secret configuration and raw text, not tracker objects.
+
+**Verification.** Test conforming implementations without inheritance, missing/wrong members, call signatures, identity mismatch, unsupported versions and documented exceptions.
+
+**Boundaries.** Use explicit runtime enforcement rather than assuming Protocol membership checks types. No credentials, execution payloads or runtime third-party requirement.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-14-02"></a>
+
+- [ ] **14.02 — Validate strict JSON descriptions and typed model outcomes**
+
+<!-- task: {"requires": ["14.01"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Implement the data boundary for model resolution and plugin diagnostics.
+
+**Acceptance criteria.** Represent not_applicable, unchecked, valid, unvalidated, invalid and plugin_error with stable reason codes; expose local validation scope. Validate an object-only description, string keys, finite numbers, valid Unicode and bounded depth/size; reject arbitrary objects/cycles and malformed worker messages. Failed resolution has description null and never loses the raw pair. Diagnostics include code, severity, message and optional offsets.
+
+**Verification.** Cover each outcome, warnings, NaN/Infinity, repeated keys at transport decode, cyclic/oversized/deep payloads, bad Unicode, invalid spans and output containing attempted terminal controls.
+
+**Boundaries.** A valid description is not an API request or proof of remote model access.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-14-03"></a>
+
+- [ ] **14.03 — Load and execute plugins through an isolated worker protocol**
+
+<!-- task: {"requires": ["14.02"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Keep plugin module initialization and parse calls outside the CLI process.
+
+**Acceptance criteria.** Execute only the selected approved candidate in a worker using a narrow versioned protocol; bind declared identity and API before accepting results. Capture incidental stdout/stderr separately from the result channel. Prevent workers from receiving mutable task/publication handles and avoid accidental imports from the working directory. Handshake/import/config/parse failures remain typed.
+
+**Verification.** Test import-time prints/errors, missing dependencies, wrong exports, SystemExit, malformed replies, worker termination and unrelated broken candidates. Verify no plugin output reaches JSON stdout.
+
+**Boundaries.** A worker is not a security sandbox or assurance that arbitrary Python is harmless.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-14-04"></a>
+
+- [ ] **14.04 — Bound worker time output cancellation and process cleanup**
+
+<!-- task: {"requires": ["14.03"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Contain plugin hangs, excessive output and interrupted executions.
+
+**Acceptance criteria.** Apply configurable user-bounded limits to import plus execution, result bytes, captured diagnostics and nesting. Use proposed starting limits of 16 KiB spec, 1 MiB result, depth 32 and five seconds per request, refined with evidence. Terminate/reap workers and supported descendant process groups on timeout/interruption; report truncation and failure explicitly. Project config cannot weaken user ceilings.
+
+**Verification.** Use sleeping, flooding, malformed, prematurely exiting and descendant-spawning fixtures; verify no stale process/pipes, deadlocks, unbounded retained output or corrupt CLI streams. Test near-limit success.
+
+**Boundaries.** No host-speed assertions or sandbox claim; document OS-specific cleanup limits honestly.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-14-05"></a>
+
+- [ ] **14.05 — Resolve providers lazily with complete provenance and failure reasons**
+
+<!-- task: {"requires": ["14.04", "15.04", "15.05", "15.06"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Connect registry selection, worker execution and typed resolution into one reusable service.
+
+**Acceptance criteria.** Load only a requested trusted candidate; differentiate absent/disabled/untrusted/ambiguous providers from invalid specs and plugin failures. Return raw request, detached result, selected source, plugin versions, artifact/dependency identities and non-secret configuration fingerprint. No override does not discover/load plugins; ordinary reads/plans/lifecycle paths remain plugin-free.
+
+**Verification.** Exercise all statuses and discovery origins, configured bindings, unrelated broken plugins, config failures, provenance changes and per-task versus standalone callers.
+
+**Boundaries.** Never fallback silently, classify a missing plugin as invalid, or persist the result in metadata.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-14-06"></a>
+
+- [ ] **14.06 — Deduplicate deterministic resolution within coherent invocations**
+
+<!-- task: {"requires": ["14.05"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Avoid repeated work without creating a stale persistent description store.
+
+**Acceptance criteria.** Key invocation-local results by exact raw string, provider identity, code/dependency artifact identity and captured configuration. Return detached data; do not let one caller mutate another result. Use one coherent input snapshot, bound cache growth and invalidate changed identities. Require declared packaged interpretation data/config rather than ambient network, clock, random or account-dependent rules.
+
+**Verification.** Count calls for repeated pairs, different providers/config/versions, changed helpers, empty overrides and large inventories. Test result mutation isolation and bounded memory behavior without brittle timing targets.
+
+**Boundaries.** No persistent cache or silent raw canonicalization; deterministic plugin behavior remains part of the trusted-code contract.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-14-07"></a>
+
+- [ ] **14.07 — Ship plugin conformance tooling and two genuinely different examples**
+
+<!-- task: {"requires": ["14.06", "15.03"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Make third-party provider authoring a supported, testable public extension point.
+
+**Acceptance criteria.** Provide reusable conformance cases, a standalone file example and an installed entry-point example with different specification grammars. Document contract/versioning/configuration/diagnostics and offline determinism. Validate examples through real discovery/workers and strict JSON; expose explicit provider checks without executing examples during basic listing.
+
+**Verification.** Build/install the entry-point example in isolation and run both through positive/negative corpus cases, identity/version failures and deterministic repeat checks.
+
+**Boundaries.** Examples are not production providers and must not be advertised as the five first-party implementations.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-14-08"></a>
+
+- [ ] **14.08 — Qualify the runtime fault matrix and plugin-free fast paths**
+
+<!-- task: {"requires": ["14.07", "15.08"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Run integrated fault-containment and structural performance coverage over the completed runtime.
+
+**Acceptance criteria.** Cover absent, untrusted, disabled, malformed, crashing, hanging and noisy plugins without breaking unrelated providers or basic commands. Establish bounded work/call-count assertions and clean worker teardown. Retain a reusable hostile-fixture corpus and actual platform scope.
+
+**Verification.** Run focused worker/registry/conformance tests plus public CLI probes with adversarial fixtures; verify typed errors, raw-data availability, clean streams and no load during ordinary tracking.
+
+**Boundaries.** No live model calls and no declaration of security isolation beyond implemented containment.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-g14-1"></a>
+
+- [ ] **G14.1 — Accept versioned provider runtime and conformance**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept the typed, bounded, lazy provider execution contract, with reusable third-party authoring evidence.
+
+**Acceptance criteria.** Every implementation member in this group meets its acceptance criteria. Record actual commands, outcomes, relevant fixtures and limitations in a completion message; reuse valid focused evidence instead of imposing repeated broad audits.
+
+**Verification.** Run the integrated checks for this group and queuetie check --generated. Verify the failure paths and promised source/wrapper/installed coverage using real execution, not configuration or placeholder results.
+
+**Boundaries.** A planned item is not completed work. Do not close unrelated platform tasks 07.01 or G07.1, mark downstream work complete, or claim model execution or live service access.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+## 15 — Tasks
+
+<a id="todo-15-01"></a>
+
+- [ ] **15.01 — Always discover the bundled source and installed plugin directory**
+
+<!-- task: {"requires": ["14.01"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Establish src/queuetie/provider_plugins/ as the conventional first-party plugin package.
+
+**Acceptance criteria.** Every provider-discovery operation includes the bundled directory, independent of CWD, project root, extra directories, environment configuration, invocation path or absent project config. Resolve relative to the running queuetie package so source, editable and wheel installs behave alike. Enumerate candidates without imports. Keep discovery visible even for explicitly disabled candidates; configuration cannot remove this root.
+
+**Verification.** Test arbitrary working directories, --root elsewhere, spaces/Unicode paths, wrapper/source/installed entry points, no project, empty and missing bundled directories, additional roots and intentionally broken candidate files.
+
+**Boundaries.** Always discover does not mean import on ordinary status. Only code shipped with the running queuetie installation receives bundled trust; a project lookalike directory does not.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-15-02"></a>
+
+- [ ] **15.02 — Discover configured user and project file providers without importing**
+
+<!-- task: {"requires": ["15.01"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Add optional file-based candidate locations around the immutable bundled root.
+
+**Acceptance criteria.** Support the XDG user provider directory with the documented fallback and explicit additional directories. Resolve project-relative paths from the captured project root, never the caller CWD. Match safe provider filenames and ordinary files, deduplicate resolved candidates, and define symlink/special-file behavior without traversal or hangs. Project discovery marks code untrusted until approval.
+
+**Verification.** Test safe/unsafe names, relative paths, empty/nonexistent/unreadable locations, Unicode, symlink escapes, special files and import-time sentinel files that must remain unexecuted.
+
+**Boundaries.** No recursive arbitrary filesystem search, self-approved project code or automatic package install.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-15-03"></a>
+
+- [ ] **15.03 — Discover installed entry-point providers in the active interpreter**
+
+<!-- task: {"requires": ["15.02", "14.01"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Support the queuetie.providers entry-point group via package metadata.
+
+**Acceptance criteria.** Discover registration name, object target and distribution identity without loading plugin code. Use the interpreter actually running queuetie and expose its environment to diagnostics. Reject unsafe/malformed registrations and retain duplicate candidates for deterministic resolution. Capture dependency/source identity sufficient for trust and provenance.
+
+**Verification.** Build a tiny distribution in an isolated environment; test present/absent/wrong-interpreter installs, duplicates, malformed metadata and no module import during listing.
+
+**Boundaries.** Do not install, update or fetch plugins or require third-party SDKs during discovery.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-15-04"></a>
+
+- [ ] **15.04 — Resolve duplicate provider registrations through explicit bindings**
+
+<!-- task: {"requires": ["15.03"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Implement one deterministic registry for bundled, file and packaged candidates.
+
+**Acceptance criteria.** Use stable candidate identities and explicit provider-to-candidate bindings. Without a binding select the only eligible trusted candidate; multiple eligible candidates yield a typed ambiguity error. Untrusted candidates cannot shadow trusted ones, no filesystem-order precedence applies, and explicit external replacements remain distinguishable from bundled providers. Verify a loaded provider_id matches its registration.
+
+**Verification.** Test all source combinations, duplicate IDs, disabled candidates, stale bindings, untrusted lookalikes, enumeration-order changes and explicitly replacing a bundled provider.
+
+**Boundaries.** Neither trust grants nor project path settings silently authorize replacement of the selected provider.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-15-05"></a>
+
+- [ ] **15.05 — Approve revoke and fingerprint external plugin trust safely**
+
+<!-- task: {"requires": ["15.04"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Keep executable-code authorization outside repository-controlled configuration.
+
+**Acceptance criteria.** Store project-plugin approval in user-local state and bind it to the resolved approved artifact, including declared local helpers/data/dependencies. Review and execute the same captured artifact; changed code invalidates pinned approval. Support explicit revoke and deliberate trusted-user-directory policy with distinct visible scope. Bundled trust belongs to the running installation, not project names. Refuse unapproved dependency expansion.
+
+**Verification.** Cover approval/revoke, content replacement, symlink retargeting, helper changes, approval TOCTOU, malformed trust state, copied projects, and attempts by project TOML to self-approve.
+
+**Boundaries.** Code fingerprints are identities, not signatures or a sandbox. Describe remaining installed-package dependency trust honestly.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-15-06"></a>
+
+- [ ] **15.06 — Validate provider configuration and user-controlled execution policy**
+
+<!-- task: {"requires": ["15.05", "14.02"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Add native provider configuration without old-reader accommodation.
+
+**Acceptance criteria.** Define discovery/settings/bindings/disabled candidates/authoring policy and execution limits with documented CLI, user, project and built-in precedence. Always retain bundled discovery; project settings cannot grant trust or raise user ceilings. Pass only provider-scoped explicit non-secret data to the selected plugin. Separate structural config errors from selected-provider config failures and fingerprint captured effective settings.
+
+**Verification.** Test defaults, each override layer, invalid values, cross-provider isolation, captured config changes, secret-like prohibited settings, user limit enforcement and no provider imports in ordinary config parsing.
+
+**Boundaries.** No separate compatibility config file, credential store, network profile or model default hierarchy.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-15-07"></a>
+
+- [ ] **15.07 — Expose provider discovery inspection checks and trust administration**
+
+<!-- task: {"requires": ["15.06", "14.04"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Provide public provider list/show/check and explicit approve/revoke operations.
+
+**Acceptance criteria.** List candidate origin, stable ID, selected/bound/disabled/trust state and running interpreter without importing modules. Show --load and check explicitly invoke the selected trusted provider and its conformance examples, returning structured diagnostics. Approval/revoke operates only on user authorization state and names the actual code scope; project commands cannot mutate trust implicitly.
+
+**Verification.** Exercise human/JSON outputs, empty registries, all candidate sources, ambiguous/missing providers, explicit loading, help/completion no-load behavior, approval/revoke failures and stdout purity.
+
+**Boundaries.** No installation, auto-upgrade or accidental arbitrary module import in read-only discovery.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-15-08"></a>
+
+- [ ] **15.08 — Qualify bundled-root invariants and safe discovery across installations**
+
+<!-- task: {"requires": ["15.07"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Prove that the built-in provider location cannot disappear behind user/project configuration.
+
+**Acceptance criteria.** Exercise one shared discovery fixture from source, relocated source, editable install, sdist-built wheel and fresh wrapper with CWD/project outside the installation. Always report bundled candidates, including disabled ones, while preserving trusted external selection rules. Verify packaging discovery and no import during metadata-only inspection.
+
+**Verification.** Run focused path, registry, trust, entry-point and configuration tests with absent optional dependencies and hostile project lookalikes. Record actual source and installed results.
+
+**Boundaries.** Production provider contents are delivered in Groups 17-21 and whole-package qualification in Group 22.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-g15-1"></a>
+
+- [ ] **G15.1 — Accept unconditional bundled discovery and trust policy**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept always-present package-relative discovery, explicit candidate binding, import-free inspection and external trust administration.
+
+**Acceptance criteria.** Every implementation member in this group meets its acceptance criteria. Record actual commands, outcomes, relevant fixtures and limitations in a completion message; reuse valid focused evidence instead of imposing repeated broad audits.
+
+**Verification.** Run the integrated checks for this group and queuetie check --generated. Verify the failure paths and promised source/wrapper/installed coverage using real execution, not configuration or placeholder results.
+
+**Boundaries.** A planned item is not completed work. Do not close unrelated platform tasks 07.01 or G07.1, mark downstream work complete, or claim model execution or live service access.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+## 16 — Tasks
+
+<a id="todo-16-01"></a>
+
+- [ ] **16.01 — Integrate auto required and skip policies into model authoring**
+
+<!-- task: {"requires": ["13.03", "14.05", "15.06"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Apply provider validation only when supplying or changing an override.
+
+**Acceptance criteria.** Expose --model-validation auto|required|skip and project default policy. Auto validates an available trusted provider; invalid/plugin_error rejects, unavailable/disabled/untrusted permits explicit unvalidated storage. Required accepts only valid; skip performs structure-only validation and labels unchecked. Ambiguous selection fails explicitly rather than choosing arbitrarily. Clear and unrelated edits do not load plugins; batch failure prevents intentional partial edits.
+
+**Verification.** Test each policy against every resolution outcome, file/stdin/editor/batch changes, same-pair validation, no-op storage, warnings and failure without publication.
+
+**Boundaries.** Do not persist validation status or require a plugin for completion, reopen or unchanged archive restoration.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-16-02"></a>
+
+- [ ] **16.02 — Resolve model descriptions in task context and selection outputs**
+
+<!-- task: {"requires": ["13.05", "13.06", "14.05"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Add explicit --resolve-model inspection while preserving cheap raw requests.
+
+**Acceptance criteria.** Status, inventories, context, relevant plan/next/selection results expose pair or null consistently; explicit resolution adds typed description/provenance without erasing raw data. Unit outputs retain every member and aggregation. Successful inspection may report an invalid/unvalidated result as data; ID-only modes remain exactly ID-only. Keep resolution opt-in and define incompatible flag combinations.
+
+**Verification.** Test all public output paths, no-override, every resolution status, partial inventories, unit disagreements, detached results and untouched ordinary/ID-only output.
+
+**Boundaries.** No plugin-driven scheduling changes or implicit fallback.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-16-03"></a>
+
+- [ ] **16.03 — Describe standalone specifications without creating a tracker**
+
+<!-- task: {"requires": ["14.05", "15.07"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Provide model describe for direct provider/spec interpretation.
+
+**Acceptance criteria.** Accept --provider and one of --spec or --spec-file, with - for UTF-8 stdin. Work without project initialization and use bundled/user sources plus explicitly supplied project context. Return the same raw/resolution structure as task inspection. A strict option fails for any unsuccessful required resolution, without creating tracker, trust or cache files.
+
+**Verification.** Exercise source/wrapper/installed commands from nonproject directories, stdin/multiline input, unknown providers, invalid specs, strict/non-strict outcomes, limits and byte-identical no-write checks.
+
+**Boundaries.** No live requests, SDK dependency, automatic trust or ambient credential/config inference.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-16-04"></a>
+
+- [ ] **16.04 — Check all model requests and optional single-model-unit policy**
+
+<!-- task: {"requires": ["16.02", "16.03"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Integrate model validation into explicit catalogue checks.
+
+**Acceptance criteria.** check --models covers all live tasks including completed ones and reports invalid/plugin_error as failures, unvalidated as warnings. --strict-models also fails for unvalidated. Provide explicit archived scope and --single-model-units to reject mixed/conflict requests when one aggregate choice is required. Report every issue in stable order with scope and counts; preserve raw input and diagnostics.
+
+**Verification.** Test empty/live/completed/archived scopes, multiple failures, shared pairs, missing providers, joint-unit states, strict policies and exit/status/report completeness.
+
+**Boundaries.** Ordinary check remains structural and plugin-free; unit conflicts do not globally invalidate scheduling.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-16-05"></a>
+
+- [ ] **16.05 — Complete human presentation filters help and safe shell completion**
+
+<!-- task: {"requires": ["16.04", "13.05"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Make model requests discoverable without requiring users to parse task Markdown.
+
+**Acceptance criteria.** Expose provider and has/no-override inventory filters, compact indicators and safely escaped full details. Document raw versus resolved views and status meanings. Complete command/flag/provider candidates using metadata-only discovery; never execute plugin code for help, version or shell completion. Avoid leaking credentials or unsanitized terminal controls in diagnostics.
+
+**Verification.** Exercise filters with existing labels/tree/paging, multiline/control-containing raw specs, help/error text, Bash completion and malicious plugin sentinel files.
+
+**Boundaries.** Do not add model-quality rankings or invoke provider APIs to populate completion.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-16-06"></a>
+
+- [ ] **16.06 — Finalize stable model CLI envelopes reason codes and exit behavior**
+
+<!-- task: {"requires": ["16.05"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Extend the one existing CLI contract instead of inventing a second result format.
+
+**Acceptance criteria.** Keep successful JSON on stdout, expected error documents on stderr with empty stdout, one trailing newline and stable command identity. Report model policy failures as model_validation_failed with all result details; distinguish plugin/config/usage/trust failures through typed codes. Inspection can succeed with an unsuccessful resolution; required checks/authoring fail with exit 2. Define interruption and broken-pipe behavior.
+
+**Verification.** Snapshot command/field presence and outcomes across task inspection, standalone describe, provider administration and checks; verify plugin chatter cannot corrupt streams and English messages are not error classifiers.
+
+**Boundaries.** No old-output mode or compatibility aliases solely for 0.20.1.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-16-07"></a>
+
+- [ ] **16.07 — Reject stale validation before publication without locking workers**
+
+<!-- task: {"requires": ["13.07", "14.06", "16.01"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Bind accepted model edits to the exact task/config/plugin/trust inputs that were validated.
+
+**Acceptance criteria.** Capture inputs, run workers outside the writer lock, then recheck relevant task generation, configuration, candidate binding, code/dependency identity and trust before publication. Revalidate boundedly or return an explicit conflict when inputs change. Preserve independent edits and original recovery/durability guarantees; approval/validation cannot race a code replacement.
+
+**Verification.** Use barrier-based concurrent writers/editors, changed plugin helpers, revocation, config rebinding, alias retargeting, cancellation and injected publication failures. Verify workers never execute under the writer lock.
+
+**Boundaries.** Do not claim rollback of already published files beyond existing recovery semantics.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-16-08"></a>
+
+- [ ] **16.08 — Qualify end-to-end model workflows in source wrapper and wheel**
+
+<!-- task: {"requires": ["16.06", "16.07", "14.07"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Create one reusable real-command scenario for the complete metadata/runtime/CLI integration.
+
+**Acceptance criteria.** Cover setting, replacing, clearing, auto/required/skip, raw and resolved outputs, check scopes, standalone describe, discovery/trust and publication conflicts with local fixtures. Repeat from source, fresh wrapper and an isolated installed wheel with index/network use disabled and no provider credentials.
+
+**Verification.** Execute the scenario and focused full-command regression cases, recording exact environment, outcomes and unavailable platform rows. Verify old ordinary workflows remain plugin-free.
+
+**Boundaries.** Local synthetic providers establish framework behavior; first-party semantics are qualified separately.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-g16-1"></a>
+
+- [ ] **G16.1 — Accept model validation and description CLI integration**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept public authoring/inspection/checking/admin contracts and concurrency-safe validation with actual source/wrapper/wheel evidence.
+
+**Acceptance criteria.** Every implementation member in this group meets its acceptance criteria. Record actual commands, outcomes, relevant fixtures and limitations in a completion message; reuse valid focused evidence instead of imposing repeated broad audits.
+
+**Verification.** Run the integrated checks for this group and queuetie check --generated. Verify the failure paths and promised source/wrapper/installed coverage using real execution, not configuration or placeholder results.
+
+**Boundaries.** A planned item is not completed work. Do not close unrelated platform tasks 07.01 or G07.1, mark downstream work complete, or claim model execution or live service access.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+## 17 — Tasks
+
+<a id="todo-17-01"></a>
+
+- [ ] **17.01 — Specify Codex grammar capability scope and fixtures**
+
+<!-- task: {"requires": ["13.01", "14.01"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Specify Codex-oriented model identifiers and only documented model/reasoning controls, preserving requested values separately from any described defaults. Do not confuse the queuetie provider ID codex with Codex internal model-provider selection, profiles or execution policy.
+
+**Acceptance criteria.** Review official Codex model/configuration documentation and capture retrieval date, source revision when available, supported options, model-dependent restrictions and bounded known-model knowledge. Do not infer support from model-name substrings or import local Codex settings. Define an unambiguous plugin-owned grammar for bare model names and structured options, version the JSON description schema, reject unknown/duplicate options and record omission-versus-explicit-default behavior. Prepare positive and negative fixture expectations, including aliases and unknown-model policy. Starting reference: https://developers.openai.com/codex/config-reference/.
+
+**Verification.** Review fixture cases against primary sources; include malformed grammar, wrong types, unsupported known options/combinations, duplicates, whitespace/Unicode, aliases and future-looking model identifiers. Record uncertainty instead of making fixtures assert unverified service facts.
+
+**Boundaries.** Unknown well-formed models/aliases follow an explicit forward-compatible syntax-versus-known-capability policy; unsupported known combinations are rejected rather than silently downgraded. Never emit shell commands or read auth, approval, sandbox or unrelated Codex configuration.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-17-02"></a>
+
+- [ ] **17.02 — Implement bundled Codex validation and description**
+
+<!-- task: {"requires": ["17.01", "14.05", "14.07", "15.01", "15.06"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Implement src/queuetie/provider_plugins/codex.py as a first-party provider exporting the supported plugin object.
+
+**Acceptance criteria.** Use provider_id codex, API/implementation/description versions, syntax help, examples and declared configuration. Parse/validate once and return strict deterministic JSON plus structured warnings; preserve the raw spec and distinguish invalid input from plugin/config failure. Ship any capability tables as bounded revisioned package data. Work offline with the standard-library core and without a Codex CLI, SDK or API key.
+
+**Verification.** Run provider unit/corpus and public conformance tests, then resolve the provider through bundled discovery and a real worker. Verify no account, network, environment-model defaults or local client configuration are consulted.
+
+**Boundaries.** Unknown well-formed models/aliases follow an explicit forward-compatible syntax-versus-known-capability policy; unsupported known combinations are rejected rather than silently downgraded. Never emit shell commands or read auth, approval, sandbox or unrelated Codex configuration.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-17-03"></a>
+
+- [ ] **17.03 — Qualify Codex plugin errors examples and installed use**
+
+<!-- task: {"requires": ["17.02", "16.03", "15.07"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Finish supported syntax documentation and execution evidence for the bundled codex plugin.
+
+**Acceptance criteria.** Run documented valid/invalid examples through standalone describe and task authoring/inspection from source, fresh wrapper and an isolated installed wheel. Validate deterministic descriptions, warnings, strict rejection, raw preservation and provenance. Ensure the plugin remains discoverable from arbitrary CWD/project roots and no optional vendor software is needed.
+
+**Verification.** Exercise the complete provider corpus, selected/bundled/external-binding behavior, malformed config, unknown-model policy, absent credentials/network, package-data presence, description schema and all returned JSON values. Retain exact commands and results.
+
+**Boundaries.** Do not label local syntax/capability checks as live account or service verification.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-g17-1"></a>
+
+- [ ] **G17.1 — Accept first-party Codex provider**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept a functional codex plugin shipped in the unconditional source/package directory, not a stub, example-only file or deferred external dependency.
+
+**Acceptance criteria.** Every implementation member in this group meets its acceptance criteria. Record actual commands, outcomes, relevant fixtures and limitations in a completion message; reuse valid focused evidence instead of imposing repeated broad audits.
+
+**Verification.** Run the integrated checks for this group and queuetie check --generated. Verify the failure paths and promised source/wrapper/installed coverage using real execution, not configuration or placeholder results.
+
+**Boundaries.** A planned item is not completed work. Do not close unrelated platform tasks 07.01 or G07.1, mark downstream work complete, or claim model execution or live service access.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+## 18 — Tasks
+
+<a id="todo-18-01"></a>
+
+- [ ] **18.01 — Specify Claude grammar capability scope and fixtures**
+
+<!-- task: {"requires": ["13.01", "14.01"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Specify Claude-oriented model identifiers/aliases and supported effort/thinking settings as model-request data, without reproducing a full Claude Code execution configuration.
+
+**Acceptance criteria.** Review official Claude model/configuration documentation. Record which aliases are symbolic, which fields depend on model/client revision, and how request data maps into the versioned description without reading account or user settings. Define an unambiguous plugin-owned grammar for bare model names and structured options, version the JSON description schema, reject unknown/duplicate options and record omission-versus-explicit-default behavior. Prepare positive and negative fixture expectations, including aliases and unknown-model policy. Starting reference: https://code.claude.com/docs/en/model-config.
+
+**Verification.** Review fixture cases against primary sources; include malformed grammar, wrong types, unsupported known options/combinations, duplicates, whitespace/Unicode, aliases and future-looking model identifiers. Record uncertainty instead of making fixtures assert unverified service facts.
+
+**Boundaries.** Do not silently expand account-dependent aliases, clamp effort, substitute another model or equate all thinking/budget modes. Preserve symbolic requests and report the limited offline validation scope explicitly.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-18-02"></a>
+
+- [ ] **18.02 — Implement bundled Claude validation and description**
+
+<!-- task: {"requires": ["18.01", "14.05", "14.07", "15.01", "15.06"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Implement src/queuetie/provider_plugins/claude.py as a first-party provider exporting the supported plugin object.
+
+**Acceptance criteria.** Use provider_id claude, API/implementation/description versions, syntax help, examples and declared configuration. Parse/validate once and return strict deterministic JSON plus structured warnings; preserve the raw spec and distinguish invalid input from plugin/config failure. Ship any capability tables as bounded revisioned package data. Work offline with the standard-library core and without a Claude CLI, SDK or API key.
+
+**Verification.** Run provider unit/corpus and public conformance tests, then resolve the provider through bundled discovery and a real worker. Verify no account, network, environment-model defaults or local client configuration are consulted.
+
+**Boundaries.** Do not silently expand account-dependent aliases, clamp effort, substitute another model or equate all thinking/budget modes. Preserve symbolic requests and report the limited offline validation scope explicitly.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-18-03"></a>
+
+- [ ] **18.03 — Qualify Claude plugin errors examples and installed use**
+
+<!-- task: {"requires": ["18.02", "16.03", "15.07"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Finish supported syntax documentation and execution evidence for the bundled claude plugin.
+
+**Acceptance criteria.** Run documented valid/invalid examples through standalone describe and task authoring/inspection from source, fresh wrapper and an isolated installed wheel. Validate deterministic descriptions, warnings, strict rejection, raw preservation and provenance. Ensure the plugin remains discoverable from arbitrary CWD/project roots and no optional vendor software is needed.
+
+**Verification.** Exercise the complete provider corpus, selected/bundled/external-binding behavior, malformed config, unknown-model policy, absent credentials/network, package-data presence, description schema and all returned JSON values. Retain exact commands and results.
+
+**Boundaries.** Do not label local syntax/capability checks as live account or service verification.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-g18-1"></a>
+
+- [ ] **G18.1 — Accept first-party Claude provider**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept a functional claude plugin shipped in the unconditional source/package directory, not a stub, example-only file or deferred external dependency.
+
+**Acceptance criteria.** Every implementation member in this group meets its acceptance criteria. Record actual commands, outcomes, relevant fixtures and limitations in a completion message; reuse valid focused evidence instead of imposing repeated broad audits.
+
+**Verification.** Run the integrated checks for this group and queuetie check --generated. Verify the failure paths and promised source/wrapper/installed coverage using real execution, not configuration or placeholder results.
+
+**Boundaries.** A planned item is not completed work. Do not close unrelated platform tasks 07.01 or G07.1, mark downstream work complete, or claim model execution or live service access.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+## 19 — Tasks
+
+<a id="todo-19-01"></a>
+
+- [ ] **19.01 — Specify Grok grammar capability scope and fixtures**
+
+<!-- task: {"requires": ["13.01", "14.01"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Specify Grok model requests and locally check documented model-specific reasoning/parameter combinations.
+
+**Acceptance criteria.** Review official xAI model and reasoning documentation. Record API-surface distinctions and allowed/unsupported controls by pinned capability knowledge; never assume another provider's effort scale or generic OpenAI-compatible fields have identical semantics. Define an unambiguous plugin-owned grammar for bare model names and structured options, version the JSON description schema, reject unknown/duplicate options and record omission-versus-explicit-default behavior. Prepare positive and negative fixture expectations, including aliases and unknown-model policy. Starting reference: https://docs.x.ai/developers/model-capabilities/text/reasoning.
+
+**Verification.** Review fixture cases against primary sources; include malformed grammar, wrong types, unsupported known options/combinations, duplicates, whitespace/Unicode, aliases and future-looking model identifiers. Record uncertainty instead of making fixtures assert unverified service facts.
+
+**Boundaries.** Do not accept unsupported known combinations by silently dropping fields or changing requested effort. Unknown well-formed models are handled through the documented policy without claiming current availability.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-19-02"></a>
+
+- [ ] **19.02 — Implement bundled Grok validation and description**
+
+<!-- task: {"requires": ["19.01", "14.05", "14.07", "15.01", "15.06"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Implement src/queuetie/provider_plugins/grok.py as a first-party provider exporting the supported plugin object.
+
+**Acceptance criteria.** Use provider_id grok, API/implementation/description versions, syntax help, examples and declared configuration. Parse/validate once and return strict deterministic JSON plus structured warnings; preserve the raw spec and distinguish invalid input from plugin/config failure. Ship any capability tables as bounded revisioned package data. Work offline with the standard-library core and without a Grok CLI, SDK or API key.
+
+**Verification.** Run provider unit/corpus and public conformance tests, then resolve the provider through bundled discovery and a real worker. Verify no account, network, environment-model defaults or local client configuration are consulted.
+
+**Boundaries.** Do not accept unsupported known combinations by silently dropping fields or changing requested effort. Unknown well-formed models are handled through the documented policy without claiming current availability.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-19-03"></a>
+
+- [ ] **19.03 — Qualify Grok plugin errors examples and installed use**
+
+<!-- task: {"requires": ["19.02", "16.03", "15.07"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Finish supported syntax documentation and execution evidence for the bundled grok plugin.
+
+**Acceptance criteria.** Run documented valid/invalid examples through standalone describe and task authoring/inspection from source, fresh wrapper and an isolated installed wheel. Validate deterministic descriptions, warnings, strict rejection, raw preservation and provenance. Ensure the plugin remains discoverable from arbitrary CWD/project roots and no optional vendor software is needed.
+
+**Verification.** Exercise the complete provider corpus, selected/bundled/external-binding behavior, malformed config, unknown-model policy, absent credentials/network, package-data presence, description schema and all returned JSON values. Retain exact commands and results.
+
+**Boundaries.** Do not label local syntax/capability checks as live account or service verification.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-g19-1"></a>
+
+- [ ] **G19.1 — Accept first-party Grok provider**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept a functional grok plugin shipped in the unconditional source/package directory, not a stub, example-only file or deferred external dependency.
+
+**Acceptance criteria.** Every implementation member in this group meets its acceptance criteria. Record actual commands, outcomes, relevant fixtures and limitations in a completion message; reuse valid focused evidence instead of imposing repeated broad audits.
+
+**Verification.** Run the integrated checks for this group and queuetie check --generated. Verify the failure paths and promised source/wrapper/installed coverage using real execution, not configuration or placeholder results.
+
+**Boundaries.** A planned item is not completed work. Do not close unrelated platform tasks 07.01 or G07.1, mark downstream work complete, or claim model execution or live service access.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+## 20 — Tasks
+
+<a id="todo-20-01"></a>
+
+- [ ] **20.01 — Specify Kimi grammar capability scope and fixtures**
+
+<!-- task: {"requires": ["13.01", "14.01"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Specify Kimi model requests with model-dependent thinking/reasoning controls and explicit symbolic model handling.
+
+**Acceptance criteria.** Review official Kimi/Moonshot model parameter, thinking and reasoning documentation; distinguish controls accepted on different model families/API surfaces and pin knowledge revisions. No single shared thinking switch or effort enum is presumed to apply to every model. Define an unambiguous plugin-owned grammar for bare model names and structured options, version the JSON description schema, reject unknown/duplicate options and record omission-versus-explicit-default behavior. Prepare positive and negative fixture expectations, including aliases and unknown-model policy. Starting reference: https://platform.kimi.ai/docs/guide/use-thinking-models.
+
+**Verification.** Review fixture cases against primary sources; include malformed grammar, wrong types, unsupported known options/combinations, duplicates, whitespace/Unicode, aliases and future-looking model identifiers. Record uncertainty instead of making fixtures assert unverified service facts.
+
+**Boundaries.** Do not derive current models from a live catalogue during validation, read credentials or silently rewrite incompatible controls. Any capability uncertainty must remain visible in offline diagnostics.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-20-02"></a>
+
+- [ ] **20.02 — Implement bundled Kimi validation and description**
+
+<!-- task: {"requires": ["20.01", "14.05", "14.07", "15.01", "15.06"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Implement src/queuetie/provider_plugins/kimi.py as a first-party provider exporting the supported plugin object.
+
+**Acceptance criteria.** Use provider_id kimi, API/implementation/description versions, syntax help, examples and declared configuration. Parse/validate once and return strict deterministic JSON plus structured warnings; preserve the raw spec and distinguish invalid input from plugin/config failure. Ship any capability tables as bounded revisioned package data. Work offline with the standard-library core and without a Kimi CLI, SDK or API key.
+
+**Verification.** Run provider unit/corpus and public conformance tests, then resolve the provider through bundled discovery and a real worker. Verify no account, network, environment-model defaults or local client configuration are consulted.
+
+**Boundaries.** Do not derive current models from a live catalogue during validation, read credentials or silently rewrite incompatible controls. Any capability uncertainty must remain visible in offline diagnostics.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-20-03"></a>
+
+- [ ] **20.03 — Qualify Kimi plugin errors examples and installed use**
+
+<!-- task: {"requires": ["20.02", "16.03", "15.07"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Finish supported syntax documentation and execution evidence for the bundled kimi plugin.
+
+**Acceptance criteria.** Run documented valid/invalid examples through standalone describe and task authoring/inspection from source, fresh wrapper and an isolated installed wheel. Validate deterministic descriptions, warnings, strict rejection, raw preservation and provenance. Ensure the plugin remains discoverable from arbitrary CWD/project roots and no optional vendor software is needed.
+
+**Verification.** Exercise the complete provider corpus, selected/bundled/external-binding behavior, malformed config, unknown-model policy, absent credentials/network, package-data presence, description schema and all returned JSON values. Retain exact commands and results.
+
+**Boundaries.** Do not label local syntax/capability checks as live account or service verification.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-g20-1"></a>
+
+- [ ] **G20.1 — Accept first-party Kimi provider**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept a functional kimi plugin shipped in the unconditional source/package directory, not a stub, example-only file or deferred external dependency.
+
+**Acceptance criteria.** Every implementation member in this group meets its acceptance criteria. Record actual commands, outcomes, relevant fixtures and limitations in a completion message; reuse valid focused evidence instead of imposing repeated broad audits.
+
+**Verification.** Run the integrated checks for this group and queuetie check --generated. Verify the failure paths and promised source/wrapper/installed coverage using real execution, not configuration or placeholder results.
+
+**Boundaries.** A planned item is not completed work. Do not close unrelated platform tasks 07.01 or G07.1, mark downstream work complete, or claim model execution or live service access.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+## 21 — Tasks
+
+<a id="todo-21-01"></a>
+
+- [ ] **21.01 — Specify DeepSeek grammar capability scope and fixtures**
+
+<!-- task: {"requires": ["13.01", "14.01"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Specify DeepSeek model requests and documented reasoning/thinking parameter constraints without conflating output reasoning data with request configuration.
+
+**Acceptance criteria.** Retrieve and verify current official DeepSeek API/model documentation at implementation time; planning retrieval was unsuccessful. Record sources, actual observation date, model/alias rules and cross-field restrictions before freezing supported behavior or concrete examples. Define an unambiguous plugin-owned grammar for bare model names and structured options, version the JSON description schema, reject unknown/duplicate options and record omission-versus-explicit-default behavior. Prepare positive and negative fixture expectations, including aliases and unknown-model policy. Starting reference: https://api-docs.deepseek.com/.
+
+**Verification.** Review fixture cases against primary sources; include malformed grammar, wrong types, unsupported known options/combinations, duplicates, whitespace/Unicode, aliases and future-looking model identifiers. Record uncertainty instead of making fixtures assert unverified service facts.
+
+**Boundaries.** Do not invent provider constraints from remembered versions, claim live model support, read credentials or accept unknown parameter typos silently. Keep semantic knowledge revisioned and diagnostics honest.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-21-02"></a>
+
+- [ ] **21.02 — Implement bundled DeepSeek validation and description**
+
+<!-- task: {"requires": ["21.01", "14.05", "14.07", "15.01", "15.06"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Implement src/queuetie/provider_plugins/deepseek.py as a first-party provider exporting the supported plugin object.
+
+**Acceptance criteria.** Use provider_id deepseek, API/implementation/description versions, syntax help, examples and declared configuration. Parse/validate once and return strict deterministic JSON plus structured warnings; preserve the raw spec and distinguish invalid input from plugin/config failure. Ship any capability tables as bounded revisioned package data. Work offline with the standard-library core and without a DeepSeek CLI, SDK or API key.
+
+**Verification.** Run provider unit/corpus and public conformance tests, then resolve the provider through bundled discovery and a real worker. Verify no account, network, environment-model defaults or local client configuration are consulted.
+
+**Boundaries.** Do not invent provider constraints from remembered versions, claim live model support, read credentials or accept unknown parameter typos silently. Keep semantic knowledge revisioned and diagnostics honest.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-21-03"></a>
+
+- [ ] **21.03 — Qualify DeepSeek plugin errors examples and installed use**
+
+<!-- task: {"requires": ["21.02", "16.03", "15.07"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Finish supported syntax documentation and execution evidence for the bundled deepseek plugin.
+
+**Acceptance criteria.** Run documented valid/invalid examples through standalone describe and task authoring/inspection from source, fresh wrapper and an isolated installed wheel. Validate deterministic descriptions, warnings, strict rejection, raw preservation and provenance. Ensure the plugin remains discoverable from arbitrary CWD/project roots and no optional vendor software is needed.
+
+**Verification.** Exercise the complete provider corpus, selected/bundled/external-binding behavior, malformed config, unknown-model policy, absent credentials/network, package-data presence, description schema and all returned JSON values. Retain exact commands and results.
+
+**Boundaries.** Do not label local syntax/capability checks as live account or service verification.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-g21-1"></a>
+
+- [ ] **G21.1 — Accept first-party DeepSeek provider**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept a functional deepseek plugin shipped in the unconditional source/package directory, not a stub, example-only file or deferred external dependency.
+
+**Acceptance criteria.** Every implementation member in this group meets its acceptance criteria. Record actual commands, outcomes, relevant fixtures and limitations in a completion message; reuse valid focused evidence instead of imposing repeated broad audits.
+
+**Verification.** Run the integrated checks for this group and queuetie check --generated. Verify the failure paths and promised source/wrapper/installed coverage using real execution, not configuration or placeholder results.
+
+**Boundaries.** A planned item is not completed work. Do not close unrelated platform tasks 07.01 or G07.1, mark downstream work complete, or claim model execution or live service access.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+## 22 — Tasks
+
+<a id="todo-22-01"></a>
+
+- [ ] **22.01 — Ship all five providers and resources in every distribution**
+
+<!-- task: {"requires": ["15.08", "17.02", "18.02", "19.02", "20.02", "21.02"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Make the complete first-party set part of source ZIP, sdist, wheel and editable installations.
+
+**Acceptance criteria.** Include codex.py, claude.py, grok.py, kimi.py and deepseek.py under src/queuetie/provider_plugins/ with required package markers and revisioned resources. Ensure build manifests and package discovery include them by default without absolute checkout paths. Inventory and compare provider IDs, content identities and resource access across distribution types.
+
+**Verification.** Build from a clean source copy; install a wheel built from the sdist and inspect/resolve every provider from outside the source tree. Test relocated checkout, wrapper and configurable extra roots while bundled discovery persists.
+
+**Boundaries.** No vendored SDKs, automatic downloads, placeholders or compatibility sidecars.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-22-02"></a>
+
+- [ ] **22.02 — Cross-check provider schemas corpora and interpretation boundaries**
+
+<!-- task: {"requires": ["17.03", "18.03", "19.03", "20.03", "21.03", "14.08"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Verify that common plumbing does not erase provider-specific semantics.
+
+**Acceptance criteria.** Maintain a shared acceptance corpus covering every first-party provider and at least two distinct third-party grammars. Check versioned descriptions, diagnostics, known/unknown model policies, aliases, omitted/default controls and invalid combinations. Document which facts are syntax-only, locally known or deliberately unverifiable offline.
+
+**Verification.** Run all provider corpus/conformance suites with stable expected JSON and no service calls; verify updating one provider cannot change another or require a queuetie-core grammar change.
+
+**Boundaries.** No universal effort mapping, model-quality ordering, pricing or live-model catalogue guarantee.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-22-03"></a>
+
+- [ ] **22.03 — Qualify lifecycle concurrency and failure behavior with all providers**
+
+<!-- task: {"requires": ["G13.1", "G14.1", "G15.1", "G16.1"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Exercise native overrides together with real bundled plugins and controlled failures.
+
+**Acceptance criteria.** Cover authoring policy, raw/resolved inspection, joint-unit summaries, selection outputs, generated views, completion/reopen, remove/restore and comparison. Simulate unavailable, disabled, untrusted and broken candidates without blocking ordinary tracking. Reject stale task/config/code/trust validation at publication.
+
+**Verification.** Run one integrated CLI scenario over all providers with hostile fixture substitutions, coherent snapshot checks, batch failures and recovery; record unchanged scheduling and journal semantics.
+
+**Boundaries.** Do not rewrite old completion evidence to imply any model actually ran.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-22-04"></a>
+
+- [ ] **22.04 — Verify no-network no-vendor-dependency installs and discovery**
+
+<!-- task: {"requires": ["22.01", "22.03"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Qualify the installation-level product promise rather than only in-process unit tests.
+
+**Acceptance criteria.** Repeat real source/wrapper/sdist-wheel and editable workflows with empty user provider configuration, unrelated CWD, alternate --root, spaces/Unicode and no model SDKs/CLIs/credentials. Enumerating providers remains import-free; resolving all five works offline. Include inherited smoke scenarios and complete manifest/content checks.
+
+**Verification.** Use blocked network access or explicit failing network sentinels for first-party tests and PIP_NO_INDEX during isolated installs; record installed interpreter and packages. Verify optional plugin absence does not affect core.
+
+**Boundaries.** Do not simulate real macOS or minimum-Python execution using a different host.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-22-05"></a>
+
+- [ ] **22.05 — Measure bounded lookup validation and reporting work**
+
+<!-- task: {"requires": ["22.04", "14.06"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Protect ordinary tracker costs and explicit large-catalogue resolution budgets.
+
+**Acceptance criteria.** Establish call-count/structural guards for no imports during basic commands, only requested loads, deduplicated repeated specs, bounded cache/output and linear report construction. Cover large unit/member sets and adversarial strings. Capture useful before/after measurements without brittle elapsed-time release thresholds.
+
+**Verification.** Run bounded representative catalogues and hostile providers; verify memory/output limits, cancellation cleanup and no unrelated provider work. Retain measurements and regression assertions.
+
+**Boundaries.** No fixed-duration soaking, exhaustive model combinations or performance claims beyond measured environments.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-22-06"></a>
+
+- [ ] **22.06 — Document native models provider authoring and executor consumption**
+
+<!-- task: {"requires": ["22.05"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Publish complete user/developer/executor documentation and capability-to-test coverage.
+
+**Acceptance criteria.** Update README, FORMAT, CLI-CONTRACT, CONFIG/discovery/trust guidance, product scope, lifecycle, plugin SDK/example guides and release notes. Document built-in directory invariance, all five grammars/schemas, offline guarantees, exact raw preservation, statuses/reasons, auto|required|skip, checks, provenance, limits and troubleshooting wrong environments. Replace blanket no-plugin scope only with this narrow validation exception.
+
+**Verification.** Run maintained local-link and exact documented-command examples against source and installed CLI, and audit the feature-to-task/test crosswalk for omissions.
+
+**Boundaries.** No 0.20.1 reader promise, speculative supported models, arbitrary workflow scripting or claims of delivered tasks without evidence.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-g22-1"></a>
+
+- [ ] **G22.1 — Accept integrated native models and five bundled providers**
+
+<!-- task: {"requires": ["G17.1", "G18.1", "G19.1", "G20.1", "G21.1"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept all public and packaging behavior for the five-provider product with complete coverage mapping.
+
+**Acceptance criteria.** Every implementation member in this group meets its acceptance criteria. Record actual commands, outcomes, relevant fixtures and limitations in a completion message; reuse valid focused evidence instead of imposing repeated broad audits.
+
+**Verification.** Run the integrated checks for this group and queuetie check --generated. Verify the failure paths and promised source/wrapper/installed coverage using real execution, not configuration or placeholder results.
+
+**Boundaries.** A planned item is not completed work. Do not close unrelated platform tasks 07.01 or G07.1, mark downstream work complete, or claim model execution or live service access.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+## 23 — Tasks
+
+<a id="todo-23-01"></a>
+
+- [ ] **23.01 — Freeze the model-provider release acceptance matrix**
+
+<!-- task: {"requires": ["G22.1"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Make final release evidence traceable to the accepted requirements and provider capabilities.
+
+**Acceptance criteria.** Map storage, lifecycle, unit policy, API/runtime, every discovery/trust source, CLI status/error behavior, all five providers, packaging, documentation and performance guards to executable checks. Pin tested provider knowledge/artifact/configuration identities and preserve known limitations. Verify all preceding group gates are satisfied.
+
+**Verification.** Audit coverage for every requirement in MODEL-OVERRIDES-PLAN.md and every task acceptance section; reject placeholder, live-service-dependent or unavailable-platform evidence presented as passing.
+
+**Boundaries.** A matrix is a test plan, not execution evidence or a reason to close 07.01/G07.1.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-23-02"></a>
+
+- [ ] **23.02 — Run all inherited and new runnable regressions and acceptance scenarios**
+
+<!-- task: {"requires": ["23.01"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Execute complete discovery against the integrated implementation.
+
+**Acceptance criteria.** Run the full inherited suite, all metadata/plugin/provider/concurrency regressions and shared CLI scenarios; preserve source/tests/fixtures and fix discovered regressions. Record commands, exits, individual results, complete discovery counts, durations and prerequisite-based skips without converting missing coverage into passes.
+
+**Verification.** Use the maintained full-suite runner and conformance tools with actual installed-wheel and fresh-wrapper coverage. Re-run failures and retain both failure and successful final logs.
+
+**Boundaries.** No deleting/skipping failing tests to force a gate or treating focused tests as the complete suite.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-23-03"></a>
+
+- [ ] **23.03 — Qualify actual available platform rows and preserve external gaps**
+
+<!-- task: {"requires": ["23.02"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Verify the promised runtime and process behavior on the real environments available for release.
+
+**Acceptance criteria.** Execute supported local Python/shell/OS rows that are actually available, including worker termination, file/trust paths and installed package behavior. Clearly identify unexecuted rows and leave existing platform acceptance pending until real evidence exists. New feature qualification must not falsely inherit historical platform results.
+
+**Verification.** Run the maintained platform runner and inspect actual interpreter/OS/shell identities and complete outcomes. Cross-reference 07.01/G07.1 rather than editing away their requirements.
+
+**Boundaries.** Do not block unrelated usable implementation prerequisites on unavailable host rows or claim Linux is macOS evidence.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-23-04"></a>
+
+- [ ] **23.04 — Build and verify the exact complete model-provider release bundle**
+
+<!-- task: {"requires": ["23.03"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Produce versioned source and distribution artifacts containing every implementation and test.
+
+**Acceptance criteria.** Update runtime/project versions consistently for the actual feature release, changelog and manifests. Build complete ZIP/sdist/wheel including first-party code/resources, docs, tests and retained evidence; exclude venv/cache/build cruft. Verify hashes/modes/membership and fresh extraction, rerun exact-artifact acceptance and use a non-root account where possible.
+
+**Verification.** Run existing bundle/build/verify tools against the final candidate and record archive SHA-256, exact command exits and clean-extraction test results; retain external verification reports beside the archive they identify.
+
+**Boundaries.** Do not mark this planning-only 0.20.1 bundle as the feature release or imply unexecuted prerequisites passed.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-23-05"></a>
+
+- [ ] **23.05 — Reconcile final evidence documentation and task closure**
+
+<!-- task: {"requires": ["23.04"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Prepare truthful completion records and a consumer-ready release summary.
+
+**Acceptance criteria.** Match the exact tested artifact and configuration/provider revisions to the acceptance crosswalk. Record actual implemented behavior, remaining limitations and unavailable checks. Close only items with verified criteria using queuetie done and implementation notes, regenerate views and verify journal/state/catalogue consistency.
+
+**Verification.** Run check --generated, inspect every feature sequence and gate, and compare scope against delivered source/tests/docs/manifest and exact-artifact report. Confirm unrelated pending work and previous DONE evidence remain intact.
+
+**Boundaries.** Never auto-complete unfinished work, use acceptance prose as fabricated evidence, or declare the entire project complete.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+<a id="todo-g23-1"></a>
+
+- [ ] **G23.1 — Accept the native model/provider feature release**
+
+<!-- task: {"requires": ["G13.1", "G14.1", "G15.1", "G16.1", "G22.1"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Close the final feature gate only after the complete metadata/plugin system and all five bundled providers are implemented, tested, packaged and documented with actual evidence.
+
+**Acceptance criteria.** Every implementation member in this group meets its acceptance criteria. Record actual commands, outcomes, relevant fixtures and limitations in a completion message; reuse valid focused evidence instead of imposing repeated broad audits.
+
+**Verification.** Run the integrated checks for this group and queuetie check --generated. Verify the failure paths and promised source/wrapper/installed coverage using real execution, not configuration or placeholder results.
+
+**Boundaries.** A planned item is not completed work. Do not close unrelated platform tasks 07.01 or G07.1, mark downstream work complete, or claim model execution or live service access.
+
+**Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+

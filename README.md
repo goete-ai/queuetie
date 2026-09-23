@@ -22,6 +22,17 @@ macOS rows have not run here; a configured CI matrix is not a passing result.
 Task 07.01 and final release gate G07.1 remain pending. Optional Group 90 is not
 part of required acceptance.
 
+## Planned native model overrides and providers
+
+This planning update adds **11 sequences and 69 pending items** (58 implementation
+items and 11 acceptance gates) for native model overrides, provider validation,
+and bundled **codex, claude, grok, kimi and deepseek** plugins. The proposed
+always-searched source/package directory is `src/queuetie/provider_plugins/`.
+See the [accepted implementation plan](docs/MODEL-OVERRIDES-PLAN.md) and begin with
+[13.01](TASKS.md#todo-13-01). This is backlog/documentation work, not an implemented
+feature: the runtime remains 0.20.1 and the proposed model/provider commands are
+not yet available. Old-reader compatibility for the future feature is not required.
+
 ## Parent-edge audit in 0.20.1
 
 Parent edges can be added/replaced with `edit CHILD --parent PARENT` and removed

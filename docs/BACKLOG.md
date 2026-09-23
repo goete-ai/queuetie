@@ -48,6 +48,17 @@ Do not hand-edit TODO or erase completion messages.
 | polish | 06 | JSON/error contracts, safe previews, defaults, shell completion. |
 | release | 07 | Platform evidence, distributions, documented small-product acceptance. |
 | followups | 90 | Optional date waiting, progress notes, explicit batches, demand-led labels. |
+| model-overrides | 13 | Native atomic model metadata, lifecycle and scheduling independence. |
+| provider-runtime | 14 | Public SDK, strict results, bounded workers, provenance and conformance. |
+| provider-discovery | 15 | Unconditional bundled path, external candidates, configuration and trust. |
+| model-cli | 16 | Validation policies, raw/resolved inspection, checks and safe publication. |
+| provider-codex | 17 | First-party Codex grammar, plugin and verification. |
+| provider-claude | 18 | First-party Claude grammar, plugin and verification. |
+| provider-grok | 19 | First-party Grok grammar, plugin and verification. |
+| provider-kimi | 20 | First-party Kimi grammar, plugin and verification. |
+| provider-deepseek | 21 | First-party DeepSeek grammar, plugin and verification. |
+| model-integration | 22 | All five providers, packaging, integrated acceptance and documentation. |
+| model-release | 23 | Complete tests, actual platform scope, exact artifacts and closure. |
 
 Sequence membership is executable ordering, not just prose. Cross-sequence
 `requires` edges name the smallest usable prerequisite; independent work can
@@ -101,7 +112,9 @@ demand-led labels evaluation (90.04) remains pending.
 No hosted accounts, permissions, cloud synchronization, real-time collaboration,
 boards/Gantt/calendar/reminders/recurrence, time tracking/estimates, workload or
 productivity analytics, automatic task/test execution, AI agents, issue-service
-synchronization, plugins or arbitrary workflow scripting is planned as core work.
+synchronization, general-purpose plugins or arbitrary workflow scripting is planned as core work.
+The explicitly accepted exception is the pending model-specification validation
+plugin feature below; it does not execute models or tasks.
 Due dates and general checkbox import remain outside scope pending concrete need.
 Readable files and a dependable CLI are the extensibility mechanism.
 
@@ -197,3 +210,26 @@ The work was selected, annotated, previewed and completed with queuetie. A real
 priority while retaining their explicit sequence order and distinct dependencies.
 The [command transcript](../verification/0.14.0/commands.jsonl) and
 [batch contract](BATCHES.md) retain the decision, invocation results and limits.
+
+
+## Native model/provider planning addition
+
+The [accepted feature plan](MODEL-OVERRIDES-PLAN.md) maps the complete design to
+Groups 13–23: **11 sequences, 58 implementation items and 11 gates**. Every new
+item is pending and unselected. The five provider sequences are independent of
+one another after shared prerequisites. Their first-party modules will live at
+`src/queuetie/provider_plugins/{codex,claude,grok,kimi,deepseek}.py`; this package
+location must always participate in provider discovery, including installed
+wheel and unrelated-project invocations.
+
+Inspect `./queuetie status --sequence model-overrides --json` and
+`./queuetie status 13.01 --context --json` to begin. Existing release/platform
+requirements, all former definitions and DONE evidence remain intact; the new
+work does not depend on closing an unavailable external platform row. Global
+strict selection may still encounter that older pending release sequence.
+
+The native format deliberately drops the old-reader compatibility requirement.
+This delivery does not implement the feature or bump the runtime version. See
+[creation and validation evidence](../verification/model-provider-plan/README.md)
+for actual CLI authoring, preserved history and verification. The frozen planning
+input is creation provenance, not a seeder to replay over the evolving tracker.
