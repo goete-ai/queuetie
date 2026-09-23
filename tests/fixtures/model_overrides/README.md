@@ -34,9 +34,11 @@ ASCII identifier suffixes, every surrogate, all remaining C0/DEL/C1 controls,
 multibyte boundaries, exact preservation, safe single-comment encoding, detached
 inspection and joint-unit semantics.
 
-**Hand-off to 13.02:** apply accepted/rejected raw cases to the actual native
-catalogue parser and safe source writer, preserving original raw invalid JSON.
-Do not substitute this reference for production integration tests. Add realistic
-source-span/fence/CRLF/mode/no-write regressions. Task 13.03 adds CLI/input tests;
-13.06 adds production joint-unit/planning tests. This contract-only delivery does
-not assert that the current 0.20.1 CLI accepts the new field.
+**13.02 integration:** `tests/test_model_override_storage.py` applies all 88 raw
+cases to the real native parser/serializer. It lexically escapes only literal
+angle brackets when embedding JSON in a comment, retaining duplicate keys and
+malformed source JSON. Unsafe literal comment boundaries are tested separately.
+The production tests cover source spans, fences, CRLF, modes, repeated parse/write
+cycles and rejection without publication. The shared storage scenario runs via
+source, fresh wrapper and the installed sdist-built wheel. Task 13.03 owns new
+model CLI/input authoring; 13.06 owns production joint-unit/planning behavior.

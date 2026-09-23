@@ -5,8 +5,10 @@ The backlog comprises 11 sequences, 58 implementation items and 11 acceptance
 gates in the [TASKS catalogue](../TASKS.md). Task 13.01 supplies the normative
 [format/inspection contract](MODEL-OVERRIDES.md),
 [executor boundary contract](MODEL-EXECUTOR-CONTRACT.md), and executable fixture
-corpus. The runtime remains **0.20.1**: parser/storage support starts in 13.02,
-and model/provider commands are not yet available. Individual status and evidence
+corpus. Task **13.02** implements strict native parsing and comment-safe storage
+serialization, with production fixtures and source/wrapper/installed-wheel tests.
+The package version remains **0.20.1** pending release qualification; new model
+authoring flags and model/provider commands are not yet available. Individual status and evidence
 belong to TASKS and DONE, not a second roadmap database. Existing completion
 history and independent platform requirements remain intact.
 
@@ -38,14 +40,14 @@ shared contract exists, and implementation consumes the public runtime and
 registry. The integrated gate depends on every provider gate. Dependencies form a
 validated acyclic graph, including the automatic group-gate dependencies.
 
-Inspect the live model-overrides sequence; [13.02](../TASKS.md#todo-13-02) follows
-the 13.01 contract deliverable. Existing release sequence
+Inspect the live model-overrides sequence; [13.03](../TASKS.md#todo-13-03) follows
+the 13.02 native-storage deliverable. Existing release sequence
 07.01/G07.1 remains pending and is not reordered, reopened, completed or made a
 prerequisite of independent feature implementation. A global strict `next` may
 still encounter that older blocked sequence; use a named sequence for focused
 inspection rather than deleting the old requirement.
 
-Commands available in the unchanged runtime:
+Existing commands available in this development snapshot:
 
 ```bash
 ./queuetie status --sequence model-overrides --json

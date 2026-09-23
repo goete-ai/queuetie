@@ -1,8 +1,8 @@
 """Executable contract fixtures for 13.01; runtime storage is a later task.
 
-These tests qualify the specification and its test-only reference, not support
-for model_override in the current catalogue parser or CLI. The corpus is reusable
-by 13.02 against the real parser without translating away malformed source JSON.
+These tests qualify the specification and its independent test-only reference.
+Production parser coverage reuses the same raw corpus in
+`test_model_override_storage.py` without translating away malformed source JSON.
 """
 from __future__ import annotations
 

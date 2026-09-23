@@ -1208,7 +1208,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-13-02"></a>
 
-- [ ] **13.02 — Parse and serialize strict native model overrides**
+- [x] **13.02 — Parse and serialize strict native model overrides**
 
 <!-- task: {"requires": ["13.01"], "after": [], "priority": 100, "unit": null} -->
 

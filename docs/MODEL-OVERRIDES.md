@@ -1,16 +1,19 @@
 # Native model-override format contract
 
 **Contract: `queuetie.model-override.v1`; owner: task 13.01.** The requirements in
-this document are normative for the upcoming implementation. Runtime support is
-**not yet implemented**: catalogue parsing/serialization belongs to 13.02,
-authoring to 13.03, and inspection/lifecycle integration to the subsequent tasks.
-The current executable remains 0.20.1 and does not accept `model_override` yet.
-Do not insert the examples into a live catalogue until that support is delivered.
+this document are normative. Task **13.02 implements native catalogue structural
+validation and safe serialization** in this development snapshot. Authoring flags
+(13.03), dedicated raw inspection, lifecycle qualification and provider resolution
+are **not yet implemented** and retain their later owners. The package version
+remains 0.20.1 pending release qualification; the unmodified 0.20.1 release does
+not accept this field. JSON examples below require safe comment encoding when
+embedded in Markdown, not literal pasting of delimiter-containing raw strings.
 
 This document fixes the data contract, not a provider's specification grammar.
 See the [executor contract](MODEL-EXECUTOR-CONTRACT.md) for meaning and the
 [implementation plan](MODEL-OVERRIDES-PLAN.md) for task ownership. MUST, MUST NOT
-and SHOULD describe required behavior and recommendations, not current support.
+and SHOULD describe required behavior and recommendations. The status paragraph
+above distinguishes delivered structural support from later integration.
 
 ## 1. Authority and storage schema
 
@@ -187,8 +190,12 @@ file modes. It does not reformat whole catalogues just to canonicalize strings.
 A reader may accept equivalent valid Unicode/JSON escape spellings in a safely
 bounded hand-edited metadata block. It MUST reject malformed or ambiguous comment
 boundaries rather than truncate the specification or reinterpret its tail as
-prose. The localized runtime parser/writer and hostile boundary tests belong to
-13.02; the reference serializer in this task is not that implementation.
+prose. Task 13.02 implements this boundary in `catalogue.read_tasks`, the shared
+`catalogue.validate_metadata` / `catalogue.serialize_metadata` path, and the
+provider-independent `model_overrides.validate_model_override` helper. Existing
+add/edit metadata rewrites use that serializer. A literal nested comment opener
+or early terminator is an invalid storage boundary; escape angle brackets first.
+The independent test-only serializer remains an oracle, not production code.
 
 ## 5. Raw inspection schema
 
@@ -250,7 +257,19 @@ python3 scripts/test.py --pattern test_model_override_contract.py
 
 The [test-only reference](../tests/model_override_contract.py) is intentionally
 independent of runtime parsing and provider discovery. It exercises this profile,
-not a claim of working model CLI support. Task 13.02 must reuse the corpus against
-the real parser/serializer and add source-span/no-publication tests; 13.03 owns
-actual edits/input capture, and 13.04–13.08 own lifecycle/views/units/publication
-and real CLI qualification. Those tasks and all provider tasks remain separate.
+not a claim of working model-specific CLI support. Task 13.02 reuses all 88 raw
+cases against the real parser/serializer and adds source-span, repeated-cycle,
+fence, CRLF, mode and no-publication tests. For JSON fixtures, lexical angle
+escaping supplies the outer comment boundary without decoding/re-encoding away
+duplicate keys or invalid JSON. Unsafe literal boundary cases are tested separately.
+
+Run production storage qualification with:
+
+```bash
+python3 scripts/test.py --pattern 'test_model_override_storage*.py'
+```
+
+The source CLI, fresh Bash wrapper and actual sdist-built wheel all exercise the
+same native-storage scenario. Task 13.03 owns new model authoring/input capture;
+13.04–13.08 own the remaining lifecycle/views/units/publication and full feature
+qualification. Those tasks and all provider tasks remain separate.

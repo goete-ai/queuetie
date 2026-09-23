@@ -330,3 +330,29 @@ qualification. Existing full-suite, source/wrapper and isolated sdist-built whee
 tests remain required. Evidence is under `verification/task-13.01/`; the final
 exact-ZIP report accompanies the immutable archive rather than being embedded
 inside the artifact it hashes.
+
+## Native override production storage qualification (13.02)
+
+```bash
+python3 scripts/test.py --pattern 'test_model_override_storage*.py'
+```
+
+The real parser/serializer now consumes the unchanged 88-case raw contract corpus.
+Coverage includes strict pair shape, duplicate keys, all surrogates, frozen blank
+characters, scalar/control preservation, exact decoded UTF-8 budgets, safe comment
+encoding, Unicode separators versus physical Markdown lines, ambiguous boundaries,
+fenced invalid examples, pretty-printed source spans, CRLF/modes, deterministic
+rewrites, ordinary edits/no-ops and rejected current/proposed generations with no
+publication. Provider imports/discovery are forbidden during structural checks.
+
+`model_override_storage_scenario.py` also runs through the source CLI, a fresh
+wrapper, and the actual sdist-built installed wheel in `test_distribution.py`.
+No model authoring flags or provider validation are claimed. Full discovery is
+still required; isolated non-root Linux evidence is retained under
+`verification/task-13.02/`. Real macOS and minimum-version acceptance remain
+independent requirements, not implied by this environment's results.
+
+The existing normalized-label context test now checks ASCII-escaped source JSON
+and independently decodes it back to `café`; human/structured label assertions
+remain unchanged. This is the explicit metadata-writer encoding change required
+by 13.01, not a relaxation of the label normalization contract.

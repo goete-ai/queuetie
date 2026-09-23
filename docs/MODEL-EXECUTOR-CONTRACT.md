@@ -1,9 +1,10 @@
 # Model request and executor boundary contract
 
 **Contract: `queuetie.model-override.v1`; owner: task 13.01.** These are normative
-meaning and ownership rules for the upcoming feature. Runtime support is
-**not yet implemented**. This contract does not introduce an executor, provider
-runtime, model CLI commands or model invocation in queuetie 0.20.1.
+meaning and ownership rules for the feature. Native storage is implemented by
+13.02; dedicated inspection, aggregation and resolution are **not yet implemented**.
+This contract does not introduce an executor, provider runtime, model CLI commands
+or model invocation in this development snapshot.
 
 The [storage/inspection contract](MODEL-OVERRIDES.md) defines the raw pair and
 limits. The [implementation plan](MODEL-OVERRIDES-PLAN.md) assigns later work.

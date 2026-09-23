@@ -185,6 +185,8 @@ The [native format contract](MODEL-OVERRIDES.md#5-raw-inspection-schema) defines
 future `data.model_override` pair or null, without replacing this document's
 envelope, exit statuses or stream conventions. The [executor boundary contract](MODEL-EXECUTOR-CONTRACT.md)
 separates raw requests, optional validation and execution evidence. These fields
-and model-specific commands are not available in runtime 0.20.1 yet; their
-implementation is owned by 13.05 and group 16. Contract-fixture classifications
+and model-specific commands are not available yet; their implementation is owned
+by 13.05 and group 16. Task 13.02 accepts native storage, so the existing nested
+`data.metadata.model_override` is already retained when metadata is returned.
+It does not add the dedicated top-level field or provider resolution. Contract-fixture classifications
 are test-local, not additional CLI error codes.

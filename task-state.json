@@ -354,6 +354,11 @@
       "task": "13.01",
       "reason": "Implement the native override format and executor contracts requested by the user.",
       "at_commit": null
+    },
+    {
+      "task": "13.02",
+      "reason": "Implement strict native model-override parsing, comment-safe serialization and source-span/no-publication regression coverage.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -882,6 +887,14 @@
         "cycle": "592ecc18847944758d709573b93263df",
         "digest": "d61af75d1942484d148c6fd9fec08d4f110eda080b6c49e58d488a64b3ada322",
         "recorded_at": "2026-09-23T07:13:28+00:00",
+        "head": null
+      }
+    ],
+    "13.02": [
+      {
+        "cycle": "5b5ba57e1798457fae82e3766105af6a",
+        "digest": "e89aeb129fda71457373b24463c10f87bb5a60fddc12faaa3359a51b40bed3c7",
+        "recorded_at": "2026-09-23T07:59:45+00:00",
         "head": null
       }
     ]
@@ -1420,6 +1433,42 @@
       "digest": "080d82a24fad9627246d42f25dc728c8164051eccf664c4bab6f4e07e305dbd0",
       "request_id": null,
       "recorded_at": "2026-09-23T06:56:56+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "ff24beec097a4eadb248e287d3a555ce",
+      "task": "13.02",
+      "message": "Implementing the approved native storage contract. Reusing the 88 raw JSON fixtures, adding strict field validation and comment-safe source serialization, and verifying malformed input cannot publish changes. Model authoring flags, lifecycle integration and provider execution remain owned by later tasks.\n",
+      "digest": "c394af4059947c47bf1c194ef6bbe1c75f1cc1df255370048162b033329cc3db",
+      "request_id": null,
+      "recorded_at": "2026-09-23T07:38:58+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "b238450e1a9f486fbe7002dc0b3a22da",
+      "task": "13.02",
+      "message": "Implemented provider-independent pair validation and shared ASCII/comment-safe metadata serialization. All 65 focused model tests pass (29 retained contract tests plus 36 new storage/source-wrapper tests); documentation checks also pass. Full unchanged-baseline and candidate regression runs are in progress on isolated source snapshots. No task completion claimed yet.\n",
+      "digest": "c0e9d948b66ec8104c2ff16bf9378d833c14969d0982963c1f7cad48421dede1",
+      "request_id": null,
+      "recorded_at": "2026-09-23T07:45:07+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "fd6f74c2a7844fe7afe11d71efd30862",
+      "task": "13.02",
+      "message": "The first complete updated run executed all 968 tests and found one obsolete label-context assertion requiring literal Unicode in metadata. The accepted 13.01 contract requires ASCII-escaped JSON on rewrites. Updated that assertion to verify escaped source, independently decoded unchanged labels, and exact context/source identity; existing human-label checks remain. Requalifying the entire suite from a new frozen snapshot; task remains pending until it passes.\n",
+      "digest": "93163be99013605653c402b6671b9803fdd6329dffeed4b6a78a91a02ce6f5a8",
+      "request_id": null,
+      "recorded_at": "2026-09-23T07:52:30+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

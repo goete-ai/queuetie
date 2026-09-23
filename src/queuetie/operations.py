@@ -5,7 +5,7 @@ from contextlib import nullcontext
 import json
 from pathlib import Path
 import re
-from .catalogue import HEADER, ID, META, read_tasks, structure_text
+from .catalogue import HEADER, ID, META, read_tasks, serialize_metadata, structure_text
 from .config import Config, DEFAULT_FILES, validate_policy
 from .errors import TaskError, require
 from .labels import normalize_labels
@@ -197,7 +197,7 @@ def _edited_catalogue(tracker, ids, changes):
                 metadata.pop('labels', None)
         if metadata != task.metadata:
             replacements.append((task.metadata_start, task.metadata_end,
-                                 json.dumps(metadata, ensure_ascii=False)))
+                                 serialize_metadata(metadata, ident=ident)))
         if 'description' in changes:
             value = _description(changes['description'])
             if value.strip() != task.description:
@@ -345,7 +345,7 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
                               structure_text(tracker.catalogue_text)),
                 f'{ident}: canonical anchor already exists; use a fresh task ID')
         block = (f'<a id="{anchor}"></a>\n\n- [ ] **{ident} — {title}**\n\n'
-                 '<!-- task: ' + json.dumps(metadata, ensure_ascii=False) + ' -->\n\n' +
+                 '<!-- task: ' + serialize_metadata(metadata, ident=ident) + ' -->\n\n' +
                  description.replace('\r\n', '\n').strip('\n') + '\n\n').replace('\n', newline)
         group = ident.lstrip('G').split('.')[0]
         same = [t for t in tracker.tasks.values() if t.group == group]

@@ -29,8 +29,8 @@ gate headings `### G01 — Group checks`. Group headings and unindented HTML anc
 end the preceding task description; ordinary Markdown description headings are
 allowed. Use fenced examples for reserved structural syntax.
 
-The four scheduling metadata fields are required; `labels`, `aliases`, and `parent` are optional
-fields. Other unknown keys and duplicate JSON object keys are rejected.
+The four scheduling metadata fields are required; `labels`, `aliases`, `parent`,
+and `model_override` are optional fields. Other unknown keys and duplicate JSON object keys are rejected.
 `aliases` is an ordered list of explicit, unique, case-sensitive alternate task
 tokens; absence or an empty list means no aliases. They must match
 `[A-Za-z0-9][A-Za-z0-9._-]*`, and cannot be canonical IDs, gate-group IDs, or
@@ -45,15 +45,22 @@ kebab-case name. Dependencies come from explicit task/sequence metadata and auto
 prose links never create scheduling edges. The [sequence contract](SEQUENCES.md)
 defines named ordered task lists stored in this same catalogue.
 
-## Upcoming native model-override contract
+## Native model-override storage (13.02)
 
-The normative [model-override format](MODEL-OVERRIDES.md) and
-[executor boundary](MODEL-EXECUTOR-CONTRACT.md) are defined by task 13.01. They
-specify a future optional `model_override` pair, exact UTF-8/multiline and control
-rules, absent/null distinctions, and plugin-independent task semantics.
-**Runtime support is not yet implemented:** 0.20.1 still accepts only the fields
-listed above; 13.02 owns the new parser/serializer. This notice is not permission
-to use the future field in current live catalogues.
+The optional `model_override` is an object with exactly `provider` and `spec`.
+Stored null/partial pairs are invalid; absence delegates to the executor.
+The [model-override format](MODEL-OVERRIDES.md) fixes identifier syntax, the
+16,384-byte decoded UTF-8 limit, exact multiline/Unicode preservation and safe
+single-line ASCII comment serialization. Structural parsing does not discover
+providers, require an installed plugin or interpret model syntax.
+
+This development snapshot accepts safely embedded native pairs and preserves
+them through ordinary metadata rewrites. It rejects literal embedded comment
+openers/terminators and malformed or orphan task comments rather than treating
+truncated JSON as prose. Unicode separators inside JSON strings are data, not
+physical Markdown fence lines. Existing catalogues without overrides remain
+valid. New authoring flags, lifecycle qualification, dedicated raw inspection,
+and provider execution belong to later tasks; see the [executor boundary](MODEL-EXECUTOR-CONTRACT.md).
 
 ## Organizational parentage
 

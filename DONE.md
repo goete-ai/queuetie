@@ -1062,3 +1062,59 @@ This completes only the owned 13.01 contract work, not runtime model support,
 provider discovery/plugins, group G13.1 or the entire feature.
 <!-- /task-completion: 13.01 cycle=592ecc18847944758d709573b93263df d61af75d1942484d148c6fd9fec08d4f110eda080b6c49e58d488a64b3ada322 -->
 
+<a id="todo-13-02"></a>
+## 13.02 — Parse and serialize strict native model overrides
+
+### Completion recorded 2026-09-23T07:59:45+00:00
+
+Canonical task: [13.02](TASKS.md#todo-13-02). Recorded without Git history.
+
+<!-- task-completion: 13.02 cycle=5b5ba57e1798457fae82e3766105af6a e89aeb129fda71457373b24463c10f87bb5a60fddc12faaa3359a51b40bed3c7 -->
+Implemented task 13.02: strict native model-override parsing and comment-safe serialization.
+
+Added a provider-independent runtime validator for the atomic provider/spec pair,
+exact provider grammar, frozen nonblank Unicode predicate, 16,384-byte decoded
+UTF-8 limit, and NUL/surrogate rejection. Specifications are not trimmed,
+normalized, interpolated or interpreted. Missing overrides remain absent; stored
+null, partial pairs, unknown nested fields and duplicate keys are rejected.
+
+The catalogue parser now validates this native field, preserves exact source
+spans, and refuses literal nested/early comment boundaries. A shared serializer
+emits one physical ASCII JSON line with safe control, Unicode and angle-bracket
+escaping. Existing add/metadata-edit publication paths use it; title/description
+changes and no-op edits do not needlessly rewrite stored metadata. The Markdown
+scanner recognizes physical CR/LF lines rather than treating Unicode string
+separators as fence boundaries. No provider discovery/import is introduced.
+
+Reused all 88 unchanged golden cases (29 accepted, 59 rejected) against production
+storage. Added 36 test methods covering Unicode/byte boundaries, delimiters,
+fenced examples, repeated cycles, CRLF/source spans/file modes, failure without
+publication, source CLI, fresh wrapper and installed-wheel workflows. All
+original test methods and fixtures remain. Updated the maintained format, CLI,
+executor/implementation-plan, testing, README and changelog documentation.
+
+Verification before completion: untouched baseline 932/932; updated frozen
+source 968/968; focused contract/storage/integration 65/65; documentation/examples
+2/2. All passing runs have zero failures, errors, skips, expected failures and
+unexpected successes. Tests ran non-root with isolated offline Python 3.13.5 on
+Linux x86-64, including sdist-built installed-wheel and fresh-wrapper acceptance.
+See [qualification](verification/task-13.02/README.md),
+[full test report](verification/task-13.02/candidate-tests.json),
+[execution record](verification/task-13.02/candidate-command.json), and
+[baseline report](verification/task-13.02/baseline-tests.json).
+
+The first full run exposed one old assertion requiring literal Unicode labels
+in metadata. It now checks required ASCII source escaping, independently decoded
+label equality and exact context/source identity; human label assertions remain.
+Earlier test-harness mistakes and an interrupted ambient-interpreter baseline
+are retained as development evidence, not counted as successful runs. Actual
+macOS/minimum-Python acceptance is not claimed; 07.01/G07.1 remain open.
+
+This closes only 13.02. Model authoring flags, dedicated resolution/validation,
+provider discovery/plugins and later lifecycle integration remain pending.
+Task 13.03 is next in the model-overrides sequence. The declared package version
+remains 0.20.1 for this development snapshot, not an unmodified 0.20.1 release.
+The final closure-bearing ZIP receives independent exact-archive qualification;
+its receipt accompanies the archive to avoid circular checksums.
+<!-- /task-completion: 13.02 cycle=5b5ba57e1798457fae82e3766105af6a e89aeb129fda71457373b24463c10f87bb5a60fddc12faaa3359a51b40bed3c7 -->
+

@@ -141,6 +141,14 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(str(environment), location)
             self.assertNotIn(str(SOURCE), location)
 
+            # 13.02: exercise native storage through the actual sdist-built wheel,
+            # with no source PYTHONPATH or installed provider dependency.
+            from model_override_storage_scenario import run_scenario as model_storage_scenario
+            model_storage = model_storage_scenario([command], root / 'model storage acceptance', env=env)
+            self.assertTrue(model_storage['passed'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/model_overrides.py', archive.namelist())
+
             # Parentage must work from the actual source-distribution-built wheel.
             from hierarchy_scenario import run_scenario as hierarchy_scenario
             hierarchy = hierarchy_scenario([command], root / 'hierarchy acceptance', env=env)

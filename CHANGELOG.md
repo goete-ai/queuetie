@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — Native model-override storage (13.02)
+
+- Parse the native optional `model_override` as a strict atomic provider/spec pair;
+  reject unknown or duplicate keys, invalid identifiers, null/partial pairs,
+  blank specifications, NUL/surrogates and decoded UTF-8 size-limit violations.
+- Share metadata validation and single-line ASCII/comment-safe serialization across
+  catalogue reads and existing add/edit rewrites, preserving exact decoded strings
+  and unrelated source spans, line endings and modes without provider imports.
+- Reject early/nested comment delimiters and malformed orphan comments; treat
+  Unicode separators inside JSON strings as data rather than Markdown fence lines.
+- Reuse the unchanged 88-case contract corpus against production storage and add
+  source-span, no-publication and source/wrapper/installed-wheel regression coverage.
+- Keep new model-authoring flags, lifecycle/inspection completion and provider
+  execution in their later tasks. This is a development snapshot, not a new
+  package release; the declared version remains 0.20.1 pending qualification.
+
 ## Unreleased — Native model-override contracts (13.01)
 
 - Define normative native pair storage and raw/null inspection contracts, with

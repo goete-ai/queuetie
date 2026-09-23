@@ -114,7 +114,14 @@ class LabelTests(ProductCase):
         self.assertIn('Labels: bug, café', self.cli('status', row['task']).stdout)
         self.assertIn('labels bug, café', self.cli('status', '--label', 'BUG').stdout)
         context = json.loads(self.cli('status', row['task'], '--context', '--json').stdout)['data']
-        self.assertIn('"labels": ["bug", "café"]', context['members'][0]['definition'])
+        definition = context['members'][0]['definition']
+        # The native metadata writer uses ASCII JSON for every field. This is
+        # encoding only: normalized Unicode labels and human output stay intact.
+        self.assertIn(r'"labels": ["bug", "caf\u00e9"]', definition)
+        raw_metadata = META.search(definition).group(1)
+        self.assertTrue(raw_metadata.isascii())
+        self.assertEqual(json.loads(raw_metadata)['labels'], ['bug', 'café'])
+        self.assertEqual(definition, Tracker(self.root).tasks[row['task']].body)
 
     def test_replace_omit_and_clear_preserve_unaddressed_crlf_definitions_and_history(self):
         self.setup_tasks()

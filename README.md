@@ -33,10 +33,14 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
 
-Runtime support is not yet implemented: the executable remains 0.20.1, the new
-metadata is not accepted yet, and model/provider commands are not available.
-[13.02](TASKS.md#todo-13-02) owns native parsing/serialization. Compatibility with
-0.20.1 readers/writers is not required for the future feature.
+This task-13.02 development snapshot implements strict native parsing and safe
+serialization of `model_override`. Existing metadata reads and unrelated edits
+preserve the raw pair without provider discovery. New model-authoring flags
+(13.03), dedicated inspection/lifecycle integration and provider commands are
+not yet implemented. The package version remains 0.20.1 until release
+qualification; unmodified 0.20.1 readers/writers cannot read the new field.
+See [storage qualification](verification/task-13.02/README.md) for delivered scope
+and the exact tests run.
 
 ## Parent-edge audit in 0.20.1
 
