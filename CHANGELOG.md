@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — Guarded native model publication (13.07)
+
+- Pin CLI model-edit targets, exact prior pairs, explicitly edited fields and
+  reference aliases before slow input; reject stale requests and retain safe
+  independent edits, existing editor revisions, modes and source line endings.
+- Share complete add/edit preparation between ordinary publication and an
+  internal immutable model preflight; run hooks outside all tracker locks and
+  recheck relevant identities/fields before rebuilding the current generation.
+- Guard automatic candidate identities, preserve whole-set/no-op semantics, and
+  retain existing exact recovery and per-file CAS publication boundaries.
+- Exercise real concurrent source/wrapper/installed commands, hook barriers and
+  before/after canonical/generated-write failures. No provider runtime or policy
+  is introduced; plugin/trust fingerprint integration remains task 16.07.
+  The package remains 0.20.1 pending release qualification.
+
 ## Unreleased — Exact joint-unit model requests (13.06)
 
 - Add detached `unit_model` reports with delegate/uniform/mixed/conflict states,

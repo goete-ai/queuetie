@@ -455,3 +455,19 @@ Normal addressed status/context and selection expose the same detached report.
 Full unit data is not repeated inside each context member or inventory row.
 No aggregate cache, new persisted state or historical execution claim is added.
 See [joint-unit model requests](MODEL-UNITS.md) for scope and response shape.
+
+## Model authoring preflight (13.07)
+
+`model_publication.py` owns frozen model proposals and optimistic target/field
+revisions. `model_authoring.py` captures model edit revisions before slow input.
+`operations.py` shares pure complete-generation preparation helpers between
+preflight and locked publication. An internal model hook executes after a
+coherent capture and before any writer lock; it receives only immutable model
+inputs, not a mutable Tracker. Fresh locked preparation preserves independent
+fields and rejects changed reviewed fields, reference bindings and lifecycle.
+
+Ordinary model authoring, planning and recovery never load provider code. The
+future provider layer must bind its own artifact/trust inputs (16.07); this seam
+is not a plugin execution environment or persisted validation receipt. Existing
+per-file CAS, exact lifecycle receipts, no-op behavior and non-transactional
+recovery claims remain unchanged. See [model publication](MODEL-PUBLICATION.md).

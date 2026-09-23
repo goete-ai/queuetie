@@ -441,3 +441,19 @@ and the installed sdist-built wheel. Run `python3 scripts/test.py --pattern
 'test_model_units*.py'` for focused work and the complete test command above for
 release evidence. Logs, corrections and scope live under
 `verification/task-13.06/` in the full source bundle.
+
+## Model publication qualification (13.07)
+
+`test_model_publication.py` adds immutable preflight, field/reference/lifecycle
+revision, fresh-generation graph, source binding and automatic-candidate checks.
+Pipe-barrier workers demonstrate that a cooperating writer progresses during
+preflight; same-field requests conflict while independent fields survive.
+Before/after replacement cases exercise complete-pair batch publication across
+TASKS, TODO and a configured roadmap, with exact edit retries and sync; additions
+retain duplicate/candidate behavior and no inferred transaction rollback.
+
+`model_publication_scenario.py` repeats real slow-stdin conflicts and alias
+retargeting against source, fresh wrapper and sdist-built installed wheel, with
+provider-loading tripwires and exact modes/CRLF/no-ops. The final delivery's
+actual results are under `verification/task-13.07/`; the full original tests and
+fixtures remain. No additional platform is claimed merely by adding these tests.

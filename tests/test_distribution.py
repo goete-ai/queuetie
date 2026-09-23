@@ -175,6 +175,16 @@ class DistributionTests(unittest.TestCase):
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/model_units.py', archive.namelist())
 
+            # 13.07: the installed console command rejects stale model input,
+            # pins aliases, and preserves independent fields during a real pipe read.
+            from model_publication_scenario import run_scenario as model_publication_scenario
+            publication = model_publication_scenario([command], root / 'model publication acceptance', env=env)
+            self.assertTrue(publication['passed'])
+            self.assertTrue(publication['provider_guard_active'])
+            self.assertTrue(publication['alias_batch_conflict'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/model_publication.py', archive.namelist())
+
             # Parentage must work from the actual source-distribution-built wheel.
             from hierarchy_scenario import run_scenario as hierarchy_scenario
             hierarchy = hierarchy_scenario([command], root / 'hierarchy acceptance', env=env)

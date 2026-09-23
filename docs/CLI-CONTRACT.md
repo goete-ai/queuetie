@@ -262,3 +262,14 @@ empty/historical units. Inventory and nested context definitions remain compact
 per-item projections; normal addressed status adds the complete unit report.
 No provider work is performed, and persisted selections do not acquire reports.
 Existing JSON envelopes, stream rules, exit codes and ID-only output are unchanged.
+
+## Model authoring revisions (13.07)
+
+An add/edit model request still uses the existing flags and JSON envelope. CLI
+model edits bind target identities, prior pairs and other explicitly edited
+fields before reading the specification. Stale input produces `conflict` with
+reference or field details; no automatic retarget or partial explicit-set write
+is attempted. Independent field changes are retained. No model-validation status
+is implied. Description-editor revision and saved-draft behavior remain in force.
+See [publication semantics](MODEL-PUBLICATION.md) for lock-free preflight, previews,
+add candidates, and exact retry versus sync recovery limits.

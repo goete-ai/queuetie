@@ -379,6 +379,11 @@
       "task": "13.06",
       "reason": "Implement exact joint-unit model-request summaries and scheduling-invariance regressions.",
       "at_commit": null
+    },
+    {
+      "task": "13.07",
+      "reason": "",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -947,6 +952,14 @@
         "cycle": "3e5902cc0d15461b8d7ac930e34e3b31",
         "digest": "a8c27e93b6571644dc480b4f961c693f2f68813e38cec256081497391548e140",
         "recorded_at": "2026-09-23T20:20:02+00:00",
+        "head": null
+      }
+    ],
+    "13.07": [
+      {
+        "cycle": "521a81c18ef0454fb880e2d6866f2cd8",
+        "digest": "d758a7dffe6adc007f3aabed221d2ca11a7bdfe15f0e2665bfad6ac0e1d5eb8a",
+        "recorded_at": "2026-09-23T21:45:39+00:00",
         "head": null
       }
     ]

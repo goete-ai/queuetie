@@ -1218,3 +1218,20 @@ Verification before completion: unchanged input baseline 1,079/1,079 passing; fu
 See [joint-unit model requests](docs/MODEL-UNITS.md), [verification notes](verification/task-13.06/README.md) and [full source report](verification/task-13.06/source-qualification/result.json). Only 13.06 is newly complete; 13.07 publication hardening, provider validation/discovery, strict executor policy and first-party plugins remain pending. Declared package version stays 0.20.1 for this development snapshot.
 <!-- /task-completion: 13.06 cycle=3e5902cc0d15461b8d7ac930e34e3b31 a8c27e93b6571644dc480b4f961c693f2f68813e38cec256081497391548e140 -->
 
+<a id="todo-13-07"></a>
+## 13.07 — Protect override publication and localized concurrent edits
+
+### Completion recorded 2026-09-23T21:45:39+00:00
+
+Canonical task: [13.07](TASKS.md#todo-13-07). Recorded without Git history.
+
+<!-- task-completion: 13.07 cycle=521a81c18ef0454fb880e2d6866f2cd8 d758a7dffe6adc007f3aabed221d2ca11a7bdfe15f0e2665bfad6ac0e1d5eb8a -->
+Implemented optimistic native model authoring and the provider-free pre-publication handoff. CLI model edits capture canonical task/reference bindings, the whole old pair, other explicitly edited fields, lifecycle and config/policy before potentially slow file/stdin input. Stale pair edits and alias retargeting now fail with conflict instead of overwriting or redirecting; independent same-task edits are retained by rebuilding the complete latest generation.
+
+Added a frozen internal model proposal and hook that runs outside both reader and writer locks after structural graph validation. Publication reloads, checks the reviewed revision, revalidates the full proposed generation, and verifies the exact requests; automatic adds bind their reviewed candidate. This does not load providers, implement validation policy, or claim task 16.07's plugin/trust/dependency receipt integration. Existing per-file publication/recovery, editor revisions, mode/CRLF preservation and no-op semantics remain intact; no multi-file rollback is promised.
+
+Verification before completion: the unchanged input passed all 1,112 tests; the final source qualification passed all 1,149 tests, with zero failures, errors, skips, expected failures or unexpected successes. Added 35 focused test methods and two public source/fresh-wrapper tests; the same public scenario also runs from an sdist-built installed wheel. Coverage includes actual stdin and process-pipe barriers, aliases and lifecycle changes, independent writers, failure injection before/after TASKS/TODO/roadmap replacements, exact retries/sync, source binding checks and no-op/mode/CRLF preservation. The lost-update behavior was independently reproduced on the unchanged input. All original test methods and fixtures remain.
+
+Executed non-root on Linux x86-64 with CPython 3.13.5, Bash 5.2.37 and offline builds. macOS and minimum-supported Python 3.11 were not run. See [verification](verification/task-13.07/README.md), [complete source result](verification/task-13.07/source-qualification/result.json), [test cases](verification/task-13.07/source-qualification/unittest.json), [acceptance coverage](verification/task-13.07/acceptance-coverage.json), and [publication contract](docs/MODEL-PUBLICATION.md). Final exact-ZIP qualification is recorded separately alongside the delivered archive. Only 13.07 is completed here; 13.08 and all later gates/provider tasks remain pending. Package version stays 0.20.1.
+<!-- /task-completion: 13.07 cycle=521a81c18ef0454fb880e2d6866f2cd8 d758a7dffe6adc007f3aabed221d2ca11a7bdfe15f0e2665bfad6ac0e1d5eb8a -->
+

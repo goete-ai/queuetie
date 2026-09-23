@@ -102,3 +102,13 @@ means no override. Input mappings are copied rather than mutated. Independent
 
 See [tests and evidence](TESTING.md#atomic-model-authoring-qualification-1303)
 and the [implementation plan](MODEL-OVERRIDES-PLAN.md) for remaining work.
+
+## Concurrent model edits (13.07)
+
+CLI model edits now capture target/field/reference revisions before reading model
+input, and check them against the locked generation. Slow input cannot silently
+retarget an alias or overwrite a changed pair. Independent fields remain intact;
+description editors retain their stricter existing target revision. The internal
+pre-publication seam prepares future worker validation outside locks without
+adding a provider policy yet. See [publication and recovery](MODEL-PUBLICATION.md)
+for exact scope, candidate behavior, previews and retry limitations.

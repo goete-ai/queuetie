@@ -226,7 +226,54 @@ def _edited_catalogue(tracker, ids, changes):
     return ''.join(parts)
 
 
-def edit_task(root, ident, *, also=(), changes=None, description_file=None, include_optional=False, expected_revision=None, dry_run=False, _model_input=None):
+def _prepare_task_edit(tracker, requested_ids, changes, *, source=None, expected_revision=None, _model_input=None):
+    """Validate one complete proposed generation, without publication or providers."""
+    if _model_input is not None:
+        _model_input.validate(tracker.config)
+        _model_input.validate_target(tracker, operation="edit", targets=requested_ids)
+    ids = list(requested_ids)
+    ident = ids[0]
+    changes = deepcopy(changes)
+    ids = [tracker.resolve_id(i) for i in ids]
+    require(len(set(ids)) == len(ids), 'duplicate edit target through alias', code='invalid_arguments')
+    for field in ('requires', 'after'):
+        if field in changes and isinstance(changes[field], (list, tuple)):
+            changes[field] = [tracker.resolve_reference(i) for i in changes[field]]
+    missing = [i for i in ids if i not in tracker.tasks and i not in tracker.state.get('removed', {})]
+    require(not missing, 'unknown task ' + ', '.join(missing), code='unknown_identity', details={'tasks': missing})
+    removed = [i for i in ids if i in tracker.state.get('removed', {})]
+    require(not removed, 'removed edit targets must be restored first: ' + ', '.join(removed),
+            code='conflict', details={'tasks': removed})
+    if expected_revision is not None:
+        expected_revision.validate(tracker, operation='edit', ident=ident)
+    if 'parent' in changes:
+        from .hierarchy import resolve_parent
+        changes['parent'] = resolve_parent(tracker, changes['parent'])
+    if source is not None:
+        source.validate(tracker.config)
+        changes['description'] = source.text
+    text = _edited_catalogue(tracker, ids, changes)
+    updated = _updated(tracker, catalogue=text)
+    require(updated.tasks.keys() == tracker.tasks.keys(), 'edit cannot add, remove, or rename task IDs')
+    # Joint-unit changes can affect a completed peer not named in this request.
+    # Do not silently invalidate a recorded claim; callers reopen the explicit
+    # affected set first. Already-existing imported inconsistencies are not new edits.
+    # Only these fields can change effective prerequisites in an item edit.
+    # The entire proposed catalogue, parent forest and dependency graph have
+    # still been validated by _updated above. Parent/title/prose/label edits
+    # cannot introduce completion prerequisites, even for large joint units.
+    if {'requires', 'after', 'unit'} & changes.keys():
+        from .impact import effective_dependencies
+        for done in tracker.done:
+            before = {e['prerequisite'] for e in effective_dependencies(tracker, done)}
+            after = {e['prerequisite'] for e in effective_dependencies(updated, done)}
+            missing = (after - before) - updated.done
+            require(not missing, f'{done}: edit would invalidate a completed claim; reopen affected work first',
+                    code='unmet_prerequisites', details={'task': done, 'blockers': sorted(missing)})
+    return updated, ids
+
+
+def edit_task(root, ident, *, also=(), changes=None, description_file=None, include_optional=False, expected_revision=None, dry_run=False, _model_input=None, _model_validator=None):
     """Apply the same explicitly supplied fields to an explicitly named set.
 
     All targets and the final graph validate before one atomic TASKS replacement;
@@ -257,47 +304,35 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
     from .text_input import acquire_text
     source = acquire_text(root, description_file, 'description') if description_file is not None else None
     require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
+    requested_ids = tuple(ids)
+    prepared_revision = proposal = None
+    if _model_validator is not None:
+        require(callable(_model_validator), 'model pre-publication hook must be callable', code='invalid_arguments')
+    if _model_validator is not None and changes.get('model_override') is not None:
+        from .model_publication import ModelProposal, ModelPublicationRevision, run_model_prepublication
+        captured, _ = _load(root, read_only=True)
+        captured.include_optional = include_optional
+        proposed, resolved = _prepare_task_edit(captured, requested_ids, changes, source=source,
+                                               expected_revision=expected_revision, _model_input=_model_input)
+        references = [v for key in ('requires', 'after') for v in changes.get(key, ())]
+        if changes.get('parent') is not None:
+            references.append(changes['parent'])
+        fields = set(changes) | ({'description'} if source is not None else set())
+        prepared_revision = ModelPublicationRevision.capture(captured, operation='edit', targets=requested_ids,
+                                                              fields=fields, references=references)
+        proposal = ModelProposal.capture(proposed, 'edit', resolved)
+        run_model_prepublication(_model_validator, proposal)
     with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
         tracker, files = _load(root, read_only=dry_run)
         tracker.include_optional = include_optional
-        ids = [tracker.resolve_id(i) for i in ids]
-        require(len(set(ids)) == len(ids), 'duplicate edit target through alias', code='invalid_arguments')
-        for field in ('requires', 'after'):
-            if field in changes and isinstance(changes[field], (list, tuple)):
-                changes[field] = [tracker.resolve_reference(i) for i in changes[field]]
-        missing = [i for i in ids if i not in tracker.tasks and i not in tracker.state.get('removed', {})]
-        require(not missing, 'unknown task ' + ', '.join(missing), code='unknown_identity', details={'tasks': missing})
-        removed = [i for i in ids if i in tracker.state.get('removed', {})]
-        require(not removed, 'removed edit targets must be restored first: ' + ', '.join(removed),
-                code='conflict', details={'tasks': removed})
-        if expected_revision is not None:
-            expected_revision.validate(tracker, operation='edit', ident=ident)
-        if _model_input is not None:
-            _model_input.validate(tracker.config)
-        if 'parent' in changes:
-            from .hierarchy import resolve_parent
-            changes['parent'] = resolve_parent(tracker, changes['parent'])
-        if source is not None:
-            source.validate(tracker.config)
-            changes['description'] = source.text
-        text = _edited_catalogue(tracker, ids, changes)
-        updated = _updated(tracker, catalogue=text)
-        require(updated.tasks.keys() == tracker.tasks.keys(), 'edit cannot add, remove, or rename task IDs')
-        # Joint-unit changes can affect a completed peer not named in this request.
-        # Do not silently invalidate a recorded claim; callers reopen the explicit
-        # affected set first. Already-existing imported inconsistencies are not new edits.
-        # Only these fields can change effective prerequisites in an item edit.
-        # The entire proposed catalogue, parent forest and dependency graph have
-        # still been validated by _updated above. Parent/title/prose/label edits
-        # cannot introduce completion prerequisites, even for large joint units.
-        if {'requires', 'after', 'unit'} & changes.keys():
-            from .impact import effective_dependencies
-            for done in tracker.done:
-                before = {e['prerequisite'] for e in effective_dependencies(tracker, done)}
-                after = {e['prerequisite'] for e in effective_dependencies(updated, done)}
-                missing = (after - before) - updated.done
-                require(not missing, f'{done}: edit would invalidate a completed claim; reopen affected work first',
-                        code='unmet_prerequisites', details={'task': done, 'blockers': sorted(missing)})
+        if prepared_revision is not None:
+            prepared_revision.validate(tracker, operation='edit', targets=requested_ids)
+        updated, ids = _prepare_task_edit(tracker, requested_ids, changes, source=source,
+                                        expected_revision=expected_revision, _model_input=_model_input)
+        if proposal is not None:
+            require(ModelProposal.capture(updated, 'edit', ids) == proposal,
+                    'prepared model request changed before publication; review and retry', code='conflict')
+        text = updated.catalogue_text
         outputs = [(updated.config.tasks, text), (updated.config.todo, updated.markdown())]
         if dry_run:
             from .preview import describe
@@ -314,8 +349,78 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
         return updated
 
 
+def _prepare_task_add(tracker, ident, *, title, description, source, priority, requires, after, unit,
+                      labels, aliases, in_sequence, group, parent, expected_revision, model_override, _model_input):
+    """Build and validate an addition without reserving an ID or writing files."""
+    automatic = ident is None
+    if expected_revision is not None:
+        expected_revision.validate(tracker, operation='add', ident=ident)
+    if _model_input is not None:
+        _model_input.validate(tracker.config)
+        _model_input.validate_target(tracker, operation="add")
+    from .hierarchy import resolve_parent
+    parent = resolve_parent(tracker, parent)
+    requires = [tracker.resolve_reference(i) for i in requires]
+    after = [tracker.resolve_reference(i) for i in after]
+    if automatic:
+        from .allocation import allocate_id
+        ident = allocate_id(tracker, group=group, parent=parent)
+    require(ident not in tracker.tasks, f'duplicate task {ident}; use edit to change an existing item', code='conflict')
+    require(ident not in tracker.state.get('removed', {}), f'{ident} is a retired ID; use a fresh task ID', code='conflict')
+    if source is not None:
+        source.validate(tracker.config)
+        description = source.text
+    description = _description(description)
+    priority = tracker.config.defaults['priority'] if priority is None else priority
+    metadata = {'requires': list(requires), 'after': list(after), 'priority': priority, 'unit': unit}
+    if model_override is not None:
+        metadata['model_override'] = model_override
+    if parent is not None:
+        metadata['parent'] = parent
+    if labels:
+        metadata['labels'] = labels
+    if aliases:
+        metadata['aliases'] = aliases
+    newline = '\r\n' if '\r\n' in tracker.catalogue_text else '\n'
+    anchor = 'todo-' + ident.lower().replace('.', '-')
+    require(not re.search(r'<a id="' + re.escape(anchor) + r'"></a>',
+                          structure_text(tracker.catalogue_text)),
+            f'{ident}: canonical anchor already exists; use a fresh task ID')
+    block = (f'<a id="{anchor}"></a>\n\n- [ ] **{ident} — {title}**\n\n'
+             '<!-- task: ' + serialize_metadata(metadata, ident=ident) + ' -->\n\n' +
+             description.replace('\r\n', '\n').strip('\n') + '\n\n').replace('\n', newline)
+    group = ident.lstrip('G').split('.')[0]
+    same = [t for t in tracker.tasks.values() if t.group == group]
+    text = tracker.catalogue_text
+    if same:
+        gate = next((t for t in same if t.gate), None)
+        offset = (text.rfind(f'<a id="{gate.anchor}"></a>', 0, gate.start)
+                  if gate and not ident.startswith('G') else same[-1].end)
+        text = text[:offset] + block + text[offset:]
+    else:
+        # A removed group's heading/prose/retired anchors may still exist.
+        # Reuse that section instead of emitting another heading for its ID.
+        visible = structure_text(text)
+        heading = re.search(r'^## ' + re.escape(group) + r' — .*$', visible, re.M)
+        if heading:
+            following = re.search(r'^## (?:[0-9]{2} — |Sequence )', visible[heading.end():], re.M)
+            offset = heading.end() + following.start() if following else len(text)
+            before = text[:offset]
+            separator = newline * max(0, 2 - (len(before) - len(before.rstrip('\r\n'))) // len(newline))
+            text = before + separator + block + text[offset:]
+        else:
+            text = text.rstrip('\r\n') + newline * 2 + f'## {group} — Tasks' + newline * 2 + block
+    if in_sequence is not None:
+        from .sequences import append_item
+        text = append_item(text, in_sequence, ident)
+    updated = _updated(tracker, catalogue=text)
+    require(ident in updated.tasks and len(updated.tasks) == len(tracker.tasks) + 1,
+            'new task was not parsed as a distinct canonical block')
+    return updated, ident
+
+
 def add_task(root, ident=None, *, title, description='', description_file=None, priority=None,
-             requires=(), after=(), unit=None, labels=(), aliases=(), in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False, model_override=None, _model_input=None):
+             requires=(), after=(), unit=None, labels=(), aliases=(), in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False, model_override=None, _model_input=None, _model_validator=None):
     labels = normalize_labels(labels)
     aliases = normalize_aliases(aliases)
     if _model_input is not None:
@@ -337,71 +442,35 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
     from .text_input import acquire_text
     source = acquire_text(root, description_file, 'description') if description_file is not None else None
     require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
+    arguments = dict(title=title, description=description, source=source, priority=priority,
+                     requires=tuple(requires), after=tuple(after), unit=unit, labels=labels, aliases=aliases,
+                     in_sequence=in_sequence, group=group, parent=parent, expected_revision=expected_revision,
+                     model_override=model_override, _model_input=_model_input)
+    prepared_revision = proposal = None
+    if _model_validator is not None:
+        require(callable(_model_validator), 'model pre-publication hook must be callable', code='invalid_arguments')
+    if _model_validator is not None and model_override is not None:
+        from .model_publication import ModelProposal, ModelPublicationRevision, run_model_prepublication
+        captured, _ = _load(root, read_only=True)
+        captured.include_optional = include_optional
+        proposed, candidate = _prepare_task_add(captured, ident, **arguments)
+        references = [*arguments['requires'], *arguments['after']]
+        if parent is not None:
+            references.append(parent)
+        prepared_revision = ModelPublicationRevision.capture(captured, operation='add', references=references,
+                                                              candidate=candidate)
+        proposal = ModelProposal.capture(proposed, 'add', [candidate])
+        run_model_prepublication(_model_validator, proposal)
     with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
         tracker, files = _load(root, read_only=dry_run)
         tracker.include_optional = include_optional
-        if expected_revision is not None:
-            expected_revision.validate(tracker, operation='add', ident=ident)
-        if _model_input is not None:
-            _model_input.validate(tracker.config)
-        from .hierarchy import resolve_parent
-        parent = resolve_parent(tracker, parent)
-        requires = [tracker.resolve_reference(i) for i in requires]
-        after = [tracker.resolve_reference(i) for i in after]
-        if automatic:
-            from .allocation import allocate_id
-            ident = allocate_id(tracker, group=group, parent=parent)
-        require(ident not in tracker.tasks, f'duplicate task {ident}; use edit to change an existing item', code='conflict')
-        require(ident not in tracker.state.get('removed', {}), f'{ident} is a retired ID; use a fresh task ID', code='conflict')
-        if source is not None:
-            source.validate(tracker.config)
-            description = source.text
-        description = _description(description)
-        priority = tracker.config.defaults['priority'] if priority is None else priority
-        metadata = {'requires': list(requires), 'after': list(after), 'priority': priority, 'unit': unit}
-        if model_override is not None:
-            metadata['model_override'] = model_override
-        if parent is not None:
-            metadata['parent'] = parent
-        if labels:
-            metadata['labels'] = labels
-        if aliases:
-            metadata['aliases'] = aliases
-        newline = '\r\n' if '\r\n' in tracker.catalogue_text else '\n'
-        anchor = 'todo-' + ident.lower().replace('.', '-')
-        require(not re.search(r'<a id="' + re.escape(anchor) + r'"></a>',
-                              structure_text(tracker.catalogue_text)),
-                f'{ident}: canonical anchor already exists; use a fresh task ID')
-        block = (f'<a id="{anchor}"></a>\n\n- [ ] **{ident} — {title}**\n\n'
-                 '<!-- task: ' + serialize_metadata(metadata, ident=ident) + ' -->\n\n' +
-                 description.replace('\r\n', '\n').strip('\n') + '\n\n').replace('\n', newline)
-        group = ident.lstrip('G').split('.')[0]
-        same = [t for t in tracker.tasks.values() if t.group == group]
-        text = tracker.catalogue_text
-        if same:
-            gate = next((t for t in same if t.gate), None)
-            offset = (text.rfind(f'<a id="{gate.anchor}"></a>', 0, gate.start)
-                      if gate and not ident.startswith('G') else same[-1].end)
-            text = text[:offset] + block + text[offset:]
-        else:
-            # A removed group's heading/prose/retired anchors may still exist.
-            # Reuse that section instead of emitting another heading for its ID.
-            visible = structure_text(text)
-            heading = re.search(r'^## ' + re.escape(group) + r' — .*$', visible, re.M)
-            if heading:
-                following = re.search(r'^## (?:[0-9]{2} — |Sequence )', visible[heading.end():], re.M)
-                offset = heading.end() + following.start() if following else len(text)
-                before = text[:offset]
-                separator = newline * max(0, 2 - (len(before) - len(before.rstrip('\r\n'))) // len(newline))
-                text = before + separator + block + text[offset:]
-            else:
-                text = text.rstrip('\r\n') + newline * 2 + f'## {group} — Tasks' + newline * 2 + block
-        if in_sequence is not None:
-            from .sequences import append_item
-            text = append_item(text, in_sequence, ident)
-        updated = _updated(tracker, catalogue=text)
-        require(ident in updated.tasks and len(updated.tasks) == len(tracker.tasks) + 1,
-                'new task was not parsed as a distinct canonical block')
+        if prepared_revision is not None:
+            prepared_revision.validate(tracker, operation='add')
+        updated, ident = _prepare_task_add(tracker, ident, **arguments)
+        if proposal is not None:
+            require(ModelProposal.capture(updated, 'add', [ident]) == proposal,
+                    'prepared add candidate changed before publication; review and retry', code='conflict')
+        text = updated.catalogue_text
         try:
             outputs = [(updated.config.tasks, text), (updated.config.todo, updated.markdown())]
             if dry_run:

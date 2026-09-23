@@ -1288,7 +1288,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-13-07"></a>
 
-- [ ] **13.07 — Protect override publication and localized concurrent edits**
+- [x] **13.07 — Protect override publication and localized concurrent edits**
 
 <!-- task: {"requires": ["13.03", "13.04"], "after": [], "priority": 100, "unit": null} -->
 

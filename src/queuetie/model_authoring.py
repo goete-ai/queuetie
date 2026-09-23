@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from .errors import require
 from .model_overrides import SPEC_MAX_UTF8_BYTES, validate_model_override
 from .text_input import TextInput, acquire_text
+from .model_publication import ModelPublicationRevision
 
 
 def check_model_options(*, provider=None, spec=None, spec_file=None, clear=False,
@@ -33,6 +34,7 @@ class ModelInput:
     provider: str | None
     spec: str | None
     source: TextInput | None = None
+    revision: ModelPublicationRevision | None = None
 
     @property
     def value(self):
@@ -47,19 +49,30 @@ class ModelInput:
             require(self.spec == self.source.text, 'model input does not match captured text')
             self.source.validate(config)
 
+    def validate_target(self, tracker, *, operation, targets=()):
+        if self.revision is not None:
+            self.revision.validate(tracker, operation=operation, targets=targets)
+
 
 def capture_model_input(root, *, provider=None, spec=None, spec_file=None,
-                        clear=False, description_file=None) -> ModelInput | None:
+                        clear=False, description_file=None, edit_targets=(), edit_fields=(), references=()) -> ModelInput | None:
     check_model_options(provider=provider, spec=spec, spec_file=spec_file, clear=clear,
                         description_file=description_file)
-    if clear:
-        return ModelInput(None, None)
-    if provider is None:
+    if not clear and provider is None:
         return None
     # Reject invalid identifiers before reading even a slow or unavailable source.
-    validate_model_override({'provider': provider, 'spec': 'opaque'})
+    if provider is not None:
+        validate_model_override({'provider': provider, 'spec': 'opaque'})
+    revision = None
+    if edit_targets:
+        from .tracker import Tracker
+        tracker = Tracker(root)  # the coherent reader lock ends before text input
+        revision = ModelPublicationRevision.capture(tracker, operation='edit', targets=edit_targets,
+                                                    fields={'model_override', *edit_fields}, references=references)
+    if clear:
+        return ModelInput(None, None, revision=revision)
     source = (acquire_text(root, spec_file, 'model specification', max_utf8_bytes=SPEC_MAX_UTF8_BYTES)
               if spec_file is not None else None)
     value = source.text if source is not None else spec
     validate_model_override({'provider': provider, 'spec': value})
-    return ModelInput(provider, value, source)
+    return ModelInput(provider, value, source, revision)

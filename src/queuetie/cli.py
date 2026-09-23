@@ -556,7 +556,16 @@ def _run(argv=None):
             from .model_authoring import capture_model_input
             model_input = capture_model_input(root, provider=args.model_provider, spec=args.model_spec,
                                               spec_file=args.model_spec_file, clear=args.clear_model,
-                                              description_file=args.description_file)
+                                              description_file=args.description_file,
+                                              edit_targets=(args.task, *args.also) if command == "edit" else (),
+                                              edit_fields=([key for key in ('title', 'priority', 'description', 'requires',
+                                                                           'after', 'unit', 'labels', 'aliases', 'parent')
+                                                            if getattr(args, key, None) is not None]
+                                                           + (['description'] if args.description_file is not None else [])
+                                                           + (['parent'] if getattr(args, 'clear_parent', False) else [])
+                                                           + (['unit'] if getattr(args, 'clear_unit', False) else [])),
+                                              references=[*(args.requires or ()), *(args.after or ()),
+                                                          *([args.parent] if args.parent is not None else [])])
         if getattr(args, 'editor', False):
             from .authoring import prepare_editor
             draft = prepare_editor(root, command, args.task, sequence=sequence,

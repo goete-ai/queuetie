@@ -1,5 +1,10 @@
 # Native model overrides and provider plugins — implementation plan
 
+Task 13.07 now supplies [model publication guards](MODEL-PUBLICATION.md):
+slow-input target/field revisions and an immutable, lock-free preflight seam with
+fresh locked generation checks. Provider workers, authoring policies and
+plugin/trust fingerprint validation remain pending in groups 14–16.
+
 **Status: accepted scope; implementation proceeds through the live tracker.**
 The backlog comprises 11 sequences, 58 implementation items and 11 acceptance
 gates in the [TASKS catalogue](../TASKS.md). Task 13.01 supplies the normative
