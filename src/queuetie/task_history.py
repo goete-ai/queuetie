@@ -4,6 +4,7 @@ from copy import deepcopy
 from .lifecycle_state import counts
 from .validation import validate_journal
 from .deferrals import retained_history
+from .catalogue import read_tasks
 
 OMITTED_MESSAGE = '*No completion message supplied (--no-message).*'
 
@@ -28,7 +29,8 @@ def task_history(tracker, ident):
         if event['operation'] == 'remove':
             old = event['archives'][ident]
             row.update(complete_before=old['complete'], archived_definition=old['block'],
-                       archived_deferral=deepcopy(old['deferral']))
+                       archived_deferral=deepcopy(old['deferral']),
+                       model_override=read_tasks(tracker.config.tasks, text=old['block'])[ident].model_override)
         buckets.setdefault(event['completion_counts'][ident], []).append(row)
     history = list(buckets.get(0, []))
     for index, record in enumerate(records, 1):
@@ -51,6 +53,7 @@ def task_history(tracker, ident):
         chunks.append(journal.text[cursor:section.end])
         context = ''.join(chunks)
     return dict(task=ident, title=detail['title'], status=detail['status'], live=ident in tracker.tasks,
+                model_override=detail['model_override'],
                 complete=ident in tracker.done, archived_complete=detail['complete'] if archive is not None else None,
                 history=history, journal_context=context, journal=tracker.config.names['done'],
                 deferral_history=retained_history(tracker, ident),

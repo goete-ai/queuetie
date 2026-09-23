@@ -362,6 +362,13 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(batches['passed'])
             self.assertTrue(batches['whole_request_validation'])
 
+            # 13.05: the same exact raw/report/view contract from the delivered sdist.
+            from model_inspection_scenario import run_scenario as model_inspection_scenario
+            inspected = model_inspection_scenario([command], root / 'model inspection acceptance', env=env)
+            self.assertTrue(inspected['passed'])
+            self.assertTrue(inspected['provider_guard_active'])
+            self.assertTrue(inspected['reads_preserved_bytes_modes_mtimes'])
+
             # 07.02/07.03: the exact newcomer/maintainer examples and all-verb
             # walkthrough also run through the sdist-built installed wheel.
             from release_scenario import run_scenario as release_scenario

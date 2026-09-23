@@ -425,3 +425,22 @@ catalogue using the captured archived blocks. The after hash alone authenticates
 only retirement markers, not their archived definitions. A shared exact marker
 resolver supplies both explicit restoration and recovery, using structurally validated
 archived tasks without loading providers. See [model lifecycle](MODEL-LIFECYCLE.md).
+
+## Raw model reports and projections (13.05)
+
+`Task.model_override` returns a new pair dictionary or None, independent of the
+stored metadata. Definition-output builders use it for status/inventory, context,
+sequence members, trees, strict-next results, dependency/impact reports and archive
+history. Reference-only lists and selection/evidence records are not expanded or
+reinterpreted. Inventory filters use validated metadata directly before sorting,
+pagination and expensive detail construction; no provider registry participates.
+Comparison copies before/after raw values and does not normalize specifications
+as prose. Preview uses the same detached optional-field representation.
+
+`model_presentation.py` is display-only: ASCII-quoted strings, scalar/escape-safe
+compact previews, safe Markdown code entities and safe human metadata dumps.
+TODO retains full pending requests separately from compact indicators; roadmap
+projections keep full definition requests and off-view closing-gate requests.
+Existing publication, freshness and recovery code owns all writes. No resolution
+result, provider configuration or second authoritative model store is introduced.
+See [raw model inspection](MODEL-INSPECTION.md).

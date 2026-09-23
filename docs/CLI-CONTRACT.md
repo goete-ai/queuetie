@@ -193,8 +193,8 @@ an explicit alias-aware set. An invalid target/final graph publishes no subset.
 `--dry-run` reports one `fields.ID.model_override` before/after object (null means
 absence) without reserving an ID or creating a missing lock. Unchanged pairs
 produce no field delta. Normal results retain the existing `metadata` shape;
-batch `data.items` has the per-item snapshots. Dedicated top-level inspection is
-owned by 13.05, not added implicitly here.
+batch `data.items` has the per-item snapshots. Task 13.05 additionally exposes a
+detached top-level `model_override` pair or null on individual task reports.
 
 `--editor` still edits only the description; supplied model flags compose with
 that edit. It cannot be combined with `--also` or `--dry-run`. A model file/stdin
@@ -211,17 +211,26 @@ use `conflict`. These remain exit 2 under this contract. There is no provider
 availability requirement or provider validation/result claim in structural
 13.03 authoring. See [the authoring guide](MODEL-AUTHORING.md) for examples.
 
-## Upcoming model-request inspection contract (13.01)
+## Raw model-request inspection (13.05)
 
-The [native format contract](MODEL-OVERRIDES.md#5-raw-inspection-schema) defines a
-future `data.model_override` pair or null, without replacing this document's
-envelope, exit statuses or stream conventions. The [executor boundary contract](MODEL-EXECUTOR-CONTRACT.md)
-separates raw requests, optional validation and execution evidence. These fields
-and model-specific commands are not available yet; their implementation is owned
-by 13.05 and group 16. Task 13.02 accepts native storage, so the existing nested
-`data.metadata.model_override` is already retained when metadata is returned.
-It does not add the dedicated top-level field or provider resolution. Contract-fixture classifications
-are test-local, not additional CLI error codes.
+The [raw inspection guide](MODEL-INSPECTION.md) enumerates definition-bearing
+reports and their detached `model_override` pair-or-null field. Null means absent
+metadata, not a valid stored null object. This adds data fields, not a new envelope,
+exit-status convention, provider lookup or resolution result.
+
+`status --model-provider PROVIDER` filters exact raw identifiers (repeat for OR).
+`--has-model` / `--no-model` filter presence/absence and are mutually exclusive.
+These imply inventory mode, reject item/sequence/tree view combinations and reject
+provider-plus-no-model. Malformed identifiers/combinations use `invalid_arguments`
+(exit 2); valid unknown providers produce ordinary empty success. Returned filters
+include sorted `providers` and boolean-or-null `has_model`.
+
+Model-only comparisons populate `metadata_changes[].fields.model_override` with
+`local` and `incoming` values, never `definition_changes`. Authoring previews use
+`fields.ID.model_override.before/after`. Both preserve exact raw values and use
+null for absence. Human displays safely quote/escape specifications, label compact
+truncation and retain full values in detail and generated reading views. ID-only
+output remains unchanged. Actual provider resolution belongs to groups 14–16.
 
 ## Native model lifecycle (13.04)
 

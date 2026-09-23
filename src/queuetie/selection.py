@@ -29,7 +29,8 @@ def next_task(tracker):
                                      'current': active})
         return {'task': ident, 'title': task.title, 'status': row['status'],
                 'selection_status': 'ready', 'sequence': row['sequence'],
+                'model_override': task.model_override,
                 'unit': task.key, 'members': list(tracker.units[task.key]),
                 'include_optional': tracker.include_optional}
-    return {'task': None, 'selection_status': 'complete', 'status': 'complete',
+    return {'task': None, 'selection_status': 'complete', 'status': 'complete', 'model_override': None,
             'include_optional': tracker.include_optional}

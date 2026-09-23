@@ -77,7 +77,7 @@ def tree_status(tracker, root=None):
         rows.append({'task': ident, 'title': task.title, 'parent': task.parent,
                      'children': list(tracker.children[ident]), 'depth': depth,
                      'state': 'done' if task.done else 'pending',
-                     'optional': task.group in tracker.optional_groups})
+                     'optional': task.group in tracker.optional_groups, 'model_override': task.model_override})
     return {'view': 'tree', 'root': root, 'items': rows, 'total': len(rows),
             'roots': [r['task'] for r in rows if r['depth'] == 0]}
 

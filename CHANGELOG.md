@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — Raw model reports, filters and projections (13.05)
+
+- Expose detached `model_override` pairs or null across individual definition
+  reports, context, sequence/tree members, strict-next and historical archives.
+- Add plugin-free `status --model-provider`, `--has-model` and `--no-model` filters
+  with exact identifiers, stable ordering/pagination and no registry requirement.
+- Classify exact model changes as metadata in comparisons/previews, including
+  before/after values; preserve no-ops, raw whitespace and Unicode distinctions.
+- Render safe compact indicators, full detail/reading-view requests and an exact
+  pending-request appendix in TODO. Escape Markdown/HTML and terminal controls,
+  including hand-edited model metadata, without changing the stored string.
+- Add guarded unit and source/fresh-wrapper/installed-wheel acceptance tests.
+  Unit aggregation and provider runtime remain pending; version remains 0.20.1.
+
 ## Unreleased — Model-override lifecycle and definition snapshots (13.04)
 
 - Preserve complete native requests across completion/reopen and removal/restore,

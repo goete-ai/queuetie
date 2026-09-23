@@ -5,9 +5,9 @@ this document are normative. Task **13.02 implements native catalogue structural
 validation and safe serialization** in this development snapshot. Task **13.03**
 implements [structural model authoring](MODEL-AUTHORING.md), including bounded
 file/stdin capture and existing batch/preview/editor paths. Task **13.04** qualifies
-[lifecycle, definition snapshots and recovery](MODEL-LIFECYCLE.md). Dedicated raw
-inspection and provider resolution are **not yet implemented**
-and retain their later owners. The package version
+[lifecycle, definition snapshots and recovery](MODEL-LIFECYCLE.md). Task **13.05**
+implements [raw inspection, filters, comparisons and views](MODEL-INSPECTION.md).
+Provider resolution and unit aggregation are not yet implemented and retain their later owners. The package version
 remains 0.20.1 pending release qualification; the unmodified 0.20.1 release does
 not accept this field. JSON examples below require safe comment encoding when
 embedded in Markdown, not literal pasting of delimiter-containing raw strings.
@@ -202,7 +202,7 @@ The independent test-only serializer remains an oracle, not production code.
 
 ## 5. Raw inspection schema
 
-When definition-bearing inspection is implemented, emit one detached field:
+Definition-bearing inspection (13.05) emits one detached field:
 
 ```json
 {"model_override": null}
@@ -277,5 +277,6 @@ same native-storage scenario. Task 13.03 adds a separate production authoring
 scenario and focused tests; see [authoring](MODEL-AUTHORING.md).
 Task 13.04 adds provider-free lifecycle/snapshot tests and archive-recovery
 hardening; see [lifecycle qualification](MODEL-LIFECYCLE.md).
-13.05–13.08 own the remaining views/units/publication and full feature
+Task 13.05 adds [raw inspection](MODEL-INSPECTION.md), exact model deltas and
+provider-free generated views. 13.06–13.08 own units/publication and full feature
 qualification. Those tasks and all provider tasks remain separate.

@@ -401,3 +401,21 @@ Run `python3 scripts/test.py --pattern 'test_model_lifecycle*.py'` for focused
 qualification or `python3 scripts/test.py` for full discovery. Results and development
 attempts are retained under `verification/task-13.04/`. Platform scope is recorded
 per run; macOS and Python 3.11 acceptance remain independently pending.
+
+## Raw model inspection verification (13.05)
+
+`test_model_inspection.py` covers pair-or-null output for each definition builder,
+detached nested data, historical versus current requests, exact provider/presence
+filters, empty results, sorting/ties/pages, argument failures, and page-only detail
+construction. Comparison cases cover pair-only changes, whitespace/line endings,
+Unicode normalization, equivalent JSON escapes, invalid incoming data and detached
+deltas. Previews exercise add/replace/clear/batch/no-op and derived-file predictions.
+
+Display cases cover controls, C1/bidi characters in hand-edited JSON, code/comment
+injection, explicitly truncated compact strings and full maximum-size values.
+TODO and all three roadmap projections are checked for exact requests, stale
+model-only edits, off-view gates, lifecycle changes and plugin-free regeneration.
+`model_inspection_scenario.py` runs identical guarded command workflows against
+source, a fresh wrapper and the sdist-built installed wheel. Existing tests remain
+in the full suite; [13.05 evidence](../verification/task-13.05/README.md) records
+actual commands, counts, environments and limitations.

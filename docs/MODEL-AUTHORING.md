@@ -87,11 +87,12 @@ containers cannot carry model metadata and reject all these flags.
 ./queuetie status 01.01 --json
 ```
 
-For now the raw pair is returned in the existing `data.metadata.model_override`
-when present; batch edit results contain those per-item metadata snapshots in
-`data.items`. There is no fabricated provider-validation status or JSON model
-description. Dedicated raw inspection and provider resolution retain their later
-task owners. [The CLI contract](CLI-CONTRACT.md) defines envelopes and error codes.
+The raw pair is returned as `data.model_override`, with null when absent, and in
+`data.metadata.model_override` when present. Batch edit results contain independent
+per-item reports in `data.items`. Task 13.05 also supplies [raw inspection, filters,
+comparisons and generated views](MODEL-INSPECTION.md). There is no fabricated
+provider-validation status or JSON model description; provider resolution remains
+later work. [The CLI contract](CLI-CONTRACT.md) defines envelopes and error codes.
 
 Python callers may pass `model_override=pair` to `add_task`, or the atomic field
 in `edit_task(..., changes={'model_override': pair})`. The edit-only mutation value

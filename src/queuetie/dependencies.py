@@ -86,6 +86,7 @@ def dependency_status(tracker, ident):
         old, new = before[candidate.key], after[candidate.key]
         report['dependants'].append({
             'task': owner, 'title': candidate.title, 'state': row['state'], 'status': row['status'],
+            'model_override': candidate.model_override,
             'unit': candidate.key, 'optional': row['optional'], 'enabled': row['enabled'],
             'direct': len(paths[owner]) == 1, 'path': paths[owner],
             'relationships': [e for e in reverse[ident] if e['task'] == owner],

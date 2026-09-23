@@ -10,7 +10,7 @@ does not support the field.
 See the [format contract](MODEL-OVERRIDES.md), [authoring guide](MODEL-AUTHORING.md),
 [executor boundary](MODEL-EXECUTOR-CONTRACT.md), and general
 [lifecycle workflow](LIFECYCLE.md). Dedicated raw-output/filtering work remains
-13.05; work-unit summaries and subsequent provider-aware publication are separate
+13.05 (see [raw inspection](MODEL-INSPECTION.md)); work-unit summaries and subsequent provider-aware publication are separate
 items. No provider plugin, description cache or extra execution record is added.
 
 ## Definition authority and exact preservation

@@ -33,7 +33,7 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
 
-This task-13.04 development snapshot supports strict native `model_override`
+This task-13.05 development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or
@@ -42,10 +42,12 @@ Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), o
 Structural checks require no provider plugin. Task 13.04 adds
 [lifecycle and recovery qualification](docs/MODEL-LIFECYCLE.md): exact historical
 requests survive completion/reopening and retirement/restoration, with archived
-metadata bound to both removal-receipt catalogue identities. Provider validation, dedicated
-model inspection and first-party plugins remain pending. The package version
+metadata bound to both removal-receipt catalogue identities. Task 13.05 adds
+[raw model inspection](docs/MODEL-INSPECTION.md): detached pair-or-null reports,
+provider/presence filters, exact semantic deltas and safely escaped generated
+views. Unit summaries, provider validation and first-party plugins remain pending. The package version
 stays **0.20.1** pending release qualification; the original 0.20.1 release does
-not support these fields or flags. See [lifecycle qualification](verification/task-13.04/README.md)
+not support these fields or flags. See [inspection qualification](verification/task-13.05/README.md)
 for delivered scope; prior evidence retains its original scope.
 
 ## Parent-edge audit in 0.20.1

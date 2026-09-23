@@ -1,6 +1,7 @@
 """Read-only semantic catalogue comparison, including scheduling and sequences."""
 from __future__ import annotations
 from pathlib import Path
+from copy import deepcopy
 from .config import Config, discover_root
 from .errors import TaskError
 from .tracker import Tracker, empty_state
@@ -43,14 +44,14 @@ def compare_catalogues(local, path):
     metadata_changes = []
     for ident in shared:
         fields = {}
-        for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent'):
-            default = None if field == 'parent' else []
+        for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent', 'model_override'):
+            default = None if field in ('parent', 'model_override') else []
             left = local.tasks[ident].metadata.get(field, default)
             right = incoming.tasks[ident].metadata.get(field, default)
             if field in ('requires', 'after'):
                 left, right = sorted(left), sorted(right)
             if left != right:
-                fields[field] = {'local': left, 'incoming': right}
+                fields[field] = {'local': deepcopy(left), 'incoming': deepcopy(right)}
         if fields:
             metadata_changes.append({'task': ident, 'fields': fields})
     def definition(sequence):

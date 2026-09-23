@@ -12,9 +12,12 @@ explicit batch edits, description-editor composition and no-write previews; see
 [model authoring](MODEL-AUTHORING.md). Task **13.04** qualifies exact request
 preservation through lifecycle/snapshots and binds post-removal recovery archives
 to the original catalogue hash; see [model lifecycle](MODEL-LIFECYCLE.md).
+Task **13.05** adds detached pair-or-null reports, provider/presence inventory
+filters, exact model comparison/preview deltas and safe full request projections;
+see [model inspection](MODEL-INSPECTION.md).
 The package version remains **0.20.1**
-pending release qualification; provider validation and model/provider commands
-are not yet available. Individual status and evidence
+pending release qualification; provider validation, model-resolution commands
+and unit aggregation are not yet available. Individual status and evidence
 belong to TASKS and DONE, not a second roadmap database. Existing completion
 history and independent platform requirements remain intact.
 
@@ -46,8 +49,8 @@ shared contract exists, and implementation consumes the public runtime and
 registry. The integrated gate depends on every provider gate. Dependencies form a
 validated acyclic graph, including the automatic group-gate dependencies.
 
-Inspect the live model-overrides sequence; [13.05](../TASKS.md#todo-13-05) follows
-the 13.04 lifecycle/snapshot deliverable. Existing release sequence
+Inspect the live model-overrides sequence; [13.06](../TASKS.md#todo-13-06) follows
+the 13.05 raw-inspection deliverable. Existing release sequence
 07.01/G07.1 remains pending and is not reordered, reopened, completed or made a
 prerequisite of independent feature implementation. A global strict `next` may
 still encounter that older blocked sequence; use a named sequence for focused

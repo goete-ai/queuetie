@@ -1,11 +1,15 @@
-"""Test-only eager inventory from 0.15.0; keep independent of the optimized selection pass."""
+"""Test-only eager inventory; independent of the optimized selection pass.
+
+Origin: 0.15.0. Task 13.05 extends the response/filter contract while retaining
+row-first evaluation as the differential oracle for filter-first pagination.
+"""
 from queuetie.errors import require
 from queuetie.labels import normalize_labels
 from queuetie.inventory import _choices, _fold, item_record, task_id_key
 import re
 
 
-def reference_inventory(tracker, *, search=None, states=(), groups=(), labels=(), min_priority=None,
+def reference_inventory(tracker, *, search=None, states=(), groups=(), labels=(), providers=(), has_model=None, min_priority=None,
               max_priority=None, sort='catalogue', limit=None, offset=0) -> dict:
     """Literal search and small, composable filters over a captured inventory.
 
@@ -20,6 +24,14 @@ def reference_inventory(tracker, *, search=None, states=(), groups=(), labels=()
             'group must be an ASCII two-digit ID', code='invalid_arguments')
     groups = sorted(set(groups))
     labels = normalize_labels(labels)
+    require(isinstance(providers, (list, tuple)) and all(isinstance(value, str) and
+            re.fullmatch(r'[a-z][a-z0-9_-]{0,63}', value) for value in providers),
+            'providers must be a list of valid provider identifiers', code='invalid_arguments')
+    providers = sorted(set(providers))
+    require(has_model is None or type(has_model) is bool,
+            'has_model must be true, false, or null', code='invalid_arguments')
+    require(not providers or has_model is not False,
+            'provider filters cannot be combined with no-model', code='invalid_arguments')
     for name, value in (('minimum priority', min_priority), ('maximum priority', max_priority)):
         require(value is None or type(value) is int and value >= 0, f'{name} must be a nonnegative integer', code='invalid_arguments')
     require(min_priority is None or max_priority is None or min_priority <= max_priority,
@@ -39,6 +51,8 @@ def reference_inventory(tracker, *, search=None, states=(), groups=(), labels=()
                (not states or row['state'] in states) and
                (not groups or row['group'] in groups) and
                (not labels or set(labels).intersection(row['labels'])) and
+               (has_model is None or (row['model_override'] is not None) == has_model) and
+               (not providers or row['model_override'] is not None and row['model_override']['provider'] in providers) and
                (min_priority is None or row['priority'] >= min_priority) and
                (max_priority is None or row['priority'] <= max_priority) and
                (phrase is None or phrase in _fold(row['title']) or phrase in _fold(row['description']))]
@@ -53,5 +67,6 @@ def reference_inventory(tracker, *, search=None, states=(), groups=(), labels=()
             'displayed': len(shown), 'totals': totals, 'sort': sort, 'offset': offset,
             'limit': limit, 'next_offset': following if following < len(matches) else None,
             'filters': {'search': search, 'states': states, 'groups': groups, 'labels': labels,
+                        'providers': providers, 'has_model': has_model,
                         'min_priority': min_priority, 'max_priority': max_priority}}
 

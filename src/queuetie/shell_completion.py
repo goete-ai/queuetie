@@ -86,7 +86,7 @@ def suggest(words):
         if values.get('sequence'):
             forbidden = {'priority','requires','after','unit','clear_unit','clear_parent','tree','in_sequence','group','parent',
                          'include_optional','context','history','impact','dependencies','all','search','state',
-                         'model_provider','model_spec','model_spec_file','clear_model',
+                         'model_provider','model_spec','model_spec_file','clear_model','has_model',
                          'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label','aliases'}
             if command == 'done':
                 forbidden.discard('include_optional')
@@ -106,7 +106,7 @@ def suggest(words):
         if dest == 'task' and command in {'init','plan','next','sync','check','compare'}: return []
         if dest == 'task' and positional and (command != 'remove' or values.get('sequence')): return []
         if dest == 'task' and command == 'status' and any(k in values for k in
-                ('all','search','state','group','label','min_priority','max_priority','sort','limit','offset')): return []
+                ('all','search','state','group','label','model_provider','has_model','min_priority','max_priority','sort','limit','offset')): return []
         root = Path(values['root']) if values.get('root') is not None else discover_root()
         tracker = Tracker(root, include_optional=bool(values.get('include_optional')))
         if dest == 'in_sequence' or dest == 'task' and values.get('sequence'):

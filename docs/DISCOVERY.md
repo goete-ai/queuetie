@@ -147,3 +147,14 @@ catalogue order. This view does not traverse scheduling edges and cannot combine
 with inventory filters or another item view. JSON is flat preorder with parent,
 children and depth fields, supporting arbitrarily deep forests. Normal status
 and inventory also expose parentage. See [parentage](HIERARCHY.md).
+
+## Model requests (13.05)
+
+Task rows now expose a detached `model_override` pair or null in addition to the
+existing metadata object. `--model-provider PROVIDER` matches exact raw provider
+identifiers (repeat for OR); `--has-model` and `--no-model` select presence/absence.
+All imply inventory mode and compose with existing filters before sorting/paging.
+A valid provider with no matching definitions returns empty success; no registry
+or plugin is loaded. Provider-plus-no-model is an argument error. Literal search
+remains title/description-only. See [raw model inspection](MODEL-INSPECTION.md)
+for the complete report, comparison, escaping and generated-view contract.

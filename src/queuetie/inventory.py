@@ -5,6 +5,7 @@ import re
 import unicodedata
 from .errors import require
 from .labels import normalize_labels
+from .model_overrides import PROVIDER
 
 
 def task_id_key(ident: str) -> tuple:
@@ -28,6 +29,7 @@ def item_record(tracker, ident: str) -> dict:
                 'current_complete': None, 'group': task.group, 'gate': task.gate,
                 'parent': task.parent, 'children': [], 'depth': None,
                 'priority': task.metadata['priority'], 'metadata': deepcopy(task.metadata), 'labels': task.labels,
+                'model_override': task.model_override,
                 'unit': task.key, 'members': [], 'sequence': None, 'position': None,
                 'optional': task.group in tracker.optional_groups, 'enabled': False,
                 'active': False, 'deferred': False, 'prerequisite_ready': False, 'selectable': False,
@@ -67,7 +69,7 @@ def _choices(values, name, allowed):
     return sorted(set(values))
 
 
-def inventory(tracker, *, search=None, states=(), groups=(), labels=(), min_priority=None,
+def inventory(tracker, *, search=None, states=(), groups=(), labels=(), providers=(), has_model=None, min_priority=None,
               max_priority=None, sort='catalogue', limit=None, offset=0) -> dict:
     """Literal search and small, composable filters over a captured inventory.
 
@@ -82,6 +84,14 @@ def inventory(tracker, *, search=None, states=(), groups=(), labels=(), min_prio
             'group must be an ASCII two-digit ID', code='invalid_arguments')
     groups = sorted(set(groups))
     labels = normalize_labels(labels)
+    require(isinstance(providers, (list, tuple)) and
+            all(isinstance(p, str) and PROVIDER.fullmatch(p) is not None for p in providers),
+            'providers must be a list of valid provider identifiers', code='invalid_arguments')
+    providers = sorted(set(providers))
+    require(has_model is None or type(has_model) is bool,
+            'has_model must be true, false, or null', code='invalid_arguments')
+    require(not providers or has_model is not False,
+            'provider filters cannot be combined with no-model', code='invalid_arguments')
     for name, value in (('minimum priority', min_priority), ('maximum priority', max_priority)):
         require(value is None or type(value) is int and value >= 0, f'{name} must be a nonnegative integer', code='invalid_arguments')
     require(min_priority is None or max_priority is None or min_priority <= max_priority,
@@ -105,10 +115,13 @@ def inventory(tracker, *, search=None, states=(), groups=(), labels=(), min_prio
     require(set(groups) <= known_groups, 'unknown group(s): ' + ', '.join(sorted(set(groups) - known_groups)), code='unknown_identity')
     phrase = _fold(search) if search is not None else None
     label_set = set(labels)
+    provider_set = set(providers)
     matches = [task for task in tasks if
                (not states or state(task) in states) and
                (not groups or task.group in groups) and
                (not labels or label_set.intersection(task.metadata.get('labels', ()))) and
+               (has_model is None or ('model_override' in task.metadata) == has_model) and
+               (not providers or task.metadata.get('model_override', {}).get('provider') in provider_set) and
                (min_priority is None or task.metadata['priority'] >= min_priority) and
                (max_priority is None or task.metadata['priority'] <= max_priority) and
                (phrase is None or phrase in _fold(task.title) or phrase in _fold(task.description))]
@@ -124,5 +137,6 @@ def inventory(tracker, *, search=None, states=(), groups=(), labels=(), min_prio
             'displayed': len(shown), 'totals': totals, 'sort': sort, 'offset': offset,
             'limit': limit, 'next_offset': following if following < len(matches) else None,
             'filters': {'search': search, 'states': states, 'groups': groups, 'labels': labels,
+                        'providers': providers, 'has_model': has_model,
                         'min_priority': min_priority, 'max_priority': max_priority}}
 

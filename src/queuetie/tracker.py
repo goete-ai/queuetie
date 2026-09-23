@@ -335,6 +335,7 @@ class Tracker:
         task = self.tasks[ident]
         return {'task': ident, 'title': task.title, 'complete': task.done,
                 'enabled': self.enabled(ident), 'priority': task.metadata['priority'],
+                'model_override': task.model_override,
                 'parent': task.parent, 'children': list(self.children[ident]), 'depth': self.depths[ident],
                 'unit': task.key, 'members': list(self.units[task.key]),
                 'dependencies': [{'task': target, 'kinds': list(kinds), 'complete': target in self.done}
@@ -364,8 +365,10 @@ class Tracker:
             gate = self.tasks[sequence.items[-1]] if sequence.items and self.tasks[sequence.items[-1]].gate else None
             epoch = {'sequence': sequence.id, 'title': sequence.title, 'description': sequence.description,
                      'items': list(sequence.items), 'gate': None if gate is None else
-                     {'task': gate.id, 'description': gate.description, 'closed': gate.done}}
+                     {'task': gate.id, 'description': gate.description, 'closed': gate.done,
+                      'model_override': gate.model_override}}
         return {'task': ident, 'head': self.head, 'catalogue': str(self.config.tasks),
+                'model_override': task.model_override,
                 'parent': task.parent, 'children': list(self.children[ident]), 'depth': self.depths[ident],
                 'sequence_context': epoch,
                 'unit': task.key, 'members': members, 'group_context': context,
@@ -423,10 +426,11 @@ class Tracker:
         from .hierarchy import tree_status
         return tree_status(self, root)
 
-    def inventory(self, *, search=None, states=(), groups=(), labels=(), min_priority=None,
+    def inventory(self, *, search=None, states=(), groups=(), labels=(), providers=(), has_model=None, min_priority=None,
                   max_priority=None, sort='catalogue', limit=None, offset=0):
         """Inspect every live and archived identity without changing the forecast."""
         from .inventory import inventory
         return inventory(self, search=search, states=states, groups=groups, labels=labels,
+                         providers=providers, has_model=has_model,
                          min_priority=min_priority, max_priority=max_priority,
                          sort=sort, limit=limit, offset=offset)

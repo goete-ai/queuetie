@@ -70,6 +70,12 @@ class Task:
         return list(self.metadata.get('labels', []))
 
     @property
+    def model_override(self):
+        """A detached raw request; absence delegates without inventing a default."""
+        value = self.metadata.get('model_override')
+        return None if value is None else dict(value)
+
+    @property
     def parent(self):
         return self.metadata.get('parent')
 

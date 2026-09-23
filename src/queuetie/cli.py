@@ -14,6 +14,7 @@ from .sequence_ops import change_sequence
 from .tracker import Tracker
 from .deferrals import wait_label, record_label
 from .contract import JSONArgumentParser, report_error, success, wants_json, write_json
+from .model_presentation import model_text, model_indicator, display_definition, display_diff
 
 
 def _common(parser, *, suppress=False):
@@ -148,6 +149,13 @@ def build_parser(*, json_mode=False):
             sub.add_argument('--group', action='append', metavar='NN', help='filter a known numeric group; repeat for OR')
             sub.add_argument('--label', action='append', metavar='LABEL',
                              help='filter exact normalized label membership; repeat for OR, combine other filters with AND')
+            sub.add_argument('--model-provider', action='append', metavar='PROVIDER',
+                             help='filter exact stored provider IDs; repeat for OR; no plugin lookup')
+            model_presence = sub.add_mutually_exclusive_group()
+            model_presence.add_argument('--has-model', dest='has_model', action='store_true', default=None,
+                                        help='show tasks with an explicit model override')
+            model_presence.add_argument('--no-model', dest='has_model', action='store_false',
+                                        help='show tasks without a model override (executor chooses)')
             sub.add_argument('--min-priority', type=int, metavar='N', help='inclusive minimum priority number')
             sub.add_argument('--max-priority', type=int, metavar='N', help='inclusive maximum priority number')
             sub.add_argument('--sort', choices=('catalogue', 'id', 'priority', 'title'), help='inventory order, not a recommendation')
@@ -212,6 +220,7 @@ def _summary(tracker):
             'sequences': len(tracker.sequences), 'defaults': dict(tracker.config.defaults)}
 
 
+
 def _human_inventory(result):
     print(f'{result["displayed"]} displayed / {result["matched"]} matched / {result["total"]} total tasks.')
     for row in result['items']:
@@ -224,7 +233,7 @@ def _human_inventory(result):
             detail += '; optional'
         if row['labels']:
             detail += '; labels ' + ', '.join(row['labels'])
-        print(f'{row["task"]} — {row["title"]} [{detail}]')
+        print(f'{row["task"]} — {row["title"]} [{detail}]' + model_indicator(row['model_override']))
     if not result['items']:
         print('No matching tasks.')
     if result['next_offset'] is not None:
@@ -233,6 +242,7 @@ def _human_inventory(result):
 
 def _human_dependencies(result):
     print(f'{result["task"]} — {result["title"]} [{result["state"]}; {result["status"]}]')
+    print('Model request:', model_text(result['model_override']))
     sequence = result['sequence_detail']
     if sequence:
         print(f'Sequence {sequence["sequence"]}: position {sequence["position"]} of {sequence["total"]}; '
@@ -254,7 +264,8 @@ def _human_dependencies(result):
     for row in result['dependants']:
         label = 'direct' if row['direct'] else 'transitive'
         effect = 'newly selectable' if row['newly_selectable'] else 'not newly selectable'
-        print(f'  {row["task"]} — {row["title"]} [{label}; {row["status"]}; {effect}]')
+        print(f'  {row["task"]} — {row["title"]} [{label}; {row["status"]}; {effect}]'
+              + model_indicator(row['model_override']))
         for edge in row['path']:
             print(f'    {edge["prerequisite"]} -> {edge["task"]} via {edge["member"]} ({", ".join(edge["kinds"])})')
         if row['blockers_after']:
@@ -283,7 +294,7 @@ def _human_status(result):
         for row in result['items']:
             suffix = '; optional' if row['optional'] else ''
             indent, annotation = text_tree_layout(row['depth'], row['parent'])
-            print(indent + f"{row['task']} — {row['title']} [{row['state']}{suffix}]" + annotation)
+            print(indent + f"{row['task']} — {row['title']} [{row['state']}{suffix}]" + annotation + model_indicator(row['model_override']))
         if not result['items']:
             print('No tasks.')
         return
@@ -295,13 +306,14 @@ def _human_status(result):
         print('Git HEAD:', result['head'] or 'unavailable (ordinary task operations still work)')
         return
     print(f'{result["task"]} — {result["title"]}')
+    print('Model request:', model_text(result['model_override']), '(requested, not execution evidence)')
     print('Parent:', result['parent'] or 'none', '(organization only)')
     print('Children:', ', '.join(result['children']) or 'none')
     if result.get('labels'):
         print('Labels:', ', '.join(result['labels']))
     if result['status'] == 'removed':
         print(f"Status: removed; removed at: {result['removed_at']}; previously complete: {result['complete']}")
-        print('\n' + result['definition'])
+        print('\n' + display_definition(result['definition']))
         return
     print(f'Status: {result["status"]}; priority: {result["priority"]}; work unit: {result["unit"]}')
     print('Outstanding prerequisites:', ', '.join(x['task'] for x in result['blockers']) or 'none')
@@ -318,6 +330,7 @@ def _human_status(result):
 
 def _human_history(result):
     print(f"{result['task']} — {result['title']} (current status: {result['status']})")
+    print('Definition model request:', model_text(result['model_override']))
     print(result['evidence_notice'])
     for index, event in enumerate(result['history'], 1):
         print(f"\n{index}. {event['operation']} — {event['recorded_at'] or 'time unknown'}")
@@ -331,6 +344,7 @@ def _human_history(result):
             print(event['message'].rstrip('\r\n'))
         if event['operation'] == 'remove':
             print('   Completed before removal:', event['complete_before'])
+            print('   Archived model request:', model_text(event['model_override']))
     if not result['history']:
         print('No managed completion, lifecycle, or progress-note events recorded.')
     if result.get('deferral_history'):
@@ -354,8 +368,9 @@ def _human_history(result):
 
 def _human_impact(result):
     print('Reopen impact for', result['task'])
+    print('Model request:', model_text(result['model_override']))
     for row in result['affected']:
-        print(f"  {row['task']} — {row['title']} ({'direct' if row['direct'] else 'transitive'})")
+        print(f"  {row['task']} — {row['title']} ({'direct' if row['direct'] else 'transitive'})" + model_indicator(row['model_override']))
         for edge in row['path']:
             via = ' via joint member ' + edge['member'] if edge['member'] != edge['task'] else ''
             print(f"    {edge['task']} depends on {edge['prerequisite']} ({', '.join(edge['kinds'])}){via}")
@@ -396,7 +411,8 @@ def _human_context(result):
     if result['group_context']:
         print('\n' + result['group_context'])
     for member in result['members']:
-        print('\n' + member['definition'])
+        print('\n' + display_definition(member['definition']))
+        print('Model request:', model_text(member['model_override']))
         print('\nPrerequisite status for', member['task'] + ':')
         for dependency in member['dependencies']:
             state = 'complete' if dependency['complete'] else 'pending'
@@ -431,7 +447,7 @@ def _human_sequence(result):
             gate = row['closure']
             print(f"  Closing gate: {gate['gate']}; {'closed' if gate['closed'] else 'pending'}; commentary: status {gate['history_task']} --history")
         for number, member in enumerate(row['members'], 1):
-            print(f"  {number}. {member['task']} — {member['title']} [{member['status']}]")
+            print(f"  {number}. {member['task']} — {member['title']} [{member['status']}]" + model_indicator(member['model_override']))
 
 
 def _human_preview(result):
@@ -443,6 +459,10 @@ def _human_preview(result):
     print('Operation:', result['operation'], result.get('sequence') or ', '.join(result.get('tasks', [])))
     for row in result['files']:
         print('  ' + ('Would change: ' if row['changed'] else 'Unchanged: ') + row['path'])
+    for ident, changes in result.get('fields', {}).items():
+        if 'model_override' in changes:
+            delta = changes['model_override']
+            print(f'  {ident} model_override: ' + model_text(delta['before']) + ' -> ' + model_text(delta['after']))
     for row in result.get('eligibility_changes', []):
         print(f"  {row['task']}: {row['before'] or 'absent'} -> {row['after']}")
     if result.get('completion'):
@@ -453,7 +473,7 @@ def _human_preview(result):
         print(result['note']['message'].rstrip())
         print('Not completion evidence; task definition, selection, and scheduling are unchanged.')
     if result.get('catalogue_diff'):
-        print(result['catalogue_diff'], end='')
+        print(display_diff(result['catalogue_diff']), end='')
     print('Applying later revalidates the current project; this preview is not a reservation.')
 
 
@@ -501,7 +521,7 @@ def _run(argv=None):
         parser.error('remove --sequence takes one sequence ID and does not accept --allow-done')
     inventory_view = command == 'status' and (args.all or any(
         getattr(args, name) is not None for name in
-        ('search', 'state', 'group', 'label', 'min_priority', 'max_priority', 'sort', 'limit', 'offset')))
+        ('search', 'state', 'group', 'label', 'model_provider', 'has_model', 'min_priority', 'max_priority', 'sort', 'limit', 'offset')))
     if inventory_view and (args.task or sequence or args.context or args.history or args.impact or args.dependencies or args.tree):
         parser.error('inventory filters/--all cannot be combined with a task ID, --sequence, or an item view')
     if command == 'status' and args.history and (not args.task or sequence):
@@ -607,6 +627,7 @@ def _run(argv=None):
             if command == 'status':
                 result = (tracker.sequence_status(args.task) if sequence else
                           tracker.inventory(search=args.search, states=args.state or [], groups=args.group or [], labels=args.label or [],
+                                            providers=args.model_provider or [], has_model=args.has_model,
                                             min_priority=args.min_priority, max_priority=args.max_priority,
                                             sort=args.sort or 'catalogue', limit=args.limit,
                                             offset=0 if args.offset is None else args.offset) if inventory_view else
@@ -636,7 +657,10 @@ def _run(argv=None):
                 from .comparison import compare_catalogues
                 result = compare_catalogues(tracker, args.catalogue)
                 code = int(any(result.values()))
-                write_json(success(command, result, exit_code=code) if args.json else result)
+                if args.json:
+                    write_json(success(command, result, exit_code=code))
+                else:
+                    print(json.dumps(result, indent=2, ensure_ascii=True))
                 return code
         if getattr(args, 'dry_run', False) and command in {'add', 'edit', 'done'} and (not sequence or command == 'done'):
             result = tracker.preview
@@ -673,7 +697,7 @@ def _run(argv=None):
             if args.id:
                 print(result['task'] or 'no_task')
             elif result['task']:
-                print(f"{result['task']} — {result['title']} [{result['status']}]")
+                print(f"{result['task']} — {result['title']} [{result['status']}]" + model_indicator(result['model_override']))
             else:
                 print('No unfinished authorized work.')
         elif command == 'plan':

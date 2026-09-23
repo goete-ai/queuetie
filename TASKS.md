@@ -1256,7 +1256,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-13-05"></a>
 
-- [ ] **13.05 — Expose raw overrides in inventory views and semantic comparisons**
+- [x] **13.05 — Expose raw overrides in inventory views and semantic comparisons**
 
 <!-- task: {"requires": ["13.03", "13.04"], "after": [], "priority": 100, "unit": null} -->
 

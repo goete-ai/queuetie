@@ -1176,3 +1176,24 @@ Verification before completion: the corrected, unchanged input baseline passed a
 See [lifecycle and recovery contract](docs/MODEL-LIFECYCLE.md), [verification notes](verification/task-13.04/README.md), and [full source test report](verification/task-13.04/full-source.json). Only 13.04 is complete. Raw inventory/filtering/comparison work (13.05), provider validation/discovery and first-party plugins remain pending. Package version remains 0.20.1 for this development snapshot.
 <!-- /task-completion: 13.04 cycle=db36294cedb7442ab2ec8641aac25447 1f6114be7c0c096e8278392f07616b9786db9188c79c9e0bc991260d6ed7aaad -->
 
+<a id="todo-13-05"></a>
+## 13.05 — Expose raw overrides in inventory views and semantic comparisons
+
+### Completion recorded 2026-09-23T19:47:57+00:00
+
+Canonical task: [13.05](TASKS.md#todo-13-05). Recorded without Git history.
+
+<!-- task-completion: 13.05 cycle=a2b5faab2cd5485db635edd8d7694d51 878714697109e2374e7e60f58e8b9ff75a2e8c8c41149f189f90084f43ee3ac7 -->
+Implemented plugin-free raw model_override inspection throughout detached task reports, exact pair-aware comparison and previews, and generated TODO/roadmap projections. Reports consistently expose a copied provider/spec pair or null across live/retired inventory, working/sequence/gate context, hierarchy, strict next, dependencies, impact and history; historical removal rows retain their own archived request rather than adopting the current pair. Actual execution models are never inferred.
+
+Added exact provider and has/no-override inventory filters with composable lifecycle/group/label/search/priority criteria, stable sorting and page-only detail construction. Malformed/incompatible filters fail without writes; valid uninstalled providers require no discovery. Comparison identifies model-only changes as metadata, including significant whitespace, line endings and Unicode normalization differences, while equivalent JSON escaping/key order is ignored. Returned pairs and deltas are detached from snapshots and one another.
+
+Shared display helpers make control, bidi and non-ASCII scalars visible through ASCII JSON escapes. Compact indicators explicitly label truncation at complete escape/scalar boundaries; full detail and generated reading views preserve the complete decoded specification. Human context/archive dumps safely reserialize literal model controls without rewriting canonical data or fenced prose. TODO includes full pending requests, including optional work; roadmap freshness and preview file impacts include model-only edits. No validation status, description cache, ranking or joint-unit aggregation was added.
+
+Added 38 test methods plus shared source/fresh-wrapper/sdist-built installed-wheel acceptance. Coverage includes empty/mixed-state inventory, every definition-output builder, mutation isolation, captured reads, filters/pagination, aliases, context, exact deltas, no-op/batch previews, hand-edited controls, 16-KiB requests, lifecycle view transitions, ID-only output and active provider-import/discovery tripwires. A standalone reproduction demonstrates the original comparison/status omissions and the corrected behavior. All original tests, fixtures and earlier verification files remain present.
+
+Verification before completion: unchanged input baseline 1,041/1,041 passing; modified full suite 1,079/1,079 passing, with zero failures, errors, skips, expected failures or unexpected successes. The new focused suite also passed 38/38. Runs were non-root Linux x86-64, CPython 3.13.5, offline. Initial environment/probe/test-harness failures and corrections are retained, not counted as passes. macOS and minimum-supported-Python qualification were not run.
+
+See [raw inspection guide](docs/MODEL-INSPECTION.md), [verification notes](verification/task-13.05/README.md) and [full source report](verification/task-13.05/full-source-final.json). Only 13.05 is complete. Joint-unit aggregation (13.06), provider validation/discovery and first-party plugins remain pending. Declared package version remains 0.20.1 for this development snapshot.
+<!-- /task-completion: 13.05 cycle=a2b5faab2cd5485db635edd8d7694d51 878714697109e2374e7e60f58e8b9ff75a2e8c8c41149f189f90084f43ee3ac7 -->
+

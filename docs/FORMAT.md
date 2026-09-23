@@ -59,8 +59,10 @@ them through ordinary metadata rewrites. It rejects literal embedded comment
 openers/terminators and malformed or orphan task comments rather than treating
 truncated JSON as prose. Unicode separators inside JSON strings are data, not
 physical Markdown fence lines. Existing catalogues without overrides remain
-valid. New authoring flags, lifecycle qualification, dedicated raw inspection,
-and provider execution belong to later tasks; see the [executor boundary](MODEL-EXECUTOR-CONTRACT.md).
+valid. [Atomic authoring](MODEL-AUTHORING.md), [lifecycle preservation](MODEL-LIFECYCLE.md),
+and [raw inspection, filtering and comparisons](MODEL-INSPECTION.md) are implemented
+in this development snapshot. Provider validation/resolution and joint-unit model
+aggregation remain later work; see the [executor boundary](MODEL-EXECUTOR-CONTRACT.md).
 
 ## Organizational parentage
 

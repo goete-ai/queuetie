@@ -46,10 +46,10 @@ def reopen_impact(tracker, ident):
     require(ident in tracker.done, f'{ident} is not complete; there is no completion to reopen', code='conflict')
     paths = dependant_paths(tracker, ident)
     affected = [dict(task=key, title=task.title, direct=len(paths[key]) == 1,
-                     path=paths[key], optional=task.group in tracker.optional_groups)
+                     path=paths[key], optional=task.group in tracker.optional_groups, model_override=task.model_override)
                 for key, task in tracker.tasks.items()
                 if key != ident and key in paths and task.done]
-    return dict(task=ident, operation='reopen', affected=affected,
+    return dict(task=ident, operation='reopen', affected=affected, model_override=tracker.tasks[ident].model_override,
                 required_also=[row['task'] for row in affected],
                 pending_dependants=[key for key in tracker.tasks if key in paths and key not in tracker.done],
                 policy='Name every affected completed item with --also; pending dependants are not changed.')

@@ -369,6 +369,11 @@
       "task": "13.04",
       "reason": "Implement native model override lifecycle and recovery preservation with regression coverage.",
       "at_commit": null
+    },
+    {
+      "task": "13.05",
+      "reason": "Implement raw model request inspection, filters, comparison and generated views; validate before completion.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -921,6 +926,14 @@
         "cycle": "db36294cedb7442ab2ec8641aac25447",
         "digest": "1f6114be7c0c096e8278392f07616b9786db9188c79c9e0bc991260d6ed7aaad",
         "recorded_at": "2026-09-23T15:18:52+00:00",
+        "head": null
+      }
+    ],
+    "13.05": [
+      {
+        "cycle": "a2b5faab2cd5485db635edd8d7694d51",
+        "digest": "878714697109e2374e7e60f58e8b9ff75a2e8c8c41149f189f90084f43ee3ac7",
+        "recorded_at": "2026-09-23T19:47:57+00:00",
         "head": null
       }
     ]
