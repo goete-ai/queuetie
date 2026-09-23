@@ -380,3 +380,24 @@ The complete suite (not just this pattern) is the completion gate. Evidence is
 under `verification/task-13.03/`; baseline/environment attempts keep their actual
 outcomes. This task does not qualify unavailable macOS/minimum-Python rows or
 implement provider authoring policy (16.01).
+
+## Native model lifecycle qualification (13.04)
+
+`test_model_lifecycle.py` exercises exact pairs through completion/reopen cycles,
+retirement/restoration, old archives, aliases, historical deferrals and selections,
+maximum-size Unicode, custom paths, CRLF, file modes, detached project snapshots,
+and editor revisions (including sequence closing gates). Provider discovery,
+imports and file loading have explicit failure tripwires.
+
+The fault matrix covers every completion/removal/reopen/restore publication stage
+before and after writes using both exact command retries and sync. Changed live
+requests, changed archived pairs and equivalent-but-different source escaping must
+be rejected before recovery writes. Repeated recovery interruption is included.
+`model_lifecycle_scenario.py` runs the same public-command acceptance through source,
+fresh wrapper and sdist-built wheel, including real process fault injection and a
+provider startup guard. No first-party plugin implementation is implied.
+
+Run `python3 scripts/test.py --pattern 'test_model_lifecycle*.py'` for focused
+qualification or `python3 scripts/test.py` for full discovery. Results and development
+attempts are retained under `verification/task-13.04/`. Platform scope is recorded
+per run; macOS and Python 3.11 acceptance remain independently pending.

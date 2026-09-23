@@ -2,7 +2,8 @@
 
 **Contract: `queuetie.model-override.v1`; owner: task 13.01.** These are normative
 meaning and ownership rules for the feature. Native storage is implemented by
-13.02; dedicated inspection, aggregation and resolution are **not yet implemented**.
+13.02, structural authoring by 13.03, and lifecycle/snapshot preservation by
+13.04; dedicated inspection, aggregation and resolution are **not yet implemented**.
 This contract does not introduce an executor, provider runtime, model CLI commands
 or model invocation in this development snapshot.
 
@@ -131,8 +132,10 @@ Editing a description MUST NOT alter the pair. Completion/reopening retains it.
 Removal archives it with the definition; restoration preserves it without
 requiring a present-day plugin to approve an old request. Old archives without a
 pair still delegate. Snapshots, revision identities, previews and comparisons
-must carry the field when they carry the task definition. Exact implementation
-and recovery tests belong to 13.04–13.07.
+must carry the field when they carry the task definition. Task 13.04 implements
+[lifecycle and snapshot qualification](MODEL-LIFECYCLE.md), including binding
+post-removal archives to the original catalogue identity. Dedicated comparison
+and further publication integration remain with 13.05–13.07.
 
 Archived requests say what the definition requested, not what executed. Resolving
 an archive now yields today's interpretation with today's captured provenance,

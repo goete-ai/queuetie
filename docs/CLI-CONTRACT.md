@@ -222,3 +222,17 @@ by 13.05 and group 16. Task 13.02 accepts native storage, so the existing nested
 `data.metadata.model_override` is already retained when metadata is returned.
 It does not add the dedicated top-level field or provider resolution. Contract-fixture classifications
 are test-local, not additional CLI error codes.
+
+## Native model lifecycle (13.04)
+
+Existing done/reopen/remove/restore commands retain the native request without
+provider discovery or execution. No additional model flags are necessary for these
+operations. Structural errors remain errors; an absent or now rejecting plugin
+cannot veto an unchanged historical definition. Preview and retry semantics remain
+those of the existing lifecycle commands.
+
+A changed removal archive after catalogue publication fails recovery with `conflict`
+(exit 2), preserving all managed files. The receipt's original catalogue identity
+binds the complete archived definition, including the model pair and its original
+escaping. See [model lifecycle](MODEL-LIFECYCLE.md). Successful completion does not
+add inferred model-execution claims to the journal or completion event.

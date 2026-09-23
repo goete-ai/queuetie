@@ -364,6 +364,11 @@
       "task": "13.03",
       "reason": "Implement structural atomic model-override authoring and verify all tests.",
       "at_commit": null
+    },
+    {
+      "task": "13.04",
+      "reason": "Implement native model override lifecycle and recovery preservation with regression coverage.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -908,6 +913,14 @@
         "cycle": "44568c21bc5247ff955d17c10f183139",
         "digest": "8b22a427934f9fd9e2612e8741838fe0f0bec3aa357f977aacde9b2b2e34b227",
         "recorded_at": "2026-09-23T14:33:35+00:00",
+        "head": null
+      }
+    ],
+    "13.04": [
+      {
+        "cycle": "db36294cedb7442ab2ec8641aac25447",
+        "digest": "1f6114be7c0c096e8278392f07616b9786db9188c79c9e0bc991260d6ed7aaad",
+        "recorded_at": "2026-09-23T15:18:52+00:00",
         "head": null
       }
     ]

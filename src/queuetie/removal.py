@@ -57,6 +57,34 @@ def _without(tracker, ids, archived):
     return text
 
 
+def _restoration_edits(tracker, identifiers):
+    """Locate exact retirement markers and retain complete archived definitions.
+
+    Shared by explicit restoration and removal recovery. The archived task cache
+    was structurally validated with the snapshot, without provider resolution.
+    Never rebuild a definition from a subset of its metadata: native requests,
+    comment escaping, newlines and surrounding source bytes all belong to it.
+    """
+    visible = structure_text(tracker.catalogue_text)
+    anchors = {}
+    for match in re.finditer(r'^<a id="([^"\r\n]+)"></a>[ \t]*\r?$', visible, re.M):
+        anchors.setdefault(match[1], []).append(match.start())
+    edits = []
+    for ident in identifiers:
+        require(ident in tracker.state.get('removed', {}), f'{ident}: no removed identity to restore', code='unknown_identity')
+        require(ident not in tracker.tasks, f'{ident}: live task collides with its removal archive', code='conflict')
+        archive = tracker.state['removed'][ident]
+        task = tracker._archived_tasks[ident]
+        marker = _retired_anchor(task, archive['block'])
+        starts = anchors.get(task.anchor, [])
+        require(len(starts) == 1, f'{ident}: missing or duplicate retirement anchor; restore its exact marker first')
+        start = starts[0]
+        require(tracker.catalogue_text[start:start + len(marker)] == marker,
+                f'{ident}: retirement marker was changed; reconcile it before restoring (no text overwritten)', code='conflict')
+        edits.append(dict(start=start, before=marker, after=archive['block']))
+    return sorted(edits, key=lambda edit: edit['start'])
+
+
 def recover_removal(root, *, requested=None, count=None, include_optional=False):
     """Finish one receipt under the caller's writer lock, or return None.
 
@@ -89,6 +117,19 @@ def recover_removal(root, *, requested=None, count=None, include_optional=False)
         require(_digest(text) == after, 'removal archive changed; cannot safely recover the catalogue')
     else:
         require(not set(pending['tasks']) & tracker.tasks.keys(), 'removed definitions still present in completed generation')
+        # The post-removal catalogue contains only retirement markers. Its hash
+        # alone says nothing about archived metadata. Reconstruct the original
+        # source from the exact blocks and bind it to the receipt's input hash,
+        # just as _without does for recovery from the before generation.
+        pieces, end = [], 0
+        for edit in _restoration_edits(tracker, pending['tasks']):
+            start = edit['start']
+            pieces.extend((text[end:start], edit['after']))
+            end = start + len(edit['before'])
+        pieces.append(text[end:])
+        require(_digest(''.join(pieces)) == before,
+                'removal archive changed; cannot reconstruct the recorded pre-removal catalogue '
+                '(no files overwritten)', code='conflict')
     final = deepcopy(state)
     final['pending_removal'] = None
     updated = _updated(tracker, state=final, catalogue=text)

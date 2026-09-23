@@ -9,16 +9,14 @@ from contextlib import nullcontext
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
-import re
 import uuid
-from .catalogue import read_tasks, structure_text
 from .completion_state import digest
 from .config import Config
 from .errors import require
 from .impact import decisions, effective_dependencies, require_decisions
 from .lifecycle_state import counts, intent_digest, state_digest, upgrade
 from .operations import _json, _load, _policy, _publish, _updated, _resolve_requested
-from .removal import _retired_anchor
+from .removal import _restoration_edits
 from .storage import decode_json, snapshot, state_lock
 from .tracker import Tracker
 from .validation import validate_journal
@@ -51,18 +49,7 @@ def _edits(tracker, operation, ident, also):
         ids = [ident, *impact['required_also']]
         return ids, sorted([dict(start=tracker.tasks[i].checkbox_offset, before='x', after=' ') for i in ids],
                            key=lambda e: e['start'])
-    require(ident in tracker.state.get('removed', {}), f'{ident}: no removed identity to restore', code='unknown_identity')
-    require(ident not in tracker.tasks, f'{ident}: live task collides with its removal archive', code='conflict')
-    archive = tracker.state['removed'][ident]
-    task = read_tasks(tracker.config.tasks, text=archive['block'])[ident]
-    marker = _retired_anchor(task, archive['block'])
-    visible = structure_text(tracker.catalogue_text)
-    anchors = list(re.finditer(r'^<a id="' + re.escape(task.anchor) + r'"></a>[ \t]*\r?$', visible, re.M))
-    require(len(anchors) == 1, f'{ident}: missing or duplicate retirement anchor; restore its exact marker first')
-    start = anchors[0].start()
-    require(tracker.catalogue_text[start:start + len(marker)] == marker,
-            f'{ident}: retirement marker was changed; reconcile it before restoring (no text overwritten)', code='conflict')
-    return [ident], [dict(start=start, before=marker, after=archive['block'])]
+    return [ident], _restoration_edits(tracker, [ident])
 
 
 def _finish(tracker, state, event, catalogue):

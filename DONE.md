@@ -1157,3 +1157,22 @@ ZIP receives independent exact-archive qualification, with its immutable receipt
 supplied alongside the archive rather than creating a circular checksum.
 <!-- /task-completion: 13.03 cycle=44568c21bc5247ff955d17c10f183139 8b22a427934f9fd9e2612e8741838fe0f0bec3aa357f977aacde9b2b2e34b227 -->
 
+<a id="todo-13-04"></a>
+## 13.04 — Preserve overrides throughout lifecycle and definition snapshots
+
+### Completion recorded 2026-09-23T15:18:52+00:00
+
+Canonical task: [13.04](TASKS.md#todo-13-04). Recorded without Git history.
+
+<!-- task-completion: 13.04 cycle=db36294cedb7442ab2ec8641aac25447 1f6114be7c0c096e8278392f07616b9786db9188c79c9e0bc991260d6ed7aaad -->
+Implemented and qualified native model_override preservation through completion, reopening, removal, restoration, definition snapshots, editor revisions and interrupted publication. Complete archived task blocks preserve exact request strings and source representation; historical absence remains absence. No provider resolution or model-execution claim is introduced.
+
+Fixed a reproduced removal-recovery gap: after catalogue publication, recovery now reconstructs the original catalogue from exact archived definitions and compares it with the receipt's before hash before any write. A changed provider/specification, cleared pair or equivalent re-escaping is rejected rather than silently adopted. Explicit restoration and recovery share exact retirement-marker handling, including custom paths, CRLF and source-order batch reconstruction.
+
+Added 24 test methods and extended the existing installed-wheel acceptance test. Coverage includes legacy archives, repeated cycles, retired identities, exact metadata and handwritten history, detached snapshots/revisions, all before/after publication fault boundaries with sync and exact retry, further recovery interruption, changed-input no-write rejection, and provider-discovery/import/file-loading tripwires. The public CLI scenario runs against source, fresh wrapper and the sdist-built installed wheel.
+
+Verification before completion: the corrected, unchanged input baseline passed all 1,017 tests; the modified full suite passed all 1,041 tests with zero failures, errors, skips, expected failures or unexpected successes. The focused 24-test suite and the two documentation tests also passed. Runs were non-root on Linux x86-64, CPython 3.13.5, offline. Failed development/environment attempts and their corrections are retained rather than presented as passing evidence. macOS and minimum-supported-Python qualification were not run.
+
+See [lifecycle and recovery contract](docs/MODEL-LIFECYCLE.md), [verification notes](verification/task-13.04/README.md), and [full source test report](verification/task-13.04/full-source.json). Only 13.04 is complete. Raw inventory/filtering/comparison work (13.05), provider validation/discovery and first-party plugins remain pending. Package version remains 0.20.1 for this development snapshot.
+<!-- /task-completion: 13.04 cycle=db36294cedb7442ab2ec8641aac25447 1f6114be7c0c096e8278392f07616b9786db9188c79c9e0bc991260d6ed7aaad -->
+

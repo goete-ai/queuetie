@@ -412,3 +412,16 @@ replace only a changed metadata span, validate the final catalogue/graph, and
 reuse the existing all-target publication and optimistic-editor checks. Preview
 uses that same generation but publishes nothing. No new rollback guarantee is
 made for an interrupted derived-file write; existing recovery rules still apply.
+
+## Native model metadata in lifecycle snapshots (13.04)
+
+Task blocks, coherent raw-file snapshots and editor body/archive signatures retain
+all model metadata; no parallel request cache is introduced. Completion and correction
+receipts include it through full catalogue hashes and, for restoration, the exact
+insertion block. These are definition identities, not provider-validation receipts.
+
+Removal recovery from the after catalogue must reconstruct and hash the before
+catalogue using the captured archived blocks. The after hash alone authenticates
+only retirement markers, not their archived definitions. A shared exact marker
+resolver supplies both explicit restoration and recovery, using structurally validated
+archived tasks without loading providers. See [model lifecycle](MODEL-LIFECYCLE.md).

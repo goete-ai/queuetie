@@ -157,6 +157,14 @@ class DistributionTests(unittest.TestCase):
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/model_authoring.py', archive.namelist())
 
+            # 13.04: historical requests and interrupted removal recovery must
+            # survive the same source-free installed-wheel command path.
+            from model_lifecycle_scenario import run_scenario as model_lifecycle_scenario
+            lifecycle = model_lifecycle_scenario([command], root / 'model lifecycle acceptance', env=env)
+            self.assertTrue(lifecycle['passed'])
+            self.assertTrue(lifecycle['provider_guard_active'])
+            self.assertTrue(lifecycle['archive_receipt_conflict_no_writes'])
+
             # Parentage must work from the actual source-distribution-built wheel.
             from hierarchy_scenario import run_scenario as hierarchy_scenario
             hierarchy = hierarchy_scenario([command], root / 'hierarchy acceptance', env=env)

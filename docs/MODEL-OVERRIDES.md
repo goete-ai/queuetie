@@ -4,8 +4,9 @@
 this document are normative. Task **13.02 implements native catalogue structural
 validation and safe serialization** in this development snapshot. Task **13.03**
 implements [structural model authoring](MODEL-AUTHORING.md), including bounded
-file/stdin capture and existing batch/preview/editor paths. Dedicated raw
-inspection, lifecycle qualification and provider resolution are **not yet implemented**
+file/stdin capture and existing batch/preview/editor paths. Task **13.04** qualifies
+[lifecycle, definition snapshots and recovery](MODEL-LIFECYCLE.md). Dedicated raw
+inspection and provider resolution are **not yet implemented**
 and retain their later owners. The package version
 remains 0.20.1 pending release qualification; the unmodified 0.20.1 release does
 not accept this field. JSON examples below require safe comment encoding when
@@ -274,5 +275,7 @@ python3 scripts/test.py --pattern 'test_model_override_storage*.py'
 The source CLI, fresh Bash wrapper and actual sdist-built wheel all exercise the
 same native-storage scenario. Task 13.03 adds a separate production authoring
 scenario and focused tests; see [authoring](MODEL-AUTHORING.md).
-13.04–13.08 own the remaining lifecycle/views/units/publication and full feature
+Task 13.04 adds provider-free lifecycle/snapshot tests and archive-recovery
+hardening; see [lifecycle qualification](MODEL-LIFECYCLE.md).
+13.05–13.08 own the remaining views/units/publication and full feature
 qualification. Those tasks and all provider tasks remain separate.

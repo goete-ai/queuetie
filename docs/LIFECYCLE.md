@@ -144,3 +144,17 @@ does not infer which lines were handwritten or make unrecorded test claims.
 Malformed managed history or lifecycle records fail visibly; they are not omitted
 from a deceptively successful view. Completion messages are caller-authored evidence,
 not an assurance that queuetie ran the named checks.
+
+## Native model requests (13.04)
+
+An unchanged `model_override` belongs to the definition, not to execution evidence.
+Completion and reopening preserve it; removal archives the exact task block and
+restoration reuses that block without provider approval. Archives without the field
+stay absent. Invalid stored metadata still fails structural checks.
+
+Post-removal recovery reconstructs the original catalogue from the archived blocks
+and checks the receipt's before hash, rather than trusting only the retirement-marker
+catalogue. An altered request conflicts without writes. Journal notes and cycle
+identities are retained; no model is claimed to have run because a pair was stored.
+See [native model lifecycle and recovery](MODEL-LIFECYCLE.md) for the qualified
+snapshot carriers, byte-preservation guarantees and tests.

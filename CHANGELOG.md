@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — Model-override lifecycle and definition snapshots (13.04)
+
+- Preserve complete native requests across completion/reopen and removal/restore,
+  with provider-free lifecycle, old-archive, snapshot and editor-revision coverage.
+- Bind post-removal recovery archives to the original catalogue hash by reconstructing
+  the before generation; refuse altered model metadata or source escaping before
+  writing. Share exact retirement-marker resolution with explicit restoration.
+- Add a before/after fault matrix, no-provider tripwires, and source/fresh-wrapper/
+  installed-wheel acceptance including an actual interrupted removal command.
+- Retain historical journal semantics and requested-versus-executed boundaries.
+  No new provider runtime, state schema or package version is introduced.
+
+
 ## Unreleased — Atomic model-override authoring (13.03)
 
 - Add `--model-provider` with exactly one `--model-spec`/`--model-spec-file`
