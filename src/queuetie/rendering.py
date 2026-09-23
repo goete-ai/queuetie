@@ -1,7 +1,7 @@
 """Derived TODO rendering; canonical definitions and DONE notes are not regenerated."""
 
 from .deferrals import wait_label
-from .model_presentation import model_indicator, model_request_line
+from .model_presentation import model_indicator, model_request_line, unit_model_indicator
 
 
 def render_todo(self, count=None):
@@ -38,7 +38,7 @@ def render_todo(self, count=None):
             suffix += '; joint implementation unit'
         if any(x['state'] == 'reconsider now' for x in row['deferrals']):
             suffix += '; deferral expired — reconsider now'
-        lines.append(f'{index}. {labels} ({suffix}).')
+        lines.append(f'{index}. {labels} ({suffix}).' + unit_model_indicator(row['unit_model'], markdown=True))
     if not result['forecast']:
         lines.append('No selectable recommendation: ' + result['after_forecast'] + '.')
     elif result['after_forecast'] in ('all ready work deferred', 'unmet prerequisites'):

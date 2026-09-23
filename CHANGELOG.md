@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — Exact joint-unit model requests (13.06)
+
+- Add detached `unit_model` reports with delegate/uniform/mixed/conflict states,
+  exact pair comparison, and every captured live member, including completed ones.
+- Expose aggregates in addressed status/context, plan/ready, strict-next and
+  explicit selection results without changing scheduling, deferrals or ID output.
+- Keep raw task requests separate from aggregate agreement; do not inherit model
+  settings, equate plugin descriptions, synthesize winners or persist reports.
+- Show safe compact agreement indicators in human and TODO forecast output;
+  retain full requests in detail/JSON and report no fabricated historical unit.
+- Add independent-contract and scheduling differential tests, copy/snapshot and
+  work-bound regressions, plus source/fresh-wrapper/installed-wheel acceptance.
+  Provider validation and opt-in strict executor policy remain pending. Version
+  remains 0.20.1 for this development snapshot.
+
 ## Unreleased — Raw model reports, filters and projections (13.05)
 
 - Expose detached `model_override` pairs or null across individual definition

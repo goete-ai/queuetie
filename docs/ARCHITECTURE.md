@@ -444,3 +444,14 @@ projections keep full definition requests and off-view closing-gate requests.
 Existing publication, freshness and recovery code owns all writes. No resolution
 result, provider configuration or second authoritative model store is introduced.
 See [raw model inspection](MODEL-INSPECTION.md).
+
+## Exact model-unit projection (13.06)
+
+`model_units.py` summarizes already validated raw pairs, independent of provider
+runtime and scheduling. `Tracker.unit_model(key)` uses complete live membership,
+not pending/filtered rows. `planning.forecast` annotates final emitted rows after
+frontier decisions; it does not feed request agreement into readiness or ranking.
+Normal addressed status/context and selection expose the same detached report.
+Full unit data is not repeated inside each context member or inventory row.
+No aggregate cache, new persisted state or historical execution claim is added.
+See [joint-unit model requests](MODEL-UNITS.md) for scope and response shape.

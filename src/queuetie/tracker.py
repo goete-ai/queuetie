@@ -315,11 +315,17 @@ class Tracker:
             return {**selected, 'source': 'selection', 'complete': False}
         return None
 
+    def unit_model(self, key):
+        """Inspect exact requests of all live members, without affecting scheduling."""
+        from .model_units import unit_model
+        return unit_model(self, key)
+
     def ready_units(self):
         rows = []
         for key, members in self.pending_units().items():
             if not self.blockers(key):
-                rows.append({'unit': key, 'tasks': members, 'deferrals': self.unit_deferrals(key)})
+                rows.append({'unit': key, 'tasks': members, 'deferrals': self.unit_deferrals(key),
+                             'unit_model': self.unit_model(key)})
         return rows
 
     def next_task(self):
@@ -370,7 +376,7 @@ class Tracker:
         return {'task': ident, 'head': self.head, 'catalogue': str(self.config.tasks),
                 'model_override': task.model_override,
                 'parent': task.parent, 'children': list(self.children[ident]), 'depth': self.depths[ident],
-                'sequence_context': epoch,
+                'sequence_context': epoch, 'unit_model': self.unit_model(task.key),
                 'unit': task.key, 'members': members, 'group_context': context,
                 'documents': documents, 'blockers': self.blockers(task.key),
                 'deferrals': self.unit_deferrals(task.key), 'current': self.active()}
@@ -420,7 +426,12 @@ class Tracker:
         if context and ident not in self.state.get('removed', {}):
             return self._task_context(ident)
         from .inventory import item_record
-        return item_record(self, ident)
+        result = item_record(self, ident)
+        # Full membership belongs to an addressed unit report, not every row of
+        # a paginated inventory or every nested context member. Archived items
+        # have no complete live-unit snapshot to aggregate.
+        result['unit_model'] = self.unit_model(self.tasks[ident].key) if ident in self.tasks else None
+        return result
 
     def tree(self, root=None):
         from .hierarchy import tree_status

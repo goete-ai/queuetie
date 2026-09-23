@@ -79,3 +79,23 @@ def display_diff(text: str) -> str:
     return ''.join(json.dumps(c, ensure_ascii=True)[1:-1]
                    if c not in '\r\n\t' and unicodedata.category(c) in {'Cc', 'Cf', 'Zl', 'Zp'}
                    else c for c in text)
+
+
+def unit_model_text(report: dict) -> str:
+    """Explain request agreement without implying provider validation/readiness."""
+    status = report['status']
+    if status == 'uniform':
+        return 'uniform; ' + model_text(report['model_override'], compact=True)
+    return {
+        'delegate': 'delegate; all members leave the choice to the executor',
+        'mixed': 'mixed; explicit and absent requests, no aggregate choice',
+        'conflict': 'conflict; distinct explicit requests, no aggregate choice',
+    }[status]
+
+
+def unit_model_indicator(report: dict, *, markdown: bool = False) -> str:
+    """Keep all-delegating legacy summaries quiet; never hide disagreement."""
+    if report['status'] == 'delegate':
+        return ''
+    text = unit_model_text(report)
+    return ' [unit model: ' + (markdown_code(text) if markdown else text) + ']'

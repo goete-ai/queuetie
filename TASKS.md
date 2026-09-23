@@ -1272,7 +1272,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-13-06"></a>
 
-- [ ] **13.06 — Summarize joint-unit requests without changing scheduling**
+- [x] **13.06 — Summarize joint-unit requests without changing scheduling**
 
 <!-- task: {"requires": ["13.05"], "after": [], "priority": 100, "unit": null} -->
 

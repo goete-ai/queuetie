@@ -374,6 +374,11 @@
       "task": "13.05",
       "reason": "Implement raw model request inspection, filters, comparison and generated views; validate before completion.",
       "at_commit": null
+    },
+    {
+      "task": "13.06",
+      "reason": "Implement exact joint-unit model-request summaries and scheduling-invariance regressions.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -934,6 +939,14 @@
         "cycle": "a2b5faab2cd5485db635edd8d7694d51",
         "digest": "878714697109e2374e7e60f58e8b9ff75a2e8c8c41149f189f90084f43ee3ac7",
         "recorded_at": "2026-09-23T19:47:57+00:00",
+        "head": null
+      }
+    ],
+    "13.06": [
+      {
+        "cycle": "3e5902cc0d15461b8d7ac930e34e3b31",
+        "digest": "a8c27e93b6571644dc480b4f961c693f2f68813e38cec256081497391548e140",
+        "recorded_at": "2026-09-23T20:20:02+00:00",
         "head": null
       }
     ]

@@ -7,7 +7,8 @@ implements [structural model authoring](MODEL-AUTHORING.md), including bounded
 file/stdin capture and existing batch/preview/editor paths. Task **13.04** qualifies
 [lifecycle, definition snapshots and recovery](MODEL-LIFECYCLE.md). Task **13.05**
 implements [raw inspection, filters, comparisons and views](MODEL-INSPECTION.md).
-Provider resolution and unit aggregation are not yet implemented and retain their later owners. The package version
+Task **13.06** implements [exact joint-unit summaries](MODEL-UNITS.md).
+Provider resolution and strict executor checking are not yet implemented. The package version
 remains 0.20.1 pending release qualification; the unmodified 0.20.1 release does
 not accept this field. JSON examples below require safe comment encoding when
 embedded in Markdown, not literal pasting of delimiter-containing raw strings.

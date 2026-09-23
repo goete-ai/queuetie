@@ -78,7 +78,7 @@ class InventoryTests(CatalogueCase):
         with mock.patch('queuetie.tracker.read_tasks', side_effect=AssertionError('unexpected reparse')):
             result = tracker.inventory()
             for row in result['items']:
-                self.assertEqual(row, tracker.status(row['task']))
+                self.assertEqual(row, {k:v for k,v in tracker.status(row['task']).items() if k != 'unit_model'})
 
     def test_inventory_rows_do_not_alias_snapshot_metadata_edges_or_archives(self):
         self.catalogue(task('01.01'), task('01.02', requires=['01.01']), task('01.03'))

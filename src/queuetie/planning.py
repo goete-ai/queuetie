@@ -87,6 +87,14 @@ def forecast(tracker, count=None):
     deferred_rows.sort(key=lambda row: (*expiry_order(row), tracker.tasks[row['task']].position))
     queue_status = ('active' if current else 'ready' if original_ready else
                     'ineligible' if pending_tasks else 'drained')
+    # Annotate only the final output. Model requests never enter the frontier,
+    # rank, readiness, deferral evaluation or hypothetical-completion state.
+    # Build separate detached reports even for a unit shown in multiple places.
+    for row in [*entries, *ready_rows]:
+        row['unit_model'] = tracker.unit_model(row['unit'])
+    if current is not None:
+        task = tracker.tasks[current['task']]
+        current = dict(current, model_override=task.model_override, unit_model=tracker.unit_model(task.key))
     return {'current': current, 'head': tracker.head, 'pending_tasks': pending_tasks,
             'total_pending_tasks': total_pending, 'optional_excluded_pending': total_pending-pending_tasks,
             'optional_policy': deepcopy(tracker.optional_policy), 'queue_status': queue_status,

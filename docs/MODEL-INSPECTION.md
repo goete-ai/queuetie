@@ -42,9 +42,10 @@ Reads use the captured project snapshot, not subsequent filesystem edits.
 
 ID/reference lists, dependency edges and historical selection records are not
 expanded into full definitions. Sequence/group containers have no own override.
-Planner work-unit aggregates remain task **13.06**: this task adds no uniform,
-mixed or conflict resolution and no inherited model. Ordinary plans and ID-only
-output retain their scheduling semantics.
+Task **13.06** adds [complete live-unit summaries](MODEL-UNITS.md) to addressed
+status/context, plan/ready and selection results, without inherited values or
+provider resolution. Inventory stays a per-item projection; addressed status adds
+`unit_model`. Ordinary plans and ID-only output retain their scheduling semantics.
 
 ## Inventory filters
 
@@ -184,7 +185,7 @@ The shared public-command scenario runs through source, a fresh wrapper and the
 wheel built from the delivered source distribution. Active test-only import and
 discovery guards enforce the no-provider boundary.
 
-Task 13.06 owns unit aggregation, 13.07 further publication qualification, and
+Task 13.06 delivers [unit aggregation](MODEL-UNITS.md); 13.07 owns further publication qualification, and
 groups 14–16 own provider resolution and related policies. First-party plugins
 remain separate tasks. This work does not close the independent platform or
 release gates. Execution evidence in the bundle records the actual interpreter,

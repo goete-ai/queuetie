@@ -3,8 +3,9 @@
 **Contract: `queuetie.model-override.v1`; owner: task 13.01.** These are normative
 meaning and ownership rules for the feature. Native storage is implemented by
 13.02, structural authoring by 13.03, and lifecycle/snapshot preservation by
-13.04, and [raw inspection](MODEL-INSPECTION.md) by 13.05. Aggregation and
-resolution are **not yet implemented**.
+13.04, [raw inspection](MODEL-INSPECTION.md) by 13.05, and
+[joint-unit aggregation](MODEL-UNITS.md) by 13.06. Provider resolution and strict
+executor checking are **not yet implemented**.
 This contract does not introduce an executor, provider runtime, model CLI commands
 or model invocation in this development snapshot.
 
@@ -163,5 +164,6 @@ done, and it does not satisfy the independent macOS/minimum-Python release gate.
 
 The [contract tests](../tests/test_model_override_contract.py) exercise exact
 request/delegation and four aggregate outcomes using an independent test-only
-reference. They do not qualify the production planner or executor integration;
-those must be tested against real implementations by their owning tasks.
+reference. Task 13.06 now compares production aggregation and scheduling against
+these independent references; see [unit qualification](MODEL-UNITS.md). Provider
+resolution and strict executor integration remain with their later owners.

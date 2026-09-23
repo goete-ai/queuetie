@@ -165,6 +165,16 @@ class DistributionTests(unittest.TestCase):
             self.assertTrue(lifecycle['provider_guard_active'])
             self.assertTrue(lifecycle['archive_receipt_conflict_no_writes'])
 
+            # 13.06: exact unit summaries and unchanged scheduling are exercised
+            # through the same source-free, sdist-built installed wheel.
+            from model_units_scenario import run_scenario as model_units_scenario
+            units = model_units_scenario([command], root / 'model units acceptance', env=env)
+            self.assertTrue(units['passed'])
+            self.assertTrue(units['provider_guard_active'])
+            self.assertTrue(units['partial_completion_retains_members'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/model_units.py', archive.namelist())
+
             # Parentage must work from the actual source-distribution-built wheel.
             from hierarchy_scenario import run_scenario as hierarchy_scenario
             hierarchy = hierarchy_scenario([command], root / 'hierarchy acceptance', env=env)

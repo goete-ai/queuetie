@@ -9,6 +9,7 @@ import unittest
 from unittest import mock
 from hardening_support import definition, sequence, staged
 from planner_reference import reference_plan
+from model_units_support import scheduling_projection
 from queuetie.tracker import empty_state
 
 
@@ -37,7 +38,9 @@ class PlannerFrontierTests(unittest.TestCase):
         before = deepcopy((tracker.state, tracker.tasks, tracker.edges, tracker.units, tracker.done))
         for count in counts:
             with self.subTest(count=count):
-                self.assertEqual(tracker.plan(count), reference_plan(tracker, count))
+                # The frozen scheduling oracle deliberately has no model annotations.
+                self.assertEqual(scheduling_projection(tracker.plan(count)),
+                                 scheduling_projection(reference_plan(tracker, count)))
         self.assertEqual(before, (tracker.state, tracker.tasks, tracker.edges, tracker.units, tracker.done))
 
     def test_seeded_dags_joint_units_partial_completion_policy_and_all_wait_modes(self):

@@ -245,3 +245,20 @@ A changed removal archive after catalogue publication fails recovery with `confl
 binds the complete archived definition, including the model pair and its original
 escaping. See [model lifecycle](MODEL-LIFECYCLE.md). Successful completion does not
 add inferred model-execution claims to the journal or completion event.
+
+## Joint-unit model requests (13.06)
+
+[Unit requests](MODEL-UNITS.md) define the additive `unit_model` object with
+`status`, aggregate `model_override`, and ordered `members` records containing
+`task`, `complete`, and raw `model_override`. Normal addressed status, context,
+next, explicit select, forecast/ready rows and non-null plan current results
+expose it. It covers every live member, including completed ones; existing
+pending `tasks` arrays and scheduling/status fields retain their meaning.
+
+Only uniform has a non-null aggregate pair; mixed/conflict do not imply blocked
+work and do not fail ordinary checks or selection. Removed addressed status,
+drained next and cleared select have null unit reports rather than invented
+empty/historical units. Inventory and nested context definitions remain compact
+per-item projections; normal addressed status adds the complete unit report.
+No provider work is performed, and persisted selections do not acquire reports.
+Existing JSON envelopes, stream rules, exit codes and ID-only output are unchanged.

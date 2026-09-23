@@ -96,7 +96,7 @@ class ModelReportTests(ModelInspectionCase):
         for row in report['items']:
             task = tracker.tasks.get(row['task']) or tracker._archived_tasks[row['task']]
             self.assertEqual(row['model_override'], task.metadata.get('model_override'))
-            self.assertEqual(row, tracker.status(row['task']))
+            self.assertEqual(row, {k:v for k,v in tracker.status(row['task']).items() if k != 'unit_model'})
             self.assertEqual(tracker.status(row['task'], history=True)['model_override'], row['model_override'])
             self.assertEqual(tracker.status(row['task'], dependencies=True)['model_override'], row['model_override'])
         self.assertEqual(tracker.status('first')['model_override'], PAIR)

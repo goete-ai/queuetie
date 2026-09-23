@@ -419,3 +419,25 @@ model-only edits, off-view gates, lifecycle changes and plugin-free regeneration
 source, a fresh wrapper and the sdist-built installed wheel. Existing tests remain
 in the full suite; [13.05 evidence](../verification/task-13.05/README.md) records
 actual commands, counts, environments and limitations.
+
+## Joint-unit model-request qualification (13.06)
+
+`tests/test_model_units.py` compares all short combinations with the unchanged
+13.01 reference and every accepted structural fixture. It covers exact strings,
+completed members, singleton gates/parents, sequence boundaries, aliases,
+membership edits, snapshot/copy isolation, archived non-aggregation and safe
+human rendering. Provider-loading/discovery tripwires remain active.
+
+Seeded scheduling matrices compare original output fields against both otherwise
+identical no-override graphs and the frozen scan-based planner, including every
+wait mode, active selections and optional policy. The existing frontier tests
+project out only additive model-report fields; their original reference algorithm
+is unchanged. Inventory/status common-field comparisons exclude only the new
+addressed-unit report, keeping pagination free of repeated unit expansion.
+
+`model_units_scenario.py` runs the same all-aggregate, partial-completion, explicit
+selection/defer/undefer and parent/gate workflow against source, fresh wrapper
+and the installed sdist-built wheel. Run `python3 scripts/test.py --pattern
+'test_model_units*.py'` for focused work and the complete test command above for
+release evidence. Logs, corrections and scope live under
+`verification/task-13.06/` in the full source bundle.

@@ -1197,3 +1197,24 @@ Verification before completion: unchanged input baseline 1,041/1,041 passing; mo
 See [raw inspection guide](docs/MODEL-INSPECTION.md), [verification notes](verification/task-13.05/README.md) and [full source report](verification/task-13.05/full-source-final.json). Only 13.05 is complete. Joint-unit aggregation (13.06), provider validation/discovery and first-party plugins remain pending. Declared package version remains 0.20.1 for this development snapshot.
 <!-- /task-completion: 13.05 cycle=a2b5faab2cd5485db635edd8d7694d51 878714697109e2374e7e60f58e8b9ff75a2e8c8c41149f189f90084f43ee3ac7 -->
 
+<a id="todo-13-06"></a>
+## 13.06 — Summarize joint-unit requests without changing scheduling
+
+### Completion recorded 2026-09-23T20:20:02+00:00
+
+Canonical task: [13.06](TASKS.md#todo-13-06). Recorded without Git history.
+
+<!-- task-completion: 13.06 cycle=3e5902cc0d15461b8d7ac930e34e3b31 a8c27e93b6571644dc480b4f961c693f2f68813e38cec256081497391548e140 -->
+Implemented exact, plugin-free joint-unit model-request summaries. A unit is delegate when all members omit an override, uniform only when every member supplies the same exact pair, mixed for one explicit pair plus absent requests, and conflict for distinct pairs. Conflict takes precedence over mixed; no default, inheritance, canonicalization or provider interpretation is synthesized. Every captured live member appears in catalogue order, including already-completed members; only uniform exposes a copied aggregate pair.
+
+Added detached unit_model reports to addressed status/context, forecast and ready rows, active plan detail, next and explicit select results. Existing pending task lists and task-level raw overrides retain their meaning. Empty/unknown units are errors; drained next, cleared selection and archived items without a full live-unit snapshot use null. Sequence containers remain independent and gates retain the existing singleton rules. Human and generated forecast views safely expose mixed/conflicting requests while ID-only output stays unchanged.
+
+Aggregation annotates final planner output without entering readiness, ranking, optional policy, deferral, hypothetical completion or selection decisions. Completed-member disagreements remain visible until actual membership changes. Reports recompute from captured snapshots with no persistent cache, no writes and no provider discovery/import. Full membership is expanded once per emitted unit/context, not for every inventory row or hypothetical frontier.
+
+Added 33 test methods and extended installed-wheel acceptance. Coverage includes all 340 short request combinations against the unchanged independent contract, exact whitespace/Unicode/line-ending distinctions, equal hypothetical descriptions, all reporting surfaces, detachment, partial completion, actual reopen/membership edits, gates, parentage, sequences, retirement/restoration, optional filters, safe rendering and bounded projection work. Seeded differential tests retain every original scheduling/deferral/selection field and compare against the unchanged scan planner. The public CLI scenario runs from source, a fresh wrapper and an sdist-built installed wheel with active provider-loading tripwires.
+
+Verification before completion: unchanged input baseline 1,079/1,079 passing; full modified source suite 1,112/1,112 passing with zero failures, errors, skips, expected failures or unexpected successes. The focused 31-test and two command-path tests also passed. Full qualification used a clean captured source copy, confirmed original and copied inputs unchanged, and ran non-root on Linux x86-64, CPython 3.13.5 with offline builds. Initial test-fixture/unsupported-option corrections and the container Python startup-hook issue are retained in evidence. An isolated local environment preserved the existing provider guards. macOS and minimum-supported Python 3.11 qualification were not run.
+
+See [joint-unit model requests](docs/MODEL-UNITS.md), [verification notes](verification/task-13.06/README.md) and [full source report](verification/task-13.06/source-qualification/result.json). Only 13.06 is newly complete; 13.07 publication hardening, provider validation/discovery, strict executor policy and first-party plugins remain pending. Declared package version stays 0.20.1 for this development snapshot.
+<!-- /task-completion: 13.06 cycle=3e5902cc0d15461b8d7ac930e34e3b31 a8c27e93b6571644dc480b4f961c693f2f68813e38cec256081497391548e140 -->
+

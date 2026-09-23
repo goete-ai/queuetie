@@ -14,7 +14,8 @@ from .sequence_ops import change_sequence
 from .tracker import Tracker
 from .deferrals import wait_label, record_label
 from .contract import JSONArgumentParser, report_error, success, wants_json, write_json
-from .model_presentation import model_text, model_indicator, display_definition, display_diff
+from .model_presentation import (model_text, model_indicator, display_definition, display_diff,
+                                 unit_model_text, unit_model_indicator)
 
 
 def _common(parser, *, suppress=False):
@@ -316,6 +317,11 @@ def _human_status(result):
         print('\n' + display_definition(result['definition']))
         return
     print(f'Status: {result["status"]}; priority: {result["priority"]}; work unit: {result["unit"]}')
+    print('Unit model requests:', unit_model_text(result['unit_model']))
+    if len(result['unit_model']['members']) > 1:
+        for member in result['unit_model']['members']:
+            state = 'complete' if member['complete'] else 'pending'
+            print(f"  {member['task']} [{state}]: " + model_text(member['model_override']))
     print('Outstanding prerequisites:', ', '.join(x['task'] for x in result['blockers']) or 'none')
     for dependency in result['dependencies']:
         state = 'done' if dependency['complete'] else 'pending'
@@ -391,7 +397,7 @@ def _human_plan(result):
             availability += '; waiting for ' + ', '.join(x['task'] for x in row['blockers'])
         if any(x['state'] == 'reconsider now' for x in row['deferrals']):
             availability += '; deferral expired — reconsider now'
-        print(f'{index}. {label} [{availability}]')
+        print(f'{index}. {label} [{availability}]' + unit_model_indicator(row['unit_model']))
     if not result['forecast'] or result['after_forecast'] in {'all ready work deferred', 'unmet prerequisites'}:
         print('Forecast status:', result['after_forecast'])
     print('\nDeferrals:')
@@ -406,6 +412,7 @@ def _human_plan(result):
 def _human_context(result):
     print('Canonical catalogue:', result['catalogue'])
     print(f'Work unit: {result["unit"]}; requested task: {result["task"]}')
+    print('Unit model requests:', unit_model_text(result['unit_model']))
     if result['current']:
         print('Current:', result['current']['task'])
     if result['group_context']:
@@ -620,6 +627,11 @@ def _run(argv=None):
                              indefinite=getattr(args, 'indefinite', False), until=getattr(args, 'until', None),
                              include_optional=args.include_optional, count=getattr(args, 'next', None))
             result = {'operation': command, 'head': tracker.head, 'current': tracker.state['current'], 'result': 'ok'}
+            if command == 'select':
+                selected = tracker.state['current']
+                task = tracker.tasks[selected['task']] if selected else None
+                result.update(model_override=task.model_override if task else None,
+                              unit_model=tracker.unit_model(task.key) if task else None)
             if command in {'defer', 'undefer'}:
                 result.update(task=tracker.resolve_id(args.task), deferral=tracker.deferral(args.task))
         else:
@@ -697,7 +709,8 @@ def _run(argv=None):
             if args.id:
                 print(result['task'] or 'no_task')
             elif result['task']:
-                print(f"{result['task']} — {result['title']} [{result['status']}]" + model_indicator(result['model_override']))
+                print(f"{result['task']} — {result['title']} [{result['status']}]" + model_indicator(result['model_override'])
+                      + unit_model_indicator(result['unit_model']))
             else:
                 print('No unfinished authorized work.')
         elif command == 'plan':
@@ -706,7 +719,8 @@ def _run(argv=None):
                     labels = ', '.join(row['tasks'])
                     deferrals = '; '.join(f"{d['task']}: {d['state']} ({wait_label(d)})"
                                           for d in row['deferrals'])
-                    print(labels + (' — ' + deferrals if deferrals else ' — ready'))
+                    print(labels + (' — ' + deferrals if deferrals else ' — ready')
+                          + unit_model_indicator(row['unit_model']))
                 if not result:
                     print('No prerequisite-ready work units.')
             else:
