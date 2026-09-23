@@ -45,6 +45,16 @@ kebab-case name. Dependencies come from explicit task/sequence metadata and auto
 prose links never create scheduling edges. The [sequence contract](SEQUENCES.md)
 defines named ordered task lists stored in this same catalogue.
 
+## Upcoming native model-override contract
+
+The normative [model-override format](MODEL-OVERRIDES.md) and
+[executor boundary](MODEL-EXECUTOR-CONTRACT.md) are defined by task 13.01. They
+specify a future optional `model_override` pair, exact UTF-8/multiline and control
+rules, absent/null distinctions, and plugin-independent task semantics.
+**Runtime support is not yet implemented:** 0.20.1 still accepts only the fields
+listed above; 13.02 owns the new parser/serializer. This notice is not permission
+to use the future field in current live catalogues.
+
 ## Organizational parentage
 
 Optional `parent` is a canonical live task ID or null; absence also means a root.

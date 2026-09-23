@@ -1,0 +1,73 @@
+{
+  "fixture_schema": 1,
+  "contract_id": "queuetie.model-override.v1",
+  "owner_task": "13.01",
+  "storage_field": "model_override",
+  "required_pair_keys": [
+    "provider",
+    "spec"
+  ],
+  "provider_pattern": "[a-z][a-z0-9_-]{0,63}",
+  "spec_max_utf8_bytes": 16384,
+  "blank_codepoint_ranges": [
+    [
+      9,
+      13
+    ],
+    [
+      28,
+      32
+    ],
+    [
+      133,
+      133
+    ],
+    [
+      160,
+      160
+    ],
+    [
+      5760,
+      5760
+    ],
+    [
+      8192,
+      8202
+    ],
+    [
+      8232,
+      8233
+    ],
+    [
+      8239,
+      8239
+    ],
+    [
+      8287,
+      8287
+    ],
+    [
+      12288,
+      12288
+    ]
+  ],
+  "rejected_spec_codepoint_ranges": [
+    [
+      0,
+      0
+    ],
+    [
+      55296,
+      57343
+    ]
+  ],
+  "other_scalar_controls": "accept_and_escape",
+  "multiline": "preserve_exactly",
+  "comment_json": "ascii_with_escaped_angle_brackets",
+  "stored_null_allowed": false,
+  "absent_inspection_value": null,
+  "absent_semantics": "delegate",
+  "inheritance": false,
+  "provider_resolution_required_for_structure": false,
+  "persist_derived_description": false
+}

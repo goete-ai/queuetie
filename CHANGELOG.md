@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased — Model/provider implementation planning
+## Unreleased — Native model-override contracts (13.01)
+
+- Define normative native pair storage and raw/null inspection contracts, with
+  exact provider grammar, a 16,384-byte decoded UTF-8 limit, a frozen nonblank
+  predicate, exact multiline/BOM handling and safe scalar/comment escaping.
+- Fix executor delegation, no-inheritance/scheduling boundaries, joint-unit
+  interpretation, validation-versus-execution semantics and historical provenance.
+- Add a versioned test fixture profile, 88 golden metadata cases, and independent
+  executable contract checks for positive/negative shapes and edge conditions.
+- Link format, CLI, testing and implementation guidance without claiming runtime
+  support: parser/storage remains task 13.02 and the runtime stays 0.20.1.
+
+### Earlier model/provider backlog creation
 
 - Add 11 self-hosted sequences with 58 implementation items and 11 acceptance
   gates for native model overrides, a trusted provider runtime/discovery/CLI,
@@ -10,8 +22,8 @@
 - Include dedicated codex, claude, grok, kimi and deepseek delivery sequences,
   detailed acceptance/verification criteria and executable prerequisite edges.
 - Record the accepted native-format design without 0.20.1 reader compatibility;
-  keep runtime/source/tests unchanged and every new item pending. No provider
-  implementation or model command is delivered by this planning update.
+  the initial backlog-only update kept runtime/source/tests unchanged and all
+  new items pending. It delivered no provider implementation or model command.
 
 ## 0.20.1 — Parent-edge correctness and measured performance
 

@@ -1,12 +1,14 @@
 # Native model overrides and provider plugins — implementation plan
 
-**Status: accepted scope, implementation pending.** This planning bundle retains
-queuetie runtime version **0.20.1**. It adds 11 sequences, 58 implementation items
-and 11 acceptance gates to the live [TASKS catalogue](../TASKS.md); it does not
-implement model overrides or any provider. All 69 new items start pending and
-unselected. Existing completion evidence and independent platform requirements
-remain intact. This document records the accepted design; individual status and
-implementation notes belong to TASKS and DONE, not a second roadmap database.
+**Status: accepted scope; implementation proceeds through the live tracker.**
+The backlog comprises 11 sequences, 58 implementation items and 11 acceptance
+gates in the [TASKS catalogue](../TASKS.md). Task 13.01 supplies the normative
+[format/inspection contract](MODEL-OVERRIDES.md),
+[executor boundary contract](MODEL-EXECUTOR-CONTRACT.md), and executable fixture
+corpus. The runtime remains **0.20.1**: parser/storage support starts in 13.02,
+and model/provider commands are not yet available. Individual status and evidence
+belong to TASKS and DONE, not a second roadmap database. Existing completion
+history and independent platform requirements remain intact.
 
 The scope includes native per-item requests, trusted local validation and JSON
 interpretation, and real first-party plugins for **codex, claude, grok, kimi and
@@ -36,7 +38,8 @@ shared contract exists, and implementation consumes the public runtime and
 registry. The integrated gate depends on every provider gate. Dependencies form a
 validated acyclic graph, including the automatic group-gate dependencies.
 
-Start by inspecting [13.01](../TASKS.md#todo-13-01). Existing release sequence
+Inspect the live model-overrides sequence; [13.02](../TASKS.md#todo-13-02) follows
+the 13.01 contract deliverable. Existing release sequence
 07.01/G07.1 remains pending and is not reordered, reopened, completed or made a
 prerequisite of independent feature implementation. A global strict `next` may
 still encounter that older blocked sequence; use a named sequence for focused
@@ -66,9 +69,9 @@ Old catalogues without the optional field remain naturally readable.
 
 The provider identifier is case-sensitive lowercase ASCII matching
 `[a-z][a-z0-9_-]{0,63}`. It is neither an import path nor a command. The specification
-is a nonblank Unicode string owned by the plugin's grammar. The core enforces
-encoding, NUL/invalid-Unicode and size constraints, and defines how other controls
-are rejected or safely escaped. File/stdin input permits multiline specifications.
+is a nonblank Unicode string owned by the plugin's grammar. The normative [format contract](MODEL-OVERRIDES.md) fixes a 16,384-byte decoded
+UTF-8 limit and frozen nonblank rule. Reject NUL and surrogates; preserve every
+other scalar (including controls) using safe ASCII JSON escaping. File/stdin input permits multiline specifications.
 The exact decoded string is authoritative: no trimming, environment expansion,
 interpolation, shell evaluation, canonical replacement or account-dependent
 rewriting. Markdown comment delimiters and reserved structure must be safely
@@ -344,8 +347,9 @@ possible. External exact-ZIP evidence accompanies the artifact it identifies
 rather than being inserted into that same immutable ZIP.
 
 Keep existing 07.01/G07.1 requirements intact until real platform evidence exists.
-No planned item is marked complete in this delivery; authoring this plan is not
-implementation of 13.01. Planning creation/validation evidence is under
+The original planning delivery marked no new item complete. Subsequent completion
+requires the owned implementation and actual evidence, not merely this plan.
+Original planning creation/validation evidence is under
 [verification/model-provider-plan](../verification/model-provider-plan/README.md).
 The frozen input/transcript there is provenance, never a replacement live tracker.
 

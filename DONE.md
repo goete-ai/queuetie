@@ -1014,3 +1014,51 @@ Canonical task: [12.02](TASKS.md#todo-12-02). Recorded without Git history.
 Accepted the scoped parent-edge audit after explicit completion of 12.02.01, 12.02.02 and 12.02.03. Queuetie itself tracked definitions, independent requires edges, organizational parents, selections, progress notes and completion evidence through its public CLI. Parent add/replace/clear and cycle refusal are verified independently of dependency scheduling; the editor parent-alias race is fixed. General batch-copy, completed-claim comparison and deep-output costs were reduced with preserved full graph validation. The inherited 879-test baseline and updated 903-test suite pass, as do model/deep-tree, actual installed-wheel and exact preclosure-package checks. See verification/0.20.1/QUALIFICATION.md and workflow.jsonl. The final exact-delivery receipt is supplied beside the archive. All 60 inherited task definitions and 990 prior evidence files are unchanged; 07.01 and G07.1 remain open without invented macOS or minimum-Python results.
 <!-- /task-completion: 12.02 cycle=1197a9ed2c3f4ec6a095a346018dc416 1ebb3bc39f473bf4b1e5103b933bf60483f66019e2f5d31fe1ad39c047355206 -->
 
+<a id="todo-13-01"></a>
+## 13.01 — Specify native override schemas and executor boundaries
+
+### Completion recorded 2026-09-23T07:13:28+00:00
+
+Canonical task: [13.01](TASKS.md#todo-13-01). Recorded without Git history.
+
+<!-- task-completion: 13.01 cycle=592ecc18847944758d709573b93263df d61af75d1942484d148c6fd9fec08d4f110eda080b6c49e58d488a64b3ada322 -->
+Implemented task 13.01: native model-override schema and executor contracts.
+
+The normative [format contract](docs/MODEL-OVERRIDES.md) defines an optional atomic
+provider/spec object with exactly those members; absent storage delegates and
+inspection emits null, while stored null/partial/extra-key/wrong-type values fail.
+Provider identifiers use the specified lowercase ASCII grammar. Specifications
+retain exact decoded Unicode, leading/trailing text, BOM, line endings and final
+newline with a 16,384-byte decoded UTF-8 limit and frozen nonblank predicate. NUL
+and surrogate scalars are rejected; all other scalar controls are preserved with
+safe ASCII JSON and angle-bracket escaping inside one metadata comment.
+
+The [executor contract](docs/MODEL-EXECUTOR-CONTRACT.md) defines delegation,
+no inheritance/defaults/ranking, exact-pair joint-unit summaries, scheduling
+independence, optional local validation and truthful request-versus-execution
+provenance. No compatibility comment, sidecar, provider/network execution,
+credentials, phase overrides or persisted description is introduced.
+
+Added a versioned profile, 88 golden raw-JSON fixtures (29 accepted and 59
+rejected), and 29 independent executable contract tests. Updated maintained
+format, CLI, testing, README, changelog and implementation-plan cross-references.
+The test-only reference is not a production parser. Runtime/source version stays
+0.20.1; 13.02 owns real parsing/serialization, and all downstream tasks remain open.
+
+Verification: the unchanged baseline passed all 903 tests; the updated complete
+suite passed all 932 tests (zero failures, errors, skips, expected failures or
+unexpected successes). Both ran as UID 1000 using an isolated offline Python
+3.13.5 environment on Linux x86-64, including the existing fresh-wrapper and
+sdist-built installed-wheel scenarios. Focused contract tests passed 29/29;
+documentation/example checks passed 2/2. See
+[updated full results](verification/task-13.01/candidate-isolated-tests.json),
+[execution record](verification/task-13.01/candidate-isolated-command.json), and
+[baseline results](verification/task-13.01/baseline-isolated-tests.json).
+Earlier globally populated interpreter attempts were interrupted after measured
+startup overhead and retained as incomplete evidence, not passing runs.
+
+Real macOS/minimum-Python acceptance is not claimed; 07.01/G07.1 remain open.
+This completes only the owned 13.01 contract work, not runtime model support,
+provider discovery/plugins, group G13.1 or the entire feature.
+<!-- /task-completion: 13.01 cycle=592ecc18847944758d709573b93263df d61af75d1942484d148c6fd9fec08d4f110eda080b6c49e58d488a64b3ada322 -->
+

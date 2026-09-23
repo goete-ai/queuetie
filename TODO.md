@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 71.
+**Remaining required tasks:** 70.
 **Excluded optional tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -17,16 +17,16 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [13.01](TASKS.md#todo-13-01) — Specify native override schemas and executor boundaries (ready now).
-2. [13.02](TASKS.md#todo-13-02) — Parse and serialize strict native model overrides (after earlier forecast work).
-3. [13.03](TASKS.md#todo-13-03) — Author and clear atomic overrides across task edit paths (after earlier forecast work).
-4. [13.04](TASKS.md#todo-13-04) — Preserve overrides throughout lifecycle and definition snapshots (after earlier forecast work).
-5. [13.05](TASKS.md#todo-13-05) — Expose raw overrides in inventory views and semantic comparisons (after earlier forecast work).
-6. [13.06](TASKS.md#todo-13-06) — Summarize joint-unit requests without changing scheduling (after earlier forecast work).
-7. [13.07](TASKS.md#todo-13-07) — Protect override publication and localized concurrent edits (after earlier forecast work).
-8. [13.08](TASKS.md#todo-13-08) — Qualify structural model metadata through real CLI workflows (after earlier forecast work).
-9. [G13.1](TASKS.md#todo-g13-1) — Accept native model metadata and semantics (after earlier forecast work).
-10. [14.01](TASKS.md#todo-14-01) — Publish the versioned provider plugin SDK contract (after earlier forecast work).
+1. [13.02](TASKS.md#todo-13-02) — Parse and serialize strict native model overrides (ready now).
+2. [13.03](TASKS.md#todo-13-03) — Author and clear atomic overrides across task edit paths (after earlier forecast work).
+3. [13.04](TASKS.md#todo-13-04) — Preserve overrides throughout lifecycle and definition snapshots (after earlier forecast work).
+4. [13.05](TASKS.md#todo-13-05) — Expose raw overrides in inventory views and semantic comparisons (after earlier forecast work).
+5. [13.06](TASKS.md#todo-13-06) — Summarize joint-unit requests without changing scheduling (after earlier forecast work).
+6. [13.07](TASKS.md#todo-13-07) — Protect override publication and localized concurrent edits (after earlier forecast work).
+7. [13.08](TASKS.md#todo-13-08) — Qualify structural model metadata through real CLI workflows (after earlier forecast work).
+8. [G13.1](TASKS.md#todo-g13-1) — Accept native model metadata and semantics (after earlier forecast work).
+9. [14.01](TASKS.md#todo-14-01) — Publish the versioned provider plugin SDK contract (ready now).
+10. [14.02](TASKS.md#todo-14-02) — Validate strict JSON descriptions and typed model outcomes (after earlier forecast work).
 
 ## Deferrals
 
@@ -117,9 +117,8 @@ No remaining items.
 
 ### model-overrides — Native model metadata and task semantics
 
-0/9 complete.
+1/9 complete.
 
-- [13.01](TASKS.md#todo-13-01) — Specify native override schemas and executor boundaries
 - [13.02](TASKS.md#todo-13-02) — Parse and serialize strict native model overrides
 - [13.03](TASKS.md#todo-13-03) — Author and clear atomic overrides across task edit paths
 - [13.04](TASKS.md#todo-13-04) — Preserve overrides throughout lifecycle and definition snapshots

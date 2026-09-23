@@ -349,6 +349,11 @@
       "task": "12.02.03",
       "reason": "Correctness and performance audit tasks are complete with passing source tests and measured evidence; verify the preclosure package, then close and qualify the exact delivered ZIP.",
       "at_commit": null
+    },
+    {
+      "task": "13.01",
+      "reason": "Implement the native override format and executor contracts requested by the user.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -869,6 +874,14 @@
         "cycle": "1197a9ed2c3f4ec6a095a346018dc416",
         "digest": "1ebb3bc39f473bf4b1e5103b933bf60483f66019e2f5d31fe1ad39c047355206",
         "recorded_at": "2026-09-19T23:46:47+00:00",
+        "head": null
+      }
+    ],
+    "13.01": [
+      {
+        "cycle": "592ecc18847944758d709573b93263df",
+        "digest": "d61af75d1942484d148c6fd9fec08d4f110eda080b6c49e58d488a64b3ada322",
+        "recorded_at": "2026-09-23T07:13:28+00:00",
         "head": null
       }
     ]
@@ -1395,6 +1408,18 @@
       "digest": "c02dd8324b2f6a7d156e02715e05279c570aea7652aafb3c3b7022d673c0b081",
       "request_id": null,
       "recorded_at": "2026-09-19T23:42:56+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "9c5bb2c68f0a4d00af63b79821c8c91f",
+      "task": "13.01",
+      "message": "Started 13.01. Deliver normative storage/inspection and executor contracts plus reusable positive/negative fixtures and executable contract tests. Fix byte, multiline, Unicode/control and escaping rules. Runtime parser/storage remains owned by 13.02; no provider execution or downstream task completion is included.\n",
+      "digest": "080d82a24fad9627246d42f25dc728c8164051eccf664c4bab6f4e07e305dbd0",
+      "request_id": null,
+      "recorded_at": "2026-09-23T06:56:56+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

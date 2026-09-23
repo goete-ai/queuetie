@@ -178,3 +178,13 @@ recursive JSON structure. Parent-cycle errors retain `invalid_data` with
 `details.relationship: "parent"` and a closed `details.cycle` witness. Invalid
 parent references supplied for writes report `unknown_identity`; orphaning
 removal reports `conflict`, not `unmet_prerequisites`. See [parentage](HIERARCHY.md).
+
+## Upcoming model-request inspection contract (13.01)
+
+The [native format contract](MODEL-OVERRIDES.md#5-raw-inspection-schema) defines a
+future `data.model_override` pair or null, without replacing this document's
+envelope, exit statuses or stream conventions. The [executor boundary contract](MODEL-EXECUTOR-CONTRACT.md)
+separates raw requests, optional validation and execution evidence. These fields
+and model-specific commands are not available in runtime 0.20.1 yet; their
+implementation is owned by 13.05 and group 16. Contract-fixture classifications
+are test-local, not additional CLI error codes.

@@ -1192,7 +1192,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-13-01"></a>
 
-- [ ] **13.01 — Specify native override schemas and executor boundaries**
+- [x] **13.01 — Specify native override schemas and executor boundaries**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

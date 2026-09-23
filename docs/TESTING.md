@@ -310,3 +310,23 @@ workflow, concurrency, preservation, archives and scheduling independence.
 `tests/hierarchy_scenario.py` runs through the source CLI and the actual isolated
 sdist-built wheel in `test_distribution.py`. Focused execution is not a substitute
 for complete discovery. Version-specific evidence is in `verification/0.20.0/`.
+
+## Native override contract qualification (13.01)
+
+```bash
+python3 scripts/test.py --pattern test_model_override_contract.py
+```
+
+This qualifies the normative [format](MODEL-OVERRIDES.md) and
+[executor boundary](MODEL-EXECUTOR-CONTRACT.md), not a working model-override
+parser or provider. The independent test-only reference consumes the frozen
+profile and 88 golden raw-JSON cases in `tests/fixtures/model_overrides/`.
+Additional checks cover exact UTF-8 byte boundaries, multiline/BOM preservation,
+all surrogate values, remaining scalar controls, hostile comment content,
+detached inspection and exact-pair unit aggregates. No network/vendor validation
+or production plugin import is required. Task 13.02 must reuse the corpus against
+the real parser and add storage integration tests; later tasks own CLI/lifecycle
+qualification. Existing full-suite, source/wrapper and isolated sdist-built wheel
+tests remain required. Evidence is under `verification/task-13.01/`; the final
+exact-ZIP report accompanies the immutable archive rather than being embedded
+inside the artifact it hashes.

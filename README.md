@@ -24,14 +24,19 @@ part of required acceptance.
 
 ## Planned native model overrides and providers
 
-This planning update adds **11 sequences and 69 pending items** (58 implementation
+The accepted backlog contains **11 sequences and 69 items** (58 implementation
 items and 11 acceptance gates) for native model overrides, provider validation,
-and bundled **codex, claude, grok, kimi and deepseek** plugins. The proposed
+and bundled **codex, claude, grok, kimi and deepseek** plugins. The planned
 always-searched source/package directory is `src/queuetie/provider_plugins/`.
-See the [accepted implementation plan](docs/MODEL-OVERRIDES-PLAN.md) and begin with
-[13.01](TASKS.md#todo-13-01). This is backlog/documentation work, not an implemented
-feature: the runtime remains 0.20.1 and the proposed model/provider commands are
-not yet available. Old-reader compatibility for the future feature is not required.
+Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
+[executor boundary](docs/MODEL-EXECUTOR-CONTRACT.md), and reusable executable
+contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
+and [live catalogue](TASKS.md) for progress.
+
+Runtime support is not yet implemented: the executable remains 0.20.1, the new
+metadata is not accepted yet, and model/provider commands are not available.
+[13.02](TASKS.md#todo-13-02) owns native parsing/serialization. Compatibility with
+0.20.1 readers/writers is not required for the future feature.
 
 ## Parent-edge audit in 0.20.1
 
