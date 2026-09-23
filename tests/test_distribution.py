@@ -185,6 +185,17 @@ class DistributionTests(unittest.TestCase):
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/model_publication.py', archive.namelist())
 
+            # 13.08: the complete native-field workflow is identical across all
+            # launch forms, with real broken candidates inside this disposable
+            # installation and no source runtime on the child's Python path.
+            from model_structural_scenario import PHASES, run_scenario as structural_scenario
+            structural = structural_scenario([command], root / 'model structural acceptance', env=env,
+                                             package_directory=Path(location.strip()).parent)
+            self.assertTrue(structural['passed'])
+            self.assertEqual(structural['phases'], list(PHASES))
+            self.assertTrue(structural['candidates_unchanged'])
+            self.assertTrue(all(row['guard']['pid'] == row['pid'] for row in structural['commands']))
+
             # Parentage must work from the actual source-distribution-built wheel.
             from hierarchy_scenario import run_scenario as hierarchy_scenario
             hierarchy = hierarchy_scenario([command], root / 'hierarchy acceptance', env=env)

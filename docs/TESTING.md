@@ -457,3 +457,30 @@ retargeting against source, fresh wrapper and sdist-built installed wheel, with
 provider-loading tripwires and exact modes/CRLF/no-ops. The final delivery's
 actual results are under `verification/task-13.07/`; the full original tests and
 fixtures remain. No additional platform is claimed merely by adding these tests.
+
+
+## Integrated native model qualification (13.08)
+
+`model_structural_scenario.py` exercises all native authoring, inspection,
+comparison and lifecycle responsibilities in one shared CLI workflow, including
+custom paths, optional work, every joint agreement state, editor composition,
+legacy absence and exact historical requests. It runs from copied source, fresh
+wrapper and an isolated sdist-built wheel without provider work. All earlier
+model scenarios and installed acceptance cases remain in the suite.
+
+`test_model_structural_guard.py` proves that per-process/per-invocation tripwires
+catch imports, filesystem discovery, entry-point lookup and network attempts;
+real broken candidate files and distribution metadata exercise plausible lookup
+locations. Runner/ownership tests reject incomplete evidence and stale regression
+references. The checked matrix lives in
+`tests/fixtures/model_overrides/structural-coverage.json`.
+
+```bash
+python3 scripts/test.py --pattern 'test_model_structural*.py'
+python3 scripts/verify_model_metadata.py --output /tmp/queuetie-model-qualification
+```
+
+Use a fresh output directory. The second command records every scenario command
+and actual result for all three launch forms; it is focused qualification, not a
+replacement for the full suite or exact-ZIP checks above. See
+[model qualification](MODEL-QUALIFICATION.md) for boundaries and reproduction.

@@ -1235,3 +1235,22 @@ Verification before completion: the unchanged input passed all 1,112 tests; the 
 Executed non-root on Linux x86-64 with CPython 3.13.5, Bash 5.2.37 and offline builds. macOS and minimum-supported Python 3.11 were not run. See [verification](verification/task-13.07/README.md), [complete source result](verification/task-13.07/source-qualification/result.json), [test cases](verification/task-13.07/source-qualification/unittest.json), [acceptance coverage](verification/task-13.07/acceptance-coverage.json), and [publication contract](docs/MODEL-PUBLICATION.md). Final exact-ZIP qualification is recorded separately alongside the delivered archive. Only 13.07 is completed here; 13.08 and all later gates/provider tasks remain pending. Package version stays 0.20.1.
 <!-- /task-completion: 13.07 cycle=521a81c18ef0454fb880e2d6866f2cd8 d758a7dffe6adc007f3aabed221d2ca11a7bdfe15f0e2665bfad6ac0e1d5eb8a -->
 
+<a id="todo-13-08"></a>
+## 13.08 — Qualify structural model metadata through real CLI workflows
+
+### Completion recorded 2026-09-23T22:36:31+00:00
+
+Canonical task: [13.08](TASKS.md#todo-13-08). Recorded without Git history.
+
+<!-- task-completion: 13.08 cycle=0da1c9a1054447f5972b8f5da06dcc6a c8a33608667ce80d395983d709c635568e2c938bcbb348319dc0b934ce88e695 -->
+Implemented 13.08: one plugin-free native-model acceptance workflow with 140 actual public CLI invocations and ten connected phases, run unchanged from copied source, a fresh wrapper and an isolated wheel built from a verified extracted sdist. Covers exact inline/file/stdin authoring, custom files/defaults/roadmaps, CRLF and modes, previews/no-ops/rejections, raw reports/filtering/semantic comparison, all four joint-unit agreement states, optional work and unchanged sequence/scheduling rules, editor composition, notes, completion/reopening and archive/restoration/history.
+
+Added real deliberately broken provider candidates in disposable package/project/user locations plus an installed entry-point fixture, with missing-provider requests. Positive-control import/discovery/network guards require a fresh nonce and the actual CLI PID on every invocation; unchanged candidate and input checks prevent fabricated provider-independence claims. Added the reproducible scripts/verify_model_metadata.py runner, per-command/build evidence and checked regression ownership for 13.01-13.08. Extended the existing installed-wheel acceptance without removing any earlier assertion. All runtime source files and original fixtures are unchanged.
+
+Verification: corrected unchanged baseline passed 1149 tests; focused test_model_structural*.py passed 29 tests; scripts/verify_model_metadata.py passed source/wrapper/wheel (140 commands each); scripts/verify_platform.py passed the entire 1178-test suite with zero failures, errors, skips, expected failures or unexpected successes and unchanged copied/source inputs. Actual commands, logs, input fingerprints and failed-development corrections are retained under verification/task-13.08/. Linux x86-64, CPython 3.13.5, non-root UID 1000, offline local build dependencies. The initial baseline inherited a setgid temporary-directory bit; only that test environment was corrected, with unchanged source/tests and successful rerun.
+
+Scope: structural metadata qualification only. G13.1 and other tasks are not closed. Provider validation/discovery/trust, first-party plugins and model execution remain pending; macOS and Python 3.11 were not executed. Package version remains 0.20.1. The final ZIP receives a separate exact-archive full-suite check after this completion; its adjacent verification report, not this note, records that result.
+
+See docs/MODEL-QUALIFICATION.md for reproduction and the regression ownership map.
+<!-- /task-completion: 13.08 cycle=0da1c9a1054447f5972b8f5da06dcc6a c8a33608667ce80d395983d709c635568e2c938bcbb348319dc0b934ce88e695 -->
+

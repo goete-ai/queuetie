@@ -1304,7 +1304,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-13-08"></a>
 
-- [ ] **13.08 — Qualify structural model metadata through real CLI workflows**
+- [x] **13.08 — Qualify structural model metadata through real CLI workflows**
 
 <!-- task: {"requires": ["13.06", "13.07"], "after": [], "priority": 100, "unit": null} -->
 

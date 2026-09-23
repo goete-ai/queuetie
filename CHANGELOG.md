@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — Integrated native model qualification (13.08)
+
+- Add one shared real-CLI scenario for all native structural paths, custom files,
+  optional work, exact unit agreement, editors, comparisons and lifecycle history.
+  Execute it from source, a fresh wrapper and the existing isolated sdist-built
+  installed-wheel test without replacing inherited acceptance workflows.
+- Plant broken matching/unrelated project, user, bundled and entry-point provider
+  candidates. Require a fresh PID/nonce guard receipt for every CLI invocation;
+  add positive controls for provider loading/discovery and network boundaries.
+- Add `scripts/verify_model_metadata.py` to record all three launch modes, observed
+  commands and results, source preservation, guarded sdist extraction, installation
+  origin and build identities. Incomplete reports cannot masquerade as success.
+- Record and test regression ownership; document qualification separately from
+  G13.1, provider implementation, platform qualification and the full release.
+  No runtime behavior or declared package version is changed by this task.
+
+
 ## Unreleased — Guarded native model publication (13.07)
 
 - Pin CLI model-edit targets, exact prior pairs, explicitly edited fields and

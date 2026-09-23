@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "scope": "native-model-structural-qualification",
+  "launches": [
+    "source",
+    "wrapper",
+    "wheel"
+  ],
+  "scenario": "tests/model_structural_scenario.py",
+  "runner": "scripts/verify_model_metadata.py",
+  "owners": [
+    {
+      "task": "13.01",
+      "responsibility": "Native schema and executor contracts",
+      "tests": [
+        "tests/test_model_override_contract.py"
+      ]
+    },
+    {
+      "task": "13.02",
+      "responsibility": "Production parsing and comment-safe serialization",
+      "tests": [
+        "tests/test_model_override_storage.py",
+        "tests/test_model_override_storage_integration.py"
+      ]
+    },
+    {
+      "task": "13.03",
+      "responsibility": "Atomic authoring and bounded input",
+      "tests": [
+        "tests/test_model_authoring.py",
+        "tests/test_model_authoring_integration.py"
+      ]
+    },
+    {
+      "task": "13.04",
+      "responsibility": "Lifecycle snapshots and interrupted recovery",
+      "tests": [
+        "tests/test_model_lifecycle.py",
+        "tests/test_model_lifecycle_integration.py"
+      ]
+    },
+    {
+      "task": "13.05",
+      "responsibility": "Raw inspection, filters and semantic comparisons",
+      "tests": [
+        "tests/test_model_inspection.py",
+        "tests/test_model_inspection_integration.py"
+      ]
+    },
+    {
+      "task": "13.06",
+      "responsibility": "Exact joint-unit agreement and scheduling invariance",
+      "tests": [
+        "tests/test_model_units.py",
+        "tests/test_model_units_integration.py"
+      ]
+    },
+    {
+      "task": "13.07",
+      "responsibility": "Slow input, concurrent edits and publication recovery",
+      "tests": [
+        "tests/test_model_publication.py",
+        "tests/test_model_publication_integration.py"
+      ]
+    },
+    {
+      "task": "13.08",
+      "responsibility": "Integrated installation qualification and evidence controls",
+      "tests": [
+        "tests/test_model_structural_guard.py",
+        "tests/test_model_structural_integration.py",
+        "tests/test_model_structural_runner.py",
+        "tests/test_model_structural_ownership.py",
+        "tests/test_distribution.py"
+      ]
+    }
+  ],
+  "inherited_regressions": [
+    "tests/test_workflow.py",
+    "tests/test_capture.py",
+    "tests/test_authoring.py",
+    "tests/test_lifecycle_recovery.py",
+    "tests/test_comparison.py",
+    "tests/test_planner_frontier.py",
+    "tests/test_inventory_frontier.py",
+    "tests/test_distribution.py",
+    "tests/test_docs.py"
+  ],
+  "not_qualified": [
+    "provider validation",
+    "provider discovery implementation",
+    "first-party plugins",
+    "model execution",
+    "G13.1 closure",
+    "unexecuted platforms",
+    "full release"
+  ]
+}
