@@ -7,8 +7,9 @@ Both use only the standard library and Python 3.11-compatible syntax. The wheel
 ships a `py.typed` marker so installed consumers can use the inline annotations.
 
 This task does **not** implement provider discovery, approvals, subprocess workers,
-model-resolution CLI commands, strict JSON/diagnostic validation or the five
-production provider plugins. The interface checker is executable now; a checked
+model-resolution CLI commands or the five
+production provider plugins. Task 14.02 now provides [strict results and diagnostics](PROVIDER-RESULTS.md).
+The interface checker is executable now; a checked
 interface is not a successful model validation. See the
 [implementation plan](MODEL-OVERRIDES-PLAN.md) and [executor boundary](MODEL-EXECUTOR-CONTRACT.md).
 
@@ -110,10 +111,10 @@ Configuration diagnostics have no raw-spec span.
 
 The types are authoring containers, **not validators**. Frozen fields do not make
 a nested dictionary immutable, and Python annotations do not enforce runtime
-values. Task **14.02** owns the strict host boundary: checking types, Unicode,
+values. Task **14.02** implements the [strict host boundary](PROVIDER-RESULTS.md): checking types, Unicode,
 finite numbers, object keys, cycles, size/depth, spans, diagnostic codes/messages
-and outcome consistency, followed by detached output. Tasks 14.03–14.04 own
-transport validation and bounded worker execution. Do not accept plugin output
+and outcome consistency, followed by detached output. Its reply codec also checks malformed messages. Tasks 14.03–14.04 own
+worker launch, stream handling and bounded execution. Do not accept plugin output
 as trustworthy JSON merely because its outer object uses these dataclasses.
 
 ## Failures are distinct
@@ -132,8 +133,8 @@ validation. Do not catch `Exception` around the parser and relabel everything as
 an invalid specification. Programming errors such as `TypeError`/`RuntimeError`
 remain unexpected failures; `SystemExit`/interrupts require worker handling and
 must not become a model rejection. The interface checker does not invoke parsers
-or catch/reclassify their eventual call failures. Typed resolution outcomes and
-the worker error protocol arrive in 14.02–14.04.
+or catch/reclassify their eventual call failures. Typed resolution outcomes and a result-reply codec are provided by 14.02;
+worker execution and lifecycle handling remain in 14.03–14.04.
 
 ## Explicit host checks (already loaded, trusted objects only)
 

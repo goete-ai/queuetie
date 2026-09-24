@@ -522,3 +522,22 @@ discovery, approvals, worker containment, live provider calls or the future
 See [SDK documentation](PROVIDER-API.md) and [task evidence](../verification/task-14.01/README.md).
 Syntax checks using the 3.11 grammar do not substitute for running that interpreter;
 platform execution is reported separately and unrelated platform tasks remain open.
+
+
+## Strict provider result qualification (14.02)
+
+`test_provider_results.py` checks exact JSON types, object roots, finite numbers,
+fixed integer limits, Unicode/duplicate keys, cyclic/shared/wide/deep structures,
+wire/canonical byte budgets, diagnostic types/spans, all six outcomes and reasons,
+mutation isolation, expected/unexpected failures and attempted terminal controls.
+`test_provider_transport.py` checks the versioned reply schema, complete identity,
+correlation and exact raw-request binding, optional offsets, malformed/oversized
+messages and a deterministic node-replacement corpus. Hostile SDK containers do
+not become successful descriptions or invalid-spec diagnoses.
+
+`provider_results_scenario.py` and `test_provider_results_integration.py` exercise
+the same code from source and a new wrapper interpreter. The preserved isolated
+sdist-built-wheel acceptance test also executes this scenario, checks module origins
+and verifies all three new modules are packaged. No provider or worker runs and no
+new CLI flag is implied. See [result contract](PROVIDER-RESULTS.md). The complete
+suite remains the release gate; focused checks do not substitute for it.

@@ -489,7 +489,27 @@ result. Attribute and signature inspection can itself execute Python code, so th
 future worker must own these checks after approval, not a metadata-only listing.
 
 Frozen SDK fields do not recursively validate/freeze JSON. The strict result
-boundary is 14.02; transport and bounded execution are 14.03–14.04. Existing
+boundary and result-reply codec are implemented in 14.02; stream handling and
+bounded worker execution remain 14.03–14.04. Existing
 catalogue/authoring/inspection/publication paths remain provider-free. No tracker
 handle, implicit configuration or secret-management path is introduced. See the
 [public API contract](PROVIDER-API.md) for exact semantics and limitations.
+
+
+## Strict result boundary (14.02)
+
+`provider_json.py` validates and serializes bounded exact-built-in JSON; its decoder
+checks wire depth/bytes before parsing and rejects duplicate decoded keys.
+`provider_results.py` enforces outcome/reason/identity/diagnostic consistency and
+retains the raw pair with immutable description bytes and detached reports. Invalid
+plugin data cannot masquerade as an invalid specification. SDK failures are
+classified without stringifying unexpected exceptions. Terminal display is
+reversible ASCII; arbitrary diagnostic messages remain data in machine reports.
+
+`provider_transport.py` only encodes/decodes one versioned result message. It binds
+correlation, captured request and optional full SDK identity, rejects host-only
+states and malformed fields, and returns typed protocol failure with the host pair.
+It does not launch or read from a worker. Future runtime code must perform bounded
+stream reads and lifecycle/trust handling before this data boundary; a byte budget
+is not a memory sandbox. The result carries no fabricated discovery provenance.
+See [strict results](PROVIDER-RESULTS.md) for budgets and API details.

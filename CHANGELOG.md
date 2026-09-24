@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — Strict provider results and outcomes (14.02)
+
+- Validate bounded object-only JSON, exact built-in types, scalar Unicode, finite
+  numbers, deterministic size/depth and integer budgets, cycles and duplicate
+  decoded transport keys. Never coerce arbitrary plugin objects or truncate data.
+- Add enforced six-state local outcomes, stable reasons, bound SDK identities,
+  diagnostic checks/code-point spans, detached raw/result reports, expected versus
+  unexpected failure conversion and reversible terminal-safe presentation.
+- Add a versioned result-reply codec with exact schema, correlation/request/identity
+  binding and typed malformed-message failures that preserve the captured pair.
+  No worker launch, discovery, provider call, CLI policy or fabricated provenance.
+- Qualify the same data boundary through source, a fresh wrapper interpreter and
+  an isolated sdist-built wheel, retaining the original SDK and regression tests.
+  No new dependency or declared package-version change.
+
 ## Unreleased — Versioned provider SDK (14.01)
 
 - Publish `queuetie.provider_api` with a structural Protocol, JSON/configuration

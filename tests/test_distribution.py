@@ -154,6 +154,18 @@ class DistributionTests(unittest.TestCase):
                 for name in ('provider_api.py', 'provider_contract.py', 'py.typed'):
                     self.assertIn('queuetie/' + name, archive.namelist())
 
+            # 14.02: strict typed outcomes and reply codec from that same wheel.
+            from provider_results_scenario import run_scenario as provider_results_scenario
+            outcome = provider_results_scenario(python, root / 'provider results acceptance', env=env)
+            self.assertTrue(outcome['passed'])
+            self.assertEqual(len(outcome['statuses']), 6)
+            for origin in outcome['origins'].values():
+                self.assertIn(str(environment), origin)
+                self.assertNotIn(str(SOURCE), origin)
+            with zipfile.ZipFile(wheel) as archive:
+                for name in ('provider_json.py', 'provider_results.py', 'provider_transport.py'):
+                    self.assertIn('queuetie/' + name, archive.namelist())
+
             # 13.02: exercise native storage through the actual sdist-built wheel,
             # with no source PYTHONPATH or installed provider dependency.
             from model_override_storage_scenario import run_scenario as model_storage_scenario

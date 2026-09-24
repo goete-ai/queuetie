@@ -5,6 +5,11 @@ slow-input target/field revisions and an immutable, lock-free preflight seam wit
 fresh locked generation checks. Provider workers, authoring policies and
 plugin/trust fingerprint validation remain pending in groups 14–16.
 
+Task **14.02** now supplies the [strict result boundary](PROVIDER-RESULTS.md):
+six-state local outcomes, bounded JSON/diagnostics, detached exact raw requests,
+safe display and a versioned reply codec. Workers, discovery/trust, full provenance
+and model CLI integration remain with their later owners.
+
 **Status: accepted scope; implementation proceeds through the live tracker.**
 The backlog comprises 11 sequences, 58 implementation items and 11 acceptance
 gates in the [TASKS catalogue](../TASKS.md). Task 13.01 supplies the normative
@@ -29,8 +34,8 @@ candidates, per-invocation guards and explicit regression ownership. The native
 three-mode execution, complete regression results and explicit scope limits.
 Task **14.01** publishes the [provider SDK contract](PROVIDER-API.md) and
 explicit already-loaded interface validation, with typed result/diagnostic and
-exception classes. Strict result boundaries, workers and registry integration
-remain pending in 14.02 onward.
+exception classes. Task **14.02** implements strict results and the reply data
+codec; worker execution and registry integration remain pending in 14.03 onward.
 The package version remains **0.20.1** pending release qualification; provider
 validation, model-resolution commands and strict executor checks are not yet available. Individual status and evidence
 belong to TASKS and DONE, not a second roadmap database. Existing completion

@@ -33,7 +33,7 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
 
-This 14.01 development snapshot supports strict native `model_override`
+This 14.02 development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or
@@ -66,8 +66,13 @@ Task **14.01** supplies the public [provider SDK](docs/PROVIDER-API.md):
 structural Protocol/result/diagnostic types, separate specification/configuration
 exceptions, and explicit already-loaded interface checks with bound identity and
 API version. Source and wheel consumers receive inline typing metadata. This is
-not yet discovery, strict result validation, a worker or model execution; those
-remain separate pending tasks. See [task evidence](verification/task-14.01/README.md).
+not discovery, a worker or model execution; those remain separate pending tasks. See [task evidence](verification/task-14.01/README.md).
+
+Task **14.02** supplies [strict results and typed outcomes](docs/PROVIDER-RESULTS.md):
+bounded JSON descriptions, validated diagnostics, exact request preservation,
+detached reports, safe ASCII presentation and a versioned result-reply codec.
+Malformed output becomes a plugin error rather than an invalid model request.
+This is a data boundary, not worker execution, registry/trust or model CLI integration.
 
 ## Parent-edge audit in 0.20.1
 

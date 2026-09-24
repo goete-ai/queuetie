@@ -1292,3 +1292,26 @@ Before this completion, the full 1214-test suite passed with zero failures, erro
 Only 14.01 is complete. Strict JSON/result/diagnostic/outcome validation remains 14.02; workers, discovery/trust, bundled provider paths, production provider plugins and their later gates remain pending. SDK containers and annotations are not an output validator or deep immutability guarantee. No credentials, model invocation, network access, macOS execution or Python 3.11 interpreter qualification is claimed. Version remains 0.20.1 for this development snapshot. A separate final-ZIP verification follows this completion; its adjacent report records that later result rather than this earlier journal note.
 <!-- /task-completion: 14.01 cycle=dacfc55a29154ed5a4b37c0e9c1c49e4 37cf3a8e687bb6c1d73b78fe7bf1b20f14862ee87896c2b25dc0a370399bbe36 -->
 
+<a id="todo-14-02"></a>
+## 14.02 — Validate strict JSON descriptions and typed model outcomes
+
+### Completion recorded 2026-09-24T02:32:57+00:00
+
+Canonical task: [14.02](TASKS.md#todo-14-02). Recorded without Git history.
+
+<!-- task-completion: 14.02 cycle=7aaa538401a24085bb793ba108edceda c895b47be759b9889f022ed903d0e7365b8625654b5c2049f3db592931b6051a -->
+Implemented 14.02: strict provider descriptions, diagnostics, typed local outcomes and the versioned result-reply data boundary.
+
+Added provider_json.py with exact-built-in object-only JSON, finite-number and Unicode-scalar checks, deterministic compact ASCII encoding, duplicate decoded key rejection, cycle checks and bounded wire/canonical bytes and container depth. Key budgets are checked before sorting; integer conversion has a fixed 640-digit ceiling independent of process-wide settings. The complete reply is limited to 1 MiB; description depth is 32. Near-limit success and canonical Unicode expansion are tested. This is data validation, not a memory sandbox or bounded stream reader.
+
+Added provider_results.py with enforced not_applicable/unchecked/valid/unvalidated/invalid/plugin_error states, stable reason vocabulary and local scope. Exact raw requests, SDK identity/version/schema fields and validated diagnostics survive conversion without caller mutation. Descriptions are retained as immutable encoded data and reports return detached copies. Expected specification rejection differs from invalid configuration and unexpected exceptions; malformed SDK output becomes invalid_plugin_result, never invalid_model_spec. Diagnostics have bounded stable codes/messages and paired code-point offsets; configuration diagnostics cannot claim spec offsets. Attempted terminal and bidi controls remain exact machine data but are escaped by reversible one-line ASCII presentation.
+
+Added provider_transport.py as a codec only: exact versioned reply schemas, duplicate-key and malformed-message rejection, correlation/raw-request/optional full identity binding, and typed worker_protocol_error retaining the host-captured pair and null description. It does not launch/read from workers, load providers, grant trust, call a model or claim artifact/configuration provenance. Those remain later tasks.
+
+Added 54 test methods and a shared source/fresh-wrapper-interpreter/isolated-installed-wheel scenario. The inherited distribution acceptance gained additional checks only. All original runtime files, scripts, fixtures, previous tests and verification records were retained. Documented the result contract and limits in docs/PROVIDER-RESULTS.md and updated related SDK/architecture/testing/plan documentation.
+
+Before completion, the full suite passed 1268 tests with zero failures, errors, skips, expected failures or unexpected successes. The unchanged input baseline passed 1214 tests; all 90 focused provider tests and both documentation tests passed. All inherited test IDs have passing records in the new complete suite, including source-distribution/installed-wheel acceptance. Tests ran non-root, offline on Linux x86-64 with CPython 3.13.5; exact commands, environment, per-case outcomes and maintained-input identities are in verification/task-14.02/. Two initial new-test fixture assumptions were corrected and their failures retained: the existing package initializer exports Tracker, and strip() does not remove a BOM/bidi-delimited specification. No inherited assertion was weakened and no product fix was hidden behind a skip.
+
+Only 14.02 is completed. Worker execution, resource/process containment, registry/trust, full provenance, model CLI policy and all five first-party provider plugins remain pending. Python 3.11 grammar was checked but that interpreter and macOS were not run. Package version remains 0.20.1 for this development snapshot. Exact final-ZIP qualification follows completion and is recorded separately; this journal entry does not preclaim its result.
+<!-- /task-completion: 14.02 cycle=7aaa538401a24085bb793ba108edceda c895b47be759b9889f022ed903d0e7365b8625654b5c2049f3db592931b6051a -->
+

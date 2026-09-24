@@ -94,9 +94,9 @@ Every resolution result preserves the raw pair and distinguishes these outcomes:
 Do not conflate provider absence, plugin malfunction and an actual negative
 validation. Failed/non-applicable/unchecked interpretation has null description,
 not `{}` or a fabricated default. Reason codes and diagnostics are machine
-readable; English messages are not categories. The exact SDK, response fields,
-reason registry and CLI policy are owned by groups 14 and 16, not implemented by
-this contract. An ordinary inspection can report an outcome as data; a separately
+readable; English messages are not categories. The SDK (14.01), strict response fields, reason registry and reply codec
+(14.02) are now implemented; see [strict results](PROVIDER-RESULTS.md). Worker
+execution and CLI policy remain owned by their later group 14 and 16 tasks. An ordinary inspection can report an outcome as data; a separately
 requested strict check can fail because that outcome violates its policy.
 
 Validation is local/offline. It does not establish credentials, account access,

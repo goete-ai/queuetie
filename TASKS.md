@@ -1354,7 +1354,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-14-02"></a>
 
-- [ ] **14.02 — Validate strict JSON descriptions and typed model outcomes**
+- [x] **14.02 — Validate strict JSON descriptions and typed model outcomes**
 
 <!-- task: {"requires": ["14.01"], "after": [], "priority": 100, "unit": null} -->
 
