@@ -1320,7 +1320,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-g13-1"></a>
 
-- [ ] **G13.1 — Accept native model metadata and semantics**
+- [x] **G13.1 — Accept native model metadata and semantics**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

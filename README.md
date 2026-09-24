@@ -33,7 +33,7 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
 
-This task-13.08 development snapshot supports strict native `model_override`
+This G13.1 development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or
@@ -54,11 +54,13 @@ Independent edits survive; stale model requests conflict rather than overwrite.
 Task 13.08 adds [integrated model qualification](docs/MODEL-QUALIFICATION.md):
 one guarded public workflow across copied source, fresh wrapper and an isolated
 sdist-built wheel, with preserved regression ownership and recorded commands.
-Provider validation, strict executor
+**G13.1** accepts this native scope with an explicit
+[acceptance crosswalk](docs/MODEL-ACCEPTANCE.md), fresh three-mode qualification
+and whole-suite evidence. Provider validation, strict executor
 checks and first-party plugins remain pending. The package version
 stays **0.20.1** pending release qualification; the original 0.20.1 release does
-not support these fields or flags. See [structural qualification](verification/task-13.08/README.md)
-for delivered scope; prior evidence retains its original scope.
+not support these fields or flags. See [gate qualification](verification/gate-G13.1/README.md)
+for delivered scope and actual results; prior evidence retains its original scope.
 
 ## Parent-edge audit in 0.20.1
 

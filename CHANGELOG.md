@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — Native model acceptance gate (G13.1)
+
+- Accept the plugin-independent 13.01–13.08 scope through the existing guarded
+  source, fresh-wrapper and sdist-built-wheel workflow and complete regression
+  suite; record actual commands and error-path coverage rather than adding a
+  duplicate workflow or weakening inherited tests.
+- Add the acceptance crosswalk, qualified-input checks and preservation evidence,
+  and close only G13.1 with queuetie's own completion command after source checks
+  pass. No runtime, fixture, original test or package-version change.
+- Keep provider discovery/validation/trust, first-party plugins, 07.01/G07.1 and
+  the full release pending. Exact archive qualification remains a separate
+  post-packaging result.
+
 ## Unreleased — Integrated native model qualification (13.08)
 
 - Add one shared real-CLI scenario for all native structural paths, custom files,

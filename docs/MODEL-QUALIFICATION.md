@@ -4,7 +4,9 @@
 existing task semantics. It does not implement provider validation, discovery,
 trust configuration, first-party plugins, model execution, or a full release.
 The group acceptance gate **G13.1** is a separate tracker item; this task does not
-close it or the independent platform task **07.01**.
+close it or the independent platform task **07.01**. The subsequent
+[G13.1 acceptance](MODEL-ACCEPTANCE.md) reuses this workflow and records its own
+full-suite and actual-installation evidence without changing these task boundaries.
 
 ## Reproduce the public workflow
 

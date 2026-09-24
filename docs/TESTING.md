@@ -484,3 +484,19 @@ Use a fresh output directory. The second command records every scenario command
 and actual result for all three launch forms; it is focused qualification, not a
 replacement for the full suite or exact-ZIP checks above. See
 [model qualification](MODEL-QUALIFICATION.md) for boundaries and reproduction.
+
+
+## Native model acceptance gate (G13.1)
+
+The [gate crosswalk](MODEL-ACCEPTANCE.md) maps every 13.01–13.08 requirement to
+its preserved regression owner and documents the source/wrapper/sdist-built-wheel
+acceptance commands. Gate evidence checks all owned test cases against the actual
+full-suite report, unchanged qualified inputs, every real workflow phase and the
+strict generated/evidence check before invoking queuetie completion.
+
+No second native workflow or replacement regression suite is introduced by this
+gate. Existing concurrency, recovery, negative-validation, guard positive-control
+and differential-planner tests remain in the complete suite. Recorded runs and
+limitations are under `verification/gate-G13.1/`; exact-ZIP verification is adjacent
+to the delivery so it cannot invalidate its own archive hash. Only G13.1 is closed;
+07.01/G07.1, provider work and full release qualification remain independent.

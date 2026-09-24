@@ -1254,3 +1254,22 @@ Scope: structural metadata qualification only. G13.1 and other tasks are not clo
 See docs/MODEL-QUALIFICATION.md for reproduction and the regression ownership map.
 <!-- /task-completion: 13.08 cycle=0da1c9a1054447f5972b8f5da06dcc6a c8a33608667ce80d395983d709c635568e2c938bcbb348319dc0b934ce88e695 -->
 
+<a id="todo-g13-1"></a>
+## G13.1 — Accept native model metadata and semantics
+
+### Completion recorded 2026-09-23T23:22:10+00:00
+
+Canonical task: [G13.1](TASKS.md#todo-g13-1). Recorded without Git history.
+
+<!-- task-completion: G13.1 cycle=c154df7b72b144bb9ff4ef57c40bacf3 486245f2dac4022abf53c07ee1fa54b57da8b6144dc860dd424b910e5bf6ee7b -->
+Accepted G13.1: the complete native, plugin-independent model request lifecycle and scheduling contract delivered by 13.01-13.08. Reviewed every member's acceptance criteria against its preserved executable regression owner. No runtime, original test, fixture or maintained verification-tooling change was needed. Added docs/MODEL-ACCEPTANCE.md and current README/plan/testing/changelog guidance; prior implementation evidence remains unmodified.
+
+Verified optional atomic provider/spec storage, exact UTF-8 text and comment-safe serialization, whole-pair add/edit/clear with file/stdin and editor/batch/preview paths, lifecycle and archived-definition snapshots, detached raw inspection/filters/semantic comparisons, all four joint-unit agreement states, and unchanged scheduling/deferrals/selection. Preserved negative-input, historical-recovery, stale-input/alias, real cooperating-process, file-publication fault/retry and provider-independence positive-control tests. The unchanged contract corpus contains 88 fixtures (29 accepted and 59 rejected).
+
+Actual commands: python -B scripts/verify_platform.py --output verification/gate-G13.1/source-qualification --expect-python 3.13 --expect-system Linux --expect-machine x86_64; python -B scripts/verify_model_metadata.py --output verification/gate-G13.1/acceptance; python -B verification/gate-G13.1/review_gate.py; python -B -m queuetie --root <source> check --generated --strict-evidence --json. Exact interpreter paths/argv, exit codes, logs and input hashes are retained in verification/gate-G13.1/. The entire 1178-test suite passed with zero failures, errors, skips, expected failures or unexpected successes. Actual source and copied inputs were unchanged. Three-mode qualification passed (source: 140 commands, 10 phases, 19 expected nonzero exits, wrapper: 140 commands, 10 phases, 19 expected nonzero exits, wheel: 140 commands, 10 phases, 19 expected nonzero exits); fresh-wrapper bootstrap and isolated sdist-built-wheel origin/build artifacts were measured. Every real command had a fresh process-bound guard receipt; deliberately broken and missing provider candidates did not affect structural operations.
+
+All discovered test IDs have an actual passing result, including the owned cases for each of 13.01-13.08. Both qualification manifests matched the current maintained inputs immediately before completion. The strict generated/evidence check passed before this done operation. Source acceptance was run non-root (UID 1000), offline, on Linux x86-64 with CPython 3.13.5, Bash 5.2.37 and Git 2.47.3; local setuptools 82.0.1 and wheel 0.46.3 supplied build prerequisites.
+
+Only G13.1 is closed. 07.01/G07.1, provider validation/discovery/trust, the always-searched bundled provider directory, first-party codex/claude/grok/kimi/deepseek plugins, downstream integration and release gates remain pending. No model execution, credentials, live service access, macOS or Python 3.11 execution is claimed. Package version remains 0.20.1 for this development snapshot, with no old-reader compatibility guarantee. The final ZIP receives a separate exact-archive check after completion; its adjacent verification report, not this earlier note, records that outcome.
+<!-- /task-completion: G13.1 cycle=c154df7b72b144bb9ff4ef57c40bacf3 486245f2dac4022abf53c07ee1fa54b57da8b6144dc860dd424b910e5bf6ee7b -->
+

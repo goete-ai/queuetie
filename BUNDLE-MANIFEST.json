@@ -17,13 +17,13 @@
     },
     "CHANGELOG.md": {
       "mode": 420,
-      "sha256": "20cdf861b25d5857cfa929a686fb5fbaeb8842b0c31c06fcecee9e398111f505",
-      "size": 31698
+      "sha256": "9dd028f6e94c21662248570fec01af38fecae2cb28fbb226318342b6423e1c63",
+      "size": 32458
     },
     "DONE.md": {
       "mode": 420,
-      "sha256": "1385a5663d86a0b307c63f751771c033ea05a639af30e706708cd313fe2bdeb1",
-      "size": 149875
+      "sha256": "439e1a4840a7ae43bf20da00b50dc67604931b0c91785a522645c7e2e8b45ea8",
+      "size": 153586
     },
     "MANIFEST.in": {
       "mode": 420,
@@ -32,18 +32,18 @@
     },
     "README.md": {
       "mode": 420,
-      "sha256": "cced674f769d714029ee8df4a3afa10d4ed920de729a08872da74d856fa18a76",
-      "size": 33993
+      "sha256": "a51bb41fbcf87f49475434cb957ae1afee51cd57264c72c30081f93146ed4b3d",
+      "size": 34161
     },
     "TASKS.md": {
       "mode": 420,
-      "sha256": "0f931323bf729c4aab1308b151c79328e8eeaefc5ba483831c0da706072bac51",
+      "sha256": "4e7c94f667a1f3c3e896e992def6b6bac6c1c8347c7f1262453479309e7c8d02",
       "size": 188364
     },
     "TODO.md": {
       "mode": 420,
-      "sha256": "978e17222692f58b4ec890845d60f3126d022a507cf973b7b2acb5f2cc9669d8",
-      "size": 11580
+      "sha256": "f83106d0b911b9672ebb2435139bfd03e9d17d52f1dbff88b669a2af6cfdeafa",
+      "size": 11566
     },
     "ci/platforms.json": {
       "mode": 420,
@@ -125,6 +125,11 @@
       "sha256": "13b15932a24c25e2343c5f5b8c98beaae6111335a647d7aa81319474850306ff",
       "size": 9331
     },
+    "docs/MODEL-ACCEPTANCE.md": {
+      "mode": 420,
+      "sha256": "05ec43bcdb05b5217efbc012771028c074215d77e3b54ab542c4d1db0897e1fa",
+      "size": 7495
+    },
     "docs/MODEL-AUTHORING.md": {
       "mode": 420,
       "sha256": "91102e9832c8e0b54c25b99b8b27229ae541096bf1b99fed585a0507e4b0bbfe",
@@ -147,8 +152,8 @@
     },
     "docs/MODEL-OVERRIDES-PLAN.md": {
       "mode": 420,
-      "sha256": "a09d22f1c909b33139eb54acd7874ddc6031d22409b6d83e8fd75698137880f8",
-      "size": 23258
+      "sha256": "d5aa89768f32d6d0934da782192a24503d921a2ca4c6e9ed0fd060fc257a8918",
+      "size": 23354
     },
     "docs/MODEL-OVERRIDES.md": {
       "mode": 420,
@@ -162,8 +167,8 @@
     },
     "docs/MODEL-QUALIFICATION.md": {
       "mode": 420,
-      "sha256": "b451113932bcd93d1001a91ff1b70011da61851662c6b4c136524abda53305fa",
-      "size": 8763
+      "sha256": "6e3aa3e7eb7dc304118ade8bd8e31694149337087e4f9b5a9857aa186d01857e",
+      "size": 8943
     },
     "docs/MODEL-UNITS.md": {
       "mode": 420,
@@ -222,8 +227,8 @@
     },
     "docs/TESTING.md": {
       "mode": 420,
-      "sha256": "e9584f9ca15293d237327f25cc73c5b22afefabcfa8b78f7452e01db20ffc9a3",
-      "size": 28818
+      "sha256": "8bf3934e21506c84b899c7631aca5eb7bf69ded9b91765a88c11c18b0ec74ba0",
+      "size": 29746
     },
     "docs/WAITING.md": {
       "mode": 420,
@@ -562,8 +567,8 @@
     },
     "task-state.json": {
       "mode": 420,
-      "sha256": "25ee9a1c5d92d694946688a489a36b8c3b0547b36885b85f6708b4730929cce4",
-      "size": 66154
+      "sha256": "265bd346b6db428e98e9018e2298778f6939e8642e91f1c848465e3b82c590df",
+      "size": 66484
     },
     "tests/batch_scenario.py": {
       "mode": 420,
@@ -6344,6 +6349,371 @@
       "mode": 420,
       "sha256": "4c83dee702eda27c314132792f716eb84c68d904cea70d1336f275a6f21a397e",
       "size": 45890
+    },
+    "verification/gate-G13.1/README.md": {
+      "mode": 420,
+      "sha256": "c043e42a2d7925fdd7e64edaf045fc6ec286c561264ba70375e11be15512c339",
+      "size": 7848
+    },
+    "verification/gate-G13.1/RUN-NOTES.md": {
+      "mode": 420,
+      "sha256": "6b7c37e1d97c6d9ecc255ea555dbda3d269b257668425bfe4fe9b8885e1b7f34",
+      "size": 4010
+    },
+    "verification/gate-G13.1/acceptance-launch.json": {
+      "mode": 420,
+      "sha256": "b351e4d2a66d337573bdeaacb79dd8d78a424f95515947e200a772a3cd144d1b",
+      "size": 286
+    },
+    "verification/gate-G13.1/acceptance-review.command.json": {
+      "mode": 420,
+      "sha256": "adad32269a978a982bc6997bbd464efeab44744c7394cd07410b54e3a5e55c2b",
+      "size": 650
+    },
+    "verification/gate-G13.1/acceptance-review.json": {
+      "mode": 384,
+      "sha256": "3ae6499e806bf4ad8ae4f0ab8f9ed4e7a0dc7bb5499d1b3a90ae99bb09c95adc",
+      "size": 38305
+    },
+    "verification/gate-G13.1/acceptance-review.log": {
+      "mode": 420,
+      "sha256": "c27862d947278aba0b2fdbc8acc209b5ee6681e380aea16fb55e548eddc18209",
+      "size": 2674
+    },
+    "verification/gate-G13.1/acceptance-supervisor.log": {
+      "mode": 420,
+      "sha256": "4339ee4410553aacbceeeb07a811a5f458d29574cd638fd71281da532130eb65",
+      "size": 4507
+    },
+    "verification/gate-G13.1/acceptance.command.json": {
+      "mode": 420,
+      "sha256": "e5a285a0c421e1fc4d9560ce1cb70b86d458a96ff287020dc5616919eec69ef8",
+      "size": 694
+    },
+    "verification/gate-G13.1/acceptance.log": {
+      "mode": 420,
+      "sha256": "7cf531f86c1697f22caf2e54a438e112cb9a7c66d1a35b0568eb0861a2731d60",
+      "size": 3812
+    },
+    "verification/gate-G13.1/acceptance/build-sdist.log": {
+      "mode": 420,
+      "sha256": "07ef7009e7b33c5fc2209b77c8e6a894c26de4ec3752db07c1572ce51f458deb",
+      "size": 16028
+    },
+    "verification/gate-G13.1/acceptance/build-wheel.log": {
+      "mode": 420,
+      "sha256": "c120d615ed63a78609ce31444fcecacff237255188b1cd65302650acf1c64fa5",
+      "size": 10172
+    },
+    "verification/gate-G13.1/acceptance/create-venv.log": {
+      "mode": 420,
+      "sha256": "166201a6113c6ed98020c9c7c871b0d651dfbd0a63db0823deba0f337a7f9606",
+      "size": 146
+    },
+    "verification/gate-G13.1/acceptance/inputs.json": {
+      "mode": 384,
+      "sha256": "aad32106172d6ff40af5a87abcc12c53eb617c0d1e7a35210bc9c4bbc09bad77",
+      "size": 35743
+    },
+    "verification/gate-G13.1/acceptance/install-wheel.log": {
+      "mode": 420,
+      "sha256": "4ba0c2d8e86f5926c79ef8d6183f8a209a09aeb1662d76549b70a876f6592005",
+      "size": 434
+    },
+    "verification/gate-G13.1/acceptance/installed-origin.log": {
+      "mode": 420,
+      "sha256": "b149e3ebbce4439d3b09af3d2466b5171183b44073eaf58bc76eff2202bc5d05",
+      "size": 679
+    },
+    "verification/gate-G13.1/acceptance/result.json": {
+      "mode": 384,
+      "sha256": "2d8a8663fb855e261628131120f3861768f923d2925e8d1a65759c014f5439ce",
+      "size": 6915
+    },
+    "verification/gate-G13.1/acceptance/source.json": {
+      "mode": 420,
+      "sha256": "6c495a7d9f6c3b15ab5b91cafe2de5dd9d0b43d4572f093e23888c565f03d188",
+      "size": 414432
+    },
+    "verification/gate-G13.1/acceptance/wheel.json": {
+      "mode": 420,
+      "sha256": "02a86f34ddd456f59c5c084062d08736082dfc4d46792ab2f4703dd163d47fc4",
+      "size": 417619
+    },
+    "verification/gate-G13.1/acceptance/wrapper.json": {
+      "mode": 420,
+      "sha256": "b025d471fcde0b240350ffbb6f602c2a03fe7a068235d92480963caa2870f6c2",
+      "size": 416589
+    },
+    "verification/gate-G13.1/audit_preservation.py": {
+      "mode": 420,
+      "sha256": "016cf79032d8040f61c1cdc670182b7c07aa1c2553762e1bcafd9f0c700ccb28",
+      "size": 4884
+    },
+    "verification/gate-G13.1/check-after.json": {
+      "mode": 384,
+      "sha256": "d8ee0820ef3af6a2bcead0a85b0f5aecf6b3d808861ae803ba9b460d0f162b35",
+      "size": 339
+    },
+    "verification/gate-G13.1/check-before.json": {
+      "mode": 384,
+      "sha256": "db9ed7c85c80df35665086e599b8eb9e1f134f9c24e185097df53cf1a853340f",
+      "size": 339
+    },
+    "verification/gate-G13.1/check-final.json": {
+      "mode": 384,
+      "sha256": "d8ee0820ef3af6a2bcead0a85b0f5aecf6b3d808861ae803ba9b460d0f162b35",
+      "size": 339
+    },
+    "verification/gate-G13.1/command_supervisor.py": {
+      "mode": 420,
+      "sha256": "b349c6d50129c735e2f09bc42005dd641ba753a789b2b3659934a947fdb5a644",
+      "size": 1595
+    },
+    "verification/gate-G13.1/complete_gate.initial.py": {
+      "mode": 420,
+      "sha256": "5d973e4561a0214096999f54841583f896b3c048246b2b1abe51bb9b521c17cd",
+      "size": 6838
+    },
+    "verification/gate-G13.1/complete_gate.py": {
+      "mode": 420,
+      "sha256": "b910870ab5eac183d08acf1c4d5c742c68a8aa90780bac655b2d268a588702dc",
+      "size": 6930
+    },
+    "verification/gate-G13.1/completion-message.md": {
+      "mode": 420,
+      "sha256": "486245f2dac4022abf53c07ee1fa54b57da8b6144dc860dd424b910e5bf6ee7b",
+      "size": 3228
+    },
+    "verification/gate-G13.1/completion-result.json": {
+      "mode": 384,
+      "sha256": "82bd538405a3764c550e148e5b872eff5dce37c74995f050ba53b7fde6416e9f",
+      "size": 200
+    },
+    "verification/gate-G13.1/documentation.patch": {
+      "mode": 420,
+      "sha256": "634731c04ed36a29d642506066e011cd44a993c22a8ec9c53a7a27fd935c1141",
+      "size": 13490
+    },
+    "verification/gate-G13.1/environment.json": {
+      "mode": 384,
+      "sha256": "c066b831becf10c05a3ff555cb31019848fcbf1d4bf61bb0f004f7d47d9a82f2",
+      "size": 695
+    },
+    "verification/gate-G13.1/gate-after.json": {
+      "mode": 384,
+      "sha256": "441e2341eb6f4e7c7f47348a133d99cd587ed914cd8743d4bfcc80b3622f16a8",
+      "size": 3188
+    },
+    "verification/gate-G13.1/gate-before.json": {
+      "mode": 384,
+      "sha256": "28430c67d1b53ebadaaf6ff87c1d53d95aeff57db71ec61e63b82fdeba9e0f78",
+      "size": 3193
+    },
+    "verification/gate-G13.1/gate-final.json": {
+      "mode": 384,
+      "sha256": "441e2341eb6f4e7c7f47348a133d99cd587ed914cd8743d4bfcc80b3622f16a8",
+      "size": 3188
+    },
+    "verification/gate-G13.1/input-maintained-manifest.json": {
+      "mode": 384,
+      "sha256": "fbd79ccbb83dac5c3799b6bd9750047849a8109df7b841c6e908e91e8d1dd069",
+      "size": 35590
+    },
+    "verification/gate-G13.1/input-manifest-validation.json": {
+      "mode": 384,
+      "sha256": "100b5d708790b5576f6d576cfa32cfbbadeb2d42ad1e3ed59f0caa1691cfbbea",
+      "size": 244
+    },
+    "verification/gate-G13.1/next-recommendation.txt": {
+      "mode": 420,
+      "sha256": "a89c0cddb767b7420c3329722cdbaf11c3cec03381c0a1a906a3aced49292d78",
+      "size": 6
+    },
+    "verification/gate-G13.1/plan-after.json": {
+      "mode": 384,
+      "sha256": "41f008d37369a101b3d60f45732425fc4d464e6148d5c845e26409f75d093f0a",
+      "size": 10489
+    },
+    "verification/gate-G13.1/platform-07.01-after.json": {
+      "mode": 384,
+      "sha256": "74113d4714eeebd2bb3e23da63467ba13a566ab7b7ca3416007391ddf667f0ba",
+      "size": 4107
+    },
+    "verification/gate-G13.1/platform-07.01-before.json": {
+      "mode": 384,
+      "sha256": "74113d4714eeebd2bb3e23da63467ba13a566ab7b7ca3416007391ddf667f0ba",
+      "size": 4107
+    },
+    "verification/gate-G13.1/platform-G07.1-after.json": {
+      "mode": 384,
+      "sha256": "9d709dbaf7e04d07555ad6571d361af811dfeac80256dbcbd50989a6ea9e8281",
+      "size": 3784
+    },
+    "verification/gate-G13.1/platform-G07.1-before.json": {
+      "mode": 384,
+      "sha256": "9d709dbaf7e04d07555ad6571d361af811dfeac80256dbcbd50989a6ea9e8281",
+      "size": 3784
+    },
+    "verification/gate-G13.1/post-completion-commands.json": {
+      "mode": 384,
+      "sha256": "f904ec54b2560293fbb1da774f20ba73da277cb932317251baf3d846dc25b30c",
+      "size": 53051
+    },
+    "verification/gate-G13.1/post-completion-result.json": {
+      "mode": 384,
+      "sha256": "a3a803def4a872a6bb6bec272e3e0859c6b91e0cb43bcfe509f07704dc49eb8c",
+      "size": 272
+    },
+    "verification/gate-G13.1/post-completion.command.json": {
+      "mode": 420,
+      "sha256": "0027f0e99067ac01941fff1c1cd87a13de3e41370e99c5641ba79ed407a1254b",
+      "size": 659
+    },
+    "verification/gate-G13.1/post-completion.log": {
+      "mode": 420,
+      "sha256": "4a586ddf135a01c5052a1c0716f73ab1c327bce0777cad241969306b81d7040f",
+      "size": 81
+    },
+    "verification/gate-G13.1/post_completion_checks.py": {
+      "mode": 420,
+      "sha256": "397084f285f925d8b5f609c8a2c601b1d99ab690429142f07eb75dc94fd527b4",
+      "size": 2163
+    },
+    "verification/gate-G13.1/pre-completion-check.json": {
+      "mode": 384,
+      "sha256": "db9ed7c85c80df35665086e599b8eb9e1f134f9c24e185097df53cf1a853340f",
+      "size": 339
+    },
+    "verification/gate-G13.1/pre-completion-status.json": {
+      "mode": 384,
+      "sha256": "fe338f5e5b6df039bf3545fa85ea89678d862bcb311a64f5fc94b72449706e8d",
+      "size": 3193
+    },
+    "verification/gate-G13.1/pre-packaging-manifest.json": {
+      "mode": 384,
+      "sha256": "a16e5ed4b0eef53a1348f281f32cd44e8683009b9fda5b06d477e3bc5d1ff30c",
+      "size": 35743
+    },
+    "verification/gate-G13.1/preservation-final.json": {
+      "mode": 384,
+      "sha256": "037c3ddd4a0ab4ea650f774968e409d243eca7648dfe3d66e31c23f230802943",
+      "size": 5151
+    },
+    "verification/gate-G13.1/preservation.command.json": {
+      "mode": 420,
+      "sha256": "36bea4ebb29d2e8924b4839ac46d54012ab08bc80aee5139946a0d16883d0e16",
+      "size": 701
+    },
+    "verification/gate-G13.1/preservation.json": {
+      "mode": 384,
+      "sha256": "a1bd37d1101e5dcfcd4da0ba995299002a232bc10880dad8dfb7f262a73a70a1",
+      "size": 4298
+    },
+    "verification/gate-G13.1/preservation.log": {
+      "mode": 420,
+      "sha256": "3cd8381e5fed9f25d4020a18c657f3d6ef5c86bd01574b7438d371783351374e",
+      "size": 1201
+    },
+    "verification/gate-G13.1/review_gate.py": {
+      "mode": 420,
+      "sha256": "a597c3745923264e7a8bd0ec3ae33434a1e9b9b10524e2bcb7dc933c8b720db3",
+      "size": 6687
+    },
+    "verification/gate-G13.1/selected.json": {
+      "mode": 384,
+      "sha256": "c633b171e98bc65b6cda48601c60a370c70b4f528c9ca075d48b8d89a76d1dec",
+      "size": 502
+    },
+    "verification/gate-G13.1/sequence-after.json": {
+      "mode": 384,
+      "sha256": "0b9743c9bc5211439cca9159f88ee3b9118dd581d20f9865f545820aff7ebb44",
+      "size": 25006
+    },
+    "verification/gate-G13.1/sequence-before.json": {
+      "mode": 384,
+      "sha256": "bd67f463595f152a6b364931a11532edee54e0f45f079a821112ec8064a34ee5",
+      "size": 25015
+    },
+    "verification/gate-G13.1/sequence-final.json": {
+      "mode": 384,
+      "sha256": "0b9743c9bc5211439cca9159f88ee3b9118dd581d20f9865f545820aff7ebb44",
+      "size": 25006
+    },
+    "verification/gate-G13.1/source-qualification-launch.json": {
+      "mode": 420,
+      "sha256": "77b11afefa46d857a4a11c97561d1a828cb2d21b9842cc669595ec3f05796861",
+      "size": 407
+    },
+    "verification/gate-G13.1/source-qualification-supervisor.log": {
+      "mode": 420,
+      "sha256": "d807781e04c0ef60263e00ee5c6b86742805bae7f6add9ad36ffb711fd3c6dbc",
+      "size": 1446
+    },
+    "verification/gate-G13.1/source-qualification.command.json": {
+      "mode": 420,
+      "sha256": "2581156ac7b9b2c0a32639d05a8ebb492a562aa8efd500121ab38e66d1b20356",
+      "size": 813
+    },
+    "verification/gate-G13.1/source-qualification.log": {
+      "mode": 420,
+      "sha256": "126a9c1347dae3bbfdeda0bac40595c1ec365adc88cee8b286b601aaefda73a2",
+      "size": 632
+    },
+    "verification/gate-G13.1/source-qualification/inputs.json": {
+      "mode": 384,
+      "sha256": "aad32106172d6ff40af5a87abcc12c53eb617c0d1e7a35210bc9c4bbc09bad77",
+      "size": 35743
+    },
+    "verification/gate-G13.1/source-qualification/result.json": {
+      "mode": 384,
+      "sha256": "1b6279f248677d214e3cab941082d96fe0f0bbaa52c8f7787f43b278176eab26",
+      "size": 188992
+    },
+    "verification/gate-G13.1/source-qualification/unittest.json": {
+      "mode": 384,
+      "sha256": "fd5edea57c297b144d8a937c25f16226b6994845d55a64879eb76a7a816eedd1",
+      "size": 177859
+    },
+    "verification/gate-G13.1/source-qualification/unittest.log": {
+      "mode": 420,
+      "sha256": "d83ebe57a66f633669dd8d28c372e2b4cb36d59b5d3076eea034878ab015f162",
+      "size": 196053
+    },
+    "verification/gate-G13.1/start_gate.py": {
+      "mode": 420,
+      "sha256": "fd77f6f84f208694acf73d87b69c02f0eb975b9550c1c54b80875ca09a26e571",
+      "size": 1422
+    },
+    "verification/gate-G13.1/tracker-completion-commands.json": {
+      "mode": 384,
+      "sha256": "6bf762696299ad17099f1b8d3b3c61ec21cdcedaab11246993a6f1b750cbf3cd",
+      "size": 46665
+    },
+    "verification/gate-G13.1/tracker-completion.command.json": {
+      "mode": 420,
+      "sha256": "0da4f0985145aa41a002f5a1aa2ddc158ab088854257369f7a4fafd6e77a9bcb",
+      "size": 653
+    },
+    "verification/gate-G13.1/tracker-completion.log": {
+      "mode": 420,
+      "sha256": "b5f97d9d1db9c84d11f5e3dfbc959d343329ef72b5680a21e13e17aadb3cbf4b",
+      "size": 1234
+    },
+    "verification/gate-G13.1/tracker-start-commands.json": {
+      "mode": 384,
+      "sha256": "5a4152c9f3cc863c8de1c59b3c4b857a7a0bce34e02da4ed74dbb750afeb292a",
+      "size": 32748
+    },
+    "verification/gate-G13.1/tracker-start.command.json": {
+      "mode": 420,
+      "sha256": "2084185cbd5a3cb9625fe077cf21c0bf9e7e533b39f425b2886fda699929b75f",
+      "size": 645
+    },
+    "verification/gate-G13.1/tracker-start.log": {
+      "mode": 420,
+      "sha256": "3190b6ad70761c5338798b9f7cb171510c9dbd4018f04f8afb94d68702c269d3",
+      "size": 66
     },
     "verification/gate-refinements.log": {
       "mode": 420,

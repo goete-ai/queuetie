@@ -25,7 +25,8 @@ scheduling/deferrals/selection unchanged.
 Task **13.08** adds [integrated structural qualification](MODEL-QUALIFICATION.md)
 through the same source/wrapper/sdist-built-wheel workflow with broken provider
 candidates, per-invocation guards and explicit regression ownership. The native
-acceptance gate G13.1 remains a separate task.
+[acceptance gate G13.1](MODEL-ACCEPTANCE.md) accepts this group using recorded
+three-mode execution, complete regression results and explicit scope limits.
 The package version remains **0.20.1** pending release qualification; provider
 validation, model-resolution commands and strict executor checks are not yet available. Individual status and evidence
 belong to TASKS and DONE, not a second roadmap database. Existing completion
@@ -60,7 +61,7 @@ registry. The integrated gate depends on every provider gate. Dependencies form 
 validated acyclic graph, including the automatic group-gate dependencies.
 
 Inspect the live model-overrides sequence; [13.08](../TASKS.md#todo-13-08)
-qualifies the structural deliverables before the separate G13.1 acceptance gate. Existing release sequence
+qualifies the structural deliverables consumed by G13.1 acceptance. Existing release sequence
 07.01/G07.1 remains pending and is not reordered, reopened, completed or made a
 prerequisite of independent feature implementation. A global strict `next` may
 still encounter that older blocked sequence; use a named sequence for focused
