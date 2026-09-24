@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 58.
+**Remaining required tasks:** 57.
 **Excluded optional tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -17,16 +17,16 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [15.01](TASKS.md#todo-15-01) — Always discover the bundled source and installed plugin directory (ready now).
-2. [15.02](TASKS.md#todo-15-02) — Discover configured user and project file providers without importing (after earlier forecast work).
-3. [15.03](TASKS.md#todo-15-03) — Discover installed entry-point providers in the active interpreter (after earlier forecast work).
-4. [15.04](TASKS.md#todo-15-04) — Resolve duplicate provider registrations through explicit bindings (after earlier forecast work).
-5. [15.05](TASKS.md#todo-15-05) — Approve revoke and fingerprint external plugin trust safely (after earlier forecast work).
-6. [15.06](TASKS.md#todo-15-06) — Validate provider configuration and user-controlled execution policy (after earlier forecast work).
-7. [14.05](TASKS.md#todo-14-05) — Resolve providers lazily with complete provenance and failure reasons (after earlier forecast work).
-8. [14.06](TASKS.md#todo-14-06) — Deduplicate deterministic resolution within coherent invocations (after earlier forecast work).
-9. [14.07](TASKS.md#todo-14-07) — Ship plugin conformance tooling and two genuinely different examples (after earlier forecast work).
-10. [15.07](TASKS.md#todo-15-07) — Expose provider discovery inspection checks and trust administration (after earlier forecast work).
+1. [15.02](TASKS.md#todo-15-02) — Discover configured user and project file providers without importing (ready now).
+2. [15.03](TASKS.md#todo-15-03) — Discover installed entry-point providers in the active interpreter (after earlier forecast work).
+3. [15.04](TASKS.md#todo-15-04) — Resolve duplicate provider registrations through explicit bindings (after earlier forecast work).
+4. [15.05](TASKS.md#todo-15-05) — Approve revoke and fingerprint external plugin trust safely (after earlier forecast work).
+5. [15.06](TASKS.md#todo-15-06) — Validate provider configuration and user-controlled execution policy (after earlier forecast work).
+6. [14.05](TASKS.md#todo-14-05) — Resolve providers lazily with complete provenance and failure reasons (after earlier forecast work).
+7. [14.06](TASKS.md#todo-14-06) — Deduplicate deterministic resolution within coherent invocations (after earlier forecast work).
+8. [14.07](TASKS.md#todo-14-07) — Ship plugin conformance tooling and two genuinely different examples (after earlier forecast work).
+9. [15.07](TASKS.md#todo-15-07) — Expose provider discovery inspection checks and trust administration (after earlier forecast work).
+10. [15.08](TASKS.md#todo-15-08) — Qualify bundled-root invariants and safe discovery across installations (after earlier forecast work).
 
 ## Deferrals
 
@@ -133,9 +133,8 @@ No remaining items.
 
 ### provider-discovery — Always-present bundled discovery and explicit trust
 
-0/9 complete.
+1/9 complete.
 
-- [15.01](TASKS.md#todo-15-01) — Always discover the bundled source and installed plugin directory
 - [15.02](TASKS.md#todo-15-02) — Discover configured user and project file providers without importing
 - [15.03](TASKS.md#todo-15-03) — Discover installed entry-point providers in the active interpreter
 - [15.04](TASKS.md#todo-15-04) — Resolve duplicate provider registrations through explicit bindings

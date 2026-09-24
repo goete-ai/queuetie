@@ -558,3 +558,23 @@ deferred without global handler or subreaper changes. Other parents own orphan
 reaping; escaped groups are not claimed as controlled. See
 [resource policy](PROVIDER-LIMITS.md) for the tested limits and remaining registry
 and CLI ownership. The prior publication/snapshot guarantees are unchanged.
+
+
+## Mandatory bundled provider discovery (15.01)
+
+`provider_discovery.py` is an explicit metadata-only boundary. Its private runtime
+module anchor supplies the required `provider_plugins/` root unconditionally;
+caller roots cannot remove it or declare themselves bundled. It does not import
+the provider package/initializer, inspect provider source, discover entry points,
+read provider configuration, grant approval, select candidates or invoke workers.
+No existing tracker command imports or calls this service automatically.
+
+Immutable root/candidate/issue records preserve disabled visibility, deterministic
+location identities and detached JSON-ready views. POSIX directory descriptors,
+no-follow stats and post-scan identity checks reject unsafe roots and observed
+replacement. Failed/incomplete scans do not expose partial candidate lists.
+Additional explicit absolute roots are untrusted low-level inputs; their complete
+user/project location and deduplication policy belongs to 15.02. Bundled origin
+assumes a trusted running installation and is neither a content fingerprint nor
+permission to execute a candidate. See [discovery](PROVIDER-DISCOVERY.md) for the
+callable contract, failure observations, supported layouts and test ownership.

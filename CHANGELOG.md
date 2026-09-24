@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — Mandatory bundled provider discovery (15.01)
+
+- Establish the installation-owned `queuetie/provider_plugins` package and an
+  explicit metadata-only service anchored to the running module, never CWD,
+  project/launcher path, configuration, environment or plugin module imports.
+- Always include the required root, even empty/missing/unsafe; retain disabled
+  candidates with immutable location identity and detached reporting. Explicit
+  absolute extra roots cannot replace bundled discovery or gain bundled trust.
+- Enumerate regular safe-named `.py` files without reading/importing source or
+  package initializers. Report unsafe entries and incomplete scans, pin directory
+  handles, reject observed root replacement, and close descriptors on all paths.
+- Qualify relocated/symlinked source, fresh/reused wrapper, actual offline
+  editable installation and the sdist-built wheel with broken candidates and
+  untrusted project lookalikes. No provider placeholder, CLI/config policy,
+  worker integration, runtime dependency or declared-version change.
+
 ## Unreleased — Bounded provider workers and cancellation (14.04)
 
 - Capture validated user ceilings and project-only tightening for the complete

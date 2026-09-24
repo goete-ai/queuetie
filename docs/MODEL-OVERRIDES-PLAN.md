@@ -12,6 +12,14 @@ workers](PROVIDER-WORKERS.md) with explicit caller approval, separate streams an
 bound handshakes/results. Task 14.04 supplies [bounded worker policy and cleanup](PROVIDER-LIMITS.md).
 Discovery/trust, full provenance and model CLI integration remain with their later owners.
 
+Task **15.01** supplies [mandatory bundled discovery](PROVIDER-DISCOVERY.md)
+and the conventional `src/queuetie/provider_plugins/` package. Its explicit
+metadata-only service always reports the installation root and keeps disabled
+candidates visible without imports. Additional captured absolute roots are an
+untrusted composition seam only; automatic external location policy, entry
+points, selection, stored trust and configuration remain 15.02–15.07. There are
+no first-party placeholder implementations or new provider CLI commands.
+
 **Status: accepted scope; implementation proceeds through the live tracker.**
 The backlog comprises 11 sequences, 58 implementation items and 11 acceptance
 gates in the [TASKS catalogue](../TASKS.md). Task 13.01 supplies the normative

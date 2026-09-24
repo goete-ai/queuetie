@@ -191,6 +191,21 @@ class DistributionTests(unittest.TestCase):
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/provider_limits.py', archive.namelist())
 
+            # 15.01: mandatory package-relative discovery in the actual installed
+            # wheel, no source PYTHONPATH, and no import even of package __init__.
+            from provider_discovery_scenario import run_scenario as provider_discovery_scenario
+            discovered = provider_discovery_scenario(python, root / 'provider discovery acceptance',
+                package_directory=Path(location.strip()).parent, env=env)
+            self.assertTrue(discovered['passed'])
+            self.assertTrue(discovered['ordinary_cli_provider_free'])
+            self.assertTrue(discovered['import_guard_positive_control'])
+            self.assertTrue(discovered['fixtures_restored'])
+            self.assertIn(str(environment), discovered['origin'])
+            self.assertNotIn(str(SOURCE), discovered['origin'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/provider_discovery.py', archive.namelist())
+                self.assertIn('queuetie/provider_plugins/__init__.py', archive.namelist())
+
             # 13.02: exercise native storage through the actual sdist-built wheel,
             # with no source PYTHONPATH or installed provider dependency.
             from model_override_storage_scenario import run_scenario as model_storage_scenario

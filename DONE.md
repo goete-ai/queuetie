@@ -1365,3 +1365,28 @@ Before completion the full source suite passed 1351 tests, with zero failures, e
 Only 14.04 is completed. All earlier task definitions, journal bytes, completion records, fixtures and verification evidence are preserved. The package version remains 0.20.1. Commands, test records and preservation checks are in verification/task-14.04/. Exact final archive testing follows completion and is reported separately, not preclaimed here.
 <!-- /task-completion: 14.04 cycle=ff8174ea6f5e4fee9e23e8ad6bb8e4d1 655662cc1585b1c83dbd4d1bcd7729771fea754f987cfc52c915f10455c99e41 -->
 
+<a id="todo-15-01"></a>
+## 15.01 — Always discover the bundled source and installed plugin directory
+
+### Completion recorded 2026-09-24T04:45:00+00:00
+
+Canonical task: [15.01](TASKS.md#todo-15-01). Recorded without Git history.
+
+<!-- task-completion: 15.01 cycle=a075f76cc3ef4711b824a2e207f59cec 8a85f0a33a0be904e66aee9f3ba60d045a5f286cf64b0b205f9d8ccda0485e47 -->
+Implemented 15.01: unconditional installation-relative, metadata-only bundled provider discovery.
+
+Established src/queuetie/provider_plugins/ as a normal first-party package with an import-free initializer and no placeholder provider implementations. The explicit provider_discovery service captures the running module's resolved package location and always includes that required root, independent of CWD, --root/project paths, launcher aliases, HOME/XDG/environment settings, mutable plugin-module paths, absent configuration or extra roots. There is no switch or argument that removes/replaces bundled discovery. Empty, missing, unsafe and unavailable roots remain visible; missing is not reported as empty success and does not trigger project fallback.
+
+Discovery lists ordinary non-symlink files with safe native provider-id .py names, without importing the provider package or initializer, reading candidate source, validating interfaces, enumerating installed entry points, granting approval or executing workers. Invalid syntax, missing optional dependencies, missing exports and import-time prints/exceptions remain candidates rather than executing during inspection. Disabled providers remain visible with unchanged location identities and origin classification.
+
+Added immutable root/candidate/issue snapshots and detached JSON-ready reports with deterministic ordering. Explicit already-captured absolute extra roots are a low-level untrusted composition seam; they cannot replace the bundled root, shadow it by implicit precedence or acquire bundled classification through project lookalikes. Candidate IDs identify source kind and absolute location, not code contents, signatures, plugin versions or approval. XDG/project path expansion and comprehensive resolved external-candidate policy remain 15.02; entry points, selection, trust, configuration and CLI administration remain later tasks.
+
+Pinned POSIX directory handles, no-follow metadata checks and post-scan root/parent identity checks refuse symlink/special roots and observed namespace replacement. Partial failed scans publish no partial candidate list; unaffected roots remain inspectable. Candidate symlinks, FIFOs, sockets and directories are skipped with issues, never read or followed. All descriptors are closed. This is an observation boundary, not an atomic filesystem snapshot, code-integrity signature or security sandbox. Installation-owned classification assumes the running installation is trusted; executable code must still be captured/revalidated by the later approval/load boundary.
+
+Added 34 test methods (30 focused and four installation tests), plus additive sdist-built installed-wheel checks. The shared six-case scenario runs under relocated source, symlinked source, a fresh/reused wrapper, an actual offline editable installation and the isolated installed wheel. It covers arbitrary Unicode/space locations, no project, --root elsewhere, broken initializers/candidates, disabled visibility, explicit extra roots, malicious project lookalikes and empty/missing bundled directories. A positive-control import verifies the no-import guard. Temporary installation fixtures are restored. All original runtime modules, fixtures and maintained scripts are unchanged; no inherited test/assertion is removed or weakened. The public guide is docs/PROVIDER-DISCOVERY.md.
+
+Before completion, the unchanged baseline passed all 1351 tests and the full updated source suite passed all 1385 tests, with zero failures, errors, skips, expected failures or unexpected successes. All 34 focused discovery tests and both documentation tests passed. Testing ran non-root, offline on Linux x86-64 with CPython 3.13.5, setuptools 82.0.1 and its vendored wheel 0.46.3. A setup-time lookup for a separately installed wheel distribution was corrected to use the existing vendored backend; no source/test workaround or dependency download was needed. Python 3.11 grammar was checked, but that interpreter and macOS were not executed.
+
+Only 15.01 is completed. Prior task definitions, journal bytes, completion records, source/tests/fixtures and verification history are preserved. The declared package version remains 0.20.1. First-party plugins, provider CLI/configuration, registry selection and trust integration remain pending. Commands, reports and preservation checks are retained in verification/task-15.01/. Exact final archive verification follows packaging and is reported separately, not preclaimed by this completion.
+<!-- /task-completion: 15.01 cycle=a075f76cc3ef4711b824a2e207f59cec 8a85f0a33a0be904e66aee9f3ba60d045a5f286cf64b0b205f9d8ccda0485e47 -->
+

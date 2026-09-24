@@ -583,3 +583,22 @@ TERM-ignoring descendants, leader-before-child exit, leftovers after success,
 flooding, interruption and an intentionally escaped child cleaned up by the test.
 Only its disposable Linux supervisor enables subreaping; production never changes
 the caller's reaping policy. See [limits](PROVIDER-LIMITS.md) for exact OS limitations.
+
+
+## Mandatory bundled provider discovery (15.01)
+
+`test_provider_discovery.py` checks package-relative mandatory roots, disabled
+visibility, exact immutable/detached location records, deterministic explicit-root
+composition, missing/unsafe/unreadable roots, no candidate source reads/imports,
+safe file names, symlinks/FIFOs/sockets, mid-scan failure/replacement and descriptor
+cleanup. Broken source, missing dependencies and poisoned initializers remain
+metadata rather than errors from executing them.
+
+`provider_discovery_scenario.py` is shared across relocated and symlinked source,
+a fresh/reused wrapper, actual offline editable installation, and the existing
+sdist-built isolated wheel test. It exercises six cases, a positively checked
+import guard, `--root` elsewhere, disabled candidates, untrusted lookalikes,
+empty/missing roots and restoration of all temporary installation fixtures.
+`test_distribution.py` additionally asserts the conventional package is shipped.
+The implementation adds no production providers or provider CLI commands.
+See [bundled discovery](PROVIDER-DISCOVERY.md) for reproduction and boundaries.

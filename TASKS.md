@@ -1484,7 +1484,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-15-01"></a>
 
-- [ ] **15.01 — Always discover the bundled source and installed plugin directory**
+- [x] **15.01 — Always discover the bundled source and installed plugin directory**
 
 <!-- task: {"requires": ["14.01"], "after": [], "priority": 100, "unit": null} -->
 
