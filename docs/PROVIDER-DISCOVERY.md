@@ -185,3 +185,10 @@ requirements. Standard-library reference:
 [POSIX directory and no-follow APIs](https://docs.python.org/3.11/library/os.html).
 Packaging references: [src package discovery](https://setuptools.pypa.io/en/latest/userguide/package_discovery.html)
 and [editable installations](https://setuptools.pypa.io/en/latest/userguide/development_mode.html).
+
+## Native configuration adapter (15.06)
+
+[Captured native settings](PROVIDER-CONFIGURATION.md) now supply optional user/project
+file locations and entry-point switches while keeping this bundled root mandatory.
+The adapter neither reads provider source nor grants authority. Public provider
+commands remain 15.07.

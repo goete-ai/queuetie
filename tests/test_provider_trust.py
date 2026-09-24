@@ -1,541 +1,479 @@
-"""15.05: review, pin, revoke and execute exactly approved provider artifacts."""
-from dataclasses import replace
+"""15.05: reviewed byte identity, user authority and real worker boundaries."""
+from __future__ import annotations
+import dataclasses
 import hashlib
+import importlib
 import json
+import multiprocessing
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from unittest.mock import patch
 
-from queuetie.provider_discovery import discover_providers
-from queuetie.provider_entry_points import capture_entry_points
-from queuetie.provider_registry import build_provider_registry, ProviderBinding, ProviderSelectionError
-from queuetie.provider_artifacts import capture_provider_artifact, ArtifactFile
-from queuetie.provider_trust import (ProviderTrustStore, ProviderTrustError,
-    review_user_directory, user_trust_directory)
-from queuetie.provider_authorization import execute_authorized_provider
+from queuetie import provider_artifacts as artifacts
+from queuetie import provider_trust as trust
+from queuetie import provider_discovery as discovery
+from queuetie import provider_entry_points as ep
+from queuetie.provider_registry import build_provider_registry
 from queuetie.provider_worker import execute_provider
-from queuetie import provider_artifacts as artifacts, provider_authorization as authorization
+from queuetie.provider_worker_protocol import WorkerTarget
 from test_provider_worker import source
 
-PAIR = {'provider': 'fixture', 'spec': '\ufeff  café 🧠\r\n\t${HOME}\x1b\u202e'}
+PAIR = {'provider': 'example', 'spec': '\ufeff  Ω\r\n${HOME}\x1b\u202e'}
+
+
+def capture(root, project=None, provider='example'):
+    candidates = build_provider_registry(discovery.discover_providers(additional_roots=[root])).candidates
+    candidate, = [c for c in candidates if c.provider_id == provider and c.source == 'file']
+    return artifacts.capture_artifact(candidate, project_root=project)
+
+
+def concurrent_approval(root, project, state, provider):
+    trust.UserTrustStore(Path(state), Path(project)).approve(capture(Path(root), Path(project), provider))
 
 
 class ProviderTrustTests(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory(prefix='queuetie trust Ω ')
-        self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name).resolve()
-        self.project = self.root/'project'; self.project.mkdir()
-        self.providers = self.project/'providers'; self.providers.mkdir()
-        self.path = self.providers/'fixture.py'; self.path.write_text(source(), encoding='utf-8')
-        self.store = ProviderTrustStore(self.root/'user-state', project_root=self.project)
+        self.tmp = tempfile.TemporaryDirectory(prefix='qt trust Ω ')
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name).resolve()
+        self.project = self.root / 'project'; self.project.mkdir(mode=0o700)
+        self.plugins = self.project / 'providers'; self.plugins.mkdir(mode=0o700)
+        self.user = self.root / 'user'; self.user.mkdir(mode=0o700)
+        self.state = self.user / 'state'
+        self.store = trust.UserTrustStore(self.state, self.project)
+        self.plugin = self.plugins / 'example.py'
+        self.write(self.plugin, source(provider='example'))
 
-    def candidate(self, root=None, provider='fixture', installed=None):
-        self.discovery = discover_providers(additional_roots=[root or self.providers], entry_points=installed)
-        return next(c for c in build_provider_registry(self.discovery).candidates
-                    if c.provider_id == provider and (installed is None or c.source == 'entry_point'))
+    def write(self, path, text):
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        path.write_bytes(text if isinstance(text, bytes) else text.encode('utf-8'))
+        path.chmod(0o600)
+        return path
 
-    def capture(self, files=(), root=None, project=True, candidate=None):
-        return capture_provider_artifact(candidate or self.candidate(root), declared_files=files,
-                                       project_root=self.project if project else None)
+    def artifact(self): return capture(self.plugins, self.project)
 
-    def approve(self, artifact=None):
-        artifact = artifact or self.capture()
-        self.store.approve(artifact, reviewed_fingerprint=artifact.fingerprint)
-        return artifact
+    def declare(self, *files):
+        return self.write(self.plugins / 'example.provider.json', json.dumps({'schema_version': 1, 'files': list(files)}))
 
-    def select(self, artifact):
-        decision = self.store.authorize(artifact)
-        registry = build_provider_registry(self.discovery,
-            trust_assertions=[decision.candidate_trust()],
-            bindings=[ProviderBinding('fixture', artifact.candidate.candidate_id)])
-        return registry.select('fixture')
+    def approve(self):
+        a = self.artifact(); self.store.approve(a)
+        return a, self.store.authorize(a)
 
-    def execute(self, artifact=None, selection=None, **options):
-        artifact = artifact or self.approve()
-        return execute_authorized_provider(selection or self.select(artifact), artifact,
-            trust_store=self.store, model_override=PAIR, config={}, **options)
+    def execute(self, handle, config=None):
+        return handle.execute(model_override=PAIR, config={} if config is None else config)
 
-    def fails(self, code, function, *args, **kwargs):
-        with self.assertRaises(ProviderTrustError) as caught:
-            function(*args, **kwargs)
-        self.assertEqual(caught.exception.code, code)
+    def state_bytes(self): return (self.state / 'provider-trust.json').read_bytes()
 
-    def test_missing_store_inspection_and_unapproved_decision_create_nothing(self):
-        artifact = self.capture()
-        self.assertEqual(self.store.inspect()['revision'], 0)
-        self.assertFalse(self.store.authorize(artifact).authorized)
-        self.assertFalse(Path(self.store.directory).exists())
+    def test_read_without_state_creates_nothing(self):
+        before = sorted(self.root.rglob('*'))
+        self.assertFalse(self.store.inspect(self.artifact()).trusted)
+        self.assertEqual(self.store.snapshot(), {'schema_version': 1, 'approvals': {}, 'directories': {}})
+        self.assertEqual(sorted(self.root.rglob('*')), before)
 
-    def test_pinned_approval_report_and_idempotent_reapproval(self):
-        artifact = self.approve()
-        before = self.store.inspect()
-        self.assertEqual(before['revision'], 1)
-        decision = self.store.authorize(artifact)
-        self.assertEqual((decision.authorized, decision.scope), (True, 'pinned_artifact'))
-        self.assertEqual(decision.candidate_trust().candidate_id, artifact.candidate.candidate_id)
-        report = decision.as_dict(); report['context']['provider'] = 'other'
-        self.assertEqual(decision.as_dict()['provider'], 'fixture')
-        self.approve(artifact)
-        self.assertEqual(self.store.inspect(), before)
-        self.assertEqual((Path(self.store.directory)/'trust.json').stat().st_mode & 0o777, 0o600)
-        self.assertEqual(Path(self.store.directory).stat().st_mode & 0o777, 0o700)
+    def test_approval_is_local_private_detached_and_idempotent(self):
+        a, handle = self.approve(); old = self.state_bytes()
+        self.assertFalse(self.store.approve(a)['changed'])
+        self.assertEqual(self.state_bytes(), old)
+        self.assertEqual(self.state.stat().st_mode & 0o777, 0o700)
+        for name in ('provider-trust.json', '.provider-trust.lock'):
+            self.assertEqual((self.state / name).stat().st_mode & 0o777, 0o600)
+        snapshot = self.store.snapshot(); snapshot['approvals'].clear()
+        self.assertEqual(len(self.store.snapshot()['approvals']), 1)
+        report = handle.decision.as_dict(); report['trusted'] = False
+        self.assertTrue(handle.decision.trusted)
+        self.assertEqual(handle.decision.scope, 'pinned_artifact')
+        self.assertEqual(handle.decision.registry_assertion().scope, 'pinned_artifact')
 
-    def test_no_source_bytes_appear_in_reports_or_trust_store(self):
-        artifact = self.approve()
-        report = json.dumps(artifact.as_dict()) + json.dumps(self.store.inspect())
-        self.assertNotIn('class Plugin', report)
-        self.assertIn(hashlib.sha256(self.path.read_bytes()).hexdigest(), report)
+    def test_revoke_reapprove_invalidates_old_lease(self):
+        a, handle = self.approve()
+        self.assertTrue(self.store.revoke(a)['changed'])
+        before = self.state_bytes(); self.assertFalse(self.store.revoke(a)['changed'])
+        self.assertEqual(self.state_bytes(), before)
+        self.assertEqual(self.store.inspect(a).reason, 'approval_revoked')
+        self.store.approve(a)
+        self.assertTrue(self.store.inspect(a).trusted)
+        with self.assertRaises(trust.ProviderTrustError) as error: handle.recheck()
+        self.assertEqual(error.exception.code, 'authorization_changed')
 
-    def test_review_digest_must_be_exact_and_does_not_create_state(self):
-        self.fails('review_mismatch', self.store.approve, self.capture(), reviewed_fingerprint='0'*64)
-        self.assertFalse(Path(self.store.directory).exists())
+    def test_revoke_remains_possible_when_source_disappears(self):
+        a, _ = self.approve(); self.plugin.unlink()
+        self.assertTrue(self.store.revoke(a)['changed'])
+        self.assertTrue(next(iter(self.store.snapshot()['approvals'].values()))['revoked'])
 
-    def test_change_during_user_review_refuses_old_approval(self):
-        artifact = self.capture(); self.path.write_text(source(prelude='CHANGED = True'))
-        self.fails('artifact_changed', self.store.approve, artifact, reviewed_fingerprint=artifact.fingerprint)
-        self.assertFalse(Path(self.store.directory).exists())
+    def test_content_and_helper_resource_and_declaration_changes_invalidate(self):
+        self.write(self.plugins / 'helper.py', 'VALUE = 1\n')
+        self.write(self.plugins / 'data.bin', b'\0\xff')
+        declaration = self.declare('helper.py', 'data.bin')
+        a, _ = self.approve()
+        for path in (self.plugin, self.plugins / 'helper.py', self.plugins / 'data.bin', declaration):
+            old = path.read_bytes()
+            with self.subTest(file=path.name):
+                path.write_bytes(old + b' ')
+                self.assertEqual(self.store.inspect(a).reason, 'artifact_changed')
+                fresh = self.artifact()
+                self.assertFalse(self.store.inspect(fresh).trusted)
+                path.write_bytes(old)
+        self.assertTrue(self.store.inspect(a).trusted)
 
-    def test_source_change_invalidates_old_and_fresh_snapshots(self):
-        artifact = self.approve(); self.path.write_text(source(prelude='UPDATED = True'))
-        self.assertEqual(self.store.authorize(artifact).reason, 'artifact_changed')
-        fresh = self.capture()
-        self.assertEqual(self.store.authorize(fresh).reason, 'approval_changed')
-        self.approve(fresh)
-        self.assertTrue(self.store.authorize(fresh).authorized)
+    def test_touch_without_byte_change_preserves_fingerprint(self):
+        a, _ = self.approve(); s = self.plugin.stat()
+        os.utime(self.plugin, ns=(s.st_atime_ns, s.st_mtime_ns + 1000000))
+        self.assertEqual(a.fingerprint, self.artifact().fingerprint)
+        self.assertTrue(self.store.inspect(a).trusted)
 
-    def test_declared_helper_and_data_are_bound_and_preserved_exactly(self):
-        (self.providers/'helper.py').write_text("VALUE = 'old'\n")
-        (self.providers/'data.bin').write_bytes(b'\x00\xff\r\n')
-        artifact = self.approve(self.capture(('helper.py', 'data.bin')))
-        self.assertEqual(artifact.file_bytes('data.bin'), b'\x00\xff\r\n')
-        for name, content in [('helper.py', b"VALUE='new'\n"), ('data.bin', b'changed')]:
-            with self.subTest(name=name):
-                before = (self.providers/name).read_bytes(); (self.providers/name).write_bytes(content)
-                self.assertFalse(self.store.authorize(artifact).authorized)
-                (self.providers/name).write_bytes(before)
-        self.assertTrue(self.store.authorize(artifact).authorized)
+    def test_capture_and_approval_do_not_import_or_execute(self):
+        self.write(self.plugin, 'raise RuntimeError("would load")\n')
+        with patch.object(importlib, 'import_module', side_effect=AssertionError('import')), patch.object(subprocess, 'Popen', side_effect=AssertionError('spawn')):
+            a = self.artifact(); self.store.approve(a)
+            self.assertTrue(self.store.inspect(a).trusted)
+        self.assertNotIn('example', sys.modules)
 
-    def test_unapproved_dependency_expansion_changes_pin(self):
-        artifact = self.approve()
-        (self.providers/'helper.py').write_text('VALUE = 1\n')
-        self.assertTrue(self.store.authorize(artifact).authorized)  # unrelated file was not approved/staged
-        expanded = self.capture(('helper.py',))
-        self.assertEqual(self.store.authorize(expanded).reason, 'approval_changed')
+    def test_capture_is_immutable_and_wire_roundtrip_exact(self):
+        a = self.artifact(); self.assertEqual(artifacts.decode_artifact(a.wire_bytes()), a)
+        self.assertEqual(a.bytes_for('example.py'), self.plugin.read_bytes())
+        report = a.as_dict(); report['files'][0]['sha256'] = '0' * 64
+        self.assertNotEqual(a.as_dict(), report)
+        with self.assertRaises(dataclasses.FrozenInstanceError): a.files = ()
 
-    def test_declaration_order_does_not_change_fingerprint(self):
-        (self.providers/'a.py').write_text('A=1'); (self.providers/'b.txt').write_bytes(b'B')
-        left = self.capture(('a.py', 'b.txt')); right = self.capture(('b.txt', 'a.py'))
-        self.assertEqual(left.fingerprint, right.fingerprint)
+    def test_wire_rejects_schema_duplicate_base64_and_extra_fields(self):
+        raw = json.loads(self.artifact().wire_bytes())
+        bad = [dict(raw, schema_version=True), dict(raw, extra=1)]
+        v = json.loads(json.dumps(raw)); v['files'][0]['content'] = '***'; bad.append(v)
+        for data in bad:
+            with self.subTest(data=str(data)[:80]), self.assertRaises(artifacts.ArtifactError):
+                artifacts.decode_artifact(json.dumps(data).encode())
+        with self.assertRaises(artifacts.ArtifactError): artifacts.decode_artifact(b'{"schema_version":1,"schema_version":1}')
 
-    def test_duplicate_and_unsafe_declarations_fail_before_approval(self):
-        for names, code in [(('x.py','x.py'), 'duplicate_declaration'), (('../x.py',), 'invalid_relative_path'),
-                            (('/x.py',), 'invalid_relative_path'), (('x.so',), 'unsupported_dependency_file'),
-                            (('x.pyc',), 'unsupported_dependency_file'), (('a.pth',), 'unsupported_dependency_file'),
-                            (('queuetie/fake.py',), 'unsupported_dependency_file'),
-                            (('_queuetie_capture_loader.py',), 'unsupported_dependency_file'),
-                            (('X.py','x.py'), 'colliding_declarations'), (('x','x/a.py'), 'colliding_declarations')]:
-            with self.subTest(names=names): self.fails(code, self.capture, names)
+    def test_declaration_rejects_malformed_duplicate_and_unknown_fields(self):
+        path = self.plugins / 'example.provider.json'
+        for raw in ('{', '{"schema_version":1,"files":[],"files":[]}', '{"schema_version":true,"files":[]}', '{"schema_version":1,"files":[],"trust":true}'):
+            with self.subTest(raw=raw):
+                self.write(path, raw)
+                with self.assertRaises(artifacts.ArtifactError): self.artifact()
 
-    def test_symlink_provider_and_nested_helper_are_rejected(self):
-        outside=self.root/'outside.py'; outside.write_text(source())
-        self.path.unlink(); self.path.symlink_to(outside)
-        # Use the original candidate capture because discovery intentionally excludes symlink entries.
-        self.path.unlink(); self.path.write_text(source()); candidate=self.candidate()
-        self.path.unlink(); self.path.symlink_to(outside)
-        self.fails('unsafe_or_unavailable_artifact', self.capture, candidate=candidate)
-        self.path.unlink(); self.path.write_text(source())
-        (self.providers/'nested').symlink_to(self.root, target_is_directory=True)
-        self.fails('unsafe_or_unavailable_artifact', self.capture, ('nested/outside.py',))
+    def test_declaration_rejects_escape_absolute_and_native_paths(self):
+        for path in ('../evil.py', '/evil.py', 'a//b.py', 'a/./b.py', 'a\\b.py', 'native.so', '__pycache__/helper.pyc'):
+            with self.subTest(path=path):
+                self.declare(path)
+                with self.assertRaises(artifacts.ArtifactError): self.artifact()
 
-    def test_retargeted_ancestor_cannot_redirect_approved_artifact(self):
-        artifact = self.approve(); old=self.project/'old'; self.providers.rename(old)
-        alternate=self.root/'alternate'; alternate.mkdir(); (alternate/'fixture.py').write_text(source())
-        self.providers.symlink_to(alternate, target_is_directory=True)
-        self.assertFalse(self.store.authorize(artifact).authorized)
+    def test_missing_and_duplicate_declared_dependencies_are_rejected(self):
+        for values in (('missing.py',), ('example.py', 'example.py')):
+            self.declare(*values)
+            with self.assertRaises(artifacts.ArtifactError): self.artifact()
 
-    def test_in_place_directory_replacement_needs_new_approval(self):
-        artifact = self.approve(); old=self.project/'old'; self.providers.rename(old)
-        shutil.copytree(old,self.providers)
-        self.assertEqual(self.store.authorize(self.capture()).reason, 'approval_changed')
+    def test_regular_file_and_total_capture_limits(self):
+        with patch.object(artifacts, 'ARTIFACT_MAX_BYTES', 8), self.assertRaises(artifacts.ArtifactError): self.artifact()
+        self.write(self.plugin, b'x' * (artifacts.ARTIFACT_FILE_MAX_BYTES + 1))
+        with self.assertRaises(artifacts.ArtifactError): self.artifact()
 
-    def test_copied_project_never_inherits_original_pin(self):
-        self.approve(); other=self.root/'copy'; shutil.copytree(self.project,other)
-        candidate=self.candidate(other/'providers')
-        copied=capture_provider_artifact(candidate, project_root=other)
-        self.assertEqual(self.store.authorize(copied).reason, 'provider_untrusted')
+    def test_declared_initializers_are_captured_and_new_initializer_invalidates(self):
+        self.write(self.plugins / 'helpers' / 'value.py', 'VALUE = 1\n')
+        self.declare('helpers/value.py'); a, _ = self.approve()
+        self.write(self.plugins / 'helpers' / '__init__.py', 'VALUE = 2\n')
+        b = self.artifact()
+        self.assertIn('helpers/__init__.py', [f.path for f in b.files])
+        self.assertFalse(self.store.inspect(a).trusted)
+        self.assertFalse(self.store.inspect(b).trusted)
 
-    def test_read_result_and_artifact_are_detached_immutable(self):
-        artifact=self.approve(); data=self.store.inspect(); data['pins'].clear()
-        self.assertTrue(self.store.authorize(artifact).authorized)
-        report=artifact.as_dict(); report['manifest']['files'][0]['sha256']='0'*64
-        self.assertTrue(self.store.authorize(artifact).authorized)
-        with self.assertRaises(AttributeError): artifact.root='bad'
+    def test_helpers_cannot_shadow_runtime_or_collide_modules(self):
+        self.write(self.plugins / 'json.py', '')
+        self.declare('json.py')
+        with self.assertRaises(artifacts.ArtifactError): self.artifact()
+        self.write(self.plugins / 'h.py', ''); self.write(self.plugins / 'h' / '__init__.py', '')
+        self.declare('h.py', 'h/__init__.py')
+        with self.assertRaises(artifacts.ArtifactError): self.artifact()
 
-    def test_inconsistent_constructed_snapshot_is_rejected(self):
-        artifact=self.approve(); item=artifact.files[0]
-        modified=replace(artifact, files=(ArtifactFile(item.path, b'evil', item.mode),))
-        self.fails('artifact_integrity_failed', self.store.authorize, modified)
+    def test_symlink_file_and_intermediate_helper_are_not_followed(self):
+        other = self.write(self.root / 'other.py', '')
+        reviewed = self.artifact()
+        self.plugin.unlink(); self.plugin.symlink_to(other)
+        with self.assertRaises(artifacts.ArtifactError): artifacts.recheck_artifact(reviewed)
+        self.plugin.unlink(); self.write(self.plugin, source(provider='example'))
+        (self.plugins / 'alias').symlink_to(self.root, target_is_directory=True)
+        self.declare('alias/other.py')
+        with self.assertRaises(artifacts.ArtifactError): self.artifact()
 
-    def test_capture_limit_and_special_files_fail_closed(self):
-        self.path.write_bytes(b'x'*(artifacts.ARTIFACT_FILE_MAX_BYTES+1))
-        self.fails('artifact_too_large', self.capture)
-        self.path.write_text(source()); os.mkfifo(self.providers/'pipe')
-        self.fails('unsafe_artifact_file', self.capture, ('pipe',))
+    def test_symlink_retarget_after_review_prevents_approval(self):
+        a = self.artifact(); original = self.plugin.read_bytes(); self.plugin.unlink()
+        target = self.write(self.root / 'same.py', original); self.plugin.symlink_to(target)
+        with self.assertRaises(artifacts.ArtifactError): self.store.approve(a)
+        self.assertFalse(self.store.inspect(a).trusted)
 
-    def test_source_changed_during_multifile_capture_is_detected(self):
-        real=artifacts.read_relative; calls=0
-        def changing(fd,name,**kwargs):
-            nonlocal calls
-            result=real(fd,name,**kwargs); calls+=1
-            if calls==1: self.path.write_text(source(prelude='CHANGED = 1'))
-            return result
-        with patch.object(artifacts,'read_relative',side_effect=changing):
-            self.fails('artifact_changed', self.capture)
+    def test_special_helper_file_rejected_without_blocking(self):
+        os.mkfifo(self.plugins / 'pipe'); self.declare('pipe')
+        start = time.monotonic()
+        with self.assertRaises(artifacts.ArtifactError): self.artifact()
+        self.assertLess(time.monotonic() - start, 2)
 
-    def test_revoke_is_persistent_idempotent_and_works_after_source_disappears(self):
-        artifact=self.approve(); self.path.unlink()
-        self.store.revoke(artifact); before=self.store.inspect(); self.store.revoke(artifact)
-        self.assertEqual(before,self.store.inspect()); self.assertFalse(before['pins'])
-        self.path.write_text(source())
-        self.assertEqual(self.store.authorize(self.capture()).reason,'approval_revoked')
-        self.approve(); self.assertTrue(self.store.authorize(self.capture()).authorized)
+    def test_copied_projects_do_not_copy_authority(self):
+        a, _ = self.approve(); other = self.root / 'copy'; shutil.copytree(self.project, other)
+        b = capture(other / 'providers', other)
+        self.assertNotEqual(a.fingerprint, b.fingerprint)
+        self.assertFalse(trust.UserTrustStore(self.state, other).inspect(b).trusted)
 
-    def test_revocation_invalidates_a_previous_selection_before_execution(self):
-        artifact=self.approve(); selection=self.select(artifact); self.store.revoke(artifact)
-        result=self.execute(artifact, selection)
-        self.assertFalse(result.authorization.authorized)
-        self.assertEqual(result.authorization.reason,'approval_revoked')
-        self.assertEqual(result.worker.resolution.status,'unvalidated'); self.assertIsNone(result.worker.pid)
+    def test_project_configuration_cannot_approve_or_redirect_store(self):
+        self.write(self.project / 'queuetie.toml', '[providers]\ntrust_all=true\ntrust_store="providers"\n')
+        self.assertFalse(self.store.inspect(self.artifact()).trusted)
+        with self.assertRaises(trust.ProviderTrustError): trust.UserTrustStore(self.project / 'state', self.project)
+        with self.assertRaises(trust.ProviderTrustError): trust.UserTrustStore(self.plugins / 'state').approve(self.artifact())
 
-    def test_content_replacement_after_reviewed_selection_refuses_launch(self):
-        artifact=self.approve(); selection=self.select(artifact)
-        self.path.write_text(source(prelude="raise AssertionError('unapproved')"))
-        result=self.execute(artifact, selection)
-        self.assertFalse(result.authorization.authorized); self.assertIsNone(result.worker.pid)
+    def test_user_environment_locations_are_captured_and_absolute(self):
+        env = {'HOME': str(self.user)}
+        s = trust.UserTrustStore.from_user_environment(project_root=self.project, environment=env)
+        env['HOME'] = str(self.project)
+        self.assertEqual(s.directory, self.user / '.local/state/queuetie')
+        s = trust.UserTrustStore.from_user_environment(environment={'XDG_STATE_HOME': str(self.user), 'HOME': '/unused'})
+        self.assertEqual(s.directory, self.user / 'queuetie')
+        for env in ({}, {'HOME': 'relative'}, {'XDG_STATE_HOME': 'relative', 'HOME': str(self.user)}):
+            with self.subTest(env=env), self.assertRaises((trust.ProviderTrustError, artifacts.ArtifactError)):
+                trust.UserTrustStore.from_user_environment(environment=env)
 
-    def test_execute_snapshot_even_when_source_changes_after_authorization(self):
-        self.path.write_text(source("return ModelSpecResult({'value': 'approved', 'raw': raw_spec})"))
-        artifact=self.approve(); selection=self.select(artifact)
-        def race(*args,**kwargs):
-            self.path.write_text(source("return ModelSpecResult({'value': 'UNAPPROVED'})"))
-            return execute_provider(*args,**kwargs)
-        with patch.object(authorization,'execute_provider',side_effect=race):
-            result=self.execute(artifact,selection)
-        self.assertEqual(result.worker.resolution.status,'valid')
-        self.assertEqual(result.worker.resolution.description,{'value':'approved','raw':PAIR['spec']})
-        self.assertFalse(self.store.authorize(artifact).authorized)
+    def test_unsafe_existing_store_directory_is_refused_not_chmodded(self):
+        self.state.mkdir(mode=0o755); self.state.chmod(0o755)
+        with self.assertRaises(trust.ProviderTrustError): self.store.approve(self.artifact())
+        self.assertEqual(self.state.stat().st_mode & 0o777, 0o755)
 
-    def test_declared_helpers_and_data_execute_from_private_capture(self):
-        (self.providers/'helper.py').write_text("VALUE = 'helper'\n")
-        (self.providers/'data.txt').write_text('exact Ω\n',encoding='utf-8')
-        self.path.write_text(source("return ModelSpecResult({'value': helper.VALUE, 'data': Path(__file__).with_name('data.txt').read_text(), 'origin': __file__})",
-                                    prelude='import helper\nfrom pathlib import Path'))
-        result=self.execute(self.approve(self.capture(('helper.py','data.txt'))))
-        self.assertEqual(result.worker.resolution.status,'valid')
-        report=result.worker.resolution.description
-        self.assertEqual((report['value'],report['data']),('helper','exact Ω\n'))
-        self.assertNotIn(str(self.project),report['origin'])
-        self.assertFalse(Path(report['origin']).exists())
+    def test_store_symlinks_and_writable_ancestor_are_refused(self):
+        elsewhere = self.root / 'elsewhere'; elsewhere.mkdir(mode=0o700)
+        self.state.symlink_to(elsewhere, target_is_directory=True)
+        with self.assertRaises(trust.ProviderTrustError): self.store.approve(self.artifact())
+        self.state.unlink(); self.user.chmod(0o777)
+        try:
+            with self.assertRaises(trust.ProviderTrustError): self.store.approve(self.artifact())
+        finally: self.user.chmod(0o700)
 
-    def test_undeclared_local_dependency_never_imports_original_project(self):
-        marker=self.root/'loaded'; (self.providers/'helper.py').write_text(f"open({str(marker)!r},'w').write('bad')\n")
-        self.path.write_text(source(prelude='import helper'))
-        result=self.execute()
-        self.assertEqual(result.worker.resolution.reason,'missing_dependency'); self.assertFalse(marker.exists())
+    def test_malformed_state_fails_closed_without_rewriting(self):
+        a, _ = self.approve(); path = self.state / 'provider-trust.json'; old = path.read_bytes()
+        for raw in (b'{', b'{"schema_version":1,"schema_version":1}', b'{"schema_version":true,"approvals":{},"directories":{}}'):
+            with self.subTest(raw=raw):
+                self.write(path, raw)
+                with self.assertRaises(trust.ProviderTrustError): self.store.inspect(a)
+                with self.assertRaises(trust.ProviderTrustError): self.store.approve(a)
+                self.assertEqual(path.read_bytes(), raw)
+        self.write(path, old)
 
-    def test_captured_worker_removes_ambient_site_packages(self):
-        self.path.write_text(source("return ModelSpecResult({'path': sys.path})"))
-        result=self.execute(); self.assertEqual(result.worker.resolution.status,'valid')
-        self.assertFalse(any('site-packages' in p or p == str(self.project) for p in result.worker.resolution.description['path']))
+    def test_forged_fingerprint_in_state_rejected(self):
+        a, _ = self.approve(); value = self.store.snapshot()
+        next(iter(value['approvals'].values()))['artifact']['fingerprint'] = '0' * 64
+        self.write(self.state / 'provider-trust.json', json.dumps(value))
+        with self.assertRaises(trust.ProviderTrustError): self.store.inspect(a)
 
-    def test_failure_and_cancellation_cleanup_staged_files(self):
-        seen=[]
-        def execute(target,**kwargs):
-            seen.append(Path(target.import_root))
-            raise RuntimeError('injected before spawn')
-        with patch.object(authorization,'execute_provider',side_effect=execute):
-            with self.assertRaises(RuntimeError): self.execute()
-        self.assertTrue(seen); self.assertFalse(seen[0].exists())
-        from queuetie.provider_limits import CancellationToken
-        token=CancellationToken(); token.cancel()
-        result=self.execute(cancellation=token)
-        self.assertEqual(result.worker.resolution.reason,'worker_cancelled')
-
-    def test_project_store_paths_and_symlink_aliases_are_rejected(self):
-        self.fails('trust_store_inside_project', ProviderTrustStore,self.project/'state',project_root=self.project)
-        alias=self.root/'alias'; alias.symlink_to(self.project,target_is_directory=True)
-        self.fails('trust_store_inside_project', ProviderTrustStore,alias/'state',project_root=self.project)
-        dangerous=ProviderTrustStore(self.project/'state')
-        artifact=self.capture()
-        self.fails('trust_store_inside_project',dangerous.approve,artifact,reviewed_fingerprint=artifact.fingerprint)
-
-    def test_project_toml_cannot_self_approve(self):
-        (self.project/'queuetie.toml').write_text('[providers]\ntrust_all = true\napproved = ["fixture"]\n')
-        (self.project/'trust.json').write_text('{"approved": true}')
-        self.assertFalse(self.store.authorize(self.capture()).authorized)
-        self.assertFalse(Path(self.store.directory).exists())
-
-    def test_default_user_location_is_captured_and_not_cwd_relative(self):
-        self.assertEqual(user_trust_directory(environ={'HOME':str(self.root)}), self.root/'.local/state/queuetie/provider-trust')
-        self.assertEqual(user_trust_directory(environ={'XDG_STATE_HOME':str(self.root),'HOME':'relative'}), self.root/'queuetie/provider-trust')
-        self.fails('invalid_path',user_trust_directory,environ={'XDG_STATE_HOME':'relative'})
-        self.fails('user_home_unavailable',user_trust_directory,environ={})
-
-    def test_malformed_store_never_resets_or_overwrites(self):
-        artifact=self.approve(); path=Path(self.store.directory)/'trust.json'; before=path.read_bytes()
-        bad=[b'{}', b'{"schema_version":1,"schema_version":1}', b'[]', b'\xff',
-             json.dumps(dict(self.store.inspect(),revision=True)).encode(),
-             json.dumps(dict(self.store.inspect(),surprise=True)).encode()]
-        for raw in bad:
-            with self.subTest(raw=raw[:70]):
-                path.write_bytes(raw)
-                self.fails('malformed_trust_state',self.store.inspect)
-                self.fails('malformed_trust_state',self.store.approve,artifact,reviewed_fingerprint=artifact.fingerprint)
-                self.assertEqual(path.read_bytes(),raw)
-        path.write_bytes(before)
-
-    def test_unknown_nested_manifest_fields_and_forged_fingerprints_are_rejected(self):
-        artifact=self.approve(); path=Path(self.store.directory)/'trust.json'; state=self.store.inspect()
-        record=next(iter(state['pins'].values())); record['manifest']['unexpected']='bad'
-        from queuetie.provider_artifacts import _encode
-        record['fingerprint']=hashlib.sha256(_encode(record['manifest'])).hexdigest()
-        path.write_text(json.dumps(state))
-        self.fails('malformed_trust_state',self.store.inspect)
-
-    def test_state_permissions_and_hardlinks_are_not_silently_repaired(self):
-        self.approve(); path=Path(self.store.directory)/'trust.json'
+    def test_unsafe_state_mode_link_or_fifo_rejected(self):
+        a, _ = self.approve(); path = self.state / 'provider-trust.json'; raw = path.read_bytes()
         path.chmod(0o644)
-        self.fails('unsafe_state_permissions',self.store.inspect)
-        self.assertEqual(path.stat().st_mode&0o777,0o644); path.chmod(0o600)
-        os.link(path,Path(self.store.directory)/'link')
-        self.fails('unsafe_state_permissions',self.store.inspect)
+        with self.assertRaises(trust.ProviderTrustError): self.store.inspect(a)
+        path.chmod(0o600); os.link(path, self.root / 'hardlink')
+        with self.assertRaises(trust.ProviderTrustError): self.store.inspect(a)
+        (self.root / 'hardlink').unlink(); path.unlink()
+        other = self.write(self.root / 'other-state', raw); path.symlink_to(other)
+        with self.assertRaises(trust.ProviderTrustError): self.store.inspect(a)
+        path.unlink(); os.mkfifo(path)
+        with self.assertRaises(trust.ProviderTrustError): self.store.inspect(a)
 
-    def test_store_directory_permissions_are_checked(self):
-        self.approve(); directory=Path(self.store.directory); directory.chmod(0o755)
-        self.fails('unsafe_state_permissions',self.store.inspect)
-        directory.chmod(0o700)
+    def test_missing_or_unsafe_lock_fails_closed(self):
+        a, _ = self.approve(); lock = self.state / '.provider-trust.lock'
+        lock.chmod(0o644)
+        with self.assertRaises(trust.ProviderTrustError): self.store.inspect(a)
+        lock.unlink()
+        with self.assertRaises(trust.ProviderTrustError) as error: self.store.inspect(a)
+        self.assertEqual(error.exception.code, 'missing_trust_lock')
 
-    def test_state_and_lock_symlinks_and_missing_lock_fail_closed(self):
-        self.approve(); root=Path(self.store.directory)
-        for filename in ('trust.json','trust.lock'):
-            original=root/filename; saved=root/(filename+'.saved'); original.rename(saved); original.symlink_to(saved)
-            with self.assertRaises(ProviderTrustError): self.store.inspect()
-            original.unlink(); saved.rename(original)
-        (root/'trust.lock').unlink()
-        self.fails('trust_lock_missing',self.store.inspect)
+    def test_failed_atomic_replace_keeps_prior_bytes_and_cleans_temporary(self):
+        a, _ = self.approve(); old = self.state_bytes()
+        with patch.object(trust.os, 'replace', side_effect=OSError('injected')):
+            with self.assertRaises(trust.ProviderTrustError): self.store.revoke(a)
+        self.assertEqual(self.state_bytes(), old)
+        self.assertEqual(sorted(p.name for p in self.state.iterdir()), ['.provider-trust.lock', 'provider-trust.json'])
 
-    def test_state_fifo_fails_without_blocking(self):
-        self.approve(); path=Path(self.store.directory)/'trust.json'; path.unlink(); os.mkfifo(path,0o600)
-        self.fails('unsafe_artifact_file',self.store.inspect)
+    def test_concurrent_cooperating_approvals_preserve_both_records(self):
+        self.write(self.plugins / 'other.py', source(provider='other'))
+        ctx = multiprocessing.get_context('spawn')
+        processes = [ctx.Process(target=concurrent_approval, args=(str(self.plugins), str(self.project), str(self.state), p)) for p in ('example', 'other')]
+        try:
+            for p in processes: p.start()
+            for p in processes: p.join(15); self.assertEqual(p.exitcode, 0)
+        finally:
+            for p in processes:
+                if p.is_alive(): p.kill(); p.join()
+        self.assertEqual(len(self.store.snapshot()['approvals']), 2)
 
-    def test_replace_failure_preserves_existing_policy_and_removes_temporary(self):
-        artifact=self.approve(); before=(Path(self.store.directory)/'trust.json').read_bytes()
-        with patch('queuetie.provider_trust.os.replace',side_effect=OSError('injected')):
-            self.fails('trust_state_io_failed',self.store.revoke,artifact)
-        self.assertEqual((Path(self.store.directory)/'trust.json').read_bytes(),before)
-        self.assertFalse(list(Path(self.store.directory).glob('.trust-*')))
+    def test_external_state_edit_is_not_overwritten(self):
+        a, _ = self.approve(); calls = 0; real = trust.UserTrustStore._same_directory
+        external = b'{"schema_version":1,"approvals":{},"directories":{}}\n'
+        def interfere(store, fd):
+            nonlocal calls
+            calls += 1
+            if calls == 2: self.write(self.state / 'provider-trust.json', external)
+            return real(store, fd)
+        with patch.object(trust.UserTrustStore, '_same_directory', interfere), self.assertRaises(trust.ProviderTrustError): self.store.revoke(a)
+        self.assertEqual(self.state_bytes(), external)
 
-    def test_mutable_user_directory_is_an_explicit_distinct_scope(self):
-        user=self.root/'user-providers'; user.mkdir(); (user/'fixture.py').write_text(source())
-        review=review_user_directory(user,project_root=self.project)
-        self.store.approve_directory(review,reviewed_fingerprint=review.fingerprint)
-        artifact=self.capture(root=user,project=False)
-        self.assertEqual(self.store.authorize(artifact).scope,'user_directory')
-        (user/'fixture.py').write_text(source(prelude='UPDATED=1'))
-        self.assertEqual(self.store.authorize(self.capture(root=user,project=False)).scope,'user_directory')
-        self.store.revoke_directory(review)
-        self.assertFalse(self.store.authorize(self.capture(root=user,project=False)).authorized)
+    def test_replaced_lock_is_detected_before_publication(self):
+        a, _ = self.approve(); calls = 0; real = trust.UserTrustStore._same_directory; old = self.state_bytes()
+        def interfere(store, fd):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                lock = self.state / '.provider-trust.lock'; lock.rename(self.state / 'old-lock'); self.write(lock, b'')
+            return real(store, fd)
+        with patch.object(trust.UserTrustStore, '_same_directory', interfere), self.assertRaises(trust.ProviderTrustError): self.store.revoke(a)
+        self.assertEqual(self.state_bytes(), old)
 
-    def test_revoked_pin_cannot_fall_back_to_directory_policy(self):
-        user=self.root/'user-providers'; user.mkdir(); (user/'fixture.py').write_text(source())
-        review=review_user_directory(user)
-        self.store.approve_directory(review,reviewed_fingerprint=review.fingerprint)
-        artifact=self.approve(self.capture(root=user,project=False)); self.store.revoke(artifact)
-        self.assertEqual(self.store.authorize(artifact).reason,'approval_revoked')
-        self.approve(artifact); self.assertEqual(self.store.authorize(artifact).scope,'pinned_artifact')
+    def test_directory_trust_is_distinct_nonrecursive_and_revocable(self):
+        directory = self.user / 'providers'; directory.mkdir(mode=0o700)
+        file = self.write(directory / 'example.py', source(provider='example'))
+        s = trust.UserTrustStore(self.state, self.project)
+        self.assertTrue(s.trust_directory(directory)['changed'])
+        a = capture(directory); self.assertEqual(s.inspect(a).scope, 'user_directory')
+        self.write(file, file.read_bytes() + b'\n')
+        self.assertTrue(s.inspect(capture(directory)).trusted)
+        self.assertFalse(s.inspect(a).trusted)
+        nested = directory / 'nested'; nested.mkdir(mode=0o700)
+        self.write(nested / 'example.py', source(provider='example'))
+        self.assertFalse(s.inspect(capture(nested)).trusted)
+        s.revoke_directory(directory); self.assertFalse(s.inspect(capture(directory)).trusted)
 
-    def test_changed_pin_cannot_fall_back_to_directory_policy(self):
-        user=self.root/'user-providers'; user.mkdir(); path=user/'fixture.py'; path.write_text(source())
-        review=review_user_directory(user)
-        self.store.approve_directory(review,reviewed_fingerprint=review.fingerprint)
-        self.approve(self.capture(root=user,project=False)); path.write_text(source(prelude='UPDATED=1'))
-        self.assertEqual(self.store.authorize(self.capture(root=user,project=False)).reason,'approval_changed')
+    def test_revoked_or_stale_pin_never_falls_back_to_directory_policy(self):
+        directory = self.user / 'providers'; directory.mkdir(mode=0o700)
+        p = self.write(directory / 'example.py', source(provider='example'))
+        a = capture(directory); self.store.trust_directory(directory); self.store.approve(a)
+        self.store.revoke(a); self.assertEqual(self.store.inspect(a).reason, 'approval_revoked')
+        self.store.approve(a); self.write(p, p.read_bytes() + b'\n')
+        self.assertEqual(self.store.inspect(capture(directory)).reason, 'artifact_changed')
 
-    def test_project_root_cannot_be_approved_as_user_directory(self):
-        self.fails('project_cannot_be_trusted_user_directory',review_user_directory,self.providers,project_root=self.project)
-        review=review_user_directory(self.providers)
-        self.fails('project_cannot_be_trusted_user_directory',self.store.approve_directory,review,reviewed_fingerprint=review.fingerprint)
+    def test_directory_replacement_and_unsafe_declared_helper_parent(self):
+        directory = self.user / 'providers'; directory.mkdir(mode=0o700)
+        self.write(directory / 'example.py', source(provider='example'))
+        self.store.trust_directory(directory)
+        directory.rename(self.user / 'old-providers'); shutil.copytree(self.user / 'old-providers', directory)
+        self.assertEqual(self.store.inspect(capture(directory)).reason, 'directory_replaced')
+        self.store.trust_directory(directory)
+        self.write(directory / 'h' / 'value.py', 'VALUE=1')
+        self.write(directory / 'example.provider.json', '{"schema_version":1,"files":["h/value.py"]}')
+        (directory / 'h').chmod(0o777)
+        self.assertEqual(self.store.inspect(capture(directory)).reason, 'unsafe_user_provider_directory')
 
-    def test_directory_replacement_and_unsafe_directory_updates_are_rejected(self):
-        user=self.root/'user-providers'; user.mkdir(); (user/'fixture.py').write_text(source())
-        review=review_user_directory(user); self.store.approve_directory(review,reviewed_fingerprint=review.fingerprint)
-        (user/'fixture.py').chmod(0o666)
-        self.assertFalse(self.store.authorize(self.capture(root=user,project=False)).authorized)
-        old=self.root/'old'; user.rename(old); shutil.copytree(old,user)
-        self.assertEqual(self.store.authorize(self.capture(root=user,project=False)).reason,'directory_changed')
+    def test_project_directory_cannot_be_trusted_as_user_directory(self):
+        for directory in (self.project, self.plugins, self.root):
+            with self.subTest(directory=directory), self.assertRaises(trust.ProviderTrustError): self.store.trust_directory(directory)
 
-    def installed(self, *, package=False):
-        site=self.root/'site'; site.mkdir()
-        if package:
-            folder=site/'sample'; folder.mkdir(); (folder/'__init__.py').write_text('INITIALIZED = True')
-            (folder/'impl.py').write_text(source())
-            target='sample.impl:plugin'
-        else:
-            (site/'sample.py').write_text(source()); target='sample:plugin'
-        info=site/'sample-1.dist-info'; info.mkdir()
-        (info/'METADATA').write_text('Metadata-Version: 2.3\nName: sample\nVersion: 1\nRequires-Dist: not-installed>=1\n')
-        (info/'entry_points.txt').write_text(f'[queuetie.providers]\nfixture = {target}\n')
-        with patch.object(sys,'path',[str(site)]): installed=capture_entry_points()
-        candidate=self.candidate(installed=installed)
-        return candidate, site, info
+    def test_bundled_authority_is_running_installation_not_project_name(self):
+        bundled = self.root / 'installed' / 'provider_plugins'; bundled.mkdir(parents=True, mode=0o700)
+        self.write(bundled / 'example.py', source(provider='example'))
+        with patch.object(discovery, '_PACKAGE_DIRECTORY', bundled.parent), patch('queuetie.provider_registry.bundled_provider_directory', return_value=bundled), patch.object(discovery, 'bundled_provider_directory', return_value=bundled), patch.object(artifacts, 'bundled_provider_directory', return_value=bundled), patch.object(trust, 'bundled_provider_directory', return_value=bundled):
+            candidates = build_provider_registry(discovery.discover_providers(additional_roots=[self.plugins])).candidates
+            b, = [c for c in candidates if c.source == 'bundled']; a = artifacts.capture_artifact(b)
+            self.assertEqual(self.store.inspect(a).scope, 'bundled_installation')
+            self.assertIsNone(self.store.inspect(a).registry_assertion())
+            self.assertFalse(self.store.inspect(self.artifact()).trusted)
+            with self.assertRaises(trust.ProviderTrustError) as error: self.store.revoke(a)
+            self.assertEqual(error.exception.code, 'bundled_approval_not_applicable')
+            self.assertFalse(self.state.exists())
 
-    def test_entry_point_code_and_observed_metadata_are_pinned(self):
-        candidate,site,info=self.installed(); artifact=self.approve(self.capture(candidate=candidate))
-        result=self.execute(artifact)
-        self.assertEqual(result.worker.resolution.status,'valid')
-        (site/'sample.py').write_text(source(prelude='CHANGED=1'))
-        self.assertFalse(self.store.authorize(artifact).authorized)
+    def test_approved_exact_raw_request_executes_in_different_process(self):
+        _, handle = self.approve(); result = self.execute(handle)
+        self.assertEqual(result.resolution.status, 'valid', result)
+        self.assertEqual(result.resolution.description['raw'], PAIR['spec'])
+        self.assertNotEqual(result.resolution.description['pid'], os.getpid())
+        self.assertEqual(result.resolution.description['pid'], result.pid)
 
-    def test_entry_point_dependency_metadata_change_invalidates_capture(self):
-        candidate,site,info=self.installed(); artifact=self.approve(self.capture(candidate=candidate))
-        with (info/'METADATA').open('a') as f: f.write('Requires-Dist: new-dependency\n')
-        self.assertEqual(self.store.authorize(artifact).reason,'metadata_changed')
+    def test_declared_helpers_and_binary_resources_execute_from_capture(self):
+        self.write(self.plugins / 'helper.py', 'VALUE="reviewed"\n')
+        self.write(self.plugins / 'data.bin', b'\0\xff')
+        self.write(self.plugin, source(provider='example', prelude='import helper\nfrom pathlib import Path', body="return ModelSpecResult({'value':helper.VALUE,'data':list(Path(__file__).with_name('data.bin').read_bytes())})"))
+        self.declare('helper.py', 'data.bin'); _, handle = self.approve()
+        result = self.execute(handle)
+        self.assertEqual(result.resolution.description, {'value': 'reviewed', 'data': [0, 255]}, result)
 
-    def test_package_initializer_must_be_explicitly_declared(self):
-        candidate,site,info=self.installed(package=True)
-        self.fails('undeclared_package_initializer',self.capture,candidate=candidate)
-        artifact=self.approve(self.capture(('sample/__init__.py',),candidate=candidate))
-        self.assertEqual(self.execute(artifact).worker.resolution.status,'valid')
-        (site/'sample/__init__.py').write_text('CHANGED = True')
-        self.assertFalse(self.store.authorize(artifact).authorized)
+    def test_live_file_replacement_between_check_and_worker_cannot_substitute_code(self):
+        helper = self.write(self.plugins / 'helper.py', 'VALUE="reviewed"\n')
+        self.write(self.plugin, source(provider='example', prelude='import helper', body="return ModelSpecResult({'value':helper.VALUE})"))
+        self.declare('helper.py'); _, handle = self.approve(); real = trust.execute_provider; old = helper.read_bytes()
+        def raced(*args, **kwargs):
+            helper.write_text('VALUE="substituted"\n')
+            try: return real(*args, **kwargs)
+            finally: helper.write_bytes(old)
+        with patch.object(trust, 'execute_provider', raced): result = self.execute(handle)
+        self.assertEqual(result.resolution.description, {'value': 'reviewed'}, result)
 
-    def test_concurrent_user_writers_keep_both_approvals(self):
-        other=self.providers/'other.py'; other.write_text(source(provider='other'))
-        code='''import sys
-from pathlib import Path
-from queuetie.provider_discovery import discover_providers
-from queuetie.provider_registry import build_provider_registry
-from queuetie.provider_artifacts import capture_provider_artifact
-from queuetie.provider_trust import ProviderTrustStore
-root, store, provider=sys.argv[1:]
-c=next(c for c in build_provider_registry(discover_providers(additional_roots=[root])).candidates if c.provider_id==provider)
-a=capture_provider_artifact(c,project_root=Path(root).parent)
-ProviderTrustStore(store,project_root=Path(root).parent).approve(a,reviewed_fingerprint=a.fingerprint)
-'''
-        processes=[subprocess.Popen([sys.executable,'-B','-c',code,str(self.providers),self.store.directory,name],
-            stdout=subprocess.PIPE,stderr=subprocess.PIPE) for name in ('fixture','other')]
-        for p in processes:
-            out,err=p.communicate(timeout=20); self.assertEqual(p.returncode,0,(out,err))
-        state=self.store.inspect(); self.assertEqual(len(state['pins']),2); self.assertEqual(state['revision'],2)
+    def test_undeclared_import_is_refused_at_import_and_parse(self):
+        self.write(self.plugins / 'not_approved.py', 'raise RuntimeError("should not load")')
+        for import_time in (True, False):
+            with self.subTest(import_time=import_time):
+                self.write(self.plugin, source(provider='example', prelude='import not_approved' if import_time else '', body='return ModelSpecResult({})' if import_time else 'import not_approved\nreturn ModelSpecResult({})'))
+                _, handle = self.approve(); result = self.execute(handle)
+                self.assertEqual(result.resolution.reason, 'missing_dependency', result)
+                self.assertIn('unapproved_dependency', [d.code for d in result.resolution.diagnostics])
 
-    def test_bundled_trust_is_owned_by_running_installation_not_a_project_name(self):
-        from queuetie import provider_discovery as discovery
-        package=self.root/'installed/queuetie'; bundled=package/'provider_plugins'; bundled.mkdir(parents=True)
-        (bundled/'fixture.py').write_text(source())
-        with patch.object(discovery,'_PACKAGE_DIRECTORY',package):
-            self.discovery=discover_providers(); candidate=build_provider_registry(self.discovery).candidates[0]
-            artifact=capture_provider_artifact(candidate)
-            self.assertEqual(self.store.authorize(artifact).scope,'bundled_installation')
-            self.fails('bundled_trust_is_installation_owned',self.store.approve,artifact,reviewed_fingerprint=artifact.fingerprint)
-        self.assertFalse(self.store.authorize(artifact).authorized)
-        lookalike=self.project/'queuetie/provider_plugins'; lookalike.mkdir(parents=True)
-        (lookalike/'fixture.py').write_text(source())
-        artifact=self.capture(root=lookalike)
-        self.assertFalse(self.store.authorize(artifact).authorized)
+    def test_revocation_before_spawn_prevents_execution(self):
+        a, handle = self.approve(); self.store.revoke(a)
+        with patch.object(trust, 'execute_provider', side_effect=AssertionError('spawn')), self.assertRaises(trust.ProviderTrustError): self.execute(handle)
 
-    def test_user_directory_does_not_authorize_group_writable_helper_parents(self):
-        user=self.root/'user-providers'; user.mkdir(); (user/'fixture.py').write_text(source())
-        helper=user/'nested';helper.mkdir();(helper/'helper.py').write_text('VALUE=1')
-        review=review_user_directory(user);self.store.approve_directory(review,reviewed_fingerprint=review.fingerprint)
-        helper.chmod(0o777)
-        artifact=self.capture(('nested/helper.py',),root=user,project=False)
-        self.assertFalse(self.store.authorize(artifact).authorized)
+    def test_revoke_during_parser_does_not_wait_for_worker_lock_and_discards_result(self):
+        body = "from pathlib import Path\nimport time\nPath(config['started']).write_text('yes')\nwhile not Path(config['release']).exists(): time.sleep(0.01)\nreturn ModelSpecResult({})"
+        self.write(self.plugin, source(provider='example', body=body)); a, handle = self.approve()
+        started, release = self.root / 'started', self.root / 'release'; outcomes = []
+        def worker():
+            try: outcomes.append(self.execute(handle, {'started': str(started), 'release': str(release)}))
+            except Exception as error: outcomes.append(error)
+        t = threading.Thread(target=worker); t.start()
+        try:
+            deadline = time.monotonic() + 4
+            while not started.exists() and t.is_alive() and time.monotonic() < deadline: time.sleep(0.01)
+            self.assertTrue(started.exists(), outcomes)
+            self.store.revoke(a)
+        finally:
+            release.touch(); t.join(8)
+        self.assertFalse(t.is_alive()); self.assertEqual(len(outcomes), 1)
+        self.assertIsInstance(outcomes[0], trust.ProviderTrustError)
+        self.assertEqual(outcomes[0].code, 'approval_revoked')
 
-    def test_source_edit_during_approval_publication_cannot_approve_new_code(self):
-        artifact=self.capture(); real=os.replace
-        def concurrent(*args,**kwargs):
-            self.path.write_text(source(prelude='NEW_CODE=True'))
-            return real(*args,**kwargs)
-        with patch('queuetie.provider_trust.os.replace',side_effect=concurrent):
-            self.approve(artifact)
-        self.assertFalse(self.store.authorize(artifact).authorized)
-        self.assertEqual(self.store.authorize(self.capture()).reason,'approval_changed')
+    def test_artifact_document_hash_is_verified_before_loading(self):
+        a = self.artifact(); path = self.write(self.root / 'artifact.json', a.wire_bytes())
+        result = execute_provider(WorkerTarget('example', 'artifact', str(path), sha256='0' * 64), model_override=PAIR, config={}, approved=True)
+        self.assertEqual(result.resolution.status, 'plugin_error')
+        self.assertIsNone(result.resolution.description)
 
-    def test_noncooperating_trust_edit_aborts_before_replacement(self):
-        artifact=self.approve(); path=Path(self.store.directory)/'trust.json'
-        original=self.store.inspect(); changed=dict(original,revision=original['revision']+1)
-        def inject(data):
-            data['pins'].clear(); path.write_text(json.dumps(changed))
-        self.fails('trust_state_changed',self.store._mutate,inject)
-        self.assertEqual(self.store.inspect(),changed)
+    def test_non_module_provider_identifiers_use_private_entry_module(self):
+        for provider in ('my-provider', 'json', 'queuetie'):
+            with self.subTest(provider=provider):
+                self.write(self.plugins / (provider + '.py'), source(provider=provider))
+                a = capture(self.plugins, self.project, provider); self.store.approve(a)
+                result = self.store.authorize(a).execute(model_override={'provider': provider, 'spec': 'raw'}, config={})
+                self.assertEqual(result.resolution.status, 'valid', result)
 
-    def test_replaced_lock_is_detected_before_state_write(self):
-        self.approve(); path=Path(self.store.directory)/'trust.json'; before=path.read_bytes()
-        def inject(data):
-            data['pins'].clear(); lock=Path(self.store.directory)/'trust.lock'
-            lock.rename(lock.with_name('retired.lock'));lock.write_bytes(b'');lock.chmod(0o600)
-        self.fails('trust_lock_changed',self.store._mutate,inject)
-        self.assertEqual(path.read_bytes(),before)
+    def test_invalid_host_override_cannot_replace_authorized_target(self):
+        _, handle = self.approve()
+        for options in ({'approved': True}, {'target': object()}):
+            with self.subTest(options=options), self.assertRaises(trust.ProviderTrustError):
+                handle.execute(model_override=PAIR, config={}, **options)
 
-    def test_directory_approval_does_not_silently_follow_retargeted_symlink(self):
-        user=self.root/'user-providers';user.mkdir();(user/'fixture.py').write_text(source())
-        review=review_user_directory(user)
-        user.rename(self.root/'former-user');user.symlink_to(self.providers,target_is_directory=True)
-        with self.assertRaises(ProviderTrustError):
-            self.store.approve_directory(review,reviewed_fingerprint=review.fingerprint)
-        self.assertFalse(Path(self.store.directory).exists())
+    def test_entry_point_captures_declared_package_and_metadata_receipts(self):
+        site = self.root / 'site'; site.mkdir(mode=0o700)
+        info = site / 'demo-1.dist-info'; info.mkdir(mode=0o700)
+        meta = self.write(info / 'METADATA', 'Metadata-Version: 2.1\nName: demo\nVersion: 1\nRequires-Dist: queuetie>=0.20.1\n')
+        self.write(info / 'entry_points.txt', '[queuetie.providers]\nexample = demo:plugin\n')
+        self.write(site / 'demo' / '__init__.py', source(provider='example'))
+        self.write(site / 'demo' / 'helper.py', 'VALUE=1\n')
+        with patch.object(sys, 'path', [str(site)]): installed = ep.capture_entry_points()
+        candidate, = build_provider_registry(discovery.discover_providers(entry_points=installed)).candidates
+        with self.assertRaises(artifacts.ArtifactError) as error: artifacts.capture_artifact(candidate)
+        self.assertEqual(error.exception.code, 'dependency_declaration_required')
+        self.write(site / 'demo' / 'example.provider.json', '{"schema_version":1,"files":["demo/helper.py"]}')
+        a = artifacts.capture_artifact(candidate); self.store.approve(a)
+        self.assertIn('demo/helper.py', [f.path for f in a.files])
+        result = self.store.authorize(a).execute(model_override=PAIR, config={})
+        self.assertEqual(result.resolution.status, 'valid', result)
+        meta.write_bytes(meta.read_bytes() + b'\n')
+        self.assertFalse(self.store.inspect(a).trusted)
 
-    def test_content_identical_file_replacement_keeps_content_pin(self):
-        artifact=self.approve(); new=self.providers/'replacement';new.write_bytes(self.path.read_bytes())
-        new.chmod(self.path.stat().st_mode&0o777);os.replace(new,self.path)
-        self.assertTrue(self.store.authorize(self.capture()).authorized)
 
-    def test_pinned_file_mode_changes_require_review(self):
-        artifact=self.approve();self.path.chmod(0o600)
-        self.assertFalse(self.store.authorize(artifact).authorized)
-        self.assertEqual(self.store.authorize(self.capture()).reason,'approval_changed')
-
-    def test_metadata_discovery_itself_does_not_consult_persistent_trust(self):
-        artifact=self.approve();self.store.revoke(artifact)
-        with patch.object(ProviderTrustStore,'inspect',side_effect=AssertionError('implicit state read')):
-            candidate=self.candidate()
-        self.assertFalse(candidate.trusted)
-
-    def test_unicode_normalization_collisions_are_not_staged(self):
-        self.fails('colliding_declarations',self.capture,('caf\u00e9.py','cafe\u0301.py'))
-
-    def test_denied_execution_never_leaks_source_or_helper_contents(self):
-        artifact=self.approve();selection=self.select(artifact);self.store.revoke(artifact)
-        result=self.execute(artifact,selection)
-        self.assertEqual(result.worker.stdout,b'');self.assertEqual(result.worker.stderr,b'')
-        report=json.dumps(result.authorization.as_dict())
-        self.assertNotIn('class Plugin',report);self.assertIsNone(result.worker.resolution.description)
-
-    def test_persisted_pin_revocation_needs_no_source_or_in_memory_artifact(self):
-        self.approve();approval_id,=self.store.inspect()['pins']
-        shutil.rmtree(self.project)
-        reopened=ProviderTrustStore(self.store.directory,project_root=self.project)
-        reopened.revoke_approval(approval_id)
-        data=reopened.inspect();self.assertFalse(data['pins']);self.assertIn(approval_id,data['denied'])
-        reopened.revoke_approval(approval_id);self.assertEqual(data,reopened.inspect())
-
-    def test_persisted_directory_revocation_needs_no_remaining_directory(self):
-        directory=self.root/'user-plugins';directory.mkdir()
-        review=review_user_directory(directory)
-        self.store.approve_directory(review,reviewed_fingerprint=review.fingerprint)
-        directory.rmdir()
-        self.store.revoke_directory_approval(review.fingerprint)
-        self.assertFalse(self.store.inspect()['directories'])
-
-    def test_absent_registration_and_state_do_not_import_plugin_source(self):
-        marker=self.root/'loaded'
-        self.path.write_text(source(prelude=f"open({str(marker)!r}, 'w').write('bad')"))
-        with patch('importlib.import_module',side_effect=AssertionError('import during review')):
-            artifact=self.approve();self.store.authorize(artifact);self.store.revoke(artifact)
-        self.assertFalse(marker.exists())
+if __name__ == '__main__': unittest.main()

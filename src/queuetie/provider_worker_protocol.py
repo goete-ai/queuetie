@@ -54,13 +54,13 @@ class WorkerTarget:
     def __post_init__(self) -> None:
         if type(self.provider_id) is not str or PROVIDER.fullmatch(self.provider_id) is None:
             raise ValueError('target requires a native provider identifier')
-        if type(self.kind) is not str or self.kind not in ('file', 'entry_point'):
-            raise ValueError('target kind must be file or entry_point')
-        if self.kind == 'file':
-            if (not _path(self.target) or not self.target.endswith('.py')
+        if type(self.kind) is not str or self.kind not in ('file', 'entry_point', 'artifact'):
+            raise ValueError('target kind must be file, entry_point or artifact')
+        if self.kind in ('file', 'artifact'):
+            if (not _path(self.target) or not self.target.endswith('.py' if self.kind == 'file' else '.json')
                     or type(self.sha256) is not str or _DIGEST.fullmatch(self.sha256) is None
                     or self.import_root is not None):
-                raise ValueError('file target requires an absolute .py path and source SHA-256 only')
+                raise ValueError('file/artifact target requires an absolute path and reviewed SHA-256 only')
         elif (type(self.target) is not str or len(self.target) > 512
               or _ENTRY.fullmatch(self.target) is None or not _path(self.import_root)
               or self.sha256 is not None):

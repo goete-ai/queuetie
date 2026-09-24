@@ -1095,9 +1095,23 @@
     ],
     "15.05": [
       {
-        "cycle": "e3a45865bb6f4219b4b8d7c7e248d76c",
-        "digest": "7b0558b52b0092f29948ada58e042b00a3f66dbd1dd7312a30fa177d25a5c271",
-        "recorded_at": "2026-09-24T08:26:50+00:00",
+        "cycle": "6dd12e83a302440e9c39f19700aeaf05",
+        "digest": "61a9b14bb9a182dd76bc8060ff87e14f8fea2f1125e10dcaeb9dc3fdfc297260",
+        "recorded_at": "2026-09-24T09:03:41+00:00",
+        "head": null
+      },
+      {
+        "cycle": "c9b37af4532b4af68b2308645d335494",
+        "digest": "5880f4293214a73e299a73efbc42af41238a7407ae3a2e189b72087dacc2205e",
+        "recorded_at": "2026-09-24T09:11:09+00:00",
+        "head": null
+      }
+    ],
+    "15.06": [
+      {
+        "cycle": "407466c2870946febaf056384bc384a1",
+        "digest": "a0caffe0dc1511edd98482e593377acf9b97272f2920aaf5a4456583d93c80dd",
+        "recorded_at": "2026-09-24T17:40:13+00:00",
         "head": null
       }
     ]
@@ -1188,6 +1202,22 @@
       "head": null,
       "completion_counts": {
         "09.05": 1
+      },
+      "archives": {},
+      "source": "recorded"
+    },
+    {
+      "operation_id": "6bac66f30ebe41c185155d76a8a48ce5",
+      "operation": "reopen",
+      "task": "15.05",
+      "tasks": [
+        "15.05"
+      ],
+      "reason": "Final review found bundled revoke could report success without revoking installation-owned trust; reject that unsupported operation and requalify before completion.",
+      "recorded_at": "2026-09-24T09:06:55+00:00",
+      "head": null,
+      "completion_counts": {
+        "15.05": 1
       },
       "archives": {},
       "source": "recorded"

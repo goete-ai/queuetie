@@ -16,6 +16,8 @@ import sys
 from types import ModuleType
 
 from .provider_api import Diagnostic, PROVIDER_API_VERSION
+from .provider_artifacts import ArtifactError
+from .provider_artifact_loader import load_artifact, UnapprovedDependencyError
 from .provider_contract import (PluginContractError, validate_plugin, validate_plugin_module)
 from .provider_json import ResultBoundaryError
 from .provider_results import ModelResolution, result_from_exception, result_from_plugin
@@ -112,7 +114,14 @@ def _failure(request: dict, reason: str, code: str, message: str, identity=None)
 def _execute(target: WorkerTarget, request: dict, config: dict, expected,
              incoming: int, outgoing: int, token: str) -> ModelResolution:
     try:
-        loaded = _load_file(target) if target.kind == 'file' else _load_entry_point(target)
+        if target.kind == 'artifact':
+            loaded, export = load_artifact(target)
+        else:
+            loaded = _load_file(target) if target.kind == 'file' else _load_entry_point(target)
+    except UnapprovedDependencyError:
+        return _failure(request, 'missing_dependency', 'unapproved_dependency', 'provider attempted an undeclared dependency')
+    except ArtifactError as error:
+        return _failure(request, 'import_failed', error.code, 'approved provider artifact could not be loaded')
     except ModuleNotFoundError:
         return _failure(request, 'missing_dependency', 'missing_dependency', 'selected provider dependency is unavailable')
     except _LoadError as error:
@@ -122,8 +131,14 @@ def _execute(target: WorkerTarget, request: dict, config: dict, expected,
     except BaseException:
         return _failure(request, 'worker_terminated', 'plugin_import_terminated', 'provider terminated during import')
     try:
-        checked = (validate_plugin_module(loaded, provider_id=target.provider_id) if target.kind == 'file'
-                   else validate_plugin(_entry_export(loaded, target), provider_id=target.provider_id))
+        if target.kind == 'artifact':
+            value = loaded
+            for part in export.split('.'):
+                value = getattr(value, part)
+            checked = validate_plugin(value, provider_id=target.provider_id)
+        else:
+            checked = (validate_plugin_module(loaded, provider_id=target.provider_id) if target.kind == 'file'
+                       else validate_plugin(_entry_export(loaded, target), provider_id=target.provider_id))
     except PluginContractError as error:
         reason = error.code if error.code in ('unsupported_api_version', 'provider_identity_mismatch') else 'invalid_plugin_interface'
         return _failure(request, reason, error.code, 'selected provider violates the plugin interface')
@@ -141,6 +156,8 @@ def _execute(target: WorkerTarget, request: dict, config: dict, expected,
     try:
         value = checked.parse_model_spec(request['spec'], config=config)
         return result_from_plugin(request, identity, value)
+    except UnapprovedDependencyError:
+        return _failure(request, 'missing_dependency', 'unapproved_dependency', 'provider attempted an undeclared dependency', identity)
     except Exception as error:
         return result_from_exception(request, identity, error)
     except BaseException:

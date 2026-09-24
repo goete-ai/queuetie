@@ -8,6 +8,8 @@ import re
 import tomllib
 from urllib.parse import quote
 from .errors import TaskError, require
+from .configuration_schema import (ProviderSettings, parse_provider_settings,
+                                provider_settings_toml, CONFIG_MAX_BYTES)
 from .storage import decode_json, optional_bytes, optional_regular_bytes
 
 CONFIG_NAME = 'queuetie.toml'
@@ -23,6 +25,7 @@ class Config:
     raw: bytes | None = None
     defaults: dict = field(default_factory=lambda: dict(DEFAULTS))
     views: dict = field(default_factory=dict)
+    providers: ProviderSettings = field(default_factory=ProviderSettings)
 
     def __post_init__(self):
         object.__setattr__(self, 'root', Path(self.root).resolve())
@@ -38,6 +41,8 @@ class Config:
         object.__setattr__(self, 'defaults', dict(self.defaults))
         from .views import validate_settings
         object.__setattr__(self, 'views', validate_settings(self.views))
+        provider_data = self.providers.as_dict() if type(self.providers) is ProviderSettings else self.providers
+        object.__setattr__(self, 'providers', parse_provider_settings(provider_data))
         self.validate_paths()
 
     @classmethod
@@ -45,16 +50,17 @@ class Config:
         root = Path(root).resolve()
         path = root / CONFIG_NAME
         require(not path.is_symlink(), f'refusing symlink configuration: {path}')
-        raw = optional_regular_bytes(path)
+        raw = optional_regular_bytes(path, max_bytes=CONFIG_MAX_BYTES)
         names = dict(DEFAULT_FILES)
         defaults = dict(DEFAULTS)
         views = {}
+        providers = {}
         if raw is not None:
             try:
                 data = tomllib.loads(raw.decode('utf-8'))
-            except (UnicodeError, tomllib.TOMLDecodeError) as error:
-                raise TaskError(f'{path}: {error}') from error
-            require(isinstance(data, dict) and set(data) <= {'schema', 'files', 'defaults', 'views'},
+            except (ValueError, RecursionError) as error:
+                raise TaskError(f'{path}: invalid TOML configuration') from error
+            require(isinstance(data, dict) and set(data) <= {'schema', 'files', 'defaults', 'views', 'providers'},
                     f'{path}: unknown configuration fields')
             require(type(data.get('schema')) is int and data['schema'] == 1,
                     f'{path}: unsupported configuration schema (expected 1)')
@@ -67,7 +73,8 @@ class Config:
                     f'{path}: unknown project defaults fields')
             defaults.update(settings)
             views = data.get('views', {})
-        return cls(root, names, raw, defaults, views)
+            providers = data.get('providers', {})
+        return cls(root, names, raw, defaults, views, parse_provider_settings(providers))
 
     def path(self, key: str) -> Path:
         return self.root / self.names[key]
@@ -123,7 +130,8 @@ class Config:
                 ''.join(f'{key} = {json.dumps(value, ensure_ascii=False)}\n'
                         for key, value in self.defaults.items()) +
                 ('\n[views]\n' + ''.join(f'{key} = {json.dumps(value, ensure_ascii=False)}\n'
-                        for key, value in self.views.items()) if self.views else ''))
+                        for key, value in self.views.items()) if self.views else '') +
+                provider_settings_toml(self.providers))
 
     def link(self, target: str, source: str) -> str:
         relative = os.path.relpath(self.path(target), self.path(source).parent)

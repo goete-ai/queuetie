@@ -32,7 +32,7 @@ lookalike, extra search root or packaged registration cannot acquire that origin
 The registry checks captured root, candidate identity, filename/registration and
 origin consistency without opening a path or executing a plugin.
 
-The [15.05 trust service](PROVIDER-TRUST.md) implements user-local approval/revocation, captured artifact fingerprints,
+Task 15.05 owns user-local approval/revocation, captured artifact fingerprints,
 helpers/dependencies and authorization freshness. A location can retain its ID
 while its code changes. A binding deliberately survives such a code update;
 execution approval does not automatically survive it. These typed Python records
@@ -206,3 +206,11 @@ preserved. No production plugin placeholder is added.
 Execution evidence belongs to `verification/task-15.04/` and the adjacent final
 archive report. The existing Python 3.11 interpreter/macOS qualification tasks
 remain open; syntax checks and Linux runs do not close those platform requirements.
+
+## Artifact authorization
+
+The [trust service](PROVIDER-TRUST.md) can supply fresh host trust assertions to
+this registry. Select with existing bindings/disabled rules, verify the selected
+identity matches the reviewed artifact, and execute through its authorization
+handle. A selected low-level worker target is not a substitute for rechecking
+content and approval generation.

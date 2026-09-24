@@ -1,5 +1,11 @@
 # Native model overrides and provider plugins — implementation plan
 
+Task **15.06** now supplies [native provider configuration](PROVIDER-CONFIGURATION.md):
+strict project/user TOML, explicit invocation precedence, isolated non-secret settings,
+user-enforced execution limits and generation/effective fingerprints. This is the
+callable configuration adapter; provider administration remains 15.07, and authoring
+validation policy wiring remains group 16. No config file grants code authority.
+
 Task 13.07 now supplies [model publication guards](MODEL-PUBLICATION.md):
 slow-input target/field revisions and an immutable, lock-free preflight seam with
 fresh locked generation checks. Task 14.04 supplies configurable worker limits;
@@ -11,12 +17,6 @@ safe display and a versioned reply codec. Task **14.03** adds [isolated selected
 workers](PROVIDER-WORKERS.md) with explicit caller approval, separate streams and
 bound handshakes/results. Task 14.04 supplies [bounded worker policy and cleanup](PROVIDER-LIMITS.md).
 Discovery/trust, full provenance and model CLI integration remain with their later owners.
-
-Task **15.05** supplies [user-local trust and captured artifacts](PROVIDER-TRUST.md):
-explicit declared-file review, content-pinned approvals and revocation, deliberate
-user-directory policy, and current authorization before exact private-snapshot
-execution. Ordinary tracker commands remain provider-free. Config/CLI ownership
-remains 15.06/15.07; broader interpretation provenance remains 14.05.
 
 Task **15.04** supplies the [deterministic provider registry](PROVIDER-REGISTRY.md):
 explicit bindings, current host-authorization assertions, typed duplicate/stale
@@ -35,7 +35,7 @@ no-follow ancestor checks. All external candidates remain untrusted. Task **15.0
 [installed entry-point capture](PROVIDER-ENTRY-POINTS.md): active-interpreter
 registrations, duplicate preservation, distribution/metadata identities and
 scoped absence diagnostics without plugin imports. Stored trust and
-configuration integration remains 15.06–15.07. There are
+configuration remain 15.04–15.07. There are
 no first-party placeholder implementations or new provider CLI commands.
 
 **Status: accepted scope; implementation proceeds through the live tracker.**
@@ -428,3 +428,12 @@ administration is narrowly for validation code, not hosted user accounts or
 collaboration permissions. Executors still own actual invocation and execution
 evidence. Dropping 0.20.1 compatibility does not excuse regressions in unrelated
 tracker behavior.
+
+## Task 15.05 implementation boundary
+
+The callable [artifact trust service](PROVIDER-TRUST.md) supplies explicit user-local
+pins, revoke, separately scoped user-directory policy, reviewed helper/resource
+capture and digest-bound worker execution. Project configuration is not an
+authority source. File/entry-point selection remains separate. Native TOML policy
+loading (15.06), administration CLI (15.07), resolver orchestration (14.05) and
+complete provenance reporting (14.06) remain pending.

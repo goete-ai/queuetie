@@ -273,3 +273,16 @@ is attempted. Independent field changes are retained. No model-validation status
 is implied. Description-editor revision and saved-draft behavior remain in force.
 See [publication semantics](MODEL-PUBLICATION.md) for lock-free preflight, previews,
 add candidates, and exact retry versus sync recovery limits.
+
+
+## Native provider configuration boundary (15.06)
+
+Ordinary commands accept and structurally validate `[providers]` in project
+`queuetie.toml` without loading providers or reading user provider settings.
+Structural violations use `invalid_data` with `error.details.category` equal to
+`provider_configuration` and stable `source`/`reason` details. Rejected provider
+keys and values are not echoed. Configured `authoring_policy` is captured for the
+later model-policy commands, not yet enforced by add/edit. No new provider CLI
+flags or administration verbs are added in this task. See the full
+[configuration contract](PROVIDER-CONFIGURATION.md) for explicit callable capture,
+precedence, snapshots and selected-plugin `invalid_provider_config` failures.

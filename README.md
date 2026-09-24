@@ -33,21 +33,21 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
 
-Task **15.05** adds [content-bound user trust](docs/PROVIDER-TRUST.md):
-reviewed provider/helper/data snapshots, private user-local pins and revocation,
-explicit trusted-directory scope, and execution from the exact captured bytes.
-Project TOML cannot approve code, and captured execution has no implicit ambient
-third-party imports. This callable layer does not add provider CLI/configuration
-commands or first-party plugin implementations.
+Task **15.06** adds [native layered provider configuration](docs/PROVIDER-CONFIGURATION.md):
+project and user TOML, explicit invocation overrides, provider-isolated settings,
+user-bounded execution policy, deterministic fingerprints and captured-file change
+checks. Config does not grant trust or load plugins. Provider administration and
+authoring-validation CLI integration remain later tasks; raw overrides still work.
 
 Task **15.04** adds a [deterministic provider registry](docs/PROVIDER-REGISTRY.md):
 explicit provider-to-candidate bindings, typed ambiguity/stale-binding failures,
 visible bundled/file/installed origins and no silent external replacement.
 Selection consumes captured discovery and host authorization assertions; it never
-grants trust, reads provider source or starts workers. Stored approvals and the
-provider configuration/CLI adapters remain separate pending work.
+grants trust, reads provider source or starts workers. The
+provider CLI adapters remain separate pending work. Native configuration is now
+implemented by 15.06; persisted trust is implemented by 15.05.
 
-This 15.05 development snapshot supports strict native `model_override`
+This 15.06 development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or
@@ -671,3 +671,11 @@ contract. After its individual members are complete, use
 with supporting commentary. `status --epoch NAME` identifies the closure gate;
 `status GNN.N --history` reads its retained evidence. See [named sequences](docs/SEQUENCES.md)
 for creation, descriptions, dry runs, correction and recovery.
+
+### Provider artifact trust (task 15.05)
+
+The callable [provider trust service](docs/PROVIDER-TRUST.md) captures declared
+source/helpers/resources, stores explicit user-local approvals, and executes
+reviewed bytes through the isolated worker. Pinned grants and broad user-directory
+policy have distinct scopes and revocation. CLI/configuration integration remains
+pending; ordinary raw model authoring still requires no plugin.

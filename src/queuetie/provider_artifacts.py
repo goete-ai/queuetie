@@ -1,269 +1,237 @@
-"""Immutable, bounded snapshots of explicitly declared provider code and data.
-
-No import, dependency resolver, manifest execution, trust grant or network access
-occurs here. Filesystem Python providers can pin local pure-Python dependencies;
-installed registrations additionally pin their observed distribution metadata.
-The running Python/stdlib and queuetie installation are the trusted runtime, not
-included in these content fingerprints. Native/ZIP dependency execution is not
-silently enabled by an approval of one Python source file.
-"""
+"""Bounded, non-executing provider captures. A review is not authorization."""
 from __future__ import annotations
-
+import base64
 from dataclasses import dataclass, field
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import stat
 import sys
-import unicodedata
-
-from ._provider_fs import (ProviderTrustError, absolute_path, relative_path,
-    open_directory, verify_directory, directory_identity, generation, read_relative)
+from .provider_discovery import _open_directory_no_follow, bundled_provider_directory
 from .provider_registry import RegistryCandidate
+from .provider_json import decode_json_object, ResultBoundaryError
+from .model_overrides import PROVIDER
 
-ARTIFACT_MAX_FILES = 256
-ARTIFACT_FILE_MAX_BYTES = 1_048_576
-ARTIFACT_MAX_BYTES = 8_388_608
-_LOADER = '_queuetie_capture_loader.py'
+ARTIFACT_MAX_FILES=128
+ARTIFACT_MAX_BYTES=4*1024*1024
+ARTIFACT_FILE_MAX_BYTES=1024*1024
+ARTIFACT_WIRE_MAX_BYTES=8*1024*1024
+DECLARATION_MAX_BYTES=65536
 
+class ArtifactError(ValueError):
+    def __init__(self,code):
+        self.code=code
+        super().__init__('provider artifact could not be captured or verified: '+code)
 
-def _encode(value: object) -> bytes:
-    return json.dumps(value, ensure_ascii=True, sort_keys=True, allow_nan=False,
-                      separators=(',', ':')).encode('ascii')
+def _json(value):
+    return json.dumps(value,ensure_ascii=True,sort_keys=True,allow_nan=False,separators=(',',':')).encode('ascii')
 
+def _hash(value):return hashlib.sha256(value).hexdigest()
 
-def _hash(value: bytes) -> str:
-    return hashlib.sha256(value).hexdigest()
+def absolute_path(value):
+    if not isinstance(value,(str,Path)):raise ArtifactError('invalid_absolute_path')
+    p=Path(value)
+    if not p.is_absolute() or '..' in p.parts or '\0' in str(p) or any(0xd800<=ord(c)<=0xdfff for c in str(p)):
+        raise ArtifactError('invalid_absolute_path')
+    return p
 
+def _relative(value):
+    if type(value) is not str or not value or len(value)>1024 or '\\' in value or any(ord(c)<32 or 0xd800<=ord(c)<=0xdfff for c in value):
+        raise ArtifactError('invalid_artifact_path')
+    p=PurePosixPath(value)
+    if p.is_absolute() or str(p)!=value or any(v in ('','.','..') for v in value.split('/')):
+        raise ArtifactError('invalid_artifact_path')
+    if '__pycache__' in p.parts or p.suffix in ('.pyc','.pyo','.so','.pyd','.dylib'):
+        raise ArtifactError('unsupported_artifact_file')
+    return value
 
-@dataclass(frozen=True, slots=True)
+def _generation(s):return s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns
+
+def read_relative(root,relative,*,maximum=ARTIFACT_FILE_MAX_BYTES,optional=False):
+    parts=_relative(relative).split('/');parent=os.dup(root);fd=None
+    try:
+        for part in parts[:-1]:
+            child=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=parent)
+            os.close(parent);parent=child
+        fd=os.open(parts[-1],os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC,dir_fd=parent)
+        before=os.fstat(fd)
+        if not stat.S_ISREG(before.st_mode):raise ArtifactError('unsafe_artifact_file')
+        if before.st_size>maximum:raise ArtifactError('artifact_too_large')
+        chunks=[];remaining=maximum+1
+        while remaining:
+            block=os.read(fd,min(remaining,65536))
+            if not block:break
+            chunks.append(block);remaining-=len(block)
+        raw=b''.join(chunks)
+        if len(raw)>maximum:raise ArtifactError('artifact_too_large')
+        after=os.fstat(fd);named=os.stat(parts[-1],dir_fd=parent,follow_symlinks=False)
+        if _generation(before)!=_generation(after) or _generation(after)!=_generation(named):raise ArtifactError('artifact_changed')
+        return raw
+    except FileNotFoundError as error:
+        if optional:return None
+        raise ArtifactError('artifact_file_missing') from error
+    except OSError as error:raise ArtifactError('unsafe_or_unreadable_artifact') from error
+    finally:
+        if fd is not None:os.close(fd)
+        os.close(parent)
+
+@dataclass(frozen=True,slots=True)
 class ArtifactFile:
-    path: str
-    content: bytes = field(repr=False)
-    mode: int
+    path:str
+    content:bytes=field(repr=False)
+    def as_dict(self):return dict(path=self.path,size=len(self.content),sha256=_hash(self.content))
 
-    def as_dict(self) -> dict:
-        return dict(path=self.path, sha256=_hash(self.content), size=len(self.content), mode=self.mode)
-
-
-@dataclass(frozen=True, slots=True)
-class ProviderArtifact:
-    """A reviewed snapshot, not permission. Reports contain hashes, never source."""
-
-    candidate: RegistryCandidate
-    root: str
-    project_root: str | None
-    entry_file: str
-    object_target: str | None
-    files: tuple[ArtifactFile, ...]
-    _manifest: bytes = field(repr=False)
-
+@dataclass(frozen=True,slots=True)
+class CapturedArtifact:
+    _identity:bytes=field(repr=False)
+    files:tuple[ArtifactFile,...]=field(repr=False)
     @property
-    def fingerprint(self) -> str:
-        return _hash(self._manifest)
+    def identity(self):return json.loads(self._identity)
+    @property
+    def fingerprint(self):return _hash(_json(dict(identity=self.identity,files=[f.as_dict() for f in self.files])))
+    def as_dict(self):return dict(schema_version=1,identity=self.identity,fingerprint=self.fingerprint,files=[f.as_dict() for f in self.files],dependency_scope='declared_files_only',runtime_scope='running_python_stdlib_and_queuetie')
+    def bytes_for(self,path):
+        for f in self.files:
+            if f.path==path:return f.content
+        raise KeyError(path)
+    def wire_bytes(self):
+        raw=_json(dict(schema_version=1,identity=self.identity,files=[dict(path=f.path,content=base64.b64encode(f.content).decode('ascii')) for f in self.files]))
+        if len(raw)>ARTIFACT_WIRE_MAX_BYTES:raise ArtifactError('artifact_too_large')
+        return raw
 
-    def as_dict(self) -> dict:
-        return dict(fingerprint=self.fingerprint, manifest=json.loads(self._manifest))
+def artifact_module(identity,path):
+    if identity['source'] in ('file','bundled') and path==identity['provider']+'.py':return identity['entry'],False
+    parts=path[:-3].split('/');package=parts[-1]=='__init__'
+    if package:parts.pop()
+    return '.'.join(parts),package
 
-    def file_bytes(self, relative: str) -> bytes:
-        for item in self.files:
-            if item.path == relative:
-                return item.content
-        raise ProviderTrustError('undeclared_file')
+def _make(identity,files):
+    keys={'provider','candidate_id','source','root','project_root','entry','export','declaration','registration','metadata'}
+    if type(identity) is not dict or set(identity)!=keys:raise ArtifactError('invalid_artifact_identity')
+    if type(identity['provider']) is not str or PROVIDER.fullmatch(identity['provider']) is None:raise ArtifactError('invalid_artifact_identity')
+    if identity['source'] not in ('file','bundled','entry_point') or type(identity['registration']) is not dict:raise ArtifactError('invalid_artifact_identity')
+    absolute_path(identity['root'])
+    if identity['project_root'] is not None:absolute_path(identity['project_root'])
+    for key in ('candidate_id','entry','export','declaration'):
+        if type(identity[key]) is not str or not identity[key]:raise ArtifactError('invalid_artifact_identity')
+    _relative(identity['declaration'])
+    if type(files) is not tuple or not 1<=len(files)<=ARTIFACT_MAX_FILES or any(type(f) is not ArtifactFile or type(f.content) is not bytes for f in files):raise ArtifactError('invalid_artifact_files')
+    paths=[_relative(f.path) for f in files]
+    if paths!=sorted(set(paths)):raise ArtifactError('duplicate_artifact_file')
+    if sum(len(f.content) for f in files)>ARTIFACT_MAX_BYTES or any(len(f.content)>ARTIFACT_FILE_MAX_BYTES for f in files):raise ArtifactError('artifact_too_large')
+    modules=set()
+    for path in paths:
+        if any(other.startswith(path+'/') for other in paths):raise ArtifactError('artifact_path_conflict')
+        if path.endswith('.py'):
+            name,_=artifact_module(identity,path);parts=name.split('.')
+            if any(not p.isidentifier() or not p.isascii() for p in parts):raise ArtifactError('invalid_artifact_module')
+            if name in modules:raise ArtifactError('artifact_module_conflict')
+            if parts[0]=='queuetie' or parts[0] in sys.stdlib_module_names:raise ArtifactError('artifact_runtime_shadow')
+            modules.add(name)
+    if identity['entry'] not in modules or any(not p.isidentifier() or not p.isascii() for p in identity['export'].split('.')):raise ArtifactError('invalid_artifact_entry')
+    return CapturedArtifact(_json(identity),files)
 
-    def verify_integrity(self) -> None:
-        validate_artifact_manifest(json.loads(self._manifest))
-        data = json.loads(self._manifest)
-        if (type(self.files) is not tuple or any(type(f) is not ArtifactFile or type(f.content) is not bytes for f in self.files)
-                or data['files'] != [f.as_dict() for f in self.files]
-                or data['root'] != self.root or data['project_root'] != self.project_root
-                or data['entry_file'] != self.entry_file or data['object_target'] != self.object_target
-                or data['candidate_id'] != self.candidate.candidate_id
-                or data['provider'] != self.candidate.provider_id or data['source'] != self.candidate.source):
-            raise ProviderTrustError('artifact_integrity_failed')
+def decode_artifact(raw):
+    if type(raw) is not bytes or len(raw)>ARTIFACT_WIRE_MAX_BYTES:raise ArtifactError('artifact_too_large')
+    def pairs(items):
+        out={}
+        for k,v in items:
+            if k in out:raise ValueError()
+            out[k]=v
+        return out
+    try:
+        data=json.loads(raw.decode('utf-8'),object_pairs_hook=pairs,parse_constant=lambda _:(_ for _ in ()).throw(ValueError()))
+        if type(data) is not dict or set(data)!={'schema_version','identity','files'} or type(data['schema_version']) is not int or data['schema_version']!=1 or type(data['files']) is not list or len(data['files'])>ARTIFACT_MAX_FILES:raise ValueError()
+        files=[]
+        for f in data['files']:
+            if type(f) is not dict or set(f)!={'path','content'} or type(f['content']) is not str:raise ValueError()
+            files.append(ArtifactFile(f['path'],base64.b64decode(f['content'],validate=True)))
+        return _make(data['identity'],tuple(files))
+    except (ValueError,TypeError,KeyError,UnicodeError,RecursionError) as error:
+        if isinstance(error,ArtifactError):raise
+        raise ArtifactError('invalid_artifact_document') from error
 
-    def verify_current(self) -> None:
-        self.verify_integrity()
-        other = capture_provider_artifact(self.candidate,
-            declared_files=tuple(f.path for f in self.files), project_root=self.project_root)
-        if self.fingerprint != other.fingerprint:
-            raise ProviderTrustError('artifact_changed')
-
-
-def _files(value) -> tuple[str, ...]:
-    if type(value) not in (tuple, list) or len(value) > ARTIFACT_MAX_FILES:
-        raise ProviderTrustError('invalid_declarations')
-    names = tuple(relative_path(v) for v in value)
-    if len(set(names)) != len(names):
-        raise ProviderTrustError('duplicate_declaration')
-    for name in names:
-        parts = Path(name).parts
-        # No import-time path hooks, bytecode/native loaders or opaque archives.
-        if (name == _LOADER or any(p == '__pycache__' for p in parts)
-                or name.lower().endswith(('.pyc', '.pyo', '.so', '.dll', '.pyd', '.pth', '.zip', '.egg'))
-                or parts[0] == 'queuetie'):
-            raise ProviderTrustError('unsupported_dependency_file')
-    folded = [unicodedata.normalize('NFC', n).casefold() for n in names]
-    if len(set(folded)) != len(names):
-        raise ProviderTrustError('colliding_declarations')
-    if any('/'.join(Path(n).parts[:i]) in names for n in names for i in range(1, len(Path(n).parts))):
-        raise ProviderTrustError('colliding_declarations')
-    return tuple(sorted(names))
-
-
-def capture_provider_artifact(candidate: RegistryCandidate, *, declared_files=(),
-                              project_root: str | Path | None = None) -> ProviderArtifact:
-    """Capture only declared files; initial source is implicit, helpers are not.
-
-    Files are relative to the discovered provider root (or installation import
-    root). Package parents' __init__.py and every dependency/data file must be
-    explicit. Adding a declaration changes the reviewed fingerprint. Symlinks
-    anywhere below/above the root are rejected rather than copied or followed.
-    """
-    if type(candidate) is not RegistryCandidate or candidate.identity_conflict:
-        raise ProviderTrustError('invalid_candidate')
-    raw = candidate.as_dict()['candidate']
-    root = absolute_path(raw['distribution']['import_root'] if candidate.source == 'entry_point' else raw['root'])
-    project = absolute_path(project_root) if project_root is not None else None
-    project_identity = None
-    if project is not None:
-        with open_directory(project) as fd:
-            project_identity = list(directory_identity(os.fstat(fd)))
-    names = _files(declared_files)
-    target = None; metadata = None
-    with open_directory(root) as directory:
-        before = os.fstat(directory)
-        if candidate.source == 'entry_point':
-            distribution = raw['distribution']
-            if distribution['layout'] not in ('wheel', 'legacy', 'editable'):
-                raise ProviderTrustError('unsupported_installation_layout')
-            target = raw['registration']['object_target']
-            module = target.split(':')[0].replace('.', '/')
-            options = (module + '.py', module + '/__init__.py')
-            # The root module is the only implicitly captured executable file.
-            present = [n for n in options if read_relative(directory, n,
-                maximum=ARTIFACT_FILE_MAX_BYTES, optional=True) is not None]
-            if len(present) != 1:
-                raise ProviderTrustError('ambiguous_or_missing_entry_source')
-            entry = present[0]
-            # Existing package initializers are dependencies, not implicit trust.
-            parts = module.split('/')
-            for i in range(1, len(parts)):
-                parent = '/'.join(parts[:i]) + '/__init__.py'
-                if parent not in names and read_relative(directory, parent,
-                        maximum=ARTIFACT_FILE_MAX_BYTES, optional=True) is not None:
-                    raise ProviderTrustError('undeclared_package_initializer')
-            metadata = _capture_metadata(distribution)
-        else:
-            entry = Path(raw['path']).name
-            if str(Path(root)/entry) != raw['path']:
-                raise ProviderTrustError('candidate_outside_root')
-        names = _files(tuple(sorted(set(names) | {entry})))
-        captured = []; total = 0
-        for name in names:
-            content, mode = read_relative(directory, name, maximum=ARTIFACT_FILE_MAX_BYTES)
-            total += len(content)
-            if total > ARTIFACT_MAX_BYTES:
-                raise ProviderTrustError('artifact_too_large')
-            captured.append(ArtifactFile(name, content, mode))
-        # Recapture to catch edits to earlier members during the snapshot.
-        for item in captured:
-            if read_relative(directory, item.path, maximum=ARTIFACT_FILE_MAX_BYTES) != (item.content, item.mode):
-                raise ProviderTrustError('artifact_changed')
-        if generation(before) != generation(os.fstat(directory)):
-            raise ProviderTrustError('directory_changed')
-        verify_directory(directory, root)
-        if metadata is not None and metadata != _capture_metadata(raw['distribution']):
-            raise ProviderTrustError('metadata_changed')
-        manifest = dict(schema_version=1, provider=candidate.provider_id,
-            candidate_id=candidate.candidate_id, source=candidate.source, root=root,
-            root_identity=list(directory_identity(before)), project_root=project,
-            project_identity=project_identity, entry_file=entry, object_target=target,
-            dependency_policy='captured_only', files=[f.as_dict() for f in captured],
-            registration=raw.get('registration'), distribution=metadata,
-            runtime=dict(executable=str(Path(sys.executable).absolute()), prefix=sys.prefix,
-                         base_prefix=sys.base_prefix, python=list(sys.version_info[:3])))
-    validate_artifact_manifest(manifest)
-    return ProviderArtifact(candidate, root, project, entry, target, tuple(captured), _encode(manifest))
-
-
-def validate_artifact_manifest(data: dict) -> None:
-    """Strict persisted schema; this validates identities, never reads files."""
-    import re
-    from .model_overrides import PROVIDER
-    def fail():
-        raise ProviderTrustError('malformed_artifact_manifest')
-    required = {'schema_version', 'provider', 'candidate_id', 'source', 'root', 'root_identity',
-        'project_root', 'project_identity', 'entry_file', 'object_target', 'dependency_policy',
-        'files', 'registration', 'distribution', 'runtime'}
-    if (type(data) is not dict or set(data) != required or type(data['schema_version']) is not int
-            or data['schema_version'] != 1 or data['dependency_policy'] != 'captured_only'
-            or type(data['provider']) is not str or PROVIDER.fullmatch(data['provider']) is None
-            or data['source'] not in ('file', 'entry_point', 'bundled')
-            or type(data['candidate_id']) is not str
-            or re.fullmatch(r'(file|entry_point|bundled):[0-9a-f]{64}', data['candidate_id']) is None):
-        fail()
-    if not data['candidate_id'].startswith(data['source'] + ':'):
-        fail()
-    absolute_path(data['root'])
-    if data['project_root'] is not None:
-        absolute_path(data['project_root'])
-    for key in ('root_identity', 'project_identity'):
-        identity = data[key]
-        if key == 'project_identity' and identity is None and data['project_root'] is None:
-            continue
-        if type(identity) is not list or len(identity) != 2 or any(type(n) is not int or n < 0 for n in identity):
-            fail()
-    if (data['project_root'] is None) != (data['project_identity'] is None):
-        fail()
-    rows = data['files']
-    if type(rows) is not list or not 1 <= len(rows) <= ARTIFACT_MAX_FILES:
-        fail()
-    for row in rows:
-        if (type(row) is not dict or set(row) != {'path', 'sha256', 'size', 'mode'}
-                or type(row['sha256']) is not str or re.fullmatch(r'[0-9a-f]{64}', row['sha256']) is None
-                or type(row['size']) is not int or not 0 <= row['size'] <= ARTIFACT_FILE_MAX_BYTES
-                or type(row['mode']) is not int or not 0 <= row['mode'] <= 0o7777):
-            fail()
-    names = tuple(r['path'] for r in rows)
-    if _files(names) != names or sum(r['size'] for r in rows) > ARTIFACT_MAX_BYTES or data['entry_file'] not in names:
-        fail()
-    if data['source'] == 'entry_point':
-        from .provider_worker_protocol import WorkerTarget
+def _capture(candidate,project_root):
+    candidate={k:v for k,v in candidate.items() if k not in {'disabled','trust'}}
+    source=candidate['source'];provider=candidate['provider_id'];root=absolute_path(candidate['root'])
+    if source=='bundled' and root!=bundled_provider_directory():raise ArtifactError('not_running_installation')
+    if source not in ('bundled','file','entry_point'):raise ArtifactError('unsupported_artifact_source')
+    metadata=None
+    if source=='entry_point':
+        metadata=candidate['distribution']
+        if metadata['layout'] not in ('wheel','legacy'):raise ArtifactError('unsupported_installation_layout')
+        root=absolute_path(metadata['import_root']);location=absolute_path(metadata['metadata_location'])
+        if not location.is_relative_to(root):raise ArtifactError('artifact_outside_root')
+        metadata_relative=location.relative_to(root).as_posix()
+        entry,export=candidate['registration']['object_target'].split(':')
+    else:
+        path=absolute_path(candidate['path'])
+        if path.parent!=root or path.name!=provider+'.py':raise ArtifactError('artifact_outside_root')
+        entry=provider if provider.isidentifier() and provider not in sys.stdlib_module_names and provider!='queuetie' else '_queuetie_provider_'+_hash(provider.encode())[:20]
+        export='plugin'
+    try:fd=_open_directory_no_follow(root)
+    except OSError as error:raise ArtifactError('unsafe_artifact_root') from error
+    try:
+        initial=os.fstat(fd);observed={};files={}
+        if source=='entry_point':
+            module_path=entry.replace('.','/')
+            package_file=module_path+'/__init__.py'
+            package=read_relative(fd,package_file,optional=True);observed[package_file]=package
+            entry_file=package_file if package is not None else module_path+'.py'
+            declaration=str(PurePosixPath(entry_file).parent/(provider+'.provider.json'))
+        else:entry_file=provider+'.py';declaration=provider+'.provider.json'
+        declared=read_relative(fd,declaration,maximum=DECLARATION_MAX_BYTES,optional=True);observed[declaration]=declared
+        extra=[]
+        if declared is not None:
+            try:data=decode_json_object(declared,max_bytes=DECLARATION_MAX_BYTES)
+            except ResultBoundaryError as error:raise ArtifactError('invalid_artifact_declaration') from error
+            if set(data)!={'schema_version','files'} or type(data['schema_version']) is not int or data['schema_version']!=1 or type(data['files']) is not list:raise ArtifactError('invalid_artifact_declaration')
+            extra=[_relative(v) for v in data['files']]
+            if len(extra)!=len(set(extra)) or len(extra)>ARTIFACT_MAX_FILES:raise ArtifactError('invalid_artifact_declaration')
+        def include(name):
+            if name in files:return
+            raw=read_relative(fd,name)
+            if len(files)>=ARTIFACT_MAX_FILES or sum(map(len,files.values()))+len(raw)>ARTIFACT_MAX_BYTES:raise ArtifactError('artifact_too_large')
+            files[name]=raw;observed[name]=raw
+        if source=='entry_point':
+            for receipt in metadata['receipts']:
+                name=metadata_relative+'/'+receipt['filename'];raw=read_relative(fd,name,optional=True);observed[name]=raw
+                if (None if raw is None else _hash(raw))!=receipt['sha256']:raise ArtifactError('registration_changed')
+            if metadata.get('requires_dist') and declared is None:raise ArtifactError('dependency_declaration_required')
+        for name in [entry_file,*extra]:
+            include(name)
+            if name.endswith('.py'):
+                parts=name.split('/')
+                for i in range(1,len(parts)):
+                    initializer='/'.join(parts[:i])+'/__init__.py'
+                    value=read_relative(fd,initializer,optional=True);observed[initializer]=value
+                    if value is not None:include(initializer)
+        if declared is not None:files[declaration]=declared
+        for name,raw in observed.items():
+            if read_relative(fd,name,maximum=DECLARATION_MAX_BYTES if name==declaration else ARTIFACT_FILE_MAX_BYTES,optional=True)!=raw:raise ArtifactError('artifact_changed')
+        verify=_open_directory_no_follow(root)
         try:
-            WorkerTarget(data['provider'], 'entry_point', data['object_target'], import_root=data['root'])
-        except ValueError:
-            fail()
-        if type(data['registration']) is not dict or type(data['distribution']) is not dict:
-            fail()
-    elif any(data[k] is not None for k in ('object_target', 'registration', 'distribution')):
-        fail()
-    runtime = data['runtime']
-    if (type(runtime) is not dict or set(runtime) != {'executable', 'prefix', 'base_prefix', 'python'}
-            or type(runtime['python']) is not list or len(runtime['python']) != 3
-            or any(type(v) is not int or v < 0 for v in runtime['python'])):
-        fail()
-    for field in ('executable', 'prefix', 'base_prefix'):
-        absolute_path(runtime[field])
+            current=os.fstat(verify)
+            if (initial.st_dev,initial.st_ino)!=(current.st_dev,current.st_ino):raise ArtifactError('artifact_changed')
+        finally:os.close(verify)
+    except OSError as error:raise ArtifactError('unsafe_or_unreadable_artifact') from error
+    finally:os.close(fd)
+    identity=dict(provider=provider,candidate_id=candidate['candidate_id'],source=source,root=str(root),project_root=project_root,entry=entry,export=export,declaration=declaration,registration=candidate,metadata=metadata)
+    return _make(identity,tuple(ArtifactFile(p,files[p]) for p in sorted(files)))
 
+def capture_artifact(candidate:RegistryCandidate,*,project_root=None)->CapturedArtifact:
+    if type(candidate) is not RegistryCandidate or candidate.identity_conflict:raise ArtifactError('invalid_registry_candidate')
+    project=None
+    if project_root is not None:
+        try:project=str(absolute_path(project_root).resolve(strict=True))
+        except OSError as error:raise ArtifactError('invalid_project_root') from error
+        if not Path(project).is_dir():raise ArtifactError('invalid_project_root')
+    return _capture(candidate.as_dict()['candidate'],project)
 
-def _capture_metadata(distribution: dict) -> dict:
-    path = absolute_path(distribution['metadata_location'])
-    receipts = []
-    with open_directory(path) as fd:
-        before = generation(os.fstat(fd))
-        for receipt in distribution['receipts']:
-            result = read_relative(fd, receipt['filename'], maximum=ARTIFACT_FILE_MAX_BYTES, optional=True)
-            digest, size = (None, None) if result is None else (_hash(result[0]), len(result[0]))
-            if digest != receipt['sha256'] or size != receipt['size']:
-                raise ProviderTrustError('metadata_changed')
-            receipts.append(dict(filename=receipt['filename'], sha256=digest, size=size))
-        if before != generation(os.fstat(fd)):
-            raise ProviderTrustError('metadata_changed')
-        verify_directory(fd, path)
-    return dict(name=distribution['name'], version=distribution['version'], path=path,
-                requires_dist=distribution['requires_dist'], requires_python=distribution['requires_python'],
-                receipts=receipts)
-
-
-__all__ = ['ArtifactFile', 'ProviderArtifact', 'ProviderTrustError', 'capture_provider_artifact']
+def recheck_artifact(artifact:CapturedArtifact)->CapturedArtifact:
+    if type(artifact) is not CapturedArtifact:raise ArtifactError('invalid_artifact')
+    checked=_make(artifact.identity,artifact.files)
+    fresh=_capture(checked.identity['registration'],checked.identity['project_root'])
+    if fresh.fingerprint!=checked.fingerprint:raise ArtifactError('artifact_changed')
+    return fresh

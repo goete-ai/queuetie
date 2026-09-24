@@ -184,3 +184,10 @@ fixture orphans even in containers with nonreaping PID 1. This is not production
 behavior. Other POSIX systems report disappearance/nonrunning state rather than
 claiming to reap unrelated descendants. Platform results qualify only the tested
 system/interpreter; pending platform tasks remain pending.
+
+## Native configuration (15.06)
+
+[Provider configuration](PROVIDER-CONFIGURATION.md) resolves built-in, user, project
+and explicit invocation limits. Project/invocation requests cannot exceed user
+ceilings; cleanup policy remains user-only. Worker limits are still supplied as
+captured data, not reread or expanded by the worker.

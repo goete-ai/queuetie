@@ -1,17 +1,25 @@
 # Changelog
 
-## Unreleased — Content-bound provider trust (15.05)
+## Development: task 15.06
 
-- Capture exact declared source/helpers/data and installed metadata without imports;
-  bind review fingerprints to locations, project context and dependency inventory.
-- Persist private user-local pin/directory policies with strict schemas, cooperative
-  locks, atomic writes and explicit revocation that cannot silently fall back.
-- Refresh approvals before isolated execution of the same privately staged bytes;
-  remove implicit ambient-package imports in captured mode and refuse unreviewed
-  dependency expansion. Preserve the existing independently approved worker API.
-- Qualify review races, changed helpers, copied projects, malformed state, symlinks,
-  concurrent writers and actual source/wrapper/sdist-built-wheel workflows.
-  CLI/configuration policy and full interpretation provenance remain later tasks.
+- Accept a strict native providers table without an old-reader compatibility mode.
+- Capture bounded user/project configuration with invocation precedence, per-provider
+  data isolation, accumulated discovery/disabled policy and user-enforced limits.
+- Reject authority fields and recognizable credential settings without echoing values.
+- Record effective/provider-setting and input-generation fingerprints; detect stale
+  files without creating user state, granting trust or importing provider code.
+- Extend source/wrapper/sdist-built-wheel qualification with a real authorized
+  provider, semantic configuration errors and ordinary provider-free CLI commands.
+- Provider administration and authoring-policy CLI wiring remain 15.07/group 16.
+
+## Development: task 15.05
+
+- Add immutable provider captures with explicit helper/resource declarations.
+- Add private user-local fingerprint approvals, revoke, and distinct directory policy.
+- Execute digest-bound reviewed bytes, rechecking grant generations around workers.
+- Add concurrent-writer, publication-race and real installed-provider qualification.
+- No provider CLI/configuration integration or first-party plugins in this task.
+
 
 ## Unreleased — Deterministic provider bindings (15.04)
 

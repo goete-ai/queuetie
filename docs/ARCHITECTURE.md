@@ -7,6 +7,16 @@ metadata validation, and exact source spans for localized edits.
 `config.py` owns project discovery, configurable paths, link construction, and
 optional-group policy. `history.py` is the optional, read-only Git boundary.
 
+`configuration_schema.py` is the structural, provider-free native configuration boundary.
+`Config` captures its frozen project layer and preserves existing TOML bytes.
+`provider_configuration.py` explicitly captures user configuration outside projects,
+composes user/project/invocation precedence, enforces user execution ceilings and
+returns provider-isolated settings and fingerprinted immutable receipts. Optional
+metadata-discovery/registry adapters do not approve or execute providers. Ordinary
+tracker operations never read user provider policy. See
+[native provider configuration](PROVIDER-CONFIGURATION.md) for schemas, limits and
+before/after execution rechecks; later resolver/CLI tasks own that orchestration.
+
 `sequences.py` parses named ordered lists in TASKS and validates membership and
 completed prefixes. `sequence_ops.py` uses the existing writer/publication protocol
 for add/edit/remove of sequence containers. Adjacent members contribute labeled
@@ -633,24 +643,10 @@ data. The authorization layer must still validate artifact/dependency freshness
 before executing. See [registry contract](PROVIDER-REGISTRY.md); ordinary tracker
 commands remain independent of all provider selection services.
 
+## Provider artifact authority
 
-## Captured artifacts and user authority (15.05)
-
-`provider_artifacts.py` owns bounded, immutable inventories of explicitly declared
-source/helpers/data and rechecked installation metadata, without imports.
-`provider_trust.py` owns the separate private user-state authority, strict schema,
-cooperative POSIX lock, content pins, directory scopes and revocation tombstones.
-`_provider_fs.py` supplies no-follow descriptor-relative reads and identity checks.
-`provider_authorization.py` refreshes source and authority for the selected
-artifact, stages only reviewed bytes, and invokes the isolated worker with ambient
-third-party paths removed. It never reads project configuration or tracker state.
-
-This is an explicit host path, not an unforgeable Python capability or sandbox.
-Project roots/state paths are captured by trusted integrations; project TOML cannot
-supply approval. The current source and user-policy snapshot immediately before
-launch defines revocation freshness; already authorized workers are not killed.
-Revisions and fingerprints are reported, but full provider interpretation provenance
-remains 14.05. Ordinary CLI reads and raw authoring perform no trust work. See the
-[trust contract](PROVIDER-TRUST.md) for dependency limits, installed-package scope,
-durability boundaries and the distinction from independently approved low-level
-worker execution.
+`provider_artifacts.py` captures bounded immutable review bytes without importing.
+`provider_trust.py` owns user-local grants, revocation and generation rechecks,
+separate from registry selection. `provider_artifact_loader.py` runs only in the
+worker and loads captured code/resources. See [Provider trust](PROVIDER-TRUST.md)
+for declared dependency scope, publication guarantees and the non-sandbox boundary.

@@ -1564,7 +1564,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-15-06"></a>
 
-- [ ] **15.06 — Validate provider configuration and user-controlled execution policy**
+- [x] **15.06 — Validate provider configuration and user-controlled execution policy**
 
 <!-- task: {"requires": ["15.05", "14.02"], "after": [], "priority": 100, "unit": null} -->
 

@@ -81,8 +81,10 @@ def atomic_write(path: Path, text: str) -> None:
             os.unlink(name)
 
 
-def optional_regular_bytes(path: Path) -> bytes | None:
-    """Read optional configuration without blocking on a substituted special file."""
+def optional_regular_bytes(path: Path, *, max_bytes: int | None = None) -> bytes | None:
+    """Read optional configuration without blocking; optionally cap bytes before parsing."""
+    if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 1):
+        raise ValueError('max_bytes must be a positive integer')
     try:
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     except FileNotFoundError:
@@ -91,7 +93,9 @@ def optional_regular_bytes(path: Path) -> bytes | None:
         require(stat.S_ISREG(os.fstat(fd).st_mode),
                 f'expected a regular configuration file: {path}')
         with os.fdopen(fd, 'rb', closefd=False) as stream:
-            return stream.read()
+            raw = stream.read() if max_bytes is None else stream.read(max_bytes + 1)
+        require(max_bytes is None or len(raw) <= max_bytes, 'configuration exceeds the byte limit')
+        return raw
     finally:
         os.close(fd)
 

@@ -1,231 +1,199 @@
-# Provider artifacts, user approvals and revocation
+# Provider artifact review and user-local trust
 
-**Implemented owner: 15.05.** `provider_artifacts`, `provider_trust` and
-`provider_authorization` provide an explicit callable trust layer above the
-[registry](PROVIDER-REGISTRY.md) and [worker](PROVIDER-WORKERS.md). These are not
-new CLI commands. Native configuration, precedence and provider administration
-remain 15.06/15.07; validation provenance and runtime integration remain 14.05
-and its successors. No first-party plugin placeholder is introduced.
+Task 15.05 implements callable artifact capture and trust services. They do not
+read project provider configuration or add CLI approval commands.
+[Native configuration](PROVIDER-CONFIGURATION.md) is implemented in 15.06; CLI
+approval commands remain 15.07. Ordinary tracker commands remain provider-free. Setting a raw
+`model_override` still needs no provider implementation or approval.
 
-Ordinary tracker commands do not inspect the trust store or load providers. Raw
-model authoring remains available for uninstalled and unvalidated providers.
+## Authority is separate from discovery and selection
 
-## Identities and scopes
+`provider_artifacts.capture_artifact(candidate, project_root=...)` accepts a
+`RegistryCandidate` from metadata discovery. It reads and captures source bytes;
+it never imports them. `CapturedArtifact.as_dict()` is a detached review record
+with resolved origin, project context, registration metadata, every captured file's
+size and SHA-256, and a fingerprint of the complete canonical review identity.
+The bytes are immutable and available through `files`/`bytes_for()` for a review UI.
+Fingerprints identify content, not authorship, signatures, or safety.
 
-A discovery candidate identifies a registration/location, not approved code.
-`capture_provider_artifact(candidate, declared_files=(...), project_root=...)`
-accepts a captured `RegistryCandidate`, including an untrusted candidate before
-selection. It reads source and declared local files, but imports nothing.
+A trusted host constructs `provider_trust.UserTrustStore` from user-local input,
+not project TOML. `from_user_environment()` captures an absolute
+`$XDG_STATE_HOME/queuetie` or `$HOME/.local/state/queuetie`. Explicit absolute paths
+support host integrations and tests. The store must be outside the supplied
+project and the reviewed artifact's root/project context. Reads do not create an
+absent store. Projects cannot choose, write through symlinks to, or self-authorize
+in this store through the API's configuration boundary.
 
-The immutable `ProviderArtifact` contains exact bytes for review via `files` or
-`file_bytes(relative_path)`. `as_dict()` returns detached metadata: a SHA-256
-fingerprint and its canonical manifest, never embedded source. The manifest binds
-provider/candidate identity, source kind, absolute root and root directory identity,
-project context and its directory identity when supplied, exact relative filenames,
-file modes, sizes and content hashes, entry target, dependency policy and the
-running interpreter's name/version/prefixes. Names and versions of the running
-Python installation are observations, not hashes of its complete implementation.
+The host composes these operations explicitly:
 
-Installed filesystem registrations also bind their declared target, distribution
-identity, declared requirements and independently rechecked metadata receipts.
-A wheel RECORD or Requires-Dist entry is **not** treated as verified executable
-code or a resolved dependency graph. The actual declared source/data bytes receive
-separate hashes. Discovery receipts must still match when captured and executed.
+1. Discover candidates and capture the artifact to present for review.
+2. Call `store.approve(capture)` only after explicit user authorization.
+3. Supply `store.inspect(capture).registry_assertion()` to the registry, and apply
+   its existing binding, disabled-candidate, duplicate and replacement rules.
+4. Require the selected candidate to match the reviewed candidate, then obtain
+   `store.authorize(capture)` and call its `execute(model_override=..., config=...)`.
 
-Three scopes remain distinct:
+A registry assertion is an observation, not durable authority. Selection alone
+cannot grant execution. Do not retain a selected low-level worker target as a
+substitute for the authorization handle. The low-level worker's `approved=True`
+remains a trusted-host assertion for its existing callers; it is not a new
+public-user bypass flag. 14.05 will orchestrate these pieces.
 
-* **Pinned artifact:** explicit user approval of one content fingerprint and
-  project context. Source, helper, data, metadata, mode or declaration changes
-  require renewed review. Identical bytes/modes replaced at the same file path
-  remain the same content identity; replacing the root directory does not.
-* **User directory:** deliberate authority over updates within one exact,
-  user-owned non-group/world-writable root. It is not recursive discovery and
-  cannot cover a project root or its providers. A candidate must reside directly
-  in that root, and all declared helper parents/files must satisfy the ownership
-  and write-permission policy. Entry-point installations do not inherit it.
-* **Bundled installation:** authority belongs only to the provider directory of
-  the running queuetie installation. A project lookalike, copied name, declaration
-  or external binding cannot acquire this scope. Disabling/replacing bundled
-  registrations remains a registry/policy operation, not an external pin grant.
+## Explicit artifact declarations
 
-Explicitly pinned changes and candidate revocations never fall back to a user
- directory grant. A revoke retains a deny record; only explicit artifact approval
-clears it. Revoking a directory policy does not revoke independent pinned approvals.
+A single file provider automatically captures its main `provider.py`. Local
+helpers, data and additional Python dependencies must be named in an adjacent
+`provider.provider.json`, for example:
 
-## Explicit dependency inventory
-
-The initial provider source is captured automatically. Every local helper, data
-file, pure-Python dependency and existing parent package `__init__.py` must be
-listed explicitly, relative to the captured provider/import root. File providers
-can use ordinary absolute imports of declared helpers; their original empty
-`__package__` behavior is retained. Entry-point packages can use package-relative
-imports when their initializers/dependencies have been declared.
-
-No glob expansion, directory recursion, dependency resolver, source-code import
-analysis, .pth processing, installation or network operation occurs. Unrelated
-files beside a provider are neither approved nor copied. Expanding the inventory
-changes its fingerprint, even when the entry module is unchanged. Files outside
-the root cannot be named with absolute paths or `..` traversal.
-
-Capture limits are 256 files, 1 MiB per file and 8 MiB aggregate content. Paths must
-be valid Unicode, traversal-free and free of case/Unicode-normalization collisions.
-Symlinks at any component, special files, bytecode, native extensions, executable
-path hooks and opaque import archives are refused. File reads are bounded and
-nonblocking where POSIX supports it; complete recapture and directory checks reject
-observable changes. No claim of a globally atomic snapshot of a hostile filesystem
-is made. The exact reviewed bytes, not later path contents, are what can execute.
-
-Filesystem wheel/legacy registrations are supported. An editable registration is
-usable only when its declared module actually resides in its captured import root;
-external .pth/editable hooks are not followed. ZIP/egg archive discovery remains
-inspectable, but this trust service refuses execution capture from an archive.
-Native or externally located dependencies must not be smuggled into a Python-file
-approval. They require a separately designed policy rather than a silent fallback.
-
-## User-local authority, never repository configuration
-
-`user_trust_directory()` captures `$XDG_STATE_HOME/queuetie/provider-trust`, falling
-back to `$HOME/.local/state/queuetie/provider-trust`. Invalid relative settings fail;
-there is no current-directory fallback. The host can supply an explicit user state
-location, but must never derive it from project-controlled TOML or plugin metadata.
-Pass the captured project root for project operations; containment checks reject
-state within/overlapping the project, including symlink aliases. Artifact roots
-cannot contain or overlap their authority store either.
-
-`ProviderTrustStore(directory, project_root=...)` never reads project TOML.
-Existing project config or a project-local `trust.json` cannot approve anything.
-A missing store is read as empty without creating directories, locks or files.
-Explicit mutations create private state when needed: the directory must be owned
-by the current effective user with mode 0700, and state/lock files must be ordinary,
-single-link, user-owned files with mode 0600. Unsafe permissions are refused, not
-silently repaired. Ancestor traversal does not follow symlinks.
-
-The versioned JSON schema contains revision, pin, directory-policy and revocation
-records. Unknown/duplicate keys, malformed manifests, unsupported versions,
-non-JSON values, invalid encodings and oversized state fail closed. Corruption
-never resets or overwrites an existing store. This is one private user-state file,
-not part of TASKS/TODO/DONE publication or the project archive.
-
-Cooperating processes use a persistent no-follow `flock` lock, with a bounded
-five-second acquisition wait. Every mutation reloads and validates current state
-under the lock, compares bytes before publication, and writes a private sibling
-file followed by file fsync, atomic replacement and directory fsync. Changed locks,
-paths and observable external edits are rejected. No-op approvals/revocations do
-not rewrite state. A failure after replacement may mean the new policy is already
-visible; reread state before retrying rather than assuming rollback. The lock is
-not deleted. This does not protect against malicious processes running as the same
-user, rollback of user-owned backups, or arbitrary privileged filesystem changes.
-
-## Review, approve, select, execute
-
-These Python calls are for trusted host integrations, not capabilities an
-untrusted repository can grant to itself:
-
-```python
-from queuetie.provider_artifacts import capture_provider_artifact
-from queuetie.provider_trust import ProviderTrustStore, user_trust_directory
-from queuetie.provider_registry import build_provider_registry, ProviderBinding
-from queuetie.provider_authorization import execute_authorized_provider
-
-# snapshot/candidate are from explicit metadata discovery and registry inspection.
-artifact = capture_provider_artifact(
-    candidate, declared_files=("helper.py", "model-data.json"),
-    project_root=project_root,
-)
-review = artifact.as_dict()
-# Present the manifest AND exact artifact.files/file_bytes contents for user review.
-# Proceed only after the user approves this particular fingerprint.
-store = ProviderTrustStore(user_trust_directory(), project_root=project_root)
-store.approve(artifact, reviewed_fingerprint=review["fingerprint"])
-
-decision = store.authorize(artifact)
-registry = build_provider_registry(
-    snapshot,
-    trust_assertions=[decision.candidate_trust()],
-    bindings=[ProviderBinding(candidate.provider_id, candidate.candidate_id)],
-)
-selection = registry.select(candidate.provider_id)
-result = execute_authorized_provider(
-    selection, artifact, trust_store=store,
-    model_override={"provider": candidate.provider_id, "spec": "exact raw input"},
-    config={},
-)
+```json
+{
+  "schema_version": 1,
+  "files": ["helper.py", "resources/model-data.json"]
+}
 ```
 
-A review digest must exactly match the captured artifact. Approving refreshes live
-inputs but persists only that reviewed fingerprint. A source edit racing with
-approval cannot authorize the edited bytes: a later authorization sees a changed
-artifact or pin. Structured decision reports identify scope, reason, fingerprint,
-context and the observed policy revision. Reports and registry trust assertions
-are not substitutes for refreshing authorization at execution time.
+Paths are relative to the captured provider root, not the current directory.
+Declarations are strict JSON: duplicate/unknown fields, duplicate paths, parent
+traversal, absolute paths, noncanonical components, backslashes, unsafe Unicode,
+bytecode and native-extension paths are rejected. There is no shell expansion,
+globbing, recursive inclusion, dependency installation or implicit import of
+neighboring source. Source files may contain ordinary syntax/import errors:
+review captures bytes; interface validation occurs in the worker.
 
-`execute_authorized_provider()` checks the selection against the artifact, stages
-only immutable captured bytes into a private temporary tree, then refreshes source
-and current authority immediately before worker launch. It never falls back to a
-new candidate or approves a new dependency. The file entrypoint retains its
-basename for `__file__`-relative data access. It is still relocated; plugins must
-not rely on reaching unrelated live project files from that path.
+For a conventional filesystem-installed entry point `package.module:plugin`,
+place `<provider-id>.provider.json` beside that module (or package initializer).
+Declared paths are relative to its captured **import root**, such as site-packages:
 
-Captured-mode workers bootstrap the running queuetie SDK and then remove the
-SDK's sibling import path and ambient third-party installation directories. Normal
-imports can use captured files, the standard library and the already trusted
-queuetie package, not undeclared packages from the original project or environment.
-This is a stricter path than the existing low-level `execute_provider(approved=True)`
-service: that low-level API deliberately remains usable by independently authorized
-hosts and **is not a substitute for this artifact approval service**.
+```json
+{
+  "schema_version": 1,
+  "files": ["package/helper.py", "package/resources/model-data.json"]
+}
+```
 
-The worker gets strict data, not the trust store, approval file, user-state lock or
-tracker objects. Temporary captures are cleaned on success, failure, cancellation
-and raised exceptions. Worker time/output/cancellation/cleanup limits continue to
-apply as documented in [limits](PROVIDER-LIMITS.md).
+Existing parent `__init__.py` files of the entry and declared Python modules are
+included automatically because importing those modules executes those parents.
+Their absence is also observed and rechecked: adding an initializer changes the
+artifact. The declaration's own exact bytes participate in the fingerprint.
+Entry-point metadata receipts must still match the discovered registration;
+changed metadata requires fresh discovery and review. A registration declaring
+`Requires-Dist` requires an explicit declaration, even when its only additional
+runtime dependency is queuetie. An empty file list explicitly means no extra
+third-party files are included, not that dependencies were silently resolved.
 
-Revocation's linearization point is the final authorization snapshot. Revocation
-before that snapshot prevents launch even with a previously selected registry;
-revocation after it does not retroactively kill an authorized/running worker.
-Likewise a live source edit after this snapshot cannot change the bytes staged for
-that invocation. The next invocation must recapture and reauthorize.
+This version captures conventional filesystem wheel/legacy layouts. ZIP/egg,
+editable metadata outside the import root, native-extension dependency captures,
+and unsupported layouts fail explicitly rather than claiming complete review.
+Metadata-only discovery can still list them. Pure-Python dependencies are allowed
+only by declaring their concrete files under that root. The complete installed
+environment and transitive package/version closure are **not** attested.
 
-`store.revoke(artifact)` records a candidate/context denial even if its source has
-changed or vanished. For a later invocation with no in-memory artifact, inspect the
-store and use `store.revoke_approval(approval_id)`; source access is not required.
-Directory policy uses `review_user_directory(...)`, explicit
-`approve_directory(review, reviewed_fingerprint=...)`, and `revoke_directory(review)`
-or `revoke_directory_approval(policy_id)`. These scopes are visible and separately
-revocable; no project or candidate binding implicitly grants them.
+Bounds are 128 captured files, 1 MiB per file, 4 MiB total bytes, a 64 KiB
+declaration, and an 8 MiB serialized artifact document. Parent initializers count
+toward the same bounds. All component/file opens are no-follow and regular-file
+checked; special files do not block capture. Bounded reads compare observable
+file generations and recheck declared bytes, absences, and the root identity.
+No partially captured artifact is returned after a failure.
 
-## Boundaries and verification
+## Pinned grants, revocation, and directory policy
 
-Content fingerprints are identities, **not signatures or a sandbox**. Approved
-Python can deliberately modify import machinery, open absolute paths, spawn
-processes or contact the network. Offline/no-side-effect behavior remains part of
-the plugin contract. The user trusts the running interpreter, standard library,
-queuetie SDK and operating system. This task does not attest their full dependency
-closure or verify native installed-package transitive dependencies. Default pinned
-execution refuses implicit ambient packages instead of claiming to have verified
-them. Complete interpretation provenance remains 14.05.
+An approval records the exact resolved candidate, project context, file inventory
+and fingerprint, plus an opaque grant-generation token. Re-approving the same
+active review is a genuine no-op. Changing source, a helper, data, a declaration,
+registration metadata, or project context invalidates the pin. Timestamp-only
+changes with identical bytes do not. Copying a project does not transfer approval.
 
-The implementation uses Python's documented [descriptor-relative filesystem
-operations](https://docs.python.org/3/library/os.html),
-[POSIX flock interface](https://docs.python.org/3/library/fcntl.html), and
-[import machinery](https://docs.python.org/3/library/importlib.html). Its narrower
-security/atomicity claims above are deliberate; these APIs do not turn arbitrary
-Python into untrusted sandboxed code.
+`revoke(capture)` records a tombstone and rotates the grant token; it does not need
+to read the source, so missing/changed code can still be revoked. A revoked or
+stale pin never falls back to a broader directory policy. Re-approval requires a
+new explicit review and produces a new token; older handles remain invalid.
+Revoking an already-revoked grant is a no-op.
 
-Run the focused tests and full regression suite:
+`trust_directory(absolute_path)` is a distinct, deliberate user policy, reported
+as `user_directory` rather than `pinned_artifact`. It applies only to the exact
+user-owned directory, not nested discovery roots. It permits subsequently changed
+code **after fresh capture**, but does not make an old capture current. The
+reviewed source/helpers, their parent directories and the root must remain
+user-owned and not group/other-writable. The root's device/inode must match the
+policy. Replacing the directory needs renewed authorization. Directory policy
+cannot cover the supplied project or its ancestors/descendants. A policy does
+not approve an entry point just because its import root shares a path.
+
+`revoke_directory()` revokes that broad grant, not independent content pins.
+Per-artifact tombstones take precedence over broad directory grants. There is no
+inferred "user directory means trusted" rule.
+
+Bundled trust is `bundled_installation`, anchored to the running queuetie package's
+actual mandatory plugin directory. Project lookalikes do not inherit it. Captured
+bundled artifacts are still checked for changes. Their trust comes from the
+installed application, not a project-owned approval record. Both `approve()` and
+`revoke()` reject bundled artifacts without creating state; disable a bundled
+candidate through registry policy instead of reporting an ineffective revocation.
+This task adds no
+first-party placeholder implementations.
+
+## Store integrity and cooperating writers
+
+The user-local state schema is version 1. `provider-trust.json` and its persistent
+`.provider-trust.lock` are regular, owner-only, single-link files (0600); the store
+is owner-only (0700). Symlinks, unsafe writable ancestors, wrong owners, hard-linked
+state/locks, missing locks for existing state, malformed JSON/schema/fingerprints,
+and oversized stores fail closed. Existing unsafe permissions are not silently
+repaired. Root-owned sticky temporary ancestors are permitted for private test
+and host-managed directories.
+
+Cooperating writers take the same `flock`, reload and validate complete state,
+then write a private sibling file, fsync, compare prior bytes/directory/lock
+identity, atomically replace and fsync the directory. Concurrent approvals do not
+overwrite each other. Detected noncooperating edits abort; temporary files are
+cleaned on failure. This is single-file publication, not a transactional database
+or protection from a malicious same-user process. Records are bounded to 1 MiB
+and 1024 approval/directory entries each. No secrets or original source bodies
+are stored in approval state.
+
+## Same reviewed bytes at execution
+
+An `AuthorizedArtifact` checks its fingerprint and grant generation before
+creating a worker request, immediately before spawn, and again before returning
+the result. Plugin parsing happens outside the trust lock so revoke remains
+responsive. Revocation or a changed grant during execution discards the result;
+it cannot undo code that has already run or promise immediate termination.
+
+The worker receives a private, digest-bound artifact document, not the mutable
+original provider path. It verifies the document, materializes captured resources
+in its disposable work directory and compiles Python from the **captured bytes**
+without using existing `.pyc` files. Relative package imports use captured modules;
+`__file__` points into the capture so ordinary relative resource reads see the
+reviewed data. A replacement between final host check and worker startup cannot
+substitute different source/helpers into that worker.
+
+The ordinary import guard permits declared captured Python modules plus the
+running Python standard library and queuetie runtime. Unapproved third-party
+imports at import or parse time become `missing_dependency` with diagnostic
+`unapproved_dependency`, not automatic dependency expansion. Provider IDs that
+are not Python module names (or would shadow a runtime module) get a private
+internal main-module name; their provider identifiers remain unchanged.
+
+**This is trusted-code fault containment, not a sandbox.** The Python interpreter,
+standard library and queuetie runtime are explicit ambient trust, not captured
+third-party dependencies. Malicious Python can use stdlib facilities, explicit
+filesystem access or custom loaders; these controls do not secure arbitrary code.
+Bindings and fingerprint comparisons do not make code safe. Review and execute
+only intentionally trusted code. Full provenance reporting remains 14.06.
+
+## Reproduction and regression ownership
 
 ```bash
-python3 scripts/test.py --pattern 'test_provider_trust*.py'
-python3 scripts/test.py
+python scripts/test.py --pattern test_provider_trust.py
+python scripts/test.py --pattern test_provider_trust_integration.py
+python scripts/test.py --pattern test_distribution.py
+python scripts/test.py
 ```
 
-`test_provider_trust.py` covers pins/revocation, exact helpers/data, dependency
-expansion, copied projects, symlink/ancestor retargets, concurrent user writers,
-TOCTOU before approval and after authorization, malformed/private state, write
-failure, lock replacement, mutable-directory scope, installed registration/code
-changes, unapproved imports, cancellation and captured-file cleanup.
-`provider_trust_scenario.py` runs the same twelve-case workflow from copied source,
-a fresh/reused wrapper and an installed wheel built from a verified extracted
-source distribution. It explicitly builds/installs a disposable real provider
-wheel and checks its helper pin. No production command installs that fixture.
-Evidence is recorded under `verification/task-15.05/`; platform qualifications not
-actually run remain pending.
+The focused suite covers state corruption, permissions, concurrent approvals,
+publication races, revocation during a real worker, symlink changes, helper/resource
+changes, package initializers, declared imports and exact captured-byte execution.
+The shared ten-case `tests/provider_trust_scenario.py` builds and installs a real
+provider wheel and runs unchanged under copied source, a fresh/reused wrapper,
+and the source-free queuetie wheel built from the source distribution. Existing
+ordinary-operation provider-independence and worker-limit regressions remain.

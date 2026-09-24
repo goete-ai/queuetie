@@ -244,17 +244,34 @@ class DistributionTests(unittest.TestCase):
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/provider_registry.py', archive.namelist())
 
-            # 15.05: actual user-local pins/revocation and captured helper bytes.
+            # 15.05: capture declared dependencies and execute only reviewed bytes
+            # from the same source-free, isolated installed queuetie wheel.
             from provider_trust_scenario import run_scenario as trust_scenario
             trust_report = trust_scenario(python, root / 'trust acceptance', env=env)
             self.assertTrue(trust_report['passed'])
-            self.assertTrue(trust_report['exact_capture'])
-            self.assertTrue(trust_report['provider_free_authoring'])
-            self.assertEqual(len(trust_report['cases']), 12)
+            self.assertTrue(trust_report['import_guard_positive_control'])
+            self.assertTrue(trust_report['captured_dependencies'])
+            self.assertTrue(trust_report['ordinary_cli_provider_free'])
+            self.assertEqual(len(trust_report['cases']), 10)
             self.assertIn(str(environment), trust_report['origin'])
             self.assertNotIn(str(SOURCE), trust_report['origin'])
             with zipfile.ZipFile(wheel) as archive:
-                for name in ('provider_trust.py', 'provider_artifacts.py', 'provider_authorization.py', '_provider_fs.py'):
+                for name in ('provider_trust.py', 'provider_artifacts.py', 'provider_artifact_loader.py'):
+                    self.assertIn('queuetie/' + name, archive.namelist())
+
+            # 15.06: native configuration through the same isolated sdist-built
+            # wheel, with independently approved real worker execution.
+            from provider_configuration_scenario import run_scenario as configuration_scenario
+            configured = configuration_scenario(python, root / 'configuration acceptance', env=env)
+            self.assertTrue(configured['passed'])
+            self.assertTrue(configured['selected_config_failure'])
+            self.assertTrue(configured['provider_isolation'])
+            self.assertTrue(configured['ordinary_cli_provider_free'])
+            self.assertEqual(len(configured['cases']), 8)
+            self.assertIn(str(environment), configured['origin'])
+            self.assertNotIn(str(SOURCE), configured['origin'])
+            with zipfile.ZipFile(wheel) as archive:
+                for name in ('configuration_schema.py', 'provider_configuration.py', 'strict_json.py', 'execution_limits.py'):
                     self.assertIn('queuetie/' + name, archive.namelist())
 
             # 13.02: exercise native storage through the actual sdist-built wheel,
