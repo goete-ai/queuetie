@@ -1402,7 +1402,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-14-05"></a>
 
-- [ ] **14.05 — Resolve providers lazily with complete provenance and failure reasons**
+- [x] **14.05 — Resolve providers lazily with complete provenance and failure reasons**
 
 <!-- task: {"requires": ["14.04", "15.04", "15.05", "15.06"], "after": [], "priority": 100, "unit": null} -->
 

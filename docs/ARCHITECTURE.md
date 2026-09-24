@@ -15,7 +15,12 @@ returns provider-isolated settings and fingerprinted immutable receipts. Optiona
 metadata-discovery/registry adapters do not approve or execute providers. Ordinary
 tracker operations never read user provider policy. See
 [native provider configuration](PROVIDER-CONFIGURATION.md) for schemas, limits and
-before/after execution rechecks; later resolver/CLI tasks own that orchestration.
+before/after execution rechecks. `provider_resolution.py` explicitly orchestrates
+those checks with registry selection, artifact capture/authorization and workers.
+It returns detached host-only provenance and typed failures without publishing
+anything or choosing fallback candidates. Absent/inspection/skip requests do no
+provider work. CLI policy adapters and invocation-local caching remain separate;
+see [lazy resolver](PROVIDER-RESOLUTION.md).
 
 `sequences.py` parses named ordered lists in TASKS and validates membership and
 completed prefixes. `sequence_ops.py` uses the existing writer/publication protocol

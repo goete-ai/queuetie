@@ -191,6 +191,20 @@ class DistributionTests(unittest.TestCase):
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/provider_limits.py', archive.namelist())
 
+            # 14.05: the same lazy resolver through all three source origins,
+            # an actually installed plugin wheel and captured dependencies.
+            from provider_resolution_scenario import run_scenario as resolution_scenario
+            resolved = resolution_scenario(python, root / 'provider resolution acceptance', env=env)
+            self.assertTrue(resolved['passed'])
+            self.assertTrue(resolved['all_origins'])
+            self.assertTrue(resolved['ordinary_cli_provider_free'])
+            self.assertTrue(resolved['no_fallback'])
+            self.assertEqual(len(resolved['cases']), 12)
+            self.assertIn(str(environment), resolved['origin'])
+            self.assertNotIn(str(SOURCE), resolved['origin'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/provider_resolution.py', archive.namelist())
+
             # 15.01: mandatory package-relative discovery in the actual installed
             # wheel, no source PYTHONPATH, and no import even of package __init__.
             from provider_discovery_scenario import run_scenario as provider_discovery_scenario

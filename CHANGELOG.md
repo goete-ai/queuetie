@@ -1,5 +1,18 @@
 # Changelog
 
+## Development: task 14.05
+
+- Connect captured configuration, lazy registry selection, independent artifact
+  trust and bounded workers in one explicit provider-resolution service.
+- Preserve unavailable/selection/specification/execution failure distinctions and
+  exact raw requests; never fall back or persist generated descriptions.
+- Return detached source, artifact/dependency, configuration, approval-generation
+  and runtime provenance; discard output after source/trust/configuration changes.
+- Keep absent/inspection/skip and ordinary tracker paths provider-free.
+- Qualify all discovery origins through source, wrapper and sdist-built wheels.
+- Invocation-local caching, administration/model CLI and first-party providers
+  remain assigned to their subsequent tasks.
+
 ## Development: task 15.06
 
 - Accept a strict native providers table without an old-reader compatibility mode.

@@ -1511,3 +1511,14 @@ Canonical task: [15.06](TASKS.md#todo-15-06). Recorded without Git history.
 Implemented native provider project/user configuration with explicit invocation precedence, per-provider non-secret settings, bounded captures, mandatory bundled discovery, bindings/disabling, user execution ceilings and semantic-vs-structural failure separation. Added exact settings/input fingerprints and stale-capture checks. Added 52 tests plus additive installed-distribution acceptance; fixed TOML Unicode scalar serialization and combined-policy size errors, and preserved provider-free ordinary imports through shared core primitives. All 1,613 source tests passed non-root on Linux x86-64 / CPython 3.13.5 in four whole-module shards with exact case accounting and zero failures, errors or skips. See [qualification](verification/task-15.06/source-full-5/report.json) and [configuration contract](docs/PROVIDER-CONFIGURATION.md). Prior fixtures/history/assertions retained. Provider-aware CLI/resolution wiring and first-party plugins remain later tasks; Python 3.11/macOS execution not claimed. Corrected development/launcher attempts retained in evidence.
 <!-- /task-completion: 15.06 cycle=407466c2870946febaf056384bc384a1 a0caffe0dc1511edd98482e593377acf9b97272f2920aaf5a4456583d93c80dd -->
 
+<a id="todo-14-05"></a>
+## 14.05 — Resolve providers lazily with complete provenance and failure reasons
+
+### Completion recorded 2026-09-24T18:42:19+00:00
+
+Canonical task: [14.05](TASKS.md#todo-14-05). Recorded without Git history.
+
+<!-- task-completion: 14.05 cycle=5ff1a103b89144cea9e3f2075baeb6e3 a19f9122216fa6030144709779fdd8d437345ac544975c837509d903f94b0925 -->
+Implemented explicit lazy provider resolution with captured configuration, deterministic registry selection, independent artifact trust and bounded isolated workers. None/inspect/skip paths do not discover or execute providers; requested-provider failures remain distinct and never fall back. Host-owned detached provenance binds exact requests, selected origins, loaded identities, captured files/dependencies, approval generation and non-secret configuration fingerprints. Stale config/source/approval discards results. Added 44 tests plus an insert-only installed-wheel acceptance workflow covering bundled, file and actual packaged providers. Full non-root Linux/CPython 3.13.5 regression suite: 1657 tests passed, no failures/errors/skips, exact accounting across four whole-module processes; baseline 1613 passed. See docs/PROVIDER-RESOLUTION.md and verification/task-14.05/README.md. CLI policy integration, caching and first-party plugins remain later tasks; Python 3.11/macOS execution not claimed.
+<!-- /task-completion: 14.05 cycle=5ff1a103b89144cea9e3f2075baeb6e3 a19f9122216fa6030144709779fdd8d437345ac544975c837509d903f94b0925 -->
+

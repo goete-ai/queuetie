@@ -254,8 +254,9 @@ result = authorized.execute(model_override=pair,
 captured.assert_current()  # Do not publish result if this conflicts.
 ```
 
-Automatic task-command wiring, full interpretation provenance and caching remain
-with 14.05/14.06 and group 16. These snapshots do not replace trust-grant rechecks.
+The [14.05 resolver](PROVIDER-RESOLUTION.md) now performs these checks and
+adds interpretation provenance. Automatic task-command wiring and caching remain
+with group 16 and 14.06. These snapshots do not replace trust-grant rechecks.
 
 ## Verification
 

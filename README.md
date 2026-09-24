@@ -33,6 +33,13 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
 
+Task **14.05** adds [explicit lazy provider resolution](docs/PROVIDER-RESOLUTION.md):
+requested-candidate selection, independent artifact authorization, bounded workers,
+detached host provenance and typed non-fallback failures in one callable service.
+No override/inspection/skip paths perform provider work. Native configuration,
+source and approval generations are checked around execution; ordinary tracker
+commands remain provider-free. Model-policy CLI wiring remains group 16.
+
 Task **15.06** adds [native layered provider configuration](docs/PROVIDER-CONFIGURATION.md):
 project and user TOML, explicit invocation overrides, provider-isolated settings,
 user-bounded execution policy, deterministic fingerprints and captured-file change
@@ -47,7 +54,7 @@ grants trust, reads provider source or starts workers. The
 provider CLI adapters remain separate pending work. Native configuration is now
 implemented by 15.06; persisted trust is implemented by 15.05.
 
-This 15.06 development snapshot supports strict native `model_override`
+This 14.05 development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or

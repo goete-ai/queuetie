@@ -37,7 +37,8 @@ A registry assertion is an observation, not durable authority. Selection alone
 cannot grant execution. Do not retain a selected low-level worker target as a
 substitute for the authorization handle. The low-level worker's `approved=True`
 remains a trusted-host assertion for its existing callers; it is not a new
-public-user bypass flag. 14.05 will orchestrate these pieces.
+public-user bypass flag. The [14.05 resolver](PROVIDER-RESOLUTION.md) orchestrates these pieces without
+granting approvals or reading unapproved lookalike code.
 
 ## Explicit artifact declarations
 

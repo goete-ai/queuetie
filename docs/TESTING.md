@@ -678,3 +678,25 @@ unsafe user files and provider-free ordinary config/CLI behavior. The eight-case
 native files, explicitly approves a real provider, checks exact worker settings and
 semantic config failures, and exercises stale input and six ordinary CLI commands.
 See [configuration contract](PROVIDER-CONFIGURATION.md) for scope and reproduction.
+
+
+## Lazy provider resolution (14.05)
+
+`test_provider_resolution.py` exercises actual selected worker calls, every outcome,
+precise binding diagnostics, stale configuration/approval/source handling,
+non-fallback across trusted competitors, unapproved lookalikes, provider-only
+settings, detached provenance and report bounds. Real parser cancellation and
+source-change fixtures coordinate through sentinels rather than performance
+thresholds. Absence/inspect/skip and ordinary CLI paths retain no-load guards.
+
+`provider_resolution_scenario.py` is one twelve-case real-wheel workflow shared
+by source/wrapper tests and the existing verified-sdist-built installed-wheel test.
+It covers installed, project-file and bundled providers, captured helpers,
+reapproval, native bindings, revocation and task versus standalone inputs. No
+first-party implementation is substituted by a fixture. See the
+[resolver contract](PROVIDER-RESOLUTION.md) and `verification/task-14.05/` evidence.
+
+```sh
+python3 -B scripts/test.py --pattern 'test_provider_resolution*.py'
+python3 -B scripts/test.py
+```

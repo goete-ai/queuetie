@@ -54,7 +54,8 @@ When present, `plugin` contains `provider`, `api_version`, and `version`.
 `description_schema` is separate. Bound identities must be exact SDK
 `PluginIdentity` records satisfying the existing interface checks. A mismatched
 provider or unsupported API cannot label a result valid. Full selected-source,
-artifact/dependency and configuration provenance belongs to 14.05: this boundary
+artifact/dependency and configuration provenance is supplied by the
+[14.05 resolver](PROVIDER-RESOLUTION.md): this boundary
 does not invent fingerprints or claim that an identity is a trust receipt.
 
 ## SDK result and failure conversion
@@ -238,3 +239,15 @@ Task 14.04 extends the existing `plugin_error` reason vocabulary with
 `worker_cancelled` (host token cancellation) and `worker_input_limit` (a tighter
 execution request-size budget). These are not model-specification rejections.
 Timeout/output failures retain `worker_timeout` / `worker_output_limit`.
+
+
+## Resolver-layer outcomes (14.05)
+
+The host resolver adds `provider_selection_failed`, `provider_discovery_failed`,
+`provider_artifact_error`, `provider_trust_error`, `provider_execution_error`,
+`configuration_changed` and `resolution_output_limit` to the version-one
+`plugin_error` reason vocabulary. Failed outcomes still require error diagnostics,
+retain the captured raw pair, and have no description. Fine-grained selection,
+artifact and trust reasons live in detached host provenance, not plugin claims.
+The worker's base reply schema is unchanged: the resolver appends provenance
+only after receiving and checking the worker's typed outcome.

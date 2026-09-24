@@ -1,5 +1,11 @@
 # Native model overrides and provider plugins — implementation plan
 
+Task **14.05** now connects configuration, selection, reviewed artifacts and workers
+through the [lazy provider resolver](PROVIDER-RESOLUTION.md). It returns exact raw
+requests, typed outcomes and host-only provenance, rejects stale inputs and never
+falls back. Ordinary task commands remain provider-free; 14.06 owns caching and
+group 16 owns model CLI/authoring integration.
+
 Task **15.06** now supplies [native provider configuration](PROVIDER-CONFIGURATION.md):
 strict project/user TOML, explicit invocation precedence, isolated non-secret settings,
 user-enforced execution limits and generation/effective fingerprints. This is the
@@ -64,9 +70,10 @@ Task **14.01** publishes the [provider SDK contract](PROVIDER-API.md) and
 explicit already-loaded interface validation, with typed result/diagnostic and
 exception classes. Task **14.02** implements strict results and the reply data
 codec; task **14.03** implements the selected-candidate worker protocol.
-Task **14.04** adds [user-bounded limits, cancellation and original-group cleanup](PROVIDER-LIMITS.md). Registry integration remains pending in 14.05 and group 15.
-The package version remains **0.20.1** pending release qualification; provider
-validation, model-resolution commands and strict executor checks are not yet available. Individual status and evidence
+Task **14.04** adds [user-bounded limits, cancellation and original-group cleanup](PROVIDER-LIMITS.md). The explicit resolver is implemented by 14.05 over discovery/trust/configuration
+services from 15.01–15.06. Provider-administration CLI remains 15.07.
+The package version remains **0.20.1** pending release qualification; automatic authoring
+validation, model-resolution CLI commands and strict executor checks are not yet available. Individual status and evidence
 belong to TASKS and DONE, not a second roadmap database. Existing completion
 history and independent platform requirements remain intact.
 
@@ -435,5 +442,5 @@ The callable [artifact trust service](PROVIDER-TRUST.md) supplies explicit user-
 pins, revoke, separately scoped user-directory policy, reviewed helper/resource
 capture and digest-bound worker execution. Project configuration is not an
 authority source. File/entry-point selection remains separate. Native TOML policy
-loading (15.06), administration CLI (15.07), resolver orchestration (14.05) and
-complete provenance reporting (14.06) remain pending.
+loading (15.06) and resolver/provenance orchestration (14.05) are implemented.
+Administration CLI (15.07) and invocation-local deduplication (14.06) remain pending.
