@@ -1,5 +1,17 @@
 # Changelog
 
+## Development: task 15.08
+
+- Qualify one public discovery fixture across source, physical relocation, real
+  editable install, verified sdist-built wheel and fresh/reused wrapper.
+- Package poisoned bundled fixtures only into disposable application copies and
+  retain hashes through sdist, wheel and installed origins.
+- Exercise native disabling, hostile external lookalikes, binding/approval rules,
+  revocation and missing/unsafe roots without loading providers.
+- Record per-process audit receipts and six forbidden-operation positive controls;
+  reject incomplete qualification evidence and preserve prior attempts.
+- Add a reusable offline runner and regression tests; runtime code is unchanged.
+
 ## Development: task 15.07
 
 - Expose metadata-only provider list/show with candidate origins, recorded trust,

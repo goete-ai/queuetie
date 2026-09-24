@@ -756,3 +756,23 @@ now include 18 commands: the original 17 tracker verbs plus `providers`. The
 structural model qualification still exercises all 17 tracker verbs with its
 provider-free tripwires; it must not pretend the explicitly requested provider
 administration family is provider-free.
+
+
+## Bundled discovery installation qualification (15.08)
+
+[Five-mode qualification](PROVIDER-DISCOVERY-QUALIFICATION.md) now exercises the
+same native configuration, metadata-only inspection, registry and recorded-trust
+workflow under source, relocated source, editable installation, sdist-built wheel
+and the actual fresh/reused wrapper. Test-only broken bundled providers are
+injected before packaging into disposable copies, never into the shipped runtime.
+
+The maintained `scripts/verify_provider_discovery.py` records build and CLI
+commands, code-origin and artifact checks, per-process guard receipts, six
+positive controls, and complete phase accounting. The new
+`test_provider_installation*.py` modules cover the shared workflow and reject
+incomplete evidence. Existing focused path, entry-point, registry, trust,
+configuration and administration tests remain required and unchanged.
+
+This task adds qualification tooling, not automatic model validation, production
+provider implementations or a sandbox. G15.1 and whole-product/platform gates
+remain separate. See the linked guide for reproducible commands and limits.

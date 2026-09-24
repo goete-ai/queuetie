@@ -1596,7 +1596,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-15-08"></a>
 
-- [ ] **15.08 — Qualify bundled-root invariants and safe discovery across installations**
+- [x] **15.08 — Qualify bundled-root invariants and safe discovery across installations**
 
 <!-- task: {"requires": ["15.07"], "after": [], "priority": 100, "unit": null} -->
 

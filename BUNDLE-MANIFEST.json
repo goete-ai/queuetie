@@ -17,13 +17,13 @@
     },
     "CHANGELOG.md": {
       "mode": 420,
-      "sha256": "77e7cd6648f2632e569c0135f65e547bd70d6ec416d1bfaa8e302c9e18ab4cd9",
-      "size": 45105
+      "sha256": "9268f94c0e79f323d199a34da6daa7f1414d790786484d66c9e4661d48f485d2",
+      "size": 45810
     },
     "DONE.md": {
       "mode": 420,
-      "sha256": "48cdb7ec71c5ad936eb21082bcbaa3f6d4f2528a1c149aba3b078ae1e6787226",
-      "size": 206145
+      "sha256": "898e1a73eb969f8e2f53f5af8e45af9951ea87feff3738da5e6d63b51795f4a1",
+      "size": 207930
     },
     "MANIFEST.in": {
       "mode": 420,
@@ -32,18 +32,18 @@
     },
     "README.md": {
       "mode": 420,
-      "sha256": "a3ebfd8e88579f7581e349d227043754d9a4dbb90e379063967bccfeaf866eca",
-      "size": 40874
+      "sha256": "551b6aba5b82f54de9eeb671ddd2c5b43a64f68fb97728896a5edca62e4113b3",
+      "size": 41379
     },
     "TASKS.md": {
       "mode": 420,
-      "sha256": "5c70c4f00f32df477734c4a4a3a127aced9c3bfcaec3f09e9cdcab776f063893",
+      "sha256": "58d6b3bcb8ea5b22ee71f5b976606c20e2f3d47a9c24b9c44dbb0387b608a975",
       "size": 188364
     },
     "TODO.md": {
       "mode": 420,
-      "sha256": "b11e850f8e39e8215ac8bf287552f214f007a5f3a2724bc14f12ac2fd9b24e1f",
-      "size": 10154
+      "sha256": "118c64b489612aa79fe7e53b4bbcaa81d2e347f11ba10ac61d1e3264f513c400",
+      "size": 10024
     },
     "ci/platforms.json": {
       "mode": 420,
@@ -52,8 +52,8 @@
     },
     "docs/ARCHITECTURE.md": {
       "mode": 420,
-      "sha256": "2961f39298c90b11104289b455b68a8fdba98cbf72b69a83dbf5e0ed332122ac",
-      "size": 42426
+      "sha256": "15735b65174a8c9a134c85a231e3cf5034bcfefdc583b0b2e8a8a2a86f607f66",
+      "size": 43555
     },
     "docs/BACKLOG.md": {
       "mode": 420,
@@ -152,8 +152,8 @@
     },
     "docs/MODEL-OVERRIDES-PLAN.md": {
       "mode": 420,
-      "sha256": "68653faa19981a240ea2b7cd8ec2e0fed6e73cfbabd0de3368724fdcc374a441",
-      "size": 29203
+      "sha256": "007993d0b89a5b9c5a4b2d4692e048d12895488c5fe8f546644558fc12c091f6",
+      "size": 30332
     },
     "docs/MODEL-OVERRIDES.md": {
       "mode": 420,
@@ -230,6 +230,11 @@
       "sha256": "7932b045c80964bcbc61cd9a7972ed79caa9fdef16e3e5506a3869aa77b0b31e",
       "size": 12698
     },
+    "docs/PROVIDER-DISCOVERY-QUALIFICATION.md": {
+      "mode": 420,
+      "sha256": "9e34ed4d189b2ce0cf35d1157123946584bef40fd9fb20f3b739ad791916aaac",
+      "size": 9904
+    },
     "docs/PROVIDER-DISCOVERY.md": {
       "mode": 420,
       "sha256": "46c6f06eeefd86f5ccbaff5bdafeb3a08b42a655490b16c72a0b39c7cca210cc",
@@ -297,8 +302,8 @@
     },
     "docs/TESTING.md": {
       "mode": 420,
-      "sha256": "26122833eab15006a5cf383623f385524b93844384b5537bcf2b36c96ca4c7ec",
-      "size": 44947
+      "sha256": "d886259f717f8b1164e0f3db6ffe9c0556adf148e702c4d5741b92b6b6f6a39e",
+      "size": 46076
     },
     "docs/WAITING.md": {
       "mode": 420,
@@ -434,6 +439,11 @@
       "mode": 493,
       "sha256": "eebde2618ccf99c9bc51ba3ccc8b621fd102696669261fb8d77ba8f80443d48b",
       "size": 9998
+    },
+    "scripts/verify_provider_discovery.py": {
+      "mode": 493,
+      "sha256": "77d6dbe82e7b19da2469d53dd642ff9338b80904eabb2811cf2a6032200a3d4b",
+      "size": 12250
     },
     "src/queuetie/__init__.py": {
       "mode": 420,
@@ -812,8 +822,8 @@
     },
     "task-state.json": {
       "mode": 420,
-      "sha256": "ac34343a35dd09e1c3a283b54b9447f5dd27584d0c2b978568ce1c864f25d067",
-      "size": 72068
+      "sha256": "2c12837e1139aa98ddd3a5daff96502667e70895511647ccfdc16bf226eaf328",
+      "size": 72318
     },
     "tests/batch_scenario.py": {
       "mode": 420,
@@ -1024,6 +1034,11 @@
       "mode": 420,
       "sha256": "9ad52a281833dadef532124f6c67fd0a8b1c0157ba1d6a80fa034db62ebc248d",
       "size": 7436
+    },
+    "tests/provider_installation_scenario.py": {
+      "mode": 420,
+      "sha256": "e1ad158f7790d018c570f56e5f6dd74e3b6615b3c76a39faec4f52655918c03b",
+      "size": 24330
     },
     "tests/provider_invocation_scenario.py": {
       "mode": 420,
@@ -1469,6 +1484,16 @@
       "mode": 420,
       "sha256": "11d9d95a4d869286629e8c05db56cd152749bd085f2d2241bd76769186c75778",
       "size": 11091
+    },
+    "tests/test_provider_installation_integration.py": {
+      "mode": 420,
+      "sha256": "6e0b312d40ecedf246ba22619dc6cfe44a8ea12183d17e6d18557320f9477dbd",
+      "size": 1919
+    },
+    "tests/test_provider_installation_qualification.py": {
+      "mode": 420,
+      "sha256": "82c8bd44068e07044d16921a90e6a7c7784089337f8b7b814763538e22a03fde",
+      "size": 12601
     },
     "tests/test_provider_invocation.py": {
       "mode": 420,
@@ -16034,6 +16059,666 @@
       "mode": 420,
       "sha256": "59d761a6bda13830308fe027bded7a763616748cc67c7712fbbb59f728903fc2",
       "size": 3646
+    },
+    "verification/task-15.08/README.md": {
+      "mode": 420,
+      "sha256": "d7a41e44972f2402fa2ad732cb10632f8b0870549a6ed49f946a53ba2f8026dd",
+      "size": 3841
+    },
+    "verification/task-15.08/audit.json": {
+      "mode": 420,
+      "sha256": "214798600fd43ce1cd7e6430a2a75d78ab35d8d63e1562cdf89332d823b78e56",
+      "size": 4178
+    },
+    "verification/task-15.08/audit.py": {
+      "mode": 420,
+      "sha256": "e87c3d73f7684ca3b99cff01f3f570c16889dd0edfabf9f5287fb588052438a6",
+      "size": 2697
+    },
+    "verification/task-15.08/baseline-launch.log": {
+      "mode": 420,
+      "sha256": "8f89162d2d907afafcdd675f5042722ec9bd470ef44e5562346f18cf29ca3d14",
+      "size": 1475
+    },
+    "verification/task-15.08/baseline/plan.json": {
+      "mode": 420,
+      "sha256": "a210d23dc8c452b025a70222f9671a09397dd8fe8b7c09968e2d44f8942c083a",
+      "size": 200954
+    },
+    "verification/task-15.08/baseline/qualified-inputs.json": {
+      "mode": 420,
+      "sha256": "40b66fe7096c9eae14549d315561e1e833287ea45deddd4f779b82d6171d6e21",
+      "size": 51620
+    },
+    "verification/task-15.08/baseline/report.json": {
+      "mode": 420,
+      "sha256": "da380cf340d633a6dd4e7e3f306f50d66839367336c6189b37163e2d07faf035",
+      "size": 279609
+    },
+    "verification/task-15.08/baseline/shard-0.json": {
+      "mode": 420,
+      "sha256": "4e5bc7cd0ad255ae1f0a848de3d6ab788f00242933ec69a95651ccf6cd197274",
+      "size": 46823
+    },
+    "verification/task-15.08/baseline/shard-0.log": {
+      "mode": 420,
+      "sha256": "16a4d62b060ce40e4a2bc5d12fab3400570c54cd17279fa0b715586826566c2f",
+      "size": 49564
+    },
+    "verification/task-15.08/baseline/shard-1.json": {
+      "mode": 420,
+      "sha256": "0bd991e99b179b653e56a43c260270b093ee3b7b873e617f709ba2ddbddc978e",
+      "size": 75151
+    },
+    "verification/task-15.08/baseline/shard-1.log": {
+      "mode": 420,
+      "sha256": "fab3a69204a63388a675efa4b9f9c610ee31b8c8047a8d3d0eb46bd1cb4c9318",
+      "size": 81665
+    },
+    "verification/task-15.08/baseline/shard-2.json": {
+      "mode": 420,
+      "sha256": "4154073f85dc36804be2c5c8ad601d01b686f7ae91006c25871b99b5c83c214c",
+      "size": 83715
+    },
+    "verification/task-15.08/baseline/shard-2.log": {
+      "mode": 420,
+      "sha256": "c316197288a3965be65e9c0a79dcbc759dc3a3891235243f15dd883fe461346a",
+      "size": 90397
+    },
+    "verification/task-15.08/baseline/shard-3.json": {
+      "mode": 420,
+      "sha256": "a126fbe581e7f99fe3b93925f3313530f9b28b30afb75c69635ab67deb421712",
+      "size": 78087
+    },
+    "verification/task-15.08/baseline/shard-3.log": {
+      "mode": 420,
+      "sha256": "85be1ac2d51010a2807dab576a133b80ce6755bf910bf6e04ef85c82c9bd8011",
+      "size": 84259
+    },
+    "verification/task-15.08/complete_and_package.py": {
+      "mode": 420,
+      "sha256": "442e844f9a33fef989812da74bc4a2871dbbd50dcdc4dd2e8598b8cbd65d06e1",
+      "size": 9856
+    },
+    "verification/task-15.08/completion-command.json": {
+      "mode": 420,
+      "sha256": "0a188a61a3270e11d07223afc3de917cc0fd29ed543d4ecbb3dbe59adebe82b1",
+      "size": 1773
+    },
+    "verification/task-15.08/completion-preservation.json": {
+      "mode": 420,
+      "sha256": "0afa031127171ae630bfd38d334cecf3cb89c76877b8ea245e1dbc8b84fa26df",
+      "size": 923
+    },
+    "verification/task-15.08/completion.json": {
+      "mode": 420,
+      "sha256": "dbbe451f8050f5902120ed86342b1b6abf04fa8b76ea49a0c6a751a73c3da103",
+      "size": 200
+    },
+    "verification/task-15.08/discovery-source-1.log": {
+      "mode": 420,
+      "sha256": "526fad487ae628454c42bdea9477836769e7f4dcf18b6ab05d897683fb6aca59",
+      "size": 102
+    },
+    "verification/task-15.08/discovery-source-1/inputs.json": {
+      "mode": 420,
+      "sha256": "7b1e935c96e5ceb5c05b57d8f2615e26d6433ea9d2b5dac4043ad50f04d4c717",
+      "size": 51955
+    },
+    "verification/task-15.08/discovery-source-1/result.json": {
+      "mode": 420,
+      "sha256": "6a28123e64e6b096827d63013896d4c6b806c8c75301e4105ead84d1d91892a2",
+      "size": 10735
+    },
+    "verification/task-15.08/discovery-source-1/source/build-commands.json": {
+      "mode": 420,
+      "sha256": "bce305060eac8cb5262d6eb1026cd53a543796cf64b0dfa17e43342b04e21ae7",
+      "size": 3024
+    },
+    "verification/task-15.08/discovery-source-1/source/create-env.log": {
+      "mode": 420,
+      "sha256": "53b9f1165b9a95a944ac8d0d27abe8bd05972e6fac5cfbfbc56c0f72c9864200",
+      "size": 128
+    },
+    "verification/task-15.08/discovery-source-1/source/install-plugin.log": {
+      "mode": 420,
+      "sha256": "88f7685fdfa2b78992439d5fe42d74397192bf7d3fae8cbe02b93c087fc90b3e",
+      "size": 503
+    },
+    "verification/task-15.08/discovery-source-1/source/origin.json": {
+      "mode": 420,
+      "sha256": "0b0050922b7208c17cbfafc2e47fd35939e4e06dd539eedc25d71b9b9ad4e90b",
+      "size": 715
+    },
+    "verification/task-15.08/discovery-source-1/source/origin.log": {
+      "mode": 420,
+      "sha256": "615fe2ab1b0205efc798db73bcbd517deb24329cc4b1cf7e48d82a8bce2d8713",
+      "size": 400
+    },
+    "verification/task-15.08/discovery-source-1/source/plugin-sdist.log": {
+      "mode": 420,
+      "sha256": "7484375d31ee106150a9ca2b4a49896294039746366d6fedf9f1ab54a8212247",
+      "size": 2667
+    },
+    "verification/task-15.08/discovery-source-1/source/plugin-wheel.log": {
+      "mode": 420,
+      "sha256": "9fc535192f0def6df5d697d43be61160a860b2d3457783687fcb4ffc0ad9fdaf",
+      "size": 2247
+    },
+    "verification/task-15.08/discovery-source-1/source/scenario.json": {
+      "mode": 420,
+      "sha256": "e6583e49895a5eb74767877345da514278a86791a2409cc15c5a37790f0a9a97",
+      "size": 968552
+    },
+    "verification/task-15.08/discovery-source-2.log": {
+      "mode": 420,
+      "sha256": "e3106573e15c6fdd684c19dcf06ea6f7752af815fc056b55dcf017460e05df39",
+      "size": 101
+    },
+    "verification/task-15.08/discovery-source-2/inputs.json": {
+      "mode": 420,
+      "sha256": "278544c82663ef9cb1df4e822b25cd7fc22a6377860dd1896f5edf47b4abef9a",
+      "size": 51955
+    },
+    "verification/task-15.08/discovery-source-2/result.json": {
+      "mode": 420,
+      "sha256": "ec45d576fbe9db85448194b80351504d5182341c8230ee3c2a0b26b3d703eeeb",
+      "size": 7177
+    },
+    "verification/task-15.08/discovery-source-2/source/build-commands.json": {
+      "mode": 420,
+      "sha256": "3f201cc95940adc0c5e8cadd6062f87ae490114cf6dec2866ab885bd8efc0812",
+      "size": 3020
+    },
+    "verification/task-15.08/discovery-source-2/source/create-env.log": {
+      "mode": 420,
+      "sha256": "77453b34a852af62111f3ff195edb6dfc614a1752e3e728b82cad1b38df408bd",
+      "size": 128
+    },
+    "verification/task-15.08/discovery-source-2/source/install-plugin.log": {
+      "mode": 420,
+      "sha256": "5da3ad3108a5a3bbaefa3706f99d6e95a9c291591f58f0b7ddd72b408b84dcdb",
+      "size": 503
+    },
+    "verification/task-15.08/discovery-source-2/source/origin.json": {
+      "mode": 420,
+      "sha256": "e1e3fbfb7899a13a7fc3d4cbb6b1eea628aa1a24473ccac07b91ee46347287f1",
+      "size": 715
+    },
+    "verification/task-15.08/discovery-source-2/source/origin.log": {
+      "mode": 420,
+      "sha256": "fedf789ab92357eb82542e73588218a1d5a9948233734af8c7695bf4124abcc4",
+      "size": 400
+    },
+    "verification/task-15.08/discovery-source-2/source/plugin-sdist.log": {
+      "mode": 420,
+      "sha256": "3ee70e4c79bce5102bac06ef121846ba18efb05f1e2f6bd50c20650cbd871370",
+      "size": 2667
+    },
+    "verification/task-15.08/discovery-source-2/source/plugin-wheel.log": {
+      "mode": 420,
+      "sha256": "d9a92a838918afa70b69987a5d83d24ee405c5c835f7aa743a0942153781eeda",
+      "size": 2247
+    },
+    "verification/task-15.08/discovery-source-2/source/result.json": {
+      "mode": 420,
+      "sha256": "a885496225ee43f8981713ae374143ec6b164a5dc22036c649c5fd89d325b5bd",
+      "size": 5773
+    },
+    "verification/task-15.08/discovery-source-2/source/scenario.json": {
+      "mode": 420,
+      "sha256": "37d8ae27032379d8b3d2ae64898179886f266b4ce79a1a2e2b5c90e9c419de09",
+      "size": 1043181
+    },
+    "verification/task-15.08/focused-1.json": {
+      "mode": 420,
+      "sha256": "b95c440ff670b606edfc22d3f1d6a1f05da9cdef4bf1b988fe887a60bb10ce1a",
+      "size": 43576
+    },
+    "verification/task-15.08/focused-1.log": {
+      "mode": 420,
+      "sha256": "0eda671851c52553a9d746b3403cf38b89fcf9960686c84ec9ae61e5e9b0efe4",
+      "size": 41312
+    },
+    "verification/task-15.08/focused-2.json": {
+      "mode": 420,
+      "sha256": "5ff7c310db4db7fad772d6c707437744468cb995b0592cb93880d9ac081302b7",
+      "size": 6324
+    },
+    "verification/task-15.08/focused-2.log": {
+      "mode": 420,
+      "sha256": "6f56431d61cbc6ba1a4b6153038157584b6a3c97e30d528b4185f579b5cd21c4",
+      "size": 6353
+    },
+    "verification/task-15.08/focused-owners-initial-runner.py": {
+      "mode": 420,
+      "sha256": "6fc23ab5c7443f7ac1086f9fbb56f541496375ce6578423743bee13541ab0bd6",
+      "size": 836
+    },
+    "verification/task-15.08/focused-owners-initial.json": {
+      "mode": 420,
+      "sha256": "64289702b9c519eb7a8917585c3758bf96999bb729ce9a367f35f7ec19ddc88e",
+      "size": 41572
+    },
+    "verification/task-15.08/focused-owners-initial.log": {
+      "mode": 420,
+      "sha256": "9def533721c5f739791af7c312832eb6fb5b019bd410ab5e3c4a81f290f34274",
+      "size": 135531
+    },
+    "verification/task-15.08/focused-owners.json": {
+      "mode": 420,
+      "sha256": "fa2e40048d73fd9aa0728aed061c1a13908b16a164a0b11968ba1799e19b9429",
+      "size": 41210
+    },
+    "verification/task-15.08/focused-owners.log": {
+      "mode": 420,
+      "sha256": "0c107ba449f40e342153a6c961d04f6e6de81df24165d2de7d14fd4ca5d81296",
+      "size": 44353
+    },
+    "verification/task-15.08/focused_owners.py": {
+      "mode": 420,
+      "sha256": "77467e04edea6486919067de22fb7e39ab5862574f1d78322637a65e36357083",
+      "size": 924
+    },
+    "verification/task-15.08/full-source-launch.log": {
+      "mode": 420,
+      "sha256": "a5a093576d4174069ea276142428bac15363a7396d815c210b612e3b07b9d631",
+      "size": 1520
+    },
+    "verification/task-15.08/full-source/plan.json": {
+      "mode": 420,
+      "sha256": "54102a6e194676c634d13986b196c8ade58c753cdee4dca15bd5f32c7437c0bf",
+      "size": 204808
+    },
+    "verification/task-15.08/full-source/qualified-inputs.json": {
+      "mode": 420,
+      "sha256": "1a4b8b394fd95f67c92a03cac91933bba264b2661a2d1ef4405dc3a1bfa204b7",
+      "size": 52479
+    },
+    "verification/task-15.08/full-source/report.json": {
+      "mode": 420,
+      "sha256": "752dcc3262849a6088d92740608b7ccf60f819c9a27059e250c43e9d336776c6",
+      "size": 284712
+    },
+    "verification/task-15.08/full-source/shard-0.json": {
+      "mode": 420,
+      "sha256": "4ab536230595a71a8e3404ba7e9fa47b948713070858a97682ad2c8bd7d4a62a",
+      "size": 47085
+    },
+    "verification/task-15.08/full-source/shard-0.log": {
+      "mode": 420,
+      "sha256": "4125f9929d0ca45ccbb7558456402856c40cfd46a085344cd4a4915fa4661120",
+      "size": 49673
+    },
+    "verification/task-15.08/full-source/shard-1.json": {
+      "mode": 420,
+      "sha256": "eaf9a49b419620aeb8b3d98c57001bd7ec161a0800d1997b0255baa4b5017365",
+      "size": 73659
+    },
+    "verification/task-15.08/full-source/shard-1.log": {
+      "mode": 420,
+      "sha256": "3ca0270850581339fd8e5138dfb90554dc86708696844accd274602df1a79d83",
+      "size": 79639
+    },
+    "verification/task-15.08/full-source/shard-2.json": {
+      "mode": 420,
+      "sha256": "b058338f1fb70d4d55474e3f049a0fa53fe13a59143db72432bc6b48e03b727f",
+      "size": 82184
+    },
+    "verification/task-15.08/full-source/shard-2.log": {
+      "mode": 420,
+      "sha256": "1bc5a0caf6ddea538809739a869cd485fea5f651410b9b68f114044217945735",
+      "size": 88822
+    },
+    "verification/task-15.08/full-source/shard-3.json": {
+      "mode": 420,
+      "sha256": "cd683af7497d184d5970831a81521feb4001b268178826f5da2dfd7ba6727de6",
+      "size": 86019
+    },
+    "verification/task-15.08/full-source/shard-3.log": {
+      "mode": 420,
+      "sha256": "f6632a92d70d1ba04ac1f05cfc3e2a5b22f9c4d5eadc197ab392fea643cec27f",
+      "size": 92998
+    },
+    "verification/task-15.08/implementation.patch": {
+      "mode": 420,
+      "sha256": "1110baec1e87be9ef8367a2c61c496f21a6a61a87dbae3611ca4d2d5ae2f6994",
+      "size": 69040
+    },
+    "verification/task-15.08/post-completion-check-command.json": {
+      "mode": 420,
+      "sha256": "64914109a4b02d9320429035ace3a715e8b441e699421c43b20b48c040369c17",
+      "size": 671
+    },
+    "verification/task-15.08/post-completion-check.json": {
+      "mode": 420,
+      "sha256": "93cecf276c8d61aebc91daa8fc606e9ac2c17c5537292d958f838b9330910add",
+      "size": 339
+    },
+    "verification/task-15.08/post-completion-plan-command.json": {
+      "mode": 420,
+      "sha256": "5a9e26c1ad39b277bd7f8147595da053d4574d56f0dccd707f187e67b3156012",
+      "size": 14322
+    },
+    "verification/task-15.08/post-completion-plan.json": {
+      "mode": 420,
+      "sha256": "88d3ceeaf08ad3f65abcb59e612179fba3d4845120b4ca780123e64bb766202a",
+      "size": 12723
+    },
+    "verification/task-15.08/post-completion-status-command.json": {
+      "mode": 420,
+      "sha256": "6882d7cdcf3ffcb519df370b18b705f6538e855a86e456fe42ec87ec15b9f154",
+      "size": 2789
+    },
+    "verification/task-15.08/post-completion-status.json": {
+      "mode": 420,
+      "sha256": "77ed1cc8acf2f014d5b17c759f5ab12e7babc83cf7dbb941cb9a5c1068d909d4",
+      "size": 2332
+    },
+    "verification/task-15.08/pre-completion-check-command.json": {
+      "mode": 420,
+      "sha256": "564d60d7a01258e25b3dfe2f0df075162b914e5bac12cf4704985c2533d2ad8f",
+      "size": 671
+    },
+    "verification/task-15.08/pre-completion-check.json": {
+      "mode": 420,
+      "sha256": "0643d4fb147a6b93a8155c952264acca8473d780a6ec18399815e463ee692f30",
+      "size": 339
+    },
+    "verification/task-15.08/pre-completion-status-command.json": {
+      "mode": 420,
+      "sha256": "1c1b7f229e1eb208d447d4d49b8baff0e68c7cc6d93f07fbdd3125420bbb8903",
+      "size": 2794
+    },
+    "verification/task-15.08/pre-completion-status.json": {
+      "mode": 420,
+      "sha256": "a93d4ec295ea10ad1f923e67164a6919f045651eb412bee65725940e60b52018",
+      "size": 2337
+    },
+    "verification/task-15.08/qualification-final-launch.log": {
+      "mode": 420,
+      "sha256": "f97556645d4feadec76d8cb913722dd6aff88631281ec0db936d0b44ce5292d6",
+      "size": 102
+    },
+    "verification/task-15.08/qualification-final/editable/application-editable.log": {
+      "mode": 420,
+      "sha256": "e46127641707f5d1ed1df31c5a3f07905be7233d9583b59849e87b6297f13eb2",
+      "size": 3247
+    },
+    "verification/task-15.08/qualification-final/editable/build-commands.json": {
+      "mode": 420,
+      "sha256": "6d3b5ed7b0d3cf19655515ca13ad78e6c6508430f949fef2530553bcdeddf34f",
+      "size": 4301
+    },
+    "verification/task-15.08/qualification-final/editable/create-env.log": {
+      "mode": 420,
+      "sha256": "61443b2adb253e3487f560847294d5d65052eb79dc2743e0fb9538fec42015d3",
+      "size": 130
+    },
+    "verification/task-15.08/qualification-final/editable/install-application.log": {
+      "mode": 420,
+      "sha256": "9a3794fec70cc2d3bfd9f5cc435824d095689b84f41232ac7ce8010595c2fdb9",
+      "size": 426
+    },
+    "verification/task-15.08/qualification-final/editable/install-plugin.log": {
+      "mode": 420,
+      "sha256": "0b6315669f89e81985caa4f36172754c7dacd40b83cb4c14e4d19526a194f62b",
+      "size": 507
+    },
+    "verification/task-15.08/qualification-final/editable/origin.json": {
+      "mode": 420,
+      "sha256": "eed7f464095919bf4331670ed31c3f57f51de5ddd964054803d1d5e0151c0c9d",
+      "size": 727
+    },
+    "verification/task-15.08/qualification-final/editable/origin.log": {
+      "mode": 420,
+      "sha256": "563534d9cb30d872f7d5fe3d681078d97710f4016d390e9ad56fcf26a3b6811e",
+      "size": 405
+    },
+    "verification/task-15.08/qualification-final/editable/plugin-sdist.log": {
+      "mode": 420,
+      "sha256": "80f2d773dccbf065093879f8ada7541d3f98df2dc1bcf66caed1b09d68edd08f",
+      "size": 2669
+    },
+    "verification/task-15.08/qualification-final/editable/plugin-wheel.log": {
+      "mode": 420,
+      "sha256": "206ac11f62cf0cb558e0e199f03ef6be48e85b1ec2adce6c2478a58f16961d3c",
+      "size": 2251
+    },
+    "verification/task-15.08/qualification-final/editable/result.json": {
+      "mode": 420,
+      "sha256": "56bcc852523c070bd4a9b51fc7e3a88cb8b8cea96390b1acf5c4c2f3675c1326",
+      "size": 7282
+    },
+    "verification/task-15.08/qualification-final/editable/scenario.json": {
+      "mode": 420,
+      "sha256": "0e546934f8d49d6d9d5940ce0fb499fab4d7419aa3a4d05c1850fd988f8a583c",
+      "size": 1056472
+    },
+    "verification/task-15.08/qualification-final/inputs.json": {
+      "mode": 420,
+      "sha256": "1a4b8b394fd95f67c92a03cac91933bba264b2661a2d1ef4405dc3a1bfa204b7",
+      "size": 52479
+    },
+    "verification/task-15.08/qualification-final/relocated/build-commands.json": {
+      "mode": 420,
+      "sha256": "44dd8078e93cb5c205f042bc9a82b0908802ed208347a6ae0c5aab4e3004f8b9",
+      "size": 3055
+    },
+    "verification/task-15.08/qualification-final/relocated/create-env.log": {
+      "mode": 420,
+      "sha256": "9b817f15d2bcc38a746ea3e5fa079f09cf92fa3e3ca326efccc106c4b7accd3a",
+      "size": 131
+    },
+    "verification/task-15.08/qualification-final/relocated/install-plugin.log": {
+      "mode": 420,
+      "sha256": "ae150ee246056e3c58e06fa0e37901ae839029857b066730eba390a99252a193",
+      "size": 509
+    },
+    "verification/task-15.08/qualification-final/relocated/origin.json": {
+      "mode": 420,
+      "sha256": "a9a0d56a1a94eeffa9325044ade0507a6b8a2cb954aaf53ee8fe6c0458bad728",
+      "size": 767
+    },
+    "verification/task-15.08/qualification-final/relocated/origin.log": {
+      "mode": 420,
+      "sha256": "4dc1f7a9adfc87d68fb3906a905f8cabe15ff43a24c2a3cecc7f195ac0df302d",
+      "size": 407
+    },
+    "verification/task-15.08/qualification-final/relocated/plugin-sdist.log": {
+      "mode": 420,
+      "sha256": "8555b3712c89e4b7705924df0303e9b6032437d96dd8b1111f98a168046ba713",
+      "size": 2670
+    },
+    "verification/task-15.08/qualification-final/relocated/plugin-wheel.log": {
+      "mode": 420,
+      "sha256": "e453fff0950383181a022e86b97572376ec8a7e42ae253018cdd180539fa106c",
+      "size": 2253
+    },
+    "verification/task-15.08/qualification-final/relocated/result.json": {
+      "mode": 420,
+      "sha256": "4bed87e4c188d1342061da8ef9d0776990308784825b5b33d8bff705bbb4a814",
+      "size": 5855
+    },
+    "verification/task-15.08/qualification-final/relocated/scenario.json": {
+      "mode": 420,
+      "sha256": "fdfc5e06cf2d78ba50620b41e5fabaec7d55b567151781d83a9d2274d5432540",
+      "size": 1071683
+    },
+    "verification/task-15.08/qualification-final/result.json": {
+      "mode": 420,
+      "sha256": "18946592b003f7f53f8b43a4fc8c3b6de6a841f12df7a07893752873a8a1ec3b",
+      "size": 37298
+    },
+    "verification/task-15.08/qualification-final/source/build-commands.json": {
+      "mode": 420,
+      "sha256": "436358095f8dafcceb8bd6637dae5595cbf7e42984a0b3b25c637344aaaf402e",
+      "size": 3023
+    },
+    "verification/task-15.08/qualification-final/source/create-env.log": {
+      "mode": 420,
+      "sha256": "ecf84b31f02f16922c9b689385a2893e0862b7c0effa9948f530643edc7b06cc",
+      "size": 128
+    },
+    "verification/task-15.08/qualification-final/source/install-plugin.log": {
+      "mode": 420,
+      "sha256": "413ee909c4f4be090bde748cdfeb1366c7a3a4f87524f1e710ba9218b2326593",
+      "size": 503
+    },
+    "verification/task-15.08/qualification-final/source/origin.json": {
+      "mode": 420,
+      "sha256": "6e461dbc86d1b0274f12a109aa31e25c62ed5c4c1db43df383898b5087435ac2",
+      "size": 715
+    },
+    "verification/task-15.08/qualification-final/source/origin.log": {
+      "mode": 420,
+      "sha256": "022503cf80159e7c1e0c2310d9be1a479f51fd3e07524d2da5ce8c52dd05f613",
+      "size": 401
+    },
+    "verification/task-15.08/qualification-final/source/plugin-sdist.log": {
+      "mode": 420,
+      "sha256": "c91d5ae77b37ddff14a07cc255f4ea852ce4a41ce94b4f48fd2cba12ee0c58c9",
+      "size": 2667
+    },
+    "verification/task-15.08/qualification-final/source/plugin-wheel.log": {
+      "mode": 420,
+      "sha256": "851a6b715a6215a97b86277c7754a3e928c415352dca591c39d7e22cf0492883",
+      "size": 2247
+    },
+    "verification/task-15.08/qualification-final/source/result.json": {
+      "mode": 420,
+      "sha256": "f4af266ef968ad6643ec5bc2621fe7f10b3d500204e4d5621440a3f4d2644b7a",
+      "size": 5776
+    },
+    "verification/task-15.08/qualification-final/source/scenario.json": {
+      "mode": 420,
+      "sha256": "5658bd87d5afc3781399ccba70f830eb20d47e8c1652643653a580140dd5db50",
+      "size": 1051688
+    },
+    "verification/task-15.08/qualification-final/wheel/application-sdist.log": {
+      "mode": 420,
+      "sha256": "f245ac28e9dd2ca4390fb49852cfed9cc91d25cabda276841c84fa5b569fd1b7",
+      "size": 24359
+    },
+    "verification/task-15.08/qualification-final/wheel/application-wheel.log": {
+      "mode": 420,
+      "sha256": "a8a8d3fc12e6372815e3c95a54b430132c139a9758e2891fa767f291ad4eda5e",
+      "size": 16536
+    },
+    "verification/task-15.08/qualification-final/wheel/build-commands.json": {
+      "mode": 420,
+      "sha256": "76277ca10d9b4d70ba180d026e4bd821a337a6c2fd60a70ca2217b2765a32264",
+      "size": 4847
+    },
+    "verification/task-15.08/qualification-final/wheel/create-env.log": {
+      "mode": 420,
+      "sha256": "66fdc2cc9aad29745665a26de8a4999b34002e5df40c1d20201ad194027e8dde",
+      "size": 127
+    },
+    "verification/task-15.08/qualification-final/wheel/install-application.log": {
+      "mode": 420,
+      "sha256": "8cf39af7a9544cb0527351691f3ad7cc44743e9552c9c3e02fbe9a2178050243",
+      "size": 398
+    },
+    "verification/task-15.08/qualification-final/wheel/install-plugin.log": {
+      "mode": 420,
+      "sha256": "b98b1617fed784732cae90daae2824ee792b92ffe3cfc66655a371701581ac9b",
+      "size": 501
+    },
+    "verification/task-15.08/qualification-final/wheel/origin.json": {
+      "mode": 420,
+      "sha256": "f48ea6c994750a47030a0540b5906d044723f0da03972ce80fd627cd140c516a",
+      "size": 662
+    },
+    "verification/task-15.08/qualification-final/wheel/origin.log": {
+      "mode": 420,
+      "sha256": "554645ae40eeed40b506ee4bd10aa0e3e7962018c34259058e7d97f849dd1c8e",
+      "size": 399
+    },
+    "verification/task-15.08/qualification-final/wheel/plugin-sdist.log": {
+      "mode": 420,
+      "sha256": "21ea7393b711006557d05351c5e36646fecf721282768b73bf9c087e00d84db3",
+      "size": 2666
+    },
+    "verification/task-15.08/qualification-final/wheel/plugin-wheel.log": {
+      "mode": 420,
+      "sha256": "2f3cda700ad991708c81ea69d0773424865639455cd9a76ad5837fd2d2e091ea",
+      "size": 2245
+    },
+    "verification/task-15.08/qualification-final/wheel/result.json": {
+      "mode": 420,
+      "sha256": "3da15924dd5fc7899f1fe6725e1cdf4e9d8d0f5221645b185d3cc2a87ee896fb",
+      "size": 7934
+    },
+    "verification/task-15.08/qualification-final/wheel/scenario.json": {
+      "mode": 420,
+      "sha256": "938a19698866f137cb5394b9ccc7311a12706cc916dd5c8a2632afa589c76e30",
+      "size": 1069782
+    },
+    "verification/task-15.08/qualification-final/wrapper/build-commands.json": {
+      "mode": 420,
+      "sha256": "fe6e826f69289688a3e6a2cfd9aac8730f74bd52cdde2f88f4b73c4cd19306d4",
+      "size": 3455
+    },
+    "verification/task-15.08/qualification-final/wrapper/install-plugin.log": {
+      "mode": 420,
+      "sha256": "83279780ce6026b887d681891b73dcc0f13b4e0c9356e8acf67e073b12ce961f",
+      "size": 505
+    },
+    "verification/task-15.08/qualification-final/wrapper/origin.json": {
+      "mode": 420,
+      "sha256": "5c799a11ecb63abf8c1737aee30d84ec2be5093c3bacdbeab1479f8b11d816aa",
+      "size": 721
+    },
+    "verification/task-15.08/qualification-final/wrapper/origin.log": {
+      "mode": 420,
+      "sha256": "f46cb61563abb26c94604711dc8198448524b89412f981b2a9e703769a8a1167",
+      "size": 403
+    },
+    "verification/task-15.08/qualification-final/wrapper/plugin-sdist.log": {
+      "mode": 420,
+      "sha256": "a81f5288677e56ddb019219bf0495d0dc66f0ae37484d35498ed3fefcb10db6f",
+      "size": 2668
+    },
+    "verification/task-15.08/qualification-final/wrapper/plugin-wheel.log": {
+      "mode": 420,
+      "sha256": "edf40a777866acb819080ee448784f39ee21cf3804de4b2da905dc8c25db120e",
+      "size": 2249
+    },
+    "verification/task-15.08/qualification-final/wrapper/result.json": {
+      "mode": 420,
+      "sha256": "330708f554943a97facd2080c08c8a0771c9c75960a123eec59b38d619ec1954",
+      "size": 6237
+    },
+    "verification/task-15.08/qualification-final/wrapper/scenario.json": {
+      "mode": 420,
+      "sha256": "1bbd7b939798129745598f517a88ed23091a2e9bdf91975a5fd57a270bb5c841",
+      "size": 1050494
+    },
+    "verification/task-15.08/qualification-final/wrapper/wrapper-bootstrap.log": {
+      "mode": 420,
+      "sha256": "7faf2e0320ff67eb7e1c6d849529ec11abc879a17a13076415a92b0a505078fe",
+      "size": 238
+    },
+    "verification/task-15.08/qualification-final/wrapper/wrapper-reuse.log": {
+      "mode": 420,
+      "sha256": "6135c7acadc08df8f2b4670bba74413e0f053d72e6448d23b1122a574de1b1a0",
+      "size": 117
+    },
+    "verification/task-15.08/run_shards.py": {
+      "mode": 420,
+      "sha256": "7f4bec62a3d19df18f83a247f918b334aae315a9cd2f696c21c40a9cb27db789",
+      "size": 4497
+    },
+    "verification/task-15.08/unit-final.json": {
+      "mode": 420,
+      "sha256": "5ef31ed2d37e88fe4fec248081ea9cf714f5d5e7bc05f9fecdfb339afd96e2db",
+      "size": 4787
+    },
+    "verification/task-15.08/unit-final.log": {
+      "mode": 420,
+      "sha256": "01fe6be8e1485a54ec0ab5ae64c6501909622437fcc6e25405a041b9145f8640",
+      "size": 4500
     },
     "verification/test-inputs.json": {
       "mode": 420,

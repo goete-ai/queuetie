@@ -33,6 +33,13 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
 
+Task **15.08** adds [five-mode bundled-discovery qualification](docs/PROVIDER-DISCOVERY-QUALIFICATION.md):
+one audited public workflow exercises source, relocated source, actual editable
+installation, sdist-built wheel and fresh/reused wrapper. Broken test providers
+are packaged only in disposable copies; native configuration cannot hide bundled
+candidates, and metadata inspection never loads them. Reproduce with
+`python3 -B scripts/verify_provider_discovery.py --output /tmp/qt-discovery-evidence`.
+
 Task **15.07** adds [public provider administration](docs/PROVIDER-ADMINISTRATION.md):
 `providers list`, `show`, `check`, `approve` and `revoke`. Metadata views do not
 read provider source or import code; loaded inspection and explicit conformance
@@ -67,7 +74,7 @@ grants trust, reads provider source or starts workers. The
 provider administration adapters are implemented by 15.07. Native configuration is now
 implemented by 15.06; persisted trust is implemented by 15.05.
 
-This 15.07 development snapshot supports strict native `model_override`
+This 15.08 development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or
