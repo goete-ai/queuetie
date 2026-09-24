@@ -1500,7 +1500,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-15-02"></a>
 
-- [ ] **15.02 — Discover configured user and project file providers without importing**
+- [x] **15.02 — Discover configured user and project file providers without importing**
 
 <!-- task: {"requires": ["15.01"], "after": [], "priority": 100, "unit": null} -->
 

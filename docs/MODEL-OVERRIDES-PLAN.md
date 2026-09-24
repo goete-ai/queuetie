@@ -15,9 +15,11 @@ Discovery/trust, full provenance and model CLI integration remain with their lat
 Task **15.01** supplies [mandatory bundled discovery](PROVIDER-DISCOVERY.md)
 and the conventional `src/queuetie/provider_plugins/` package. Its explicit
 metadata-only service always reports the installation root and keeps disabled
-candidates visible without imports. Additional captured absolute roots are an
-untrusted composition seam only; automatic external location policy, entry
-points, selection, stored trust and configuration remain 15.02–15.07. There are
+candidates visible without imports. Task **15.02** adds
+[captured external file locations](PROVIDER-FILE-LOCATIONS.md): XDG/HOME fallback,
+project-root-relative and explicit absolute roots, canonical deduplication and
+no-follow ancestor checks. All external candidates remain untrusted. Entry
+points, selection, stored trust and configuration remain 15.03–15.07. There are
 no first-party placeholder implementations or new provider CLI commands.
 
 **Status: accepted scope; implementation proceeds through the live tracker.**

@@ -602,3 +602,22 @@ empty/missing roots and restoration of all temporary installation fixtures.
 `test_distribution.py` additionally asserts the conventional package is shipped.
 The implementation adds no production providers or provider CLI commands.
 See [bundled discovery](PROVIDER-DISCOVERY.md) for reproduction and boundaries.
+
+
+## Captured user/project file discovery (15.02)
+
+`test_provider_file_locations.py` covers XDG fallback and invalid settings,
+missing homes, captured project roots/environment/generators, safe filenames,
+ordinary files, resolved deduplication with all origin requests, hard links,
+symlink escapes, changed ancestors, no-source-read guards, failed scans and
+resource cleanup. Rejected escape requests cannot suppress independent valid
+registries. Existing bundled discovery assertions remain unchanged.
+
+`provider_file_locations_scenario.py` runs six identical cases from relocated
+source, a fresh/reused wrapper, an actual offline editable installation and the
+sdist-built installed wheel. It leaves package inputs unchanged and includes
+ordinary CLI no-discovery assertions and a positive-control source-read guard.
+Run `python3 scripts/test.py --pattern 'test_provider_file_locations*.py'` and
+`python3 scripts/test.py --pattern test_distribution.py`, then the complete suite.
+See [file-provider locations](PROVIDER-FILE-LOCATIONS.md) for the precise boundary;
+passing these tests does not claim trust, entry-point or provider CLI integration.

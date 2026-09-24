@@ -206,6 +206,18 @@ class DistributionTests(unittest.TestCase):
                 self.assertIn('queuetie/provider_discovery.py', archive.namelist())
                 self.assertIn('queuetie/provider_plugins/__init__.py', archive.namelist())
 
+            # 15.02: the identical configured file-discovery scenario in the
+            # actual sdist-built wheel, without source paths or provider imports.
+            from provider_file_locations_scenario import run_scenario as file_locations_scenario
+            file_locations = file_locations_scenario(python, root / 'external provider acceptance',
+                package_directory=Path(location.strip()).parent, env=env)
+            self.assertTrue(file_locations['passed'])
+            self.assertTrue(file_locations['positive_control'])
+            self.assertTrue(file_locations['ordinary_cli_provider_free'])
+            self.assertTrue(file_locations['provider_sentinel_absent'])
+            self.assertIn(str(environment), file_locations['origin'])
+            self.assertNotIn(str(SOURCE), file_locations['origin'])
+
             # 13.02: exercise native storage through the actual sdist-built wheel,
             # with no source PYTHONPATH or installed provider dependency.
             from model_override_storage_scenario import run_scenario as model_storage_scenario

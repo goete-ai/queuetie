@@ -578,3 +578,25 @@ user/project location and deduplication policy belongs to 15.02. Bundled origin
 assumes a trusted running installation and is neither a content fingerprint nor
 permission to execute a candidate. See [discovery](PROVIDER-DISCOVERY.md) for the
 callable contract, failure observations, supported layouts and test ownership.
+
+
+## Captured external file locations (15.02)
+
+`provider_discovery.capture_file_locations` captures the XDG/HOME/account fallback,
+explicit absolute roots and project-relative settings against an explicitly
+supplied absolute project root. No TOML is parsed and no tracker is held. The
+immutable input is passed into the same mandatory-bundled discovery service;
+ordinary commands never call either function. External candidates remain
+untrusted, and final-root/candidate links are never followed.
+
+Parent aliases resolve once, with escaped project-relative requests rejected.
+Canonical roots are deduplicated while their origin requests remain inspectable;
+a rejected escape cannot suppress a valid independent location. Scans reopen all
+canonical ancestors with no-follow directory descriptors before and after listing.
+Changing an original alias cannot redirect an existing captured input; changing a
+canonical ancestor produces an unsafe/changed observation. This is metadata-only
+observation, not an execution artifact or filesystem snapshot.
+
+See [file locations](PROVIDER-FILE-LOCATIONS.md) for input, result, fallback and
+failure contracts. Entry-point enumeration, registry selection, approval and
+native config/CLI adapters keep their existing 15.03–15.07 owners.

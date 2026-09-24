@@ -56,14 +56,16 @@ captured caller policy, not configuration-file loading or execution authorizatio
 `additional_roots` is a low-level composition seam taking an iterable of
 explicit absolute Unicode filesystem paths. Those roots are appended after the
 mandatory installation root and always have `source: "file"` and
-`trust: "untrusted"`. Callers cannot label them bundled. Exactly equal paths are
+`trust: "untrusted"`. Callers cannot label them bundled. Resolved parent aliases and repeated paths are
 deduplicated, and the explicit bundled path cannot be added a second time.
 Additional roots and their results are sorted deterministically, independent of
 caller order. Relative paths, parent traversal and NUL/surrogate path text are
 rejected before scanning; paths are not expanded from shell syntax or environment
-variables. Final-root symlinks are not followed. User/XDG defaults, captured
-project-relative expansion, resolved-candidate deduplication and comprehensive
-external-root policy remain 15.02. Entry-point discovery remains 15.03.
+variables. Final-root symlinks are not followed. Task 15.02 supplies [captured file locations](PROVIDER-FILE-LOCATIONS.md)
+for XDG/HOME defaults, project-relative expansion and resolved-candidate
+deduplication. Pass `file_locations=capture_file_locations(...)` to this service;
+without that explicit input it does not read ambient settings. Configuration-file
+policy and stored trust remain separate. Entry-point discovery remains 15.03.
 
 Discovery reports all matching locations. It does not choose a provider, resolve
 duplicates, grant/revoke approval, fingerprint code, turn a candidate into a
@@ -84,8 +86,8 @@ The frozen records expose:
 
 | Record | Fields |
 | --- | --- |
-| `ProviderDiscovery` | `package_directory`, ordered `roots`, ordered `candidates`, computed `complete` |
-| `DiscoveryRoot` | `path`, `source`, `required`, `status`, ordered `issues` |
+| `ProviderDiscovery` | `package_directory`, ordered `roots`, ordered `candidates`, `project_root`, `location_issues`, computed `complete` |
+| `DiscoveryRoot` | `path`, `source`, `required`, `status`, ordered `issues`, captured `locations` |
 | `ProviderCandidate` | `candidate_id`, `provider_id`, `source`, `root`, `path`, `trust`, `disabled` |
 | `DiscoveryIssue` | stable `code`, data-only `path` |
 
@@ -105,7 +107,9 @@ rather than print raw terminal controls. There is no persistent discovery cache.
 ## Filesystem observations and failures
 
 The POSIX scanner opens directories using `O_DIRECTORY` and `O_NOFOLLOW`, enumerates
-through a pinned directory descriptor, and uses no-follow metadata checks. It
+through a pinned directory descriptor, and uses no-follow metadata checks. Task
+15.02 also walks each canonical ancestor with directory-only no-follow opens and
+reopens the canonical parent after enumeration to detect replaced ancestors. It
 never opens a provider file for reading or executes package initialization.
 Sockets, FIFOs, directories named like `.py` files and symlink candidates are not
 followed. Their `symlink_candidate` or `non_regular_candidate` issues remain

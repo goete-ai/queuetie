@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — Captured user and project file providers (15.02)
+
+- Add explicit immutable file-location capture with XDG/HOME/account fallback,
+  project-root-relative paths and absolute additional directories. No caller-CWD
+  resolution, implicit project search, filesystem writes or trust grants.
+- Deduplicate canonical locations while retaining request origins. Keep different
+  provider registrations visible and the bundled root mandatory. Reject escaped
+  project-relative paths without suppressing independently valid directories.
+- Strengthen scanning to reopen every canonical ancestor without following links;
+  report unsafe/missing/unreadable/changed roots, reject partial scans, and close
+  all directory descriptors. Never read provider files, traverse nested packages,
+  open special files as source, import plugins or automatically install packages.
+- Qualify source, fresh/reused wrapper, actual editable and sdist-built-wheel
+  environments. Config-file precedence, entry points, trust/selection and provider
+  CLI integration remain later tasks; the declared version remains 0.20.1.
+
 ## Unreleased — Mandatory bundled provider discovery (15.01)
 
 - Establish the installation-owned `queuetie/provider_plugins` package and an
