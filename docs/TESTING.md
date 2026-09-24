@@ -541,3 +541,23 @@ sdist-built-wheel acceptance test also executes this scenario, checks module ori
 and verifies all three new modules are packaged. No provider or worker runs and no
 new CLI flag is implied. See [result contract](PROVIDER-RESULTS.md). The complete
 suite remains the release gate; focused checks do not substitute for it.
+
+
+## Selected provider workers (14.03)
+
+`test_provider_worker.py` runs actual isolated children for file and package
+candidates: approval denial, exact input, detached configuration, stderr/stdout
+separation, binary writes, import/parse/contract failures, source-byte changes,
+old pyc, module-root isolation, inherited handles, child exits/signals and basic
+fixed guards. `test_provider_worker_protocol.py` adds strict control/frame tests
+and real malformed peers, including handshake/identity failures, premature
+results, duplicated/truncated/trailing messages and nonzero post-result exits.
+
+`provider_worker_scenario.py` and `test_provider_worker_integration.py` qualify
+clean host JSON and module origins from source and a fresh wrapper. The existing
+isolated sdist-built-wheel test executes the same scenario and verifies the three
+new runtime modules are packaged. These checks are added to, not substituted for,
+the inherited SDK, result-boundary and structural tracker workflows. See
+[workers](PROVIDER-WORKERS.md) for semantics and scope. The full source and final
+ZIP results remain the release evidence; configurable ceilings and comprehensive
+OS/process-tree qualification belong to 14.04 and the existing platform tasks.

@@ -8,7 +8,8 @@ ships a `py.typed` marker so installed consumers can use the inline annotations.
 
 This task does **not** implement provider discovery, approvals, subprocess workers,
 model-resolution CLI commands or the five
-production provider plugins. Task 14.02 now provides [strict results and diagnostics](PROVIDER-RESULTS.md).
+production provider plugins. Task 14.02 provides [strict results and diagnostics](PROVIDER-RESULTS.md), and
+14.03 provides [isolated selected workers](PROVIDER-WORKERS.md).
 The interface checker is executable now; a checked
 interface is not a successful model validation. See the
 [implementation plan](MODEL-OVERRIDES-PLAN.md) and [executor boundary](MODEL-EXECUTOR-CONTRACT.md).
@@ -77,8 +78,8 @@ execute, replace with an alias, or overwrite the stored request.
 **Explicit configuration:** `ProviderConfig`, a read-only *interface* to a mapping
 of string keys to JSON values, captured from deliberate, non-secret settings.
 A plugin may inspect this configuration but must not mutate it. The type alias
-does not itself freeze nested dictionaries/lists. The future transport boundary
-must validate and detach all input/output data. No Tracker, filesystem/publication
+does not itself freeze nested dictionaries/lists. The worker transport boundary
+validates and detaches all input/output data. No Tracker, filesystem/publication
 handle, credentials, inherited environment settings, live vendor configuration
 or implicit configuration lookup is supplied by the SDK. Configuration is required
 even when empty. The SDK cannot automatically prove that an arbitrary string is
@@ -113,8 +114,8 @@ The types are authoring containers, **not validators**. Frozen fields do not mak
 a nested dictionary immutable, and Python annotations do not enforce runtime
 values. Task **14.02** implements the [strict host boundary](PROVIDER-RESULTS.md): checking types, Unicode,
 finite numbers, object keys, cycles, size/depth, spans, diagnostic codes/messages
-and outcome consistency, followed by detached output. Its reply codec also checks malformed messages. Tasks 14.03–14.04 own
-worker launch, stream handling and bounded execution. Do not accept plugin output
+and outcome consistency, followed by detached output. Its reply codec also checks malformed messages. Task 14.03 now supplies [selected worker launch and separated streams](PROVIDER-WORKERS.md);
+14.04 owns configurable bounded execution and cleanup qualification. Do not accept plugin output
 as trustworthy JSON merely because its outer object uses these dataclasses.
 
 ## Failures are distinct

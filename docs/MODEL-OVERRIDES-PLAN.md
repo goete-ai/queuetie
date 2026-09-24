@@ -2,12 +2,14 @@
 
 Task 13.07 now supplies [model publication guards](MODEL-PUBLICATION.md):
 slow-input target/field revisions and an immutable, lock-free preflight seam with
-fresh locked generation checks. Provider workers, authoring policies and
+fresh locked generation checks. Configurable worker limits, authoring policies and
 plugin/trust fingerprint validation remain pending in groups 14–16.
 
 Task **14.02** now supplies the [strict result boundary](PROVIDER-RESULTS.md):
 six-state local outcomes, bounded JSON/diagnostics, detached exact raw requests,
-safe display and a versioned reply codec. Workers, discovery/trust, full provenance
+safe display and a versioned reply codec. Task **14.03** adds [isolated selected
+workers](PROVIDER-WORKERS.md) with explicit caller approval, separate streams and
+bound handshakes/results. Configurable limits, discovery/trust, full provenance
 and model CLI integration remain with their later owners.
 
 **Status: accepted scope; implementation proceeds through the live tracker.**
@@ -35,7 +37,8 @@ three-mode execution, complete regression results and explicit scope limits.
 Task **14.01** publishes the [provider SDK contract](PROVIDER-API.md) and
 explicit already-loaded interface validation, with typed result/diagnostic and
 exception classes. Task **14.02** implements strict results and the reply data
-codec; worker execution and registry integration remain pending in 14.03 onward.
+codec; task **14.03** implements the selected-candidate worker protocol.
+Configurable ceilings and registry integration remain pending in 14.04 onward.
 The package version remains **0.20.1** pending release qualification; provider
 validation, model-resolution commands and strict executor checks are not yet available. Individual status and evidence
 belong to TASKS and DONE, not a second roadmap database. Existing completion

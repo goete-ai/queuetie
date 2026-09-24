@@ -166,6 +166,19 @@ class DistributionTests(unittest.TestCase):
                 for name in ('provider_json.py', 'provider_results.py', 'provider_transport.py'):
                     self.assertIn('queuetie/' + name, archive.namelist())
 
+            # 14.03: selected file/entry-point execution in actual isolated workers.
+            from provider_worker_scenario import run_scenario as provider_worker_scenario
+            worker = provider_worker_scenario(python, root / 'provider worker acceptance', env=env)
+            self.assertTrue(worker['passed'])
+            self.assertTrue(worker['separate_binary_streams'])
+            self.assertTrue(worker['selected_file_and_entry_point'])
+            for origin in worker['origins'].values():
+                self.assertIn(str(environment), origin)
+                self.assertNotIn(str(SOURCE), origin)
+            with zipfile.ZipFile(wheel) as archive:
+                for name in ('provider_worker.py', 'provider_worker_process.py', 'provider_worker_protocol.py'):
+                    self.assertIn('queuetie/' + name, archive.namelist())
+
             # 13.02: exercise native storage through the actual sdist-built wheel,
             # with no source PYTHONPATH or installed provider dependency.
             from model_override_storage_scenario import run_scenario as model_storage_scenario

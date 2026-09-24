@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — Isolated selected-provider worker protocol (14.03)
+
+- Add an explicit caller-approved worker service with strict file/entry-point
+  locators, reviewed file-byte hashes, a private isolated interpreter, captured
+  JSON configuration and no ambient project/user import paths or inherited handles.
+- Require versioned hello, checked loaded identity and host acknowledgement before
+  parsing. Bind terminal results to the raw request/correlation/full SDK identity,
+  clean framing EOF and successful process exit; reject partial/forged exchanges.
+- Capture incidental stdout/stderr independently from protocol pipes from process
+  startup, including import-time prints and binary writes. Preserve distinct typed
+  import/interface/config/specification/result/protocol/termination outcomes.
+- Add basic fixed execution/capture guards and cleanup, without claiming a sandbox
+  or closing 14.04's configurable limits and full cancellation/descendant scope.
+- Qualify file and packaged entry-point execution through source, a fresh wrapper
+  and the isolated wheel; no dependency, model CLI or declared-version change.
+
 ## Unreleased — Strict provider results and outcomes (14.02)
 
 - Validate bounded object-only JSON, exact built-in types, scalar Unicode, finite

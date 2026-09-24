@@ -223,7 +223,7 @@ schema/correlation/request/identity failures and a deterministic malformed-node
 corpus. The [shared scenario](../tests/provider_results_scenario.py) runs from
 source, a fresh wrapper interpreter and an isolated wheel built from a verified
 source distribution. It verifies module origins and all six outcomes without
-executing a provider or inventing model CLI commands. Runtime workers, fault
+executing a provider or inventing model CLI commands. Task 14.03 now supplies [selected workers](PROVIDER-WORKERS.md). Configurable
 containment, discovery, full provenance and first-party providers remain pending.
 
 Python's [JSON documentation](https://docs.python.org/3.13/library/json.html)

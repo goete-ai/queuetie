@@ -1315,3 +1315,28 @@ Before completion, the full suite passed 1268 tests with zero failures, errors, 
 Only 14.02 is completed. Worker execution, resource/process containment, registry/trust, full provenance, model CLI policy and all five first-party provider plugins remain pending. Python 3.11 grammar was checked but that interpreter and macOS were not run. Package version remains 0.20.1 for this development snapshot. Exact final-ZIP qualification follows completion and is recorded separately; this journal entry does not preclaim its result.
 <!-- /task-completion: 14.02 cycle=7aaa538401a24085bb793ba108edceda c895b47be759b9889f022ed903d0e7365b8625654b5c2049f3db592931b6051a -->
 
+<a id="todo-14-03"></a>
+## 14.03 — Load and execute plugins through an isolated worker protocol
+
+### Completion recorded 2026-09-24T03:19:52+00:00
+
+Canonical task: [14.03](TASKS.md#todo-14-03). Recorded without Git history.
+
+<!-- task-completion: 14.03 cycle=318badbba72c490283b4f0db6648fd74 7f9ed76dc3a81cadaff64e3bdadb2370ab4e7fd349d9e0337749517d1989b851 -->
+Implemented 14.03: explicit approved-candidate loading and parsing through a separate isolated worker with a narrow versioned protocol.
+
+Added provider_worker_protocol.py, provider_worker_process.py and provider_worker.py. The internal host service receives one explicit data-only file or entry-point locator and explicit approval; false approval returns unvalidated without executing a candidate. It never discovers, approves, installs or enumerates providers and is not wired into ordinary tracker commands. File workers read a bounded regular non-symlink source, verify the requested SHA-256 and compile those exact bytes instead of a timestamp cache. Entry points bind an explicit package import root and module:object export, with no fallback to unrelated candidates. Full distribution/dependency provenance remains later work.
+
+Workers use the running interpreter with isolated/no-site/no-bytecode flags, a private temporary working directory and home, a minimal environment, closed stdin and no unrelated inherited descriptors. Mutable task/publication handles and arbitrary Python objects cannot cross the strict JSON boundary. Only explicit approved package roots and the running package/interpreter installation paths are made available; project CWD, PYTHONPATH, user site, sitecustomize and .pth execution are not inherited. This is fault containment for trusted code, not a sandbox or a promise that arbitrary Python is harmless.
+
+Private length-framed request/result descriptors remain separate from stdout and stderr from process creation, including module initialization. The host verifies the initial API/protocol handshake and correlation, then validates the loaded provider identity/API/full optional expected identity before sending the parse acknowledgement. Both sides enforce exact schemas. The terminal reply is revalidated against the host-captured raw request and loaded identity, and is accepted only after clean EOF and zero worker exit. Unexpected states, premature success, duplicate/trailing/truncated frames, changed identities and a good reply followed by abnormal termination are rejected. No captured plugin bytes are printed onto the CLI's JSON streams.
+
+Import, missing-dependency, interface, unsupported-API, identity, configuration, specification-rejection, malformed-output, protocol and abrupt-exit paths remain distinct typed outcomes. SystemExit/KeyboardInterrupt inside a plugin cannot terminate the host. Model reports remain detached and preserve the exact raw provider/specification pair. Captured byte streams, actual PID/exit status and the last observed phase are available separately, with incidental bytes excluded from repr. Fixed bootstrap timeout/output guards and process-group cleanup protect this primitive; configurable policy and comprehensive cancellation/descendant qualification remain task 14.04, not completed here.
+
+Added 45 test methods across actual worker, protocol/adversarial-peer and source/fresh-wrapper tests, plus a shared acceptance scenario also exercised by the existing isolated installed-wheel/source-distribution acceptance. The new documentation docs/PROVIDER-WORKERS.md explains API use, approvals, protocol, failure boundaries and reproduction. All inherited runtime files, scripts, fixtures, verification records and prior test methods are preserved; the distribution test only gained assertions.
+
+Before completion, the full suite passed 1313 tests with zero failures, errors, skips, expected failures or unexpected successes. All 135 focused provider tests and both documentation tests passed. The original 1268-test baseline had three test-workspace permission failures caused by inherited setgid directory bits; all three passed when rerun against the unchanged baseline after correcting the disposable directory permissions. The initial failure records remain in the evidence. Every inherited test ID has a passing record in the new complete suite. Testing was non-root, offline on Linux x86-64 with CPython 3.13.5. Python 3.11 grammar was checked, but that interpreter and macOS were not run.
+
+Only 14.03 is completed. Task 14.04, provider discovery/trust, full provenance, model-policy CLI integration and all five first-party plugins remain pending. The package version remains 0.20.1 for this development snapshot. Exact commands, reports, tested input identities and preservation checks are in verification/task-14.03/. Final archive qualification follows this completion and is reported separately, not preclaimed by this entry.
+<!-- /task-completion: 14.03 cycle=318badbba72c490283b4f0db6648fd74 7f9ed76dc3a81cadaff64e3bdadb2370ab4e7fd349d9e0337749517d1989b851 -->
+

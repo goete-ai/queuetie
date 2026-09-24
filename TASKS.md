@@ -1370,7 +1370,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-14-03"></a>
 
-- [ ] **14.03 — Load and execute plugins through an isolated worker protocol**
+- [x] **14.03 — Load and execute plugins through an isolated worker protocol**
 
 <!-- task: {"requires": ["14.02"], "after": [], "priority": 100, "unit": null} -->
 

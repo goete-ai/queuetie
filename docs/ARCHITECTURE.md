@@ -486,11 +486,11 @@ primitive metadata, requested identity, supported API and actual synchronous cal
 shape. It captures metadata/callable once and does not instantiate, discover,
 load or invoke providers. Interface failure codes do not imply a model-resolution
 result. Attribute and signature inspection can itself execute Python code, so the
-future worker must own these checks after approval, not a metadata-only listing.
+selected worker owns these checks after explicit approval, not a metadata-only listing.
 
 Frozen SDK fields do not recursively validate/freeze JSON. The strict result
 boundary and result-reply codec are implemented in 14.02; stream handling and
-bounded worker execution remain 14.03–14.04. Existing
+selected execution are implemented in 14.03; configurable ceilings remain 14.04. Existing
 catalogue/authoring/inspection/publication paths remain provider-free. No tracker
 handle, implicit configuration or secret-management path is introduced. See the
 [public API contract](PROVIDER-API.md) for exact semantics and limitations.
@@ -513,3 +513,29 @@ It does not launch or read from a worker. Future runtime code must perform bound
 stream reads and lifecycle/trust handling before this data boundary; a byte budget
 is not a memory sandbox. The result carries no fabricated discovery provenance.
 See [strict results](PROVIDER-RESULTS.md) for budgets and API details.
+
+
+## Selected provider worker boundary (14.03)
+
+`provider_worker.py` accepts a strict selected locator, explicit caller approval,
+native pair and JSON configuration, never a registry or tracker handle. It launches
+one fresh isolated interpreter, suppressing site/ambient project imports and
+credential environment inheritance. No ordinary CLI inspection path invokes it.
+`provider_worker_protocol.py` owns strict request/control schemas and bounded
+length framing. It adds hello and checked-identity/parse-ack states around the
+existing terminal result codec; failed, extra or truncated messages cannot become
+partial success.
+
+`provider_worker_process.py` owns file-byte hash verification, selected module
+loading, interface checks and one parser call. File plugins execute captured
+reviewed bytes, not cached pyc; packaged registration values use an explicit import
+root, never a name to rediscover. Both are caller-approved code, not sandboxed
+code. Parent stdout/stderr never double as the result channel: four separate pipes
+carry control, replies and incidental binary logs. Results are revalidated by the
+host before acceptance and require complete protocol EOF plus zero child exit.
+
+Fixed initial guards bound request/reply/capture traffic and worker lifetime. These
+do not introduce user-configurable resource policy or close the descendant/cancel
+qualification in 14.04. Complete artifact provenance and stored trust remain later
+registry work. See [worker contract](PROVIDER-WORKERS.md) for exact API, failure
+mapping, environment restrictions, integration evidence and limitations.
