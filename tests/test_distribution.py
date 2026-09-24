@@ -231,6 +231,19 @@ class DistributionTests(unittest.TestCase):
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/provider_entry_points.py', archive.namelist())
 
+            # 15.04: one selection registry across actual bundled/file/installed
+            # candidates, explicit replacement, and loaded-identity enforcement.
+            from provider_registry_scenario import run_scenario as registry_scenario
+            registry_report = registry_scenario(python, root / 'registry acceptance', env=env)
+            self.assertTrue(registry_report['passed'])
+            self.assertTrue(registry_report['provider_free_selection'])
+            self.assertTrue(registry_report['worker_identity_rejected'])
+            self.assertEqual(len(registry_report['cases']), 10)
+            self.assertIn(str(environment), registry_report['origin'])
+            self.assertNotIn(str(SOURCE), registry_report['origin'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/provider_registry.py', archive.namelist())
+
             # 13.02: exercise native storage through the actual sdist-built wheel,
             # with no source PYTHONPATH or installed provider dependency.
             from model_override_storage_scenario import run_scenario as model_storage_scenario

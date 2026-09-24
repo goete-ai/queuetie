@@ -1436,3 +1436,28 @@ All 1428 unchanged-baseline tests and all 1469 final source tests passed non-roo
 See docs/PROVIDER-ENTRY-POINTS.md and verification/task-15.03/ for scope, commands, actual test outcomes and preservation evidence. Only 15.03 is completed by this work; final exact-archive qualification is recorded in the accompanying report.
 <!-- /task-completion: 15.03 cycle=ddd7c0f2a4c548ca9dcb514f8562e1a7 17689e082555f205c2ceb453630edcabaea19ab287b2afe7bbb4f2d89498e01a -->
 
+<a id="todo-15-04"></a>
+## 15.04 — Resolve duplicate provider registrations through explicit bindings
+
+### Completion recorded 2026-09-24T07:38:10+00:00
+
+Canonical task: [15.04](TASKS.md#todo-15-04). Recorded without Git history.
+
+<!-- task-completion: 15.04 cycle=300ffcbe357545db817832eca94a5e6a 53abc61141c37936b728dd6b0167d6bc60563aab5633309abe79cd64a1502285 -->
+Implemented 15.04: deterministic provider registration selection and explicit bindings.
+
+Added queuetie.provider_registry above the captured bundled/file/installed discovery layers. Immutable registries retain stable location/registration IDs, origins, disabled state and detached JSON-ready inspection. The mandatory bundled root is verified against the running installation. External candidates require exact current host-authorization assertions; this callable layer does not read project/user policy, approve artifacts, import providers, scan files, install dependencies or start workers.
+
+Without a binding, one enabled trusted candidate is selected and multiple eligible candidates yield typed ambiguity. Untrusted lookalikes do not compete. Explicit provider-to-candidate bindings preserve their user/project/invocation origin without granting trust or bypassing disabling. Stale, disabled, untrusted or provider-mismatched bindings never fall back. External replacement of a discovered bundled candidate requires explicit binding and independent authorization, including when the bundle is disabled; selected origins and replaced identities remain visible.
+
+Identical repeated candidate observations coalesce with a count. Conflicting same-ID metadata remains visible but ineligible rather than gaining first/last-writer precedence. Invalid location digests and registration mismatches are rejected. Missing current authorized candidates prevent automatic fallback. Unknown/partial scans cannot establish uniqueness; a missing optional directory is reported as observed absence, separately from overall discovery completeness. Known malformed registrations of unrelated providers do not block a valid choice, and explicit bindings can choose known candidates from unaffected sources while retaining incompleteness diagnostics.
+
+Worker locators use the exact selected registration and require caller-reviewed source digests for file targets. Selection never grants worker approval. Real file/entry-point workers check the loaded provider identity before parsing; an additional host check accepts only already-reported SDK identity data. Current authorization and full artifact/helper/dependency freshness remain tasks 15.05/14.05, not claims made by candidate IDs or this registry.
+
+Added 44 test methods: 42 focused cases and two source/fresh-wrapper integration cases, plus additive installed-wheel acceptance in the existing distribution test. The shared ten-case scenario builds and installs a real tiny plugin wheel offline, observes all three candidate origins, checks ambiguity/explicit replacement/stale binding and no-selection ordinary commands, and proves only explicitly approved code executes. Guards have positive controls and mismatched packaged identities never reach parser sentinels. All inherited test assertions, runtime modules, fixtures and prior evidence are preserved. See docs/PROVIDER-REGISTRY.md and verification/task-15.04/.
+
+The unmodified baseline passed all 1469 tests. The completed source passed all 1513 tests non-root on Linux x86-64 / CPython 3.13.5, with zero failures, errors, skips or expected failures. Focused registry/integration and documentation tests and separately recorded source/wrapper/sdist-built-wheel scenarios also passed on unchanged maintained inputs. One development documentation command used a nonmatching test filename and truthfully ran zero tests; it was corrected to test_docs.py and both real documentation tests passed. Initial archive extraction normalized historical evidence modes; the original archived modes were restored without changing maintained source/test inputs. Both bookkeeping issues are retained in the evidence. Python 3.11 grammar was checked, but Python 3.11 interpreter and macOS execution were not run. The declared version remains 0.20.1 for this development snapshot.
+
+Only 15.04 is completed here. Stored trust/revocation, configuration/provider CLI integration, full provenance and first-party implementations remain pending. Exact delivered-archive qualification is recorded separately in the accompanying verification report.
+<!-- /task-completion: 15.04 cycle=300ffcbe357545db817832eca94a5e6a 53abc61141c37936b728dd6b0167d6bc60563aab5633309abe79cd64a1502285 -->
+

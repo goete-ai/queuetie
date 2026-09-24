@@ -78,8 +78,8 @@ mandatory bundled scan. No installed capture is distinct from an empty one.
 
 Discovery reports all matching locations. It does not choose a provider, resolve
 duplicates, grant/revoke approval, fingerprint code, turn a candidate into a
-worker target, or start a worker. Binding/selection, trust and runtime resolution
-retain their existing owners in 15.04–15.06 and 14.05.
+worker target, or start a worker. Task 15.04 adds the separate [binding/selection registry](PROVIDER-REGISTRY.md).
+Stored trust and runtime resolution retain their owners in 15.05–15.06 and 14.05.
 
 ## Candidates and data records
 

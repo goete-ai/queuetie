@@ -12,6 +12,13 @@ workers](PROVIDER-WORKERS.md) with explicit caller approval, separate streams an
 bound handshakes/results. Task 14.04 supplies [bounded worker policy and cleanup](PROVIDER-LIMITS.md).
 Discovery/trust, full provenance and model CLI integration remain with their later owners.
 
+Task **15.04** supplies the [deterministic provider registry](PROVIDER-REGISTRY.md):
+explicit bindings, current host-authorization assertions, typed duplicate/stale
+selection errors and observable external replacements without origin relabeling.
+Selection does not load providers or grant trust. Worker locators and loaded
+identity checks bind to the exact selected registration. Stored approvals,
+fingerprinted artifacts and model/configuration CLI integration remain pending.
+
 Task **15.01** supplies [mandatory bundled discovery](PROVIDER-DISCOVERY.md)
 and the conventional `src/queuetie/provider_plugins/` package. Its explicit
 metadata-only service always reports the installation root and keeps disabled
@@ -21,7 +28,7 @@ project-root-relative and explicit absolute roots, canonical deduplication and
 no-follow ancestor checks. All external candidates remain untrusted. Task **15.03** adds
 [installed entry-point capture](PROVIDER-ENTRY-POINTS.md): active-interpreter
 registrations, duplicate preservation, distribution/metadata identities and
-scoped absence diagnostics without plugin imports. Selection, stored trust and
+scoped absence diagnostics without plugin imports. Stored trust and
 configuration remain 15.04–15.07. There are
 no first-party placeholder implementations or new provider CLI commands.
 

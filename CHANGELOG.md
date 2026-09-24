@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — Deterministic provider bindings (15.04)
+
+- Add one captured registry for bundled, file and installed candidates, retaining
+  stable IDs, origins, disabled state and detached inspection data without imports.
+- Select a sole eligible trusted candidate or report typed ambiguity. Bindings do
+  not grant trust; stale, mismatched, disabled or untrusted bindings never fall back.
+- Require explicit binding and independent authorization for external replacement
+  of a bundled candidate, including when the bundled implementation is disabled.
+- Reject conflicting same-ID observations and misleading partial-scan uniqueness;
+  distinguish optional-root absence from unreadable/unknown registration contents.
+- Bind worker locators and loaded identity checks to the selected registration.
+  Qualify source/wrapper/sdist-built-wheel workflows with real installed fixtures.
+  Stored trust, captured artifact approval, configuration and CLI remain pending.
+
 ## Unreleased — Installed entry-point capture (15.03)
 
 - Capture conventional filesystem/ZIP `queuetie.providers` installation metadata

@@ -33,7 +33,14 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
 
-This 15.03 development snapshot supports strict native `model_override`
+Task **15.04** adds a [deterministic provider registry](docs/PROVIDER-REGISTRY.md):
+explicit provider-to-candidate bindings, typed ambiguity/stale-binding failures,
+visible bundled/file/installed origins and no silent external replacement.
+Selection consumes captured discovery and host authorization assertions; it never
+grants trust, reads provider source or starts workers. Stored approvals and the
+provider configuration/CLI adapters remain separate pending work.
+
+This 15.04 development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or

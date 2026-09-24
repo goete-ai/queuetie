@@ -1532,7 +1532,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-15-04"></a>
 
-- [ ] **15.04 — Resolve duplicate provider registrations through explicit bindings**
+- [x] **15.04 — Resolve duplicate provider registrations through explicit bindings**
 
 <!-- task: {"requires": ["15.03"], "after": [], "priority": 100, "unit": null} -->
 

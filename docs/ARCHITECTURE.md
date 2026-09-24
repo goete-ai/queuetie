@@ -615,3 +615,20 @@ running installation's bundled root. Ordinary tracker call paths do not capture
 it. Environment/absence diagnostics distinguish this interpreter from guessed
 other installations. Selection, trust and execution provenance are still later
 boundaries. See [installed entry points](PROVIDER-ENTRY-POINTS.md).
+
+## Provider registration selection (15.04)
+
+`provider_registry.py` is a pure captured-input layer above file and installed
+metadata discovery. It validates the running installation's mandatory bundled
+origin, snapshots deterministic candidate rows and accepts explicit binding,
+external host-authorization and disabling inputs. It does not read configuration,
+scan, import provider code, approve artifacts or execute workers. Neither path
+priority nor a trust change can silently replace a discovered bundled provider.
+
+Its typed selection failures and detached reports are separate from model-outcome
+and CLI adapters. Selection creates an exact worker locator only after the caller
+supplies a reviewed file digest where required. The worker verifies registration
+identity before parsing; a host check accepts only already-reported SDK identity
+data. The authorization layer must still validate artifact/dependency freshness
+before executing. See [registry contract](PROVIDER-REGISTRY.md); ordinary tracker
+commands remain independent of all provider selection services.

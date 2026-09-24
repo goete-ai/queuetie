@@ -202,3 +202,13 @@ would write a sentinel if loaded. Ordinary task authoring remains provider-free.
 The above references describe the metadata mechanism. Queuetie's stricter provider
 identifier/object shape, duplicate policy, resource bounds and trust semantics are
 its own consumer contract.
+
+## Selection handoff (15.04)
+
+The [provider registry](PROVIDER-REGISTRY.md) now consumes combined file and
+installed snapshots. It retains location/registration IDs and requires explicit
+host authorization for external candidates. It reports ambiguity rather than
+choosing by distribution or path order. Bindings identify exact candidates but do
+not grant trust; stale bindings never fall back. No installed provider is loaded
+by registry construction or inspection. Captured artifact approval and dependency
+verification remain 15.05/14.05 responsibilities.

@@ -639,3 +639,21 @@ second interpreter lacking those installations reports scoped absence; duplicate
 malformed registrations and declared missing dependencies remain explicit. Live
 no-load guards and an actual sentinel-producing import serve as positive controls.
 All prior assertions remain in place. See [entry points](PROVIDER-ENTRY-POINTS.md).
+
+## Provider registry selection (15.04)
+
+`test_provider_registry.py` covers all bundled/file/installed source combinations,
+exact binding, trust separation, stale/disabled/mismatched references, explicit
+external replacement, no fallback, duplicate identity conflicts, order invariance,
+partial discovery, mandatory-root and origin consistency, detached snapshots and
+provider-free selection. Real file and installed-target workers reject a mismatched
+provider declaration before invoking its parser.
+
+`provider_registry_scenario.py` is shared by `test_provider_registry_integration.py`
+and the existing installed-wheel distribution test. It explicitly builds/installs
+one fixture provider wheel and exercises ten checks across all three origins in
+copied source, a fresh/reused wrapper and an actual sdist-built queuetie wheel.
+No fixture installation is part of production discovery/selection. Guard positive
+controls, actual selected worker execution, stale bindings and ordinary raw model
+authoring verify the API boundaries. Fixtures do not alter retained source inputs.
+See [provider registry](PROVIDER-REGISTRY.md) for interface/reproduction commands.

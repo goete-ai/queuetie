@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 55.
+**Remaining required tasks:** 54.
 **Excluded optional tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -17,16 +17,16 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [15.04](TASKS.md#todo-15-04) — Resolve duplicate provider registrations through explicit bindings (ready now).
-2. [15.05](TASKS.md#todo-15-05) — Approve revoke and fingerprint external plugin trust safely (after earlier forecast work).
-3. [15.06](TASKS.md#todo-15-06) — Validate provider configuration and user-controlled execution policy (after earlier forecast work).
-4. [14.05](TASKS.md#todo-14-05) — Resolve providers lazily with complete provenance and failure reasons (after earlier forecast work).
-5. [14.06](TASKS.md#todo-14-06) — Deduplicate deterministic resolution within coherent invocations (after earlier forecast work).
-6. [14.07](TASKS.md#todo-14-07) — Ship plugin conformance tooling and two genuinely different examples (after earlier forecast work).
-7. [15.07](TASKS.md#todo-15-07) — Expose provider discovery inspection checks and trust administration (after earlier forecast work).
-8. [15.08](TASKS.md#todo-15-08) — Qualify bundled-root invariants and safe discovery across installations (after earlier forecast work).
-9. [14.08](TASKS.md#todo-14-08) — Qualify the runtime fault matrix and plugin-free fast paths (after earlier forecast work).
-10. [G14.1](TASKS.md#todo-g14-1) — Accept versioned provider runtime and conformance (after earlier forecast work).
+1. [15.05](TASKS.md#todo-15-05) — Approve revoke and fingerprint external plugin trust safely (ready now).
+2. [15.06](TASKS.md#todo-15-06) — Validate provider configuration and user-controlled execution policy (after earlier forecast work).
+3. [14.05](TASKS.md#todo-14-05) — Resolve providers lazily with complete provenance and failure reasons (after earlier forecast work).
+4. [14.06](TASKS.md#todo-14-06) — Deduplicate deterministic resolution within coherent invocations (after earlier forecast work).
+5. [14.07](TASKS.md#todo-14-07) — Ship plugin conformance tooling and two genuinely different examples (after earlier forecast work).
+6. [15.07](TASKS.md#todo-15-07) — Expose provider discovery inspection checks and trust administration (after earlier forecast work).
+7. [15.08](TASKS.md#todo-15-08) — Qualify bundled-root invariants and safe discovery across installations (after earlier forecast work).
+8. [14.08](TASKS.md#todo-14-08) — Qualify the runtime fault matrix and plugin-free fast paths (after earlier forecast work).
+9. [G14.1](TASKS.md#todo-g14-1) — Accept versioned provider runtime and conformance (after earlier forecast work).
+10. [G15.1](TASKS.md#todo-g15-1) — Accept unconditional bundled discovery and trust policy (after earlier forecast work).
 
 ## Deferrals
 
@@ -133,9 +133,8 @@ No remaining items.
 
 ### provider-discovery — Always-present bundled discovery and explicit trust
 
-3/9 complete.
+4/9 complete.
 
-- [15.04](TASKS.md#todo-15-04) — Resolve duplicate provider registrations through explicit bindings
 - [15.05](TASKS.md#todo-15-05) — Approve revoke and fingerprint external plugin trust safely
 - [15.06](TASKS.md#todo-15-06) — Validate provider configuration and user-controlled execution policy
 - [15.07](TASKS.md#todo-15-07) — Expose provider discovery inspection checks and trust administration
