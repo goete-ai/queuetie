@@ -1338,7 +1338,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-14-01"></a>
 
-- [ ] **14.01 — Publish the versioned provider plugin SDK contract**
+- [x] **14.01 — Publish the versioned provider plugin SDK contract**
 
 <!-- task: {"requires": ["13.01"], "after": [], "priority": 100, "unit": null} -->
 

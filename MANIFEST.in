@@ -10,3 +10,5 @@ include .gitattributes
 recursive-include ci *.json
 recursive-include .github/workflows *.yml
 recursive-include docs *.sh
+
+include src/queuetie/py.typed

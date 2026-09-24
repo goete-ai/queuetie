@@ -27,6 +27,10 @@ through the same source/wrapper/sdist-built-wheel workflow with broken provider
 candidates, per-invocation guards and explicit regression ownership. The native
 [acceptance gate G13.1](MODEL-ACCEPTANCE.md) accepts this group using recorded
 three-mode execution, complete regression results and explicit scope limits.
+Task **14.01** publishes the [provider SDK contract](PROVIDER-API.md) and
+explicit already-loaded interface validation, with typed result/diagnostic and
+exception classes. Strict result boundaries, workers and registry integration
+remain pending in 14.02 onward.
 The package version remains **0.20.1** pending release qualification; provider
 validation, model-resolution commands and strict executor checks are not yet available. Individual status and evidence
 belong to TASKS and DONE, not a second roadmap database. Existing completion
@@ -131,6 +135,11 @@ Executors remain responsible for choosing or rejecting a unit-level policy.
 Owners: 13.06, 16.02, 16.04, 22.03.
 
 ## 3. Public plugin API and JSON boundary
+
+The SDK and interface checks are implemented by **14.01**; the normative
+[API v1 contract](PROVIDER-API.md) fixes exports, call shape, independent versions,
+exception semantics and scope. Strict result/transport validation remains
+14.02–14.04, not an assurance made by the SDK containers.
 
 Provide a supported Python Protocol, result/diagnostic types and documented
 exceptions. A file module exports `plugin`; an entry point resolves to the same

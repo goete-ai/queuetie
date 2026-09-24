@@ -141,6 +141,19 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(str(environment), location)
             self.assertNotIn(str(SOURCE), location)
 
+            # 14.01: public types and explicit file/entry-point object checks from
+            # the actual installed wheel, outside all source PYTHONPATHs.
+            from provider_sdk_scenario import run_scenario as provider_sdk_scenario
+            sdk = provider_sdk_scenario(python, root / 'provider SDK acceptance', env=env)
+            self.assertTrue(sdk['passed'])
+            self.assertTrue(sdk['expected_and_unexpected_errors'])
+            self.assertIn(str(environment), sdk['api_origin'])
+            self.assertIn(str(environment), sdk['contract_origin'])
+            self.assertNotIn(str(SOURCE), sdk['api_origin'])
+            with zipfile.ZipFile(wheel) as archive:
+                for name in ('provider_api.py', 'provider_contract.py', 'py.typed'):
+                    self.assertIn('queuetie/' + name, archive.namelist())
+
             # 13.02: exercise native storage through the actual sdist-built wheel,
             # with no source PYTHONPATH or installed provider dependency.
             from model_override_storage_scenario import run_scenario as model_storage_scenario

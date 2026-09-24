@@ -471,3 +471,25 @@ future provider layer must bind its own artifact/trust inputs (16.07); this seam
 is not a plugin execution environment or persisted validation receipt. Existing
 per-file CAS, exact lifecycle receipts, no-op behavior and non-transactional
 recovery claims remain unchanged. See [model publication](MODEL-PUBLICATION.md).
+
+
+## Provider SDK boundary (14.01)
+
+`provider_api.py` is the supported standard-library-only authoring surface for
+Protocol, JSON/configuration aliases, result/diagnostic containers and distinct
+invalid-specification/configuration exceptions. It is not imported by normal
+tracker commands and is not re-exported through the package's ordinary facade.
+The inline-typing marker is packaged with the runtime SDK.
+
+`provider_contract.py` checks already-loaded trusted objects/modules explicitly:
+primitive metadata, requested identity, supported API and actual synchronous call
+shape. It captures metadata/callable once and does not instantiate, discover,
+load or invoke providers. Interface failure codes do not imply a model-resolution
+result. Attribute and signature inspection can itself execute Python code, so the
+future worker must own these checks after approval, not a metadata-only listing.
+
+Frozen SDK fields do not recursively validate/freeze JSON. The strict result
+boundary is 14.02; transport and bounded execution are 14.03–14.04. Existing
+catalogue/authoring/inspection/publication paths remain provider-free. No tracker
+handle, implicit configuration or secret-management path is introduced. See the
+[public API contract](PROVIDER-API.md) for exact semantics and limitations.

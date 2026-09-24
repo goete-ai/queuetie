@@ -500,3 +500,25 @@ and differential-planner tests remain in the complete suite. Recorded runs and
 limitations are under `verification/gate-G13.1/`; exact-ZIP verification is adjacent
 to the delivery so it cannot invalidate its own archive hash. Only G13.1 is closed;
 07.01/G07.1, provider work and full release qualification remain independent.
+
+
+## Provider SDK contract (14.01)
+
+`test_provider_sdk.py` covers public types, duck-typed implementations, required
+members and exact primitive types, registration identity, independent bounded
+version/schema tokens, unsupported APIs, strict synchronous call signatures,
+annotation strings, mutable descriptors, error classes and plugin-free ordinary
+imports. SDK containers are explicitly not mistaken for validated model outcomes.
+
+`test_provider_sdk_integration.py` and `provider_sdk_scenario.py` exercise one
+trusted external fixture via explicit file loading and a standard-library
+EntryPoint object. Source, the newly bootstrapped wrapper's interpreter and the
+existing sdist-built isolated-wheel test use the same scenario. It verifies exact
+raw text/configuration, expected and unexpected failures, installed origin and
+`py.typed` packaging with no new runtime dependency. It does not claim registry
+discovery, approvals, worker containment, live provider calls or the future
+14.07 conformance toolkit. Full-suite installation assertions are retained.
+
+See [SDK documentation](PROVIDER-API.md) and [task evidence](../verification/task-14.01/README.md).
+Syntax checks using the 3.11 grammar do not substitute for running that interpreter;
+platform execution is reported separately and unrelated platform tasks remain open.

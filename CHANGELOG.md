@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — Versioned provider SDK (14.01)
+
+- Publish `queuetie.provider_api` with a structural Protocol, JSON/configuration
+  aliases, result/diagnostic containers and distinct expected specification and
+  configuration failures. Keep API, implementation and description identities separate.
+- Add explicit checks for already-loaded file/entry-point objects: required member
+  types, registered identity, supported API, captured metadata/callable and strict
+  synchronous signatures, without parser calls or annotation-string evaluation.
+- Ship the inline-typing marker and source/wrapper-interpreter/installed-wheel SDK
+  tests. Ordinary tracker commands remain provider-free; strict JSON outcomes,
+  workers, discovery/trust and first-party plugins remain pending.
+- Document the API and its trust/result boundaries. No runtime dependency or
+  declared package-version change.
+
 ## Unreleased — Native model acceptance gate (G13.1)
 
 - Accept the plugin-independent 13.01–13.08 scope through the existing guarded

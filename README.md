@@ -33,7 +33,7 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
 
-This G13.1 development snapshot supports strict native `model_override`
+This 14.01 development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or
@@ -61,6 +61,13 @@ checks and first-party plugins remain pending. The package version
 stays **0.20.1** pending release qualification; the original 0.20.1 release does
 not support these fields or flags. See [gate qualification](verification/gate-G13.1/README.md)
 for delivered scope and actual results; prior evidence retains its original scope.
+
+Task **14.01** supplies the public [provider SDK](docs/PROVIDER-API.md):
+structural Protocol/result/diagnostic types, separate specification/configuration
+exceptions, and explicit already-loaded interface checks with bound identity and
+API version. Source and wheel consumers receive inline typing metadata. This is
+not yet discovery, strict result validation, a worker or model execution; those
+remain separate pending tasks. See [task evidence](verification/task-14.01/README.md).
 
 ## Parent-edge audit in 0.20.1
 
