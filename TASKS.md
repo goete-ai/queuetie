@@ -1548,7 +1548,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-15-05"></a>
 
-- [ ] **15.05 — Approve revoke and fingerprint external plugin trust safely**
+- [x] **15.05 — Approve revoke and fingerprint external plugin trust safely**
 
 <!-- task: {"requires": ["15.04"], "after": [], "priority": 100, "unit": null} -->
 

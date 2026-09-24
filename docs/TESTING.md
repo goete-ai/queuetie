@@ -657,3 +657,28 @@ No fixture installation is part of production discovery/selection. Guard positiv
 controls, actual selected worker execution, stale bindings and ordinary raw model
 authoring verify the API boundaries. Fixtures do not alter retained source inputs.
 See [provider registry](PROVIDER-REGISTRY.md) for interface/reproduction commands.
+
+
+## Content-bound provider trust (15.05)
+
+`tests/test_provider_trust.py` exercises approval/revocation, exact content and
+helper/data fingerprints, directory policies, copied projects, symlinks and
+retargeted ancestors, malformed/private state, lock replacement, concurrent writers,
+prepublication failures, dependency expansion, installed source/metadata changes,
+captured execution and cleanup. Race tests distinguish changed live source before
+launch from unchanged approved bytes used after an authorization snapshot.
+
+`tests/provider_trust_scenario.py` runs twelve acceptance cases under copied source,
+a fresh/reused wrapper, and the existing isolated sdist-built-wheel test. Setup
+explicitly builds and installs a disposable provider wheel with a dependency, then
+checks its source pin, execution and rejection after helper replacement. No trust
+or runtime operation installs dependencies. All inherited tests remain required.
+
+```bash
+python3 scripts/test.py --pattern 'test_provider_trust*.py'
+python3 scripts/test.py
+```
+
+See [provider trust](PROVIDER-TRUST.md). Evidence belongs to
+`verification/task-15.05/` and the exact-archive report. Linux/Python 3.13 execution
+does not close the pending Python 3.11 interpreter/macOS qualification tasks.

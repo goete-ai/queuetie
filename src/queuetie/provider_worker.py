@@ -101,6 +101,23 @@ def _worker_command(incoming: int, outgoing: int, token: str) -> list[str]:
             json.dumps(paths), str(incoming), str(outgoing), token]
 
 
+def _captured_worker_command(incoming: int, outgoing: int, token: str, root: str) -> list[str]:
+    # Bootstrap only the running queuetie package, then remove its sibling import
+    # root as well. queuetie.__path__ keeps the trusted SDK available, but other
+    # installed packages cannot become implicit dependencies of pinned source.
+    # No site/.pth/user-site/CWD is initialized under -I -S. This constrains normal
+    # imports; approved Python is still capable of deliberate policy bypass.
+    core = str(Path(__file__).resolve().parents[1])
+    script = ("import sys\n"
+              "sys.path.append(sys.argv[1])\n"
+              "from queuetie.provider_worker_process import main\n"
+              "sys.path[:] = [p for p in sys.path if p != sys.argv[1]]\n"
+              "sys.path.insert(0, sys.argv[2])\n"
+              "raise SystemExit(main(int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]))\n")
+    return [sys.executable, '-I', '-S', '-B', '-u', '-X', 'utf8', '-c', script,
+            core, root, str(incoming), str(outgoing), token]
+
+
 def _stop(process: subprocess.Popen, limits: WorkerLimits) -> WorkerCleanup:
     """TERM the original group, then KILL even if its leader already exited.
 
@@ -312,7 +329,8 @@ def _exchange(process, incoming: int, outgoing: int, token: str, request: dict,
 def execute_provider(target: WorkerTarget, *, model_override: dict, config: dict,
                      approved: bool, expected_plugin: PluginIdentity | None = None,
                      user_limits: WorkerLimits | None = None, project_limits: dict | None = None,
-                     cancellation: CancellationToken | None = None) -> WorkerExecution:
+                     cancellation: CancellationToken | None = None,
+                     captured_dependencies: bool = False) -> WorkerExecution:
     """Interpret one already approved candidate, using captured host policy.
 
     User limits are explicit ceilings; project limits can only tighten execution
@@ -320,11 +338,15 @@ def execute_provider(target: WorkerTarget, *, model_override: dict, config: dict
     Cancellation is host-only, one-way and thread-safe. A cancelled operation
     returns a typed failure; host KeyboardInterrupt propagates after cleanup.
     Approval is still required and is never inferred from the locator/project.
+    captured_dependencies removes ambient installed-package imports; the trust
+    service supplies only its private snapshot root. This is not a sandbox.
     """
     if type(target) is not WorkerTarget or type(approved) is not bool:
         raise ValueError('execution requires a WorkerTarget and an explicit boolean approval')
     if cancellation is not None and type(cancellation) is not CancellationToken:
         raise ValueError('cancellation must be a CancellationToken')
+    if type(captured_dependencies) is not bool or (captured_dependencies and target.kind != 'entry_point'):
+        raise ValueError('captured dependencies require an explicit entry-point staging root')
     target = WorkerTarget.from_dict(target.to_dict())
     pair = _request(model_override)
     if pair is None or pair[0] != target.provider_id:
@@ -365,7 +387,8 @@ def execute_provider(target: WorkerTarget, *, model_override: dict, config: dict
             descriptors.extend((request_read, request_write))
             result_read, result_write = os.pipe()
             descriptors.extend((result_read, result_write))
-            command = _worker_command(request_read, result_write, token)
+            command = (_captured_worker_command(request_read, result_write, token, target.import_root)
+                       if captured_dependencies else _worker_command(request_read, result_write, token))
             if cancellation is not None and cancellation.cancelled:
                 return early('worker_cancelled', 'worker_cancelled', 'worker request was cancelled before launch')
             deadline = time.monotonic() + limits.timeout_seconds

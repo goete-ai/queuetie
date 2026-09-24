@@ -32,7 +32,7 @@ lookalike, extra search root or packaged registration cannot acquire that origin
 The registry checks captured root, candidate identity, filename/registration and
 origin consistency without opening a path or executing a plugin.
 
-Task 15.05 owns user-local approval/revocation, captured artifact fingerprints,
+The [15.05 trust service](PROVIDER-TRUST.md) implements user-local approval/revocation, captured artifact fingerprints,
 helpers/dependencies and authorization freshness. A location can retain its ID
 while its code changes. A binding deliberately survives such a code update;
 execution approval does not automatically survive it. These typed Python records

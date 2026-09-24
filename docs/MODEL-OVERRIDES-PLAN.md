@@ -12,6 +12,12 @@ workers](PROVIDER-WORKERS.md) with explicit caller approval, separate streams an
 bound handshakes/results. Task 14.04 supplies [bounded worker policy and cleanup](PROVIDER-LIMITS.md).
 Discovery/trust, full provenance and model CLI integration remain with their later owners.
 
+Task **15.05** supplies [user-local trust and captured artifacts](PROVIDER-TRUST.md):
+explicit declared-file review, content-pinned approvals and revocation, deliberate
+user-directory policy, and current authorization before exact private-snapshot
+execution. Ordinary tracker commands remain provider-free. Config/CLI ownership
+remains 15.06/15.07; broader interpretation provenance remains 14.05.
+
 Task **15.04** supplies the [deterministic provider registry](PROVIDER-REGISTRY.md):
 explicit bindings, current host-authorization assertions, typed duplicate/stale
 selection errors and observable external replacements without origin relabeling.
@@ -29,7 +35,7 @@ no-follow ancestor checks. All external candidates remain untrusted. Task **15.0
 [installed entry-point capture](PROVIDER-ENTRY-POINTS.md): active-interpreter
 registrations, duplicate preservation, distribution/metadata identities and
 scoped absence diagnostics without plugin imports. Stored trust and
-configuration remain 15.04–15.07. There are
+configuration integration remains 15.06–15.07. There are
 no first-party placeholder implementations or new provider CLI commands.
 
 **Status: accepted scope; implementation proceeds through the live tracker.**

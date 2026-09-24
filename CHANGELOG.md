@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — Content-bound provider trust (15.05)
+
+- Capture exact declared source/helpers/data and installed metadata without imports;
+  bind review fingerprints to locations, project context and dependency inventory.
+- Persist private user-local pin/directory policies with strict schemas, cooperative
+  locks, atomic writes and explicit revocation that cannot silently fall back.
+- Refresh approvals before isolated execution of the same privately staged bytes;
+  remove implicit ambient-package imports in captured mode and refuse unreviewed
+  dependency expansion. Preserve the existing independently approved worker API.
+- Qualify review races, changed helpers, copied projects, malformed state, symlinks,
+  concurrent writers and actual source/wrapper/sdist-built-wheel workflows.
+  CLI/configuration policy and full interpretation provenance remain later tasks.
+
 ## Unreleased — Deterministic provider bindings (15.04)
 
 - Add one captured registry for bundled, file and installed candidates, retaining

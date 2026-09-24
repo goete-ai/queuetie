@@ -215,3 +215,14 @@ Python's [interpreter options](https://docs.python.org/3.13/using/cmdline.html),
 underlying mechanisms and limitations. Tests qualify this implementation only on
 the recorded interpreter/platform; they do not claim universal sandboxing or
 close the independently tracked platform work.
+
+
+## Content-pinned integrations
+
+The [15.05 trust service](PROVIDER-TRUST.md) supplies exact captured artifacts,
+current user approval and private staging to this worker. Its captured-dependency
+mode exposes the standard library, running queuetie SDK and declared snapshot,
+not ambient third-party packages. The original low-level explicit approval API
+remains available to independently authorized host integrations; it does not itself
+read the user trust store or verify a complete dependency artifact. Neither path
+is a security sandbox, and no ordinary tracker command starts either path.

@@ -244,6 +244,19 @@ class DistributionTests(unittest.TestCase):
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/provider_registry.py', archive.namelist())
 
+            # 15.05: actual user-local pins/revocation and captured helper bytes.
+            from provider_trust_scenario import run_scenario as trust_scenario
+            trust_report = trust_scenario(python, root / 'trust acceptance', env=env)
+            self.assertTrue(trust_report['passed'])
+            self.assertTrue(trust_report['exact_capture'])
+            self.assertTrue(trust_report['provider_free_authoring'])
+            self.assertEqual(len(trust_report['cases']), 12)
+            self.assertIn(str(environment), trust_report['origin'])
+            self.assertNotIn(str(SOURCE), trust_report['origin'])
+            with zipfile.ZipFile(wheel) as archive:
+                for name in ('provider_trust.py', 'provider_artifacts.py', 'provider_authorization.py', '_provider_fs.py'):
+                    self.assertIn('queuetie/' + name, archive.namelist())
+
             # 13.02: exercise native storage through the actual sdist-built wheel,
             # with no source PYTHONPATH or installed provider dependency.
             from model_override_storage_scenario import run_scenario as model_storage_scenario

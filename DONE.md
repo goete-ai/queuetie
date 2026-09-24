@@ -1461,3 +1461,26 @@ The unmodified baseline passed all 1469 tests. The completed source passed all 1
 Only 15.04 is completed here. Stored trust/revocation, configuration/provider CLI integration, full provenance and first-party implementations remain pending. Exact delivered-archive qualification is recorded separately in the accompanying verification report.
 <!-- /task-completion: 15.04 cycle=300ffcbe357545db817832eca94a5e6a 53abc61141c37936b728dd6b0167d6bc60563aab5633309abe79cd64a1502285 -->
 
+<a id="todo-15-05"></a>
+## 15.05 — Approve revoke and fingerprint external plugin trust safely
+
+### Completion recorded 2026-09-24T08:26:50+00:00
+
+Canonical task: [15.05](TASKS.md#todo-15-05). Recorded without Git history.
+
+<!-- task-completion: 15.05 cycle=e3a45865bb6f4219b4b8d7c7e248d76c 7b0558b52b0092f29948ada58e042b00a3f66dbd1dd7312a30fa177d25a5c271 -->
+Implemented 15.05: persistent, user-local provider artifact approval, revocation, and explicit trusted-user-directory scope.
+
+Added provider_artifacts, provider_trust, provider_authorization and shared no-follow filesystem helpers. Reviewed content pins cover the selected registration, resolved root/project identity, actual source bytes/modes, explicit local helpers/data/dependency files, observed installed metadata and runtime identity. Captures are bounded, detached, reproducible for identical observations and rechecked before approval/authorization. Unchanged raw requests remain authoritative. Source or helper edits, changed inventories, replacement roots, symlink retargeting and copied projects do not silently inherit pins. Changed existing pins and explicit revocation deny records take precedence over broader directory policy. Approval never executes source and stores hashes/metadata, not source content.
+
+The user-local strict JSON store is outside the project and captured artifact tree. Explicit reviewed writes use private owned directories/files, persistent no-follow locking, bounded reads, fresh-state merge, checked replacement, file/directory fsync and temporary cleanup. Malformed/unsafe state fails closed and is never reset. Persistent revocation can address recorded approval IDs even after original files/directories disappear. A deliberately approved mutable user directory is a distinct scope with owner/permission/root-identity checks; it is not inferred from project TOML, ownership alone or a similar path name. Bundled authority comes only from the actual running installation.
+
+The callable approved-execution bridge stages only the immutable captured files into a private tree, refreshes user authority immediately before launch and uses the existing bounded worker service. Captured-mode startup excludes site-packages, user-site/PYTHONPATH hooks, original provider/project roots and implicit third-party dependencies while retaining the current queuetie SDK and Python standard library. Files changed after the authorization snapshot cannot alter staged bytes. Missing or expanded dependencies require declaration/review. Tests include a real installed plugin wheel with a separate declared helper. The existing lower-level explicitly approved worker interface is retained for trusted hosts with a separately managed dependency policy. This is fault containment for trusted code, not a sandbox, signature or proof of an entire dependency closure; malicious approved Python can intentionally bypass normal imports. Revocation affects subsequent authorization snapshots, not workers already authorized. CLI/configuration loading, full provenance and first-party plugins remain later work.
+
+Added 61 tests: 59 focused trust/artifact/failure/concurrency cases and two source/wrapper integration cases, plus purely additive installed-wheel acceptance. The shared twelve-case workflow passed under source, fresh/reused wrapper and an installed wheel built from a verified extracted source distribution. It exercises actual pinned helper execution, changed-code/inventory denial, copied/project self-approval controls, persistent revocation, mutable-directory policy and real installed plugin capture. Ordinary tracker operations remain provider-free. See docs/PROVIDER-TRUST.md and verification/task-15.05/.
+
+The unchanged input baseline passed 1513 tests. The completed source passed all 1574 tests with zero failures, errors, skips or expected failures, non-root on Linux x86-64 / CPython 3.13.5 using offline builds. All 61 focused tests, two documentation tests and separately recorded three-mode qualification passed. The first focused run exposed a new unchecked-result construction error; the correction and passing reruns are retained. All inherited test assertions, fixtures, earlier evidence and task definitions are preserved. Python 3.11 grammar was checked; Python 3.11 interpreter and macOS execution were not run. The package remains 0.20.1 as a development snapshot.
+
+Only 15.05 is completed here. Exact delivered-archive qualification is recorded separately in the accompanying verification report.
+<!-- /task-completion: 15.05 cycle=e3a45865bb6f4219b4b8d7c7e248d76c 7b0558b52b0092f29948ada58e042b00a3f66dbd1dd7312a30fa177d25a5c271 -->
+

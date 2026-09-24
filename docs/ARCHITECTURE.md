@@ -632,3 +632,25 @@ identity before parsing; a host check accepts only already-reported SDK identity
 data. The authorization layer must still validate artifact/dependency freshness
 before executing. See [registry contract](PROVIDER-REGISTRY.md); ordinary tracker
 commands remain independent of all provider selection services.
+
+
+## Captured artifacts and user authority (15.05)
+
+`provider_artifacts.py` owns bounded, immutable inventories of explicitly declared
+source/helpers/data and rechecked installation metadata, without imports.
+`provider_trust.py` owns the separate private user-state authority, strict schema,
+cooperative POSIX lock, content pins, directory scopes and revocation tombstones.
+`_provider_fs.py` supplies no-follow descriptor-relative reads and identity checks.
+`provider_authorization.py` refreshes source and authority for the selected
+artifact, stages only reviewed bytes, and invokes the isolated worker with ambient
+third-party paths removed. It never reads project configuration or tracker state.
+
+This is an explicit host path, not an unforgeable Python capability or sandbox.
+Project roots/state paths are captured by trusted integrations; project TOML cannot
+supply approval. The current source and user-policy snapshot immediately before
+launch defines revocation freshness; already authorized workers are not killed.
+Revisions and fingerprints are reported, but full provider interpretation provenance
+remains 14.05. Ordinary CLI reads and raw authoring perform no trust work. See the
+[trust contract](PROVIDER-TRUST.md) for dependency limits, installed-package scope,
+durability boundaries and the distinction from independently approved low-level
+worker execution.
