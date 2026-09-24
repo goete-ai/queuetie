@@ -1434,7 +1434,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-14-07"></a>
 
-- [ ] **14.07 — Ship plugin conformance tooling and two genuinely different examples**
+- [x] **14.07 — Ship plugin conformance tooling and two genuinely different examples**
 
 <!-- task: {"requires": ["14.06", "15.03"], "after": [], "priority": 100, "unit": null} -->
 

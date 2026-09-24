@@ -235,3 +235,10 @@ configuration to choose their interpretation or diagnostics. Package interpretat
 data and declare it alongside helpers in the artifact manifest. Cache hits cannot
 prove that arbitrary trusted Python obeys this contract; they avoid repeated
 approved worker execution without normalizing specifications or granting trust.
+
+## Reusable author checks (14.07)
+
+The [conformance tooling and two grammars](PROVIDER-CONFORMANCE.md) now ship as a
+separate explicit author command/API. It checks exact results and diagnostics
+through independently approved fresh workers, with finite deterministic repeat
+checks. The examples require no SDK inheritance and are not production providers.

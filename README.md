@@ -692,3 +692,12 @@ source/helpers/resources, stores explicit user-local approvals, and executes
 reviewed bytes through the isolated worker. Pinned grants and broad user-directory
 policy have distinct scopes and revocation. CLI/configuration integration remains
 pending; ordinary raw model authoring still requires no plugin.
+
+### Provider authors: explicit conformance (14.07)
+
+The [conformance guide](docs/PROVIDER-CONFORMANCE.md) includes a reusable strict
+corpus checker and two runnable examples: a standalone token-grammar file and a
+separately installed JSON-grammar entry point. Independent artifact approval is
+required; every repeat uses a fresh bounded worker. Metadata-only listing executes
+neither example. These are teaching plugins, not the five planned production
+providers, and ordinary task commands still do not perform provider validation.

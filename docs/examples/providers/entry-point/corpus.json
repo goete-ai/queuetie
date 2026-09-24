@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "provider": "demo_json",
+  "identity": {
+    "api_version": 1,
+    "provider_id": "demo_json",
+    "plugin_version": "1.0.0",
+    "description_schema": "demo_json.model.v1"
+  },
+  "cases": [
+    {
+      "id": "default",
+      "spec": "{\"model\":\"atlas\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "model": "atlas",
+          "profile": "fast",
+          "parameters": {
+            "effort": "low",
+            "max_output_tokens": 256,
+            "temperature": 1.0
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "unicode",
+      "spec": "{ \"model\": \" \u03a9 \ud83d\udc41 \", \"profile\": \"deep\" }",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "model": " \u03a9 \ud83d\udc41 ",
+          "profile": "deep",
+          "parameters": {
+            "effort": "high",
+            "max_output_tokens": 1024,
+            "temperature": 1.0
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "configuration",
+      "spec": "{\"model\":\"atlas\"}",
+      "config": {
+        "default_profile": "deep"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "model": "atlas",
+          "profile": "deep",
+          "parameters": {
+            "effort": "high",
+            "max_output_tokens": 1024,
+            "temperature": 1.0
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "options",
+      "spec": "{\"model\":\"atlas\",\"options\":{\"temperature\":0,\"max_output_tokens\":4096}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "model": "atlas",
+          "profile": "fast",
+          "parameters": {
+            "effort": "low",
+            "max_output_tokens": 4096,
+            "temperature": 0
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "crlf",
+      "spec": "{\r\n\"model\": \"atlas\"\r\n}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "model": "atlas",
+          "profile": "fast",
+          "parameters": {
+            "effort": "low",
+            "max_output_tokens": 256,
+            "temperature": 1.0
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "token-language",
+      "spec": "atlas@high",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid JSON model specification",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicate",
+      "spec": "{\"model\":\"atlas\",\"model\":\"other\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid JSON model specification",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nested-duplicate",
+      "spec": "{\"model\":\"atlas\",\"options\":{\"temperature\":1,\"temperature\":0}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid JSON model specification",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nan",
+      "spec": "{\"model\":\"atlas\",\"options\":{\"temperature\":NaN}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid JSON model specification",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "infinity",
+      "spec": "{\"model\":\"atlas\",\"options\":{\"temperature\":1e999}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid JSON model specification",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bool",
+      "spec": "{\"model\":\"atlas\",\"options\":{\"max_output_tokens\":true}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid JSON model specification",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-field",
+      "spec": "{\"model\":\"atlas\",\"secret\":false}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid JSON model specification",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "surrogate",
+      "spec": "{\"model\":\"\\ud800\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid JSON model specification",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "null",
+      "spec": "null",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid JSON model specification",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-profile",
+      "spec": "{\"model\":\"atlas\",\"profile\":\"other\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid JSON model specification",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "too-many-tokens",
+      "spec": "{\"model\":\"atlas\",\"options\":{\"max_output_tokens\":4097}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid JSON model specification",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-config",
+      "spec": "{\"model\":\"atlas\"}",
+      "config": {
+        "extra": 1
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "default_profile must be fast or deep",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-default",
+      "spec": "{\"model\":\"atlas\"}",
+      "config": {
+        "default_profile": "other"
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "default_profile must be fast or deep",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typed-config",
+      "spec": "{\"model\":\"atlas\"}",
+      "config": {
+        "default_profile": true
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "default_profile must be fast or deep",
+            "severity": "error"
+          }
+        ]
+      }
+    }
+  ]
+}

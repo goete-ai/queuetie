@@ -12,3 +12,6 @@ recursive-include .github/workflows *.yml
 recursive-include docs *.sh
 
 include src/queuetie/py.typed
+
+# Task 14.07: runnable file/packaged examples and versioned conformance corpora.
+recursive-include docs/examples *.py *.json *.toml *.in

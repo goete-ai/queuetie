@@ -666,3 +666,13 @@ requests without acquiring tracker locks. Generation changes invalidate the scop
 new policy needs a new invocation rather than hidden retries. See
 [invocation contract](PROVIDER-INVOCATIONS.md) for bytes/count limits, LRU behavior,
 late-change checks, original-worker provenance and trusted-code determinism.
+
+### Explicit provider-author checks (14.07)
+
+`provider_conformance.py` consumes an immutable data-only corpus and an already
+independently authorized artifact. It delegates execution to the existing worker
+boundary, never to an in-process plugin or the invocation cache. Listing remains
+metadata-only. The standalone author-tool module has no imports from ordinary
+tracker dispatch and grants no authority. Its examples live under documentation,
+are delivered in sdists/ZIPs, and install separately from queuetie. See the
+[conformance contract](PROVIDER-CONFORMANCE.md).

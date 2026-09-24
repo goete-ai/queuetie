@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "queuetie-example-json-provider"
+version = "1.0.0"
+description = "Offline teaching example, not a production model provider"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["queuetie>=0.20.1"]
+
+[project.entry-points."queuetie.providers"]
+demo_json = "qt_demo_json:plugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+qt_demo_json = ["*.json"]

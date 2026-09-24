@@ -217,6 +217,18 @@ class DistributionTests(unittest.TestCase):
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/provider_invocation.py', archive.namelist())
 
+            # 14.07: ship both real examples in the sdist, qualify the installed SDK.
+            from provider_conformance_scenario import run_scenario as conformance_scenario
+            checked = conformance_scenario(python, root / 'provider conformance acceptance', env=env,
+                examples_root=delivered_source / 'docs/examples/providers')
+            self.assertTrue(checked['passed'])
+            self.assertEqual(len(checked['cases']), 8)
+            self.assertIn(str(environment), checked['origin'])
+            self.assertNotIn(str(SOURCE), checked['origin'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/provider_conformance.py', archive.namelist())
+                self.assertFalse(any(n.startswith('qt_demo_json/') for n in archive.namelist()))
+
             # 15.01: mandatory package-relative discovery in the actual installed
             # wheel, no source PYTHONPATH, and no import even of package __init__.
             from provider_discovery_scenario import run_scenario as provider_discovery_scenario

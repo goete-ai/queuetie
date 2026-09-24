@@ -716,3 +716,16 @@ inventories without performance timing thresholds. The shared ten-case
 three origins under copied source, fresh/reused wrapper and the sdist-built installed
 queuetie wheel. It also verifies provider-free ordinary CLI and shared task requests.
 See [invocation contract](PROVIDER-INVOCATIONS.md) and `verification/task-14.06/`.
+
+## Provider-author conformance and shipped examples (14.07)
+
+The [conformance guide](PROVIDER-CONFORMANCE.md) documents the public data-only
+suite and explicit checks. `test_provider_conformance.py` tests corpus bounds,
+complete preflight validation, expected success/rejection/configuration failures,
+exact diagnostics/types/raw strings, API/identity/version failures, fresh-worker
+nondeterminism, trust freshness, cancellation, timeouts and safe listing.
+`provider_conformance_scenario.py` builds an actual example sdist/wheel and runs
+the shipped 14-case token and 19-case JSON corpora in source/wrapper/installed
+queuetie environments. `test_distribution.py` verifies examples in the queuetie
+sdist and excludes their registrations from the queuetie wheel. No model calls,
+network verification, automatic approval or first-party stand-ins are introduced.

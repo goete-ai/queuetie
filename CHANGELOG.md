@@ -1,5 +1,17 @@
 # Changelog
 
+## Development: task 14.07
+
+- Publish a strict, versioned conformance corpus and independently authorized
+  fresh-worker check API, with exact result/diagnostic/identity and repeat checks.
+- Provide explicit metadata-only listing and provider checks through the author
+  module command, without automatic approval or ordinary tracker integration.
+- Ship a standalone token-grammar plugin and a separately installable strict-JSON
+  entry-point example with declared helper data and positive/negative corpora.
+- Qualify the shipped examples via real discovery, sdist/wheel installation and
+  isolated workers under source, wrapper and installed queuetie environments.
+- Teaching examples are not first-party production provider implementations.
+
 ## Development: task 14.06
 
 - Add explicitly scoped deterministic provider reuse with exact raw/configuration,

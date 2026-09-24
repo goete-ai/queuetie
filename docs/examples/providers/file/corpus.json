@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "provider": "demo_tokens",
+  "identity": {
+    "api_version": 1,
+    "provider_id": "demo_tokens",
+    "plugin_version": "1.0.0",
+    "description_schema": "demo_tokens.model.v1"
+  },
+  "cases": [
+    {
+      "id": "default",
+      "spec": "atlas",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "model": "atlas",
+          "effort": "medium"
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "explicit",
+      "spec": "atlas@high",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "model": "atlas",
+          "effort": "high"
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "configuration",
+      "spec": "atlas",
+      "config": {
+        "default_effort": "low"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "model": "atlas",
+          "effort": "low"
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "explicit-beats-default",
+      "spec": "atlas@high",
+      "config": {
+        "default_effort": "low"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "model": "atlas",
+          "effort": "high"
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "warning",
+      "spec": "legacy@low",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "model": "legacy",
+          "effort": "low"
+        },
+        "diagnostics": [
+          {
+            "code": "legacy_model",
+            "message": "The legacy model is only an example.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "space",
+      "spec": " atlas",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid token specification",
+            "severity": "error"
+          },
+          {
+            "code": "token_syntax",
+            "message": "Expected model or model@effort.",
+            "severity": "error",
+            "start": 0,
+            "end": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "newline",
+      "spec": "atlas\r\n",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid token specification",
+            "severity": "error"
+          },
+          {
+            "code": "token_syntax",
+            "message": "Expected model or model@effort.",
+            "severity": "error",
+            "start": 0,
+            "end": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": "unicode",
+      "spec": "\u03a9@low",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid token specification",
+            "severity": "error"
+          },
+          {
+            "code": "token_syntax",
+            "message": "Expected model or model@effort.",
+            "severity": "error",
+            "start": 0,
+            "end": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "effort",
+      "spec": "atlas@maximum",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid token specification",
+            "severity": "error"
+          },
+          {
+            "code": "token_syntax",
+            "message": "Expected model or model@effort.",
+            "severity": "error",
+            "start": 0,
+            "end": 13
+          }
+        ]
+      }
+    },
+    {
+      "id": "long",
+      "spec": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid token specification",
+            "severity": "error"
+          },
+          {
+            "code": "token_syntax",
+            "message": "Expected model or model@effort.",
+            "severity": "error",
+            "start": 0,
+            "end": 33
+          }
+        ]
+      }
+    },
+    {
+      "id": "json-language",
+      "spec": "{\"model\":\"atlas\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "invalid token specification",
+            "severity": "error"
+          },
+          {
+            "code": "token_syntax",
+            "message": "Expected model or model@effort.",
+            "severity": "error",
+            "start": 0,
+            "end": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-config",
+      "spec": "atlas",
+      "config": {
+        "unknown": 1
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "default_effort must be low, medium or high",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-default",
+      "spec": "atlas",
+      "config": {
+        "default_effort": "maximum"
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "default_effort must be low, medium or high",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typed-config",
+      "spec": "atlas",
+      "config": {
+        "default_effort": true
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "default_effort must be low, medium or high",
+            "severity": "error"
+          }
+        ]
+      }
+    }
+  ]
+}

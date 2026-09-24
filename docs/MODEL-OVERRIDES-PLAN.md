@@ -450,3 +450,12 @@ authority source. File/entry-point selection remains separate. Native TOML polic
 loading (15.06) and resolver/provenance orchestration (14.05) are implemented.
 Invocation-local deduplication (14.06) is implemented through explicit scopes.
 Administration CLI (15.07) remains pending.
+
+### Implemented author-conformance boundary (14.07)
+
+[Provider conformance](PROVIDER-CONFORMANCE.md) supplies a versioned, data-only
+positive/negative corpus, an independently authorized check API/module command,
+and standalone-token versus installed-JSON examples. Fresh-worker repeats bypass
+all interpretation caching. Examples are deliberately not production providers.
+Task 14.08 owns the integrated runtime gate qualification; 15.07 owns the primary
+provider administration CLI rather than this explicit author harness.
