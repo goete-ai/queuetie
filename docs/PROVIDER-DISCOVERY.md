@@ -65,7 +65,16 @@ variables. Final-root symlinks are not followed. Task 15.02 supplies [captured f
 for XDG/HOME defaults, project-relative expansion and resolved-candidate
 deduplication. Pass `file_locations=capture_file_locations(...)` to this service;
 without that explicit input it does not read ambient settings. Configuration-file
-policy and stored trust remain separate. Entry-point discovery remains 15.03.
+policy and stored trust remain separate. Task 15.03 supplies
+[captured installed entry points](PROVIDER-ENTRY-POINTS.md). Pass
+`entry_points=capture_entry_points()` to include that immutable snapshot; the
+existing file-only call does not implicitly read installed metadata.
+
+Combined candidates may also contain typed `EntryPointCandidate` records from
+15.03; `as_dict()` exposes their registration and distribution metadata, and the
+report adds `installed_environment`, `installed_issues`, and `installed_complete`.
+Installed errors contribute to overall incompleteness, without suppressing the
+mandatory bundled scan. No installed capture is distinct from an empty one.
 
 Discovery reports all matching locations. It does not choose a provider, resolve
 duplicates, grant/revoke approval, fingerprint code, turn a candidate into a
@@ -86,7 +95,7 @@ The frozen records expose:
 
 | Record | Fields |
 | --- | --- |
-| `ProviderDiscovery` | `package_directory`, ordered `roots`, ordered `candidates`, `project_root`, `location_issues`, computed `complete` |
+| `ProviderDiscovery` | `package_directory`, ordered `roots`, ordered `candidates`, `project_root`, `location_issues`, optional `installed` capture, computed `complete` |
 | `DiscoveryRoot` | `path`, `source`, `required`, `status`, ordered `issues`, captured `locations` |
 | `ProviderCandidate` | `candidate_id`, `provider_id`, `source`, `root`, `path`, `trust`, `disabled` |
 | `DiscoveryIssue` | stable `code`, data-only `path` |

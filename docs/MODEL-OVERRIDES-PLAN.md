@@ -18,8 +18,11 @@ metadata-only service always reports the installation root and keeps disabled
 candidates visible without imports. Task **15.02** adds
 [captured external file locations](PROVIDER-FILE-LOCATIONS.md): XDG/HOME fallback,
 project-root-relative and explicit absolute roots, canonical deduplication and
-no-follow ancestor checks. All external candidates remain untrusted. Entry
-points, selection, stored trust and configuration remain 15.03–15.07. There are
+no-follow ancestor checks. All external candidates remain untrusted. Task **15.03** adds
+[installed entry-point capture](PROVIDER-ENTRY-POINTS.md): active-interpreter
+registrations, duplicate preservation, distribution/metadata identities and
+scoped absence diagnostics without plugin imports. Selection, stored trust and
+configuration remain 15.04–15.07. There are
 no first-party placeholder implementations or new provider CLI commands.
 
 **Status: accepted scope; implementation proceeds through the live tracker.**

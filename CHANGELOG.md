@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — Installed entry-point capture (15.03)
+
+- Capture conventional filesystem/ZIP `queuetie.providers` installation metadata
+  from the active interpreter without loading provider code, import finders,
+  installers or dependencies. Report its actual executable, prefixes and paths.
+- Retain competing registrations/distributions with deterministic location/target
+  identities. Reject malformed registrations and distinguish observed absence
+  from incomplete capture. Combine with mandatory bundled and captured file roots.
+- Record bounded exact installation-metadata receipts and declared requirements,
+  explicitly not verified source, dependency closure, signatures or authorization.
+  Keep external candidates untrusted and disabled candidates visible.
+- Qualify actual tiny plugin-wheel installation, wrong-interpreter absence,
+  malformed metadata, no-load controls and source/wrapper/sdist-built-wheel paths.
+  Registry selection, trust and provider CLI remain separate later tasks.
+
 ## Unreleased — Captured user and project file providers (15.02)
 
 - Add explicit immutable file-location capture with XDG/HOME/account fallback,

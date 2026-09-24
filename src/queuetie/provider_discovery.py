@@ -22,6 +22,10 @@ import os
 from pathlib import Path
 import stat
 from collections.abc import Iterable, Mapping
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .provider_entry_points import EntryPointCandidate, InstalledProviderRegistrations
 
 from .model_overrides import PROVIDER
 
@@ -125,16 +129,18 @@ class DiscoveryRoot:
 class ProviderDiscovery:
     package_directory: str
     roots: tuple[DiscoveryRoot, ...]
-    candidates: tuple[ProviderCandidate, ...]
+    candidates: tuple[ProviderCandidate | EntryPointCandidate, ...]
     location_issues: tuple[DiscoveryIssue, ...] = ()
     project_root: str | None = None
+    installed: InstalledProviderRegistrations | None = None
 
     @property
     def complete(self) -> bool:
         # Empty and missing are intentionally distinguishable. No partial scan
         # may be mistaken for a successful empty registry or trigger fallback.
         return (all(root.status == 'ok' for root in self.roots)
-                and not any(issue.code == 'user_home_unavailable' for issue in self.location_issues))
+                and not any(issue.code == 'user_home_unavailable' for issue in self.location_issues)
+                and (self.installed is None or self.installed.complete))
 
     def as_dict(self) -> dict:
         """Return detached, JSON-ready data; no live filesystem/registry objects."""
@@ -142,7 +148,10 @@ class ProviderDiscovery:
                     roots=[root.as_dict() for root in self.roots],
                     candidates=[candidate.as_dict() for candidate in self.candidates],
                     location_issues=[dict(code=i.code, path=i.path) for i in self.location_issues],
-                    project_root=self.project_root)
+                    project_root=self.project_root,
+                    installed_environment=self.installed.environment.as_dict() if self.installed else None,
+                    installed_issues=[i.as_dict() for i in self.installed.issues] if self.installed else [],
+                    installed_complete=self.installed.complete if self.installed else None)
 
 
 def bundled_provider_directory() -> Path:
@@ -428,6 +437,7 @@ def _scan(root: Path, source: str, disabled: frozenset[str]) -> tuple[DiscoveryR
 
 
 def discover_providers(*, file_locations: FileProviderLocations | None = None,
+                       entry_points: InstalledProviderRegistrations | None = None,
                        additional_roots: Iterable[str | os.PathLike[str]] = (),
                        disabled_providers: Iterable[str] = ()) -> ProviderDiscovery:
     """Enumerate the mandatory bundled root and explicit, captured file locations.
@@ -438,9 +448,15 @@ def discover_providers(*, file_locations: FileProviderLocations | None = None,
     TOML/CLI precedence belongs to the later configuration adapter. All file
     candidates are untrusted, including user-owned files. Nothing here imports,
     selects, approves or executes provider code.
+    Pass entry_points=capture_entry_points() to include the active interpreter's
+    immutable installed-registration capture. It never removes the bundled root.
     """
     if file_locations is not None and type(file_locations) is not FileProviderLocations:
         raise ValueError('file_locations must be captured file provider locations')
+    if entry_points is not None:
+        from .provider_entry_points import InstalledProviderRegistrations
+        if type(entry_points) is not InstalledProviderRegistrations:
+            raise ValueError('entry_points must be captured installed provider registrations')
     extras = _root_values(additional_roots, 'additional roots')
     disabled = _disabled(disabled_providers)
     locations = list(file_locations.roots if file_locations is not None else ())
@@ -474,9 +490,12 @@ def discover_providers(*, file_locations: FileProviderLocations | None = None,
             if candidate.candidate_id not in seen:
                 seen.add(candidate.candidate_id)
                 candidates.append(candidate)
+    if entry_points is not None:
+        # Never deduplicate by provider or distribution name, or choose a winner.
+        candidates.extend(replace(c, disabled=c.provider_id in disabled) for c in entry_points.candidates)
     return ProviderDiscovery(str(_PACKAGE_DIRECTORY), tuple(roots), tuple(candidates),
                              file_locations.issues if file_locations is not None else (),
-                             file_locations.project_root if file_locations is not None else None)
+                             file_locations.project_root if file_locations is not None else None, entry_points)
 
 
 __all__ = ['BUNDLED_DIRECTORY_NAME', 'DiscoveryIssue', 'ProviderCandidate',

@@ -600,3 +600,18 @@ observation, not an execution artifact or filesystem snapshot.
 See [file locations](PROVIDER-FILE-LOCATIONS.md) for input, result, fallback and
 failure contracts. Entry-point enumeration, registry selection, approval and
 native config/CLI adapters keep their existing 15.03–15.07 owners.
+
+
+## Captured installed registrations (15.03)
+
+`provider_entry_points.py` reads only conventional installation metadata on a
+captured active-interpreter path. It never invokes provider imports, executable
+metadata hooks, a worker or an installer. Fixed metadata files have bounded reads,
+change checks and receipts; source and dependency declarations remain unverified.
+The file/ZIP backend retains duplicate provider/distribution registrations across
+locations rather than applying import-order precedence. Native file discovery
+accepts the immutable capture as another explicit input and always includes the
+running installation's bundled root. Ordinary tracker call paths do not capture
+it. Environment/absence diagnostics distinguish this interpreter from guessed
+other installations. Selection, trust and execution provenance are still later
+boundaries. See [installed entry points](PROVIDER-ENTRY-POINTS.md).

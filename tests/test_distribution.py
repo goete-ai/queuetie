@@ -218,6 +218,19 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(str(environment), file_locations['origin'])
             self.assertNotIn(str(SOURCE), file_locations['origin'])
 
+            # 15.03: real provider wheels, no provider import, and explicit
+            # wrong-interpreter diagnostics in the actual sdist-built queuetie.
+            from provider_entry_points_scenario import run_scenario as entry_points_scenario
+            installed_entries = entry_points_scenario(python, root / 'entry point acceptance', env=env)
+            self.assertTrue(installed_entries['passed'])
+            self.assertTrue(installed_entries['wrong_interpreter_reported'])
+            self.assertTrue(installed_entries['installed_import_positive_control'])
+            self.assertTrue(installed_entries['ordinary_cli_provider_free'])
+            self.assertIn(str(environment), installed_entries['origin'])
+            self.assertNotIn(str(SOURCE), installed_entries['origin'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/provider_entry_points.py', archive.namelist())
+
             # 13.02: exercise native storage through the actual sdist-built wheel,
             # with no source PYTHONPATH or installed provider dependency.
             from model_override_storage_scenario import run_scenario as model_storage_scenario

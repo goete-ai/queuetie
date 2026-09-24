@@ -33,7 +33,7 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
 
-This 15.02 development snapshot supports strict native `model_override`
+This 15.03 development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or
@@ -87,6 +87,11 @@ XDG/HOME defaults, explicit project-relative and absolute directories, canonical
 location deduplication, and no-follow scanning without provider imports. All
 external candidates remain untrusted; configuration-file precedence and the
 provider CLI are still pending.
+Task **15.03** adds [installed entry-point capture](docs/PROVIDER-ENTRY-POINTS.md):
+active-interpreter metadata, exact registration/distribution identities, duplicate
+preservation, bounded metadata receipts and scoped absent/incomplete diagnostics.
+It neither loads plugins nor authorizes installed code. Provider selection, trust
+and public provider CLI integration remain pending.
 
 Task **15.01** adds [mandatory bundled discovery](docs/PROVIDER-DISCOVERY.md):
 an explicit, import-free service always includes the running package's

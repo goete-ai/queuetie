@@ -1516,7 +1516,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-15-03"></a>
 
-- [ ] **15.03 — Discover installed entry-point providers in the active interpreter**
+- [x] **15.03 — Discover installed entry-point providers in the active interpreter**
 
 <!-- task: {"requires": ["15.02", "14.01"], "after": [], "priority": 100, "unit": null} -->
 

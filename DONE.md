@@ -1413,3 +1413,26 @@ Before completion, all 1428 updated source regression tests passed, with zero fa
 Only 15.02 is completed. Prior task definitions, journal bytes, completion records, source/tests/fixtures and verification history are preserved. The declared package version remains0.20.1. Provider execution/approval, native provider CLI/configuration and first-party implementations remain pending. Filesystem observations are not an atomic snapshot, sandbox, or OS-call watchdog; later execution must capture and revalidate approved code. Commands, source identities, results and preservation checks are in verification/task-15.02/. Exact final archive verification follows packaging and is reported separately, not preclaimed here.
 <!-- /task-completion: 15.02 cycle=22231a2662764333a10eb5997c5582c3 73d1eaf70357f57281d8a9817713f1d48ded2d93c04d6a4b2f6f4cf18be56d82 -->
 
+<a id="todo-15-03"></a>
+## 15.03 — Discover installed entry-point providers in the active interpreter
+
+### Completion recorded 2026-09-24T06:48:41+00:00
+
+Canonical task: [15.03](TASKS.md#todo-15-03). Recorded without Git history.
+
+<!-- task-completion: 15.03 cycle=ddd7c0f2a4c548ca9dcb514f8562e1a7 17689e082555f205c2ceb453630edcabaea19ab287b2afe7bbb4f2d89498e01a -->
+Implemented 15.03: installed queuetie.providers entry-point capture in the active interpreter, without loading provider code.
+
+Added queuetie.provider_entry_points with immutable environment, registration, distribution, receipt and candidate records. Capture uses the running interpreter's actual executable, prefixes and sys.path, never PATH/VIRTUAL_ENV or a guessed other venv. It reads conventional filesystem and ZIP/egg installation metadata only; no recursive source walk, import finder hook, .pth execution, EntryPoint.load, worker, installer or network call occurs. inspect_provider reports scoped present/absent/incomplete status without choosing a duplicate. Standard-library metadata objects represent registrations; strict parsing rejects malformed UTF-8/INI, duplicate options/sections, defaults, unsafe identifiers and object targets. Legacy extras are retained as metadata, not installed or activated.
+
+Different distributions and same-name/version installations remain distinct deterministic candidates. Exact metadata receipts bind entry_points.txt, METADATA/PKG-INFO, RECORD, SOURCES.txt and direct_url.json, including explicit absence; declared requirements and origin/layout are captured. Direct-origin URLs are not printed. These receipts are explicitly unverified installation declarations, not approved code, signatures or a resolved dependency closure; trust/provenance owners 15.05/14.05 must capture and verify executable artifacts later. Fixed metadata filenames have bounded no-follow reads and observed-change checks; unsafe/incomplete sources receive structured diagnostics. Invalid-Unicode filesystem locations use reversible ASCII diagnostics so UTF-8 JSON remains usable.
+
+The existing provider_discovery service accepts the installed capture alongside file locations and always scans the running installation's bundled root. It retains duplicates, marks every packaged provider untrusted, and annotates disabled copies without altering the capture. File-only calls and ordinary tracker operations remain provider-free. Selection/bindings 15.04, trust 15.05, configuration/provider CLI and real first-party implementations remain pending.
+
+Added 41 test methods: 39 focused cases and two source/fresh-wrapper installation tests, plus additive installed-wheel acceptance in the existing distribution test. One shared scenario builds and installs two real tiny plugin wheels offline in disposable interpreters, checks absent/present/duplicate and malformed registrations, captures declared missing dependencies, and exercises a second interpreter without the providers. Guarded listing has positive controls, including an explicit sentinel-producing import proving the installed provider would execute if loaded. Existing tests, fixtures and prior evidence remain intact.
+
+All 1428 unchanged-baseline tests and all 1469 final source tests passed non-root on Linux x86-64 / CPython 3.13.5, with zero failures, errors, skips or expected failures. Two earlier source-wide runs were intentionally interrupted while review reproduced malformed-Unicode diagnostic cases, first for direct paths and then for paths resolved through aliases or the current directory. Both are retained as non-qualifying. The final regression covers direct, metadata, interpreter, symlink and current-directory paths, and the complete suite was restarted on unchanged final inputs before this completion. Source/fresh-wrapper and actual sdist-built-wheel acceptance passed. Python 3.11 grammar was checked, but no Python 3.11 interpreter or macOS execution is claimed. The declared package version stays 0.20.1 for this development snapshot.
+
+See docs/PROVIDER-ENTRY-POINTS.md and verification/task-15.03/ for scope, commands, actual test outcomes and preservation evidence. Only 15.03 is completed by this work; final exact-archive qualification is recorded in the accompanying report.
+<!-- /task-completion: 15.03 cycle=ddd7c0f2a4c548ca9dcb514f8562e1a7 17689e082555f205c2ceb453630edcabaea19ab287b2afe7bbb4f2d89498e01a -->
+

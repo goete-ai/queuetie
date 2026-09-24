@@ -621,3 +621,21 @@ Run `python3 scripts/test.py --pattern 'test_provider_file_locations*.py'` and
 `python3 scripts/test.py --pattern test_distribution.py`, then the complete suite.
 See [file-provider locations](PROVIDER-FILE-LOCATIONS.md) for the precise boundary;
 passing these tests does not claim trust, entry-point or provider CLI integration.
+
+
+## Installed entry-point verification (15.03)
+
+`test_provider_entry_points.py` exercises strict registration and distribution
+metadata, immutable source/dependency-declaration receipts, duplicate installations,
+active environment/absence diagnostics, limits, changed inputs, special files,
+ZIP/legacy sources, and combined bundled/file/installed reporting. Guarded listing
+must not load a plugin, call an arbitrary metadata finder, start a process, or use
+a network. Source-content hashes are deliberately not inferred from RECORD.
+
+`provider_entry_points_scenario.py` builds two actual tiny provider wheels and
+installs them only in isolated test setup. Source and fresh/reused wrapper tests
+and the existing sdist-built-wheel acceptance all run that same scenario. A
+second interpreter lacking those installations reports scoped absence; duplicates,
+malformed registrations and declared missing dependencies remain explicit. Live
+no-load guards and an actual sentinel-producing import serve as positive controls.
+All prior assertions remain in place. See [entry points](PROVIDER-ENTRY-POINTS.md).
