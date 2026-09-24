@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 51.
+**Remaining required tasks:** 50.
 **Excluded optional tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -17,16 +17,16 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [14.06](TASKS.md#todo-14-06) — Deduplicate deterministic resolution within coherent invocations (ready now).
-2. [14.07](TASKS.md#todo-14-07) — Ship plugin conformance tooling and two genuinely different examples (after earlier forecast work).
-3. [15.07](TASKS.md#todo-15-07) — Expose provider discovery inspection checks and trust administration (ready now).
-4. [15.08](TASKS.md#todo-15-08) — Qualify bundled-root invariants and safe discovery across installations (after earlier forecast work).
-5. [14.08](TASKS.md#todo-14-08) — Qualify the runtime fault matrix and plugin-free fast paths (after earlier forecast work).
-6. [G14.1](TASKS.md#todo-g14-1) — Accept versioned provider runtime and conformance (after earlier forecast work).
-7. [G15.1](TASKS.md#todo-g15-1) — Accept unconditional bundled discovery and trust policy (after earlier forecast work).
-8. [16.01](TASKS.md#todo-16-01) — Integrate auto required and skip policies into model authoring (ready now).
-9. [16.02](TASKS.md#todo-16-02) — Resolve model descriptions in task context and selection outputs (after earlier forecast work).
-10. [16.03](TASKS.md#todo-16-03) — Describe standalone specifications without creating a tracker (after earlier forecast work).
+1. [14.07](TASKS.md#todo-14-07) — Ship plugin conformance tooling and two genuinely different examples (ready now).
+2. [15.07](TASKS.md#todo-15-07) — Expose provider discovery inspection checks and trust administration (ready now).
+3. [15.08](TASKS.md#todo-15-08) — Qualify bundled-root invariants and safe discovery across installations (after earlier forecast work).
+4. [14.08](TASKS.md#todo-14-08) — Qualify the runtime fault matrix and plugin-free fast paths (after earlier forecast work).
+5. [G14.1](TASKS.md#todo-g14-1) — Accept versioned provider runtime and conformance (after earlier forecast work).
+6. [G15.1](TASKS.md#todo-g15-1) — Accept unconditional bundled discovery and trust policy (after earlier forecast work).
+7. [16.01](TASKS.md#todo-16-01) — Integrate auto required and skip policies into model authoring (ready now).
+8. [16.02](TASKS.md#todo-16-02) — Resolve model descriptions in task context and selection outputs (after earlier forecast work).
+9. [16.03](TASKS.md#todo-16-03) — Describe standalone specifications without creating a tracker (after earlier forecast work).
+10. [16.04](TASKS.md#todo-16-04) — Check all model requests and optional single-model-unit policy (after earlier forecast work).
 
 ## Deferrals
 
@@ -123,9 +123,8 @@ No remaining items.
 
 ### provider-runtime — Versioned plugin API and bounded validation runtime
 
-5/9 complete.
+6/9 complete.
 
-- [14.06](TASKS.md#todo-14-06) — Deduplicate deterministic resolution within coherent invocations
 - [14.07](TASKS.md#todo-14-07) — Ship plugin conformance tooling and two genuinely different examples
 - [14.08](TASKS.md#todo-14-08) — Qualify the runtime fault matrix and plugin-free fast paths
 - [G14.1](TASKS.md#todo-g14-1) — Accept versioned provider runtime and conformance

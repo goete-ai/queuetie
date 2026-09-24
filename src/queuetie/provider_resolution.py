@@ -3,7 +3,7 @@
 No ordinary tracker path imports this module. Configuration and the user trust
 store are explicit host inputs, never supplied by provider code. Nothing here
 approves artifacts, chooses a fallback, runs a model, or persists descriptions.
-Invocation-local deduplication is a separate layer; every call resolves afresh.
+Direct calls resolve afresh; an explicitly scoped invocation may reuse results.
 """
 from __future__ import annotations
 
@@ -115,11 +115,19 @@ class ProviderResolution:
         return data
 
 
-def _finish(resolution: ModelResolution, provenance: dict, worker: WorkerExecution | None = None) -> ProviderResolution:
+class InvocationError(ValueError):
+    """An unusable invocation snapshot or a bounded invocation capacity."""
+    def __init__(self, reason: str, code: str):
+        self.reason, self.code = reason, code
+        super().__init__('provider invocation did not complete: ' + code)
+
+
+def _finish(resolution: ModelResolution, provenance: dict, worker: WorkerExecution | None = None,
+            *, captures: tuple[bytes, bytes] | None = None) -> ProviderResolution:
     try:
         return ProviderResolution(resolution, provenance=provenance,
-            stdout=b'' if worker is None else worker.stdout,
-            stderr=b'' if worker is None else worker.stderr)
+            stdout=captures[0] if captures is not None else (b'' if worker is None else worker.stdout),
+            stderr=captures[1] if captures is not None else (b'' if worker is None else worker.stderr))
     except ResultBoundaryError:
         # Never label an interpretation valid after dropping its provenance.
         failed = _failure(resolution.model_override, 'resolution_output_limit', 'resolution_output_limit',
@@ -149,6 +157,15 @@ class ProviderResolver:
         if root != (None if trust_root is None else str(trust_root)):
             raise ValueError('configuration and trust store must have the same captured project context')
 
+    def invocation(self, *, limits=None):
+        """Create a private, bounded invocation; no input capture or code execution.
+
+        Use as a context manager, or close explicitly when the command completes.
+        Its snapshot is never refreshed implicitly after an input change.
+        """
+        from .provider_invocation import ProviderInvocation
+        return ProviderInvocation(self, limits=limits)
+
     def resolve_task(self, task: Task, *, mode: ResolutionMode = 'resolve',
                      cancellation: CancellationToken | None = None) -> ProviderResolution:
         """Resolve the pair on a captured task; no selection, edits or inheritance.
@@ -162,6 +179,12 @@ class ProviderResolver:
 
     def resolve(self, model_override: dict | None, *, mode: ResolutionMode = 'resolve',
                 cancellation: CancellationToken | None = None) -> ProviderResolution:
+        return self._resolve(model_override, mode=mode, cancellation=cancellation)
+
+    def _resolve(self, model_override: dict | None, *, mode: ResolutionMode = 'resolve',
+                 cancellation: CancellationToken | None = None, _invocation=None) -> ProviderResolution:
+        # Shared fresh/cached pipeline: invocation hooks never bypass selection,
+        # capture, authorization, configuration receipts or the worker boundary.
         if type(mode) is not str or mode not in ('resolve', 'inspect', 'skip'):
             raise ValueError('resolution mode must be resolve, inspect or skip')
         if cancellation is not None and type(cancellation) is not CancellationToken:
@@ -187,9 +210,17 @@ class ProviderResolver:
                 scope='running_python_stdlib_and_queuetie', runtime_content_verified=False),
             failure=None)
         worker = None
+        authorized = None
+        captures = None
+        cache_seed = None
+        cache_key = None
+        cache_hit = False
+        attempted_snapshot = False
         outcome = None
         stage = 'configuration'
         try:
+            if _invocation is not None:
+                _invocation._assert_active()
             cfg.assert_current()
             if cancellation is not None and cancellation.cancelled:
                 outcome = _failure(request, 'worker_cancelled', 'worker_cancelled')
@@ -197,7 +228,10 @@ class ProviderResolver:
                 outcome = _failure(request, 'worker_input_limit', 'worker_spec_limit')
             else:
                 stage = 'discovery'
+                attempted_snapshot = True
                 discovery = cfg.discover()
+                if _invocation is not None:
+                    _invocation._observe(discovery)
                 base = cfg.registry(discovery)
                 initial = base.inspect_provider(pair[0])
                 provenance['selection'] = initial
@@ -230,13 +264,32 @@ class ProviderResolver:
                         stage = 'configuration'
                         cfg.assert_current()
                         stage = 'execution'
-                        provenance['execution_requested'] = True
-                        worker = authorized.execute(model_override=request, **cfg.worker_options(pair[0]),
-                                                    cancellation=cancellation)
-                        provenance['worker'] = _worker_report(worker)
-                        outcome = worker.resolution
+                        if _invocation is not None:
+                            cache_seed = _invocation._prepare(authorized, request, provenance)
+                            cached = _invocation._lookup(cache_seed)
+                            if cached is not None:
+                                cache_key, previous = cached
+                                # A memoized interpretation is not an authorization.
+                                authorized.recheck()
+                                cache_hit = True
+                                outcome, provenance = previous.resolution, previous.provenance
+                                captures = previous.stdout, previous.stderr
+                                provenance['execution_requested'] = False
+                        if not cache_hit:
+                            provenance['execution_requested'] = True
+                            worker = authorized.execute(model_override=request, **cfg.worker_options(pair[0]),
+                                                        cancellation=cancellation)
+                            provenance['worker'] = _worker_report(worker)
+                            outcome = worker.resolution
                         if outcome.plugin is not None:
                             selection.check_loaded_identity(outcome.plugin)
+                        if cache_hit:
+                            authorized.recheck()
+                        if cancellation is not None and cancellation.cancelled:
+                            outcome = _failure(request, 'worker_cancelled', 'worker_cancelled')
+        except InvocationError as error:
+            provenance['failure'] = dict(stage='invocation', code=error.code)
+            outcome = _failure(request, error.reason, error.code)
         except ProviderConfigurationError as error:
             provenance['failure'] = dict(stage='configuration', code=error.reason, source=error.source)
             outcome = _failure(request, 'configuration_changed', 'configuration_changed')
@@ -255,15 +308,40 @@ class ProviderResolver:
             outcome = _failure(request, 'provider_execution_error', 'resolution_io_error')
         # Required even on unavailable/invalid/failed resolution. Stale policy may
         # not be reported as if it were checked against the current generation.
-        try:
-            cfg.assert_current()
-        except ProviderConfigurationError as error:
-            provenance['failure'] = dict(stage='configuration', code=error.reason, source=error.source)
-            outcome = _failure(request, 'configuration_changed', 'configuration_changed',
-                               plugin=None if worker is None else worker.resolution.plugin)
+        if _invocation is None or not _invocation._invalidated:
+            try:
+                cfg.assert_current()
+            except ProviderConfigurationError as error:
+                provenance['failure'] = dict(stage='configuration', code=error.reason, source=error.source)
+                outcome = _failure(request, 'configuration_changed', 'configuration_changed',
+                                   plugin=None if worker is None else worker.resolution.plugin)
+        if _invocation is not None and attempted_snapshot and _invocation._observed and not _invocation._invalidated:
+            try:
+                _invocation._observe(cfg.discover())
+                cfg.assert_current()
+                if authorized is not None and outcome is not None and outcome.status in ('valid', 'invalid'):
+                    authorized.recheck()
+            except ProviderConfigurationError as error:
+                provenance['failure'] = dict(stage='configuration', code=error.reason, source=error.source)
+                outcome = _failure(request, 'configuration_changed', 'configuration_changed')
+            except InvocationError as error:
+                provenance['failure'] = dict(stage='invocation', code=error.code)
+                outcome = _failure(request, error.reason, error.code)
+            except ProviderTrustError as error:
+                provenance['failure'] = dict(stage='authorization', code=error.code)
+                outcome = _failure(request, 'provider_trust_error', error.code)
+            except OSError:
+                provenance['failure'] = dict(stage='discovery', code='resolution_io_error')
+                outcome = _failure(request, 'provider_execution_error', 'resolution_io_error')
+        if (outcome is not None and outcome.status in ('valid', 'invalid')
+                and cancellation is not None and cancellation.cancelled):
+            outcome = _failure(request, 'worker_cancelled', 'worker_cancelled')
         if outcome is None:
             raise RuntimeError('resolver did not produce an outcome')
-        return _finish(outcome, provenance, worker)
+        result = _finish(outcome, provenance, worker, captures=captures)
+        if _invocation is not None:
+            return _invocation._finish(result, cache_seed, cache_key, cache_hit)
+        return result
 
     def _assess(self, registry: ProviderRegistry, provider: str, provenance: dict) -> tuple[tuple, CapturedArtifact | None]:
         """Review only the requested, enabled candidates without executing their code.

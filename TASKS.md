@@ -1418,7 +1418,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-14-06"></a>
 
-- [ ] **14.06 — Deduplicate deterministic resolution within coherent invocations**
+- [x] **14.06 — Deduplicate deterministic resolution within coherent invocations**
 
 <!-- task: {"requires": ["14.05"], "after": [], "priority": 100, "unit": null} -->
 

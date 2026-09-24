@@ -700,3 +700,19 @@ first-party implementation is substituted by a fixture. See the
 python3 -B scripts/test.py --pattern 'test_provider_resolution*.py'
 python3 -B scripts/test.py
 ```
+
+## Invocation-local deterministic reuse (14.06)
+
+```sh
+python3 -B scripts/test.py --pattern 'test_provider_invocation*.py'
+python3 -B scripts/test.py --pattern 'test_distribution.py'
+```
+
+`test_provider_invocation.py` counts real approved workers for repeated, concurrent
+and distinct requests; covers changed grants/artifacts/configuration, post-check
+races, eviction/clear/close, transient outcomes, detached results and bounded large
+inventories without performance timing thresholds. The shared ten-case
+`provider_invocation_scenario.py` builds an actual plugin wheel and exercises all
+three origins under copied source, fresh/reused wrapper and the sdist-built installed
+queuetie wheel. It also verifies provider-free ordinary CLI and shared task requests.
+See [invocation contract](PROVIDER-INVOCATIONS.md) and `verification/task-14.06/`.

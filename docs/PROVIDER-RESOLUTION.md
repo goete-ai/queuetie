@@ -37,8 +37,9 @@ pair; it does not obtain a writer lock, select work, inherit parent/unit setting
 read a new task snapshot, or pass a tracker to a worker. A consumer publishing task
 changes must still use the existing revision/publication checks.
 
-Every call is independent and resolves afresh. Invocation-local caching is task
-14.06, and CLI integration is group 16. No interpretation or validation status is
+Direct calls are independent and resolve afresh. Task 14.06 adds explicit
+[invocation-local deterministic reuse](PROVIDER-INVOCATIONS.md) through
+`resolver.invocation()`. CLI integration remains group 16. No interpretation or validation status is
 written into task metadata, state, TODO or DONE.
 
 ## Laziness and candidate choice
@@ -180,7 +181,8 @@ does not retry, refresh policy implicitly, or execute a fallback implementation.
 Selection uses the captured metadata snapshot. These checks are observations, not
 a multi-file transaction or protection against hostile same-user mutation between
 checks. They do not promise that discovery roots can never change just after the
-snapshot. Invocation-wide coherence and cache reuse remain 14.06. Bounded worker
+snapshot. Explicit [invocations](PROVIDER-INVOCATIONS.md) add coherent observation checks
+and bounded reuse without bypassing approval or artifact freshness. Bounded worker
 cleanup covers the existing process-group contract, not escaped descendants;
 trusted code is not made into a security sandbox. Revocation cannot undo code that
 already ran.

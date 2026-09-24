@@ -655,3 +655,14 @@ commands remain independent of all provider selection services.
 separate from registry selection. `provider_artifact_loader.py` runs only in the
 worker and loads captured code/resources. See [Provider trust](PROVIDER-TRUST.md)
 for declared dependency scope, publication guarantees and the non-sandbox boundary.
+
+## Invocation-local provider reuse (14.06)
+
+`provider_invocation.py` owns an explicit command scope above the same resolver
+selection/capture/authorization path. It retains only bounded serialized reports,
+fixed identity pins and snapshot digests, never live providers or reusable trust
+capabilities. Direct resolver calls stay fresh. One scope lock coalesces concurrent
+requests without acquiring tracker locks. Generation changes invalidate the scope;
+new policy needs a new invocation rather than hidden retries. See
+[invocation contract](PROVIDER-INVOCATIONS.md) for bytes/count limits, LRU behavior,
+late-change checks, original-worker provenance and trusted-code determinism.

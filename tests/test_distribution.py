@@ -205,6 +205,18 @@ class DistributionTests(unittest.TestCase):
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/provider_resolution.py', archive.namelist())
 
+            # 14.06: real installed/file/bundled invocation reuse and invalidation.
+            from provider_invocation_scenario import run_scenario as invocation_scenario
+            invoked = invocation_scenario(python, root / 'provider invocation acceptance', env=env)
+            self.assertTrue(invoked['passed'])
+            self.assertTrue(invoked['all_origins'])
+            self.assertTrue(invoked['ordinary_cli_provider_free'])
+            self.assertEqual(len(invoked['cases']), 10)
+            self.assertIn(str(environment), invoked['origin'])
+            self.assertNotIn(str(SOURCE), invoked['origin'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/provider_invocation.py', archive.namelist())
+
             # 15.01: mandatory package-relative discovery in the actual installed
             # wheel, no source PYTHONPATH, and no import even of package __init__.
             from provider_discovery_scenario import run_scenario as provider_discovery_scenario

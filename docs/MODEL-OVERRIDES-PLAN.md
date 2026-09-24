@@ -1,9 +1,14 @@
 # Native model overrides and provider plugins — implementation plan
 
+Task **14.06** now adds [invocation-local deterministic reuse](PROVIDER-INVOCATIONS.md).
+It bounds results and provider pins, preserves exact request/loaded/artifact/configuration
+identities, and rechecks input observations and authorization before returning hits.
+No persistent cache, implicit refresh or ordinary CLI validation is introduced.
+
 Task **14.05** now connects configuration, selection, reviewed artifacts and workers
 through the [lazy provider resolver](PROVIDER-RESOLUTION.md). It returns exact raw
 requests, typed outcomes and host-only provenance, rejects stale inputs and never
-falls back. Ordinary task commands remain provider-free; 14.06 owns caching and
+falls back. Ordinary task commands remain provider-free; 14.06 implements scoped reuse and
 group 16 owns model CLI/authoring integration.
 
 Task **15.06** now supplies [native provider configuration](PROVIDER-CONFIGURATION.md):
@@ -443,4 +448,5 @@ pins, revoke, separately scoped user-directory policy, reviewed helper/resource
 capture and digest-bound worker execution. Project configuration is not an
 authority source. File/entry-point selection remains separate. Native TOML policy
 loading (15.06) and resolver/provenance orchestration (14.05) are implemented.
-Administration CLI (15.07) and invocation-local deduplication (14.06) remain pending.
+Invocation-local deduplication (14.06) is implemented through explicit scopes.
+Administration CLI (15.07) remains pending.

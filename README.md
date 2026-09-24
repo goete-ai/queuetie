@@ -33,6 +33,12 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
 
+Task **14.06** adds [explicit invocation-local provider reuse](docs/PROVIDER-INVOCATIONS.md):
+identical deterministic requests can share an approved interpretation while
+metadata, artifacts, configuration and grants are rechecked. Bounded LRU storage,
+detached results and late-change rejection prevent reuse from becoming authority.
+Ordinary resolver calls and tracker commands retain their existing behavior.
+
 Task **14.05** adds [explicit lazy provider resolution](docs/PROVIDER-RESOLUTION.md):
 requested-candidate selection, independent artifact authorization, bounded workers,
 detached host provenance and typed non-fallback failures in one callable service.
@@ -54,7 +60,7 @@ grants trust, reads provider source or starts workers. The
 provider CLI adapters remain separate pending work. Native configuration is now
 implemented by 15.06; persisted trust is implemented by 15.05.
 
-This 14.05 development snapshot supports strict native `model_override`
+This 14.06 development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or

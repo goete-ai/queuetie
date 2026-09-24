@@ -225,3 +225,13 @@ and [PEP 561 inline-typing marker](https://peps.python.org/pep-0561/).
 The tests do not require a type checker or third-party runtime library. Syntax
 checks against the 3.11 grammar are not a claim of running a Python 3.11 interpreter;
 platform qualification records the actual interpreter used.
+
+## Deterministic interpretation and invocation reuse
+
+[Invocation-local reuse](PROVIDER-INVOCATIONS.md) keys exact raw text, declared
+code/dependency/data artifacts, explicit configuration and loaded identity. Plugins
+must not consult account state, a network catalogue, clock, randomness or implicit
+configuration to choose their interpretation or diagnostics. Package interpretation
+data and declare it alongside helpers in the artifact manifest. Cache hits cannot
+prove that arbitrary trusted Python obeys this contract; they avoid repeated
+approved worker execution without normalizing specifications or granting trust.

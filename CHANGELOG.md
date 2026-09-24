@@ -1,5 +1,18 @@
 # Changelog
 
+## Development: task 14.06
+
+- Add explicitly scoped deterministic provider reuse with exact raw/configuration,
+  artifact/dependency, authorization and loaded-plugin identity keys.
+- Recheck metadata, configuration and independent approval on hits; discard
+  results and invalidate scopes after observable generation changes.
+- Bound serialized result bytes, entry counts and provider pins; use deterministic
+  LRU eviction and preserve pins even when caching is disabled or cleared.
+- Serialize concurrent requests, retain original-worker provenance on hits and
+  return detached data without persistent descriptions or provider imports.
+- Qualify real source, wrapper and installed-wheel workflows; CLI wiring and
+  plugin conformance examples remain later tasks.
+
 ## Development: task 14.05
 
 - Connect captured configuration, lazy registry selection, independent artifact

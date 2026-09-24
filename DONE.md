@@ -1522,3 +1522,14 @@ Canonical task: [14.05](TASKS.md#todo-14-05). Recorded without Git history.
 Implemented explicit lazy provider resolution with captured configuration, deterministic registry selection, independent artifact trust and bounded isolated workers. None/inspect/skip paths do not discover or execute providers; requested-provider failures remain distinct and never fall back. Host-owned detached provenance binds exact requests, selected origins, loaded identities, captured files/dependencies, approval generation and non-secret configuration fingerprints. Stale config/source/approval discards results. Added 44 tests plus an insert-only installed-wheel acceptance workflow covering bundled, file and actual packaged providers. Full non-root Linux/CPython 3.13.5 regression suite: 1657 tests passed, no failures/errors/skips, exact accounting across four whole-module processes; baseline 1613 passed. See docs/PROVIDER-RESOLUTION.md and verification/task-14.05/README.md. CLI policy integration, caching and first-party plugins remain later tasks; Python 3.11/macOS execution not claimed.
 <!-- /task-completion: 14.05 cycle=5ff1a103b89144cea9e3f2075baeb6e3 a19f9122216fa6030144709779fdd8d437345ac544975c837509d903f94b0925 -->
 
+<a id="todo-14-06"></a>
+## 14.06 — Deduplicate deterministic resolution within coherent invocations
+
+### Completion recorded 2026-09-24T20:02:01+00:00
+
+Canonical task: [14.06](TASKS.md#todo-14-06). Recorded without Git history.
+
+<!-- task-completion: 14.06 cycle=a3ac1380eb9c40bf8f4f136aa844f3ac 93395eedcb37d83d9e5903b16f01c9acbd65591f82061926d3a05de3a312bb55 -->
+Implemented explicit invocation-local deterministic provider resolution with bounded serialized LRU payloads and independent provider-generation pins. Exact raw requests, selected artifact/dependency and configuration/authorization identities plus loaded plugin versions/schema identify reusable valid interpretations and deterministic rejections. Every hit rechecks metadata, selected capture and independent authorization; observable changes invalidate the scope rather than refreshing or falling back. Concurrent eligible requests share work; reports are detached and identify original-worker observations. Added 45 tests including source/fresh-wrapper and additive installed-wheel ten-case acceptance through bundled, file and actual installed providers. Full non-root Linux/CPython 3.13.5 suite: 1702 passed, zero failures/errors/skips, exact accounting across four whole-module processes; corrected-environment unchanged baseline: 1657 passed. See docs/PROVIDER-INVOCATIONS.md and verification/task-14.06/README.md. No persistent cache, ordinary CLI resolution, first-party plugins or Python 3.11/macOS execution claimed.
+<!-- /task-completion: 14.06 cycle=a3ac1380eb9c40bf8f4f136aa844f3ac 93395eedcb37d83d9e5903b16f01c9acbd65591f82061926d3a05de3a312bb55 -->
+

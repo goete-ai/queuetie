@@ -32,7 +32,7 @@ ResolutionReason: TypeAlias = Literal[
     'worker_terminated', 'worker_cancelled', 'worker_input_limit', 'worker_output_limit', 'worker_protocol_error',
     'invalid_plugin_result', 'provider_selection_failed', 'provider_discovery_failed',
     'provider_artifact_error', 'provider_trust_error', 'provider_execution_error',
-    'configuration_changed', 'resolution_output_limit',
+    'configuration_changed', 'resolution_output_limit', 'invocation_changed', 'invocation_limit',
 ]
 # Reasons for future registry/worker failures are vocabulary, not implementations.
 OUTCOME_REASONS = MappingProxyType({
@@ -46,7 +46,7 @@ OUTCOME_REASONS = MappingProxyType({
         'provider_identity_mismatch', 'plugin_exception', 'worker_timeout',
         'worker_terminated', 'worker_cancelled', 'worker_input_limit', 'worker_output_limit', 'worker_protocol_error', 'invalid_plugin_result',
         'provider_selection_failed', 'provider_discovery_failed', 'provider_artifact_error',
-        'provider_trust_error', 'provider_execution_error', 'configuration_changed', 'resolution_output_limit'}),
+        'provider_trust_error', 'provider_execution_error', 'configuration_changed', 'resolution_output_limit', 'invocation_changed', 'invocation_limit'}),
 })
 DIAGNOSTIC_MAX_COUNT = 256
 DIAGNOSTIC_MAX_UTF8_BYTES = 16_384
