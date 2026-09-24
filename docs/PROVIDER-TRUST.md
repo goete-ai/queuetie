@@ -3,7 +3,7 @@
 Task 15.05 implements callable artifact capture and trust services. They do not
 read project provider configuration or add CLI approval commands.
 [Native configuration](PROVIDER-CONFIGURATION.md) is implemented in 15.06; CLI
-approval commands remain 15.07. Ordinary tracker commands remain provider-free. Setting a raw
+approval commands are implemented by [15.07 administration](PROVIDER-ADMINISTRATION.md). Ordinary tracker commands remain provider-free. Setting a raw
 `model_override` still needs no provider implementation or approval.
 
 ## Authority is separate from discovery and selection
@@ -198,3 +198,17 @@ The shared ten-case `tests/provider_trust_scenario.py` builds and installs a rea
 provider wheel and runs unchanged under copied source, a fresh/reused wrapper,
 and the source-free queuetie wheel built from the source distribution. Existing
 ordinary-operation provider-independence and worker-limit regressions remain.
+
+## Public administration and import-only inspection (15.07)
+
+The public adapter requires an explicit artifact fingerprint from `show --review`
+before `approve`. `revoke_approval(key, expected_fingerprint=...)` addresses the recorded pin without reading
+missing provider code or project TOML; scope mismatches and unknown keys fail
+without publication. The optional expected fingerprint prevents a concurrent
+replacement from being revoked under an outdated receipt. Both external artifact and directory operations reject
+bundled-installation approval/revocation. A disabled candidate remains disabled
+after approval. `AuthorizedArtifact.inspect()` stages the same reviewed capture
+as execution, but sends a separate no-model request. Authorization is checked
+before staging/launch and before returning the result. A parser is never called.
+See [provider administration](PROVIDER-ADMINISTRATION.md) for CLI receipts, recorded
+trust previews and the distinction between pin and directory authority.

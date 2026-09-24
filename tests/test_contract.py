@@ -48,7 +48,9 @@ class ContractTests(unittest.TestCase):
                  ('defer', '01.01', '--reason', 'Wait'), ('undefer', '01.01'),
                  ('done', '01.01', '-m', 'Verified'), ('reopen', '01.01', '--reason', 'Review'),
                  ('remove', '01.01'), ('restore', '01.01'), ('sync',), ('check', '--generated'),
-                 ('compare', str(self.root / 'TASKS.md'))]
+                 ('compare', str(self.root / 'TASKS.md')),
+                 ('providers', 'list', '--no-user-config', '--no-user-directory', '--no-entry-points',
+                  '--trust-store', str(self.root.parent / (self.root.name + '-provider-trust')))]
         seen = set()
         for args in cases:
             with self.subTest(args=args):

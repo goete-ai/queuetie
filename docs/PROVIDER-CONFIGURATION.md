@@ -1,9 +1,10 @@
 # Native provider configuration and captured policy
 
 Task **15.06** implements native provider data in `queuetie.toml`, explicit user
-configuration capture, precedence and worker-policy adapters. It does not add
-provider administration commands (15.07), automatically resolve a model (14.05),
-or enforce authoring validation modes in add/edit (16.01). Ordinary task commands
+configuration capture, precedence and worker-policy adapters.
+[Provider administration](PROVIDER-ADMINISTRATION.md) (15.07) uses these captures;
+[explicit model resolution](PROVIDER-RESOLUTION.md) (14.05) is callable separately.
+Neither automatically enforces authoring validation modes in add/edit (16.01). Ordinary task commands
 still accept raw overrides without a plugin. No old-reader compatibility is
 provided; the development distribution remains version 0.20.1.
 

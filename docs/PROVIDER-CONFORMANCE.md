@@ -1,8 +1,8 @@
 # Provider author conformance — 14.07
 
 This is an explicit author-tool API and module command. It is not an automatic
-tracker check and does not implement the later `queuetie providers` administration
-CLI. It never approves code, installs packages, invokes a model, selects work or
+tracker check. The [public administration family](PROVIDER-ADMINISTRATION.md) now
+reuses this engine through explicit `queuetie providers check --suite` calls. It never approves code, installs packages, invokes a model, selects work or
 persists an interpretation. The caller supplies an independently approved artifact.
 
 Implementation: [provider_conformance.py](../src/queuetie/provider_conformance.py).

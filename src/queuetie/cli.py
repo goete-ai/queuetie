@@ -70,6 +70,81 @@ def _fields(parser, *, add=False):
         unit.add_argument('--clear-unit', action='store_true', help='remove joint work-unit membership')
 
 
+# Data-only parser declarations: building help/completion never imports provider
+# discovery, authorization, conformance or worker modules.
+PROVIDER_ACTIONS = {
+    'list': 'list nonexecuting discovery and recorded authorization metadata',
+    'show': 'inspect a provider; --review reads its files, --load imports its approved interface',
+    'check': 'check an approved interface and optionally a supplied conformance corpus',
+    'approve': 'explicitly approve a reviewed artifact or a deliberate user-directory policy',
+    'revoke': 'explicitly revoke a stored artifact approval or directory policy',
+}
+
+
+def _provider_common(parser, *, suppress=False):
+    default = argparse.SUPPRESS if suppress else None
+    parser.add_argument('--provider-directory', action='append', default=default, metavar='DIR',
+                        dest='provider_directory_after' if suppress else 'provider_directory',
+                        help='additional absolute provider directory; does not grant trust')
+    user = parser.add_mutually_exclusive_group()
+    user.add_argument('--user-config', type=Path, action=_Once, default=default, metavar='FILE',
+                      dest='user_config_after' if suppress else 'user_config',
+                      help='explicit absolute user provider TOML, outside the project')
+    user.add_argument('--no-user-config', action='store_true', default=argparse.SUPPRESS if suppress else False,
+                      help='do not capture user provider TOML')
+    for flag, help_ in (('no-user-directory', 'omit the default user provider directory, never the bundled root'),
+                        ('no-entry-points', 'omit installed entry-point discovery'),
+                        ('no-project', 'operate without project configuration or project approval scope')):
+        parser.add_argument('--' + flag, action='store_true', default=argparse.SUPPRESS if suppress else False, help=help_)
+    parser.add_argument('--trust-store', type=Path, action=_Once, default=default, metavar='DIR',
+                        dest='trust_store_after' if suppress else 'trust_store',
+                        help='explicit absolute user-owned trust directory, never project configuration')
+
+
+def _merge_provider_options(args, parser):
+    """Argparse child namespaces must not discard options before the action."""
+    later = getattr(args, 'provider_directory_after', None)
+    if later is not None:
+        args.provider_directory = [*(args.provider_directory or ()), *later]
+    for name in ('user_config', 'trust_store'):
+        later = getattr(args, name + '_after', None)
+        if later is not None:
+            if getattr(args, name) is not None:
+                parser.error('--' + name.replace('_', '-') + ' may only be supplied once')
+            setattr(args, name, later)
+
+
+def _provider_commands(parser, *, json_mode=False):
+    _provider_common(parser)
+    actions = parser.add_subparsers(dest='provider_action', required=True)
+    for name, description in PROVIDER_ACTIONS.items():
+        sub = actions.add_parser(name, help=description, description=description, allow_abbrev=False)
+        sub.json_mode, sub.command = json_mode, 'providers'
+        _common(sub, suppress=True)
+        _provider_common(sub, suppress=True)
+        if name == 'list':
+            sub.add_argument('--provider', metavar='PROVIDER', help='limit candidate/provider metadata to this identifier')
+        elif name in {'show', 'check'}:
+            sub.add_argument('provider', metavar='PROVIDER')
+            sub.add_argument('--candidate', action=_Once, metavar='ID', help='explicit candidate binding for this invocation, not trust')
+            if name == 'show':
+                mode = sub.add_mutually_exclusive_group()
+                mode.add_argument('--load', action='store_true', help='explicitly import the selected approved provider; never parse')
+                mode.add_argument('--review', action='store_true', help='capture code scope and fingerprint without importing or approving')
+            else:
+                sub.add_argument('--suite', type=Path, help='explicit data-only conformance corpus; without it, check the interface only')
+                sub.add_argument('--repeats', type=int, choices=range(2, 6), default=None, help='fresh repetitions for --suite (default 2)')
+                sub.add_argument('--timeout', type=float, default=None, help='overall --suite budget, at most 300 seconds (default 60)')
+        else:
+            sub.add_argument('provider', nargs='?', metavar='PROVIDER')
+            sub.add_argument('--candidate', action=_Once, metavar='ID', help='exact provider registration; never first-match selection')
+            sub.add_argument('--trust-directory', type=Path, metavar='DIR', help='explicit broad user-directory policy instead of an artifact pin')
+            if name == 'approve':
+                sub.add_argument('--fingerprint', action=_Once, metavar='SHA256', help='required reviewed artifact fingerprint from show --review')
+            else:
+                sub.add_argument('--approval', action=_Once, metavar='KEY', help='revoke a listed approval key even when its code disappeared')
+
+
 # This is the complete public command vocabulary. No aliases or hidden verbs.
 COMMANDS = {
     'init': 'create missing tracker files or adopt an existing catalogue',
@@ -89,6 +164,7 @@ COMMANDS = {
     'sync': 'reconcile initialized state and regenerate TODO; recover interrupted publication',
     'check': 'validate tracker files without changing them',
     'compare': 'compare another catalogue without modifying either one',
+    'providers': 'inspect providers, explicitly load/check them, and administer user trust',
 }
 
 
@@ -103,6 +179,8 @@ def build_parser(*, json_mode=False):
         sub.json_mode = json_mode
         sub.command = name
         _common(sub, suppress=True)
+        if name == 'providers':
+            _provider_commands(sub, json_mode=json_mode)
         if name in {'add', 'edit', 'remove', 'status', 'done'}:
             sub.add_argument('--sequence', '--series', '--epoch', dest='sequence', action='store_true',
                              help='address a named sequence instead of a task; status without an ID lists sequences')
@@ -490,6 +568,10 @@ def _run(argv=None):
     args = parser.parse_args(argv)
     parser.command = args.command
     command = args.command
+    if command == 'providers':
+        _merge_provider_options(args, parser)
+        from .provider_admin import run_cli
+        return run_cli(args, parser)
     sequence = getattr(args, 'sequence', False)
     if sequence and command != 'done' and getattr(args, 'include_optional', False):
         parser.error('--include-optional is a task operation/planning option, not a sequence option')

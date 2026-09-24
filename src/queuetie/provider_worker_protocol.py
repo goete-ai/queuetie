@@ -132,6 +132,24 @@ def read_request(payload: bytes, request_id: str) -> tuple[WorkerTarget, dict, d
     return target, {'provider': request[0], 'spec': request[1]}, value['config'], identity
 
 
+
+def inspection_request_message(target: WorkerTarget, *, request_id: str,
+                               expected_plugin: PluginIdentity | None) -> bytes:
+    return control('inspect_request', request_id, api_version=PROVIDER_API_VERSION,
+                   target=target.to_dict(), expected_plugin=identity_data(expected_plugin))
+
+
+def read_inspection_request(payload: bytes, request_id: str) -> tuple[WorkerTarget, PluginIdentity | None]:
+    value = read_control(payload, 'inspect_request', request_id,
+                         {'api_version', 'target', 'expected_plugin'})
+    if type(value['api_version']) is not int or value['api_version'] != PROVIDER_API_VERSION:
+        protocol_error()
+    target = WorkerTarget.from_dict(value['target'])
+    identity = (read_identity(value['expected_plugin'], target.provider_id)
+                if value['expected_plugin'] is not None else None)
+    return target, identity
+
+
 def frame(payload: bytes) -> bytes:
     if type(payload) is not bytes or not 1 <= len(payload) <= RESULT_MAX_BYTES:
         protocol_error()

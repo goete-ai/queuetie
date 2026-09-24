@@ -449,7 +449,7 @@ capture and digest-bound worker execution. Project configuration is not an
 authority source. File/entry-point selection remains separate. Native TOML policy
 loading (15.06) and resolver/provenance orchestration (14.05) are implemented.
 Invocation-local deduplication (14.06) is implemented through explicit scopes.
-Administration CLI (15.07) remains pending.
+Administration CLI (15.07) is implemented; automatic model-policy wiring remains group 16.
 
 ### Implemented author-conformance boundary (14.07)
 
@@ -459,3 +459,15 @@ and standalone-token versus installed-JSON examples. Fresh-worker repeats bypass
 all interpretation caching. Examples are deliberately not production providers.
 Task 14.08 owns the integrated runtime gate qualification; 15.07 owns the primary
 provider administration CLI rather than this explicit author harness.
+
+### Implemented public administration boundary (15.07)
+
+[Public administration](PROVIDER-ADMINISTRATION.md) supplies `providers list/show/
+check/approve/revoke` with static help/completion, metadata-only recorded-trust
+previews, explicit artifact review, independently authorized interface-only loads,
+optional data-only conformance corpora, fingerprint-bound approval, separate user
+directory policy and stored-key revocation after code disappears. It reuses
+captured configuration, registry selection, artifact authorization and bounded
+workers; it neither invents model specifications nor validates task edits.
+Task 14.08 owns runtime qualification and 15.08 owns integrated discovery/trust
+qualification; their gates and first-party production plugins remain separate.

@@ -229,6 +229,22 @@ class DistributionTests(unittest.TestCase):
                 self.assertIn('queuetie/provider_conformance.py', archive.namelist())
                 self.assertFalse(any(n.startswith('qt_demo_json/') for n in archive.namelist()))
 
+            # 15.07: all public administration paths against an isolated installed
+            # queuetie and a real provider wheel, with no source PYTHONPATH.
+            from provider_admin_scenario import run_scenario as admin_scenario
+            administered = admin_scenario(python, root / 'provider administration acceptance', env=env,
+                examples_root=delivered_source / 'docs/examples/providers', command=[command])
+            self.assertTrue(administered['passed'])
+            self.assertTrue(administered['all_origins'])
+            self.assertTrue(administered['fixtures_restored'])
+            self.assertTrue(administered['ordinary_cli_provider_free'])
+            self.assertEqual(len(administered['cases']), 10)
+            self.assertIn(str(environment), administered['origin'])
+            self.assertNotIn(str(SOURCE), administered['origin'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/provider_admin.py', archive.namelist())
+                self.assertIn('queuetie/provider_inspection.py', archive.namelist())
+
             # 15.01: mandatory package-relative discovery in the actual installed
             # wheel, no source PYTHONPATH, and no import even of package __init__.
             from provider_discovery_scenario import run_scenario as provider_discovery_scenario

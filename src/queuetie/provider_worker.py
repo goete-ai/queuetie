@@ -10,7 +10,7 @@ is fault containment for trusted code, never a sandbox or hard real-time promise
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, replace, fields
 import json
 import os
 from pathlib import Path
@@ -30,7 +30,8 @@ from .provider_results import ModelResolution, _identity, _request
 from .provider_limits import CancellationToken, WorkerLimits, resolve_worker_limits
 from .provider_transport import decode_worker_reply
 from .provider_worker_protocol import (FrameReader, WorkerTarget, control, frame, read_control,
-                                       read_identity, request_message, protocol_error)
+                                       read_identity, request_message, protocol_error, inspection_request_message)
+from .provider_inspection import ProviderInspection, decode_inspection_reply
 
 # Default policy; explicit user ceilings are captured before worker creation.
 WORKER_TIMEOUT_SECONDS = 5.0
@@ -47,7 +48,24 @@ raise SystemExit(main(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]))
 
 @dataclass(frozen=True, slots=True)
 class WorkerExecution:
-    resolution: ModelResolution
+    resolution: ModelResolution | ProviderInspection
+    stdout: bytes = field(default=b'', repr=False)
+    stderr: bytes = field(default=b'', repr=False)
+    returncode: int | None = None
+    pid: int | None = None
+    phase: str = 'not_started'
+    stdout_truncated: bool = False
+    stderr_truncated: bool = False
+    stdout_complete: bool = False
+    stderr_complete: bool = False
+    limits: WorkerLimits | None = None
+    cleanup: WorkerCleanup | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class WorkerInspection:
+    """Import/interface observation and the same bounded capture/cleanup evidence."""
+    inspection: ProviderInspection
     stdout: bytes = field(default=b'', repr=False)
     stderr: bytes = field(default=b'', repr=False)
     returncode: int | None = None
@@ -83,7 +101,9 @@ class _WorkerFailure(Exception):
         self.reason, self.code, self.message = reason, code, message
 
 
-def _failure(request: dict, reason: str, code: str, message: str, identity=None) -> ModelResolution:
+def _failure(request: dict | str, reason: str, code: str, message: str, identity=None) -> ModelResolution | ProviderInspection:
+    if type(request) is str:
+        return ProviderInspection(request, 'plugin_error', reason, identity, (Diagnostic(code, message),))
     return ModelResolution(model_override=request, status='plugin_error', reason=reason,
                            plugin=identity, diagnostics=(Diagnostic(code, message),))
 
@@ -178,6 +198,8 @@ def _exchange(process, incoming: int, outgoing: int, token: str, request: dict,
     phase = 'handshake'
     result = None
     state = 'hello'
+    inspecting = type(request) is str
+    provider = request if inspecting else request['provider']
     with selectors.DefaultSelector() as poller:
         streams = {outgoing: 'protocol', process.stdout.fileno(): 'stdout', process.stderr.fileno(): 'stderr'}
         for fd, name in streams.items():
@@ -212,18 +234,20 @@ def _exchange(process, incoming: int, outgoing: int, token: str, request: dict,
                                      'worker rejected its control request')
             if kind == 'loaded' and state == 'loading':
                 loaded = read_control(data, 'loaded', token, {'plugin'})
-                proposed_identity = read_identity(loaded['plugin'], request['provider'])
+                proposed_identity = read_identity(loaded['plugin'], provider)
                 if expected is not None and proposed_identity != expected:
                     protocol_error()
                 identity = proposed_identity
-                queue(control('parse', token))
-                state, phase = 'parsing', 'parse'
-            elif kind == 'model_resolution' and state in ('loading', 'parsing'):
+                queue(control('inspect' if inspecting else 'parse', token))
+                state, phase = 'parsing', 'inspect' if inspecting else 'parse'
+            elif kind == ('provider_inspection' if inspecting else 'model_resolution') and state in ('loading', 'parsing'):
                 if len(data) > limits.result_max_bytes:
                     raise _WorkerFailure('worker_output_limit', 'worker_result_limit',
                                          'worker reply exceeded the effective byte limit')
-                proposed = decode_worker_reply(data, request_id=token, model_override=request,
-                                                expected_plugin=identity)
+                proposed = (decode_inspection_reply(data, request_id=token, provider=provider,
+                                                    expected_plugin=identity) if inspecting else
+                            decode_worker_reply(data, request_id=token, model_override=request,
+                                                expected_plugin=identity))
                 if state == 'loading' and (proposed.status != 'plugin_error' or proposed.plugin is not None
                         or proposed.reason not in ('import_failed', 'missing_dependency', 'invalid_plugin_interface',
                             'unsupported_api_version', 'provider_identity_mismatch', 'worker_terminated')):
@@ -309,10 +333,11 @@ def _exchange(process, incoming: int, outgoing: int, token: str, request: dict,
                            complete['stdout'], complete['stderr'], limits)
 
 
-def execute_provider(target: WorkerTarget, *, model_override: dict, config: dict,
+def _execute_worker(target: WorkerTarget, *, model_override: dict | None, config: dict,
                      approved: bool, expected_plugin: PluginIdentity | None = None,
                      user_limits: WorkerLimits | None = None, project_limits: dict | None = None,
-                     cancellation: CancellationToken | None = None) -> WorkerExecution:
+                     cancellation: CancellationToken | None = None,
+                     inspection: bool = False) -> WorkerExecution:
     """Interpret one already approved candidate, using captured host policy.
 
     User limits are explicit ceilings; project limits can only tighten execution
@@ -327,13 +352,15 @@ def execute_provider(target: WorkerTarget, *, model_override: dict, config: dict
         raise ValueError('cancellation must be a CancellationToken')
     target = WorkerTarget.from_dict(target.to_dict())
     pair = _request(model_override)
-    if pair is None or pair[0] != target.provider_id:
+    if not inspection and (pair is None or pair[0] != target.provider_id):
         raise ValueError('worker target must match an explicit native model request')
-    request = {'provider': pair[0], 'spec': pair[1]}
+    request = target.provider_id if inspection else {'provider': pair[0], 'spec': pair[1]}
     if expected_plugin is not None:
-        expected_plugin = _identity(expected_plugin, request['provider'])
+        expected_plugin = _identity(expected_plugin, target.provider_id)
     if not approved:
-        return WorkerExecution(ModelResolution(model_override=request, status='unvalidated', reason='provider_untrusted'))
+        result = (ProviderInspection(target.provider_id, 'unvalidated', 'provider_untrusted') if inspection else
+                  ModelResolution(model_override=request, status='unvalidated', reason='provider_untrusted'))
+        return WorkerExecution(result)
     limits = resolve_worker_limits(user=user_limits if user_limits is not None else WorkerLimits(
         timeout_seconds=WORKER_TIMEOUT_SECONDS, capture_max_bytes=CAPTURE_MAX_BYTES), project=project_limits)
 
@@ -342,7 +369,7 @@ def execute_provider(target: WorkerTarget, *, model_override: dict, config: dict
 
     if cancellation is not None and cancellation.cancelled:
         return early('worker_cancelled', 'worker_cancelled', 'worker request was cancelled before launch')
-    if len(pair[1].encode('utf-8')) > limits.spec_max_bytes:
+    if not inspection and len(pair[1].encode('utf-8')) > limits.spec_max_bytes:
         return early('worker_input_limit', 'worker_spec_limit', 'specification exceeds the effective request limit')
     try:
         captured_config = decode_json_object(encode_json_object(config))
@@ -350,7 +377,9 @@ def execute_provider(target: WorkerTarget, *, model_override: dict, config: dict
         return early('invalid_provider_config', error.code, 'provider configuration is not bounded strict JSON')
     token = uuid.uuid4().hex
     try:
-        payload = request_message(target, request, captured_config, request_id=token, expected_plugin=expected_plugin)
+        payload = (inspection_request_message(target, request_id=token, expected_plugin=expected_plugin)
+                   if inspection else request_message(target, request, captured_config,
+                         request_id=token, expected_plugin=expected_plugin))
     except ResultBoundaryError as error:
         return early('invalid_provider_config', error.code, 'complete provider request exceeds the protocol budget')
     if os.name != 'posix':
@@ -404,5 +433,27 @@ def execute_provider(target: WorkerTarget, *, model_override: dict, config: dict
     return report
 
 
+def execute_provider(target: WorkerTarget, *, model_override: dict, config: dict,
+                     approved: bool, expected_plugin: PluginIdentity | None = None,
+                     user_limits: WorkerLimits | None = None, project_limits: dict | None = None,
+                     cancellation: CancellationToken | None = None) -> WorkerExecution:
+    """Interpret an explicitly approved request in a bounded, fresh worker."""
+    return _execute_worker(target, model_override=model_override, config=config, approved=approved,
+        expected_plugin=expected_plugin, user_limits=user_limits, project_limits=project_limits,
+        cancellation=cancellation)
+
+
+def inspect_provider(target: WorkerTarget, *, approved: bool,
+                     expected_plugin: PluginIdentity | None = None,
+                     user_limits: WorkerLimits | None = None, project_limits: dict | None = None,
+                     cancellation: CancellationToken | None = None) -> WorkerInspection:
+    """Import and check the interface only; never supply a spec or invoke its parser."""
+    report = _execute_worker(target, model_override=None, config={}, approved=approved,
+        expected_plugin=expected_plugin, user_limits=user_limits, project_limits=project_limits,
+        cancellation=cancellation, inspection=True)
+    return WorkerInspection(report.resolution, **{f.name: getattr(report, f.name)
+        for f in fields(WorkerExecution) if f.name != 'resolution'})
+
+
 __all__ = ['WorkerTarget', 'WorkerExecution', 'WorkerCleanup', 'WorkerLimits',
-           'CancellationToken', 'resolve_worker_limits', 'execute_provider']
+           'CancellationToken', 'resolve_worker_limits', 'execute_provider', 'inspect_provider', 'WorkerInspection']

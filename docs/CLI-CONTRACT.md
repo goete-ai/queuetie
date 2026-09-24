@@ -33,6 +33,26 @@ A closed downstream output pipe retains exit 0 behavior. A deferred fallback in
 Its JSON `fallback` and deferral information remain in the plan. `--ready` is a
 prerequisite-ready inventory, not a guarantee of selectability.
 
+## Provider administration
+
+`providers` is one canonical command with five explicit actions: `list`, `show`,
+`check`, `approve`, `revoke`. The common JSON envelope uses `command: "providers"`
+and `data.operation` names the action. Metadata list/plain show are nonexecuting
+previews, not verified authorization. `show --review` reads reviewed artifacts;
+`show --load` and `check` without a corpus perform approved import/interface
+inspection with no model specification or parser call. `check --suite` runs only
+the supplied bounded data corpus. Approval and revocation write user authorization
+state, never task state. Help/completion do neither discovery nor imports.
+
+Exit 0 means the explicit operation succeeded. Missing-provider plain show is
+successful inspection data; missing-provider load/check is exit 2. A failed or
+incomplete conformance report also gives exit 2, under `error.details.report`.
+Stable selection/trust reasons are in `error.details.reason`, not inferred from
+message text. Host interruption retains exit 130 and broken pipes retain exit 0;
+neither implies rollback of an authorization already published. Incidental worker
+output is not mixed with either JSON stream. See the complete
+[administration contract](PROVIDER-ADMINISTRATION.md) for arguments and scopes.
+
 ## Stable error codes
 
 | Code | Meaning |
@@ -61,6 +81,7 @@ These details are diagnostics, not authorization or transactional rollback.
 
 | Command/view | `data` shape |
 | --- | --- |
+| `providers ACTION` | Operation-specific discovery, recorded trust, review, load/check report, or explicit authorization receipt; no task definition. |
 | `init`, bare `status` | Object with task counts, queue state, selection, nullable HEAD, root and file bindings. |
 | `add`, `edit` task | Object with actual `task` ID, title, description, priority/metadata, lifecycle/eligibility and operation. |
 | `edit ID --also ID ...` | Object with ordered `tasks`, matching status objects in `items`, operation/result, current selection and nullable HEAD. |

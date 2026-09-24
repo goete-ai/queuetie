@@ -19,8 +19,22 @@ before/after execution rechecks. `provider_resolution.py` explicitly orchestrate
 those checks with registry selection, artifact capture/authorization and workers.
 It returns detached host-only provenance and typed failures without publishing
 anything or choosing fallback candidates. Absent/inspection/skip requests do no
-provider work. CLI policy adapters and invocation-local caching remain separate;
+provider work. Model-policy adapters remain separate; invocation-local caching is explicit;
 see [lazy resolver](PROVIDER-RESOLUTION.md).
+
+`provider_admin.py` implements the explicit five-action public provider family.
+The CLI parser/completion contain static declarations and lazily import this
+adapter only on execution. Metadata views read discovery and recorded grants
+without source capture, then label selection as an unverified preview. Explicit
+review reads an artifact without executing it. Approval requires that reviewed
+fingerprint; record-key revocation reads no provider/configuration files.
+`ProviderResolver.prepare_provider()` freshly selects, captures and authorizes
+an implementation without inventing a model specification. Approved interface
+inspection has its own protocol/results (`provider_inspection.py`) and never
+invokes a parser. Explicit conformance reuses the existing fresh-worker engine.
+These operations hold no tracker locks and publish no task data; only approval
+and revocation publish user authorization state. See
+[provider administration](PROVIDER-ADMINISTRATION.md).
 
 `sequences.py` parses named ordered lists in TASKS and validates membership and
 completed prefixes. `sequence_ops.py` uses the existing writer/publication protocol

@@ -14,12 +14,12 @@ _queuetie_complete() {
     path=$current
     kind=''
     case "$previous" in
-        --root) kind=directory ;;
-        --message-file|--description-file|--model-spec-file) kind=file ;;
+        --root|--provider-directory|--trust-store|--trust-directory) kind=directory ;;
+        --message-file|--description-file|--model-spec-file|--user-config|--suite) kind=file ;;
     esac
     case "$current" in
-        --root=*) kind=directory; prefix=--root=; path=${current#*=} ;;
-        --message-file=*|--description-file=*|--model-spec-file=*) kind=file; prefix=${current%%=*}=; path=${current#*=} ;;
+        --root=*|--provider-directory=*|--trust-store=*|--trust-directory=*) kind=directory; prefix=${current%%=*}=; path=${current#*=} ;;
+        --message-file=*|--description-file=*|--model-spec-file=*|--user-config=*|--suite=*) kind=file; prefix=${current%%=*}=; path=${current#*=} ;;
     esac
     if [[ -n $kind ]]; then
         while IFS= read -r candidate; do

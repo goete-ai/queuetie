@@ -5,7 +5,8 @@ installed `queuetie.providers` entry points from the interpreter actually runnin
 queuetie. It reports registrations, their distributions, installation metadata
 receipts and the interpreter environment. It does not import provider modules,
 resolve exports, invoke workers, install dependencies, select a candidate or grant
-trust. The CLI and configuration adapter remain 15.06–15.07.
+trust. The [CLI](PROVIDER-ADMINISTRATION.md) and [configuration](PROVIDER-CONFIGURATION.md)
+adapters are implemented by 15.06–15.07.
 
 ## Explicit capture and composition
 

@@ -31,8 +31,8 @@ should be inspected through a new invocation, not a stale long-lived process.
 Importing this service performs no candidate enumeration. Ordinary status,
 planning, authoring, completion, restoration, comparison, help and completion
 commands neither invoke it nor load provider plugins. Raw overrides still work
-without a provider candidate or validator. The future `providers` CLI and native
-configuration adapter are owned by 15.06–15.07, not this task.
+without a provider candidate or validator. The native configuration adapter and
+[public provider CLI](PROVIDER-ADMINISTRATION.md) are implemented by 15.06–15.07.
 
 ## Internal callable interface
 
@@ -191,4 +191,4 @@ and [editable installations](https://setuptools.pypa.io/en/latest/userguide/deve
 [Captured native settings](PROVIDER-CONFIGURATION.md) now supply optional user/project
 file locations and entry-point switches while keeping this bundled root mandatory.
 The adapter neither reads provider source nor grants authority. Public provider
-commands remain 15.07.
+commands are implemented by [15.07](PROVIDER-ADMINISTRATION.md).

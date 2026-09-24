@@ -729,3 +729,30 @@ the shipped 14-case token and 19-case JSON corpora in source/wrapper/installed
 queuetie environments. `test_distribution.py` verifies examples in the queuetie
 sdist and excludes their registrations from the queuetie wheel. No model calls,
 network verification, automatic approval or first-party stand-ins are introduced.
+
+## Public provider administration (15.07)
+
+```sh
+python3 -B scripts/test.py --pattern 'test_provider_admin*.py'
+python3 -B scripts/test.py --pattern 'test_provider_inspection.py'
+python3 -B scripts/test.py --pattern 'test_distribution.py'
+```
+
+`test_provider_admin.py` checks every public action and pure JSON/human streams,
+metadata-only source-read/import tripwires, recorded trust versus fresh approval,
+artifact review/fingerprint binding, disappeared-code revocation, separate broad
+directory policies, scope/error handling, stale configuration and unchanged task
+bytes. `test_provider_inspection.py` runs real workers and hostile protocol peers
+with a separate no-model exchange, ensuring no parser call and bounding identity,
+time, output, cancellation and cleanup failures.
+
+`provider_admin_scenario.py` exercises the same ten-case public-CLI workflow under
+copied source, the actual fresh/reused wrapper and an isolated installed queuetie
+wheel. It builds the JSON example through a verified sdist into a real installed
+plugin wheel, checks all three discovery origins, runs both shipped conformance
+corpora, approves/revokes actual manifests and proves an ignored import tripwire.
+The installed-distribution acceptance is additive. Exact public-vocabulary tests
+now include 18 commands: the original 17 tracker verbs plus `providers`. The
+structural model qualification still exercises all 17 tracker verbs with its
+provider-free tripwires; it must not pretend the explicitly requested provider
+administration family is provider-free.

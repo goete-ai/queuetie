@@ -1138,6 +1138,14 @@
         "recorded_at": "2026-09-24T21:00:10+00:00",
         "head": null
       }
+    ],
+    "15.07": [
+      {
+        "cycle": "b19867690c9040c6a2a5e8e838171a2f",
+        "digest": "05a88c4c083541746d178750e6437fcecbe2fc5c4584d2f84fd5c67786893420",
+        "recorded_at": "2026-09-24T21:45:01+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -1726,6 +1734,18 @@
       "digest": "93163be99013605653c402b6671b9803fdd6329dffeed4b6a78a91a02ce6f5a8",
       "request_id": null,
       "recorded_at": "2026-09-23T07:52:30+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "016e274db2f74184b41bf96477ad8a71",
+      "task": "15.07",
+      "message": "Implementing public providers list/show/check and explicit approval/revocation. Metadata inspection remains nonexecuting; loaded inspection uses the bounded authorized worker without a model request; conformance uses explicit data corpora. Final completion follows full regression and installation qualification.\n",
+      "digest": "b66823aa5d2f8364981237c463b07aa9bac991ef2867d81014eeaa6ff662e2df",
+      "request_id": null,
+      "recorded_at": "2026-09-24T21:18:28+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

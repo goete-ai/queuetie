@@ -1,5 +1,19 @@
 # Changelog
 
+## Development: task 15.07
+
+- Expose metadata-only provider list/show with candidate origins, recorded trust,
+  selection previews and active-interpreter diagnostics, without loading source.
+- Add explicit import/interface inspection with a separate no-model protocol;
+  bind identity and apply the same worker limits, output isolation and cleanup.
+- Connect explicit data corpora to fresh-worker conformance checks; do not claim
+  model validation or conformance from interface-only inspection.
+- Require reviewed candidate fingerprints for artifact approval, and expose
+  independently scoped directory policy plus stored-record/key revocation.
+- Keep provider help/completion and ordinary tracking provider-free, preserve
+  the single JSON contract, and qualify actual source/wrapper/installed commands.
+- Automatic task-model policies and production first-party plugins remain pending.
+
 ## Development: task 14.07
 
 - Publish a strict, versioned conformance corpus and independently authorized

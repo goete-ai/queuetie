@@ -22,7 +22,7 @@ macOS rows have not run here; a configured CI matrix is not a passing result.
 Task 07.01 and final release gate G07.1 remain pending. Optional Group 90 is not
 part of required acceptance.
 
-## Planned native model overrides and providers
+## Native model overrides and provider development
 
 The accepted backlog contains **11 sequences and 69 items** (58 implementation
 items and 11 acceptance gates) for native model overrides, provider validation,
@@ -32,6 +32,13 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 [executor boundary](docs/MODEL-EXECUTOR-CONTRACT.md), and reusable executable
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
+
+Task **15.07** adds [public provider administration](docs/PROVIDER-ADMINISTRATION.md):
+`providers list`, `show`, `check`, `approve` and `revoke`. Metadata views do not
+read provider source or import code; loaded inspection and explicit conformance
+corpora use fresh authorized workers. Approval requires a reviewed fingerprint;
+revocation can address stored keys after code disappears. These operations never
+change tracker data or automatically validate task overrides.
 
 Task **14.06** adds [explicit invocation-local provider reuse](docs/PROVIDER-INVOCATIONS.md):
 identical deterministic requests can share an approved interpretation while
@@ -49,18 +56,18 @@ commands remain provider-free. Model-policy CLI wiring remains group 16.
 Task **15.06** adds [native layered provider configuration](docs/PROVIDER-CONFIGURATION.md):
 project and user TOML, explicit invocation overrides, provider-isolated settings,
 user-bounded execution policy, deterministic fingerprints and captured-file change
-checks. Config does not grant trust or load plugins. Provider administration and
-authoring-validation CLI integration remain later tasks; raw overrides still work.
+checks. Config does not grant trust or load plugins. Provider administration is now available through 15.07;
+authoring-validation CLI integration remains separate, and raw overrides still work.
 
 Task **15.04** adds a [deterministic provider registry](docs/PROVIDER-REGISTRY.md):
 explicit provider-to-candidate bindings, typed ambiguity/stale-binding failures,
 visible bundled/file/installed origins and no silent external replacement.
 Selection consumes captured discovery and host authorization assertions; it never
 grants trust, reads provider source or starts workers. The
-provider CLI adapters remain separate pending work. Native configuration is now
+provider administration adapters are implemented by 15.07. Native configuration is now
 implemented by 15.06; persisted trust is implemented by 15.05.
 
-This 14.06 development snapshot supports strict native `model_override`
+This 15.07 development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or
@@ -113,12 +120,12 @@ Task **15.02** adds [captured user/project file locations](docs/PROVIDER-FILE-LO
 XDG/HOME defaults, explicit project-relative and absolute directories, canonical
 location deduplication, and no-follow scanning without provider imports. All
 external candidates remain untrusted; configuration-file precedence and the
-provider CLI are still pending.
+provider CLI are implemented by 15.06 and 15.07 respectively.
 Task **15.03** adds [installed entry-point capture](docs/PROVIDER-ENTRY-POINTS.md):
 active-interpreter metadata, exact registration/distribution identities, duplicate
 preservation, bounded metadata receipts and scoped absent/incomplete diagnostics.
 It neither loads plugins nor authorizes installed code. Provider selection, trust
-and public provider CLI integration remain pending.
+and public provider CLI integration are implemented by 15.04, 15.05 and 15.07.
 
 Task **15.01** adds [mandatory bundled discovery](docs/PROVIDER-DISCOVERY.md):
 an explicit, import-free service always includes the running package's
@@ -276,8 +283,10 @@ No PyPI publication is implied by this source release.
 | `sync` | Reconcile initialized state and regenerate the forecast and configured views; recover interrupted completion, removal, or correction. |
 | `check` | Validate tracker files without writing. |
 | `compare PATH` | Compare another catalogue without modifying either file. |
+| `providers ACTION` | Explicit provider discovery, inspection, checking and user-local approval/revocation. |
 
-There are **17 public verbs and no command aliases**. `note` appends an observation
+There are **18 public verbs and no command aliases** (17 tracker verbs and the
+provider-administration family). `note` appends an observation
 without changing definitions, scheduling, or completion. See [progress notes](docs/NOTES.md). In particular, `done` is not
 `remove`: completion keeps the definition and checks its box; removal retires an
 item without claiming it was completed. `edit` changes fields but cannot create,

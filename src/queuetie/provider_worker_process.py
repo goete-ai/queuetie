@@ -19,11 +19,12 @@ from .provider_api import Diagnostic, PROVIDER_API_VERSION
 from .provider_artifacts import ArtifactError
 from .provider_artifact_loader import load_artifact, UnapprovedDependencyError
 from .provider_contract import (PluginContractError, validate_plugin, validate_plugin_module)
-from .provider_json import ResultBoundaryError
+from .provider_json import ResultBoundaryError, decode_json_object
+from .provider_inspection import ProviderInspection, encode_inspection_reply
 from .provider_results import ModelResolution, result_from_exception, result_from_plugin
 from .provider_transport import encode_worker_reply
 from .provider_worker_protocol import (WorkerTarget, control, identity_data, read_control,
-                                       read_request, receive, send)
+                                       read_request, receive, send, read_inspection_request)
 
 SOURCE_MAX_BYTES = 1_048_576
 
@@ -107,6 +108,8 @@ def _entry_export(module: object, target: WorkerTarget) -> object:
 
 
 def _failure(request: dict, reason: str, code: str, message: str, identity=None) -> ModelResolution:
+    if type(request) is str:
+        return ProviderInspection(request, 'plugin_error', reason, identity, (Diagnostic(code, message),))
     return ModelResolution(model_override=request, status='plugin_error', reason=reason,
                            plugin=identity, diagnostics=(Diagnostic(code, message),))
 
@@ -152,7 +155,10 @@ def _execute(target: WorkerTarget, request: dict, config: dict, expected,
                         'provider identity differs from the selected implementation')
     send(outgoing, control('loaded', token, plugin=identity_data(identity)))
     # Do not parse until the host has independently accepted this identity.
-    read_control(receive(incoming), 'parse', token, set())
+    inspecting = type(request) is str
+    read_control(receive(incoming), 'inspect' if inspecting else 'parse', token, set())
+    if inspecting:
+        return ProviderInspection(request, 'loaded', plugin=identity)
     try:
         value = checked.parse_model_spec(request['spec'], config=config)
         return result_from_plugin(request, identity, value)
@@ -171,9 +177,16 @@ def main(incoming: int, outgoing: int, token: str) -> int:
     os.set_inheritable(outgoing, False)
     try:
         send(outgoing, control('hello', token, api_version=PROVIDER_API_VERSION))
-        target, request, config, expected = read_request(receive(incoming), token)
+        payload = receive(incoming)
+        inspecting = decode_json_object(payload).get('kind') == 'inspect_request'
+        if inspecting:
+            target, expected = read_inspection_request(payload, token)
+            request, config = target.provider_id, {}
+        else:
+            target, request, config, expected = read_request(payload, token)
         result = _execute(target, request, config, expected, incoming, outgoing, token)
-        send(outgoing, encode_worker_reply(result, request_id=token))
+        send(outgoing, encode_inspection_reply(result, request_id=token) if inspecting else
+             encode_worker_reply(result, request_id=token))
         return 0
     except (ResultBoundaryError, ValueError, EOFError):
         send(outgoing, control('protocol_error', token, code='invalid_worker_request'))

@@ -28,6 +28,10 @@ def run_scenario(command, root, *, env=None):
 
     run('init', '--tasks-file', 'planning/TASKS.md', '--todo-file', 'queue/TODO.md',
         '--done-file', 'history/DONE.md', '--optional-group', '90')
+    before_providers = bytes_()
+    providers = run('providers', 'list', '--no-user-config', '--no-user-directory', '--no-entry-points',
+                    '--trust-store', root.parent / (root.name + '-provider-trust'))
+    assert providers['metadata_only'] and before_providers == bytes_()
     journal = root / 'history/DONE.md'
     handwritten = journal.read_bytes() + b'\nHandwritten release notes remain verbatim.\n'
     journal.write_bytes(handwritten)

@@ -1580,7 +1580,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-15-07"></a>
 
-- [ ] **15.07 — Expose provider discovery inspection checks and trust administration**
+- [x] **15.07 — Expose provider discovery inspection checks and trust administration**
 
 <!-- task: {"requires": ["15.06", "14.04"], "after": [], "priority": 100, "unit": null} -->
 

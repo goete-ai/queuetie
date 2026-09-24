@@ -14,8 +14,8 @@ sharing; it does not turn arbitrary code into safe code. Offline, deterministic,
 side-effect-free interpretation remains a plugin contract.
 
 Discovery, stored approvals, artifact/configuration provenance, lazy resolution,
-model CLI policies and first-party plugins remain with groups 14–21. The ordinary
-CLI does not yet expose this service. Task 14.04 supplies [configurable user ceilings, cancellation and cleanup](PROVIDER-LIMITS.md).
+model CLI policies and first-party plugins remain with groups 14–21. Ordinary tracker commands never expose this service; the explicit
+[provider administration family](PROVIDER-ADMINISTRATION.md) now uses it. Task 14.04 supplies [configurable user ceilings, cancellation and cleanup](PROVIDER-LIMITS.md).
 
 ## Explicit caller handoff
 
@@ -215,3 +215,21 @@ Python's [interpreter options](https://docs.python.org/3.13/using/cmdline.html),
 underlying mechanisms and limitations. Tests qualify this implementation only on
 the recorded interpreter/platform; they do not claim universal sandboxing or
 close the independently tracked platform work.
+
+## Separate interface inspection (15.07)
+
+`inspect_provider(target, approved=..., expected_plugin=..., user_limits=...)`
+returns a `WorkerInspection` with a strict `ProviderInspection`, not a fake model
+resolution. The distinct request kind `inspect_request` carries only the exact
+target, API/protocol versions, correlation and optional expected plugin identity.
+It contains no raw model pair or provider configuration. After the worker imports
+and validates the object, the host acknowledges the loaded identity with `inspect`
+(not `parse`). The response is a strict `provider_inspection` message whose scope
+is `import_and_interface`, with `parser_called: false` and no description.
+
+Premature success, wrong phase/correlation/identity, unexpected model replies,
+extra fields, trailing frames and abnormal termination are rejected. The same
+execution deadline, user ceilings, private pipes, captured stdout/stderr, cancellation
+and bounded process-group cleanup apply. Import-time user code can have arbitrary
+effects; interface inspection is not a sandbox, validation or conformance claim.
+Unapproved inspection never opens or executes a candidate.

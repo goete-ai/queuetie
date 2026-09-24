@@ -17,7 +17,8 @@ from .provider_artifacts import ArtifactError,CapturedArtifact,absolute_path,rec
 from .provider_discovery import _open_directory_no_follow,bundled_provider_directory
 from .provider_json import decode_json_object,encode_json_object,ResultBoundaryError
 from .provider_registry import CandidateTrust
-from .provider_worker import execute_provider
+from .model_overrides import PROVIDER
+from .provider_worker import execute_provider, inspect_provider
 from .provider_worker_protocol import WorkerTarget
 
 TRUST_SCHEMA_VERSION=1
@@ -49,6 +50,12 @@ def _validate_state(data):
             if a['dependency_scope']!='declared_files_only' or a['runtime_scope']!='running_python_stdlib_and_queuetie':raise ValueError()
             i=a['identity']
             if type(i) is not dict or set(i)!={'provider','candidate_id','source','root','project_root','entry','export','declaration','registration','metadata'}:raise ValueError()
+            if (type(i['provider']) is not str or PROVIDER.fullmatch(i['provider']) is None
+                    or type(i['source']) is not str or i['source'] not in ('file','entry_point','bundled')
+                    or type(i['candidate_id']) is not str
+                    or not i['candidate_id'].startswith(i['source']+':')
+                    or not _hex(i['candidate_id'][len(i['source'])+1:],64)):
+                raise ValueError()
             for path in (i['root'],i['project_root']):
                 if path is not None:absolute_path(path)
             if _hash(_json({k:i[k] for k in ('provider','candidate_id','project_root')}))!=key:raise ValueError()
@@ -113,6 +120,23 @@ class AuthorizedArtifact:
     def recheck(self):
         new=self._store.inspect(self.artifact)
         if not new.trusted or new!=self.decision:raise ProviderTrustError(new.reason if not new.trusted else 'authorization_changed')
+    def inspect(self, **options):
+        """Load the approved artifact's interface without inventing a model request."""
+        if 'approved' in options or 'target' in options:
+            raise ProviderTrustError('invalid_execution_options')
+        self.recheck()
+        payload = self.artifact.wire_bytes()
+        with tempfile.TemporaryDirectory(prefix='queuetie-approved-') as directory:
+            path = Path(directory) / 'artifact.json'
+            with path.open('xb') as stream:
+                stream.write(payload)
+            path.chmod(0o400)
+            self.recheck()
+            result = inspect_provider(WorkerTarget(self.decision.provider_id, 'artifact', str(path),
+                sha256=_hash(payload)), approved=True, **options)
+        self.recheck()
+        return result
+
     def execute(self,*,model_override:dict,config:dict,**options):
         """Revoke during parsing discards the result, not code already executed."""
         if 'approved' in options or 'target' in options:raise ProviderTrustError('invalid_execution_options')
@@ -247,6 +271,32 @@ class UserTrustStore:
             data['approvals'][key]=dict(token=uuid.uuid4().hex,artifact=artifact.as_dict(),revoked=True)
             return dict(changed=True,key=key)
         return self._mutate(change)
+    def revoke_approval(self, key: str, *, expected_fingerprint: str | None = None):
+        """Revoke a recorded approval key; missing code need not be rediscovered."""
+        if expected_fingerprint is not None and not _hex(expected_fingerprint, 64):
+            raise ProviderTrustError('invalid_approval_fingerprint')
+        if not _hex(key, 64):
+            raise ProviderTrustError('invalid_approval_key')
+        def change(data):
+            old = data['approvals'].get(key)
+            if old is None:
+                raise ProviderTrustError('approval_missing')
+            if old['artifact']['identity']['source'] == 'bundled':
+                raise ProviderTrustError('bundled_approval_not_applicable')
+            project = str(self.project_root) if self.project_root is not None else None
+            if old['artifact']['identity']['project_root'] != project:
+                raise ProviderTrustError('approval_project_mismatch')
+            if expected_fingerprint is not None and old['artifact']['fingerprint'] != expected_fingerprint:
+                raise ProviderTrustError('approval_changed')
+            if old['revoked']:
+                return dict(changed=False, key=key)
+            old.update(token=uuid.uuid4().hex, revoked=True)
+            return dict(changed=True, key=key)
+        # Unknown keys must not create an empty store as an error side effect.
+        if key not in self.snapshot()['approvals']:
+            raise ProviderTrustError('approval_missing')
+        return self._mutate(change)
+
     def trust_directory(self,directory):
         path=absolute_path(directory)
         if self.project_root is not None and (path.is_relative_to(self.project_root) or self.project_root.is_relative_to(path)):raise ProviderTrustError('project_directory_policy_forbidden')
@@ -263,7 +313,11 @@ class UserTrustStore:
             finally:os.close(fd)
         return self._mutate(change)
     def revoke_directory(self,directory):
-        path=str(absolute_path(directory))
+        resolved=absolute_path(directory)
+        if resolved==bundled_provider_directory():raise ProviderTrustError('bundled_approval_not_applicable')
+        path=str(resolved)
+        if path not in self.snapshot()['directories']:
+            return dict(changed=False,path=path)
         def change(data):
             old=data['directories'].get(path)
             if not old or old['revoked']:return dict(changed=False,path=path)

@@ -20,6 +20,8 @@ def run_scenario(command, root, *, env=None):
         if value['ok']:seen.add(args[0])
         return value['data'] if value['ok'] else value['error']
     run('init')
+    assert run('providers','list','--no-user-config','--no-user-directory','--no-entry-points',
+               '--trust-store',root.parent/(root.name+'-provider-trust'))['metadata_only']
     first=run('add','--title','First café'); assert first['task']=='01.01'
     run('edit','01.01','--priority','4')
     observed=run('note','01.01','-m','Observed, not completed','--request-id','contract-note')
@@ -38,5 +40,5 @@ def run_scenario(command, root, *, env=None):
     assert run('done','01.01','--message-file',message,expected=2)['code']=='invalid_data'
     incoming=root/'incoming.md';incoming.write_bytes((root/'TASKS.md').read_bytes().replace(b'"priority": 4',b'"priority": 7'))
     assert run('compare',incoming,expected=1)['metadata_changes']
-    assert seen=={'init','add','remove','edit','done','reopen','restore','status','plan','select','defer','undefer','sync','check','compare','note','next'}
+    assert seen=={'init','add','remove','edit','done','reopen','restore','status','plan','select','defer','undefer','sync','check','compare','note','next','providers'}
     return dict(passed=True,records=records)

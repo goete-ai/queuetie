@@ -157,6 +157,28 @@ class ProviderResolver:
         if root != (None if trust_root is None else str(trust_root)):
             raise ValueError('configuration and trust store must have the same captured project context')
 
+    def prepare_provider(self, provider: str):
+        """Select and authorize for explicit interface/conformance administration.
+
+        No model request, parser call or approval is created. The returned handle
+        rechecks the captured files and user authorization before/after execution.
+        """
+        from .model_overrides import PROVIDER
+        if type(provider) is not str or PROVIDER.fullmatch(provider) is None:
+            raise ValueError('expected a native provider identifier')
+        cfg = self.configuration
+        cfg.assert_current()
+        discovery = cfg.discover()
+        registry = cfg.registry(discovery)
+        provenance = {'assessments': []}
+        assertions, artifact = self._assess(registry, provider, provenance)
+        selection = cfg.registry(discovery, trust_assertions=assertions).select(provider)
+        if artifact is None or artifact.identity['candidate_id'] != selection.candidate.candidate_id:
+            raise ArtifactError('selected_capture_mismatch')
+        authorization = self.trust_store.authorize(artifact)
+        cfg.assert_current()
+        return selection, authorization, provenance['assessments']
+
     def invocation(self, *, limits=None):
         """Create a private, bounded invocation; no input capture or code execution.
 
