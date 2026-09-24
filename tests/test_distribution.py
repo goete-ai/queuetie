@@ -179,6 +179,18 @@ class DistributionTests(unittest.TestCase):
                 for name in ('provider_worker.py', 'provider_worker_process.py', 'provider_worker_protocol.py'):
                     self.assertIn('queuetie/' + name, archive.namelist())
 
+            # 14.04: policy/cancellation and real descendants in that same wheel.
+            from provider_worker_limits_scenario import run_scenario as provider_limits_scenario
+            limits = provider_limits_scenario(python, root / 'provider limits acceptance', env=env)
+            self.assertTrue(limits['passed'])
+            self.assertEqual(len(limits['rows']), 6)
+            self.assertTrue(all(row['leader_reaped'] for row in limits['rows']))
+            self.assertTrue(limits['separate_clean_host_json'])
+            self.assertIn(str(environment), limits['origin'])
+            self.assertNotIn(str(SOURCE), limits['origin'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/provider_limits.py', archive.namelist())
+
             # 13.02: exercise native storage through the actual sdist-built wheel,
             # with no source PYTHONPATH or installed provider dependency.
             from model_override_storage_scenario import run_scenario as model_storage_scenario

@@ -1340,3 +1340,28 @@ Before completion, the full suite passed 1313 tests with zero failures, errors, 
 Only 14.03 is completed. Task 14.04, provider discovery/trust, full provenance, model-policy CLI integration and all five first-party plugins remain pending. The package version remains 0.20.1 for this development snapshot. Exact commands, reports, tested input identities and preservation checks are in verification/task-14.03/. Final archive qualification follows this completion and is reported separately, not preclaimed by this entry.
 <!-- /task-completion: 14.03 cycle=318badbba72c490283b4f0db6648fd74 7f9ed76dc3a81cadaff64e3bdadb2370ab4e7fd349d9e0337749517d1989b851 -->
 
+<a id="todo-14-04"></a>
+## 14.04 — Bound worker time output cancellation and process cleanup
+
+### Completion recorded 2026-09-24T04:11:58+00:00
+
+Canonical task: [14.04](TASKS.md#todo-14-04). Recorded without Git history.
+
+<!-- task-completion: 14.04 cycle=ff8174ea6f5e4fee9e23e8ad6bb8e4d1 655662cc1585b1c83dbd4d1bcd7729771fea754f987cfc52c915f10455c99e41 -->
+Implemented 14.04: bounded host-side provider execution, output and nesting limits, cooperative cancellation, and supported process-group cleanup.
+
+Added immutable WorkerLimits and a one-way thread-safe CancellationToken. User policy supplies explicit ceilings; project requests may only tighten execution, specification, result, capture and depth limits. Invalid types, nonfinite numbers, unknown fields, raised ceilings and project changes to cleanup budgets are rejected before execution. Starting defaults remain five seconds, 16 KiB decoded UTF-8 specification, 1 MiB complete result, description depth 32 and 64 KiB per incidental output stream. Configuration-file loading, discovery, trust grants and CLI switches remain later tasks.
+
+One host deadline covers process startup, handshake, import, parsing, reply processing and normal exit without phase resets. Results are checked against both wire and canonical strict JSON byte budgets; description nesting is independent of envelope depth. Structured diagnostics count toward the complete reply budget and are never silently truncated. Incidental binary streams have independent bounded captures, known-truncation flags, and observed-EOF flags. A closed incomplete capture is not presented as complete. Host-created failure reports preserve the exact request even when a tiny provider-result budget is selected.
+
+Cancellation works before launch and during handshake, import, parse and post-reply exit. It returns worker_cancelled rather than model rejection; an actual host KeyboardInterrupt propagates after cleanup. Cleanup closes channels first, sends TERM and then KILL to the original worker group even when the leader has already exited, and waits for the direct child using bounded grace/reap budgets. PID, return code, leader reaping, sent signals, group observations and stable cleanup errors are recorded. Unconfirmed cleanup is not reported as success. No global signal handler or process-wide production subreaper is installed.
+
+POSIX original-group cleanup is fault containment for explicitly trusted code, not a security sandbox or hard real-time guarantee. Descendants escaping to another group/session, host SIGKILL and uninterruptible OS operations are outside this boundary. Descendant zombies belong to their actual parent/OS reaper. The Linux acceptance supervisor alone enables subreaping for disposable fixture orphans; production does not change the caller's child-reaping policy. An escaped-group negative control is explicitly killed by the test, not falsely credited to queuetie.
+
+Added 38 test methods plus a shared six-case actual process-tree scenario exercised by source, a fresh wrapper interpreter and the installed wheel built from a verified extracted source distribution. Coverage includes sleeping/flooding/malformed/premature-exit peers, ignored TERM, leader-before-descendant exit, leftovers after success, real SIGINT, repeated interruptions, descriptor/reaping checks, exact boundaries, near-1-MiB success, complete diagnostics, and cleanup failure reporting. Existing distribution acceptance gains only additive checks; no inherited case or assertion is removed or weakened. The user guide is docs/PROVIDER-LIMITS.md.
+
+Before completion the full source suite passed 1351 tests, with zero failures, errors, skips, expected failures or unexpected successes. The unchanged baseline passed all 1313 tests; all 173 focused provider tests and both documentation tests also passed. One new adversarial fixture initially omitted import struct, and an initial documentation pattern discovered zero tests; the failures and corrected successful runs remain recorded. Qualification ran non-root, offline on Linux x86-64 with CPython 3.13.5. Python 3.11 grammar was checked, but that interpreter and macOS were not executed.
+
+Only 14.04 is completed. All earlier task definitions, journal bytes, completion records, fixtures and verification evidence are preserved. The package version remains 0.20.1. Commands, test records and preservation checks are in verification/task-14.04/. Exact final archive testing follows completion and is reported separately, not preclaimed here.
+<!-- /task-completion: 14.04 cycle=ff8174ea6f5e4fee9e23e8ad6bb8e4d1 655662cc1585b1c83dbd4d1bcd7729771fea754f987cfc52c915f10455c99e41 -->
+

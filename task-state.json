@@ -409,6 +409,11 @@
       "task": "14.03",
       "reason": "",
       "at_commit": null
+    },
+    {
+      "task": "14.04",
+      "reason": "",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1025,6 +1030,14 @@
         "cycle": "318badbba72c490283b4f0db6648fd74",
         "digest": "7f9ed76dc3a81cadaff64e3bdadb2370ab4e7fd349d9e0337749517d1989b851",
         "recorded_at": "2026-09-24T03:19:52+00:00",
+        "head": null
+      }
+    ],
+    "14.04": [
+      {
+        "cycle": "ff8174ea6f5e4fee9e23e8ad6bb8e4d1",
+        "digest": "655662cc1585b1c83dbd4d1bcd7729771fea754f987cfc52c915f10455c99e41",
+        "recorded_at": "2026-09-24T04:11:58+00:00",
         "head": null
       }
     ]

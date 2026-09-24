@@ -124,7 +124,7 @@ ID so every accepted outcome fits a reply. Near-limit success is tested; oversiz
 output is rejected, not silently truncated. Lower byte/depth budgets can be
 supplied to the JSON helpers; booleans and ceilings above the fixed limits are
 invalid host options. Configurable user ceilings and stream execution limits are
-owned by 14.04, not implemented here.
+implemented by [14.04 worker limits](PROVIDER-LIMITS.md), outside this pure data boundary.
 
 Finite floats and exact bounded integers remain their original types, including
 negative floating zero. NaN/Infinity, exponent overflow to infinity, lone
@@ -223,8 +223,8 @@ schema/correlation/request/identity failures and a deterministic malformed-node
 corpus. The [shared scenario](../tests/provider_results_scenario.py) runs from
 source, a fresh wrapper interpreter and an isolated wheel built from a verified
 source distribution. It verifies module origins and all six outcomes without
-executing a provider or inventing model CLI commands. Task 14.03 now supplies [selected workers](PROVIDER-WORKERS.md). Configurable
-containment, discovery, full provenance and first-party providers remain pending.
+executing a provider or inventing model CLI commands. Task 14.03 now supplies [selected workers](PROVIDER-WORKERS.md); 14.04 supplies [bounded cancellation/cleanup](PROVIDER-LIMITS.md). Discovery, full provenance
+and first-party providers remain pending.
 
 Python's [JSON documentation](https://docs.python.org/3.13/library/json.html)
 describes permissive defaults for repeated names and non-finite numbers; this
@@ -232,3 +232,9 @@ boundary deliberately overrides them. Python's
 [integer-conversion limits](https://docs.python.org/3.13/library/stdtypes.html#integer-string-conversion-length-limitation)
 explain why the protocol uses a fixed decimal budget without changing global
 interpreter settings. No third-party runtime dependency is introduced.
+
+
+Task 14.04 extends the existing `plugin_error` reason vocabulary with
+`worker_cancelled` (host token cancellation) and `worker_input_limit` (a tighter
+execution request-size budget). These are not model-specification rejections.
+Timeout/output failures retain `worker_timeout` / `worker_output_limit`.

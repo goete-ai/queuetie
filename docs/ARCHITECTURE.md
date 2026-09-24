@@ -490,7 +490,7 @@ selected worker owns these checks after explicit approval, not a metadata-only l
 
 Frozen SDK fields do not recursively validate/freeze JSON. The strict result
 boundary and result-reply codec are implemented in 14.02; stream handling and
-selected execution are implemented in 14.03; configurable ceilings remain 14.04. Existing
+selected execution are implemented in 14.03; configurable ceilings and cleanup are supplied by 14.04. Existing
 catalogue/authoring/inspection/publication paths remain provider-free. No tracker
 handle, implicit configuration or secret-management path is introduced. See the
 [public API contract](PROVIDER-API.md) for exact semantics and limitations.
@@ -534,8 +534,27 @@ code. Parent stdout/stderr never double as the result channel: four separate pip
 carry control, replies and incidental binary logs. Results are revalidated by the
 host before acceptance and require complete protocol EOF plus zero child exit.
 
-Fixed initial guards bound request/reply/capture traffic and worker lifetime. These
-do not introduce user-configurable resource policy or close the descendant/cancel
-qualification in 14.04. Complete artifact provenance and stored trust remain later
+Initial guards bound request/reply/capture traffic and worker lifetime. User-
+configurable policy and descendant/cancellation qualification are now implemented
+in 14.04. Complete artifact provenance and stored trust remain later
 registry work. See [worker contract](PROVIDER-WORKERS.md) for exact API, failure
 mapping, environment restrictions, integration evidence and limitations.
+
+
+## Provider resource policy and cleanup (14.04)
+
+`provider_limits.py` owns immutable user ceilings, strict project-only tightening,
+and a host-local one-way cancellation token. It does not read configuration or
+select/approve providers. `provider_worker.py` enforces effective limits against
+one monotonic deadline, bounded protocol frames, canonical reply bytes,
+description depth and independently bounded incidental streams. It returns exact
+raw requests even when a tightened execution budget prevents interpretation.
+
+Cleanup closes pipes, sends TERM then KILL to the original POSIX group even when
+the leader exited, and reaps the direct child with a separate bounded budget.
+Reports distinguish attempted group signalling, confirmed direct-child reaping,
+observed capture EOF and known dropped bytes. Repeated wait/poll interrupts are
+deferred without global handler or subreaper changes. Other parents own orphan
+reaping; escaped groups are not claimed as controlled. See
+[resource policy](PROVIDER-LIMITS.md) for the tested limits and remaining registry
+and CLI ownership. The prior publication/snapshot guarantees are unchanged.

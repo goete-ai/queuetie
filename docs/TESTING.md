@@ -560,4 +560,26 @@ new runtime modules are packaged. These checks are added to, not substituted for
 the inherited SDK, result-boundary and structural tracker workflows. See
 [workers](PROVIDER-WORKERS.md) for semantics and scope. The full source and final
 ZIP results remain the release evidence; configurable ceilings and comprehensive
-OS/process-tree qualification belong to 14.04 and the existing platform tasks.
+OS/process-tree qualification is extended by 14.04; the existing platform tasks remain independent.
+
+
+## Bounded worker cancellation and cleanup (14.04)
+
+Run `python3 -B scripts/test.py --pattern 'test_provider_limits.py'` for captured
+policy and `python3 -B scripts/test.py --pattern 'test_provider_worker*.py'` for
+workers, protocol, limits and process-tree integration. The full suite remains
+`python3 -B scripts/test.py`; no prior assertion or scenario is replaced.
+
+New tests cover user/project ceilings, invalid/unlimited settings, tiny and exact
+budgets, near-1-MiB replies, UTF-8 requests, simultaneous binary streams, partial
+versus truncated captures, every execution phase, prelaunch/in-flight cancellation,
+actual host SIGINT, repeated cleanup interrupts, startup errors and repeated FD /
+waitable-child checks. A clock barrier verifies that result handling cannot reset
+or escape the original deadline without benchmarking host speed.
+
+The shared `provider_worker_limits_scenario.py` runs six real process-tree cases
+in source, fresh wrapper and the isolated sdist-built wheel. It verifies KILL of
+TERM-ignoring descendants, leader-before-child exit, leftovers after success,
+flooding, interruption and an intentionally escaped child cleaned up by the test.
+Only its disposable Linux supervisor enables subreaping; production never changes
+the caller's reaping policy. See [limits](PROVIDER-LIMITS.md) for exact OS limitations.

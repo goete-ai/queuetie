@@ -2,15 +2,15 @@
 
 Task 13.07 now supplies [model publication guards](MODEL-PUBLICATION.md):
 slow-input target/field revisions and an immutable, lock-free preflight seam with
-fresh locked generation checks. Configurable worker limits, authoring policies and
-plugin/trust fingerprint validation remain pending in groups 14–16.
+fresh locked generation checks. Task 14.04 supplies configurable worker limits;
+authoring policies and plugin/trust fingerprint validation remain pending in groups 14–16.
 
 Task **14.02** now supplies the [strict result boundary](PROVIDER-RESULTS.md):
 six-state local outcomes, bounded JSON/diagnostics, detached exact raw requests,
 safe display and a versioned reply codec. Task **14.03** adds [isolated selected
 workers](PROVIDER-WORKERS.md) with explicit caller approval, separate streams and
-bound handshakes/results. Configurable limits, discovery/trust, full provenance
-and model CLI integration remain with their later owners.
+bound handshakes/results. Task 14.04 supplies [bounded worker policy and cleanup](PROVIDER-LIMITS.md).
+Discovery/trust, full provenance and model CLI integration remain with their later owners.
 
 **Status: accepted scope; implementation proceeds through the live tracker.**
 The backlog comprises 11 sequences, 58 implementation items and 11 acceptance
@@ -38,7 +38,7 @@ Task **14.01** publishes the [provider SDK contract](PROVIDER-API.md) and
 explicit already-loaded interface validation, with typed result/diagnostic and
 exception classes. Task **14.02** implements strict results and the reply data
 codec; task **14.03** implements the selected-candidate worker protocol.
-Configurable ceilings and registry integration remain pending in 14.04 onward.
+Task **14.04** adds [user-bounded limits, cancellation and original-group cleanup](PROVIDER-LIMITS.md). Registry integration remains pending in 14.05 and group 15.
 The package version remains **0.20.1** pending release qualification; provider
 validation, model-resolution commands and strict executor checks are not yet available. Individual status and evidence
 belong to TASKS and DONE, not a second roadmap database. Existing completion

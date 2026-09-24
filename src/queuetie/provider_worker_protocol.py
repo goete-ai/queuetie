@@ -141,7 +141,10 @@ def frame(payload: bytes) -> bytes:
 class FrameReader:
     """Incremental bounded framing; the caller also enforces message sequencing."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, max_bytes: int = RESULT_MAX_BYTES) -> None:
+        if type(max_bytes) is not int or not 1 <= max_bytes <= RESULT_MAX_BYTES:
+            raise ValueError('frame byte limit is outside the protocol bounds')
+        self.max_bytes = max_bytes
         self.buffer = bytearray()
         self.length: int | None = None
 
@@ -156,6 +159,8 @@ class FrameReader:
                 del self.buffer[:4]
                 if not 1 <= self.length <= RESULT_MAX_BYTES:
                     protocol_error()
+                if self.length > self.max_bytes:
+                    raise ResultBoundaryError('worker_result_limit', 'worker frame exceeds the effective byte limit')
             if len(self.buffer) < self.length:
                 break
             result.append(bytes(self.buffer[:self.length]))

@@ -115,7 +115,7 @@ a nested dictionary immutable, and Python annotations do not enforce runtime
 values. Task **14.02** implements the [strict host boundary](PROVIDER-RESULTS.md): checking types, Unicode,
 finite numbers, object keys, cycles, size/depth, spans, diagnostic codes/messages
 and outcome consistency, followed by detached output. Its reply codec also checks malformed messages. Task 14.03 now supplies [selected worker launch and separated streams](PROVIDER-WORKERS.md);
-14.04 owns configurable bounded execution and cleanup qualification. Do not accept plugin output
+14.04 supplies [configurable bounded execution and cleanup](PROVIDER-LIMITS.md). Do not accept plugin output
 as trustworthy JSON merely because its outer object uses these dataclasses.
 
 ## Failures are distinct

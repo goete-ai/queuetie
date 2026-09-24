@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — Bounded provider workers and cancellation (14.04)
+
+- Capture validated user ceilings and project-only tightening for the complete
+  execution deadline, UTF-8 request size, complete reply bytes, binary capture
+  prefixes and description depth; preserve existing hard storage/JSON maxima.
+- Add explicit one-way cancellation without provider execution or global signal
+  handlers. Preserve host KeyboardInterrupt after cleanup and distinguish input,
+  cancellation, timeout, output, protocol and cleanup failures.
+- Close pipes and terminate the original POSIX group, escalate after a bounded
+  grace even when its leader exited, and report actual signal/reap observations.
+  Captures separately report known truncation and observed EOF/completeness.
+- Qualify boundary success, flooding/hangs, shared deadlines, real interrupts,
+  repeated cleanup, descendant groups and explicit escape limitations in source,
+  fresh-wrapper and installed-wheel workflows. No sandbox, CLI policy, provider
+  discovery, dependency or declared package-version change.
+
 ## Unreleased — Isolated selected-provider worker protocol (14.03)
 
 - Add an explicit caller-approved worker service with strict file/entry-point

@@ -33,7 +33,7 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
 
-This 14.03 development snapshot supports strict native `model_override`
+This 14.04 development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or
@@ -78,9 +78,16 @@ Task **14.03** supplies [selected provider workers](docs/PROVIDER-WORKERS.md):
 explicit caller approval, isolated file/entry-point loading, versioned hello and
 identity acknowledgement, separate binary stdout/stderr capture, strict bound
 replies and typed import/interface/configuration/parse/termination failures.
-No ordinary tracker command loads providers. Initial fixed containment guards are
-not the configurable limit/cancellation qualification owned by 14.04. Registry,
+No ordinary tracker command loads providers. Task 14.04 extends the initial fixed
+guards with configurable containment and cleanup qualification. Registry,
 stored trust, complete provenance and model-policy CLI integration remain pending.
+
+Task **14.04** adds [user-bounded limits and cancellation](docs/PROVIDER-LIMITS.md):
+project requests may only tighten host ceilings, execution shares one deadline,
+result/capture/depth budgets are enforced, and original-group cleanup is reported
+explicitly. Real process-tree tests cover ignored signals, exited leaders,
+interruption and escaped descendants as a documented limitation. The ordinary CLI
+still does not invoke providers automatically.
 
 ## Parent-edge audit in 0.20.1
 

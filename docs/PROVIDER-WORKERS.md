@@ -15,8 +15,7 @@ side-effect-free interpretation remains a plugin contract.
 
 Discovery, stored approvals, artifact/configuration provenance, lazy resolution,
 model CLI policies and first-party plugins remain with groups 14–21. The ordinary
-CLI does not yet expose this service. Task 14.04 owns configurable user ceilings
-and comprehensive timeout, cancellation and descendant cleanup qualification.
+CLI does not yet expose this service. Task 14.04 supplies [configurable user ceilings, cancellation and cleanup](PROVIDER-LIMITS.md).
 
 ## Explicit caller handoff
 
@@ -58,6 +57,9 @@ execute_provider(
     config=explicit_json_configuration,
     approved=caller_approval_decision,
     expected_plugin=previously_captured_identity_or_none,
+    user_limits=trusted_user_ceilings_or_none,
+    project_limits=optional_tighter_project_limits,
+    cancellation=optional_host_cancellation_token,
 )
 ```
 
@@ -138,7 +140,9 @@ interpretations, not authenticated API requests.
 
 `WorkerExecution` contains `resolution`, raw `stdout`/`stderr` bytes, the actual
 worker PID/return code when available, the last host-observed phase, and separate
-capture-truncation flags. Raw streams are excluded from its representation.
+capture-truncation and observed-EOF completeness flags. Effective immutable limits
+and actual cleanup observations are returned separately. Raw streams are excluded
+from its representation.
 Every model failure retains the host-captured pair and has a null description.
 
 | Failure | Model outcome reason |
@@ -155,7 +159,9 @@ Every model failure retains the host-captured pair and has a null description.
 | Malformed SDK return/expected-error diagnostics | `invalid_plugin_result`. |
 | Invalid handshake, acknowledgement, frame or bound reply | `worker_protocol_error`. |
 | Worker launch/channel failure, `SystemExit`, child interrupt, abrupt exit or signal | `worker_terminated`. |
-| Emergency execution/capture guard exceeded | `worker_timeout` or `worker_output_limit`. |
+| Effective execution/result/capture/depth limit exceeded | `worker_timeout` or `worker_output_limit`. |
+| Tighter host request limit exceeded before launch | `worker_input_limit`. |
+| Host cancellation token set | `worker_cancelled`. |
 
 Only expected SDK rejection messages enter structured diagnostics. Unexpected
 exception strings and tracebacks are not copied into model diagnostics. A child
@@ -167,21 +173,19 @@ than being relabelled as an invalid model. Child `SystemExit(0)` is still an
 unsuccessful interpretation, even though zero is normally a successful process
 exit. If a child calls `os._exit` or is signalled, the actual exit code is retained.
 
-## Initial containment and remaining work
+## Bounded containment and remaining work
 
-The primitive includes a fixed five-second execution guard, a 64 KiB retained-byte
-ceiling **per incidental stream**, and bounded protocol reads. The parent drains
-both incidental streams concurrently with result traffic. Exceeding a stream
-limit fails the invocation and explicitly marks its retained prefix as truncated;
-a failed invocation's captures may be partial, never a successful full transcript.
+Task 14.04 replaces fixed emergency-only handling with a captured policy and
+qualified cancellation/cleanup service. Defaults remain five seconds, 16 KiB raw
+specifications, 1 MiB replies, 32-container descriptions and 64 KiB incidental
+prefixes per stream. Projects cannot weaken user ceilings or change shutdown
+budgets. A result is not accepted after timeout/cancellation or a failed cleanup.
 
-The worker starts a new POSIX session. Cleanup closes its pipes and attempts to
-kill its group and reap its leader, with a one-second reap guard. A remaining
-unreaped leader is reported as a failure with null return code. Process creation
-and uninterruptible OS operations cannot be guaranteed to finish within a Python
-timeout. Detached/escaped descendants are not a sandbox-controlled population.
-These are initial safeguards, not completion of 14.04's configurable limits,
-user/project ceiling policy, cancellation API or full OS-specific cleanup matrix.
+See [limits and cleanup](PROVIDER-LIMITS.md) for exact ranges, host API, EOF versus
+truncation, TERM/KILL/reap behavior, and the original-group versus escaped-group
+boundary. It remains fault containment for explicitly trusted code, not a
+security sandbox. Configuration discovery, stored trust and lazy provenance are
+separate tasks; ordinary tracker commands remain provider-free.
 
 ## Verification and reproduction
 
