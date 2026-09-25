@@ -1,5 +1,16 @@
 # Changelog
 
+## Development: task 14.08
+
+- Add a reusable 26-condition hostile runtime corpus with exact typed outcomes,
+  raw-request preservation, per-call work counts and interleaved healthy providers.
+- Qualify zero-work inspection/skip paths, bounded invocation reuse, captured
+  streams, direct-worker reaping and the existing scoped process-tree matrix.
+- Exercise real ordinary and provider-administration CLI commands with actual-PID
+  audit receipts, positive controls and unchanged task/authorization bytes.
+- Ship an offline source/wrapper/sdist-built-wheel qualification runner with
+  fail-closed evidence checks; production runtime behavior remains unchanged.
+
 ## Development: task 15.08
 
 - Qualify one public discovery fixture across source, physical relocation, real

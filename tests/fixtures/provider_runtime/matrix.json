@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "spec": "\ufeff  \u03a9\ud83e\udde0\r\n${LITERAL}\t",
+  "cases": [
+    {
+      "id": "absent",
+      "provider": "qt1408_absent",
+      "expected_status": "unvalidated",
+      "expected_reason": "provider_missing",
+      "expected_workers": 0
+    },
+    {
+      "id": "untrusted",
+      "provider": "qt1408_untrusted",
+      "expected_status": "unvalidated",
+      "expected_reason": "provider_untrusted",
+      "expected_workers": 0
+    },
+    {
+      "id": "disabled",
+      "provider": "qt1408_disabled",
+      "expected_status": "unvalidated",
+      "expected_reason": "provider_disabled",
+      "expected_workers": 0
+    },
+    {
+      "id": "healthy",
+      "provider": "qt1408_healthy",
+      "expected_status": "valid",
+      "expected_reason": null,
+      "expected_workers": 1
+    },
+    {
+      "id": "noise",
+      "provider": "qt1408_noise",
+      "expected_status": "valid",
+      "expected_reason": null,
+      "expected_workers": 1
+    },
+    {
+      "id": "syntax_error",
+      "provider": "qt1408_syntax_error",
+      "expected_status": "plugin_error",
+      "expected_reason": "import_failed",
+      "expected_workers": 1
+    },
+    {
+      "id": "import_error",
+      "provider": "qt1408_import_error",
+      "expected_status": "plugin_error",
+      "expected_reason": "import_failed",
+      "expected_workers": 1
+    },
+    {
+      "id": "missing_dependency",
+      "provider": "qt1408_missing_dependency",
+      "expected_status": "plugin_error",
+      "expected_reason": "missing_dependency",
+      "expected_workers": 1
+    },
+    {
+      "id": "missing_export",
+      "provider": "qt1408_missing_export",
+      "expected_status": "plugin_error",
+      "expected_reason": "invalid_plugin_interface",
+      "expected_workers": 1
+    },
+    {
+      "id": "bad_signature",
+      "provider": "qt1408_bad_signature",
+      "expected_status": "plugin_error",
+      "expected_reason": "invalid_plugin_interface",
+      "expected_workers": 1
+    },
+    {
+      "id": "bad_identity",
+      "provider": "qt1408_bad_identity",
+      "expected_status": "plugin_error",
+      "expected_reason": "provider_identity_mismatch",
+      "expected_workers": 1
+    },
+    {
+      "id": "bad_api",
+      "provider": "qt1408_bad_api",
+      "expected_status": "plugin_error",
+      "expected_reason": "unsupported_api_version",
+      "expected_workers": 1
+    },
+    {
+      "id": "exception",
+      "provider": "qt1408_exception",
+      "expected_status": "plugin_error",
+      "expected_reason": "plugin_exception",
+      "expected_workers": 1
+    },
+    {
+      "id": "reject_spec",
+      "provider": "qt1408_reject_spec",
+      "expected_status": "invalid",
+      "expected_reason": "invalid_model_spec",
+      "expected_workers": 1
+    },
+    {
+      "id": "reject_config",
+      "provider": "qt1408_reject_config",
+      "expected_status": "plugin_error",
+      "expected_reason": "invalid_provider_config",
+      "expected_workers": 1
+    },
+    {
+      "id": "wrong_result",
+      "provider": "qt1408_wrong_result",
+      "expected_status": "plugin_error",
+      "expected_reason": "invalid_plugin_result",
+      "expected_workers": 1
+    },
+    {
+      "id": "nonfinite",
+      "provider": "qt1408_nonfinite",
+      "expected_status": "plugin_error",
+      "expected_reason": "invalid_plugin_result",
+      "expected_workers": 1
+    },
+    {
+      "id": "cycle",
+      "provider": "qt1408_cycle",
+      "expected_status": "plugin_error",
+      "expected_reason": "invalid_plugin_result",
+      "expected_workers": 1
+    },
+    {
+      "id": "deep",
+      "provider": "qt1408_deep",
+      "expected_status": "plugin_error",
+      "expected_reason": "invalid_plugin_result",
+      "expected_workers": 1
+    },
+    {
+      "id": "oversize",
+      "provider": "qt1408_oversize",
+      "expected_status": "plugin_error",
+      "expected_reason": "invalid_plugin_result",
+      "expected_workers": 1
+    },
+    {
+      "id": "import_hang",
+      "provider": "qt1408_import_hang",
+      "expected_status": "plugin_error",
+      "expected_reason": "worker_timeout",
+      "expected_workers": 1
+    },
+    {
+      "id": "parse_hang",
+      "provider": "qt1408_parse_hang",
+      "expected_status": "plugin_error",
+      "expected_reason": "worker_timeout",
+      "expected_workers": 1
+    },
+    {
+      "id": "exit_parse",
+      "provider": "qt1408_exit_parse",
+      "expected_status": "plugin_error",
+      "expected_reason": "worker_terminated",
+      "expected_workers": 1
+    },
+    {
+      "id": "flood_stdout",
+      "provider": "qt1408_flood_stdout",
+      "expected_status": "plugin_error",
+      "expected_reason": "worker_output_limit",
+      "expected_workers": 1
+    },
+    {
+      "id": "flood_stderr",
+      "provider": "qt1408_flood_stderr",
+      "expected_status": "plugin_error",
+      "expected_reason": "worker_output_limit",
+      "expected_workers": 1
+    },
+    {
+      "id": "cancel_parse",
+      "provider": "qt1408_cancel_parse",
+      "expected_status": "plugin_error",
+      "expected_reason": "worker_cancelled",
+      "expected_workers": 1
+    }
+  ]
+}

@@ -491,3 +491,20 @@ configuration and administration tests remain required and unchanged.
 This task adds qualification tooling, not automatic model validation, production
 provider implementations or a sandbox. G15.1 and whole-product/platform gates
 remain separate. See the linked guide for reproducible commands and limits.
+
+
+## Integrated provider runtime qualification (14.08)
+
+[Runtime fault qualification](PROVIDER-RUNTIME-QUALIFICATION.md) combines a
+26-condition hostile corpus, actual resolver calls, public administration,
+provider-free ordinary tracking, bounded invocation reuse and scoped process-tree
+cleanup under source, fresh/reused wrapper and sdist-built wheel installations.
+
+`python3 -B scripts/verify_provider_runtime.py --output /tmp/qt-runtime-evidence`
+records exact outcomes, original raw pairs, worker/discovery counts, capture and
+teardown observations, actual-PID audit receipts and six positive guard controls.
+`python3 -B scripts/test.py --pattern 'test_provider_runtime*.py'` runs its focused
+regression tests; all earlier worker/registry/conformance tests and the complete
+suite remain required. No timing benchmark, live model call, security-sandbox
+claim or unexecuted-platform acceptance is implied. Gates G14.1/G15.1 and task-model
+validation policy integration remain separate work.

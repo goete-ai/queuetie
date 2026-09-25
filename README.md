@@ -33,6 +33,13 @@ Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
 and [live catalogue](TASKS.md) for progress.
 
+Task **14.08** adds [integrated runtime fault qualification](docs/PROVIDER-RUNTIME-QUALIFICATION.md):
+one 26-condition hostile corpus exercises actual resolution, provider-free CLI
+paths, bounded reuse, clean streams and process teardown under source, a fresh
+wrapper and an isolated sdist-built wheel. Reproduce with
+`python3 -B scripts/verify_provider_runtime.py --output /tmp/qt-runtime-evidence`.
+This qualifies the current runtime; it does not enable automatic task validation.
+
 Task **15.08** adds [five-mode bundled-discovery qualification](docs/PROVIDER-DISCOVERY-QUALIFICATION.md):
 one audited public workflow exercises source, relocated source, actual editable
 installation, sdist-built wheel and fresh/reused wrapper. Broken test providers

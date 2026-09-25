@@ -1450,7 +1450,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-14-08"></a>
 
-- [ ] **14.08 — Qualify the runtime fault matrix and plugin-free fast paths**
+- [x] **14.08 — Qualify the runtime fault matrix and plugin-free fast paths**
 
 <!-- task: {"requires": ["14.07", "15.08"], "after": [], "priority": 100, "unit": null} -->
 
