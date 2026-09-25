@@ -58,7 +58,7 @@ def run_scenario(command, root, *, env=None, startup_directory=None):
         run('init', '--tasks-file', 'planning/All Tasks.md', '--todo-file', 'views/Queue.md',
             '--done-file', 'history/Journal.md', '--optional-group', '90')
         with (root/'queuetie.toml').open('a', encoding='utf-8') as stream:
-            stream.write('\n[views]\npending="views/Pending.md"\ncompleted="views/Completed.md"\ndeferred="views/Deferred.md"\n')
+            stream.write('\n[views]\npending="views/Pending.md"\ncompleted="views/Completed.md"\ndeferred="views/Deferred.md"\n\n[providers]\nauthoring_policy="skip"\n')
         run('add','01.01','--title','First','--aliases','first','--model-provider','example','--model-spec-file','-',raw=spec.encode())
         run('add','01.02','--title','Second','--parent','first','--requires','first')
         run('add','G01.1','--title','Gate','--model-provider','gate','--model-spec','verify')

@@ -1,5 +1,16 @@
 # Changelog
 
+## Development: task 16.01
+
+- Apply auto/required/skip provider policies to explicitly supplied model pairs,
+  including same-pair no-ops, batches, previews, files/stdin and description editors.
+- Retain unchecked/unvalidated outcomes explicitly, reject validation failures
+  before publication, and return detached command-only reports with safe diagnostics.
+- Keep clearing, unrelated edits and lifecycle operations provider-free; explicit
+  skip preserves structural-only authoring without optional user/provider I/O.
+- Add real worker and source/wrapper/installed-wheel regression coverage; retain
+  the final provider/trust publication interval as the separate task 16.07.
+
 ## Development: G15.1 and planning lifecycle backlog
 
 - Record discovery/trust gate acceptance against actual current qualification.

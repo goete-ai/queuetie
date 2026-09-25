@@ -69,7 +69,7 @@ with patch('queuetie.provider_conformance.check_provider',side_effect=AssertionE
  with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
   assert cli(['--root',str(project),'init','--json'])==0
   assert cli(['--root',str(project),'add','01.01','--title','raw','--model-provider','missing',
-              '--model-spec','anything','--json'])==0
+              '--model-spec','anything','--model-validation','skip','--json'])==0
   assert cli(['--root',str(project),'status','01.01','--json'])==0
 cases.append('ordinary-cli-remains-provider-free')
 # An explicit import positive control proves the listing marker is effective.

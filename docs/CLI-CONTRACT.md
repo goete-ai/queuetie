@@ -65,6 +65,7 @@ output is not mixed with either JSON stream. See the complete
 | `recovery_pending` | A durable unfinished operation must be explicitly recovered. |
 | `io_error` | An expected filesystem, input/output, or subprocess-access failure. |
 | `interrupted` | The user interrupted an operation. |
+| `model_validation_failed` | Explicit model authoring failed the selected validation policy; details retain outcomes. |
 
 Codes are assigned at the originating validation boundary, never inferred by
 matching English text. Optional-group and deferred/active selection guards are
@@ -307,3 +308,15 @@ later model-policy commands, not yet enforced by add/edit. No new provider CLI
 flags or administration verbs are added in this task. See the full
 [configuration contract](PROVIDER-CONFIGURATION.md) for explicit callable capture,
 precedence, snapshots and selected-plugin `invalid_provider_config` failures.
+
+## Explicit model authoring policies (16.01)
+
+Task add/edit accept `--model-validation auto|required|skip` for an explicitly
+supplied pair. User/project default policy applies when the flag is absent.
+Successful writes, no-ops and previews add `data.model_validation` with `policy`,
+`policy_source`, `accepted`, and ordered grouped `results` containing canonical
+`tasks`, the exact `model_override` and its `model_resolution`. No report is stored.
+Failures exit 2 with `error.code = model_validation_failed`, full grouped results
+at `error.details.model_validation`, and `publication = not-started`. Invalid
+native configuration/flags retain their existing typed categories. Clear and
+unrelated operations have no validation result. See [the policy contract](MODEL-VALIDATION.md).

@@ -523,7 +523,7 @@ class ProviderConfigurationTests(unittest.TestCase):
         from queuetie import provider_discovery, provider_trust
         self.write(self.user_path, 'broken @@@')
         self.project_config('[providers]\nauthoring_policy="required"\n[providers.settings.other]\nsemantic_error="not checked"\n')
-        for args in (['init'], ['add', '01.01', '--title', 'Raw', '--model-provider', 'missing', '--model-spec', 'opaque'],
+        for args in (['init'], ['add', '01.01', '--title', 'Raw', '--model-validation', 'skip', '--model-provider', 'missing', '--model-spec', 'opaque'],
                      ['status', '01.01'], ['plan'], ['sync'], ['check', '--generated']):
             with self.subTest(args=args), patch.dict(os.environ, self.env), \
                  patch.object(provider_discovery, 'discover_providers', side_effect=AssertionError('discovery')), \

@@ -1,5 +1,7 @@
 # queuetie
 
+Explicit model authoring now supports [auto, required and skip validation](docs/MODEL-VALIDATION.md).
+
 A small, local task tracker built around files you can read, review, and commit.
 `TASKS.md` is the authoritative catalogue. `TODO.md` is a generated pending-work
 view. `DONE.md` is a completion journal whose existing notes are preserved.
@@ -65,13 +67,15 @@ requested-candidate selection, independent artifact authorization, bounded worke
 detached host provenance and typed non-fallback failures in one callable service.
 No override/inspection/skip paths perform provider work. Native configuration,
 source and approval generations are checked around execution; ordinary tracker
-commands remain provider-free. Model-policy CLI wiring remains group 16.
+commands without an explicit model request remain provider-free. Task 16.01 now
+wires authoring policies; opt-in inspection remains later work.
 
 Task **15.06** adds [native layered provider configuration](docs/PROVIDER-CONFIGURATION.md):
 project and user TOML, explicit invocation overrides, provider-isolated settings,
 user-bounded execution policy, deterministic fingerprints and captured-file change
 checks. Config does not grant trust or load plugins. Provider administration is now available through 15.07;
-authoring-validation CLI integration remains separate, and raw overrides still work.
+authoring validation is wired by 16.01. Raw overrides still work without a
+validator under `auto`, or without any attempt under explicit `skip`.
 
 Task **15.04** adds a [deterministic provider registry](docs/PROVIDER-REGISTRY.md):
 explicit provider-to-candidate bindings, typed ambiguity/stale-binding failures,
@@ -733,8 +737,8 @@ for creation, descriptions, dry runs, correction and recovery.
 The callable [provider trust service](docs/PROVIDER-TRUST.md) captures declared
 source/helpers/resources, stores explicit user-local approvals, and executes
 reviewed bytes through the isolated worker. Pinned grants and broad user-directory
-policy have distinct scopes and revocation. CLI/configuration integration remains
-pending; ordinary raw model authoring still requires no plugin.
+policy have distinct scopes and revocation. CLI/configuration integration is
+provided by 15.06/15.07; 16.01 integrates explicit model authoring policies.
 
 ### Provider authors: explicit conformance (14.07)
 
@@ -743,4 +747,5 @@ corpus checker and two runnable examples: a standalone token-grammar file and a
 separately installed JSON-grammar entry point. Independent artifact approval is
 required; every repeat uses a fresh bounded worker. Metadata-only listing executes
 neither example. These are teaching plugins, not the five planned production
-providers, and ordinary task commands still do not perform provider validation.
+providers. Task 16.01 now validates explicit model submissions according to policy;
+model-free and explicit-skip operations do not execute providers.

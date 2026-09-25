@@ -185,7 +185,8 @@ See [limits and cleanup](PROVIDER-LIMITS.md) for exact ranges, host API, EOF ver
 truncation, TERM/KILL/reap behavior, and the original-group versus escaped-group
 boundary. It remains fault containment for explicitly trusted code, not a
 security sandbox. Configuration discovery, stored trust and lazy provenance are
-separate tasks; ordinary tracker commands remain provider-free.
+separate tasks. Task 16.01 now connects workers to explicit model authoring
+according to policy; model-free and explicit-skip operations remain provider-free.
 
 ## Verification and reproduction
 

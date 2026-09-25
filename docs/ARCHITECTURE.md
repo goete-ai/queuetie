@@ -520,7 +520,8 @@ selected worker owns these checks after explicit approval, not a metadata-only l
 Frozen SDK fields do not recursively validate/freeze JSON. The strict result
 boundary and result-reply codec are implemented in 14.02; stream handling and
 selected execution are implemented in 14.03; configurable ceilings and cleanup are supplied by 14.04. Existing
-catalogue/authoring/inspection/publication paths remain provider-free. No tracker
+catalogue parsing and raw inspection remain provider-free. Task 16.01 uses the
+unlocked publication hook for policy-controlled explicit model submissions. No tracker
 handle, implicit configuration or secret-management path is introduced. See the
 [public API contract](PROVIDER-API.md) for exact semantics and limitations.
 
@@ -615,7 +616,7 @@ callable contract, failure observations, supported layouts and test ownership.
 explicit absolute roots and project-relative settings against an explicitly
 supplied absolute project root. No TOML is parsed and no tracker is held. The
 immutable input is passed into the same mandatory-bundled discovery service;
-ordinary commands never call either function. External candidates remain
+commands without explicit provider work never call either function. External candidates remain
 untrusted, and final-root/candidate links are never followed.
 
 Parent aliases resolve once, with escaped project-relative requests rejected.
@@ -727,3 +728,16 @@ regression tests; all earlier worker/registry/conformance tests and the complete
 suite remain required. No timing benchmark, live model call, security-sandbox
 claim or unexecuted-platform acceptance is implied. Gates G14.1/G15.1 and task-model
 validation policy integration remain separate work.
+
+
+## Explicit model authoring policy (16.01)
+
+`model_validation.py` is a command-only adapter over the immutable proposal hook.
+The CLI attaches it only to explicitly supplied pairs, including no-op pairs.
+Complete structural/graph validation precedes provider work outside tracker locks.
+It groups identical requests, delegates trusted execution to the resolver, rejects
+policy failures before publication, and exposes detached results without storing
+them. Explicit/project skip uses a data-only unchecked outcome; ordinary task
+reads, clears and unrelated edits never construct a resolver. See
+[model validation](MODEL-VALIDATION.md). Existing task revision checks still run
+before writes; 16.07 separately owns final provider/trust freshness at publication.

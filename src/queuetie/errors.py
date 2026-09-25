@@ -3,7 +3,7 @@ from __future__ import annotations
 
 ERROR_CODES = frozenset({'invalid_arguments', 'invalid_data', 'unknown_identity',
                          'unmet_prerequisites', 'conflict', 'recovery_pending',
-                         'io_error', 'interrupted'})
+                         'io_error', 'interrupted', 'model_validation_failed'})
 
 
 class TaskError(ValueError):

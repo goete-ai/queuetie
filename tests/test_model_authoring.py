@@ -560,7 +560,7 @@ class ModelCompletionTests(ProductCase):
     def test_parser_flags_are_suggested_but_not_on_sequence_containers(self):
         with mock.patch('queuetie.shell_completion.Tracker',side_effect=AssertionError('must not read project')):
             for command in ('add','edit'):
-                self.assertEqual(suggest([command,'--model-']),['--model-provider','--model-spec','--model-spec-file'])
+                self.assertEqual(suggest([command,'--model-']),['--model-provider','--model-spec','--model-spec-file','--model-validation'])
                 self.assertEqual(suggest([command,'--clear-m']),['--clear-model'])
                 self.assertEqual(suggest([command,'--sequence','work','--model-']),[])
                 self.assertEqual(suggest([command,'--sequence','work','--clear-m']),[])

@@ -76,7 +76,7 @@ store.revoke(local_artifact)
 assert store.inspect(local_artifact).reason=='approval_revoked'
 cases.append('visible-directory-policy-and-revoke-mask')
 cli=[]
-for args in (['init','--json'],['add','01.01','--title','Raw request','--model-provider','missing_provider','--model-spec','opaque','--json'],['status','01.01','--json']):
+for args in (['init','--json'],['add','01.01','--title','Raw request','--model-provider','missing_provider','--model-spec','opaque','--model-validation','skip','--json'],['status','01.01','--json']):
  output=io.StringIO()
  with patch.object(trust.UserTrustStore,'inspect',side_effect=forbidden),patch.object(discovery,'discover_providers',side_effect=forbidden),contextlib.redirect_stdout(output):
   assert main(['--root',str(root/'tracker'),*args])==0

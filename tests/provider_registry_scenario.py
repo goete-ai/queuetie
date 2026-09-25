@@ -71,7 +71,7 @@ try:
  error(registry.build_provider_registry(capture(),bindings=[binding]),'binding_stale');cases.append('stale-binding-no-fallback')
  # Ordinary raw authoring still neither discovers nor resolves providers.
  cli=[]
- for args in (['init','--json'],['add','01.01','--title','Opaque request','--model-provider',provider,'--model-spec','anything','--json'],['status','01.01','--json']):
+ for args in (['init','--json'],['add','01.01','--title','Opaque request','--model-provider',provider,'--model-spec','anything','--model-validation','skip','--json'],['status','01.01','--json']):
   output=io.StringIO()
   with patch.object(registry,'build_provider_registry',side_effect=forbidden),patch.object(discovery,'discover_providers',side_effect=forbidden),patch.object(ep,'capture_entry_points',side_effect=forbidden),contextlib.redirect_stdout(output):
    assert main(['--root',str(root/'tracker'),*args])==0

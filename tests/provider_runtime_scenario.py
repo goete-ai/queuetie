@@ -116,7 +116,7 @@ def run_scenario(python, root, *, cli, env, package, report_path=None, startup_d
         return tracker(['providers','--no-user-config','--trust-store',str(trust),*map(str,args)])
     try:
         commands = [
-            ['init'],['add','01.01','--title','Unvalidated raw request','--model-provider','qt1408_parse_hang','--model-spec',raw],
+            ['init'],['add','01.01','--title','Unvalidated raw request','--model-provider','qt1408_parse_hang','--model-spec',raw,'--model-validation','skip'],
             ['status','01.01'],['plan'],['sync'],['check','--generated'],['edit','01.01','--title','Renamed without provider work'],
             ['status','01.01','--context'],['done','01.01','-m','fixture evidence only'],['reopen','01.01','--reason','repeat qualification'],['status','01.01']]
         for name,args in zip(ORDINARY,commands):

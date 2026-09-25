@@ -4,7 +4,8 @@ Task **15.06** implements native provider data in `queuetie.toml`, explicit user
 configuration capture, precedence and worker-policy adapters.
 [Provider administration](PROVIDER-ADMINISTRATION.md) (15.07) uses these captures;
 [explicit model resolution](PROVIDER-RESOLUTION.md) (14.05) is callable separately.
-Neither automatically enforces authoring validation modes in add/edit (16.01). Ordinary task commands
+Task 16.01 now applies [authoring validation policies](MODEL-VALIDATION.md) when
+add/edit explicitly supply a pair. Other task commands
 still accept raw overrides without a plugin. No old-reader compatibility is
 provided; the development distribution remains version 0.20.1.
 
@@ -131,10 +132,11 @@ not through configuration precedence.
 ### Authoring modes
 
 `authoring_policy` accepts exactly `auto`, `required` or `skip`; the built-in is
-`auto`. This task captures and reports that policy for future model-aware command
-integration. It does **not** make `edit` validate providers merely because the
-file contains `required`. The existing structural metadata checks still apply;
-the authoring-policy CLI implementation remains task 16.01.
+`auto`. Task 16.01 enforces it only when a CLI add/edit explicitly supplies a
+complete pair, including same-pair resubmission and previews. Explicit skip or a
+winning project skip bypasses optional user configuration and provider services.
+Clear/unrelated edits and lifecycle operations remain structural and plugin-free.
+See [authoring validation](MODEL-VALIDATION.md) for result and failure behavior.
 
 ### Limits
 

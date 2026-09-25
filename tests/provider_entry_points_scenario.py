@@ -52,7 +52,7 @@ else:
 # Normal authoring does not capture provider metadata, much less import a plugin.
 cli=[]
 for args in (['init','--json'],['add','01.01','--title','Opaque model',
-             '--model-provider','qteptest_demo','--model-spec','unknown;effort=high','--json'],
+             '--model-provider','qteptest_demo','--model-spec','unknown;effort=high','--model-validation','skip','--json'],
              ['status','01.01','--json'],['plan','--json']):
     stream=io.StringIO()
     with patch.object(ep,'capture_entry_points',side_effect=forbidden), \

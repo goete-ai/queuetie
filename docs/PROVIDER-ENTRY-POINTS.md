@@ -193,7 +193,9 @@ It checks absent/present/duplicate registrations, declared-but-uninstalled
 dependencies, a malformed installed registration, and an actual second interpreter
 where neither provider is installed. Discovery's no-load guard has a positive
 control; a separate explicit import demonstrates that the real installed provider
-would write a sentinel if loaded. Ordinary task authoring remains provider-free.
+would write a sentinel if loaded. This discovery-only scenario uses explicit
+`--model-validation skip` for structural task authoring. Policy-controlled
+authoring is separately covered by [16.01](MODEL-VALIDATION.md).
 
 ## Primary references
 

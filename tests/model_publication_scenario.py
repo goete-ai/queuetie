@@ -80,6 +80,9 @@ def run_scenario(command, root, *, env=None, startup_directory=None):
 
     try:
         run('init', '--tasks-file', 'planning/Tasks.md', '--todo-file', 'views/Todo.md')
+        # 16.01: this structural-only regression explicitly avoids provider work.
+        with (root/'queuetie.toml').open('a', encoding='utf-8') as settings:
+            settings.write('\n[providers]\nauthoring_policy="skip"\n')
         run('add', '01.01', '--title', 'First', '--aliases', 'first', '--model-provider', 'example', '--model-spec', 'old')
         run('add', '01.02', '--title', 'Second')
         tasks = root/'planning/Tasks.md'

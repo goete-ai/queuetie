@@ -116,7 +116,7 @@ try:
    code=main(['--root',str(project),*args,'--json'])
   assert code==0,err.getvalue()
   return json.loads(out.getvalue())
- cli(['init']);cli(['add','01.01','--title','Requested','--model-provider',provider,'--model-spec',pair['spec']])
+ cli(['init']);cli(['add','01.01','--title','Requested','--model-provider',provider,'--model-spec',pair['spec'],'--model-validation','skip'])
  before={p.name:p.read_bytes() for p in project.iterdir() if p.is_file()}
  addressed=resolver.resolve_task(Tracker(project).tasks['01.01'])
  checked(addressed)

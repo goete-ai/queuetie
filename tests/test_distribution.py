@@ -141,6 +141,16 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(str(environment), location)
             self.assertNotIn(str(SOURCE), location)
 
+            # 16.01: the same public authoring policies from the installed wheel.
+            from model_validation_scenario import run_scenario as model_validation_scenario
+            authoring = model_validation_scenario([command], root / 'model policy acceptance', env=env)
+            self.assertTrue(authoring['passed'])
+            self.assertEqual(authoring['commands'], 20)
+            self.assertTrue(authoring['no_partial_publication'])
+            self.assertTrue(authoring['no_persisted_validation'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/model_validation.py', archive.namelist())
+
             # 14.01: public types and explicit file/entry-point object checks from
             # the actual installed wheel, outside all source PYTHONPATHs.
             from provider_sdk_scenario import run_scenario as provider_sdk_scenario

@@ -3,24 +3,27 @@
 Task **14.06** now adds [invocation-local deterministic reuse](PROVIDER-INVOCATIONS.md).
 It bounds results and provider pins, preserves exact request/loaded/artifact/configuration
 identities, and rechecks input observations and authorization before returning hits.
-No persistent cache, implicit refresh or ordinary CLI validation is introduced.
+No persistent cache or implicit refresh is introduced. Task 16.01 now enforces
+authoring policies only for explicitly supplied pairs; other task commands remain
+provider-free. See [model validation](MODEL-VALIDATION.md).
 
 Task **14.05** now connects configuration, selection, reviewed artifacts and workers
 through the [lazy provider resolver](PROVIDER-RESOLUTION.md). It returns exact raw
 requests, typed outcomes and host-only provenance, rejects stale inputs and never
-falls back. Ordinary task commands remain provider-free; 14.06 implements scoped reuse and
-group 16 owns model CLI/authoring integration.
+falls back. Task 14.06 implements scoped reuse and 16.01 integrates explicit
+authoring policies; raw inspection and unrelated edits remain provider-free.
 
 Task **15.06** now supplies [native provider configuration](PROVIDER-CONFIGURATION.md):
 strict project/user TOML, explicit invocation precedence, isolated non-secret settings,
 user-enforced execution limits and generation/effective fingerprints. This is the
-callable configuration adapter; provider administration remains 15.07, and authoring
-validation policy wiring remains group 16. No config file grants code authority.
+configuration adapter used by administration (15.07) and explicit authoring
+validation (16.01). No config file grants code authority.
 
 Task 13.07 now supplies [model publication guards](MODEL-PUBLICATION.md):
 slow-input target/field revisions and an immutable, lock-free preflight seam with
 fresh locked generation checks. Task 14.04 supplies configurable worker limits;
-authoring policies and plugin/trust fingerprint validation remain pending in groups 14–16.
+authoring policies are integrated by 16.01. Final publication-boundary plugin/trust
+revalidation remains separately owned by 16.07.
 
 Task **14.02** now supplies the [strict result boundary](PROVIDER-RESULTS.md):
 six-state local outcomes, bounded JSON/diagnostics, detached exact raw requests,

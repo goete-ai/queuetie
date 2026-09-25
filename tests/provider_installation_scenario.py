@@ -372,7 +372,7 @@ def run_scenario(python, root, *, command, env, package_directory, startup_direc
 
         phase=PHASES[12]
         cli('init',ordinary=True)
-        cli('add','01.01','--title','raw without validation','--model-provider','qt1508_absent','--model-spec','opaque request',ordinary=True)
+        cli('add','01.01','--title','raw without validation','--model-provider','qt1508_absent','--model-spec','opaque request','--model-validation','skip',ordinary=True)
         tracked=files(project)
         assert cli('status','01.01',ordinary=True)['model_override']=={'provider':'qt1508_absent','spec':'opaque request'}
         cli('plan',ordinary=True);check_root(cli('list'));assert files(project)==tracked

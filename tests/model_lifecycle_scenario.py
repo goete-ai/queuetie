@@ -95,6 +95,9 @@ def run_scenario(command, root, *, env=None, startup_directory=None):
 
     run('init', '--tasks-file', 'planning/All Tasks.md', '--todo-file', 'views/Open.md',
         '--done-file', 'history/Done.md', '--state-file', '.queuetie/State.json')
+    # 16.01: this structural-only regression explicitly avoids provider work.
+    with (root/'queuetie.toml').open('a', encoding='utf-8') as settings:
+        settings.write('\n[providers]\nauthoring_policy="skip"\n')
     spec = '  lifecycle-request-UNIQUE\ufeff café 🧠\r\n<!-- task: {} -->\t${HOME}  '
     pair = dict(provider='example', spec=spec)
     run('add', '01.01', '--title', 'Historical model request', '--aliases', 'historical',

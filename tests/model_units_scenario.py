@@ -53,6 +53,9 @@ def run_scenario(command, root, *, env=None, startup_directory=None):
     try:
         run('init','--tasks-file','planning/All Tasks.md','--todo-file','views/Queue.md',
             '--done-file','history/Journal.md','--optional-group','90')
+        # 16.01: this structural-only regression explicitly avoids provider work.
+        with (root/'queuetie.toml').open('a', encoding='utf-8') as settings:
+            settings.write('\n[providers]\nauthoring_policy="skip"\n')
         plugins = root/'.queuetie/providers'
         plugins.mkdir(parents=True)
         (plugins/'codex.py').write_text("raise RuntimeError('never execute during aggregation')\n")

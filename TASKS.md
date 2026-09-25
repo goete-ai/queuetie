@@ -1630,7 +1630,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-16-01"></a>
 
-- [ ] **16.01 — Integrate auto required and skip policies into model authoring**
+- [x] **16.01 — Integrate auto required and skip policies into model authoring**
 
 <!-- task: {"requires": ["13.03", "14.05", "15.06"], "after": [], "priority": 100, "unit": null} -->
 

@@ -91,7 +91,7 @@ def suggest(words):
         if values.get('sequence'):
             forbidden = {'priority','requires','after','unit','clear_unit','clear_parent','tree','in_sequence','group','parent',
                          'include_optional','context','history','impact','dependencies','all','search','state',
-                         'model_provider','model_spec','model_spec_file','clear_model','has_model',
+                         'model_provider','model_spec','model_spec_file','model_validation','clear_model','has_model',
                          'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label','aliases'}
             if command == 'done':
                 forbidden.discard('include_optional')

@@ -817,3 +817,14 @@ commands, exact new memberships/dependencies, all-new-pending state and preserva
 of previous definitions, history and policy. The [planning design](PLANNING-LIFECYCLE-PLAN.md)
 is an implementation plan, not a tested runtime capability. Final-archive checks
 are described with their actual scope in the adjacent delivery report.
+
+## Model authoring policy acceptance (16.01)
+
+`test_model_validation.py` qualifies the policy/outcome matrix and real worker
+acceptance/rejection, exact data, no partial batches, no-op revalidation, previews,
+editors, lifecycle independence, malformed input, diagnostics and unlocked
+publication. `test_model_validation_integration.py` and the additive distribution
+scenario run the same real CLI workflow against source, fresh/reused wrapper, and
+the installed wheel built from the verified sdist. Existing structural-only
+qualification requests now explicitly use skip; their audit guards remain active.
+See [MODEL-VALIDATION.md](MODEL-VALIDATION.md).

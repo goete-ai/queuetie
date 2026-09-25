@@ -56,7 +56,7 @@ def _fields(parser, *, add=False):
     parser.add_argument('--aliases', nargs='*', metavar='TOKEN',
                         help='replace explicit alternate task IDs; pass no tokens to clear')
     parser.add_argument('--model-provider', action=_Once, metavar='PROVIDER',
-                        help='provider identifier; requires one model specification source (structural validation only)')
+                        help='provider identifier; requires one model specification source (validated by the authoring policy)')
     model = parser.add_mutually_exclusive_group()
     model.add_argument('--model-spec', action=_Once, metavar='SPEC',
                        help='exact opaque Unicode model specification; replace the whole pair')
@@ -64,6 +64,8 @@ def _fields(parser, *, add=False):
                        help='UTF-8 model specification file, or - for stdin; preserve all text (16384 bytes maximum)')
     model.add_argument('--clear-model', action=_Once, nargs=0, const=True, default=False,
                        help='remove the entire model override; do not change other fields')
+    parser.add_argument('--model-validation', action=_Once, choices=('auto', 'required', 'skip'),
+                        help='validation for an explicitly supplied pair (default: user/project policy, otherwise auto)')
     unit = parser.add_mutually_exclusive_group()
     unit.add_argument('--unit', help='joint work-unit name (lowercase kebab-case)')
     if not add:
@@ -583,7 +585,7 @@ def _run(argv=None):
         if sequence:
             if not args.task:
                 parser.error('add --sequence requires a sequence name')
-            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file')) or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
+            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file', 'model_validation')) or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
                 parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), and --items')
         elif args.items is not None:
             parser.error('--items requires --sequence')
@@ -594,6 +596,8 @@ def _run(argv=None):
                                 description_file=args.description_file)
         except TaskError as error:
             parser.error(str(error))
+        if args.model_validation is not None and args.model_provider is None:
+            parser.error('--model-validation requires an explicitly supplied provider/specification pair')
     if command == 'edit' and args.also:
         if sequence:
             parser.error('--also addresses tasks, not sequence containers')
@@ -631,6 +635,7 @@ def _run(argv=None):
         args.next = 1 if args.id else args.next
     root = None
     draft = None
+    model_validator = None
     try:
         root = (args.root or (Path.cwd() if command == 'init' else discover_root())).resolve()
         model_input = None
@@ -648,6 +653,9 @@ def _run(argv=None):
                                                            + (['unit'] if getattr(args, 'clear_unit', False) else [])),
                                               references=[*(args.requires or ()), *(args.after or ()),
                                                           *([args.parent] if args.parent is not None else [])])
+        if model_input is not None and model_input.value is not None:
+            from .model_validation import ModelAuthoringValidation
+            model_validator = ModelAuthoringValidation(args.model_validation)
         if getattr(args, 'editor', False):
             from .authoring import prepare_editor
             draft = prepare_editor(root, command, args.task, sequence=sequence,
@@ -699,7 +707,7 @@ def _run(argv=None):
             if args.clear_unit:
                 changes['unit'] = None
             tracker = edit_task(root, args.task, also=args.also, changes=changes, description_file=args.description_file,
-                                include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run, _model_input=model_input)
+                                include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run, _model_input=model_input, _model_validator=model_validator)
             result = ({'operation': 'edit', 'result': 'ok', 'tasks': tracker.edited_tasks,
                        'items': [tracker.status(i) for i in tracker.edited_tasks],
                        'head': tracker.head, 'current': tracker.state['current']} if args.also else
@@ -709,7 +717,7 @@ def _run(argv=None):
                                description_file=args.description_file, priority=args.priority,
                                in_sequence=args.in_sequence, group=args.group, parent=args.parent,
                                requires=args.requires or [], after=args.after or [], unit=args.unit, labels=args.labels or [], aliases=args.aliases or [],
-                               include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run, _model_input=model_input)
+                               include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run, _model_input=model_input, _model_validator=model_validator)
             result = {'operation': 'add', 'result': 'ok', **tracker.status(tracker.added_task)}
         elif command in {'sync', 'select', 'defer', 'undefer'}:
             tracker = change_state(root, command, ident=getattr(args, 'task', None),
@@ -767,6 +775,8 @@ def _run(argv=None):
                 return code
         if getattr(args, 'dry_run', False) and command in {'add', 'edit', 'done'} and (not sequence or command == 'done'):
             result = tracker.preview
+        if model_validator is not None and model_validator.report is not None:
+            result['model_validation'] = model_validator.report
         if draft is not None:
             try:
                 draft.replay_diagnostics()
@@ -845,6 +855,10 @@ def _run(argv=None):
             print(f'Initialized queuetie at {root}; {len(tracker.tasks)} tasks. Existing definitions and completion notes retained.')
         else:
             print(json.dumps(result, indent=2, ensure_ascii=False))
+        if not args.json and model_validator is not None and model_validator.report is not None:
+            from .model_validation import human_validation
+            for line in human_validation(model_validator.report):
+                print(line)
         return exit_code
     except KeyboardInterrupt:
         message = 'interrupted; inspect task status and run sync if publication had begun'
@@ -860,6 +874,10 @@ def _run(argv=None):
             error = draft.retained_error(error)
         code = 130 if getattr(error, 'code', None) == 'interrupted' else 2
         report_error(command, error, json_mode=args.json, exit_code=code)
+        if not args.json and getattr(error, 'details', {}).get('model_validation'):
+            from .model_validation import human_validation
+            for line in human_validation(error.details['model_validation']):
+                print(line, file=sys.stderr)
         return code
 
 

@@ -36,7 +36,7 @@ def cli(*args,expected=0,admin=True):
  return doc['data'] if expected==0 else doc['error']
 def files():return {str(p.relative_to(project)):p.read_bytes() for p in project.rglob('*') if p.is_file()}
 cli('init',admin=False)
-cli('add','01.01','--title','raw request','--model-provider','missing_provider','--model-spec','opaque',admin=False)
+cli('add','01.01','--title','raw request','--model-provider','missing_provider','--model-spec','opaque','--model-validation','skip',admin=False)
 assert cli('status','01.01',admin=False)['model_override']==dict(provider='missing_provider',spec='opaque')
 before=files();cases.append('ordinary-tracker-and-raw-override-independent')
 bundled=bundled_provider_directory()/'demo_admin_bundled.py';assert not bundled.exists()

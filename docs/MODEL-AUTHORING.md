@@ -1,10 +1,11 @@
 # Authoring native model overrides
 
-**Implemented by task 13.03 in the 0.20.1 development snapshot.** This is structural
-storage authoring, not provider validation or model execution. The identifier and
-specification grammar in these examples are fictional. An unknown provider is
-accepted when the native shape is valid; provider authoring policy belongs to
-16.01. The unmodified 0.20.1 release does not accept the new flags.
+**Structural authoring: 13.03; policy integration: 16.01.** Explicit model
+pairs now use `auto`, `required`, or `skip` validation. Auto still accepts an
+unavailable validator with an explicit warning; skip guarantees structural-only
+authoring. See [model validation policies](MODEL-VALIDATION.md). The identifiers
+in these examples are fictional. These are development-snapshot capabilities,
+not flags supported by the unmodified 0.20.1 release.
 
 ## Set, replace or clear the whole request
 
@@ -21,8 +22,9 @@ not one member and not a stored null. Repeating an identical pair or clearing an
 absent pair is a genuine no-op when no other fields or derived views need changes.
 On add, `--clear-model` explicitly requests no override and stores no field.
 
-The raw specification is exact Unicode data, not shell code, a template, or a
-request to import the provider. Quote shell arguments normally. For a value that
+The raw specification is exact Unicode data, not shell code or a template.
+An auto/required authoring attempt can execute its independently trusted validator;
+use `--model-validation skip` for structural-only storage. Quote shell arguments normally. For a value that
 begins with a dash, use `--model-spec=-literal`. Provider identifiers match
 `[a-z][a-z0-9_-]{0,63}`. See the [native format](MODEL-OVERRIDES.md) for the complete
 nonblank/scalar/byte contract. There is no parent, sequence, group or unit
@@ -90,9 +92,9 @@ containers cannot carry model metadata and reject all these flags.
 The raw pair is returned as `data.model_override`, with null when absent, and in
 `data.metadata.model_override` when present. Batch edit results contain independent
 per-item reports in `data.items`. Task 13.05 also supplies [raw inspection, filters,
-comparisons and generated views](MODEL-INSPECTION.md). There is no fabricated
-provider-validation status or JSON model description; provider resolution remains
-later work. [The CLI contract](CLI-CONTRACT.md) defines envelopes and error codes.
+comparisons and generated views](MODEL-INSPECTION.md). Ordinary inspection remains raw. Explicit pair authoring additionally returns
+a command-only `model_validation` report with outcomes, descriptions when valid,
+and host provenance. Nothing derived is persisted. [The CLI contract](CLI-CONTRACT.md) defines envelopes and error codes.
 
 Python callers may pass `model_override=pair` to `add_task`, or the atomic field
 in `edit_task(..., changes={'model_override': pair})`. The edit-only mutation value

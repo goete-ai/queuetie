@@ -98,7 +98,7 @@ try:
    return json.loads(out.getvalue())
   cli(['init'])
   for ident in ('01.01','01.02'):
-   cli(['add',ident,'--title','Shared request','--model-provider',pair['provider'],'--model-spec',pair['spec']])
+   cli(['add',ident,'--title','Shared request','--model-validation','skip','--model-provider',pair['provider'],'--model-spec',pair['spec']])
   before={p.name:p.read_bytes() for p in project.iterdir() if p.is_file()}
   tracker=Tracker(project)
   with resolver.invocation() as inv:

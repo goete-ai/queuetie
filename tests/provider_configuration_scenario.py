@@ -90,7 +90,7 @@ cases.append('captured-settings-stable-change-detected')
 # loads candidates. It does not implement the later 16.01 authoring policies.
 user_file.write_text('malformed user config @@@')
 from queuetie import provider_discovery
-for args in (['init'],['add','01.01','--title','Configured','--model-provider','missing','--model-spec','raw'],
+for args in (['init'],['add','01.01','--title','Configured','--model-provider','missing','--model-spec','raw','--model-validation','skip'],
              ['status','01.01'],['plan'],['sync'],['check','--generated']):
  out=io.StringIO();err=io.StringIO()
  with patch.object(provider_discovery,'discover_providers',side_effect=forbidden),patch.object(UserTrustStore,'inspect',side_effect=forbidden),contextlib.redirect_stdout(out),contextlib.redirect_stderr(err):

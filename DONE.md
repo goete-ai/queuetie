@@ -1615,3 +1615,14 @@ queuetie check --generated --strict-evidence passed before completion. The reque
 The previous in-progress G15.1 ZIP was not retained after the user steer; this run recovered from the exact attached G14.1 archive and records fresh evidence rather than inventing missing logs. Current scope: non-root Linux x86-64 CPython 3.13.5, offline setuptools 82.0.1 / wheel 0.46.3. Python 3.11 grammar was checked, but that interpreter and macOS were not run. 07.01/G07.1 and downstream work remain pending. Metadata previews are not execution authority; interface checks are not model conformance or live access; captured-code trust is not a sandbox or arbitrary dependency-closure proof. Exact final-archive checks follow and their actual scope is recorded separately.
 <!-- /task-completion: G15.1 cycle=fc7cb8fd6d534c13b0711dd2a57e525b aa5fa0a872d3c8ea5e360b70c575d0fda789fe2876af232ecb195828e0bd6ae3 -->
 
+<a id="todo-16-01"></a>
+## 16.01 — Integrate auto required and skip policies into model authoring
+
+### Completion recorded 2026-09-25T05:05:37+00:00
+
+Canonical task: [16.01](TASKS.md#todo-16-01). Recorded without Git history.
+
+<!-- task-completion: 16.01 cycle=d04d59957f614d69815e91fbb4874c63 ffe0c58be978d6fa6efff965016bff16e3ddadf566d221df38da24764fc25c0b -->
+Implemented 16.01: auto/required/skip model authoring with user/project/explicit precedence; available trusted-provider resolution outside tracker locks, explicit unvalidated warnings, whole-proposal rejection, detached command-only descriptions/provenance, and fresh same-pair validation without no-op rewrites. Clear, unrelated edits and lifecycle operations remain provider-free. Added 41 tests and shared source/wrapper/installed-wheel acceptance. All 1910 source tests passed non-root on Linux CPython 3.13.5, zero failures/errors/skips; baseline 1869 passed. See verification/task-16.01/README.md and docs/MODEL-VALIDATION.md. 16.07 publication-boundary provider/trust rechecking and non-Linux/Python 3.11 execution remain pending.
+<!-- /task-completion: 16.01 cycle=d04d59957f614d69815e91fbb4874c63 ffe0c58be978d6fa6efff965016bff16e3ddadf566d221df38da24764fc25c0b -->
+

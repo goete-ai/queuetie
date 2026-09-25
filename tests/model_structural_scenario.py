@@ -50,7 +50,8 @@ def run_scenario(command, root, *, env=None, package_directory,
         configured = re.sub(r'(?m)^group\s*=.*$', 'group = "04"', config.read_text(encoding='utf-8'))
         configured = re.sub(r'(?m)^priority\s*=.*$', 'priority = 17', configured)
         config.write_text(configured + '\n[views]\npending="views/Pending.md"\n'
-                          'completed="views/Completed.md"\ndeferred="views/Deferred.md"\n', encoding='utf-8')
+                          'completed="views/Completed.md"\ndeferred="views/Deferred.md"\n'
+                          '\n[providers]\nauthoring_policy="skip"\n', encoding='utf-8')
         run('sync')
         summary = read('status')
         assert summary['files'] == paths and summary['defaults']['group'] == '04'
