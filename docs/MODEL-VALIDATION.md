@@ -59,9 +59,12 @@ Project configuration still undergoes ordinary structural validation. A user-def
 skip requires capturing user configuration to learn that policy, but performs no
 trust access, candidate discovery or plugin execution afterward.
 
-Only explicit pair submission enters this path. A title or description edit,
+Only explicit pair submission enters this authoring-policy path. Task 16.02
+separately supports [opt-in report resolution](MODEL-RESOLVED-INSPECTION.md);
+that explicit read ignores authoring policy and does not change stored pairs. A title or description edit,
 `--clear-model`, model-free add, status, planning, synchronization, completion,
-reopening, removal, and unchanged restoration do not validate existing overrides.
+reopening, removal, and unchanged restoration do not validate existing overrides
+by default. Only supported report commands with `--resolve-model` opt in.
 Stored overrides are still allowed without a validator; `auto` reports that
 limitation and `skip` deliberately avoids the attempt.
 

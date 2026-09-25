@@ -1,5 +1,17 @@
 # Changelog
 
+## Development: task 16.02
+
+- Add opt-in `--resolve-model` to task status/inventory/context/sequence/tree/history,
+  plan/ready, next and explicit selection, preserving exact raw metadata and decisions.
+- Attach typed local descriptions and host provenance after pagination and scheduling;
+  invalid/unavailable results remain successful inspection data without fallback.
+- Keep non-uniform unit aggregates unresolved while retaining every member request;
+  historical definitions are interpreted as captured, not replaced by current choices.
+- Preserve provider-free raw/ID-only modes, reject incompatible flags before writes,
+  and keep metadata copies, stored state and journal evidence free of interpretations.
+- Add focused coverage and one source/wrapper/installed-wheel acceptance workflow.
+
 ## Development: task 16.01
 
 - Apply auto/required/skip provider policies to explicitly supplied model pairs,

@@ -741,3 +741,17 @@ them. Explicit/project skip uses a data-only unchecked outcome; ordinary task
 reads, clears and unrelated edits never construct a resolver. See
 [model validation](MODEL-VALIDATION.md). Existing task revision checks still run
 before writes; 16.07 separately owns final provider/trust freshness at publication.
+
+## Explicit model report decoration (16.02)
+
+`model_inspection.py` decorates a detached captured report only after the tracker
+has filtered, paginated, planned or selected. It walks existing typed report
+records, not raw metadata copies, provider descriptions, or bare ID references.
+Its lazy configuration/trust/resolver adapter opens one bounded invocation only
+when a displayed request is non-null. Defaults and all-absent reports do not
+import optional provider services. Non-uniform unit summaries remain no-choice
+aggregates; members retain independent interpretations. Optional resolution
+failures are data, not scheduling rules or publication vetoes. Configuration is
+rechecked before output. The adapter never persists results, recaptures a changed
+policy, grants trust, or rolls back a selection already committed before inspection.
+See [resolved model reports](MODEL-RESOLVED-INSPECTION.md).

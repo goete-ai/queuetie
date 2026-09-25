@@ -5,6 +5,10 @@
 proof of execution. [Authoring](MODEL-AUTHORING.md) and
 [lifecycle preservation](MODEL-LIFECYCLE.md) remain independent of plugins.
 
+Task **16.02** adds [explicit resolved inspection](MODEL-RESOLVED-INSPECTION.md).
+All guarantees below describe the unchanged raw/default view; only an explicit
+`--resolve-model` additionally invokes trusted providers.
+
 ## Detached task reports
 
 Every individual task-definition report exposes `model_override` as either the

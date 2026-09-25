@@ -1646,7 +1646,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-16-02"></a>
 
-- [ ] **16.02 — Resolve model descriptions in task context and selection outputs**
+- [x] **16.02 — Resolve model descriptions in task context and selection outputs**
 
 <!-- task: {"requires": ["13.05", "13.06", "14.05"], "after": [], "priority": 100, "unit": null} -->
 

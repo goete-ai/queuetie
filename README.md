@@ -1,6 +1,7 @@
 # queuetie
 
-Explicit model authoring now supports [auto, required and skip validation](docs/MODEL-VALIDATION.md).
+Explicit model authoring supports [auto, required and skip validation](docs/MODEL-VALIDATION.md).
+Task reports support [opt-in `--resolve-model` interpretation](docs/MODEL-RESOLVED-INSPECTION.md).
 
 A small, local task tracker built around files you can read, review, and commit.
 `TASKS.md` is the authoritative catalogue. `TODO.md` is a generated pending-work
@@ -68,7 +69,8 @@ detached host provenance and typed non-fallback failures in one callable service
 No override/inspection/skip paths perform provider work. Native configuration,
 source and approval generations are checked around execution; ordinary tracker
 commands without an explicit model request remain provider-free. Task 16.01 now
-wires authoring policies; opt-in inspection remains later work.
+wires authoring policies; task 16.02 adds explicit task-report resolution.
+Raw inspection without `--resolve-model` remains provider-free.
 
 Task **15.06** adds [native layered provider configuration](docs/PROVIDER-CONFIGURATION.md):
 project and user TOML, explicit invocation overrides, provider-isolated settings,

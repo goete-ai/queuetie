@@ -828,3 +828,21 @@ scenario run the same real CLI workflow against source, fresh/reused wrapper, an
 the installed wheel built from the verified sdist. Existing structural-only
 qualification requests now explicitly use skip; their audit guards remain active.
 See [MODEL-VALIDATION.md](MODEL-VALIDATION.md).
+
+## Explicit model inspection acceptance (16.02)
+
+`test_model_resolved_inspection.py` covers opt-in reports across status, filtered
+inventories, complete context/units, sequences, trees, dependency/impact/history,
+plan/ready, next and explicit select. Assertions retain raw/native metadata, exact
+strings, historical requests, original scheduling and ID-only behavior; they
+exercise trust/configuration/worker failures as successful inspection data,
+absence fast paths, import guards and their positive controls, output isolation,
+detached repeated results, out-of-lock post-selection execution and final policy
+freshness. The task 13.05 raw-inspection suite remains unchanged.
+
+`test_model_resolved_inspection_integration.py` and the additive distribution test
+run the same 22-command workflow under copied source, a fresh/reused wrapper and
+an installed wheel built from a verified sdist. The workflow checks raw/derived
+separation, reviewed authorization, invalid member requests, partial inventories,
+archives, completed members, ID-only rejection and no persisted descriptions.
+See [resolved inspection](MODEL-RESOLVED-INSPECTION.md) for reproduction.

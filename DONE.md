@@ -1626,3 +1626,14 @@ Canonical task: [16.01](TASKS.md#todo-16-01). Recorded without Git history.
 Implemented 16.01: auto/required/skip model authoring with user/project/explicit precedence; available trusted-provider resolution outside tracker locks, explicit unvalidated warnings, whole-proposal rejection, detached command-only descriptions/provenance, and fresh same-pair validation without no-op rewrites. Clear, unrelated edits and lifecycle operations remain provider-free. Added 41 tests and shared source/wrapper/installed-wheel acceptance. All 1910 source tests passed non-root on Linux CPython 3.13.5, zero failures/errors/skips; baseline 1869 passed. See verification/task-16.01/README.md and docs/MODEL-VALIDATION.md. 16.07 publication-boundary provider/trust rechecking and non-Linux/Python 3.11 execution remain pending.
 <!-- /task-completion: 16.01 cycle=d04d59957f614d69815e91fbb4874c63 ffe0c58be978d6fa6efff965016bff16e3ddadf566d221df38da24764fc25c0b -->
 
+<a id="todo-16-02"></a>
+## 16.02 — Resolve model descriptions in task context and selection outputs
+
+### Completion recorded 2026-09-25T05:41:40+00:00
+
+Canonical task: [16.02](TASKS.md#todo-16-02). Recorded without Git history.
+
+<!-- task-completion: 16.02 cycle=fc4edde8d5974cf5a8d0e6eb950ae575 2ff9ecf6426073de87fefb964db01bb1902dbfc737669b6b6b65ce26f7ee0487 -->
+Implemented 16.02: explicit --resolve-model on addressed/inventory/context status, next, plan and select; exact raw pairs and complete unit summaries retained, typed descriptions and host provenance added as transient data, failures do not influence recommendation/selection or become storage. One bounded invocation serves displayed requests only; absent/empty/raw/ID-only paths remain provider-free. Documented incompatible flag combinations and safely escaped human output. Added 36 tests plus a shared 22-command source/wrapper/installed-wheel scenario. All 1946 source tests passed non-root on Linux CPython 3.13.5 (zero failures/errors/skips); unchanged baseline 1910 passed. See docs/MODEL-RESOLVED-INSPECTION.md and verification/task-16.02/README.md. Strict model checks, standalone model commands, 16.07 publication freshness and production providers remain pending; Python 3.11 interpreter and macOS qualification were not run.
+<!-- /task-completion: 16.02 cycle=fc4edde8d5974cf5a8d0e6eb950ae575 2ff9ecf6426073de87fefb964db01bb1902dbfc737669b6b6b65ce26f7ee0487 -->
+

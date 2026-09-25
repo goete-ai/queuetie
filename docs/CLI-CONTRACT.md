@@ -320,3 +320,25 @@ Failures exit 2 with `error.code = model_validation_failed`, full grouped result
 at `error.details.model_validation`, and `publication = not-started`. Invalid
 native configuration/flags retain their existing typed categories. Clear and
 unrelated operations have no validation result. See [the policy contract](MODEL-VALIDATION.md).
+
+## Explicit resolved model reports (16.02)
+
+`status`, `plan`, `next` and `select` accept `--resolve-model` once. It requires
+an addressed/materialized status view and rejects `--id` (also with `--json`)
+and `select --clear` before work. Raw and ID-only modes are unchanged.
+
+The flag adds `model_resolution` beside materialized task `model_override` fields,
+after filtering/pagination and normal scheduling/selection. Native `metadata`
+copies stay exact. Every complete unit member is retained; only uniform unit
+aggregates receive a common interpretation, while other aggregates use null.
+Raw pairs never change. Reports include typed descriptions/diagnostics and host
+provenance using the resolver schema, never incidental worker output.
+
+An invalid/unavailable/failed model result is still successful inspection data
+(exit 0); no fallback, auto-deferral or strict-check policy is implied. Configuration
+and authority setup failures for explicit requests are typed data. Ordinary
+structural/selection/argument errors retain their existing failure envelopes.
+Absent requests are `not_applicable` without optional provider work. Selection
+is committed before its optional unlocked inspection; interruption does not undo
+that write. No resolution fields are persisted. See the complete
+[resolved inspection contract](MODEL-RESOLVED-INSPECTION.md).

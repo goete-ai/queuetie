@@ -141,6 +141,16 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(str(environment), location)
             self.assertNotIn(str(SOURCE), location)
 
+            # 16.02: explicit task inspections use the installed resolver, without
+            # changing recommendation/selection semantics or stored metadata.
+            from model_resolved_inspection_scenario import run_scenario as resolved_inspection_scenario
+            inspected_models = resolved_inspection_scenario([command], root / 'resolved model inspection', env=env)
+            self.assertTrue(inspected_models['passed'])
+            self.assertEqual(inspected_models['commands'], 22)
+            self.assertTrue(inspected_models['no_persisted_resolution'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/model_inspection.py', archive.namelist())
+
             # 16.01: the same public authoring policies from the installed wheel.
             from model_validation_scenario import run_scenario as model_validation_scenario
             authoring = model_validation_scenario([command], root / 'model policy acceptance', env=env)

@@ -242,6 +242,9 @@ def build_parser(*, json_mode=False):
             sub.add_argument('--sort', choices=('catalogue', 'id', 'priority', 'title'), help='inventory order, not a recommendation')
             sub.add_argument('--limit', type=int, metavar='N', help='maximum displayed matches, a positive integer')
             sub.add_argument('--offset', type=int, metavar='N', help='skip N matching rows after sorting (default: 0)')
+        if name in {'status', 'next', 'plan', 'select'}:
+            sub.add_argument('--resolve-model', action=_Once, nargs=0, const=True, default=False,
+                             help='explicitly interpret displayed model requests using trusted providers; does not change scheduling')
         if name == 'select':
             choice = sub.add_mutually_exclusive_group(required=True)
             choice.add_argument('task', nargs='?', help='ready task ID to select')
@@ -633,6 +636,13 @@ def _run(argv=None):
         if args.next is not None and (args.id or args.ready):
             parser.error('plan --next cannot be combined with --id or --ready')
         args.next = 1 if args.id else args.next
+    if getattr(args, 'resolve_model', False):
+        if getattr(args, 'id', False):
+            parser.error('--resolve-model cannot be combined with --id (including --json)')
+        if command == 'select' and args.clear:
+            parser.error('--resolve-model cannot be combined with select --clear')
+        if command == 'status' and not (args.task or inventory_view or args.tree or sequence):
+            parser.error('--resolve-model requires an addressed task, inventory, tree, or sequence view')
     root = None
     draft = None
     model_validator = None
@@ -777,6 +787,9 @@ def _run(argv=None):
             result = tracker.preview
         if model_validator is not None and model_validator.report is not None:
             result['model_validation'] = model_validator.report
+        if getattr(args, 'resolve_model', False):
+            from .model_inspection import resolve_model_report
+            result = resolve_model_report(tracker, result)
         if draft is not None:
             try:
                 draft.replay_diagnostics()
@@ -854,7 +867,14 @@ def _run(argv=None):
         elif command == 'init':
             print(f'Initialized queuetie at {root}; {len(tracker.tasks)} tasks. Existing definitions and completion notes retained.')
         else:
-            print(json.dumps(result, indent=2, ensure_ascii=False))
+            # Opt-in select reports include provider-owned descriptions and
+            # diagnostics. Keep all of that text terminal-safe, while leaving
+            # the pre-existing raw-command presentation unchanged.
+            print(json.dumps(result, indent=2, ensure_ascii=bool(getattr(args, 'resolve_model', False))))
+        if not args.json and getattr(args, 'resolve_model', False):
+            from .model_inspection import human_model_resolutions
+            for line in human_model_resolutions(result):
+                print(line)
         if not args.json and model_validator is not None and model_validator.report is not None:
             from .model_validation import human_validation
             for line in human_validation(model_validator.report):

@@ -1,11 +1,17 @@
 # Native model overrides and provider plugins — implementation plan
 
+Task **16.02** adds [explicit task-report resolution](MODEL-RESOLVED-INSPECTION.md).
+`--resolve-model` decorates displayed raw requests with typed interpretations and
+host provenance after filtering/planning/selection, never changing scheduling.
+All raw/ID-only paths remain provider-free; strict checks and final publication
+freshness remain with their separate owners.
+
 Task **14.06** now adds [invocation-local deterministic reuse](PROVIDER-INVOCATIONS.md).
 It bounds results and provider pins, preserves exact request/loaded/artifact/configuration
 identities, and rechecks input observations and authorization before returning hits.
 No persistent cache or implicit refresh is introduced. Task 16.01 now enforces
 authoring policies only for explicitly supplied pairs; other task commands remain
-provider-free. See [model validation](MODEL-VALIDATION.md).
+provider-free unless a supported inspection explicitly requests `--resolve-model`. See [model validation](MODEL-VALIDATION.md).
 
 Task **14.05** now connects configuration, selection, reviewed artifacts and workers
 through the [lazy provider resolver](PROVIDER-RESOLUTION.md). It returns exact raw
@@ -48,9 +54,9 @@ project-root-relative and explicit absolute roots, canonical deduplication and
 no-follow ancestor checks. All external candidates remain untrusted. Task **15.03** adds
 [installed entry-point capture](PROVIDER-ENTRY-POINTS.md): active-interpreter
 registrations, duplicate preservation, distribution/metadata identities and
-scoped absence diagnostics without plugin imports. Stored trust and
-configuration remain 15.04–15.07. There are
-no first-party placeholder implementations or new provider CLI commands.
+scoped absence diagnostics without plugin imports. Tasks 15.04–15.07 now provide
+selection, trust, configuration and administration. There are no first-party
+placeholder implementations; production providers remain separate tasks.
 
 **Status: accepted scope; implementation proceeds through the live tracker.**
 The backlog comprises 11 sequences, 58 implementation items and 11 acceptance
@@ -79,9 +85,10 @@ explicit already-loaded interface validation, with typed result/diagnostic and
 exception classes. Task **14.02** implements strict results and the reply data
 codec; task **14.03** implements the selected-candidate worker protocol.
 Task **14.04** adds [user-bounded limits, cancellation and original-group cleanup](PROVIDER-LIMITS.md). The explicit resolver is implemented by 14.05 over discovery/trust/configuration
-services from 15.01–15.06. Provider-administration CLI remains 15.07.
-The package version remains **0.20.1** pending release qualification; automatic authoring
-validation, model-resolution CLI commands and strict executor checks are not yet available. Individual status and evidence
+services from 15.01–15.06. Provider-administration CLI is implemented by 15.07.
+The package version remains **0.20.1** pending release qualification; explicit
+authoring policies (16.01) and report resolution (16.02) are available. Standalone
+description commands and strict executor checks remain pending. Individual status and evidence
 belong to TASKS and DONE, not a second roadmap database. Existing completion
 history and independent platform requirements remain intact.
 

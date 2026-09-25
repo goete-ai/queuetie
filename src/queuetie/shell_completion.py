@@ -98,6 +98,10 @@ def suggest(words):
             names = [n for n in names if options[n].dest not in forbidden]
         else:
             names = [n for n in names if options[n].dest != 'items']
+        if values.get('id') or command == 'select' and values.get('clear'):
+            names = [n for n in names if options[n].dest != 'resolve_model']
+        if values.get('resolve_model'):
+            names = [n for n in names if options[n].dest not in {'id', 'clear', 'resolve_model'}]
         return sorted(n for n in names if n.startswith(current))
     if command == 'providers':
         if expected is not None and expected.choices:

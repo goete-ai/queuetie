@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 69.
+**Remaining required tasks:** 68.
 **Excluded optional tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -17,16 +17,16 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [16.02](TASKS.md#todo-16-02) — Resolve model descriptions in task context and selection outputs (ready now).
-2. [16.03](TASKS.md#todo-16-03) — Describe standalone specifications without creating a tracker (after earlier forecast work).
-3. [16.04](TASKS.md#todo-16-04) — Check all model requests and optional single-model-unit policy (after earlier forecast work).
-4. [16.05](TASKS.md#todo-16-05) — Complete human presentation filters help and safe shell completion (after earlier forecast work).
-5. [16.06](TASKS.md#todo-16-06) — Finalize stable model CLI envelopes reason codes and exit behavior (after earlier forecast work).
-6. [16.07](TASKS.md#todo-16-07) — Reject stale validation before publication without locking workers (after earlier forecast work).
-7. [16.08](TASKS.md#todo-16-08) — Qualify end-to-end model workflows in source wrapper and wheel (after earlier forecast work).
-8. [G16.1](TASKS.md#todo-g16-1) — Accept model validation and description CLI integration (after earlier forecast work).
-9. [17.01](TASKS.md#todo-17-01) — Specify Codex grammar capability scope and fixtures (ready now).
-10. [17.02](TASKS.md#todo-17-02) — Implement bundled Codex validation and description (after earlier forecast work).
+1. [16.03](TASKS.md#todo-16-03) — Describe standalone specifications without creating a tracker (ready now).
+2. [16.04](TASKS.md#todo-16-04) — Check all model requests and optional single-model-unit policy (after earlier forecast work).
+3. [16.05](TASKS.md#todo-16-05) — Complete human presentation filters help and safe shell completion (after earlier forecast work).
+4. [16.06](TASKS.md#todo-16-06) — Finalize stable model CLI envelopes reason codes and exit behavior (after earlier forecast work).
+5. [16.07](TASKS.md#todo-16-07) — Reject stale validation before publication without locking workers (after earlier forecast work).
+6. [16.08](TASKS.md#todo-16-08) — Qualify end-to-end model workflows in source wrapper and wheel (after earlier forecast work).
+7. [G16.1](TASKS.md#todo-g16-1) — Accept model validation and description CLI integration (after earlier forecast work).
+8. [17.01](TASKS.md#todo-17-01) — Specify Codex grammar capability scope and fixtures (ready now).
+9. [17.02](TASKS.md#todo-17-02) — Implement bundled Codex validation and description (after earlier forecast work).
+10. [17.03](TASKS.md#todo-17-03) — Qualify Codex plugin errors examples and installed use (after earlier forecast work).
 
 ## Deferrals
 
@@ -135,9 +135,8 @@ No remaining items.
 
 ### model-cli — Model authoring policies and consumer-facing CLI
 
-1/9 complete.
+2/9 complete.
 
-- [16.02](TASKS.md#todo-16-02) — Resolve model descriptions in task context and selection outputs
 - [16.03](TASKS.md#todo-16-03) — Describe standalone specifications without creating a tracker
 - [16.04](TASKS.md#todo-16-04) — Check all model requests and optional single-model-unit policy
 - [16.05](TASKS.md#todo-16-05) — Complete human presentation filters help and safe shell completion
