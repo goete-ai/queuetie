@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 46.
+**Remaining required tasks:** 45.
 **Excluded optional tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -17,16 +17,16 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [G14.1](TASKS.md#todo-g14-1) — Accept versioned provider runtime and conformance (ready now).
-2. [G15.1](TASKS.md#todo-g15-1) — Accept unconditional bundled discovery and trust policy (ready now).
-3. [16.01](TASKS.md#todo-16-01) — Integrate auto required and skip policies into model authoring (ready now).
-4. [16.02](TASKS.md#todo-16-02) — Resolve model descriptions in task context and selection outputs (after earlier forecast work).
-5. [16.03](TASKS.md#todo-16-03) — Describe standalone specifications without creating a tracker (after earlier forecast work).
-6. [16.04](TASKS.md#todo-16-04) — Check all model requests and optional single-model-unit policy (after earlier forecast work).
-7. [16.05](TASKS.md#todo-16-05) — Complete human presentation filters help and safe shell completion (after earlier forecast work).
-8. [16.06](TASKS.md#todo-16-06) — Finalize stable model CLI envelopes reason codes and exit behavior (after earlier forecast work).
-9. [16.07](TASKS.md#todo-16-07) — Reject stale validation before publication without locking workers (after earlier forecast work).
-10. [16.08](TASKS.md#todo-16-08) — Qualify end-to-end model workflows in source wrapper and wheel (after earlier forecast work).
+1. [G15.1](TASKS.md#todo-g15-1) — Accept unconditional bundled discovery and trust policy (ready now).
+2. [16.01](TASKS.md#todo-16-01) — Integrate auto required and skip policies into model authoring (ready now).
+3. [16.02](TASKS.md#todo-16-02) — Resolve model descriptions in task context and selection outputs (after earlier forecast work).
+4. [16.03](TASKS.md#todo-16-03) — Describe standalone specifications without creating a tracker (after earlier forecast work).
+5. [16.04](TASKS.md#todo-16-04) — Check all model requests and optional single-model-unit policy (after earlier forecast work).
+6. [16.05](TASKS.md#todo-16-05) — Complete human presentation filters help and safe shell completion (after earlier forecast work).
+7. [16.06](TASKS.md#todo-16-06) — Finalize stable model CLI envelopes reason codes and exit behavior (after earlier forecast work).
+8. [16.07](TASKS.md#todo-16-07) — Reject stale validation before publication without locking workers (after earlier forecast work).
+9. [16.08](TASKS.md#todo-16-08) — Qualify end-to-end model workflows in source wrapper and wheel (after earlier forecast work).
+10. [G16.1](TASKS.md#todo-g16-1) — Accept model validation and description CLI integration (after earlier forecast work).
 
 ## Deferrals
 
@@ -123,9 +123,9 @@ No remaining items.
 
 ### provider-runtime — Versioned plugin API and bounded validation runtime
 
-8/9 complete.
+9/9 complete.
 
-- [G14.1](TASKS.md#todo-g14-1) — Accept versioned provider runtime and conformance
+No remaining items.
 
 ### provider-discovery — Always-present bundled discovery and explicit trust
 

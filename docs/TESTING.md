@@ -793,3 +793,14 @@ regression tests; all earlier worker/registry/conformance tests and the complete
 suite remain required. No timing benchmark, live model call, security-sandbox
 claim or unexecuted-platform acceptance is implied. Gates G14.1/G15.1 and task-model
 validation policy integration remain separate work.
+
+
+## Provider runtime acceptance gate
+
+[G14.1](PROVIDER-RUNTIME-ACCEPTANCE.md) maps the eight runtime members to concrete
+regression owners, fixtures and failure boundaries. Its review reconciles actual
+passing case records against the full discovered suite and current input hashes,
+and checks actual source, wrapper and installed-wheel runtime qualification. It
+does not substitute historical counts for current execution or close untested
+platform rows. Full logs, per-case outcomes and the checked crosswalk live under
+`verification/gate-G14.1/`; final-archive results accompany the verified ZIP.

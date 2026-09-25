@@ -81,7 +81,7 @@ grants trust, reads provider source or starts workers. The
 provider administration adapters are implemented by 15.07. Native configuration is now
 implemented by 15.06; persisted trust is implemented by 15.05.
 
-This 15.08 development snapshot supports strict native `model_override`
+This G14.1 development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or
@@ -110,6 +110,13 @@ stays **0.20.1** pending release qualification; the original 0.20.1 release does
 not support these fields or flags. See [gate qualification](verification/gate-G13.1/README.md)
 for delivered scope and actual results; prior evidence retains its original scope.
 
+**G14.1** accepts the completed callable provider runtime and conformance scope
+through an explicit [acceptance crosswalk](docs/PROVIDER-RUNTIME-ACCEPTANCE.md).
+The gate records full-suite results, actual source/wrapper/installed fault checks,
+regression ownership and containment/platform limitations. G15.1, automatic
+task-model validation and production first-party plugins remain separate work.
+See [gate evidence](verification/gate-G14.1/README.md).
+
 Task **14.01** supplies the public [provider SDK](docs/PROVIDER-API.md):
 structural Protocol/result/diagnostic types, separate specification/configuration
 exceptions, and explicit already-loaded interface checks with bound identity and
@@ -127,8 +134,9 @@ explicit caller approval, isolated file/entry-point loading, versioned hello and
 identity acknowledgement, separate binary stdout/stderr capture, strict bound
 replies and typed import/interface/configuration/parse/termination failures.
 No ordinary tracker command loads providers. Task 14.04 extends the initial fixed
-guards with configurable containment and cleanup qualification. Registry,
-stored trust, complete provenance and model-policy CLI integration remain pending.
+guards with configurable containment and cleanup qualification. Registry, stored
+trust and complete provenance are now supplied by groups 14 and 15; automatic
+task-model policy integration remains pending.
 
 Task **15.02** adds [captured user/project file locations](docs/PROVIDER-FILE-LOCATIONS.md):
 XDG/HOME defaults, explicit project-relative and absolute directories, canonical

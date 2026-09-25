@@ -1,5 +1,14 @@
 # Changelog
 
+## Development: gate G14.1
+
+- Accept the completed typed, bounded, lazy provider-runtime and conformance scope
+  with a per-member regression and failure-path crosswalk.
+- Record current full-suite and actual source/wrapper/sdist-built-wheel runtime
+  qualification, preserving prior evidence and honest platform/containment limits.
+- Keep production runtime, tests, fixtures and maintained scripts unchanged; only
+  G14.1 is eligible for completion after verification. Other gates remain separate.
+
 ## Development: task 14.08
 
 - Add a reusable 26-condition hostile runtime corpus with exact typed outcomes,

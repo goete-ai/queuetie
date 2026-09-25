@@ -1466,7 +1466,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-g14-1"></a>
 
-- [ ] **G14.1 — Accept versioned provider runtime and conformance**
+- [x] **G14.1 — Accept versioned provider runtime and conformance**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

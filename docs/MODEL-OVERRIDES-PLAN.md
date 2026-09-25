@@ -508,3 +508,13 @@ regression tests; all earlier worker/registry/conformance tests and the complete
 suite remain required. No timing benchmark, live model call, security-sandbox
 claim or unexecuted-platform acceptance is implied. Gates G14.1/G15.1 and task-model
 validation policy integration remain separate work.
+
+
+## Provider runtime acceptance (G14.1)
+
+[The runtime acceptance crosswalk](PROVIDER-RUNTIME-ACCEPTANCE.md) records the
+accepted 14.01–14.08 contract, continued focused regression owners and integrated
+source/wrapper/installed evidence. Live status belongs to TASKS and DONE; this
+gate does not close G15.1, platform qualification or downstream model-policy and
+first-party plugin work. Exact commands, per-case results and preservation checks
+are retained in `verification/gate-G14.1/` and the adjacent delivery report.
