@@ -1,5 +1,15 @@
 # Changelog
 
+## Development: G15.1 and planning lifecycle backlog
+
+- Record discovery/trust gate acceptance against actual current qualification.
+- Add 26 pending items in four sequences for shared planning dispositions, atomic
+  sequence moves, unplanned intake/review and reversible rejection decisions.
+- Specify no delivery/gate commitment or implementation recommendation off plan,
+  persistent review visibility, explicit reconsideration and preserved reasons.
+- Preserve runtime, tests, initial seed, prior definitions and existing sequences;
+  this backlog update does not implement or complete any new planning feature.
+
 ## Development: gate G14.1
 
 - Accept the completed typed, bounded, lazy provider-runtime and conformance scope

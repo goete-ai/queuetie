@@ -1612,7 +1612,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-g15-1"></a>
 
-- [ ] **G15.1 — Accept unconditional bundled discovery and trust policy**
+- [x] **G15.1 — Accept unconditional bundled discovery and trust policy**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 
@@ -2313,4 +2313,452 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 **Boundaries.** A planned item is not completed work. Do not close unrelated platform tasks 07.01 or G07.1, mark downstream work complete, or claim model execution or live service access.
 
 **Design reference:** [native model overrides and provider plugins](docs/MODEL-OVERRIDES-PLAN.md).
+
+## Sequence planning-dispositions — Planning state and decision-history foundations
+
+<!-- sequence: {"items": ["24.01", "24.02", "24.03", "24.04", "24.05", "24.06", "G24.1"]} -->
+
+Shared native planning-disposition, transition/history, scheduling/gate and inspection foundations. Distinguish commitment from completion, deferral and retirement; public workflows are separately owned.
+
+## Sequence sequence-moves — Atomic sequence moves and associated workflow actions
+
+<!-- sequence: {"items": ["25.01", "25.02", "25.03", "25.04", "25.05", "25.06", "G25.1"]} -->
+
+Atomic move, attach/detach and reorder of existing sequence members, with explicit gate/dependency/selection/planning effects, stable identity and complete proposal/recovery handling.
+
+## Sequence unplanned-items — Unplanned intake and explicit delivery commitments
+
+<!-- sequence: {"items": ["26.01", "26.02", "26.03", "26.04", "26.05", "G26.1"]} -->
+
+No delivery commitment or gate membership; excluded from every implementation recommendation; persistently visible for review until explicitly planned or rejected. Entry and exit are explicit and reversible, not a timer or deferral.
+
+## Sequence rejected-items — Rejection decisions and reversible reconsideration
+
+<!-- sequence: {"items": ["27.01", "27.02", "27.03", "27.04", "27.05", "G27.1"]} -->
+
+Retain features not intended for implementation with explicit reasons and decision history. Support rejection and reconsideration into unplanned review or planned delivery without false completion, deletion or hidden resurrection.
+
+## 24 — Tasks
+
+<a id="todo-24-01"></a>
+
+- [ ] **24.01 — Specify planning dispositions and reversible transition contracts**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Define planned, unplanned and rejected as planning dispositions separate from completion, deferral, optional policy, selection and retirement. Publish a state-transition matrix, storage/CLI contracts and executable contract fixtures before implementing projections.
+
+**Acceptance criteria.** Unplanned has no delivery commitment or effective group/sequence gate membership, never enters implementation recommendations, and stays in an explicit review inventory until planned or rejected. Rejected is a retained decision not to implement, not successful completion or deletion; it can explicitly return to unplanned or planned. Existing items default to planned. Specify direct unplanned/rejected creation, all six changes between distinct dispositions, no-ops, reason/history requirements and completed-task reconciliation. Keep the existing plan command as an advisory forecast; choose nonconflicting authoring syntax. Define gate-object and joint-unit restrictions explicitly.
+
+**Verification.** Include accepted and rejected transition fixtures covering ordinary tasks, gates, completed cycles, deferred/selected tasks, mixed units, incoming dependencies and closed sequences. Review default and ID-only reports for a tracker containing only unplanned/rejected items.
+
+**Boundaries.** Do not represent either new disposition using defer, optional-group exclusion, remove/archive or a synthetic completed checkbox. Identity and organizational placement must not imply a delivery commitment.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-24-02"></a>
+
+- [ ] **24.02 — Store native planning dispositions without losing item identity or evidence**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Extend authoritative task metadata and supported archives/snapshots with one validated planning-disposition representation. Define one authority for the current value, independently of retained decision events.
+
+**Acceptance criteria.** Preserve IDs, aliases, descriptions, model overrides, notes and completion-cycle evidence. Reject unknown values, wrong types and conflicting representations. Absent metadata means planned for existing tasks; serialize a documented canonical form. Parse and round-trip unplanned/rejected records without requiring provider plugins. Make archived and historical records report their actual captured disposition rather than projecting the present. Update semantic comparisons and revision identities; do not confuse disposition changes with prose or completion.
+
+**Verification.** Exercise missing/explicit values, malformed and duplicate metadata, Unicode, CRLF and file modes; snapshot/retire/restore round trips; comparisons, detached results and old records with no disposition. Verify invalid edits publish nothing.
+
+**Boundaries.** No second authoritative task list, regenerated completion history, compatibility-mode proliferation or implicit reassignment of IDs. Public transition commands are completed by their owning later sequences.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-24-03"></a>
+
+- [ ] **24.03 — Implement auditable reversible planning transitions and explicit reconciliation**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Build the shared proposal and publication path for disposition changes, with structured decision history and common previews used by later CLI workflows.
+
+**Acceptance criteria.** Every transition preserves previous reasons and captures old/new state, affected identity and decision evidence separately from successful completion. Rejecting requires a nonblank reason; repeated identical requests are idempotent. Require explicit reconciliation of selection, active waits/deferrals, membership, joint units, incoming dependents and completed cycles. Clear or suspend eligibility-specific state only through named, previewed associated actions; retain its audit history. Re-entry does not silently restore old sequence positions, expired waits or selections. Completed work requires deliberate reopen/affected-gate handling, never rewritten past evidence.
+
+**Verification.** Test all transition directions, same-state retries, changed reasons, fresh and stale revisions, concurrent independent edits, rejected partial batches and interruption at every existing publication boundary. Assert no false DONE completion and no half-applied membership/disposition changes.
+
+**Boundaries.** Use the existing writer/recovery guarantees without claiming multi-file rollback. No silent cascade, arbitrary execution or creation of provider workers.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-24-04"></a>
+
+- [ ] **24.04 — Exclude non-planned work from implementation and effective gate membership**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Derive scheduling and effective delivery scope from planning disposition while keeping organizational identity and review records intact.
+
+**Acceptance criteria.** Unplanned and rejected items are excluded from every implementation forecast, recommendation, next/select path, ID-only recommendation and deferred fallback, including optional overrides, changed priorities and wait expiry. Neither contributes required work to group or sequence gates. Existing planned deferral semantics stay intact. Never satisfy a planned prerequisite by rejecting or unplanning its target: require explicit reconciliation of affected planned dependents or fail. Guard partial joint units and direct gate transitions. Remove inactive sequence order edges only through an explicit complete proposal. Distinguish no planned work from all work implemented, and never auto-complete a gate because its scope was withdrawn.
+
+**Verification.** Run differential tests proving all-planned trackers behave unchanged. Cover dependency diamonds, parents, joint units, implicit group gates, sequence closure, optional groups, dates and commit waits, current selection, forecast limits and trackers with only off-plan items. Assert no automatic promotion or accidental delivery claim.
+
+**Boundaries.** Unplanned is not delayed implementation. Rejected is not a satisfied dependency. Do not erase explicit relationships or closure evidence to make a graph validate.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-24-05"></a>
+
+- [ ] **24.05 — Expose planning and decision state consistently in inspections and history**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Add disposition-aware task, sequence, overview, context, comparison and historical reports, plus review and decision inventories.
+
+**Acceptance criteria.** Expose current disposition independently of completion and blocking status, with stable machine fields and explicit counts of planned, unplanned and rejected items. Keep unplanned work visible in normal overview/review flows until an explicit transition; retain rejected decisions in a discoverable separate inventory, not as outstanding implementation or unplanned review. Provide combinable filters and safely rendered reasons/history. Project only current eligible obligations into delivery views; retain organizational information and raw metadata everywhere appropriate. Preserve deterministic sorting, pagination, full counts, detached JSON and read-only behavior.
+
+**Verification.** Test mixed inventories, no planned tasks, all rejected tasks, filters composed with labels/providers/parents, pagination, removed/historical items, Unicode/control characters and source/wrapper/installed views. Check that ID-only implementation output remains unpolluted.
+
+**Boundaries.** Do not hide records by default so effectively that unplanned work disappears, merge rejected with removed, or persist derived recommendation or provider-validation state.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-24-06"></a>
+
+- [ ] **24.06 — Qualify planning-state foundations and preserve existing workflow behavior**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Qualify the common storage, transition, history, graph and reporting foundations before public feature-specific workflows rely on them.
+
+**Acceptance criteria.** Maintain a checked contract/fixture map covering 24.01–24.05 and actual passing evidence. Qualify provider-free ordinary operations, captured snapshots, previews, stale input, publication failure/recovery and all-planned behavior. Verify withdrawn scope is not interpreted as completed delivery and historical evidence remains truthful. Run the complete regression suite and package-sensitive smoke checks; retain unavailable platform prerequisites as limitations, not passes.
+
+**Verification.** Use one mixed planned/unplanned/rejected fixture plus adversarial dependencies and closed gates. Run real source and installed APIs/available CLI projections, corruption and process-barrier tests, and strict generated-view checks on fresh extraction.
+
+**Boundaries.** This accepts foundations, not the yet-unimplemented public sequence-move, unplan/plan or reject/reconsider commands. Reuse valid focused coverage instead of duplicate broad audits.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-g24-1"></a>
+
+- [ ] **G24.1 — Accept planning state and decision-history foundations**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept the completed implementation members of planning-dispositions with their recorded contracts and regression ownership.
+
+**Acceptance criteria.** Every member in this group meets its acceptance criteria. Record actual commands, results, relevant fixtures, failure paths and supported installation modes. Verify pending new functionality is not represented as completed work. Preserve existing task identities, prior completion/decision history, and the separation of planning disposition from execution, deferral and retirement.
+
+**Verification.** Run the integrated checks for this sequence, all runnable regressions and queuetie check --generated. Check source/wrapper/installed evidence and final extracted artifacts; reuse valid focused evidence rather than inventing placeholder results or duplicate broad audits.
+
+**Boundaries.** Complete only this gate after evidence passes. Do not close unrelated platform/release gates or later sequences, and do not mark rejected/unplanned example features implemented.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+## 25 — Tasks
+
+<a id="todo-25-01"></a>
+
+- [ ] **25.01 — Specify atomic sequence transfers and their associated actions**
+
+<!-- task: {"requires": ["G24.1"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Define a first-class transfer proposal for existing tasks between sequences, into a sequence, out of a sequence and within a sequence, rather than requiring separate detach/add writes.
+
+**Acceptance criteria.** Specify explicit source/destination, insertion point, deterministic batch ordering, omitted versus empty inputs, no-ops, revision checks and stable error codes. Preserve task IDs and distinguish sequence membership from numeric group and organizational parent. Enumerate effective source/destination gate obligations and define permitted explicit scope-transfer/reopen/cancel actions; never silently renumber or infer new gate ownership. Include membership effects of unplanning/rejecting and require explicit planning before inactive items become delivery members. Keep previews and actual execution on one proposal path.
+
+**Verification.** Supply contract examples for move/reorder/attach/detach, aliases, stale source membership, missing destinations, empty sequences, completed prefixes, gates, partial joint units and unplanned/rejected tasks. Check ordinary transfer cannot create two memberships or lose a task.
+
+**Boundaries.** Moving a task is not remove/recreate, task completion or implicit planning. Administrative membership changes must not silently accept or reopen a delivery.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-25-02"></a>
+
+- [ ] **25.02 — Publish multi-sequence membership transfers as one validated generation**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Implement the transfer engine using exact captured identities and localized source edits across every affected sequence.
+
+**Acceptance criteria.** Remove each named member from its validated source and insert it once at the explicit destination position in one proposed TASKS generation. Support ordered batches, attach/detach and reordering without creating an observable intermediate duplicate or unowned transfer. Resolve aliases to stable IDs, check expected membership/revisions, preserve unrelated bytes and sequence descriptions, and regenerate all derived views. Reapplying an identical move is a true no-op; stale assumptions fail rather than moving a different item.
+
+**Verification.** Exercise empty/source-equals-target cases, first/middle/last insertion, duplicate IDs, mixed invalid batches, CRLF, Unicode, modes, unrelated concurrent edits and interruption before/after each publication stage. Verify exact retry and synchronization recovery against existing guarantees.
+
+**Boundaries.** No loop that publishes successful members before a later member fails; no renumbering, deletion/recreation or hidden cleanup of unrelated sequence containers.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-25-03"></a>
+
+- [ ] **25.03 — Validate move effects on order dependencies units and delivery gates**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Validate the complete post-transfer graph and delivery obligations, not independently edited source/destination lists.
+
+**Acceptance criteria.** Recompute adjacency/order edges while preserving explicit requires/after links. Reject cycles, optional-policy violations, duplicate memberships, invalid completed prefixes and partial joint-unit operations. Show the exact affected gates, current selection and downstream completed work. Require an explicit valid affected set for any supported reopen or delivery-scope adjustment; preserve historical closure records. A move must not leave a completed gate silently certifying newly assigned unfinished work or discard a source gate obligation without an explicit decision.
+
+**Verification.** Test cross-sequence diamonds, opposing dependencies, completed source/destination gates, completed members moved across pending prefixes, selected tasks and changed gates during preview. Include sequence membership versus numeric-group identity and no-change all-planned cases.
+
+**Boundaries.** Do not solve validation failures by silently dropping dependencies, expanding scope, resetting completion or choosing a different destination.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-25-04"></a>
+
+- [ ] **25.04 — Compose sequence transfers with explicit lifecycle and selection actions**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Integrate transfer proposals with the shared planning-transition engine and existing selection/reopen/recovery paths.
+
+**Acceptance criteria.** Allow one explicit proposal to perform all required membership, planning-state, selection and permitted gate adjustments, with a complete human/JSON preview. Unplan/reject transitions detach active delivery membership without losing the record. Replanning or reconsidering must explicitly choose a fresh commitment and valid destination rather than silently reviving old positions. Reject incompatible combinations and incomplete affected sets. Preserve decision history and model overrides; all checks use the same captured generation and perform no provider work.
+
+**Verification.** Exercise move plus clear-selection, explicit affected reopen, detach into unplanned/rejected, re-entry into delivery, invalid companion actions, races, retries and failure after each write. Verify unrelated task/decision/selection history is unchanged.
+
+**Boundaries.** Associated actions are opt-in and enumerated. No automatic promotion from unplanned/rejected and no blanket cascade through dependents or gates.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-25-05"></a>
+
+- [ ] **25.05 — Expose safe move commands previews and structured change reports**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Add the contracted public CLI/API workflow for transfers and update completion/help and documentation.
+
+**Acceptance criteria.** Support exact task/alias targeting, ordered batch inputs and explicit insertion options. Return old/new memberships, gate effects, associated actions and unchanged-state/no-op results through the existing JSON envelope. Preview remains read-only; publication validates the same proposal again. Human output escapes unsafe text and never hides affected commitments. Help/completion must not read provider code or mutate the tracker. Keep existing sequence authoring operations valid without suggesting their separate writes are an atomic transfer.
+
+**Verification.** Run actual source, fresh-wrapper and installed-wheel commands for success and every typed failure, plus stdout/stderr purity, editor/revision interactions, static completion, explicit stdin/file input and no task-history loss.
+
+**Boundaries.** Do not overload the existing advisory plan command or invent compatibility aliases without a deliberate public contract.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-25-06"></a>
+
+- [ ] **25.06 — Qualify sequence moves and associated-action recovery end to end**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Qualify one mixed-state transfer workflow across source and packaged installations, with fault and concurrency coverage.
+
+**Acceptance criteria.** Demonstrate cross-sequence move, attach/detach, reorder, batch transfer and explicit accompanying lifecycle/gate actions. Verify preserved identities, notes, model requests, completion/decision history and generated views. Prove invalid proposals write nothing and interrupted successful publications are diagnosable/recoverable without a false delivery claim. Run the full suite, record commands/outcomes, and retain the legacy sequence checks without weakening assertions.
+
+**Verification.** Use real CLI commands, process barriers and publication failure injection; include closed gates, mixed dependency/unit cases and review-state transitions. Check a freshly extracted bundle and strict tracker validation.
+
+**Boundaries.** Do not claim platform support from grammar checks, or close the later unplanned/rejected public-workflow gates through this sequence.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-g25-1"></a>
+
+- [ ] **G25.1 — Accept atomic sequence moves and associated workflow actions**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept the completed implementation members of sequence-moves with their recorded contracts and regression ownership.
+
+**Acceptance criteria.** Every member in this group meets its acceptance criteria. Record actual commands, results, relevant fixtures, failure paths and supported installation modes. Verify pending new functionality is not represented as completed work. Preserve existing task identities, prior completion/decision history, and the separation of planning disposition from execution, deferral and retirement.
+
+**Verification.** Run the integrated checks for this sequence, all runnable regressions and queuetie check --generated. Check source/wrapper/installed evidence and final extracted artifacts; reuse valid focused evidence rather than inventing placeholder results or duplicate broad audits.
+
+**Boundaries.** Complete only this gate after evidence passes. Do not close unrelated platform/release gates or later sequences, and do not mark rejected/unplanned example features implemented.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+## 26 — Tasks
+
+<a id="todo-26-01"></a>
+
+- [ ] **26.01 — Create and capture unplanned work without delivery obligations**
+
+<!-- task: {"requires": ["G25.1"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Expose explicit unplanned creation/import/editing backed by the common planning disposition model.
+
+**Acceptance criteria.** A new unplanned item keeps a stable ID, description, aliases, labels, notes and optional raw model request but has no delivery commitment, implementation-sequence membership or effective group/sequence gate membership. It remains visible for review and never enters recommendations, including force/optional/fallback paths. Keep ordinary creation planned by default. Reject contradictory options such as unplanned creation plus delivery placement unless an explicit transition to planned is requested. Preserve structured errors and bounded file/stdin/editor input.
+
+**Verification.** Exercise standalone capture, numeric groups that already have closed gates, parents, aliases, empty delivery queues, imports and missing provider plugins under source/wrapper/wheel. Verify capture never reopens a gate or fabricates completion.
+
+**Boundaries.** Do not emulate capture by deferring indefinitely, placing items in an optional group, removing them or marking them done.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-26-02"></a>
+
+- [ ] **26.02 — Unplan and explicitly plan existing items with atomic obligation changes**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Expose reversible planned-to-unplanned and unplanned-to-planned actions using the common transition and sequence-transfer proposal paths.
+
+**Acceptance criteria.** Unplanning removes effective delivery/gate membership and excludes every implementation path while preserving history and review visibility. Require explicit handling of selected work, memberships, dependent commitments and completed cycles. Planning is a deliberate fresh commitment: explicitly validate the intended sequence position and gate scope and reconcile rejected/unplanned prerequisites, closed gates and prior waits. Do not auto-restore old memberships, selections or expired deferrals. Support named batches, previews and safe idempotent retries.
+
+**Verification.** Test both directions, repeated commands, whole-unit/partial-unit cases, incoming dependencies, closed gates, stale previews, interrupted publication and concurrent independent changes. Verify a deferred item stays planned until explicitly unplanned, and unplanned work stays unplanned when a timer expires.
+
+**Boundaries.** The existing plan command continues to forecast, not mutate commitment. Never silently change another task to make the requested transition legal.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-26-03"></a>
+
+- [ ] **26.03 — Keep unplanned review visible without polluting delivery recommendations**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Provide a persistent review inventory, overview counts and generated presentation for unplanned work.
+
+**Acceptance criteria.** Default overview clearly surfaces items awaiting review even when no planned work remains. Allow searching/filtering/pagination, notes and detailed raw task metadata without reintroducing implementation order or gate membership. Explicit planning moves the item out of review into delivery; rejection moves it into the decision register, not completed work. Explain no planned recommendation separately from no remaining records or all work completed. Keep review grouping separate from implementation sequences.
+
+**Verification.** Exercise all-unplanned and mixed inventories, labels/providers/parents, large pages, quiet and ID-only output, generated TODO/roadmap sections, historical snapshots and read-only/no-provider guards.
+
+**Boundaries.** No automatic planning due to review, priority changes, dependency references, saved views, group changes or deferral expiry.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-26-04"></a>
+
+- [ ] **26.04 — Preserve unplanned state across editing retirement import and recovery**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Carry unplanned disposition and decision provenance through every existing task lifecycle and interchange path.
+
+**Acceptance criteria.** Description/model/label edits and note operations retain unplanned state. Retirement/removal and restoration preserve the stored disposition; restoration does not imply planning. Imports, clones, snapshots and comparisons retain exact current/historical meanings. Reopen and done keep their execution-cycle semantics: off-plan completion is refused, and old success evidence is not rewritten as a planning decision. Document dormant waits and selected-state handling, including repeat/recovery paths. Preserve literal IDs and aliases across all operations.
+
+**Verification.** Test custom file paths, CRLF/modes, snapshots, retired aliases, complete/reopen reconciliation, publication interruption, concurrent edits and oldest supported missing-field records defaulting to planned.
+
+**Boundaries.** Removal is not an unplanned state transition; a restored unplanned record must not silently enter delivery.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-26-05"></a>
+
+- [ ] **26.05 — Qualify unplanned capture review and commitment workflows**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Run one end-to-end unplanned intake/review/planning workflow, including withdrawal from delivery and subsequent reconsideration.
+
+**Acceptance criteria.** Cover all user invariants with actual CLI results and explicit failure evidence: no delivery commitment or gate membership, no implementation recommendation, persistent review visibility, and reversible entry/exit. Differentially preserve all-planned scheduling and planned deferral behavior. Verify counts and empty-queue semantics, no hidden promotion, no false completed gate and provider-free task operations. Run all runnable tests and document actual platform coverage.
+
+**Verification.** Exercise source, fresh/reused wrapper and an installed wheel from a verified source distribution; include atomic transfers, hostile dependency/closure cases, stale snapshots and interrupted publication. Run strict generated-view checks on fresh extraction.
+
+**Boundaries.** Qualify implemented unplanned behavior only; rejection’s distinct reason/decision workflow has its own subsequent acceptance gate.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-g26-1"></a>
+
+- [ ] **G26.1 — Accept unplanned intake and explicit delivery commitments**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept the completed implementation members of unplanned-items with their recorded contracts and regression ownership.
+
+**Acceptance criteria.** Every member in this group meets its acceptance criteria. Record actual commands, results, relevant fixtures, failure paths and supported installation modes. Verify pending new functionality is not represented as completed work. Preserve existing task identities, prior completion/decision history, and the separation of planning disposition from execution, deferral and retirement.
+
+**Verification.** Run the integrated checks for this sequence, all runnable regressions and queuetie check --generated. Check source/wrapper/installed evidence and final extracted artifacts; reuse valid focused evidence rather than inventing placeholder results or duplicate broad audits.
+
+**Boundaries.** Complete only this gate after evidence passes. Do not close unrelated platform/release gates or later sequences, and do not mark rejected/unplanned example features implemented.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+## 27 — Tasks
+
+<a id="todo-27-01"></a>
+
+- [ ] **27.01 — Reject features with explicit reasons and no implementation commitment**
+
+<!-- task: {"requires": ["G26.1"], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Provide a real rejected planning state and user-facing rejection action, not a spelling of remove, defer or successful completion.
+
+**Acceptance criteria.** Reject planned or unplanned items through an explicit validated transition requiring a nonblank reason. Retain the complete identifiable feature record and an auditable decision event; exclude it from implementation recommendations and effective gate/delivery membership. Reconcile any active sequence, selected work, completed cycle or dependent commitment through explicitly named actions. Support explicit rejected creation with a reason. Reports must never call rejected features implemented or accepted delivery.
+
+**Verification.** Test both source states, missing/blank/Unicode reasons, file/editor inputs, idempotent repeats, changed decision notes, closed gates, partial units, dependent planned work and unknown aliases. Verify no partial writes or false DONE record.
+
+**Boundaries.** Reason edits and rejection history are decisions, not evidence that implementation ran. An item remains inspectable until separately retired.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-27-02"></a>
+
+- [ ] **27.02 — Reconsider rejected items into unplanned or explicitly planned work**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Expose reversible rejected-to-unplanned and rejected-to-planned transitions while preserving earlier decisions.
+
+**Acceptance criteria.** Reconsidering into unplanned restores review visibility without any delivery/gate commitment or recommendation. Reconsidering into planned requires explicit fresh scope/placement and all dependency, gate, unit and selection checks. Retain every earlier rejection reason and record the reconsideration context instead of erasing history. Do not reuse stale sequence positions, active holds or prior completion receipts. Make repeated equivalent transitions safe and reject conflicting requests before publication.
+
+**Verification.** Exercise rejected-to-unplanned-to-planned, rejected-to-planned directly, repeated rejection/reconsideration cycles, retired/restored items, changed targets, explicit accompanying moves and batch failures. Verify late configuration/source changes cannot publish stale decisions.
+
+**Boundaries.** Restore, reopen, note edits and ordinary inspection do not implicitly reconsider a rejected feature. Reconsideration never grants provider trust or starts execution.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-27-03"></a>
+
+- [ ] **27.03 — Expose rejected decisions and reasons as a separate searchable register**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Add rejected inventories, counts, filters, contextual links and chronological decision inspection.
+
+**Acceptance criteria.** Show the current rejection reason and full retained decision/reconsideration history, including snapshots after multiple cycles. Make rejected features discoverable without presenting them as unplanned review, pending implementation or completed delivery. Compose search and pagination with existing IDs, aliases, labels, parents, model providers and history modes. Generate safe human and detached JSON output with stable error/field contracts and correct empty-view summaries.
+
+**Verification.** Test all-rejected projects, mixed dispositions, pagination/counts, changing current reasons, restored archived decisions, Unicode/control characters, ID-only output and read-only/provider-free guards.
+
+**Boundaries.** No deletion of rationale on reconsideration, hidden merging of rejected and removed inventories, or automatic resurfacing into recommendations.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-27-04"></a>
+
+- [ ] **27.04 — Integrate rejected decisions with archives comparisons edits and recovery**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Carry rejected state and its evidence through existing editing, completion-cycle and archival boundaries.
+
+**Acceptance criteria.** Ordinary metadata edits retain rejection. Removal/restore preserves rejection and historical reasons, does not plan the item and never reuses its identity. Comparisons and snapshots distinguish current disposition changes from completion or prose changes. Reopening a past implementation cycle cannot silently reverse a decision. Validate current-state/history agreement, detect damaged or mismatched decision receipts, and recover interrupted transitions with the existing durability model. Preserve all original completion and model metadata.
+
+**Verification.** Exercise real custom-path projects, completed-then-rejected features with explicit reopen reconciliation, archives, cloned snapshots, conflicting concurrent actions, corruption, file-mode/CRLF preservation and every publication failure boundary.
+
+**Boundaries.** Do not retrofit historical successful completion as rejection, forge new success evidence, or claim a multi-file transaction beyond current publication guarantees.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-27-05"></a>
+
+- [ ] **27.05 — Qualify the complete move unplanned and rejected lifecycle**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Qualify all three requested workflows together and publish the user-facing lifecycle guide.
+
+**Acceptance criteria.** Run a single scenario spanning planned moves, withdrawal to unplanned review, explicit rejection, reconsideration to review, fresh planning/placement, completion and historical inspection. Verify both directions between unplanned/planned and rejected states; no delivery/gate membership off plan; no recommendation or automatic resurrection; visible review versus retained rejected decisions; and no identity/evidence loss. Include public CLI help/JSON, source/wrapper/wheel packaging and full-suite regression evidence. Map each requirement to actual passing tests.
+
+**Verification.** Use real process barriers and fault injection for multi-sequence/state changes, invalid dependent commitments, closed gates and mixed units. Verify exact artifact extraction, generated views and unchanged unrelated history. Include all-planned differential behavior and no-planned-work summaries.
+
+**Boundaries.** Passing this feature gate does not close unrelated platform/release tasks or claim unsupported modes. Keep unavailable prerequisites explicit and preserve every existing regression assertion.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
+
+<a id="todo-g27-1"></a>
+
+- [ ] **G27.1 — Accept rejection decisions and reversible reconsideration**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
+
+**Scope.** Accept the completed implementation members of rejected-items with their recorded contracts and regression ownership.
+
+**Acceptance criteria.** Every member in this group meets its acceptance criteria. Record actual commands, results, relevant fixtures, failure paths and supported installation modes. Verify pending new functionality is not represented as completed work. Preserve existing task identities, prior completion/decision history, and the separation of planning disposition from execution, deferral and retirement.
+
+**Verification.** Run the integrated checks for this sequence, all runnable regressions and queuetie check --generated. Check source/wrapper/installed evidence and final extracted artifacts; reuse valid focused evidence rather than inventing placeholder results or duplicate broad audits.
+
+**Boundaries.** Complete only this gate after evidence passes. Do not close unrelated platform/release gates or later sequences, and do not mark rejected/unplanned example features implemented.
+
+**Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
 

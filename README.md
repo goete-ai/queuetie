@@ -81,7 +81,7 @@ grants trust, reads provider source or starts workers. The
 provider administration adapters are implemented by 15.07. Native configuration is now
 implemented by 15.06; persisted trust is implemented by 15.05.
 
-This G14.1 development snapshot supports strict native `model_override`
+This G15.1 / planning-backlog development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or
@@ -113,9 +113,21 @@ for delivered scope and actual results; prior evidence retains its original scop
 **G14.1** accepts the completed callable provider runtime and conformance scope
 through an explicit [acceptance crosswalk](docs/PROVIDER-RUNTIME-ACCEPTANCE.md).
 The gate records full-suite results, actual source/wrapper/installed fault checks,
-regression ownership and containment/platform limitations. G15.1, automatic
-task-model validation and production first-party plugins remain separate work.
+regression ownership and containment/platform limitations. Automatic task-model
+validation and production first-party plugins remain separate work.
 See [gate evidence](verification/gate-G14.1/README.md).
+
+**G15.1** accepts the implemented discovery, bindings, trust, native configuration
+and administration scope using [the acceptance crosswalk](docs/PROVIDER-DISCOVERY-ACCEPTANCE.md).
+See [current gate evidence](verification/gate-G15.1/README.md).
+
+The [planning lifecycle backlog](docs/PLANNING-LIFECYCLE-PLAN.md) adds **four
+sequences and 26 pending items** (22 implementation tasks and four gates) for
+shared planning-state foundations, atomic sequence moves, unplanned review and
+reversible rejection decisions. These features are **not yet implemented**.
+Unplanned will have no delivery commitment or gate membership and will never be
+recommended for implementation; rejected will retain decisions not to implement.
+Both will support explicit entry and exit, independently of deferral and removal.
 
 Task **14.01** supplies the public [provider SDK](docs/PROVIDER-API.md):
 structural Protocol/result/diagnostic types, separate specification/configuration

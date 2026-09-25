@@ -518,3 +518,12 @@ source/wrapper/installed evidence. Live status belongs to TASKS and DONE; this
 gate does not close G15.1, platform qualification or downstream model-policy and
 first-party plugin work. Exact commands, per-case results and preservation checks
 are retained in `verification/gate-G14.1/` and the adjacent delivery report.
+
+
+## Discovery acceptance (G15.1)
+
+The [discovery acceptance crosswalk](PROVIDER-DISCOVERY-ACCEPTANCE.md) records
+15.01–15.08 regression ownership and real installation evidence. Live status is
+in TASKS/DONE. New sequence moves and planning dispositions have a separate
+[future-work plan](PLANNING-LIFECYCLE-PLAN.md); their items remain pending and do
+not change the provider-runtime contract or implement automatic model policies.

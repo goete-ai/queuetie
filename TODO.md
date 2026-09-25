@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 45.
+**Remaining required tasks:** 70.
 **Excluded optional tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -17,16 +17,16 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [G15.1](TASKS.md#todo-g15-1) — Accept unconditional bundled discovery and trust policy (ready now).
-2. [16.01](TASKS.md#todo-16-01) — Integrate auto required and skip policies into model authoring (ready now).
-3. [16.02](TASKS.md#todo-16-02) — Resolve model descriptions in task context and selection outputs (after earlier forecast work).
-4. [16.03](TASKS.md#todo-16-03) — Describe standalone specifications without creating a tracker (after earlier forecast work).
-5. [16.04](TASKS.md#todo-16-04) — Check all model requests and optional single-model-unit policy (after earlier forecast work).
-6. [16.05](TASKS.md#todo-16-05) — Complete human presentation filters help and safe shell completion (after earlier forecast work).
-7. [16.06](TASKS.md#todo-16-06) — Finalize stable model CLI envelopes reason codes and exit behavior (after earlier forecast work).
-8. [16.07](TASKS.md#todo-16-07) — Reject stale validation before publication without locking workers (after earlier forecast work).
-9. [16.08](TASKS.md#todo-16-08) — Qualify end-to-end model workflows in source wrapper and wheel (after earlier forecast work).
-10. [G16.1](TASKS.md#todo-g16-1) — Accept model validation and description CLI integration (after earlier forecast work).
+1. [16.01](TASKS.md#todo-16-01) — Integrate auto required and skip policies into model authoring (ready now).
+2. [16.02](TASKS.md#todo-16-02) — Resolve model descriptions in task context and selection outputs (after earlier forecast work).
+3. [16.03](TASKS.md#todo-16-03) — Describe standalone specifications without creating a tracker (after earlier forecast work).
+4. [16.04](TASKS.md#todo-16-04) — Check all model requests and optional single-model-unit policy (after earlier forecast work).
+5. [16.05](TASKS.md#todo-16-05) — Complete human presentation filters help and safe shell completion (after earlier forecast work).
+6. [16.06](TASKS.md#todo-16-06) — Finalize stable model CLI envelopes reason codes and exit behavior (after earlier forecast work).
+7. [16.07](TASKS.md#todo-16-07) — Reject stale validation before publication without locking workers (after earlier forecast work).
+8. [16.08](TASKS.md#todo-16-08) — Qualify end-to-end model workflows in source wrapper and wheel (after earlier forecast work).
+9. [G16.1](TASKS.md#todo-g16-1) — Accept model validation and description CLI integration (after earlier forecast work).
+10. [17.01](TASKS.md#todo-17-01) — Specify Codex grammar capability scope and fixtures (ready now).
 
 ## Deferrals
 
@@ -129,9 +129,9 @@ No remaining items.
 
 ### provider-discovery — Always-present bundled discovery and explicit trust
 
-8/9 complete.
+9/9 complete.
 
-- [G15.1](TASKS.md#todo-g15-1) — Accept unconditional bundled discovery and trust policy
+No remaining items.
 
 ### model-cli — Model authoring policies and consumer-facing CLI
 
@@ -214,6 +214,52 @@ No remaining items.
 - [23.04](TASKS.md#todo-23-04) — Build and verify the exact complete model-provider release bundle
 - [23.05](TASKS.md#todo-23-05) — Reconcile final evidence documentation and task closure
 - [G23.1](TASKS.md#todo-g23-1) — Accept the native model/provider feature release
+
+### planning-dispositions — Planning state and decision-history foundations
+
+0/7 complete.
+
+- [24.01](TASKS.md#todo-24-01) — Specify planning dispositions and reversible transition contracts
+- [24.02](TASKS.md#todo-24-02) — Store native planning dispositions without losing item identity or evidence
+- [24.03](TASKS.md#todo-24-03) — Implement auditable reversible planning transitions and explicit reconciliation
+- [24.04](TASKS.md#todo-24-04) — Exclude non-planned work from implementation and effective gate membership
+- [24.05](TASKS.md#todo-24-05) — Expose planning and decision state consistently in inspections and history
+- [24.06](TASKS.md#todo-24-06) — Qualify planning-state foundations and preserve existing workflow behavior
+- [G24.1](TASKS.md#todo-g24-1) — Accept planning state and decision-history foundations
+
+### sequence-moves — Atomic sequence moves and associated workflow actions
+
+0/7 complete.
+
+- [25.01](TASKS.md#todo-25-01) — Specify atomic sequence transfers and their associated actions
+- [25.02](TASKS.md#todo-25-02) — Publish multi-sequence membership transfers as one validated generation
+- [25.03](TASKS.md#todo-25-03) — Validate move effects on order dependencies units and delivery gates
+- [25.04](TASKS.md#todo-25-04) — Compose sequence transfers with explicit lifecycle and selection actions
+- [25.05](TASKS.md#todo-25-05) — Expose safe move commands previews and structured change reports
+- [25.06](TASKS.md#todo-25-06) — Qualify sequence moves and associated-action recovery end to end
+- [G25.1](TASKS.md#todo-g25-1) — Accept atomic sequence moves and associated workflow actions
+
+### unplanned-items — Unplanned intake and explicit delivery commitments
+
+0/6 complete.
+
+- [26.01](TASKS.md#todo-26-01) — Create and capture unplanned work without delivery obligations
+- [26.02](TASKS.md#todo-26-02) — Unplan and explicitly plan existing items with atomic obligation changes
+- [26.03](TASKS.md#todo-26-03) — Keep unplanned review visible without polluting delivery recommendations
+- [26.04](TASKS.md#todo-26-04) — Preserve unplanned state across editing retirement import and recovery
+- [26.05](TASKS.md#todo-26-05) — Qualify unplanned capture review and commitment workflows
+- [G26.1](TASKS.md#todo-g26-1) — Accept unplanned intake and explicit delivery commitments
+
+### rejected-items — Rejection decisions and reversible reconsideration
+
+0/6 complete.
+
+- [27.01](TASKS.md#todo-27-01) — Reject features with explicit reasons and no implementation commitment
+- [27.02](TASKS.md#todo-27-02) — Reconsider rejected items into unplanned or explicitly planned work
+- [27.03](TASKS.md#todo-27-03) — Expose rejected decisions and reasons as a separate searchable register
+- [27.04](TASKS.md#todo-27-04) — Integrate rejected decisions with archives comparisons edits and recovery
+- [27.05](TASKS.md#todo-27-05) — Qualify the complete move unplanned and rejected lifecycle
+- [G27.1](TASKS.md#todo-g27-1) — Accept rejection decisions and reversible reconsideration
 
 
 ## Organizational hierarchy

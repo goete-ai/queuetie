@@ -804,3 +804,16 @@ and checks actual source, wrapper and installed-wheel runtime qualification. It
 does not substitute historical counts for current execution or close untested
 platform rows. Full logs, per-case outcomes and the checked crosswalk live under
 `verification/gate-G14.1/`; final-archive results accompany the verified ZIP.
+
+
+## Discovery acceptance and planning backlog update
+
+[G15.1](PROVIDER-DISCOVERY-ACCEPTANCE.md) links each discovery/trust member to
+maintained tests and the actual five-installation scenario. Current source-suite
+case identities, fixture/source hashes and command outcomes are recorded under
+`verification/gate-G15.1/`. The separately requested future-work catalogue is
+recorded in `verification/planning-backlog/`; it verifies creation through public
+commands, exact new memberships/dependencies, all-new-pending state and preservation
+of previous definitions, history and policy. The [planning design](PLANNING-LIFECYCLE-PLAN.md)
+is an implementation plan, not a tested runtime capability. Final-archive checks
+are described with their actual scope in the adjacent delivery report.
