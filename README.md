@@ -30,6 +30,13 @@ macOS rows have not run here; a configured CI matrix is not a passing result.
 Task 07.01 and final release gate G07.1 remain pending. Optional Group 90 is not
 part of required acceptance.
 
+
+The task-16.06 development snapshot finalizes the existing
+[version-1 model CLI contract](docs/CLI-CONTRACT.md#finalized-model-cli-contract-1606):
+complete policy failure reports, distinct typed provider failure codes, consistent
+command identity, exit 130 on host interruption and quiet exit 0 on closed pipes.
+The package version remains 0.20.1; this adds no compatibility output mode.
+
 ## Native model overrides and provider development
 
 The accepted backlog contains **11 sequences and 69 items** (58 implementation

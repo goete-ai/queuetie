@@ -13,7 +13,7 @@ from .removal import remove_tasks
 from .sequence_ops import change_sequence
 from .tracker import Tracker
 from .deferrals import wait_label, record_label
-from .contract import JSONArgumentParser, report_error, success, wants_json, write_json
+from .contract import JSONArgumentParser, error_exit_code, report_error, success, wants_json, write_json
 from .model_presentation import (model_text, model_indicator, display_definition, display_diff,
                                  unit_model_text, unit_model_indicator)
 
@@ -619,9 +619,10 @@ def _human_preview(result):
     print('Applying later revalidates the current project; this preview is not a reservation.')
 
 
-def _run(argv=None):
+def _run(argv=None, *, parser=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    parser = build_parser(json_mode=wants_json(argv))
+    if parser is None:
+        parser = build_parser(json_mode=wants_json(argv))
     args = parser.parse_args(argv)
     parser.command = args.command
     command = args.command
@@ -956,7 +957,7 @@ def _run(argv=None):
     except (TaskError, OSError, UnicodeError) as error:
         if draft is not None:
             error = draft.retained_error(error)
-        code = 130 if getattr(error, 'code', None) == 'interrupted' else 2
+        code = error_exit_code(error)
         report_error(command, error, json_mode=args.json, exit_code=code)
         if not args.json and getattr(error, 'details', {}).get('check', {}).get('model_check'):
             from .model_checks import human_model_check
@@ -975,16 +976,40 @@ def _run(argv=None):
 def main(argv=None):
     """Canonical entrypoint, including buffered output and argparse exits."""
     from .contract import flush_output
+    argv = list(sys.argv[1:] if argv is None else argv)
+    json_mode = wants_json(argv)
     code = 0
+    parser_exit = None
+    parser = None
     try:
-        code = _run(argv)
+        parser = build_parser(json_mode=json_mode)
+        code = _run(argv, parser=parser)
     except BrokenPipeError:
         # This also covers parser and error-reporting writes outside _run's
         # ordinary workflow handler. Never retry or undo an accepted mutation.
         pass
-    finally:
-        broken = flush_output()
-    return 0 if broken else code
+    except KeyboardInterrupt:
+        # Cover parser setup, validation and lazy adapter imports too. Before a
+        # verb has actually been parsed its identity is unknown, never guessed
+        # from raw tokens that could be argument values.
+        error = TaskError('Interrupted; inspect task and provider trust state before retrying.', code='interrupted')
+        code = 130
+        try:
+            report_error(None if parser is None else parser.command, error,
+                         json_mode=json_mode, exit_code=code)
+        except BrokenPipeError:
+            code = 0
+    except SystemExit as error:
+        # Keep argparse's in-process help/usage exit behavior, but allow a late
+        # EPIPE on its buffered stderr/stdout to use the same quiet pipe exit as
+        # dispatched commands, rather than an unhandled exit or teardown 120.
+        parser_exit = error
+    broken = flush_output()
+    if broken:
+        return 0
+    if parser_exit is not None:
+        raise parser_exit
+    return code
 
 
 if __name__ == '__main__':

@@ -546,5 +546,6 @@ not change the provider-runtime contract or implement automatic model policies.
 and exact candidate-ID suggestions, existing inventory filters/compact/full views,
 help and status documentation, safe diagnostics and standalone spec-file completion.
 Help/version/static completion remain discovery-free; dynamic suggestions never
-execute plugins or authorize them. CLI-envelope finalization (16.06), stale-input
-publication work (16.07) and later release/platform gates remain separate.
+execute plugins or authorize them. The [CLI contract](CLI-CONTRACT.md#finalized-model-cli-contract-1606)
+finalizes model envelopes, typed codes, streams, interrupts and pipes in 16.06.
+Stale-input publication work (16.07) and later release/platform gates remain separate.

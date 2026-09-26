@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "error_codes": [
+    "conflict",
+    "interrupted",
+    "invalid_arguments",
+    "invalid_data",
+    "io_error",
+    "model_validation_failed",
+    "provider_artifact_failed",
+    "provider_configuration_failed",
+    "provider_plugin_failed",
+    "provider_selection_failed",
+    "provider_trust_failed",
+    "recovery_pending",
+    "unknown_identity",
+    "unmet_prerequisites"
+  ],
+  "resolution_reasons": {
+    "not_applicable": [
+      "no_override"
+    ],
+    "unchecked": [
+      "not_requested",
+      "validation_skipped"
+    ],
+    "valid": [
+      null
+    ],
+    "unvalidated": [
+      "provider_disabled",
+      "provider_missing",
+      "provider_untrusted"
+    ],
+    "invalid": [
+      "invalid_model_spec"
+    ],
+    "plugin_error": [
+      "configuration_changed",
+      "import_failed",
+      "invalid_plugin_interface",
+      "invalid_plugin_result",
+      "invalid_provider_config",
+      "invocation_changed",
+      "invocation_limit",
+      "missing_dependency",
+      "plugin_exception",
+      "provider_ambiguous",
+      "provider_artifact_error",
+      "provider_discovery_failed",
+      "provider_execution_error",
+      "provider_identity_mismatch",
+      "provider_selection_failed",
+      "provider_trust_error",
+      "resolution_output_limit",
+      "unsupported_api_version",
+      "worker_cancelled",
+      "worker_input_limit",
+      "worker_output_limit",
+      "worker_protocol_error",
+      "worker_terminated",
+      "worker_timeout"
+    ]
+  },
+  "fields": {
+    "success": [
+      "schema_version",
+      "command",
+      "ok",
+      "exit_code",
+      "data"
+    ],
+    "failure": [
+      "schema_version",
+      "command",
+      "ok",
+      "exit_code",
+      "error"
+    ],
+    "error": [
+      "code",
+      "message",
+      "details"
+    ],
+    "model": [
+      "model_override",
+      "model_resolution"
+    ],
+    "model_resolution": [
+      "status",
+      "reason",
+      "validation_scope",
+      "plugin",
+      "description_schema",
+      "description",
+      "diagnostics",
+      "provenance"
+    ],
+    "model_validation": [
+      "policy",
+      "policy_source",
+      "accepted",
+      "results"
+    ],
+    "model_check": [
+      "result",
+      "scope",
+      "policies",
+      "counts",
+      "tasks",
+      "units",
+      "issues"
+    ],
+    "provider_metadata": [
+      "schema_version",
+      "operation",
+      "metadata_only",
+      "selection_is_preview",
+      "trust_verified",
+      "interpreter",
+      "configuration",
+      "trust_store",
+      "project_root",
+      "discovery",
+      "candidates",
+      "providers",
+      "approvals",
+      "directory_policies"
+    ]
+  }
+}

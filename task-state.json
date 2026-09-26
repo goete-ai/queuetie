@@ -449,6 +449,11 @@
       "task": "16.05",
       "reason": "Implement existing task 16.05: complete safe model presentation, composable inventory filters, metadata-only completion, documentation and regression qualification.",
       "at_commit": null
+    },
+    {
+      "task": "16.06",
+      "reason": "Implement and qualify the single version-1 model CLI contract: typed errors, complete policy reports, stable command identity, interruption and pipe behavior.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1233,6 +1238,14 @@
         "recorded_at": "2026-09-26T02:50:56+00:00",
         "head": null
       }
+    ],
+    "16.06": [
+      {
+        "cycle": "e9ec7371223543ec94b1db89e72a310a",
+        "digest": "19628c133e08d601ad844c0d47ebb62087557b2a22fd85a69f545258f1241232",
+        "recorded_at": "2026-09-26T03:59:32+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -1917,6 +1930,30 @@
       "digest": "04ce1cd4e1f27d8a1607439fe7cd689314fb1e08777524651c78acbce9e4dba9",
       "request_id": null,
       "recorded_at": "2026-09-26T02:44:35+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "ef1efa6024b5406bb0bacac44640bb86",
+      "task": "16.06",
+      "message": "Started from the exact task-16.05 bundle (SHA-256 ad62e43064c265417f60905753de88cb0b8465f80d81337316940e790026bd07). Running the complete unchanged baseline and auditing shared serialization plus model/provider CLI error paths. Work and qualification remain scoped to 16.06; no new tasks or platform claims.\n",
+      "digest": "bbe4ba164446cb6289e20c65d4239a2a27bbdc0c120be38bb4ab47cc5a56b151",
+      "request_id": null,
+      "recorded_at": "2026-09-26T03:42:59+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "dcfdfcf31f9a4211952ee9c0e3197e9d",
+      "task": "16.06",
+      "message": "The exact unchanged baseline passed all 2,059 tests with zero failures/errors/skips. Implemented common model/provider serialization, origin-typed failure categories, parsed command identity for leftover usage errors, consistent typed/early interruption and buffered-parser EPIPE handling. All 39 focused contract tests pass; full source, source/wrapper/wheel and exact-ZIP qualification are still pending. Early new-test fixture errors were corrected without relaxing production validation and their reports are retained.\n",
+      "digest": "f3c642e2b7bd0997ac19257576d8920e14d3da799429a1f24dbbbd350628b239",
+      "request_id": null,
+      "recorded_at": "2026-09-26T03:51:08+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

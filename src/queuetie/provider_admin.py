@@ -17,7 +17,7 @@ import sys
 
 from . import __version__
 from .config import CONFIG_NAME, Config, discover_root
-from .contract import success, failure
+from .contract import error_exit_code, report_error, success, write_json
 from .errors import TaskError
 from .model_overrides import PROVIDER
 from .provider_artifacts import ArtifactError, capture_artifact
@@ -33,8 +33,10 @@ _CANDIDATE = re.compile(r'(bundled|file|entry_point):[0-9a-f]{64}\Z')
 _HEX = re.compile(r'[0-9a-f]{64}\Z')
 
 
-def _error(reason: str, *, category='provider_administration', conflict=False, **details):
-    raise TaskError('Provider operation failed: ' + reason, code='conflict' if conflict else 'invalid_data',
+def _error(reason: str, *, code='invalid_data', category='provider_administration', **details):
+    # Callers assign the category at its originating boundary. Reasons are
+    # machine-readable diagnostics, never text searched for an English keyword.
+    raise TaskError('Provider operation failed: ' + reason, code=code,
                     details={'category': category, 'reason': reason, **details})
 
 
@@ -49,7 +51,7 @@ def _project(args):
         return None
     path = (args.root or discover_root()).resolve()
     if not path.is_dir():
-        _error('project_directory_missing')
+        _error('project_directory_missing', code='invalid_arguments')
     return path if args.root is not None or (path / CONFIG_NAME).exists() or (path / 'TASKS.md').exists() else None
 
 
@@ -168,7 +170,7 @@ class ProviderAdministration:
         matches = [c for c in registry.candidates if c.provider_id == provider and
                    (candidate_id is None or c.candidate_id == candidate_id)]
         if len(matches) != 1:
-            _error('review_requires_one_candidate', candidates=[c.as_dict() for c in matches])
+            _error('review_requires_one_candidate', code='provider_selection_failed', candidates=[c.as_dict() for c in matches])
         artifact = capture_artifact(matches[0], project_root=cfg.file_locations.project_root)
         cfg.assert_current()
         return artifact
@@ -258,11 +260,11 @@ def _operate(args):
                     and pin['artifact']['identity']['candidate_id'] == args.candidate
                     and pin['artifact']['identity']['project_root'] == (str(project) if project is not None else None)]
             if len(keys) != 1:
-                _error('approval_missing')
+                _error('approval_missing', code='provider_trust_failed')
             key = keys[0]
         pin = state['approvals'].get(key)
         if pin is None:
-            _error('approval_missing')
+            _error('approval_missing', code='provider_trust_failed')
         receipt = _report(dict(operation='revoke', scope='pinned_artifact', approval_key=key,
                           artifact=pin['artifact'], trust_store=str(store.directory)))
         receipt['result'] = store.revoke_approval(key, expected_fingerprint=receipt['artifact']['fingerprint'])
@@ -286,7 +288,7 @@ def _operate(args):
     if action == 'approve':
         artifact = admin.review(args.provider, args.candidate)
         if artifact.fingerprint != args.fingerprint:
-            _error('reviewed_fingerprint_changed', conflict=True)
+            _error('reviewed_fingerprint_changed', code='conflict')
         # Validate/size-check the receipt before making a persistent decision.
         receipt = _report(dict(operation='approve', scope='pinned_artifact', artifact=artifact.as_dict(),
                                trust_store=str(store.directory)))
@@ -298,7 +300,8 @@ def _operate(args):
                         timeout=getattr(args, 'timeout', None) or 60.0)
     result['operation'] = action
     if not result['passed']:
-        _error('provider_check_failed' if action == 'check' else 'provider_load_failed', report=result)
+        _error('provider_check_failed' if action == 'check' else 'provider_load_failed',
+               code='provider_plugin_failed', report=result)
     return result
 
 
@@ -323,7 +326,7 @@ def run_cli(args, parser):
     try:
         result = _operate(args)
         if args.json:
-            print(json.dumps(success('providers', result), ensure_ascii=True, allow_nan=False, indent=2))
+            write_json(success('providers', result))
         else:
             _human(result)
         return 0
@@ -333,25 +336,33 @@ def run_cli(args, parser):
     except BrokenPipeError:
         return 0
     except TaskError as caught:
-        error, code = caught, 2
+        error, code = caught, error_exit_code(caught)
     except (ArtifactError, ProviderTrustError, ConformanceInputError, RegistryInputError, ResultBoundaryError) as caught:
+        # Exception *types* select the failure class; their typed reason code
+        # is retained separately. Corpus/host-report structural errors remain
+        # invalid_data rather than pretending a provider was executed.
+        categories = ((ProviderTrustError, 'provider_trust_failed'),
+                      (ArtifactError, 'provider_artifact_failed'),
+                      (RegistryInputError, 'provider_configuration_failed'))
+        category = next((value for kind, value in categories if isinstance(caught, kind)), 'invalid_data')
         reason = caught.code
-        error = TaskError('Provider operation failed: ' + reason,
+        error = TaskError('Provider operation failed: ' + reason, code=category,
                           details={'category': 'provider_administration', 'reason': reason})
         code = 2
     except ProviderSelectionError as caught:
-        error = TaskError('Provider selection failed: ' + caught.code,
+        error = TaskError('Provider selection failed: ' + caught.code, code='provider_selection_failed',
                           details={'category': 'provider_selection', 'reason': caught.code, 'selection': caught.as_dict()})
         code = 2
-    except (OSError, UnicodeError) as caught:
+    except UnicodeError:
+        error = TaskError('Provider input is not valid Unicode.', code='invalid_data',
+                          details={'category': 'provider_administration', 'reason': 'invalid_unicode'})
+        code = 2
+    except OSError:
         error = TaskError('Provider filesystem or output operation failed.', code='io_error',
                           details={'category': 'provider_administration', 'reason': 'io_error'})
         code = 2
-    if args.json:
-        print(json.dumps(failure('providers', error, exit_code=code), ensure_ascii=True,
-                         allow_nan=False, indent=2), file=sys.stderr)
-    else:
-        print('queuetie: ' + json.dumps(str(error), ensure_ascii=True), file=sys.stderr)
+    report_error('providers', error, json_mode=args.json, exit_code=code)
+    if not args.json:
         if error.details:
             print(json.dumps(error.details, ensure_ascii=True, indent=2), file=sys.stderr)
     return code

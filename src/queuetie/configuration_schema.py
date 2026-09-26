@@ -49,7 +49,7 @@ class ProviderConfigurationError(TaskError):
         self.reason = reason
         self.source = source
         super().__init__('provider configuration: ' + reason.replace('_', ' '),
-                         code='conflict' if conflict else 'invalid_data',
+                         code='conflict' if conflict else 'provider_configuration_failed',
                          details={'category': 'provider_configuration', 'reason': reason,
                                   'source': source})
 

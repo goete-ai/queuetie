@@ -76,7 +76,7 @@ assert result.resolution.model_override==pair
 cases.append('selected-semantic-error-distinct-from-structure')
 for change in ({'limits':{'timeout_seconds':9}},{'trust_all':True},{'settings':{'example':{'api_key':'NO-ECHO'}}}):
  try:capture_provider_configuration(project=cfg,environment=env,invocation=change)
- except ProviderConfigurationError as e:assert e.code=='invalid_data' and 'NO-ECHO' not in str(e)
+ except ProviderConfigurationError as e:assert e.code=='provider_configuration_failed' and 'NO-ECHO' not in str(e)
  else:raise AssertionError('unsafe config accepted')
 cases.append('ceilings-and-authority-and-credential-rejection')
 old=capture.settings_fingerprint('example')

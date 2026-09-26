@@ -1,5 +1,25 @@
 # Changelog
 
+## Task 16.06 development snapshot (package version remains 0.20.1)
+
+- Finalize the single version-1 CLI contract; model/provider adapters now use the
+  shared success/error writers and preserve exact raw/resolution/policy reports.
+- Distinguish provider configuration, selection, trust, artifact and plugin
+  failures with origin-typed codes; retain precise reasons, selection/report data,
+  existing conflict categories, and model_validation_failed for policy rejection.
+- Retain the parser-selected canonical command on trailing/nested usage errors,
+  without interpreting command-like option values as a dispatched command.
+- Honor typed and host interruptions consistently (exit 130), including early
+  parsing/adapter validation; keep quiet EPIPE exit 0 on either output stream,
+  including buffered argparse help/error exits, without retrying mutations.
+- Add frozen field/reason snapshots and shared real source/wrapper/sdist-wheel
+  scenarios covering Unicode, binary plugin chatter, complete policy failures,
+  five barrier-based host interruptions and seven closed-pipe cases per mode.
+- Keep scheduling, local provider semantics, trust policy and publication behavior
+  unchanged; stale-input task 16.07 and subsequent acceptance/platform gates remain
+  separate. No compatibility output mode or old-code aliases are introduced.
+
+
 ## Task 16.05 development snapshot (package version remains 0.20.1)
 
 - Complete metadata-only provider-name and candidate-ID completion with native

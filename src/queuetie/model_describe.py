@@ -12,7 +12,7 @@ import re
 import sys
 
 from .config import Config
-from .contract import success, failure
+from .contract import error_exit_code, report_error, success, write_json
 from .errors import TaskError, require
 from .model_inspection import _resolve_rows, human_model_resolutions
 from .model_overrides import SPEC_MAX_UTF8_BYTES, validate_model_override
@@ -79,7 +79,7 @@ def run_cli(args, parser):
             raise TaskError('Required standalone model resolution was unsuccessful.',
                 code='model_validation_failed', details={**result, 'required_status': 'valid'})
         if args.json:
-            print(json.dumps(success('model', result), ensure_ascii=True, allow_nan=False, indent=2))
+            write_json(success('model', result))
         else:
             for line in human_model_resolutions(result):
                 print(line)
@@ -89,14 +89,13 @@ def run_cli(args, parser):
     except BrokenPipeError:
         return 0
     except TaskError as caught:
-        error, code = caught, 2
-    except (OSError, UnicodeError):
+        error, code = caught, error_exit_code(caught)
+    except UnicodeError:
+        error, code = TaskError('Standalone model input is not valid Unicode.', code='invalid_data'), 2
+    except OSError:
         error, code = TaskError('Standalone model input or output failed.', code='io_error'), 2
-    if args.json:
-        print(json.dumps(failure('model', error, exit_code=code), ensure_ascii=True,
-                         allow_nan=False, indent=2), file=sys.stderr)
-    else:
-        print('queuetie: ' + json.dumps(str(error), ensure_ascii=True), file=sys.stderr)
+    report_error('model', error, json_mode=args.json, exit_code=code)
+    if not args.json:
         if error.details.get('model_resolution'):
             for line in human_model_resolutions(error.details):
                 print(line, file=sys.stderr)

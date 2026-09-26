@@ -37,6 +37,16 @@ def failure(command, error, *, exit_code=2):
             'exit_code': exit_code, 'error': {'code': code, 'message': str(error), 'details': details}}
 
 
+def error_exit_code(error):
+    """A typed interruption is a host interruption on every command path.
+
+    A worker's cancellation/timeout is resolution data, not a host signal. Never
+    derive either exit status or category from human/English exception text.
+    """
+    return 130 if isinstance(error, KeyboardInterrupt) or (
+        isinstance(error, TaskError) and error.code == 'interrupted') else 2
+
+
 def report_error(command, error, *, json_mode=False, exit_code=2):
     if json_mode:
         write_json(failure(command, error, exit_code=exit_code), stream=sys.stderr)
@@ -48,6 +58,16 @@ class JSONArgumentParser(argparse.ArgumentParser):
     """Keep argparse's vocabulary/validation; only its error presentation varies."""
     json_mode = False
     command = None
+
+    def parse_known_args(self, args=None, namespace=None):
+        # Root parse_args reports leftover arguments only *after* subcommand
+        # parsing returns. Retain the parser-selected canonical verb for those
+        # errors too; do not scan raw tokens (which may be option values).
+        parsed, extras = super().parse_known_args(args, namespace)
+        selected = getattr(parsed, 'command', None)
+        if selected is not None:
+            self.command = selected
+        return parsed, extras
 
     def error(self, message):
         if not self.json_mode:

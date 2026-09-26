@@ -1710,7 +1710,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-16-06"></a>
 
-- [ ] **16.06 — Finalize stable model CLI envelopes reason codes and exit behavior**
+- [x] **16.06 — Finalize stable model CLI envelopes reason codes and exit behavior**
 
 <!-- task: {"requires": ["16.05"], "after": [], "priority": 100, "unit": null} -->
 

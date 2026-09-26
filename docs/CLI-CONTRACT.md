@@ -12,8 +12,7 @@ document on stderr. Interactive editors retain TTY access when stderr is a termi
 Bootstrap diagnostics precede application startup and are not application errors.
 
 Success has `schema_version: 1`, `command` (canonical verb), `ok: true`,
-`exit_code`, and `data`. Error has the same version, command (nullable for usage
-errors before dispatch), `ok: false`, `exit_code`, and `error` with `code`,
+`exit_code`, and `data`. Error has the same version, command (nullable before a canonical verb has been parsed), `ok: false`, `exit_code`, and `error` with `code`,
 `message`, and `details` (an object, possibly empty). Clients should accept new
 object keys; never interpret English `message` strings as an error category.
 This is the sole JSON format; there is no old-output mode or command-alias dispatcher.
@@ -58,14 +57,19 @@ output is not mixed with either JSON stream. See the complete
 | Code | Meaning |
 | --- | --- |
 | `invalid_arguments` | Parser usage, mutually incompatible modes, or invalid inspection options. |
-| `invalid_data` | Invalid configuration, file contents, metadata, journal, or field value. |
+| `invalid_data` | Invalid ordinary configuration, file contents, metadata, journal, corpus, or field value. Provider settings have the dedicated code below. |
 | `unknown_identity` | A requested or referenced task, sequence or group is absent. |
 | `unmet_prerequisites` | The dependency graph prevents the requested transition. |
 | `conflict` | Duplicate identity, incompatible lifecycle/selection, or changed publication inputs. |
 | `recovery_pending` | A durable unfinished operation must be explicitly recovered. |
 | `io_error` | An expected filesystem, input/output, or subprocess-access failure. |
 | `interrupted` | The user interrupted an operation. |
-| `model_validation_failed` | Explicit model authoring failed the selected validation policy; details retain outcomes. |
+| `model_validation_failed` | Model authoring, strict standalone description, or an explicit catalogue/unit check failed its policy; details retain all outcomes. |
+| `provider_configuration_failed` | Invalid native provider settings, captured user/invocation configuration, or registry inputs. |
+| `provider_selection_failed` | An explicit provider operation could not select its required candidate; retain the typed reason/selection report. |
+| `provider_trust_failed` | An authorization store, record or explicit trust operation failed. |
+| `provider_artifact_failed` | Capturing or verifying a provider artifact failed. |
+| `provider_plugin_failed` | Required provider loading or conformance checking failed; retain the complete report. |
 
 Codes are assigned at the originating validation boundary, never inferred by
 matching English text. Optional-group and deferred/active selection guards are
@@ -393,3 +397,117 @@ line-forging characters. All CLI JSON now uses ASCII escapes, preserving exact
 decoded strings and the existing envelopes, field names, status/reason codes,
 stream placement and exit behavior. This is not a new protocol version or secret
 redaction: specifications and plugin diagnostic text must not contain secrets.
+
+
+## Finalized model CLI contract (16.06)
+
+There is **one** version-1 envelope, shared by task commands, `model describe`,
+and all `providers` actions. All three paths use the same JSON writer and error
+reporter. Success has `data` and no `error`; failure has `error` and no `data`.
+JSON strings use reversible ASCII escaping. Each document has exactly one final
+newline; raw specification newlines remain escaped inside its string, not extra
+stream records. Incidental worker stdout/stderr, binary output and unexpected
+exception messages are captured privately and never replayed into either CLI
+stream. Worker counts/limits/cleanup and permitted structured diagnostics remain
+in the existing results. These diagnostics and raw specifications are not a
+secret-redaction service: never put credentials in them.
+
+### Command identity and field presence
+
+The canonical top-level verb is stable on success and expected failure:
+`status`, `check`, `add`, `edit`, `model`, or `providers`, not a new nested-command
+spelling. Provider success data identifies its action in `data.operation`.
+Standalone description retains exactly the task-compatible `model_override` /
+`model_resolution` structure rather than adding an operation wrapper.
+
+Usage errors retain the canonical verb once argparse has selected it, including
+unknown trailing options reported by the root parser after a nested action.
+Before a verb has been parsed, `command` is null. An option value that happens to
+spell `model` or `providers` is not a selected command. Host interruption during
+argument validation/lazy dispatch also retains the parsed verb. Help/version
+remain the explicit human meta-actions described above.
+
+Field-presence and vocabulary snapshots are in
+`tests/fixtures/model-cli-contract-v1.json`; executable assertions are in
+`tests/test_model_cli_contract.py`. Clients should still accept additional object
+keys. These snapshots do not freeze paths, timestamps, worker PIDs, fingerprints,
+or provider-owned description schemas.
+
+### Failure classification and retained results
+
+The outer error code describes the failing command boundary; nested reasons
+identify its precise cause. Both are assigned from typed validation boundaries,
+exception classes, and machine-readable reason values, never English wording.
+Changing diagnostic text must not change `ok`, `exit_code`, or `error.code`.
+
+| Boundary | Outcome | Complete details |
+| --- | --- | --- |
+| Ordinary raw inspection | Exit 0; requests remain raw; no resolution is requested. | Existing view data; no fabricated interpretation. |
+| `status ... --resolve-model`, non-strict `model describe` | Exit 0, even for invalid/unvalidated/plugin-error resolution data. | Exact pair plus status, reason, identity, description schema/description, diagnostics and host provenance. |
+| `model describe --strict` without a valid result | Exit 2, `model_validation_failed`. | `error.details.model_override`, `model_resolution`, and `required_status: "valid"`. |
+| Rejected `add` / `edit` model policy | Exit 2, `model_validation_failed`. | `error.details.model_validation` contains policy, policy source, acceptance and all grouped task/request results; `publication: "not-started"`. |
+| Failed `check --models`, `--strict-models`, or `--single-model-units` | Exit 2, `model_validation_failed`. | `error.details.check` retains the structural report and complete `model_check`: scopes, policies, counts, tasks, units and ordered issues. |
+| `providers show` for a missing provider | Exit 0, metadata inspection. | Existing provider selection preview. |
+| Required provider load/check cannot select a provider | Exit 2, `provider_selection_failed`. | Typed `reason` and the complete `selection` report where available. Missing, disabled, ambiguous and untrusted selection reasons remain distinct. |
+| Required provider interface or conformance result fails | Exit 2, `provider_plugin_failed`. | `reason` and complete `report`, including actual inspection/conformance and worker observations. |
+
+`check --models` permits unvalidated outcomes with warnings; `--strict-models`
+makes them errors. Absent overrides are `not_applicable` and do not fail strict
+checks. Unit-policy failures are independent of provider interpretation and do
+not globally invalidate scheduling. `auto`/`required`/`skip` authoring policies
+retain their documented acceptance rules; this finalization does not tighten or
+loosen those policies.
+
+Malformed native model input is still `invalid_data`; invalid flag combinations
+are `invalid_arguments`. Invalid provider configuration at the structural/capture
+boundary is `provider_configuration_failed`, retaining `category`, `reason` and
+`source`. A changed captured configuration remains a `conflict`, not an invalid
+specification. Native project structural failures happen before model inspection.
+User configuration/trust failures captured *as resolution data* retain their
+`plugin_error` status/reason; required consumers then fail under
+`model_validation_failed` with those complete results. An authoring configuration
+failure before a policy/result could be captured is a configuration error, not a
+fabricated model-policy report.
+
+For provider administration, malformed/unsafe authorization records and failed
+explicit trust operations use `provider_trust_failed`; artifact capture or
+verification errors use `provider_artifact_failed`; registry input errors use
+`provider_configuration_failed`. Untrusted *selection* remains
+`provider_selection_failed` with `provider_untrusted`/`binding_untrusted` reasons.
+A malformed conformance corpus or over-limit host report is `invalid_data`, with
+a typed reason, not a claim that a plugin rejected a model. Unicode input failures
+use `invalid_data`; filesystem/input/output failures use `io_error`. A changed
+reviewed fingerprint remains `conflict`. No old-code aliases or alternate output
+mode are added for the 0.20.1 development snapshots.
+
+### Interruption and closed pipes
+
+A host `KeyboardInterrupt` or typed `TaskError(code="interrupted")` produces exit
+130 and an `interrupted` error document on stderr, including when it arrives
+during parser setup or adapter validation. Before parsing establishes a verb the
+command is null. Worker cancellation, timeout or termination is instead typed
+resolution/inspection data; it is not silently converted into a host SIGINT or
+classified from a message containing the word "interrupted".
+
+The worker boundary performs its bounded cleanup before propagating an observed
+host interrupt. Completion, selection or authorization already published is not
+rolled back; inspect tracker and trust state before retrying. In particular,
+`select --resolve-model` can have selected work before an inspection is interrupted.
+An interruption during physical stream transmission cannot guarantee a complete
+document already partly delivered to the operating system.
+
+A broken stdout **or stderr** pipe uses the existing quiet exit 0 behavior. This
+includes success output, required-policy errors, parser errors/help, interruption
+reporting and deferred buffered flushes. No replacement error document is emitted
+into the remaining stream, and no command is retried or undone. A caller that
+closed a pipe cannot infer successful validation or publication from this exit;
+it deliberately discarded the result. Non-broken expected failures retain their
+normal exit 2/130. The CLI does not change the process-wide SIGPIPE handler or
+close caller-owned in-process text streams.
+
+The reusable `tests/model_cli_contract_scenario.py` verifies these boundaries with
+local approved synthetic providers, real binary plugin chatter, exact Unicode
+requests, multiple failures, file-barrier SIGINT and closed pipes. It runs from
+copied source, a fresh/reused wrapper, and an isolated wheel built from the source
+distribution. This is focused 16.06 contract qualification, not completion of the
+separate stale-publication task 16.07 or end-to-end integration task 16.08.

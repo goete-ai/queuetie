@@ -183,7 +183,7 @@ Unknown provider option names are not structural errors: only the selected,
 explicitly trusted plugin interprets them. Its `InvalidProviderConfigError`
 becomes `plugin_error / invalid_provider_config`, retaining the raw task request.
 By contrast, malformed native configuration fails before a worker is involved as
-`invalid_data`, with structured `category: provider_configuration`, `source`, and
+`provider_configuration_failed`, with structured `category: provider_configuration`, `source`, and
 `reason` details. A semantically invalid setting for an unrelated provider does
 not get interpreted while another provider runs.
 

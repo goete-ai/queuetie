@@ -910,3 +910,33 @@ cover literal byte-cursor reconstruction and actual Tab-key insertion through a
 Bash pseudo-terminal. This exercises Readline's real equals/colon word splitting,
 quoted roots, escaped filenames and replacement prefixes rather than assuming
 that synthetic COMP_WORDS arrays reproduce interactive behavior.
+
+
+## Finalized model CLI contract (16.06)
+
+`test_model_cli_contract.py` asserts version-1 field/reason snapshots, exact
+stdout/stderr placement and final-newline framing, canonical command identity,
+complete authoring/check/describe failure data, typed provider/config/trust/artifact
+categories, and message-independent classification. It also tests early and typed
+interrupts, buffered parser EPIPE, shared writers and readable escaped human errors.
+The snapshot is `tests/fixtures/model-cli-contract-v1.json`; it freezes field
+presence and machine vocabulary, not dynamic host IDs or arbitrary plugin schemas.
+
+`model_cli_contract_scenario.py` is used by copied-source, fresh/reused-wrapper,
+and installed-wheel acceptance. It runs local reviewed/approved fixtures with
+binary/JSON-looking chatter on both worker streams and unrelated exception text.
+It checks real successful/failed inspection, standalone policies, complete live/
+completed/archived checks, batch authoring, malformed configuration/trust, five
+file-barrier host SIGINT paths and seven closed-pipe paths. No network/provider
+credentials are used, and all read-only commands preserve bytes/modes/mtimes.
+The installed scenario is added to the inherited distribution test; none of its
+existing scenarios or assertions is removed.
+
+The inherited provider-configuration scenario intentionally changes its precise
+non-conflict error expectation from `invalid_data` to the finalized
+`provider_configuration_failed`; its rejection, no-echo and conflict checks remain.
+Other inherited test identities and assertions are retained. Development failures,
+complete per-case reports, installation records and preservation evidence are under
+`verification/task-16.06/`. Final exact-ZIP evidence accompanies the immutable ZIP,
+rather than changing that ZIP after it has been verified. Executed platform scope
+is recorded in those reports; unexecuted gates are not marked complete.

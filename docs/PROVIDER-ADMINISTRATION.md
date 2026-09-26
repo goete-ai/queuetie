@@ -187,7 +187,9 @@ Disabling a bundled implementation belongs to configuration, not external trust.
 JSON uses `command: "providers"` and `data.operation` for the action. One success
 document goes to stdout; expected failures use one error document on stderr with
 empty stdout. Errors retain the existing category (`invalid_arguments`,
-`invalid_data`, `conflict`, `io_error`, or `interrupted`) and stable provider reason
+`invalid_data`, `provider_configuration_failed`, `provider_selection_failed`,
+`provider_trust_failed`, `provider_artifact_failed`, `provider_plugin_failed`,
+`conflict`, `io_error`, or `interrupted`) and stable provider reason
 codes in `error.details`. Selection errors include the structured registry result;
 failed check/load outcomes include their complete report. Recorded revocation can
 lead to a `provider_untrusted` selection error; inspect metadata for the revoked
@@ -229,3 +231,14 @@ authoring-validation enforcement or the five production first-party plugins.
 Their existing tasks remain separate. The worker is fault containment for trusted
 code, not a security sandbox. Supported-platform claims require actual execution;
 Linux evidence does not substitute for macOS or minimum-version qualification.
+
+
+Task 16.06 finalizes these categories in the one [CLI contract](CLI-CONTRACT.md#finalized-model-cli-contract-1606).
+A required failed load/conformance report is `provider_plugin_failed`, while an
+unavailable selection is `provider_selection_failed` with its exact reason and
+selection report. Trust-store operations and artifact capture have distinct typed
+codes; malformed corpus data remains `invalid_data`. Inspection data and model
+policy failure documents are not interchangeable. Expected errors use empty
+stdout and one JSON document on stderr; host interruption is 130 and closed
+stdout/stderr pipes are quiet exit 0, including buffered parser output. No prior
+0.20.1-code alias or alternate envelope is retained.

@@ -641,6 +641,15 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
 
             # 07.02/07.03: the exact newcomer/maintainer examples and all-verb
             # walkthrough also run through the sdist-built installed wheel.
+            # 16.06: identical wire/error/signal/pipe acceptance in the installed wheel.
+            from model_cli_contract_scenario import run_scenario as model_contract_scenario
+            model_contract = model_contract_scenario([command], root / 'model CLI contract acceptance', env=env)
+            self.assertTrue(model_contract['passed'])
+            self.assertTrue(model_contract['worker_chatter_isolated'])
+            self.assertTrue(model_contract['complete_policy_reports'])
+            self.assertEqual(model_contract['interrupt_checks'], 5)
+            self.assertEqual(model_contract['pipe_checks'], 7)
+
             from release_scenario import run_scenario as release_scenario
             self.assertTrue(release_scenario([command], root / 'release acceptance', env=env)['passed'])
             from test_docs import run_examples
