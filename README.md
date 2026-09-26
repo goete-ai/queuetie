@@ -70,17 +70,22 @@ provenance are checked without optional vendor software. **G17.1** records the
 journal record completion; unexecuted platform gates and other provider sequences
 remain separate. No scheduling change or version bump is introduced.
 
-## Planning dispositions: specification increment
+## Planning dispositions: native storage increment
 
-Task **24.01** specifies [planned, unplanned and rejected dispositions](docs/PLANNING-DISPOSITIONS.md),
-with separate [storage/history](docs/PLANNING-DISPOSITION-STORAGE.md) and
-[CLI/report contracts](docs/PLANNING-DISPOSITION-CLI.md), and executable positive/negative
-fixtures. It defines explicit reversible decisions, gate/unit/closed-cycle
-reconciliation, persistent review and truthful empty implementation views.
-**This is a contract, not runtime support:** no disposition field, command,
-scheduling projection or state-schema upgrade is enabled by this increment.
-24.02–24.06 and the later public workflow sequences retain those implementation
-obligations. `plan` remains advisory; package version remains 0.20.1.
+Task **24.02** implements the native `disposition` metadata field specified by
+[24.01](docs/PLANNING-DISPOSITIONS.md): exact `planned`, `unplanned`, or `rejected`,
+with absence meaning planned. Parsing, localized metadata rewrites, semantic
+comparisons, revision guards, snapshots, removal archives and restoration retain
+the value without loading providers. Definition-bearing history shows its own
+captured disposition, not today's live value. See the
+[native storage guide](docs/PLANNING-DISPOSITION-NATIVE.md).
+
+**Storage is not yet a planning workflow.** Decision events and reconciled
+transitions (24.03), eligibility (24.04), and full reporting/filtering (24.05)
+remain later work. Do not use an off-plan field to suppress scheduling in this
+snapshot: scheduling still has its previous behavior. No public disposition
+command or state-schema upgrade is introduced; `edit` cannot bypass the future
+transition contract. Package version remains 0.20.1.
 
 ## Native model overrides and provider development
 

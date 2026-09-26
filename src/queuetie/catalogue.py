@@ -8,6 +8,7 @@ from bisect import bisect_right
 import json
 import re
 from .errors import TaskError, require
+from .dispositions import DEFAULT_DISPOSITION, validate_disposition
 from .labels import normalize_labels
 from .model_overrides import validate_model_override
 from .storage import decode_json
@@ -66,6 +67,11 @@ class Task:
         return self.body[self.description_start - self.start:].strip() if self.description_start >= 0 else ''
 
     @property
+    def disposition(self):
+        """The value captured in this definition, including legacy planned defaults."""
+        return self.metadata.get('disposition', DEFAULT_DISPOSITION)
+
+    @property
     def labels(self):
         return list(self.metadata.get('labels', []))
 
@@ -102,9 +108,11 @@ def validate_metadata(value, *, ident: str = 'task metadata') -> dict:
     The returned top-level mapping is new; existing label/alias normalization
     retains its established behavior without changing a serializer caller.
     """
-    require(isinstance(value, dict) and FIELDS <= set(value) <= FIELDS | {'labels', 'aliases', 'parent', 'model_override'},
-            f'{ident}: metadata fields must be {sorted(FIELDS)} with optional labels, aliases, parent and model_override')
+    require(isinstance(value, dict) and FIELDS <= set(value) <= FIELDS | {'labels', 'aliases', 'parent', 'model_override', 'disposition'},
+            f'{ident}: metadata fields must be {sorted(FIELDS)} with optional labels, aliases, parent, model_override and disposition')
     value = dict(value)
+    if 'disposition' in value:
+        validate_disposition(value['disposition'], name=f'{ident}: disposition')
     if 'model_override' in value:
         validate_model_override(value['model_override'], name=f'{ident}: model_override')
     parent = value.get('parent')
@@ -134,6 +142,10 @@ def serialize_metadata(value, *, ident: str = 'task metadata') -> str:
     captured metadata span, leaving catalogue line endings and prose untouched.
     """
     value = validate_metadata(value, ident=ident)
+    # Only an authored metadata span is canonicalized. Readers preserve explicit
+    # defaults and unrelated source bytes; absence is the single written default.
+    if value.get('disposition') == DEFAULT_DISPOSITION:
+        value.pop('disposition')
     try:
         encoded = json.dumps(value, ensure_ascii=True, allow_nan=False)
     except (TypeError, ValueError, RecursionError) as error:

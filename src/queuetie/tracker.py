@@ -340,6 +340,7 @@ class Tracker:
         require(ident in self.tasks, f'unknown task {ident}', code='unknown_identity')
         task = self.tasks[ident]
         return {'task': ident, 'title': task.title, 'complete': task.done,
+                'disposition': task.disposition,
                 'enabled': self.enabled(ident), 'priority': task.metadata['priority'],
                 'model_override': task.model_override,
                 'parent': task.parent, 'children': list(self.children[ident]), 'depth': self.depths[ident],

@@ -1,10 +1,14 @@
 # Planning dispositions and reversible transitions — contract 24.01
 
-**Status: specified and executable as test fixtures, not implemented as runtime
-planning state.** Task 24.01 freezes this contract before 24.02–24.05 implement
-storage, transitions, scheduling and inspection. Sequences 26 and 27 own public
-authoring workflows. Do not add the examples' new metadata to a production
-tracker running this snapshot. `plan` remains the existing advisory forecast.
+**Status: native metadata storage is implemented by 24.02; the remaining planning
+workflow is still a contract.** The [storage guide](PLANNING-DISPOSITION-NATIVE.md)
+identifies implemented validation, comparison, capture and preservation behavior.
+24.03–24.05 retain transition/history, eligibility and full inspection obligations;
+sequences 26 and 27 own public authoring workflows. The runtime does not yet
+suppress scheduling for off-plan metadata or reconcile planning decisions. Do not
+use such metadata as a production scheduling control. `plan` remains the existing
+advisory forecast. The requirements below specify the completed workflow, not
+features all enabled in this intermediate snapshot.
 
 The normative companion documents are [storage and decision history](PLANNING-DISPOSITION-STORAGE.md)
 and [CLI and report contracts](PLANNING-DISPOSITION-CLI.md). The [original accepted

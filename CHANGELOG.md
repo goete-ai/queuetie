@@ -1,5 +1,21 @@
 # Changelog
 
+## Task 24.02 — native planning-disposition storage (0.20.1 development snapshot)
+
+- Validate one optional TASKS `disposition` field with exact planned/unplanned/
+  rejected values; legacy absence means planned and canonical authored metadata
+  omits that default. Reject malformed/duplicate/unknown/competing representations.
+- Preserve task identity, Unicode/CRLF, permissions, model requests, notes and
+  completion cycles through ordinary edits, snapshots, removal and restoration.
+  Read captured history from its archived definition rather than a live value.
+- Treat distinct dispositions as metadata in comparison/proposals and include
+  them in model-publication revision guards; missing/explicit planned compare
+  equally. Existing byte-bound editor protection remains strict.
+- Add storage, lifecycle, recovery, provider-free, revision and shared source/
+  wrapper/installed-wheel regressions. No decision event schema, reconciled
+  transition command, scheduling projection or full reporting/filter expansion
+  is implemented by this storage-only increment.
+
 ## Task 24.01 — planning-disposition specification (0.20.1 development snapshot)
 
 - Specify separate planned/unplanned/rejected commitment state, reversible

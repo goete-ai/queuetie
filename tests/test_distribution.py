@@ -96,6 +96,7 @@ class DistributionTests(unittest.TestCase):
             wheel, = output.glob('*.whl')
             with zipfile.ZipFile(wheel) as archive:
                 self.assertIn('queuetie/cli.py', archive.namelist())
+                self.assertIn('queuetie/dispositions.py', archive.namelist())
                 self.assertIn('queuetie/shell/queuetie.bash', archive.namelist())
                 self.assertTrue(any(n.endswith('entry_points.txt') for n in archive.namelist()))
                 self.assertFalse(any('fixtures/' in n for n in archive.namelist()))
@@ -701,6 +702,15 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(all(str(environment) in row['guard']['package'] for row in codex_workflow['commands']))
             self.assertTrue(all(str(SOURCE) not in path for row in codex_workflow['commands']
                                 for path in row['guard']['sys_path']))
+
+            # 24.02: native dispositions, captured histories, canonical defaults
+            # and refusals through this exact isolated sdist-built wheel.
+            from disposition_storage_scenario import run_scenario as disposition_scenario
+            dispositions = disposition_scenario([command], root / 'disposition storage acceptance', env=env)
+            self.assertTrue(dispositions['passed'])
+            self.assertTrue(dispositions['captured_disposition_history'])
+            self.assertTrue(dispositions['preserved_notes_and_completion_evidence'])
+            self.assertTrue(dispositions['malformed_input_publishes_nothing'])
 
             from release_scenario import run_scenario as release_scenario
             self.assertTrue(release_scenario([command], root / 'release acceptance', env=env)['passed'])

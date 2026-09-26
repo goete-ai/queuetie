@@ -2079,3 +2079,63 @@ beside the immutable archive after packaging; this source record does not claim
 that later execution in advance.
 <!-- /task-completion: 24.01 cycle=95b323c0d1f2409094ee0c92220b275e 659775b2e2a05e932cab7da8c9621d489244fc6eddb9f4d1ad9413d0f26f7dab -->
 
+<a id="todo-24-02"></a>
+## 24.02 — Store native planning dispositions without losing item identity or evidence
+
+### Completion recorded 2026-09-26T22:34:35+00:00
+
+Canonical task: [24.02](TASKS.md#todo-24-02). Recorded without Git history.
+
+<!-- task-completion: 24.02 cycle=54d1abe9118541ae9d3f641b996187f0 f335eb86f79b3409620d5884ce73ef3f7e0c243f42d27973bdce52c168b75dae -->
+Implemented 24.02 — Store native planning dispositions without losing item identity or evidence.
+
+TASKS metadata now accepts the optional exact planned/unplanned/rejected
+`disposition` field. Missing means planned; canonical authored metadata omits
+that default. Unknown/wrong-type/duplicate/competing representations fail.
+Read-only operations, no-ops and description-only changes do not rewrite an
+explicit default. Unicode, CRLF, file modes, IDs/aliases, descriptions, parent
+edges, raw model requests, notes and completion-cycle evidence are preserved.
+
+Snapshots, archives and removal-history records retain their actual captured
+values. Old captured definitions lacking the field mean planned at that capture;
+no value is invented for historical events that captured no definition. Current
+metadata remains the single authority, with no second state-file map or task list.
+Comparison and proposal differences treat disposition as metadata, not completion
+or prose. Missing/explicit planned are semantically equal. Model-publication
+freshness includes the addressed disposition; stale publication conflicts while
+independent edits can still rebase. Existing raw-byte editor guards are preserved.
+
+The 44 new maintained tests cover validation/canonicalization,
+provider-free reads, semantic comparisons, snapshots/detached results, old and
+repeated archives, notes/completion retention, stale revisions and before/after
+remove/restore failure recovery. One shared CLI scenario runs against source,
+a fresh/reused Bash wrapper and an isolated wheel built from a verified source
+distribution. No inherited tests/assertions are removed.
+
+Fresh unchanged baseline: 2524 tests passed. Updated source:
+2568 tests passed. Focused suite: 44 tests passed. Each
+final suite has zero failures, errors, skips, expected failures or unexpected
+successes, with exact inherited-plus-added case accounting. Qualification ran
+unprivileged on Linux x86_64, Python 3.13.5 and Bash 5.2.37 in an isolated runtime.
+The initial ambient runtime did not load an offline audit hook; its aborted suite
+and failed probe are retained separately, never counted as passing qualification.
+No audit assertion was weakened. Development test-scenario failures were fixed
+before these final runs and are retained separately.
+
+Evidence: [baseline](verification/task-24.02/baseline-isolated/report.json),
+[source](verification/task-24.02/source/report.json),
+[focused](verification/task-24.02/focused-final.json),
+[implementation scope](docs/PLANNING-DISPOSITION-NATIVE.md), and
+[qualification record](verification/task-24.02/README.md).
+
+This completes storage only. State schema 8, decision-event publication and
+reconciliation remain 24.03; scheduling exclusions remain 24.04 and full reporting
+24.05. No public disposition-authoring option, decision event or scheduling change
+is introduced. Do not use off-plan metadata as a production scheduling control
+in this intermediate snapshot. Only 24.02 is completed; later tasks/gates and
+unexecuted platform gates stay open. Package version remains 0.20.1.
+
+Final-ZIP execution is recorded separately after packaging. This source completion
+record does not claim that subsequent execution in advance.
+<!-- /task-completion: 24.02 cycle=54d1abe9118541ae9d3f641b996187f0 f335eb86f79b3409620d5884ce73ef3f7e0c243f42d27973bdce52c168b75dae -->
+

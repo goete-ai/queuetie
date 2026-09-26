@@ -23,11 +23,14 @@ def _field_signature(tracker, ident, fields):
     task = tracker.tasks.get(ident)
     if task is None:
         return None
-    values = {field: getattr(task, field) if field in {'title', 'description'}
+    values = {field: getattr(task, field) if field in {'title', 'description', 'disposition'}
               else task.metadata.get(field) for field in fields}
     # A remove/restore or complete/reopen cycle must not look like an unchanged
     # target merely because the requested field returned to its original value.
-    values.update(complete=task.done,
+    # A disposition change alters the addressed task's planning context even
+    # when the model pair being edited did not change. Missing/explicit planned
+    # remain equivalent; unrelated edits retain their field-scoped behavior.
+    values.update(complete=task.done, disposition=task.disposition,
                   completions=tracker.state.get('completions', {}).get(ident, []),
                   lifecycle=[e for e in tracker.state.get('lifecycle', []) if ident in e['tasks']])
     return json.dumps(values, sort_keys=True, ensure_ascii=True, separators=(',', ':'))

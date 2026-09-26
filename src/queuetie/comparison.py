@@ -4,6 +4,7 @@ from pathlib import Path
 from copy import deepcopy
 from .config import Config, discover_root
 from .errors import TaskError
+from .dispositions import DEFAULT_DISPOSITION
 from .tracker import Tracker, empty_state
 from .snapshots import capture_catalogue
 
@@ -44,8 +45,9 @@ def compare_catalogues(local, path):
     metadata_changes = []
     for ident in shared:
         fields = {}
-        for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent', 'model_override'):
-            default = None if field in ('parent', 'model_override') else []
+        for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent', 'model_override', 'disposition'):
+            default = (DEFAULT_DISPOSITION if field == 'disposition' else
+                       None if field in ('parent', 'model_override') else [])
             left = local.tasks[ident].metadata.get(field, default)
             right = incoming.tasks[ident].metadata.get(field, default)
             if field in ('requires', 'after'):

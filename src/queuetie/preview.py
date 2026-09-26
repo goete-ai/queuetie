@@ -17,7 +17,7 @@ def _record(tracker, ident):
         state = 'done' if task.done else 'pending'
     return {'title': task.title, 'description': task.description,
             **deepcopy(task.metadata), 'labels': task.labels, 'state': state,
-            'model_override': task.model_override,
+            'model_override': task.model_override, 'disposition': task.disposition,
             'sequence': tracker.sequence_membership.get(ident)}
 
 

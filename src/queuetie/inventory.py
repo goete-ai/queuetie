@@ -29,7 +29,7 @@ def item_record(tracker, ident: str) -> dict:
                 'current_complete': None, 'group': task.group, 'gate': task.gate,
                 'parent': task.parent, 'children': [], 'depth': None,
                 'priority': task.metadata['priority'], 'metadata': deepcopy(task.metadata), 'labels': task.labels,
-                'model_override': task.model_override,
+                'model_override': task.model_override, 'disposition': task.disposition,
                 'unit': task.key, 'members': [], 'sequence': None, 'position': None,
                 'optional': task.group in tracker.optional_groups, 'enabled': False,
                 'active': False, 'deferred': False, 'prerequisite_ready': False, 'selectable': False,

@@ -2358,7 +2358,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-24-02"></a>
 
-- [ ] **24.02 — Store native planning dispositions without losing item identity or evidence**
+- [x] **24.02 — Store native planning dispositions without losing item identity or evidence**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

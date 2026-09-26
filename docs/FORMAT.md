@@ -30,7 +30,8 @@ end the preceding task description; ordinary Markdown description headings are
 allowed. Use fenced examples for reserved structural syntax.
 
 The four scheduling metadata fields are required; `labels`, `aliases`, `parent`,
-and `model_override` are optional fields. Other unknown keys and duplicate JSON object keys are rejected.
+`model_override` and `disposition` are optional fields. Other unknown keys and
+duplicate JSON object keys are rejected.
 `aliases` is an ordered list of explicit, unique, case-sensitive alternate task
 tokens; absence or an empty list means no aliases. They must match
 `[A-Za-z0-9][A-Za-z0-9._-]*`, and cannot be canonical IDs, gate-group IDs, or
@@ -63,6 +64,34 @@ valid. [Atomic authoring](MODEL-AUTHORING.md), [lifecycle preservation](MODEL-LI
 and [raw inspection, filtering and comparisons](MODEL-INSPECTION.md) are implemented
 in this development snapshot. Provider validation/resolution and joint-unit model
 aggregation remain later work; see the [executor boundary](MODEL-EXECUTOR-CONTRACT.md).
+
+## Native planning-disposition storage (24.02)
+
+`disposition` accepts exactly `planned`, `unplanned` or `rejected`; absence means
+planned. Null and all other types/values are invalid. Canonical metadata writers
+omit the planned default and retain the other two values. Reads, no-ops,
+description-only edits and unrelated metadata spans are not canonicalization
+requests. The field is independent of the checkbox, aliases, model request and
+prose, and it needs no provider interpretation.
+
+Only captured TASKS metadata owns the current value. Snapshots and exact removal
+blocks retain their own values; restore does not project from current live tasks.
+Task detail and definition-bearing removal-history JSON expose an effective
+`disposition` alongside raw metadata. No value is invented for an event that did
+not capture a definition. A missing field in a captured legacy definition means
+planned as of that capture.
+
+Distinct values are semantic metadata changes; absent and explicit planned are
+equal. Revision guards include the addressed disposition. Existing editor guards
+continue to bind raw bytes, so they can reject a spelling-only change even when a
+semantic comparison is empty.
+
+This is a storage increment, **not** public planning transitions or eligibility.
+State schema 8 and decision consistency belong to 24.03. Scheduling does not yet
+exclude off-plan items (24.04), and comprehensive disposition views/filters belong
+to 24.05. Existing authoring commands do not accept a disposition-change option.
+See [native storage](PLANNING-DISPOSITION-NATIVE.md) and the broader
+[contract](PLANNING-DISPOSITIONS.md).
 
 ## Organizational parentage
 

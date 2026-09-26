@@ -479,6 +479,11 @@
       "task": "24.01",
       "reason": "Implement the explicitly requested independent planning-disposition specification and fixtures; preserve platform deferrals and provider work.",
       "at_commit": null
+    },
+    {
+      "task": "24.02",
+      "reason": "Implement requested task 24.02: native planning-disposition storage and captured archive/snapshot preservation; leave later transitions and scheduling to their tasks.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1335,6 +1340,14 @@
         "recorded_at": "2026-09-26T21:37:21+00:00",
         "head": null
       }
+    ],
+    "24.02": [
+      {
+        "cycle": "54d1abe9118541ae9d3f641b996187f0",
+        "digest": "f335eb86f79b3409620d5884ce73ef3f7e0c243f42d27973bdce52c168b75dae",
+        "recorded_at": "2026-09-26T22:34:35+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -2151,6 +2164,18 @@
       "digest": "b1bf9bae52be47db13221db56a5d0dd02315d574ac1cf7e10cbc516a6228d271",
       "request_id": "task-24.01-contract",
       "recorded_at": "2026-09-26T21:27:44+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "bf263a4f69ce43cd8a58e53b2331be89",
+      "task": "24.02",
+      "message": "Started 24.02 from checksum-verified task-24.01 bundle. Inspecting single-authority metadata validation, canonical serialization, snapshot/history retention, comparisons and revision identities. Public transition commands and decision-event publication remain out of scope.\n",
+      "digest": "5a0ff535393302bd56ec6ce767c4f1bd135316bb281eaf3e3fabaebf0c4996f3",
+      "request_id": null,
+      "recorded_at": "2026-09-26T22:02:17+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,
