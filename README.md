@@ -780,3 +780,13 @@ required; every repeat uses a fresh bounded worker. Metadata-only listing execut
 neither example. These are teaching plugins, not the five planned production
 providers. Task 16.01 now validates explicit model submissions according to policy;
 model-free and explicit-skip operations do not execute providers.
+
+
+### End-to-end model CLI qualification
+
+`python3 -B scripts/verify_model_cli.py --output /tmp/queuetie-model-cli` runs the
+same 103-command local-provider workflow against copied source, a fresh/reused
+wrapper, and an isolated wheel built from a verified source distribution. It
+retains actual outcomes, offline audit controls and unexecuted platform rows.
+See [model CLI qualification](docs/MODEL-CLI-QUALIFICATION.md); first-party provider
+semantics and live services are outside this framework qualification.

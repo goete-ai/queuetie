@@ -459,6 +459,11 @@
       "task": "16.07",
       "reason": "Implement final metadata/artifact/trust freshness checks at model publication; task 16.07.",
       "at_commit": null
+    },
+    {
+      "task": "16.08",
+      "reason": "",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1259,6 +1264,14 @@
         "recorded_at": "2026-09-26T04:47:45+00:00",
         "head": null
       }
+    ],
+    "16.08": [
+      {
+        "cycle": "7c533ce1c7d5432cb1cd67a40f64549d",
+        "digest": "d4735e7d48b7b222b7204f041f4063e6e45c287fdcec4e2e8aa674052bcb5122",
+        "recorded_at": "2026-09-26T05:27:47+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -1979,6 +1992,30 @@
       "digest": "985da56ca46fa5b3de2e55421db7c4e24fad3fd0ec79e2935818eed46d197c9d",
       "request_id": null,
       "recorded_at": "2026-09-26T04:35:25+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "6aa5a039105d4664b6993ae1079467d8",
+      "task": "16.08",
+      "message": "Implementing the existing end-to-end model CLI qualification task. Rechecking supplied task-16.07 baseline; build one reusable offline local-provider scenario across source, a fresh/reused wrapper and an isolated wheel, retaining inherited tests and platform limitations.\n",
+      "digest": "9f214d070b2ebc858ad7e5213f962fc23861ada30c557ed2b95e87054daab0e9",
+      "request_id": null,
+      "recorded_at": "2026-09-26T05:03:42+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "916fef0472c24588ba75b346c19da204",
+      "task": "16.08",
+      "message": "Implemented one continuous 103-command local model CLI lifecycle, 40 assertions, six coordinated concurrency checks and six host guard controls. The same scenario now passes against source, fresh/reused wrapper, and isolated verified-sdist-built wheel (309 CLI commands total); all 44 new focused regression/evidence-runner tests pass. Local synthetic providers only, credentials removed, package index disabled, positively controlled network guards. Starting the exhaustive unchanged-source qualification before completion; G16.1 and unavailable platform/first-party tasks remain open.\n",
+      "digest": "9bb93861b841d506f91ceb0a3cd385740bd321b404749b33ba2c672adde922b8",
+      "request_id": null,
+      "recorded_at": "2026-09-26T05:21:29+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

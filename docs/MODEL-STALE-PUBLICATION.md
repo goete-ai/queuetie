@@ -126,5 +126,5 @@ python3 -B scripts/test.py
 ```
 
 See `verification/task-16.07/` and the separate exact-ZIP report for executed
-qualification, preserved baseline cases and platform limits. Later task 16.08 and
+qualification, preserved baseline cases and platform limits. The [16.08 end-to-end qualifier](MODEL-CLI-QUALIFICATION.md) and
 unexecuted Python/macOS gates remain separate.

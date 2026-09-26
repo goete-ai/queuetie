@@ -1,5 +1,19 @@
 # Changelog
 
+
+## Task 16.08 — end-to-end model CLI qualification
+
+- Added one reusable continuous 103-command workflow spanning standalone
+  description, discovery/trust, model authoring policies, raw/resolved inspection,
+  catalogue-wide checks, publication conflicts and provider-free ordinary work.
+- Added `scripts/verify_model_cli.py` to qualify source, fresh/reused wrapper and
+  isolated sdist-built wheel with audited local execution, credential-free
+  environments, offline installs, exact input/origin checks and retained failures.
+- Added focused full-command and evidence-validation regressions; retained all
+  inherited tests and extended the installed-wheel acceptance scenario.
+- No runtime contract, scheduling behavior, provider semantics or version change.
+  Group/platform gates are separate from this focused qualification.
+
 ## Task 16.07 development snapshot (package version remains 0.20.1)
 
 - Carry immutable host-only validation receipts from unlocked authoring into the

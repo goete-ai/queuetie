@@ -1742,7 +1742,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-16-08"></a>
 
-- [ ] **16.08 — Qualify end-to-end model workflows in source wrapper and wheel**
+- [x] **16.08 — Qualify end-to-end model workflows in source wrapper and wheel**
 
 <!-- task: {"requires": ["16.06", "16.07", "14.07"], "after": [], "priority": 100, "unit": null} -->
 

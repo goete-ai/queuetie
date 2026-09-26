@@ -658,6 +658,16 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(stale['worker_lock_free'])
             self.assertTrue(stale['editor_draft_preserved'])
 
+            # 16.08: the continuous local-provider lifecycle through this exact
+            # sdist-built installed console script, with no source runtime path.
+            from model_cli_workflow_scenario import run_scenario as integrated_scenario, scenario_passed
+            integrated = integrated_scenario([command], root / 'complete model CLI workflow', env=env, python=python)
+            self.assertTrue(scenario_passed(integrated))
+            self.assertEqual(len(integrated['commands']), 103)
+            self.assertEqual(len(integrated['barriers']), 6)
+            self.assertTrue(all(str(environment) in r['guard']['package'] for r in integrated['commands']))
+            self.assertTrue(all(str(SOURCE) not in p for r in integrated['commands'] for p in r['guard']['sys_path']))
+
             from release_scenario import run_scenario as release_scenario
             self.assertTrue(release_scenario([command], root / 'release acceptance', env=env)['passed'])
             from test_docs import run_examples

@@ -940,3 +940,12 @@ complete per-case reports, installation records and preservation evidence are un
 `verification/task-16.06/`. Final exact-ZIP evidence accompanies the immutable ZIP,
 rather than changing that ZIP after it has been verified. Executed platform scope
 is recorded in those reports; unexecuted gates are not marked complete.
+
+
+## End-to-end model CLI integration (16.08)
+
+The maintained `scripts/verify_model_cli.py` runner exercises one continuous
+local-provider lifecycle in source, fresh/reused wrapper and isolated sdist-built
+wheel. See [the qualification contract](MODEL-CLI-QUALIFICATION.md) for commands,
+audited offline boundaries, exact evidence fields and platform limitations. Its
+focused reports do not replace `scripts/test.py` complete-suite qualification.
