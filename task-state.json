@@ -469,6 +469,11 @@
       "task": "G16.1",
       "reason": "Qualify the completed model-cli sequence against its acceptance criteria and exact supplied source.",
       "at_commit": "84f0dc04500c9f0d73fa1edd22a4c9728f9d2f9d"
+    },
+    {
+      "task": "17.01",
+      "reason": "Specify the offline Codex grammar, bounded source-backed capability knowledge, versioned description and executable fixture expectations.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1285,6 +1290,14 @@
         "recorded_at": "2026-09-26T05:57:02+00:00",
         "head": "84f0dc04500c9f0d73fa1edd22a4c9728f9d2f9d"
       }
+    ],
+    "17.01": [
+      {
+        "cycle": "92b85c56ede94d6cb485583900bb8f4f",
+        "digest": "bb0c2941b26dfd3d7cbd9130c45e060bec418d13988f64ce8fcf59b39ae80dd8",
+        "recorded_at": "2026-09-26T07:34:24+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -2042,6 +2055,18 @@
       "request_id": null,
       "recorded_at": "2026-09-26T05:48:10+00:00",
       "head": "84f0dc04500c9f0d73fa1edd22a4c9728f9d2f9d",
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "55b9c8a2718843d59f184c36e6cd7497",
+      "task": "17.01",
+      "message": "Started from checksum- and manifest-verified G16.1 source. Review official model/config documentation with dated and revisioned evidence; define independent contract fixtures and reference tests. No production provider implementation or downstream completion in 17.01. Run inherited full regression suite and new contract checks before completion.\n",
+      "digest": "5bbf9def3aa3c08116bf70c9c4cb7f71e67644f360bd0039ecc81baffd2afdca",
+      "request_id": null,
+      "recorded_at": "2026-09-26T07:07:11+00:00",
+      "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,
       "complete": false

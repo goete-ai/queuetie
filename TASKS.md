@@ -1776,7 +1776,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-17-01"></a>
 
-- [ ] **17.01 — Specify Codex grammar capability scope and fixtures**
+- [x] **17.01 — Specify Codex grammar capability scope and fixtures**
 
 <!-- task: {"requires": ["13.01", "14.01"], "after": [], "priority": 100, "unit": null} -->
 

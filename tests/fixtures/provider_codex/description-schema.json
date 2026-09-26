@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:queuetie:codex:model:v1",
+  "title": "Queuetie Codex description v1",
+  "description": "Offline interpretation only. See PROVIDER-CODEX-GRAMMAR.md for relational invariants and UTF-8 limits.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "queuetie.codex.model.v1"
+    },
+    "provider": {
+      "const": "codex"
+    },
+    "raw_spec": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384
+    },
+    "form": {
+      "type": "string",
+      "enum": [
+        "bare",
+        "object"
+      ]
+    },
+    "requested": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*(?:[/:][A-Za-z0-9][A-Za-z0-9._-]*)*)(?![\\s\\S])"
+        },
+        "model_reasoning_effort": {
+          "type": "string",
+          "pattern": "^(?:[a-z][a-z0-9_-]{0,31})(?![\\s\\S])"
+        },
+        "model_reasoning_summary": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "concise",
+            "detailed",
+            "none"
+          ]
+        },
+        "model_verbosity": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "additionalProperties": false
+    },
+    "omitted": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "model_reasoning_effort",
+          "model_reasoning_summary",
+          "model_verbosity"
+        ]
+      },
+      "uniqueItems": true,
+      "maxItems": 3
+    },
+    "documented_defaults": {
+      "type": "object",
+      "properties": {
+        "model_reasoning_effort": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "pattern": "^(?:[a-z][a-z0-9_-]{0,31})(?![\\s\\S])"
+            },
+            "scope": {
+              "const": "api-model"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "scope",
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "capability_check": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_status": {
+          "type": "string",
+          "enum": [
+            "known",
+            "unknown"
+          ]
+        },
+        "identity_kind": {
+          "type": "string",
+          "enum": [
+            "alias",
+            "snapshot",
+            "named-model",
+            "unverified"
+          ]
+        },
+        "documented_options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "model_reasoning_effort",
+              "model_reasoning_summary",
+              "model_verbosity"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 3
+        },
+        "unverified_options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "model_reasoning_effort",
+              "model_reasoning_summary",
+              "model_verbosity"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 3
+        },
+        "service_verified": {
+          "const": false
+        },
+        "effective_defaults_resolved": {
+          "const": false
+        }
+      },
+      "required": [
+        "revision",
+        "model_status",
+        "identity_kind",
+        "documented_options",
+        "unverified_options",
+        "service_verified",
+        "effective_defaults_resolved"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "provider",
+    "raw_spec",
+    "form",
+    "requested",
+    "omitted",
+    "documented_defaults",
+    "capability_check"
+  ],
+  "additionalProperties": false
+}

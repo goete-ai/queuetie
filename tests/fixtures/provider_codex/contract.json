@@ -1,0 +1,79 @@
+{
+  "fixture_schema": 1,
+  "owner_task": "17.01",
+  "provider_id": "codex",
+  "provider_api_version": 1,
+  "grammar_version": 1,
+  "description_schema": "queuetie.codex.model.v1",
+  "capability_revision": "codex-capabilities-2026-09-26.1",
+  "raw_max_utf8_bytes": 16384,
+  "json_max_depth": 16,
+  "model_max_ascii_bytes": 256,
+  "model_pattern": "[A-Za-z0-9][A-Za-z0-9._-]*(?:[/:][A-Za-z0-9][A-Za-z0-9._-]*)*",
+  "effort_pattern": "[a-z][a-z0-9_-]{0,31}",
+  "outer_whitespace": " \t\r\n",
+  "forms": [
+    "bare",
+    "object"
+  ],
+  "required_keys": [
+    "model"
+  ],
+  "optional_keys": [
+    "model_reasoning_effort",
+    "model_reasoning_summary",
+    "model_verbosity"
+  ],
+  "summary_values": [
+    "auto",
+    "concise",
+    "detailed",
+    "none"
+  ],
+  "verbosity_values": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "config": {
+    "unknown_model_policy": {
+      "type": "string",
+      "enum": [
+        "warn",
+        "reject"
+      ],
+      "default": "warn"
+    }
+  },
+  "warning_codes": [
+    "codex.unknown_model",
+    "codex.unverified_capabilities"
+  ],
+  "model_error_codes": [
+    "codex.spec_type",
+    "codex.spec_unicode",
+    "codex.spec_size",
+    "codex.spec_blank",
+    "codex.invalid_json",
+    "codex.duplicate_option",
+    "codex.object_required",
+    "codex.missing_model",
+    "codex.unknown_option",
+    "codex.option_type",
+    "codex.model_identifier",
+    "codex.effort_syntax",
+    "codex.summary_value",
+    "codex.verbosity_value",
+    "codex.unknown_model",
+    "codex.unsupported_effort"
+  ],
+  "config_error_codes": [
+    "codex.config_type",
+    "codex.unknown_config",
+    "codex.config_value"
+  ],
+  "implicit_alias_resolution": false,
+  "effective_defaults_resolved": false,
+  "runtime_provider_implemented_by": "17.02",
+  "installed_workflows_owned_by": "17.03"
+}

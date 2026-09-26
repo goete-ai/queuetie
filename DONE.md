@@ -1764,3 +1764,86 @@ Read-only gate review validates the actual reports, not only success labels; all
 Only G16.1 is completed. No numbered task, unrelated gate, platform row, first-party provider/integration work or planning-lifecycle item is newly completed; no task definitions or scheduling relationships are changed. Package version remains 0.20.1. Local execution used UID 1000, Linux x86_64, CPython 3.13.5, Bash 5.2.37(1)-release, setuptools 78.1.1 and wheel 0.46.1. Other Python/platform combinations and named CI runners were not executed; 07.01/G07.1 remain open. Local synthetic providers, credential-free environments, offline installation and positively controlled host/fixture network guards establish framework behavior only: no live model/API use, production-provider semantics, arbitrary native-code sandbox, or rollback/atomicity beyond the existing publication/recovery boundaries is claimed. A separate report beside the immutable final ZIP records the actual fresh-extraction verification scope and results.
 <!-- /task-completion: G16.1 cycle=fa6c889f950743c1ae92e552c7605881 ca81d8e94647c03ddab02a2659f57a3f0e46dc21bf20ff40716c11542b18376d -->
 
+<a id="todo-17-01"></a>
+## 17.01 — Specify Codex grammar capability scope and fixtures
+
+### Completion recorded 2026-09-26T07:34:24+00:00
+
+Canonical task: [17.01](TASKS.md#todo-17-01). Recorded without Git history.
+
+<!-- task-completion: 17.01 cycle=92b85c56ede94d6cb485583900bb8f4f bb0c2941b26dfd3d7cbd9130c45e060bec418d13988f64ce8fcf59b39ae80dd8 -->
+Implemented **17.01 — Specify Codex grammar capability scope and fixtures**.
+
+## Delivered
+
+- Added `docs/PROVIDER-CODEX-GRAMMAR.md`: provider-owned bare/strict-JSON syntax,
+  only model/reasoning/summary/verbosity controls, exact raw preservation,
+  rejection of duplicate/unknown keys, wrong types and reviewed unsupported
+  model/effort combinations. The language has explicit Unicode, UTF-8, token,
+  scalar-reservation and deterministic nesting boundaries.
+- Added a primary-source review retrieved 2026-09-26 UTC, with requested/resolved
+  URLs and honest unavailable-revision status. A locally revisioned table has
+  seven exact model identities; no prefix/case/snapshot inference, dynamic
+  refresh, local Codex settings or service availability claims are used.
+- Added description schema `queuetie.codex.model.v1` and independent reference
+  tests. Requested options, omissions and descriptive API defaults remain
+  separate; effective defaults and service verification remain explicitly false.
+  Unknown identities follow explicit warn/reject policy; missing capability
+  evidence is a warning rather than invented support or a silent downgrade.
+- Added 238 raw fixture cases (73 positive, 165 negative), reusable by the future
+  production provider. Host-invalid direct guard cases are explicitly marked.
+  The corpus covers aliases, unknown/future names, malformed JSON, types,
+  duplicates, Unicode, bounds, unsupported known combinations and explicit
+  auto/medium/none versus omission/null.
+
+## Actual verification before completion
+
+- Supplied G16.1 ZIP: CRC, SHA-256 and all 4,654 manifest-listed inputs verified.
+- Clean baseline full suite: **2,181/2,181 passed**.
+- Focused maintained tests: **45/45 passed**.
+- Updated full suite: **2,226/2,226 passed**, with exact case accounting and
+  unchanged maintained inputs during qualification. It contains every inherited
+  case plus exactly the 45 new cases, including inherited source/wrapper and
+  real sdist-built installed-wheel regressions.
+- Both clean full suites and final focused run had zero failures, errors, skips,
+  expected failures and unexpected successes. No inherited application source,
+  tests, scripts or historical evidence were changed or removed.
+- Supplemental installed jsonschema 4.26.0 check: the draft-2020-12 schema is
+  valid; 73 positive descriptions pass and 292 invalid mutations are rejected.
+  This checker is not a runtime or maintained-suite dependency.
+- Native `check --generated --strict-evidence --models --strict-models` passed.
+  The tracker has no model overrides; this check does not qualify a Codex plugin.
+  A real standalone `model describe --provider codex` still reports
+  `unvalidated/provider_missing`, as expected before 17.02.
+- `review_acceptance.py` passed before completion, reconciling process outcomes,
+  log hashes, case sets, source fingerprints and the supplied input manifest.
+
+Evidence: `verification/task-17.01/ACCEPTANCE.md`, `baseline-clean/report.json`,
+`updated/report.json`, `focused-03.json`, `jsonschema.json`,
+`acceptance-before-completion.json`, and `native/` command records.
+
+The first baseline attempt used an unsafe group-writable temporary ancestry;
+its failures are retained with `environment-correction.md`. Tests were rerun
+under private `/tmp` paths without weakening application checks. Two initial
+focused development runs exposed and then resolved a deterministic depth-bound
+issue and incorrect test calls to the existing host envelope. Their original
+outcomes are retained; they are not represented as passing qualification.
+
+Qualification ran unprivileged on Linux x86_64, CPython 3.13.5 and Bash 5.2.37,
+using a clean local venv and offline build tooling. No credentials or live model
+API are required. Actual minimum-Python/macOS platform gates remain open.
+
+## Scope and completion discipline
+
+Only 17.01 is complete. This is the specification/fixture increment: 17.02 still
+owns the production bundled Codex plugin, shipped capability data and worker
+qualification; 17.03 and G17.1 remain open. No scheduling, host CLI contract,
+plugin approval, runtime behavior or package-version change was introduced.
+Package version remains 0.20.1.
+
+Task selection and progress notes used queuetie itself. Completion uses a native
+read-only preview followed by native `done --message-file`, never hand-edited
+checkboxes or journal entries. Archive qualification after packaging is retained
+as accompanying receipts rather than retroactively changing the shipped ZIP.
+<!-- /task-completion: 17.01 cycle=92b85c56ede94d6cb485583900bb8f4f bb0c2941b26dfd3d7cbd9130c45e060bec418d13988f64ce8fcf59b39ae80dd8 -->
+

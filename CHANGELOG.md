@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 17.01 — Codex grammar, capability scope and executable fixtures
+
+- Specify the plugin-owned bare/strict-JSON model language and the documented
+  model reasoning/summary/verbosity subset; reject duplicates, unknown keys,
+  wrong types and unsupported reviewed model/effort combinations.
+- Preserve exact raw text and explicit options, separating omissions and
+  descriptive API defaults from unresolved effective Codex settings.
+- Add a dated primary-source review, bounded revisioned exact-identity table,
+  unknown/partial-capability policy, closed description schema and reusable
+  positive/negative fixtures with an independent test-only reference.
+- Retain all inherited runtime and test behavior. Task 17.02 owns the bundled
+  production plugin and worker validation; downstream/platform gates stay open.
+  No credentials, client-state inference, live model calls or version bump.
+
 ## Gate G16.1 — model validation and description CLI acceptance
 
 - Added the eight-member acceptance crosswalk and current gate evidence for

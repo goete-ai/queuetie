@@ -1,0 +1,143 @@
+{
+  "fixture_schema": 1,
+  "revision": "codex-capabilities-2026-09-26.1",
+  "retrieved_on_utc": "2026-09-26",
+  "match_policy": "exact-case-sensitive-identifier-only",
+  "null_semantics": "not-established; not an unsupported value and not a wildcard claim",
+  "alias_resolution": "none",
+  "models": {
+    "gpt-5.2": {
+      "identity_kind": "alias",
+      "source_ids": [
+        "api-gpt-5.2"
+      ],
+      "effort_values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "effort_source": "api-gpt-5.2",
+      "summary_values": null,
+      "verbosity_values": null,
+      "documented_defaults": {
+        "model_reasoning_effort": {
+          "value": "none",
+          "scope": "api-model",
+          "source": "api-gpt-5.2"
+        }
+      },
+      "capability_scope": "documented API model capability; Codex client/account support is not established"
+    },
+    "gpt-5.2-2025-12-11": {
+      "identity_kind": "snapshot",
+      "source_ids": [
+        "api-gpt-5.2"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "summary_values": null,
+      "verbosity_values": null,
+      "documented_defaults": {},
+      "capability_scope": "documented API model capability; Codex client/account support is not established"
+    },
+    "gpt-5.2-codex": {
+      "identity_kind": "named-model",
+      "source_ids": [
+        "api-gpt-5.2-codex"
+      ],
+      "effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "effort_source": "api-gpt-5.2-codex",
+      "summary_values": null,
+      "verbosity_values": null,
+      "documented_defaults": {},
+      "capability_scope": "documented API model capability; Codex client/account support is not established"
+    },
+    "gpt-5-codex": {
+      "identity_kind": "alias",
+      "source_ids": [
+        "api-gpt-5-codex"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "summary_values": null,
+      "verbosity_values": null,
+      "documented_defaults": {},
+      "capability_scope": "documented API model capability; Codex client/account support is not established"
+    },
+    "gpt-6-astra": {
+      "identity_kind": "named-model",
+      "source_ids": [
+        "api-gpt-6-astra"
+      ],
+      "effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "effort_source": "api-gpt-6-astra",
+      "summary_values": null,
+      "verbosity_values": null,
+      "documented_defaults": {},
+      "capability_scope": "documented API model capability; Codex client/account support is not established"
+    },
+    "gpt-6-sol": {
+      "identity_kind": "named-model",
+      "source_ids": [
+        "api-gpt-6-sol"
+      ],
+      "effort_values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "effort_source": "api-gpt-6-sol",
+      "summary_values": null,
+      "verbosity_values": null,
+      "documented_defaults": {
+        "model_reasoning_effort": {
+          "value": "medium",
+          "scope": "api-model",
+          "source": "api-gpt-6-sol"
+        }
+      },
+      "capability_scope": "documented API model capability; Codex client/account support is not established"
+    },
+    "gpt-6-luna": {
+      "identity_kind": "named-model",
+      "source_ids": [
+        "api-gpt-6-luna"
+      ],
+      "effort_values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "effort_source": "api-gpt-6-luna",
+      "summary_values": null,
+      "verbosity_values": null,
+      "documented_defaults": {
+        "model_reasoning_effort": {
+          "value": "medium",
+          "scope": "api-model",
+          "source": "api-gpt-6-luna"
+        }
+      },
+      "capability_scope": "documented API model capability; Codex client/account support is not established"
+    }
+  }
+}
