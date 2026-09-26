@@ -1758,7 +1758,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-g16-1"></a>
 
-- [ ] **G16.1 — Accept model validation and description CLI integration**
+- [x] **G16.1 — Accept model validation and description CLI integration**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

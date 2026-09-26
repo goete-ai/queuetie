@@ -112,6 +112,9 @@ checks, native tracking receipts, and current environment limitations are retain
 under `verification/task-16.08/` in the task bundle. Exact-ZIP verification is kept
 alongside the immutable ZIP rather than inserted into the artifact it verifies.
 
-Task 16.08 completes this focused integration qualification only. **G16.1**, the
-unexecuted platform gates, and subsequent first-party provider tasks remain open.
-Package version and CLI contracts remain unchanged at **0.20.1**.
+Task 16.08 completes this focused integration qualification only. The separate
+[G16.1 acceptance crosswalk](MODEL-CLI-ACCEPTANCE.md) reviews the complete model-cli
+sequence using this runner and current full-suite evidence; live gate status is
+recorded in TASKS and DONE. Unexecuted platform gates and subsequent first-party
+provider tasks remain open. Package version and CLI contracts remain unchanged
+at **0.20.1**.

@@ -1,5 +1,20 @@
 # Changelog
 
+## Gate G16.1 — model validation and description CLI acceptance
+
+- Added the eight-member acceptance crosswalk and current gate evidence for
+  authoring policies, raw/resolved inspection, standalone description, catalogue
+  checks, safe presentation/completion, typed stream/exit contracts and stale
+  publication rejection with workers outside the writer lock.
+- Qualify the unchanged implementation with the complete maintained suite and
+  continuous source, fresh/reused-wrapper and verified-sdist-built-wheel workflow;
+  retain real failure-path, source-identity and installation receipts.
+- Complete only G16.1 through native queuetie after review and generated/evidence
+  checks. Preserve runtime, tests, fixtures, maintained scripts, previous evidence
+  and downstream work. No new API, provider semantics, scheduling change or
+  version bump; unexecuted platform and first-party provider gates remain open.
+
+
 
 ## Task 16.08 — end-to-end model CLI qualification
 

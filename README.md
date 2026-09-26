@@ -39,6 +39,17 @@ Independent edits and existing recovery behavior are preserved. The existing
 [version-1 CLI contract](docs/CLI-CONTRACT.md#finalized-model-cli-contract-1606)
 and package version 0.20.1 remain unchanged.
 
+## Model CLI acceptance gate
+
+**G16.1** records acceptance of the complete model authoring, inspection,
+standalone description, checking, administration and concurrency-safe validation
+integration through an [eight-member acceptance crosswalk](docs/MODEL-CLI-ACCEPTANCE.md).
+The [gate evidence](verification/gate-G16.1/README.md) records actual full-suite
+and source/fresh-reused-wrapper/sdist-built-wheel execution, failure paths and
+preserved regression ownership. This gate changes no runtime behavior or version;
+first-party providers and unexecuted platform gates remain separate work.
+Live completion is recorded in TASKS and DONE, not inferred from this description.
+
 ## Native model overrides and provider development
 
 The accepted backlog contains **11 sequences and 69 items** (58 implementation
@@ -124,8 +135,8 @@ one guarded public workflow across copied source, fresh wrapper and an isolated
 sdist-built wheel, with preserved regression ownership and recorded commands.
 **G13.1** accepts this native scope with an explicit
 [acceptance crosswalk](docs/MODEL-ACCEPTANCE.md), fresh three-mode qualification
-and whole-suite evidence. Provider validation, strict executor
-checks and first-party plugins remain pending. The package version
+and whole-suite evidence. Provider validation and strict executor checks were outside that gate
+and are accepted separately under G16.1; first-party plugins remain pending. The package version
 stays **0.20.1** pending release qualification; the original 0.20.1 release does
 not support these fields or flags. See [gate qualification](verification/gate-G13.1/README.md)
 for delivered scope and actual results; prior evidence retains its original scope.
@@ -134,7 +145,8 @@ for delivered scope and actual results; prior evidence retains its original scop
 through an explicit [acceptance crosswalk](docs/PROVIDER-RUNTIME-ACCEPTANCE.md).
 The gate records full-suite results, actual source/wrapper/installed fault checks,
 regression ownership and containment/platform limitations. Automatic task-model
-validation and production first-party plugins remain separate work.
+validation is accepted separately under G16.1; production first-party plugins
+remain separate work.
 See [gate evidence](verification/gate-G14.1/README.md).
 
 **G15.1** accepts the implemented discovery, bindings, trust, native configuration
