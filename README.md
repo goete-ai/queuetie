@@ -3,6 +3,8 @@
 Explicit model authoring supports [auto, required and skip validation](docs/MODEL-VALIDATION.md).
 Task reports support [opt-in `--resolve-model` interpretation](docs/MODEL-RESOLVED-INSPECTION.md).
 Use [standalone `model describe`](docs/MODEL-DESCRIBE.md) to interpret a specification without a tracker.
+Run [explicit catalogue model checks](docs/MODEL-CHECKS.md) with `check --models`,
+`--strict-models`, or the independent `--single-model-units` policy.
 
 A small, local task tracker built around files you can read, review, and commit.
 `TASKS.md` is the authoritative catalogue. `TODO.md` is a generated pending-work
@@ -322,7 +324,7 @@ No PyPI publication is implied by this source release.
 | `defer ID --reason TEXT` | Postpone indefinitely, until a UTC date (`--until`), or for N Git commits (`--for-commits`). |
 | `undefer ID` | Cancel an existing explicit deferral. |
 | `sync` | Reconcile initialized state and regenerate the forecast and configured views; recover interrupted completion, removal, or correction. |
-| `check` | Validate tracker files without writing. |
+| `check` | Validate tracker files without writing; explicitly opt into model interpretation or single-model-unit policy. |
 | `compare PATH` | Compare another catalogue without modifying either file. |
 | `providers ACTION` | Explicit provider discovery, inspection, checking and user-local approval/revocation. |
 | `model describe --provider ID (--spec TEXT \| --spec-file PATH)` | Locally interpret one specification without creating a tracker; `--strict` requires a valid resolution. |
@@ -526,6 +528,10 @@ queuetie select --clear
 queuetie sync --next 20
 queuetie check --generated --next 20
 queuetie check --strict-evidence      # Require managed evidence for completed items.
+queuetie check --models               # All live requests; unvalidated requests warn.
+queuetie check --strict-models        # Also reject unvalidated requests.
+queuetie check --models --model-scope all  # Include archived definitions explicitly.
+queuetie check --single-model-units   # Require delegate/uniform live units; no providers.
 ```
 
 `plan --ready` includes labeled deferrals; prerequisite-ready does not
@@ -544,6 +550,13 @@ managed history is an error. Completed checkboxes without managed records genera
 explicit `unmanaged-completion` warnings; `--strict-evidence` makes those unknown
 historical claims an error. Handwritten notes are retained, never certified or
 converted into invented evidence. `--generated` independently checks TODO.
+
+`check --models` interprets every live task request, including completed/optional
+items. `--strict-models` also rejects unvalidated providers. Use `--model-scope
+archived|all` for explicit removed-definition scope. `--single-model-units` checks
+all complete live units for mixed/conflicting requests, independently of provider
+validation. Every model failure retains the complete report and counts under
+`error.details.check`; ordinary checks remain provider-free. See [model checks](docs/MODEL-CHECKS.md).
 
 `compare PATH` reports task presence/completion, titles/descriptions, priority,
 prerequisite/ordering sets, joint units, task document order, and sequence

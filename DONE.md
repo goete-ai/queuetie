@@ -1654,3 +1654,20 @@ All inherited test identities and historical evidence are retained. Six existing
 No live requests, SDK dependency, automatic trust, provider-driven scheduling, model execution or new production provider grammar is added. Runtime package version remains 0.20.1. Other task/gate and platform claims are unchanged; Python 3.11 grammar checking is not a Python 3.11 runtime or macOS qualification. Exact final-ZIP verification follows as a separately hash-bound delivery record.
 <!-- /task-completion: 16.03 cycle=2e85ff51fee94ca896e54896cf6081a5 bb4881c26de456c421e69427e1368844e58e320ca0aca4ae00eda28ac7632884 -->
 
+<a id="todo-16-04"></a>
+## 16.04 — Check all model requests and optional single-model-unit policy
+
+### Completion recorded 2026-09-26T01:51:37+00:00
+
+Canonical task: [16.04](TASKS.md#todo-16-04). Recorded without Git history.
+
+<!-- task-completion: 16.04 cycle=395a5280d32d41fabe4073719bf7b582 cbf7633a471738e9d54f15c0fecd4c64771ad7d85586b6f92a75bccc8671db87 -->
+Implemented explicit catalogue model checks: `check --models`, `--strict-models`, `--model-scope live|archived|all`, and independent `--single-model-units`. All selected live definitions (including completed, optional, blocked and deferred tasks) and explicit archived definitions retain their exact raw requests, typed resolutions, diagnostics and provenance. Reports include every issue in stable order with explicit scopes and counts. Invalid/plugin-error results fail; unvalidated requests warn unless strict. Unit policy compares exact stored pairs over complete live-unit membership, rejects mixed/conflict, and does not import provider services when used alone. Archived requests are interpreted currently and never merged into invented historical or live namesake units. Ordinary check remains structural and provider-free; no scheduling, tracker, trust or persistent interpretation-cache write is added.
+
+Qualification passed as an unprivileged user on Linux x86_64 / Python 3.13.5 / Bash 5.2.37: 1,983 baseline tests; 2,022 updated-source tests with exact discovered-case accounting; all 39 focused tests; and 108 public command checks across copied source, a real fresh/reused wrapper, and an isolated wheel built from a verified sdist. Final complete qualification reports have zero failures, errors, skips, expected failures or unexpected successes. Every inherited test ID remains; the original distribution test only gains eleven inserted lines for the new installed workflow. Exact raw text, full failure envelopes, all four unit states, no-write snapshots, shared resolution, safe output, interruption and unchanged scheduling are covered.
+
+The tool interpreter's startup hook initially bypassed an inherited test guard on the unchanged baseline. This was reproduced independently and resolved by using clean standard Python with offline local build dependencies, not by weakening code, assertions or guards. A separate installation-workflow attempt correctly rejected the group-writable artifact-directory ancestor; that fixture was relocated to a secure temporary workspace without changing security checks. Interrupted/tool-environment and early focused development attempts are retained separately from the passing qualification. See [qualification](verification/task-16.04/README.md), [source tests](verification/task-16.04/qualification/full-source/report.json), [installation modes](verification/task-16.04/qualification/modes/report.json), and [environment](verification/task-16.04/ENVIRONMENT.md).
+
+Only task 16.04 is completed. Version remains 0.20.1. No live model API, SDK dependency, automatic trust or global model-driven scheduling policy is introduced. Later model-CLI tasks and unexecuted platform gates remain open; Python 3.11 grammar checks are not runtime/platform qualification. Exact final-ZIP testing is recorded separately beside the ZIP so the tested artifact is not changed by its own verification logs.
+<!-- /task-completion: 16.04 cycle=395a5280d32d41fabe4073719bf7b582 cbf7633a471738e9d54f15c0fecd4c64771ad7d85586b6f92a75bccc8671db87 -->
+

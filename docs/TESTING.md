@@ -871,3 +871,23 @@ no-write behavior; all previous assertions and commands remain. Historical task
 15.07 counts above describe that earlier snapshot, not the current vocabulary.
 Focused and full-suite commands are in [MODEL-DESCRIBE.md](MODEL-DESCRIBE.md).
 Qualification records for this implementation are under `verification/task-16.03/`.
+
+
+## Catalogue model-check acceptance (16.04)
+
+Run `python3 -B scripts/test.py --pattern 'test_model_checks*.py'` for focused
+coverage, and `python3 -B scripts/test.py` for the complete inherited suite.
+The tests cover all request scopes, completed/optional work, exact archived pairs,
+all four aggregate states, non-strict warnings/strict errors, multiple failures,
+shared-pair worker reuse, diagnostic spans, complete failure envelopes and counts.
+They assert plugin-free ordinary/unit-only checks, unchanged scheduling and files,
+static help/completion, structural-first failure, unlocked captured inputs, setup/
+late-configuration failures, timeouts and interrupts.
+
+`tests/model_checks_scenario.py` runs the same actual command workflow against
+copied sources, a real fresh/reused wrapper, and the isolated wheel built from the
+source distribution. Successful and failed reads preserve names, bytes, modes and
+mtimes. Unit agreement and provider interpretation are asserted independently;
+archive interpretations never become historical completion claims. See
+[model checks](MODEL-CHECKS.md) and `verification/task-16.04/` for the executed
+scope/results. The final archive's verification is stored outside that archive.

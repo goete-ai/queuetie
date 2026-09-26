@@ -439,6 +439,11 @@
       "task": "16.03",
       "reason": "",
       "at_commit": null
+    },
+    {
+      "task": "16.04",
+      "reason": "Implement explicit catalogue model checks and optional single-model-unit policy; verify acceptance before completion.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1207,6 +1212,14 @@
         "recorded_at": "2026-09-26T00:46:06+00:00",
         "head": null
       }
+    ],
+    "16.04": [
+      {
+        "cycle": "395a5280d32d41fabe4073719bf7b582",
+        "digest": "cbf7633a471738e9d54f15c0fecd4c64771ad7d85586b6f92a75bccc8671db87",
+        "recorded_at": "2026-09-26T01:51:37+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -1819,6 +1832,42 @@
       "digest": "534146374de4e998309dcbc9b8814372a3bf2ce8eb54e46d981e4cff92779d94",
       "request_id": null,
       "recorded_at": "2026-09-26T00:30:22+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "eb1339adabb940fab81a395f06740d8d",
+      "task": "16.04",
+      "message": "Starting from the verified task-16.03 source ZIP (SHA-256 5d46b7b32039742e3b9c4d96545e012ac3f6c2b115655831f639ec6d82258555). Scope: complete deterministic live/archived model check reports, warning/strict failure policy, independent single-model-unit checks, read-only plugin-free ordinary check, regression tests and packaged verification.\n",
+      "digest": "6b632a21dcc417e58687cc783ae4836f4ecb8a71e884e55b5b8fa73b63c5e0a5",
+      "request_id": null,
+      "recorded_at": "2026-09-26T01:22:08+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "d2bbd5e4cb68412b85cd5470ac8a1636",
+      "task": "16.04",
+      "message": "Implemented complete catalogue model checks with explicit live/archived/all request scope, strict-model policy, independent live-unit agreement policy, full failure envelopes, stable issue counts, read-only shared resolution, and documentation. All 39 focused tests now pass, including the 36-command workflow through copied source and a fresh/reused wrapper. Full inherited-suite and source/wrapper/installed-wheel qualification are in progress; the task remains open until acceptance passes.\n",
+      "digest": "13c545f76870a2e3694057b4db2f7a6c5c1d03bdfe4dbcc6b73b876ada2d5f2d",
+      "request_id": null,
+      "recorded_at": "2026-09-26T01:32:10+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "39fd208ba06b4467bcd53f25b45d8195",
+      "task": "16.04",
+      "message": "Qualification environment correction: the tool interpreter prepends /opt/python-hooks/sitecustomize.py before test PYTHONPATH and bypasses the inherited lifecycle security guard. The failure reproduced on unchanged baseline code and a minimal startup-hook probe. A clean /usr/bin Python 3.13.5 virtual environment with offline local build dependencies passes the unchanged lifecycle test. No production behavior or inherited assertions were weakened. Restarted the exhaustive baseline and updated-source qualifications with this clean interpreter; prior attempts and diagnostics are retained.\n",
+      "digest": "463c2407f5e8fc684e145fd6fe6952e81c5480da96bc6eae0c31f12c31d5950a",
+      "request_id": null,
+      "recorded_at": "2026-09-26T01:38:11+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

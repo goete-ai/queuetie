@@ -318,6 +318,14 @@ def build_parser(*, json_mode=False):
             lifetime.add_argument('--until', metavar='YYYY-MM-DD',
                                   help='reconsider at 00:00 UTC on this calendar date; not a due date')
         if name == 'check':
+            sub.add_argument('--models', action='store_true',
+                             help='explicitly interpret all live model requests, including completed/optional tasks; unvalidated requests warn')
+            sub.add_argument('--strict-models', action='store_true',
+                             help='implies --models; also reject unvalidated requests (absent overrides remain valid delegation)')
+            sub.add_argument('--model-scope', choices=('live', 'archived', 'all'), action=_Once,
+                             help='request scope for --models/--strict-models (default: live); archived interpretations are current, not historical evidence')
+            sub.add_argument('--single-model-units', action='store_true',
+                             help='reject mixed/conflict requests in all complete live units; works without provider execution unless --models is also requested')
             sub.add_argument('--strict-evidence', action='store_true',
                              help='also reject completed checkboxes without managed evidence')
             sub.add_argument('--generated', action='store_true', help='also require the queue and all configured roadmap views to match the captured inputs')
@@ -612,6 +620,8 @@ def _run(argv=None):
         else:
             from .model_describe import run_cli
         return run_cli(args, parser)
+    if command == 'check' and args.model_scope is not None and not (args.models or args.strict_models):
+        parser.error('--model-scope requires --models or --strict-models')
     sequence = getattr(args, 'sequence', False)
     if sequence and command != 'done' and getattr(args, 'include_optional', False):
         parser.error('--include-optional is a task operation/planning option, not a sequence option')
@@ -808,7 +818,9 @@ def _run(argv=None):
             elif command == 'check':
                 from .validation import check_project
                 result = check_project(tracker, generated=args.generated, count=args.next,
-                                       strict_evidence=args.strict_evidence)
+                                       strict_evidence=args.strict_evidence, models=args.models,
+                                       strict_models=args.strict_models, model_scope=args.model_scope,
+                                       single_model_units=args.single_model_units)
             elif command == 'compare':
                 from .comparison import compare_catalogues
                 result = compare_catalogues(tracker, args.catalogue)
@@ -899,6 +911,12 @@ def _run(argv=None):
             print(f'{label} progress note {result["note"]["operation_id"]} for {args.task}; no completion or scheduling changes.')
         elif command == 'done':
             print(f'Completed {args.task}; recorded in {tracker.config.names["done"]} and refreshed {tracker.config.names["todo"]}.')
+        elif command == 'check' and 'model_check' in result:
+            from .model_checks import human_model_check
+            print(json.dumps({key: value for key, value in result.items() if key != 'model_check'},
+                             indent=2, ensure_ascii=True))
+            for line in human_model_check(result['model_check']):
+                print(line)
         elif command == 'init':
             print(f'Initialized queuetie at {root}; {len(tracker.tasks)} tasks. Existing definitions and completion notes retained.')
         else:
@@ -929,6 +947,13 @@ def _run(argv=None):
             error = draft.retained_error(error)
         code = 130 if getattr(error, 'code', None) == 'interrupted' else 2
         report_error(command, error, json_mode=args.json, exit_code=code)
+        if not args.json and getattr(error, 'details', {}).get('check', {}).get('model_check'):
+            from .model_checks import human_model_check
+            check = error.details['check']
+            print(json.dumps({key: value for key, value in check.items() if key != 'model_check'},
+                             indent=2, ensure_ascii=True), file=sys.stderr)
+            for line in human_model_check(check['model_check']):
+                print(line, file=sys.stderr)
         if not args.json and getattr(error, 'details', {}).get('model_validation'):
             from .model_validation import human_validation
             for line in human_validation(error.details['model_validation']):

@@ -92,8 +92,8 @@ return `unvalidated` with their specific reason. A specification rejection is
 
 These are successful **inspection results**: exit 0 and `ok: true`, even when the
 model could not be validated. They do not change readiness or choose an alternate
-model. There is no strict-check policy flag in this task; catalogue validation and
-strict unit policy belong to 16.04. Without `--resolve-model`, no new resolution
+model. Catalogue-wide required validation and independent strict unit policy use
+[explicit `check` flags](MODEL-CHECKS.md), not inspection flags. Without `--resolve-model`, no new resolution
 field is emitted: raw output is not a stored claim of validity or invalidity.
 
 Malformed task/project data, invalid view/argument combinations and unavailable

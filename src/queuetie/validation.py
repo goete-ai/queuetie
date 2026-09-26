@@ -41,8 +41,16 @@ def validate_journal(tracker, raw):
     return journal
 
 
-def check_project(tracker, *, generated=False, count=None, strict_evidence=False):
+def check_project(tracker, *, generated=False, count=None, strict_evidence=False,
+                  models=False, strict_models=False, model_scope=None, single_model_units=False):
     """Read-only validation; a historical entry never sets a current checkbox."""
+    require(all(type(value) is bool for value in (models, strict_models, single_model_units)),
+            'model check policies must be booleans', code='invalid_arguments')
+    model_check_requested = models or strict_models or single_model_units or model_scope is not None
+    if model_check_requested:
+        from .model_checks import validate_check_options
+        validate_check_options(models=models, strict_models=strict_models,
+                               model_scope=model_scope, single_model_units=single_model_units)
     for operation in ('removal', 'completion', 'lifecycle'):
         require(not tracker.state.get('pending_' + operation),
                 f'interrupted {operation} is pending; run queuetie sync or retry the same command')
@@ -63,7 +71,17 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
     if generated:
         from .views import check_views
         check_views(tracker)
-    return {'result': 'ok', 'tasks': len(tracker.tasks), 'work_units': len(tracker.units),
+    result = {'result': 'ok', 'tasks': len(tracker.tasks), 'work_units': len(tracker.units),
             'sequences': len(tracker.sequences), 'head': tracker.head, 'cycles': 0,
             'journal': {'file': tracker.config.names['done'], 'managed_records': len(journal.records)},
             'warnings': warnings, 'strict_evidence': strict_evidence}
+    if model_check_requested:
+        from .model_checks import check_model_requests
+        report = check_model_requests(tracker, models=models, strict_models=strict_models,
+                                     model_scope=model_scope, single_model_units=single_model_units)
+        result['model_check'] = report
+        if report['result'] != 'ok':
+            result['result'] = 'failed'
+            require(False, 'Model checks failed; inspect the complete check report.',
+                    code='model_validation_failed', details={'check': result})
+    return result

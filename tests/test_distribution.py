@@ -141,6 +141,17 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(str(environment), location)
             self.assertNotIn(str(SOURCE), location)
 
+            # 16.04: complete catalogue checks and independent unit policy from
+            # the sdist-built wheel, with no source imports or project writes.
+            from model_checks_scenario import run_scenario as model_checks_scenario
+            checked_models = model_checks_scenario([command], root / 'model catalogue checks', env=env)
+            self.assertTrue(checked_models['passed'])
+            self.assertEqual(checked_models['commands'], 36)
+            self.assertTrue(checked_models['all_checks_readonly'])
+            self.assertTrue(checked_models['complete_scope_reports'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/model_checks.py', archive.namelist())
+
             # 16.03: the same standalone no-tracker workflow from the sdist-built
             # wheel, outside all source PYTHONPATHs and project directories.
             from model_describe_scenario import run_scenario as model_describe_scenario

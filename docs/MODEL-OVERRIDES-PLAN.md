@@ -88,8 +88,9 @@ Task **14.04** adds [user-bounded limits, cancellation and original-group cleanu
 services from 15.01–15.06. Provider-administration CLI is implemented by 15.07.
 The package version remains **0.20.1** pending release qualification; explicit
 authoring policies (16.01), report resolution (16.02), and standalone
-[model description (16.03)](MODEL-DESCRIBE.md) are available. Catalogue-wide strict
-model checks remain pending. Individual status and evidence
+[model description (16.03)](MODEL-DESCRIBE.md) are available.
+[Catalogue-wide model checks and independent single-model-unit policy (16.04)](MODEL-CHECKS.md)
+are implemented with explicit live/archived/all request scope. Individual status and evidence
 belong to TASKS and DONE, not a second roadmap database. Existing completion
 history and independent platform requirements remain intact.
 

@@ -1678,7 +1678,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-16-04"></a>
 
-- [ ] **16.04 — Check all model requests and optional single-model-unit policy**
+- [x] **16.04 — Check all model requests and optional single-model-unit policy**
 
 <!-- task: {"requires": ["16.02", "16.03"], "after": [], "priority": 100, "unit": null} -->
 

@@ -29,8 +29,9 @@ Conflict takes precedence over mixed. A singleton is delegate or uniform; an
 empty unit is invalid input, **not** delegate. A null aggregate for mixed/conflict
 means there is no agreed request, not permission to silently use a default.
 Neither state prevents catalogue validation, readiness, planning, selection,
-completion, or reopening. The optional strict executor check belongs to task
-16.04 and is not delivered here.
+completion, or reopening. The opt-in `check --single-model-units` policy
+from [task 16.04](MODEL-CHECKS.md) rejects these states without changing scheduling.
+It uses all complete live units and does not require provider execution.
 
 ## JSON report
 

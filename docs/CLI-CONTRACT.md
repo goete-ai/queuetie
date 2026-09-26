@@ -361,3 +361,24 @@ search occurs. Bare/config-only project directories work without initialized tas
 files. Sources/config/trust use the existing native provider options, and discovery
 cannot remove the bundled root. There is no auto-approval, live request or persistent
 interpretation cache. See [standalone semantics and input limits](MODEL-DESCRIBE.md).
+
+
+## Explicit catalogue model checks (16.04)
+
+`check --models` covers all live tasks, including completed/optional definitions;
+`--strict-models` implies it and additionally fails unvalidated requests. Absent
+overrides remain accepted delegation. `--model-scope live|archived|all` requires
+one of those flags and defaults to live. `--single-model-units` independently
+rejects mixed/conflicting exact raw pairs in complete live units; used alone it
+performs no provider work. Archive interpretation scope does not manufacture or
+merge historical units.
+
+Opt-in success data adds `model_check` with policies, task/unit scopes, fixed
+status counts, exact task rows, complete unit members and all issues in stable
+order. Model-policy failure uses exit 2 and `model_validation_failed`; stdout is
+empty and stderr's `error.details.check` contains the **entire** structural result
+and model report. Non-strict unvalidated outcomes are warning data on exit 0;
+provider diagnostic warnings on valid outcomes do not fail either model policy.
+Structural/evidence/generated-view errors precede provider execution and retain
+their existing error contract. Ordinary `check` emits no new field and remains
+structural and provider-free. See [full model-check contracts](MODEL-CHECKS.md).

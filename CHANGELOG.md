@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 16.04 development snapshot (package version remains 0.20.1)
+
+- Add explicit `check --models` over all live tasks, including completed and
+  optional definitions; invalid/plugin errors fail and unvalidated outcomes warn.
+- Add `--strict-models` (implies resolution) and `--model-scope live|archived|all`,
+  retaining exact archived requests and identifying interpretations as current.
+- Add independent, provider-free `--single-model-units` policy over complete live
+  units: delegate/uniform pass, mixed/conflict fail without changing scheduling.
+- Return complete deterministic task/unit issue reports, scope and counts; error
+  envelopes retain the entire structural check plus raw requests and diagnostics.
+- Reuse bounded read-only resolution and shared-pair caching; preserve ordinary
+  check output, structural-first validation and unlocked provider execution.
+- Add focused tests and a common source/wrapper/sdist-built-wheel workflow; retain
+  inherited tests, evidence and independent platform/release gates.
+
 
 ## Task 16.03 development snapshot (package version remains 0.20.1)
 

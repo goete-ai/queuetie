@@ -110,7 +110,8 @@ JSON escapes provider-controlled terminal characters; human output uses the same
 safe rendering as task reports. Provider incidental stdout/stderr and unexpected
 exception messages are not copied into normal CLI output. Help/version and static
 command/flag completion never import optional provider services. Provider-name
-completion and catalogue-wide model checks remain independently tracked work.
+completion remains separately tracked; [catalogue-wide model checks](MODEL-CHECKS.md)
+are available through explicit `check` flags.
 
 ## Verification
 
