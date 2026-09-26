@@ -64,8 +64,11 @@ adds [documented examples and complete installation workflows](docs/PROVIDER-COD
 through source, a fresh/reused wrapper and an isolated sdist-built wheel. Run
 `python3 -B scripts/verify_codex_provider.py --output /tmp/qt-codex-evidence`.
 The frozen corpus, strict errors, exact raw text and selected/bundled/external
-provenance are checked without optional vendor software. G17.1 and unexecuted
-platform gates remain separate; no scheduling change or version bump is introduced.
+provenance are checked without optional vendor software. **G17.1** records the
+[three-member acceptance crosswalk](docs/PROVIDER-CODEX-ACCEPTANCE.md) and
+[actual gate qualification](verification/gate-G17.1/README.md). The catalogue and
+journal record completion; unexecuted platform gates and other provider sequences
+remain separate. No scheduling change or version bump is introduced.
 
 ## Native model overrides and provider development
 

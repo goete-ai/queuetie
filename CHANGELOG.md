@@ -1,5 +1,19 @@
 # Changelog
 
+## Gate G17.1 — first-party Codex provider acceptance
+
+- Add a three-member acceptance crosswalk for the frozen grammar/fixtures,
+  functional bundled provider and source/wrapper/installed-use qualification.
+- Rerun the complete application suite and maintained three-mode Codex workflow;
+  bind per-case, command, worker, package-data and installation evidence to the
+  unchanged implementation. Reuse scoped historical evidence without relabeling
+  it as fresh execution or a live capabilities review.
+- Add a read-only gate-evidence reviewer with positive and deliberate-corruption
+  controls. Preview and complete only G17.1 through queuetie after checks pass.
+- Preserve production code, all inherited tests/fixtures/scripts and historical
+  evidence. No runtime, scheduling, provider semantics or version change. Other
+  provider sequences and unexecuted platform gates remain open.
+
 ## Task 17.03 — Codex examples, errors and installed-use qualification
 
 - Add one 81-command workflow for the documented valid/invalid examples,

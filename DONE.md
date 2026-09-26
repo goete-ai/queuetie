@@ -1940,3 +1940,76 @@ is completed; G17.1, 07.01, G07.1 and unrelated task/platform state remain open.
 The exact final ZIP is qualified separately after native completion and packaging.
 <!-- /task-completion: 17.03 cycle=a62bf176d1a144ac8669dac51ec2a5b5 e11e2e15fb34ec85ea01ed4a8f0ffc42627b07d9d393c5d0f15bdc203325a4ab -->
 
+<a id="todo-g17-1"></a>
+## G17.1 — Accept first-party Codex provider
+
+### Completion recorded 2026-09-26T20:25:29+00:00
+
+Canonical task: [G17.1](TASKS.md#todo-g17-1). Recorded without Git history.
+
+<!-- task-completion: G17.1 cycle=6f9a765ff08c4a1a9c2e5ac35c1239b8 baa00f0df12a3505ff192c36e809321002f75286a807144910d49ec608249c45 -->
+Accepted G17.1 — first-party Codex provider.
+
+Accepted every member of provider-codex: 17.01 grammar, dated primary-source
+record and bounded capability fixtures; 17.02 functional bundled API-v1 plugin
+with captured revisioned resources; and 17.03 documented source, wrapper and
+isolated installed-wheel workflows. The implementation is shipped unconditionally
+at src/queuetie/provider_plugins/codex.py, not a stub or external-only dependency.
+See [the member acceptance crosswalk](docs/PROVIDER-CODEX-ACCEPTANCE.md).
+
+Actual full-suite command: `/tmp/qt-g171-runtime/bin/python -B /mnt/data/queuetie-g17-work/queuetie-0.20.1/verification/task-17.03/run_shards.py /mnt/data/queuetie-g17-work/queuetie-0.20.1 /mnt/data/queuetie-g17-work/queuetie-0.20.1/verification/gate-G17.1/runs/full-source --jobs 4`. All 2306 discovered application
+tests passed exactly once, including 125 directly mapped Codex regression
+cases and the inherited installed-distribution test. Zero failures, errors, skips,
+expected failures or unexpected successes. Fresh discovery, shard records and
+aggregate results agree with the inherited case set. Every inherited production,
+test, fixture, maintained-script and historical-evidence byte/mode is preserved.
+Existing focused evidence for 17.01–17.03 is reused within its original scope,
+not relabeled as a new source review or another fresh execution.
+
+Actual integrated command: `/tmp/qt-g171-runtime/bin/python -B /mnt/data/queuetie-g17-work/queuetie-0.20.1/scripts/verify_codex_provider.py --output /mnt/data/queuetie-g17-work/queuetie-0.20.1/verification/gate-G17.1/runs/modes`. The same six-phase Codex scenario
+passed from copied source, fresh/reused wrapper and an isolated wheel built from
+a verified sdist: 243 public CLI commands, 51 named assertions,
+714 direct SDK fixture executions and 1338 fresh public-corpus worker
+attempts. Each mode executes all 238 direct cases and the 223 transport-admissible
+cases twice; the 15 direct-only boundary guards remain explicitly mapped.
+Real command/setup output, package origins, full descriptions/diagnostics, exact
+raw requests, package-data identities and worker/audit receipts are retained.
+
+Failure coverage includes malformed grammar, unknown or duplicate options, wrong
+types, unsupported reviewed combinations, explicit unknown-model warn/reject
+policy, malformed configuration, strict describe/authoring rejection with no
+proposed task edit, untrusted external binding, eligible-candidate ambiguity,
+approval and revocation without fallback. Ordinary tracking remains provider-free.
+No optional vendor software, credentials, local Codex settings or service access
+is needed. Packaged table/schema/source bytes match the frozen fixtures.
+
+The read-only gate reviewer passed, and all 45 separate
+positive/negative reviewer controls passed. They reject incomplete/duplicated
+cases or commands, incorrect worker/corpus counts, absent guards, wrong origins,
+failed setup, unverified sdist/wheel inputs and missing offline flags. Exact
+execution evidence: [gate index](verification/gate-G17.1/README.md),
+[full suite](verification/gate-G17.1/runs/full-source/report.json),
+[three modes](verification/gate-G17.1/runs/modes/result.json),
+[acceptance review](verification/gate-G17.1/acceptance-review.json), and
+[reviewer controls](verification/gate-G17.1/review-controls.json).
+Native generated/evidence/model checks passed before completion. The read-only
+completion preview, actual done command and post-completion checks are retained
+under verification/gate-G17.1/native/; preservation checks prove only G17.1 closes.
+
+Only G17.1 is newly completed, closing provider-codex. Unrelated task definitions,
+completion history, notes, selections, lifecycle records and deferrals are
+preserved apart from this gate's recorded progress note and completion. Other
+providers, 07.01, G07.1 and G22.1 remain open. Package version stays 0.20.1 and
+Codex plugin version stays 1.0.0. No runtime, grammar, capability, scheduling,
+automatic-approval or persistent-cache change is introduced.
+
+Qualification used UID 1000, Linux x86_64,
+CPython 3.13.5, Bash 5.2.37(1)-release,
+setuptools 82.0.1 and wheel
+0.46.3. Other runtimes/platforms were not executed.
+This is finite frozen offline syntax/capability qualification, not model execution,
+current service availability, account verification, a capability refresh or an OS
+sandbox guarantee. Exact-ZIP verification runs after packaging and is reported
+beside the immutable delivered archive; it is not claimed by this source record.
+<!-- /task-completion: G17.1 cycle=6f9a765ff08c4a1a9c2e5ac35c1239b8 baa00f0df12a3505ff192c36e809321002f75286a807144910d49ec608249c45 -->
+

@@ -1824,7 +1824,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-g17-1"></a>
 
-- [ ] **G17.1 — Accept first-party Codex provider**
+- [x] **G17.1 — Accept first-party Codex provider**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

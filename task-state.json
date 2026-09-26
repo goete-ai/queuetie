@@ -1314,6 +1314,14 @@
         "recorded_at": "2026-09-26T18:41:44+00:00",
         "head": null
       }
+    ],
+    "G17.1": [
+      {
+        "cycle": "6f9a765ff08c4a1a9c2e5ac35c1239b8",
+        "digest": "baa00f0df12a3505ff192c36e809321002f75286a807144910d49ec608249c45",
+        "recorded_at": "2026-09-26T20:25:29+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -2106,6 +2114,18 @@
       "digest": "f365b0fbfeaff3b3b5c18b76be214eab8d9d8cb4df85f66f5b62e63d8ffa722f",
       "request_id": null,
       "recorded_at": "2026-09-26T18:13:31+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "691940c2c0c74fb9b5ff9c01fe99e4ef",
+      "task": "G17.1",
+      "message": "Started G17.1 acceptance: verify 17.01-17.03 against the supplied bundle; preserve runtime, fixtures and inherited tests; run the full suite and real source/wrapper/installed-wheel Codex workflow. Gate remains open until recorded checks pass. Platform gates and downstream providers stay unchanged.\n",
+      "digest": "d124847aa2d3248aae2ba5d501734ae1ac05d623e32249fbef6e81cbf44db035",
+      "request_id": null,
+      "recorded_at": "2026-09-26T20:13:46+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

@@ -114,4 +114,6 @@ Task **17.03** adds the [executable examples and installation workflow](PROVIDER
 including the full corpus under source, fresh/reused wrapper and isolated wheel,
 strict errors, exact raw requests, configuration and external binding/trust paths.
 Reproduce with `python3 -B scripts/verify_codex_provider.py --output /tmp/qt-codex-evidence`.
-**G17.1** and unexecuted platform gates remain separate.
+**G17.1** records [Codex acceptance](PROVIDER-CODEX-ACCEPTANCE.md), its maintained
+regression owners and execution evidence. Unexecuted platform gates and the other
+provider sequences remain separate; acceptance does not imply live service access.
