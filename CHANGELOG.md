@@ -1,5 +1,23 @@
 # Changelog
 
+## Task 17.03 — Codex examples, errors and installed-use qualification
+
+- Add one 81-command workflow for the documented valid/invalid examples,
+  standalone and task-bound interpretation, raw text, strict rejection, provider
+  configuration, bundled/external candidate selection, pinned approval/revocation
+  and provider-free ordinary tracking.
+- Reuse installation qualification for source, fresh/reused wrapper and an
+  isolated wheel built from a verified source distribution. Run all 238 direct
+  SDK fixtures and 223 public cases twice per mode, with full-value comparisons,
+  packaged-data checks, package origins and positive offline audit controls.
+- Maintain source/wrapper regression and installed-distribution acceptance,
+  including negative checks against real execution receipts. Record setup and
+  command output rather than inferring success from phase labels or hashes alone.
+- Document runnable syntax, warnings versus strict policy, explicit root/trust
+  behavior and finite local/platform limitations. Preserve the frozen 17.01
+  corpus and all 17.02 production bytes; no runtime, scheduling or version change.
+  G17.1 and unexecuted platform gates remain open.
+
 ## Task 17.02 — bundled offline Codex validation and description
 
 - Implement the supported `plugin` export: API 1, implementation 1.0.0,

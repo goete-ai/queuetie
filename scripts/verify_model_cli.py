@@ -113,7 +113,10 @@ def setup_command(label, argv, *, cwd, env, audit, output, records, expected=0, 
     return row
 
 
-def qualify_mode(mode, base, *, root, output, before):
+def qualify_mode(mode, base, *, root, output, before, scenario_runner=None, scenario_validator=None):
+    """Qualify an installation; optional callbacks reuse setup for provider workflows."""
+    scenario_runner = run_scenario if scenario_runner is None else scenario_runner
+    scenario_validator = scenario_passed if scenario_validator is None else scenario_validator
     base.mkdir(mode=0o700)
     output.mkdir()
     source=base/'source'
@@ -188,9 +191,9 @@ def qualify_mode(mode, base, *, root, output, before):
     else:
         raise ValueError('unknown launch mode')
     package_before=snapshot(package)
-    scenario=run_scenario(command,base/'scenario',env=env,python=python,startup_directory=startup,
+    scenario=scenario_runner(command,base/'scenario',env=env,python=python,startup_directory=startup,
                           report_path=output/'scenario.json')
-    if not scenario_passed(scenario):
+    if not scenario_validator(scenario):
         raise ValueError('partial or failed scenario: '+mode)
     for row in [*scenario['commands'], *scenario['controls']]:
         g=row['guard']

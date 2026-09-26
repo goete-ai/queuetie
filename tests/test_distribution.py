@@ -689,6 +689,19 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(all(str(environment) in r['guard']['package'] for r in integrated['commands']))
             self.assertTrue(all(str(SOURCE) not in p for r in integrated['commands'] for p in r['guard']['sys_path']))
 
+            # 17.03: documented Codex examples, bindings, errors and the whole
+            # frozen corpus use this exact sdist-built installed console script.
+            from codex_cli_scenario import run_scenario as codex_scenario, scenario_passed as codex_passed, command_plan
+            codex_workflow = codex_scenario([command], root / 'complete Codex workflow', env=env, python=python)
+            self.assertTrue(codex_passed(codex_workflow))
+            self.assertEqual(len(codex_workflow['commands']), sum(map(len, command_plan().values())))
+            self.assertEqual(len(codex_workflow['probes'][0]['result']['cases']), 238)
+            self.assertEqual(sum(row['attempts'] for row in codex_workflow['corpus']), 446)
+            self.assertFalse(any(codex_workflow['probes'][0]['result']['vendor_sdk_present'].values()))
+            self.assertTrue(all(str(environment) in row['guard']['package'] for row in codex_workflow['commands']))
+            self.assertTrue(all(str(SOURCE) not in path for row in codex_workflow['commands']
+                                for path in row['guard']['sys_path']))
+
             from release_scenario import run_scenario as release_scenario
             self.assertTrue(release_scenario([command], root / 'release acceptance', env=env)['passed'])
             from test_docs import run_examples

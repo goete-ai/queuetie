@@ -1808,7 +1808,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-17-03"></a>
 
-- [ ] **17.03 — Qualify Codex plugin errors examples and installed use**
+- [x] **17.03 — Qualify Codex plugin errors examples and installed use**
 
 <!-- task: {"requires": ["17.02", "16.03", "15.07"], "after": [], "priority": 100, "unit": null} -->
 

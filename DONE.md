@@ -1893,3 +1893,50 @@ queuetie version bump is claimed. Package version remains 0.20.1. Task 17.03,
 G17.1, 07.01, G07.1 and unrelated work remain open.
 <!-- /task-completion: 17.02 cycle=24cabb8ddf0f4610bd442ecd4e03fb6d 8e53bb5e2e32d152e4ffc44d31e88a938c9fe420822c11ec0f8afd2935f3164b -->
 
+<a id="todo-17-03"></a>
+## 17.03 — Qualify Codex plugin errors examples and installed use
+
+### Completion recorded 2026-09-26T18:41:44+00:00
+
+Canonical task: [17.03](TASKS.md#todo-17-03). Recorded without Git history.
+
+<!-- task-completion: 17.03 cycle=a62bf176d1a144ac8669dac51ec2a5b5 e11e2e15fb34ec85ea01ed4a8f0ffc42627b07d9d393c5d0f15bdc203325a4ab -->
+Implemented 17.03: qualify Codex plugin errors, examples and installed use.
+
+- Added one documented 81-command lifecycle covering valid and invalid examples,
+  strict/non-strict standalone description, required authoring, explicit skip,
+  raw/resolved inspection, exact inline/file/stdin text, malformed configuration,
+  warn/reject unknown-model policy and provider-free ordinary tracking.
+- Qualified actual bundled and external copies with explicit bindings, separate
+  fingerprint-pinned approval, eligible-candidate ambiguity, invocation selection,
+  revocation and no fallback. Provenance and failed-edit preservation are checked.
+- Added scripts/verify_codex_provider.py for copied source, fresh/reused wrapper
+  and isolated sdist-built wheel. All three modes passed: 243 CLI commands,
+  714 direct SDK fixture executions and 1,338 public-corpus worker attempts.
+  All 238 fixtures run directly; the 223 transport-admissible cases run twice
+  per mode in fresh workers. The 15 direct-only guards remain explicitly mapped.
+- Check full semantic descriptions, schema/cross-field constraints, canonical
+  expected JSON hashes, diagnostics, raw text, identity, provenance, package/data
+  bytes and positive offline guards. No optional vendor SDK or credentials are
+  needed. Negative evidence tests use actual command transcripts.
+- Added 35 regression cases; retained every inherited case and distribution
+  assertion. The unchanged baseline passed 2,271 tests; updated source passed
+  2,306, with zero failures/errors/skips/expected failures/unexpected successes.
+  Original source-suite and three-mode input fingerprints match. Production
+  source, frozen fixtures and historical evidence remain byte-identical.
+
+Evidence: [qualification](verification/task-17.03/README.md),
+[acceptance crosswalk](verification/task-17.03/ACCEPTANCE.md),
+[source suite](verification/task-17.03/execution/source-full-01/report.json),
+[three launch modes](verification/task-17.03/execution/all-modes-01/result.json),
+[case and file preservation](verification/task-17.03/execution/acceptance-before.json),
+and [development disclosures](verification/task-17.03/development-notes.md).
+
+This is finite offline qualification on Linux x86_64 / Python 3.13.5 / Bash 5.2.37,
+not service/account verification, live model execution or a universal sandbox.
+No capability refresh, scheduling change, automatic approval or package-version
+change is introduced. Package 0.20.1 / plugin 1.0.0 remain unchanged. Only 17.03
+is completed; G17.1, 07.01, G07.1 and unrelated task/platform state remain open.
+The exact final ZIP is qualified separately after native completion and packaging.
+<!-- /task-completion: 17.03 cycle=a62bf176d1a144ac8669dac51ec2a5b5 e11e2e15fb34ec85ea01ed4a8f0ffc42627b07d9d393c5d0f15bdc203325a4ab -->
+

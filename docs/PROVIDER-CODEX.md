@@ -110,5 +110,8 @@ that arbitrary third-party Python code is sandboxed.
 
 The distribution regression also checks declared bytes in the sdist-built wheel
 and performs actual installed-worker description outside source `PYTHONPATH`.
-Task **17.03** still owns the comprehensive Codex examples and source/wrapper/wheel
-workflow qualification; **G17.1** and unexecuted platform gates remain separate.
+Task **17.03** adds the [executable examples and installation workflow](PROVIDER-CODEX-WORKFLOWS.md),
+including the full corpus under source, fresh/reused wrapper and isolated wheel,
+strict errors, exact raw requests, configuration and external binding/trust paths.
+Reproduce with `python3 -B scripts/verify_codex_provider.py --output /tmp/qt-codex-evidence`.
+**G17.1** and unexecuted platform gates remain separate.

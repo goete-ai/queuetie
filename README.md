@@ -60,8 +60,12 @@ and makes unknown-model/alias uncertainty explicit. Task **17.02** implements th
 revisioned package data, typed SDK errors, bundled discovery and fresh-worker
 conformance checks. The plugin describes requests; it never executes a model,
 reads client configuration or credentials, or contacts a service. Task **17.03**
-still owns the comprehensive source/wrapper/wheel public workflows. No scheduling
-change or package-version bump is introduced.
+adds [documented examples and complete installation workflows](docs/PROVIDER-CODEX-WORKFLOWS.md)
+through source, a fresh/reused wrapper and an isolated sdist-built wheel. Run
+`python3 -B scripts/verify_codex_provider.py --output /tmp/qt-codex-evidence`.
+The frozen corpus, strict errors, exact raw text and selected/bundled/external
+provenance are checked without optional vendor software. G17.1 and unexecuted
+platform gates remain separate; no scheduling change or version bump is introduced.
 
 ## Native model overrides and provider development
 
