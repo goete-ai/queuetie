@@ -1,5 +1,17 @@
 # Changelog
 
+## Task 24.01 — planning-disposition specification (0.20.1 development snapshot)
+
+- Specify separate planned/unplanned/rejected commitment state, reversible
+  transition/reason/history rules, direct off-plan creation and safe no-op retries.
+- Define native metadata authority, reserved state evolution, explicit gate/unit/
+  dependency/completed-cycle reconciliation, future nonconflicting CLI syntax and
+  truthful review/decision versus implementation reporting.
+- Add executable contract/storage/syntax/report witnesses and independent
+  preservation/retry invariants. They are test-only; no runtime feature, provider,
+  scheduler, default behavior or state-schema change is enabled in this increment.
+
+
 ## Gate G17.1 — first-party Codex provider acceptance
 
 - Add a three-member acceptance crosswalk for the frozen grammar/fixtures,

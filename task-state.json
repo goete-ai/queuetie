@@ -474,6 +474,11 @@
       "task": "17.01",
       "reason": "Specify the offline Codex grammar, bounded source-backed capability knowledge, versioned description and executable fixture expectations.",
       "at_commit": null
+    },
+    {
+      "task": "24.01",
+      "reason": "Implement the explicitly requested independent planning-disposition specification and fixtures; preserve platform deferrals and provider work.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1322,6 +1327,14 @@
         "recorded_at": "2026-09-26T20:25:29+00:00",
         "head": null
       }
+    ],
+    "24.01": [
+      {
+        "cycle": "95b323c0d1f2409094ee0c92220b275e",
+        "digest": "659775b2e2a05e932cab7da8c9621d489244fc6eddb9f4d1ad9413d0f26f7dab",
+        "recorded_at": "2026-09-26T21:37:21+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -2126,6 +2139,18 @@
       "digest": "d124847aa2d3248aae2ba5d501734ae1ac05d623e32249fbef6e81cbf44db035",
       "request_id": null,
       "recorded_at": "2026-09-26T20:13:46+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "761cf26ce1b946ccb31727f75911d83e",
+      "task": "24.01",
+      "message": "Specified the independent planned/unplanned/rejected contract, all six transitions, explicit gate/unit/dependency/completed-cycle reconciliation, storage authority and nonconflicting future disposition syntax. Added 191 independently expected JSON cases and 27 invariant tests. Fresh unchanged baseline: 2306 passing tests; final focused contract run: 218 passing tests. Production source and all inherited tests remain unchanged. Full updated-source qualification is next; no downstream runtime feature is claimed.\n",
+      "digest": "b1bf9bae52be47db13221db56a5d0dd02315d574ac1cf7e10cbc516a6228d271",
+      "request_id": "task-24.01-contract",
+      "recorded_at": "2026-09-26T21:27:44+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

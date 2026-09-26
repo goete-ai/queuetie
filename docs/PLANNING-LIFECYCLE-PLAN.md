@@ -2,7 +2,7 @@
 
 This is **planned work**, not a claim that the runtime already supports sequence
 transfer, unplanned or rejected commands. The work is tracked through queuetie's
-own catalogue. All 26 newly added items begin pending: 22 implementation items
+own catalogue. At backlog creation all 26 added items began pending: 22 implementation items
 and four acceptance gates. The frozen initial backlog seed is not changed.
 
 ## User requirements
@@ -18,9 +18,9 @@ and four acceptance gates. The frozen initial backlog seed is not changed.
 ## The state model to implement
 
 Planning disposition is a separate concern from completion, readiness, blocking,
-selection, deferral, optional policy and retirement. Proposed native values are
-`planned`, `unplanned` and `rejected`; task 24.01 settles the exact public schema
-and command spelling. Existing ordinary tasks remain planned by default.
+selection, deferral, optional policy and retirement. The [24.01 contract](PLANNING-DISPOSITIONS.md) fixes the native values
+`planned`, `unplanned` and `rejected`, one `disposition` metadata field and the
+future `disposition` authoring verb. Runtime implementation remains later work. Existing ordinary tasks remain planned by default.
 
 | Disposition | Delivery/gate participation | Implementation recommendation | Review/decision visibility |
 | --- | --- | --- | --- |
@@ -127,7 +127,7 @@ and real source/wrapper/installed acceptance. Preserve all existing regression
 assertions; record actual commands and limitations. Reuse appropriate focused
 coverage instead of adding duplicate broad audits.
 
-These new implementation tasks are themselves ordinary **planned, pending** work
-in today's tracker. The feature they describe is not being simulated using labels,
+These implementation tasks were created as ordinary **planned, pending** work.
+Current progress is recorded by TASKS/state/DONE, not by this frozen planning narrative. The feature they describe is not being simulated using labels,
 deferral or archives. No existing task has been moved to a new state or sequence,
-and no new implementation item or gate is marked done by this planning update.
+and the initial planning update itself marked no implementation item or gate done.

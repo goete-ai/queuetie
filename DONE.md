@@ -2013,3 +2013,69 @@ sandbox guarantee. Exact-ZIP verification runs after packaging and is reported
 beside the immutable delivered archive; it is not claimed by this source record.
 <!-- /task-completion: G17.1 cycle=6f9a765ff08c4a1a9c2e5ac35c1239b8 baa00f0df12a3505ff192c36e809321002f75286a807144910d49ec608249c45 -->
 
+<a id="todo-24-01"></a>
+## 24.01 — Specify planning dispositions and reversible transition contracts
+
+### Completion recorded 2026-09-26T21:37:21+00:00
+
+Canonical task: [24.01](TASKS.md#todo-24-01). Recorded without Git history.
+
+<!-- task-completion: 24.01 cycle=95b323c0d1f2409094ee0c92220b275e 659775b2e2a05e932cab7da8c9621d489244fc6eddb9f4d1ad9413d0f26f7dab -->
+Implemented 24.01 — Specify planning dispositions and reversible transition contracts.
+
+This is the specified contract-and-fixtures increment, not the later runtime
+planning-disposition implementation. The existing advisory plan command, state
+schema, scheduler, providers and public authoring behavior remain unchanged.
+
+Published [the transition contract](docs/PLANNING-DISPOSITIONS.md),
+[storage/history authority](docs/PLANNING-DISPOSITION-STORAGE.md), and
+[future CLI and reporting contract](docs/PLANNING-DISPOSITION-CLI.md).
+Missing metadata means planned. Unplanned is retained review without commitment;
+rejected is a reversible retained decision, never successful completion/deletion.
+The matrix covers all six transitions, direct creation, no-ops, normalized reasons,
+explicit reason amendments and scoped retries. Future authoring uses disposition,
+not an overloaded plan command.
+
+Defined exact reconciliation of selection, all stored holds, sequence membership,
+changed group/sequence gate scope, full live joint units, incoming planned
+prerequisites and completed cycles. Reopen impact spans old and proposed graphs;
+withdrawal cannot erase an already recorded acceptance claim. Gate objects remain
+planned; no implicit promotion, removal, optional exclusion or false DONE occurs.
+Reentry never silently restores old selection, positions, holds or success.
+
+Delivered 191 independently expected JSON cases: 123 transition fixtures
+(50 accepted, 73 refused), 28 raw storage, 28 future syntax and 12 report cases.
+Twenty-seven independent invariants bring the new maintained tests to 218.
+Default off-plan-only review/decision presentation and both ID-only commands are
+explicit: no_task denotes no implementation candidate, never delivered features.
+The reference evaluator is test-only; later production adapters need real file,
+publication, concurrency, recovery and installed-use qualification.
+
+Fresh unchanged baseline: 2306 passing tests. Updated
+source: all 2524 discovered tests passed, with exact case accounting and zero
+failures, errors, skips, expected failures or unexpected successes. Every inherited
+test case and assertion is preserved. Actual complete-suite invocation:
+`/tmp/qt2401-runtime/bin/python -B /mnt/data/q2401/queuetie-0.20.1/verification/task-17.03/run_shards.py /mnt/data/q2401/queuetie-0.20.1 /mnt/data/q2401/queuetie-0.20.1/verification/task-24.01/source --jobs 4`. It uses the inherited whole-module runner and executes all maintained
+tests, including existing wrapper and isolated installed-distribution coverage.
+The 218-case focused suite also passed. A freshly built offline sdist retained
+all 11 new contract inputs byte-for-byte and passed those 218 tests after
+extraction. All 19 evidence-accounting controls passed.
+
+Execution receipts: [task evidence](verification/task-24.01/README.md),
+[baseline](verification/task-24.01/baseline/report.json),
+[updated source](verification/task-24.01/source/report.json),
+[focused tests](verification/task-24.01/focused-04.json), and
+[sdist](verification/task-24.01/sdist/result.json).
+Development failures are retained separately and are not counted as qualification.
+Native selection, progress note, read-only completion preview and completion use
+queuetie itself. Preservation review proves no inherited production, test, fixture,
+script or historical evidence changed, and no unrelated task/deferral closes.
+
+Only 24.01 is newly completed; 24.02 and every later planning task/gate remain open.
+The package version stays 0.20.1. Qualification used unprivileged Linux x86_64,
+Python 3.13.5 and Bash 5.2.37. Other platform gates remain open. No vendor API or
+provider-capability refresh was performed. Final-ZIP qualification is recorded
+beside the immutable archive after packaging; this source record does not claim
+that later execution in advance.
+<!-- /task-completion: 24.01 cycle=95b323c0d1f2409094ee0c92220b275e 659775b2e2a05e932cab7da8c9621d489244fc6eddb9f4d1ad9413d0f26f7dab -->
+

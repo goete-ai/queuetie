@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "task": "24.01",
+  "status": "specification-only",
+  "metadata_field": "disposition",
+  "values": [
+    "planned",
+    "unplanned",
+    "rejected"
+  ],
+  "absent": "planned",
+  "canonical_planned": "omit",
+  "reserved_invalid_fields": [
+    "planning_state",
+    "planning_disposition"
+  ],
+  "state_schema_reserved": 8,
+  "state_additions": [
+    "planning_events",
+    "pending_planning"
+  ],
+  "event_kinds": [
+    "creation",
+    "transition",
+    "reason_amendment"
+  ],
+  "completion_evidence": false,
+  "authoring_command": "disposition",
+  "advisory_command_unchanged": "plan",
+  "default_authoring": "planned",
+  "off_plan_creation": [
+    "unplanned",
+    "rejected"
+  ],
+  "live_off_plan": {
+    "complete": false,
+    "selected": false,
+    "current_deferral": null,
+    "sequence": null
+  },
+  "gate_dispositions": [
+    "planned"
+  ],
+  "joint_units": "uniform-whole-live-unit",
+  "reason_policy": {
+    "transitions": "required",
+    "rejected_creation": "required",
+    "unplanned_creation": "optional",
+    "same_state_changed": "explicit-amendment"
+  },
+  "empty_scope": {
+    "selection_status": "no-planned-work",
+    "id_stdout": "no_task\n",
+    "id_stderr": "",
+    "exit_code": 0
+  },
+  "error_codes": {
+    "invalid_request": "invalid_arguments",
+    "duplicate_target": "invalid_arguments",
+    "reason_required": "invalid_arguments",
+    "invalid_reason": "invalid_arguments",
+    "invalid_data": "invalid_data",
+    "duplicate_key": "invalid_data",
+    "unknown_disposition": "invalid_data",
+    "disposition_type": "invalid_data",
+    "conflicting_representation": "invalid_data",
+    "unknown_identity": "unknown_identity",
+    "retired_target": "conflict",
+    "gate_target": "conflict",
+    "partial_unit": "conflict",
+    "mixed_unit": "invalid_data",
+    "stale_revision": "conflict",
+    "recovery_pending": "recovery_pending",
+    "reason_change_requires_amendment": "conflict",
+    "reconciliation_required": "conflict",
+    "unexpected_reconciliation": "invalid_arguments",
+    "incoming_commitment": "unmet_prerequisites",
+    "invalid_placement": "conflict",
+    "optional_dependency": "unmet_prerequisites",
+    "dependency_cycle": "invalid_data",
+    "completed_scope": "conflict",
+    "off_plan_execution_state": "invalid_data",
+    "closed_scope": "conflict",
+    "stale_retry": "conflict",
+    "decision_history_mismatch": "invalid_data",
+    "rejection_reason_missing": "invalid_data"
+  },
+  "owners": {
+    "24.01": "contract and fixtures",
+    "24.02": "storage",
+    "24.03": "proposal/history/publication",
+    "24.04": "scheduling and gate projection",
+    "24.05": "inspection and history",
+    "24.06": "foundation qualification",
+    "26": "public unplanned/planned authoring",
+    "27": "public rejection/reconsideration"
+  }
+}

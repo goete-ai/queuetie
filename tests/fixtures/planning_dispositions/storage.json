@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "task": "24.01",
+  "cases": [
+    {
+      "id": "legacy_missing",
+      "raw": "{\"priority\": 100}",
+      "expected": {
+        "priority": 100
+      }
+    },
+    {
+      "id": "explicit_planned",
+      "raw": "{\"disposition\":\"planned\",\"priority\":0}",
+      "expected": {
+        "priority": 0
+      }
+    },
+    {
+      "id": "unplanned",
+      "raw": "{\"disposition\":\"unplanned\"}",
+      "expected": {
+        "disposition": "unplanned"
+      }
+    },
+    {
+      "id": "rejected",
+      "raw": "{\"disposition\":\"rejected\"}",
+      "expected": {
+        "disposition": "rejected"
+      }
+    },
+    {
+      "id": "unicode_payload",
+      "raw": "{\"disposition\":\"unplanned\",\"description\":\"\u4fdd\u7559 \u2192 caf\u00e9\"}",
+      "expected": {
+        "disposition": "unplanned",
+        "description": "\u4fdd\u7559 \u2192 caf\u00e9"
+      }
+    },
+    {
+      "id": "crlf_json",
+      "raw": "{\r\n \"disposition\":\"rejected\"\r\n}",
+      "expected": {
+        "disposition": "rejected"
+      }
+    },
+    {
+      "id": "null",
+      "raw": "{\"disposition\": null}",
+      "error": "disposition_type"
+    },
+    {
+      "id": "false",
+      "raw": "{\"disposition\": false}",
+      "error": "disposition_type"
+    },
+    {
+      "id": "true",
+      "raw": "{\"disposition\": true}",
+      "error": "disposition_type"
+    },
+    {
+      "id": "int",
+      "raw": "{\"disposition\": 1}",
+      "error": "disposition_type"
+    },
+    {
+      "id": "array",
+      "raw": "{\"disposition\": [\"planned\"]}",
+      "error": "disposition_type"
+    },
+    {
+      "id": "object",
+      "raw": "{\"disposition\": {}}",
+      "error": "disposition_type"
+    },
+    {
+      "id": "upper",
+      "raw": "{\"disposition\": \"Planned\"}",
+      "error": "unknown_disposition"
+    },
+    {
+      "id": "empty",
+      "raw": "{\"disposition\": \"\"}",
+      "error": "unknown_disposition"
+    },
+    {
+      "id": "spaces",
+      "raw": "{\"disposition\": \" planned \"}",
+      "error": "unknown_disposition"
+    },
+    {
+      "id": "old_defer",
+      "raw": "{\"disposition\": \"deferred\"}",
+      "error": "unknown_disposition"
+    },
+    {
+      "id": "done",
+      "raw": "{\"disposition\": \"done\"}",
+      "error": "unknown_disposition"
+    },
+    {
+      "id": "removed",
+      "raw": "{\"disposition\": \"removed\"}",
+      "error": "unknown_disposition"
+    },
+    {
+      "id": "new",
+      "raw": "{\"disposition\": \"accepted\"}",
+      "error": "unknown_disposition"
+    },
+    {
+      "id": "duplicate",
+      "raw": "{\"disposition\":\"planned\",\"disposition\":\"rejected\"}",
+      "error": "duplicate_key"
+    },
+    {
+      "id": "duplicate_nested",
+      "raw": "{\"disposition\":\"planned\",\"payload\":{\"x\":1,\"x\":2}}",
+      "error": "duplicate_key"
+    },
+    {
+      "id": "second_authority",
+      "raw": "{\"disposition\":\"planned\",\"planning_state\":\"unplanned\"}",
+      "error": "conflicting_representation"
+    },
+    {
+      "id": "lookalike_only",
+      "raw": "{\"planning_disposition\":\"unplanned\"}",
+      "error": "conflicting_representation"
+    },
+    {
+      "id": "nonfinite",
+      "raw": "{\"disposition\":\"unplanned\",\"priority\":NaN}",
+      "error": "invalid_data"
+    },
+    {
+      "id": "lone_surrogate",
+      "raw": "{\"disposition\":\"unplanned\",\"text\":\"\\ud800\"}",
+      "error": "invalid_data"
+    },
+    {
+      "id": "nonfinite_overflow",
+      "raw": "{\"disposition\":\"unplanned\",\"n\":1e9999}",
+      "error": "invalid_data"
+    },
+    {
+      "id": "array_root",
+      "raw": "[]",
+      "error": "invalid_data"
+    },
+    {
+      "id": "broken_json",
+      "raw": "{\"disposition\":",
+      "error": "invalid_data"
+    }
+  ]
+}

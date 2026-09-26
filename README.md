@@ -70,6 +70,18 @@ provenance are checked without optional vendor software. **G17.1** records the
 journal record completion; unexecuted platform gates and other provider sequences
 remain separate. No scheduling change or version bump is introduced.
 
+## Planning dispositions: specification increment
+
+Task **24.01** specifies [planned, unplanned and rejected dispositions](docs/PLANNING-DISPOSITIONS.md),
+with separate [storage/history](docs/PLANNING-DISPOSITION-STORAGE.md) and
+[CLI/report contracts](docs/PLANNING-DISPOSITION-CLI.md), and executable positive/negative
+fixtures. It defines explicit reversible decisions, gate/unit/closed-cycle
+reconciliation, persistent review and truthful empty implementation views.
+**This is a contract, not runtime support:** no disposition field, command,
+scheduling projection or state-schema upgrade is enabled by this increment.
+24.02–24.06 and the later public workflow sequences retain those implementation
+obligations. `plan` remains advisory; package version remains 0.20.1.
+
 ## Native model overrides and provider development
 
 The accepted backlog contains **11 sequences and 69 items** (58 implementation

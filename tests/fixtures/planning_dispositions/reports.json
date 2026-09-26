@@ -1,0 +1,907 @@
+{
+  "schema_version": 1,
+  "task": "24.01",
+  "cases": [
+    {
+      "id": "only_unplanned",
+      "world": {
+        "tasks": [
+          {
+            "id": "01.01",
+            "title": "Retained 01.01",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "unplanned"
+          }
+        ],
+        "sequences": {},
+        "current": null,
+        "deferrals": {},
+        "optional_groups": [],
+        "revision": "r1",
+        "completion_journal": "Original success evidence\n",
+        "notes": [
+          "original note"
+        ],
+        "selection_history": [
+          "original selection"
+        ],
+        "deferral_history": [
+          "original hold"
+        ],
+        "planning_events": [
+          {
+            "ordinal": 1,
+            "kind": "creation",
+            "targets": [
+              "01.01"
+            ],
+            "before": {
+              "01.01": null
+            },
+            "to": "unplanned",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          }
+        ]
+      },
+      "expected": {
+        "disposition_counts": {
+          "planned": 0,
+          "unplanned": 1,
+          "rejected": 0
+        },
+        "review": [
+          "01.01"
+        ],
+        "rejected": [],
+        "implementation_candidates": [],
+        "off_plan_only": true
+      }
+    },
+    {
+      "id": "only_rejected",
+      "world": {
+        "tasks": [
+          {
+            "id": "01.01",
+            "title": "Retained 01.01",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "rejected"
+          }
+        ],
+        "sequences": {},
+        "current": null,
+        "deferrals": {},
+        "optional_groups": [],
+        "revision": "r1",
+        "completion_journal": "Original success evidence\n",
+        "notes": [
+          "original note"
+        ],
+        "selection_history": [
+          "original selection"
+        ],
+        "deferral_history": [
+          "original hold"
+        ],
+        "planning_events": [
+          {
+            "ordinal": 1,
+            "kind": "creation",
+            "targets": [
+              "01.01"
+            ],
+            "before": {
+              "01.01": null
+            },
+            "to": "rejected",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          }
+        ]
+      },
+      "expected": {
+        "disposition_counts": {
+          "planned": 0,
+          "unplanned": 0,
+          "rejected": 1
+        },
+        "review": [],
+        "rejected": [
+          "01.01"
+        ],
+        "implementation_candidates": [],
+        "off_plan_only": true
+      }
+    },
+    {
+      "id": "mixed_offplan",
+      "world": {
+        "tasks": [
+          {
+            "id": "01.01",
+            "title": "Retained 01.01",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "unplanned"
+          },
+          {
+            "id": "01.02",
+            "title": "Retained 01.02",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "rejected"
+          }
+        ],
+        "sequences": {},
+        "current": null,
+        "deferrals": {},
+        "optional_groups": [],
+        "revision": "r1",
+        "completion_journal": "Original success evidence\n",
+        "notes": [
+          "original note"
+        ],
+        "selection_history": [
+          "original selection"
+        ],
+        "deferral_history": [
+          "original hold"
+        ],
+        "planning_events": [
+          {
+            "ordinal": 1,
+            "kind": "creation",
+            "targets": [
+              "01.01"
+            ],
+            "before": {
+              "01.01": null
+            },
+            "to": "unplanned",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          },
+          {
+            "ordinal": 2,
+            "kind": "creation",
+            "targets": [
+              "01.02"
+            ],
+            "before": {
+              "01.02": null
+            },
+            "to": "rejected",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          }
+        ]
+      },
+      "expected": {
+        "disposition_counts": {
+          "planned": 0,
+          "unplanned": 1,
+          "rejected": 1
+        },
+        "review": [
+          "01.01"
+        ],
+        "rejected": [
+          "01.02"
+        ],
+        "implementation_candidates": [],
+        "off_plan_only": true
+      }
+    },
+    {
+      "id": "offplan_optional_included",
+      "world": {
+        "tasks": [
+          {
+            "id": "90.01",
+            "title": "Retained 90.01",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "unplanned"
+          },
+          {
+            "id": "90.02",
+            "title": "Retained 90.02",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "rejected"
+          }
+        ],
+        "sequences": {},
+        "current": null,
+        "deferrals": {},
+        "optional_groups": [
+          "90"
+        ],
+        "revision": "r1",
+        "completion_journal": "Original success evidence\n",
+        "notes": [
+          "original note"
+        ],
+        "selection_history": [
+          "original selection"
+        ],
+        "deferral_history": [
+          "original hold"
+        ],
+        "planning_events": [
+          {
+            "ordinal": 1,
+            "kind": "creation",
+            "targets": [
+              "90.01"
+            ],
+            "before": {
+              "90.01": null
+            },
+            "to": "unplanned",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          },
+          {
+            "ordinal": 2,
+            "kind": "creation",
+            "targets": [
+              "90.02"
+            ],
+            "before": {
+              "90.02": null
+            },
+            "to": "rejected",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          }
+        ]
+      },
+      "expected": {
+        "review": [
+          "90.01"
+        ],
+        "rejected": [
+          "90.02"
+        ],
+        "implementation_candidates": [],
+        "off_plan_only": true
+      }
+    },
+    {
+      "id": "offplan_extreme_priority",
+      "world": {
+        "tasks": [
+          {
+            "id": "01.01",
+            "title": "Retained 01.01",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "unplanned",
+            "priority": 0
+          },
+          {
+            "id": "01.02",
+            "title": "Retained 01.02",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "rejected",
+            "priority": 0
+          }
+        ],
+        "sequences": {},
+        "current": null,
+        "deferrals": {},
+        "optional_groups": [],
+        "revision": "r1",
+        "completion_journal": "Original success evidence\n",
+        "notes": [
+          "original note"
+        ],
+        "selection_history": [
+          "original selection"
+        ],
+        "deferral_history": [
+          "original hold"
+        ],
+        "planning_events": [
+          {
+            "ordinal": 1,
+            "kind": "creation",
+            "targets": [
+              "01.01"
+            ],
+            "before": {
+              "01.01": null
+            },
+            "to": "unplanned",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          },
+          {
+            "ordinal": 2,
+            "kind": "creation",
+            "targets": [
+              "01.02"
+            ],
+            "before": {
+              "01.02": null
+            },
+            "to": "rejected",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          }
+        ]
+      },
+      "expected": {
+        "implementation_candidates": [],
+        "review": [
+          "01.01"
+        ],
+        "rejected": [
+          "01.02"
+        ]
+      }
+    },
+    {
+      "id": "planned_optional_policy",
+      "world": {
+        "tasks": [
+          {
+            "id": "01.01",
+            "title": "Retained 01.01",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null
+          },
+          {
+            "id": "90.01",
+            "title": "Retained 90.01",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null
+          }
+        ],
+        "sequences": {},
+        "current": null,
+        "deferrals": {},
+        "optional_groups": [
+          "90"
+        ],
+        "revision": "r1",
+        "completion_journal": "Original success evidence\n",
+        "notes": [
+          "original note"
+        ],
+        "selection_history": [
+          "original selection"
+        ],
+        "deferral_history": [
+          "original hold"
+        ],
+        "planning_events": []
+      },
+      "expected": {
+        "disposition_counts": {
+          "planned": 2,
+          "unplanned": 0,
+          "rejected": 0
+        },
+        "implementation_candidates": [
+          "01.01"
+        ],
+        "review": [],
+        "rejected": []
+      }
+    },
+    {
+      "id": "ordinary_planned_and_offplan",
+      "world": {
+        "tasks": [
+          {
+            "id": "01.01",
+            "title": "Retained 01.01",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null
+          },
+          {
+            "id": "01.02",
+            "title": "Retained 01.02",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "unplanned"
+          },
+          {
+            "id": "01.03",
+            "title": "Retained 01.03",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "rejected"
+          }
+        ],
+        "sequences": {},
+        "current": null,
+        "deferrals": {},
+        "optional_groups": [],
+        "revision": "r1",
+        "completion_journal": "Original success evidence\n",
+        "notes": [
+          "original note"
+        ],
+        "selection_history": [
+          "original selection"
+        ],
+        "deferral_history": [
+          "original hold"
+        ],
+        "planning_events": [
+          {
+            "ordinal": 1,
+            "kind": "creation",
+            "targets": [
+              "01.02"
+            ],
+            "before": {
+              "01.02": null
+            },
+            "to": "unplanned",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          },
+          {
+            "ordinal": 2,
+            "kind": "creation",
+            "targets": [
+              "01.03"
+            ],
+            "before": {
+              "01.03": null
+            },
+            "to": "rejected",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          }
+        ]
+      },
+      "expected": {
+        "implementation_candidates": [
+          "01.01"
+        ],
+        "review": [
+          "01.02"
+        ],
+        "rejected": [
+          "01.03"
+        ]
+      }
+    },
+    {
+      "id": "group_gate_excludes_offplan",
+      "world": {
+        "tasks": [
+          {
+            "id": "01.01",
+            "title": "Retained 01.01",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null
+          },
+          {
+            "id": "01.02",
+            "title": "Retained 01.02",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "unplanned"
+          },
+          {
+            "id": "01.03",
+            "title": "Retained 01.03",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "rejected"
+          },
+          {
+            "id": "G01.1",
+            "title": "Retained G01.1",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null
+          }
+        ],
+        "sequences": {},
+        "current": null,
+        "deferrals": {},
+        "optional_groups": [],
+        "revision": "r1",
+        "completion_journal": "Original success evidence\n",
+        "notes": [
+          "original note"
+        ],
+        "selection_history": [
+          "original selection"
+        ],
+        "deferral_history": [
+          "original hold"
+        ],
+        "planning_events": [
+          {
+            "ordinal": 1,
+            "kind": "creation",
+            "targets": [
+              "01.02"
+            ],
+            "before": {
+              "01.02": null
+            },
+            "to": "unplanned",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          },
+          {
+            "ordinal": 2,
+            "kind": "creation",
+            "targets": [
+              "01.03"
+            ],
+            "before": {
+              "01.03": null
+            },
+            "to": "rejected",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          }
+        ]
+      },
+      "expected": {
+        "effective_gate_members": {
+          "G01.1": [
+            "01.01"
+          ]
+        },
+        "implementation_candidates": [
+          "01.01",
+          "G01.1"
+        ]
+      }
+    },
+    {
+      "id": "no_scope_gate_is_not_done",
+      "world": {
+        "tasks": [
+          {
+            "id": "01.01",
+            "title": "Retained 01.01",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "unplanned"
+          },
+          {
+            "id": "G01.1",
+            "title": "Retained G01.1",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null
+          }
+        ],
+        "sequences": {},
+        "current": null,
+        "deferrals": {},
+        "optional_groups": [],
+        "revision": "r1",
+        "completion_journal": "Original success evidence\n",
+        "notes": [
+          "original note"
+        ],
+        "selection_history": [
+          "original selection"
+        ],
+        "deferral_history": [
+          "original hold"
+        ],
+        "planning_events": [
+          {
+            "ordinal": 1,
+            "kind": "creation",
+            "targets": [
+              "01.01"
+            ],
+            "before": {
+              "01.01": null
+            },
+            "to": "unplanned",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          }
+        ]
+      },
+      "expected": {
+        "effective_gate_members": {
+          "G01.1": []
+        },
+        "planned_pending": [
+          "G01.1"
+        ]
+      }
+    },
+    {
+      "id": "empty_tracker",
+      "world": {
+        "tasks": [],
+        "sequences": {},
+        "current": null,
+        "deferrals": {},
+        "optional_groups": [],
+        "revision": "r1",
+        "completion_journal": "Original success evidence\n",
+        "notes": [
+          "original note"
+        ],
+        "selection_history": [
+          "original selection"
+        ],
+        "deferral_history": [
+          "original hold"
+        ],
+        "planning_events": []
+      },
+      "expected": {
+        "off_plan_only": false,
+        "disposition_counts": {
+          "planned": 0,
+          "unplanned": 0,
+          "rejected": 0
+        },
+        "empty_recommendation": null
+      }
+    },
+    {
+      "id": "historical_planned_completion_and_review",
+      "world": {
+        "tasks": [
+          {
+            "id": "01.01",
+            "title": "Retained 01.01",
+            "complete": true,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null
+          },
+          {
+            "id": "01.02",
+            "title": "Retained 01.02",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "unplanned"
+          }
+        ],
+        "sequences": {},
+        "current": null,
+        "deferrals": {},
+        "optional_groups": [],
+        "revision": "r1",
+        "completion_journal": "Original success evidence\n",
+        "notes": [
+          "original note"
+        ],
+        "selection_history": [
+          "original selection"
+        ],
+        "deferral_history": [
+          "original hold"
+        ],
+        "planning_events": [
+          {
+            "ordinal": 1,
+            "kind": "creation",
+            "targets": [
+              "01.02"
+            ],
+            "before": {
+              "01.02": null
+            },
+            "to": "unplanned",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          }
+        ]
+      },
+      "expected": {
+        "planned_pending": [],
+        "review": [
+          "01.02"
+        ],
+        "implementation_candidates": []
+      }
+    },
+    {
+      "id": "archived_disposition_not_live",
+      "world": {
+        "tasks": [
+          {
+            "id": "01.01",
+            "title": "Retained 01.01",
+            "complete": false,
+            "aliases": [],
+            "requires": [],
+            "after": [],
+            "parent": null,
+            "labels": [],
+            "model_override": null,
+            "disposition": "rejected",
+            "removed": true
+          }
+        ],
+        "sequences": {},
+        "current": null,
+        "deferrals": {},
+        "optional_groups": [],
+        "revision": "r1",
+        "completion_journal": "Original success evidence\n",
+        "notes": [
+          "original note"
+        ],
+        "selection_history": [
+          "original selection"
+        ],
+        "deferral_history": [
+          "original hold"
+        ],
+        "planning_events": [
+          {
+            "ordinal": 1,
+            "kind": "creation",
+            "targets": [
+              "01.01"
+            ],
+            "before": {
+              "01.01": null
+            },
+            "to": "rejected",
+            "reason": "Recorded initial decision",
+            "actions": {},
+            "placement": {},
+            "completion_evidence": false
+          }
+        ]
+      },
+      "expected": {
+        "disposition_counts": {
+          "planned": 0,
+          "unplanned": 0,
+          "rejected": 0
+        },
+        "review": [],
+        "rejected": []
+      }
+    }
+  ]
+}

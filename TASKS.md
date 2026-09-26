@@ -2342,7 +2342,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-24-01"></a>
 
-- [ ] **24.01 — Specify planning dispositions and reversible transition contracts**
+- [x] **24.01 — Specify planning dispositions and reversible transition contracts**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 
