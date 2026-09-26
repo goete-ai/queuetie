@@ -151,12 +151,18 @@ MODEL_ACTIONS = {'describe': 'locally interpret one provider specification witho
 
 
 def _model_commands(parser, *, json_mode=False):
-    # Keep declarations static: help and completion cannot discover/load plugins.
+    # Keep declarations static: help/flags do not discover; provider-value
+    # completion performs separate metadata-only discovery, never loads code.
     _provider_common(parser)
     actions = parser.add_subparsers(dest='model_action', required=True)
     sub = actions.add_parser('describe', help=MODEL_ACTIONS['describe'],
                              description=MODEL_ACTIONS['describe'], allow_abbrev=False)
     sub.json_mode, sub.command = json_mode, 'model'
+    sub.epilog = ('Resolution statuses: not_applicable (no override), unchecked (not interpreted), '
+                  'unvalidated (provider unavailable/disabled/untrusted), valid (accepted locally), '
+                  'invalid (specification rejected), plugin_error (provider/configuration/runtime failure). '
+                  'None proves model availability or execution. Specifications/configuration must not contain '
+                  'credentials. Help and completion never load provider code.')
     _common(sub, suppress=True)
     _provider_common(sub, suppress=True)
     sub.add_argument('--provider', action=_Once, required=True, metavar='PROVIDER',
@@ -210,6 +216,12 @@ def build_parser(*, json_mode=False):
         sub = commands.add_parser(name, help=help_, description=help_, allow_abbrev=False)
         sub.json_mode = json_mode
         sub.command = name
+        if name in {'add', 'edit', 'status', 'plan', 'next', 'select', 'check'}:
+            sub.epilog = ('Model overrides are exact requested settings, not execution evidence. '
+                          'Absence delegates choice to the executor. Raw views and inventory filters '
+                          'do not load providers. --resolve-model explicitly interprets displayed '
+                          'requests where supported; check --models checks the catalogue. '
+                          'See docs/MODEL-PRESENTATION.md for status meanings and safe completion.')
         _common(sub, suppress=True)
         if name == 'providers':
             _provider_commands(sub, json_mode=json_mode)
@@ -920,10 +932,9 @@ def _run(argv=None):
         elif command == 'init':
             print(f'Initialized queuetie at {root}; {len(tracker.tasks)} tasks. Existing definitions and completion notes retained.')
         else:
-            # Opt-in select reports include provider-owned descriptions and
-            # diagnostics. Keep all of that text terminal-safe, while leaving
-            # the pre-existing raw-command presentation unchanged.
-            print(json.dumps(result, indent=2, ensure_ascii=bool(getattr(args, 'resolve_model', False))))
+            # Human fallback data can include raw requests and provider-owned
+            # strings. Escape all controls/formats, including C1 and bidi.
+            print(json.dumps(result, indent=2, ensure_ascii=True))
         if not args.json and getattr(args, 'resolve_model', False):
             from .model_inspection import human_model_resolutions
             for line in human_model_resolutions(result):

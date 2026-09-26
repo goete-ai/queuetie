@@ -303,7 +303,7 @@ class ModelFilterTests(ModelInspectionCase):
         with mock.patch('queuetie.shell_completion.Tracker',side_effect=AssertionError('completion read')):
             self.assertIn('--has-model',suggest(['status','--']))
             self.assertIn('--no-model',suggest(['status','--']))
-            self.assertEqual(suggest(['status','--model-provider','']),[])
+            self.assertEqual(suggest(['status','--model-pro']),['--model-provider'])
             self.assertEqual(suggest(['status','--model-provider','example','']),[])
             self.assertEqual(suggest(['status','--no-model','']),[])
             sequence=suggest(['status','--sequence','delivery','--'])

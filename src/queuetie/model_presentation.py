@@ -99,3 +99,15 @@ def unit_model_indicator(report: dict, *, markdown: bool = False) -> str:
         return ''
     text = unit_model_text(report)
     return ' [unit model: ' + (markdown_code(text) if markdown else text) + ']'
+
+
+def diagnostic_text(text: str) -> str:
+    """Escape dynamic error text without allowing new lines or terminal effects.
+
+    Unlike a definition/diff, a diagnostic is one logical line. Ordinary Unicode
+    remains readable; C0/C1, bidi/format, separators and surrogates are visible
+    reversible escapes. This is presentation, not secret detection/redaction.
+    """
+    return ''.join(json.dumps(c, ensure_ascii=True)[1:-1]
+                   if unicodedata.category(c) in {'Cc', 'Cf', 'Cs', 'Zl', 'Zp'} else c
+                   for c in text)

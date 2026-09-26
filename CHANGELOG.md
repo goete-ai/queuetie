@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 16.05 development snapshot (package version remains 0.20.1)
+
+- Complete metadata-only provider-name and candidate-ID completion with native
+  configuration scope, repeated directories and stored inventory provider names.
+- Keep help, flags, fixed choices and version discovery-free; no plugin execution,
+  trust reads/writes, artifact review, model API calls or completion caches.
+- Complete standalone specification-file paths in Bash, preserving spaces/equals;
+  prune contradictory inventory model flags and retain free explicit identifiers.
+- Reconstruct literal Readline arguments and replacement prefixes for quoted roots,
+  escaped spaces, equals and candidate colons; verify actual Tab-key insertion.
+- Escape dynamic human errors and all CLI JSON controls/bidi reversibly; retain
+  exact raw requests, existing compact/full presentation and scheduling behavior.
+- Document model filters, separate tree mode, raw/resolved statuses, interpreter
+  scope and credential boundaries; qualify real source/wrapper/wheel workflows.
+
 ## Task 16.04 development snapshot (package version remains 0.20.1)
 
 - Add explicit `check --models` over all live tasks, including completed and

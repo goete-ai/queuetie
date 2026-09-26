@@ -97,8 +97,9 @@ object includes `providers` (sorted list) and `has_model` (boolean or null).
 Inventory options cannot be combined with a task operand, sequence containers,
 context, history, dependencies, impact or tree mode. Shell completion offers the
 new flags statically and never loads a provider or offers a task operand after
-an inventory selector. Provider values remain free explicit identifiers rather
-than plugin-discovery suggestions.
+an inventory selector. Task 16.05 adds separate metadata-only provider-name suggestions;
+explicit identifiers remain free values. Ordinary filtering is still provider-free.
+See [presentation and completion](MODEL-PRESENTATION.md).
 
 ## Comparisons and previews
 

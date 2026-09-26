@@ -1694,7 +1694,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-16-05"></a>
 
-- [ ] **16.05 — Complete human presentation filters help and safe shell completion**
+- [x] **16.05 — Complete human presentation filters help and safe shell completion**
 
 <!-- task: {"requires": ["16.04", "13.05"], "after": [], "priority": 100, "unit": null} -->
 

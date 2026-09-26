@@ -373,7 +373,7 @@ from queuetie.cli import main
 from queuetie.shell_completion import suggest
 assert suggest(["model", ""]) == ["describe"]
 assert "--strict" in suggest(["model","describe","--"])
-assert suggest(["model","describe","--provider", ""]) == []
+assert suggest(["model","describe","--prov"]) == ["--provider", "--provider-directory"]
 raise SystemExit(main(sys.argv[1:]))
 '''
         for args in [('--version',),('model','--help'),('model','describe','--help')]:

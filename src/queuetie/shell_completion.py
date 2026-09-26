@@ -26,15 +26,19 @@ def _context(words):
     commands = next(a.choices for a in parser._actions if isinstance(a, argparse._SubParsersAction))
     command, values, positional, expected, literal = None, {}, [], None, False
     options = _options(parser)
+    def remember(action, value):
+        if isinstance(action, (argparse._AppendAction, argparse._ExtendAction)) or action.nargs in ('*', '+'):
+            values.setdefault(action.dest, []).append(value)
+        else:
+            values[action.dest] = value
+
     for word in words:
         if expected is not None:
             # nargs '*' and '+' continue until the next option; scalar options
             # consume one word, including a title which happens to name a verb.
             if expected.nargs not in ('*', '+') or not word.startswith('-'):
-                if expected.nargs in ('*', '+'):
-                    values[expected.dest].append(word)
-                else:
-                    values[expected.dest] = word
+                remember(expected, word)
+                if expected.nargs not in ('*', '+'):
                     expected = None
                 continue
             expected = None
@@ -47,14 +51,13 @@ def _context(words):
                 return None
             if action.nargs == 0:
                 if sep: return None
-                values[action.dest] = True
+                values[action.dest] = action.const if action.const is not None else True
             elif sep:
-                if isinstance(action, argparse._ExtendAction):
-                    values.setdefault(action.dest, []).append(value)
-                else:
-                    values[action.dest] = [value] if action.nargs in ('*', '+') else value
+                if action.nargs in ('*', '+') and not isinstance(action, argparse._ExtendAction):
+                    values[action.dest] = []
+                remember(action, value)
             else:
-                if isinstance(action, argparse._ExtendAction):
+                if isinstance(action, (argparse._AppendAction, argparse._ExtendAction)):
                     values.setdefault(action.dest, [])
                 else:
                     values[action.dest] = [] if action.nargs in ('*', '+') else None
@@ -103,7 +106,32 @@ def suggest(words):
             names = [n for n in names if options[n].dest != 'resolve_model']
         if values.get('resolve_model'):
             names = [n for n in names if options[n].dest not in {'id', 'clear', 'resolve_model'}]
+        if command == 'status':
+            if values.get('has_model') is False:
+                names = [n for n in names if n not in {'--has-model', '--model-provider'}]
+            elif values.get('has_model') is True or values.get('model_provider'):
+                names = [n for n in names if n != '--no-model']
         return sorted(n for n in names if n.startswith(current))
+    provider_value = expected is not None and expected.dest in {'provider', 'model_provider', 'candidate'}
+    provider_operand = (command == 'providers' and expected is None and not positional
+                        and values.get('provider_action') in {'show', 'check', 'approve', 'revoke'}
+                        and not values.get('trust_directory'))
+    if provider_value or provider_operand:
+        if values.get('sequence') or command == 'status' and values.get('has_model') is False:
+            return []
+        from .provider_completion import provider_candidates
+        candidates = provider_candidates(command, values, positional,
+                                         identities=expected is not None and expected.dest == 'candidate')
+        if command == 'status':
+            # Stored names can be unknown/uninstalled. Inventory filtering must
+            # remain useful for exactly those requests; never resolve them.
+            root = Path(values['root']) if values.get('root') is not None else discover_root()
+            tracker = Tracker(root)
+            candidates = sorted(set(candidates) | {task.model_override['provider']
+                for task in [*tracker.tasks.values(), *tracker._archived_tasks.values()]
+                if task.model_override is not None})
+            candidates = [c for c in candidates if c not in values.get('model_provider', ())]
+        return [prefix+c for c in candidates if c.startswith(current)]
     if command in {'providers', 'model'}:
         if expected is not None and expected.choices:
             candidates = [str(v) for v in expected.choices]
@@ -179,7 +207,15 @@ def suggest(words):
 
 def main(argv=None):
     try:
-        for candidate in suggest(list(sys.argv[1:] if argv is None else argv)):
+        words = list(sys.argv[1:] if argv is None else argv)
+        if words[:1] == ['--readline-context']:
+            if len(words) != 4:
+                return 0
+            from .shell_words import readline_context
+            prefix, arguments = readline_context(*words[1:])
+            sys.stdout.write('\0'.join([prefix, *arguments]) + '\0')
+            return 0
+        for candidate in suggest(words):
             print(candidate)
     except (TaskError, OSError, UnicodeError, ValueError):
         # A partial or corrupt project is not permission to initialize or recover.

@@ -311,7 +311,7 @@ class ProviderAdminTests(unittest.TestCase):
         with patch('queuetie.shell_completion.Tracker',side_effect=AssertionError('tracker')):
             self.assertEqual(set(suggest(['providers',''])),set(PROVIDER_ACTIONS))
             self.assertIn('--load',suggest(['providers','show','--']))
-            self.assertEqual(suggest(['providers','show','demo']),[])
+            self.assertEqual(suggest(['providers','show','demo_admin','']),[])
             self.assertEqual(suggest(['providers','check','demo_admin','--repeats','']),['2','3','4','5'])
         self.assertFalse(self.trust.exists())
 

@@ -444,6 +444,11 @@
       "task": "16.04",
       "reason": "Implement explicit catalogue model checks and optional single-model-unit policy; verify acceptance before completion.",
       "at_commit": null
+    },
+    {
+      "task": "16.05",
+      "reason": "Implement existing task 16.05: complete safe model presentation, composable inventory filters, metadata-only completion, documentation and regression qualification.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1220,6 +1225,14 @@
         "recorded_at": "2026-09-26T01:51:37+00:00",
         "head": null
       }
+    ],
+    "16.05": [
+      {
+        "cycle": "2162ecb0d11c4fc388f36ab9ec43e6a8",
+        "digest": "56fd457ed7e3195c69229c77106ed96e1c37f5d8d8b8cf13041807e0c6e5489d",
+        "recorded_at": "2026-09-26T02:50:56+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -1868,6 +1881,42 @@
       "digest": "463c2407f5e8fc684e145fd6fe6952e81c5480da96bc6eae0c31f12c31d5950a",
       "request_id": null,
       "recorded_at": "2026-09-26T01:38:11+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "4868c48f671342a38f90af2d215eecfe",
+      "task": "16.05",
+      "message": "Started from supplied task-16.04 archive. Inspecting existing raw model filters and presentation; will add metadata-only provider completion and terminal-safe diagnostics, preserve ordinary plugin-free tracking, test inherited and new behavior, and mark complete only after full passing qualification.\n",
+      "digest": "5890e1d66295a34d833ff43795a24bb71199f026141ef3f11dca4febf7a60503",
+      "request_id": null,
+      "recorded_at": "2026-09-26T02:20:47+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "2ef7895cc39b44669e9197c1f03f2ecf",
+      "task": "16.05",
+      "message": "Implemented metadata-only provider and candidate completion, native discovery options and standalone scope, spec-file Bash completion, escaped terminal diagnostics and ASCII-safe lossless JSON; retained exact raw filter/compact/full presentation boundaries and documented resolution states. Focused 25 tests, 261 related tests and source/wrapper scenarios pass. Unchanged baseline source integration guards reproduce host Python sitecustomize interference; complete qualification is restarting in a clean locally bootstrapped interpreter with all guards and tests retained.\n",
+      "digest": "f7c0c30c027535995caf2c156f261b7696e12b867f38abac96744bc12fc68b0c",
+      "request_id": null,
+      "recorded_at": "2026-09-26T02:30:28+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "cb72b5490c9c4cc598ae2ac00ed47f84",
+      "task": "16.05",
+      "message": "Actual interactive Bash Tab probing found a transport gap missed by synthetic COMP_WORDS arrays: equals/colon splitting and retained shell quotes. Added literal nonexpanding byte-cursor reconstruction, NUL framing, and replacement-prefix trimming without changing global word breaks. Ten new regression cases include real pseudo-terminal Tab insertion. The 35 focused completion/presentation tests, 19 inherited shell tests, and updated source/wrapper scenario pass; the unchanged baseline has passed all 2022 tests. Restarting exhaustive source and three installation-mode qualification on the corrected source before completion.\n",
+      "digest": "04ce1cd4e1f27d8a1607439fe7cd689314fb1e08777524651c78acbce9e4dba9",
+      "request_id": null,
+      "recorded_at": "2026-09-26T02:44:35+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

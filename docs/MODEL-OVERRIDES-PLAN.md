@@ -539,3 +539,12 @@ The [discovery acceptance crosswalk](PROVIDER-DISCOVERY-ACCEPTANCE.md) records
 in TASKS/DONE. New sequence moves and planning dispositions have a separate
 [future-work plan](PLANNING-LIFECYCLE-PLAN.md); their items remain pending and do
 not change the provider-runtime contract or implement automatic model policies.
+
+## Human presentation and safe completion (16.05)
+
+[Model presentation](MODEL-PRESENTATION.md) completes metadata-only provider-name
+and exact candidate-ID suggestions, existing inventory filters/compact/full views,
+help and status documentation, safe diagnostics and standalone spec-file completion.
+Help/version/static completion remain discovery-free; dynamic suggestions never
+execute plugins or authorize them. CLI-envelope finalization (16.06), stale-input
+publication work (16.07) and later release/platform gates remain separate.

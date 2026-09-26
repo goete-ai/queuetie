@@ -56,3 +56,28 @@ unset _queuetie_completion_helper
 Existing label names from live and archived definitions are suggested for
 `add/edit --labels` and `status --label`; completion neither registers new names
 nor changes labels. Task-label flags are not offered for sequence containers.
+
+## Native model commands (16.05)
+
+Provider-valued completion uses metadata-only discovery, never plugin imports,
+entry-point loading, provider APIs, trust-store reads/writes or artifact review.
+It suggests sorted names (including disabled/untrusted/conflicting registrations)
+for model/authoring/filter/provider-administration arguments, and exact candidate
+IDs when a provider is specified. Status filters also suggest stored live/archived
+provider names and avoid repeats. These are not availability/approval claims.
+
+Native discovery configuration and switches apply; repeated directories before
+and after a nested action accumulate. Standalone model describe completion has
+no implicit project; only --root supplies one. Unknown/malformed metadata never
+becomes shell syntax. Static actions/flags/choices, help and version remain
+discovery-free. The Bash asset also completes --spec-file paths, preserving
+spaces and equals forms. Set QUEUETIE_COMPLETION_PYTHON to the command's existing
+interpreter to inspect the same installed entry points; no environment is built.
+See [model presentation](MODEL-PRESENTATION.md) for examples and boundaries.
+
+Interactive Tab completion reconstructs literal arguments from `COMP_LINE` and
+its byte cursor, because Readline splits `=` and `:` in `COMP_WORDS`. It handles
+quoted roots, escaped filename spaces and candidate IDs without duplicate prefixes
+or changing global word breaks. No eval or variable/command/glob expansion is
+performed; unsupported shell contexts yield no suggestions. Actual Tab-key tests
+use interactive Bash, alongside direct asset tests across installation modes.

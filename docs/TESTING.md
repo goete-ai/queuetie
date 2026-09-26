@@ -891,3 +891,22 @@ mtimes. Unit agreement and provider interpretation are asserted independently;
 archive interpretations never become historical completion claims. See
 [model checks](MODEL-CHECKS.md) and `verification/task-16.04/` for the executed
 scope/results. The final archive's verification is stored outside that archive.
+
+## Model presentation and completion (16.05)
+
+Run `python3 scripts/test.py --pattern 'test_model_presentation*.py'` for new
+focused and source/wrapper cases, then the full suite. The installed-distribution
+test runs the same scenario against its wheel and Bash asset. Coverage includes
+armed malicious provider sentinels, file and installed entry-point metadata,
+no artifact/trust/worker access during completion, parser-derived help/options,
+project-free standalone scope, repeated directories, stored unknown providers,
+labels/paging/tree boundaries, terminal-safe full/raw/resolved output and known
+credential/configuration/worker-chatter guards. Evidence and any exploratory
+failures are retained in verification/task-16.05; later qualification results
+identify their exact source scope. No inherited test case is removed.
+
+Task 16.05 also includes `test_model_readline_completion.py`: ten regression cases
+cover literal byte-cursor reconstruction and actual Tab-key insertion through a
+Bash pseudo-terminal. This exercises Readline's real equals/colon word splitting,
+quoted roots, escaped filenames and replacement prefixes rather than assuming
+that synthetic COMP_WORDS arrays reproduce interactive behavior.

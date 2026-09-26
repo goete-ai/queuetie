@@ -9,12 +9,13 @@ import json
 import os
 import sys
 from .errors import TaskError
+from .model_presentation import diagnostic_text
 
 SCHEMA_VERSION = 1
 
 
 def write_json(value, *, stream=None):
-    print(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False),
+    print(json.dumps(value, indent=2, ensure_ascii=True, allow_nan=False),
           file=sys.stdout if stream is None else stream)
 
 
@@ -40,7 +41,7 @@ def report_error(command, error, *, json_mode=False, exit_code=2):
     if json_mode:
         write_json(failure(command, error, exit_code=exit_code), stream=sys.stderr)
     else:
-        print(f'queuetie: {error}', file=sys.stderr)
+        print('queuetie: ' + diagnostic_text(str(error)), file=sys.stderr)
 
 
 class JSONArgumentParser(argparse.ArgumentParser):
@@ -50,7 +51,7 @@ class JSONArgumentParser(argparse.ArgumentParser):
 
     def error(self, message):
         if not self.json_mode:
-            return super().error(message)
+            return super().error(diagnostic_text(message))
         report_error(self.command, TaskError(message, code='invalid_arguments'), json_mode=True)
         self.exit(2)
 

@@ -630,6 +630,15 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(inspected['provider_guard_active'])
             self.assertTrue(inspected['reads_preserved_bytes_modes_mtimes'])
 
+            # 16.05: run the same human/metadata-only completion and diagnostic
+            # guards with the installed Python and that wheel's own Bash asset.
+            from model_presentation_scenario import run_scenario as presentation_scenario
+            presentation = presentation_scenario([command], root / 'model presentation acceptance',
+                env=env, completion_asset=asset, python=python)
+            self.assertTrue(presentation['passed'])
+            self.assertTrue(presentation['plugins_not_executed_by_completion'])
+            self.assertTrue(presentation['credential_and_chatter_guards'])
+
             # 07.02/07.03: the exact newcomer/maintainer examples and all-verb
             # walkthrough also run through the sdist-built installed wheel.
             from release_scenario import run_scenario as release_scenario

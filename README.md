@@ -5,6 +5,8 @@ Task reports support [opt-in `--resolve-model` interpretation](docs/MODEL-RESOLV
 Use [standalone `model describe`](docs/MODEL-DESCRIBE.md) to interpret a specification without a tracker.
 Run [explicit catalogue model checks](docs/MODEL-CHECKS.md) with `check --models`,
 `--strict-models`, or the independent `--single-model-units` policy.
+See [model presentation and safe completion](docs/MODEL-PRESENTATION.md) for inventory filters,
+raw/resolved status meanings, escaped details and metadata-only provider suggestions.
 
 A small, local task tracker built around files you can read, review, and commit.
 `TASKS.md` is the authoritative catalogue. `TODO.md` is a generated pending-work

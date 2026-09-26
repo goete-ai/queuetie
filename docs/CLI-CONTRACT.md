@@ -382,3 +382,14 @@ provider diagnostic warnings on valid outcomes do not fail either model policy.
 Structural/evidence/generated-view errors precede provider execution and retain
 their existing error contract. Ordinary `check` emits no new field and remains
 structural and provider-free. See [full model-check contracts](MODEL-CHECKS.md).
+
+## Safe model presentation and completion (16.05)
+
+The [presentation guide](MODEL-PRESENTATION.md) defines model inventory filters,
+raw/resolved status meanings and metadata-only completion. Static help/version/
+flags never discover providers. Dynamic provider suggestions do not load plugins
+or grant trust. General human/argument diagnostics escape terminal controls and
+line-forging characters. All CLI JSON now uses ASCII escapes, preserving exact
+decoded strings and the existing envelopes, field names, status/reason codes,
+stream placement and exit behavior. This is not a new protocol version or secret
+redaction: specifications and plugin diagnostic text must not contain secrets.
