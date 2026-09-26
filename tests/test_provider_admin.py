@@ -106,12 +106,15 @@ class ProviderAdminTests(unittest.TestCase):
         self.assertFalse(self.marker.exists());self.assertFalse(self.trust.exists())
         self.assertEqual(self.tree(self.project),before)
         self.assertTrue(report['metadata_only']);self.assertFalse(report['trust_verified'])
-        self.assertEqual(report['candidates'][0]['trust_observation']['state'],'untrusted')
+        self.assertEqual(next(row for row in report['candidates'] if row['candidate']['provider_id']=='demo_admin')['trust_observation']['state'],'untrusted')
         self.assertEqual(report['interpreter']['executable'],sys.executable)
 
     def test_empty_standalone_inventory_needs_no_tracker(self):
         self.file.unlink()
-        report=self.call('list','--no-project','--no-user-directory','--no-entry-points',root=False)
+        # 17.02 ships Codex: retain the empty-inventory case with an actually empty install.
+        package=self.base/'empty-install';(package/'provider_plugins').mkdir(parents=True)
+        with patch('queuetie.provider_discovery._PACKAGE_DIRECTORY',package):
+            report=self.call('list','--no-project','--no-user-directory','--no-entry-points',root=False)
         self.assertEqual(report['candidates'],[]);self.assertFalse(self.trust.exists())
         self.assertIsNone(report['project_root']);self.assertEqual(len(report['discovery']['roots']),1)
 
@@ -120,7 +123,7 @@ class ProviderAdminTests(unittest.TestCase):
         self.file.write_text('UNREADABLE SYNTAX !!!')
         with patch('queuetie.provider_artifacts.read_relative',side_effect=AssertionError('source read')):
             report=self.call('list')
-        row=report['candidates'][0]
+        row=next(row for row in report['candidates'] if row['candidate']['provider_id']=='demo_admin')
         self.assertTrue(row['selected_preview']);self.assertEqual(row['trust_observation']['verification'],'not_checked')
         self.assertEqual(row['trust_observation']['approval_key'],pin['result']['key'])
         self.assertEqual(before,self.tree(self.trust))
@@ -219,7 +222,7 @@ class ProviderAdminTests(unittest.TestCase):
     def test_revocation_blocks_future_load_and_never_reapproves(self):
         pin=self.approve()
         self.call('revoke','--approval',pin['result']['key'],user=False)
-        self.assertEqual(self.call('list')['candidates'][0]['trust_observation']['state'],'revoked')
+        self.assertEqual(self.call('list','--provider','demo_admin')['candidates'][0]['trust_observation']['state'],'revoked')
         self.assertEqual(self.call('show','demo_admin','--load',code=2)['details']['reason'],'provider_untrusted')
         self.assertFalse(self.call('revoke','--approval',pin['result']['key'],user=False)['result']['changed'])
 
@@ -348,7 +351,7 @@ main(['providers','show','--help'])
         config=self.home/'config.toml'
         config.write_text('schema=1\n[providers.discovery]\ninclude_user=false\ninclude_entry_points=false\ndirectories=['+json.dumps(str(self.plugins))+']\n')
         data=self.call('list','--no-project','--user-config',config,root=False,user=False)
-        self.assertEqual(len(data['candidates']),1);self.assertIsNone(data['project_root'])
+        self.assertEqual({row['candidate']['provider_id'] for row in data['candidates']},{'codex','demo_admin'});self.assertIsNone(data['project_root'])
         config.write_text('schema=1\n[providers]\ntrust_store="/bad"\n')
         self.call('list','--no-project','--user-config',config,root=False,user=False,code=2)
 
@@ -396,7 +399,7 @@ main(['providers','show','--help'])
         cfg=capture_provider_configuration(project=Config.load(self.project),load_user=False)
         admin=ProviderAdministration(cfg,UserTrustStore(self.trust,self.project))
         data=admin.metadata();data['candidates'].clear()
-        self.assertEqual(len(admin.metadata()['candidates']),1)
+        self.assertEqual({row['candidate']['provider_id'] for row in admin.metadata()['candidates']},{'codex','demo_admin'})
         with patch('queuetie.provider_admin.ADMIN_MAX_BYTES',10):
             error=self.call('list',code=2)
         self.assertEqual(error['details']['reason'],'json_too_large')
@@ -419,7 +422,7 @@ main(['providers','show','--help'])
         # Clear project locations so both candidates must come from CLI options.
         self.write_config(discovery={'directories':[], 'include_user':False, 'include_entry_points':False})
         report=self.call('--provider-directory',self.plugins,'list','--provider-directory',other)
-        self.assertEqual({row['candidate']['provider_id'] for row in report['candidates']},{'demo_admin','other'})
+        self.assertEqual({row['candidate']['provider_id'] for row in report['candidates']},{'codex','demo_admin','other'})
         self.assertFalse(self.trust.exists())
 
     def test_repeated_authority_selectors_are_rejected_across_action_boundary(self):

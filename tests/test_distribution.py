@@ -141,6 +141,27 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(str(environment), location)
             self.assertNotIn(str(SOURCE), location)
 
+            # 17.02: declare and ship the exact data used by the actual bundled
+            # worker. Comprehensive multi-mode Codex workflows remain 17.03.
+            with zipfile.ZipFile(wheel) as archive:
+                for name in ('codex.py', 'codex.provider.json', 'codex_data/capabilities.json',
+                             'codex_data/description-schema.json', 'codex_data/sources.json'):
+                    installed_name = 'queuetie/provider_plugins/' + name
+                    self.assertIn(installed_name, archive.namelist())
+                    self.assertEqual(archive.read(installed_name),
+                                     (delivered_source/'src'/installed_name).read_bytes())
+            codex = json.loads(run([command, 'model', 'describe', '--provider', 'codex',
+                '--spec', '{"model":"gpt-5.2-codex","model_reasoning_effort":"high"}',
+                '--strict', '--json'], cwd=project).stdout)['data']
+            self.assertEqual(codex['model_resolution']['status'], 'valid')
+            self.assertEqual(codex['model_resolution']['description']['requested'],
+                             {'model':'gpt-5.2-codex','model_reasoning_effort':'high'})
+            self.assertEqual(codex['model_resolution']['diagnostics'], [])
+            codex_origin = run([str(python), '-c',
+                'import queuetie.provider_plugins.codex as p; print(p.__file__)'], cwd=project).stdout
+            self.assertIn(str(environment), codex_origin)
+            self.assertNotIn(str(SOURCE), codex_origin)
+
             # 16.04: complete catalogue checks and independent unit policy from
             # the sdist-built wheel, with no source imports or project writes.
             from model_checks_scenario import run_scenario as model_checks_scenario

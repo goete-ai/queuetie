@@ -1,0 +1,22 @@
+{
+  "codex.config_type": "Codex provider configuration must be a mapping.",
+  "codex.unknown_config": "Unknown Codex provider configuration field.",
+  "codex.config_value": "unknown_model_policy must be warn or reject.",
+  "codex.spec_type": "Codex specification must be a string.",
+  "codex.spec_unicode": "Codex specification contains prohibited Unicode characters.",
+  "codex.spec_size": "Codex specification exceeds the UTF-8 byte limit.",
+  "codex.spec_blank": "Codex specification must not be blank.",
+  "codex.invalid_json": "Codex specification is not valid bounded strict JSON.",
+  "codex.duplicate_option": "Duplicate decoded JSON fields are not allowed.",
+  "codex.object_required": "Structured Codex specifications must be JSON objects.",
+  "codex.missing_model": "Codex specification requires an explicit model.",
+  "codex.unknown_option": "Unknown or excluded Codex model option.",
+  "codex.option_type": "Codex model and option values must be strings.",
+  "codex.model_identifier": "Codex model identifier does not match the bounded token grammar.",
+  "codex.effort_syntax": "Codex reasoning effort does not match the bounded token grammar.",
+  "codex.summary_value": "Codex reasoning summary must be auto, concise, detailed or none.",
+  "codex.verbosity_value": "Codex verbosity must be low, medium or high.",
+  "codex.unknown_model": "Model identity is not established by the packaged capability review.",
+  "codex.unsupported_effort": "Requested effort is unsupported by the reviewed exact model identity.",
+  "codex.unverified_capabilities": "Model-specific support for some requested options is not established."
+}

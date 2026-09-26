@@ -1,5 +1,24 @@
 # Changelog
 
+## Task 17.02 — bundled offline Codex validation and description
+
+- Implement the supported `plugin` export: API 1, implementation 1.0.0,
+  `queuetie.codex.model.v1`, grammar help, examples and non-secret configuration.
+- Parse the frozen 17.01 grammar once, preserving raw requests and separating
+  requested values, omissions, documented defaults and uncertain capabilities.
+  Keep invalid specifications, invalid configuration and plugin defects distinct.
+- Ship the bounded revisioned capability table, description schema and source
+  record as declared artifact dependencies in source, source distributions and
+  wheels. Read captured loader bytes, pin the reviewed table's digest, and never
+  infer capabilities from model-name substrings or refresh through a service.
+- Add independent direct corpus, public conformance and real-worker tests,
+  controlled offline import/parse checks, data-integrity checks and an installed
+  wheel smoke check. Preserve inherited case identities; adapt empty-inventory
+  and positional-provider fixtures for the first genuine bundled provider.
+- No vendor CLI/SDK dependency, account lookup, automatic approval, client-state
+  inference, model execution, scheduling change or package-version bump.
+  Comprehensive provider workflows remain task 17.03; platform gates stay open.
+
 ## Task 17.01 — Codex grammar, capability scope and executable fixtures
 
 - Specify the plugin-owned bare/strict-JSON model language and the documented

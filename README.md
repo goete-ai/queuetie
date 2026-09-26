@@ -50,14 +50,18 @@ preserved regression ownership. This gate changes no runtime behavior or version
 first-party providers and unexecuted platform gates remain separate work.
 Live completion is recorded in TASKS and DONE, not inferred from this description.
 
-## Codex grammar contract
+## Bundled Codex provider
 
 Task **17.01** adds the source-reviewed [Codex grammar contract](docs/PROVIDER-CODEX-GRAMMAR.md),
 versioned description schema and executable positive/negative fixtures. It separates
 exact requested values from documented API defaults, pins bounded capability knowledge,
-and makes unknown-model/alias uncertainty explicit. This is a specification increment;
-**17.02** still owns the runtime Codex plugin. It adds no provider execution, implicit
-local configuration, credentials, scheduling changes or version bump.
+and makes unknown-model/alias uncertainty explicit. Task **17.02** implements the
+[first-party offline Codex provider](docs/PROVIDER-CODEX.md), including captured
+revisioned package data, typed SDK errors, bundled discovery and fresh-worker
+conformance checks. The plugin describes requests; it never executes a model,
+reads client configuration or credentials, or contacts a service. Task **17.03**
+still owns the comprehensive source/wrapper/wheel public workflows. No scheduling
+change or package-version bump is introduced.
 
 ## Native model overrides and provider development
 

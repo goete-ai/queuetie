@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 60.
+**Remaining required tasks:** 59.
 **Excluded optional tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -17,16 +17,16 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [17.02](TASKS.md#todo-17-02) — Implement bundled Codex validation and description (ready now).
-2. [17.03](TASKS.md#todo-17-03) — Qualify Codex plugin errors examples and installed use (after earlier forecast work).
-3. [G17.1](TASKS.md#todo-g17-1) — Accept first-party Codex provider (after earlier forecast work).
-4. [18.01](TASKS.md#todo-18-01) — Specify Claude grammar capability scope and fixtures (ready now).
-5. [18.02](TASKS.md#todo-18-02) — Implement bundled Claude validation and description (after earlier forecast work).
-6. [18.03](TASKS.md#todo-18-03) — Qualify Claude plugin errors examples and installed use (after earlier forecast work).
-7. [G18.1](TASKS.md#todo-g18-1) — Accept first-party Claude provider (after earlier forecast work).
-8. [19.01](TASKS.md#todo-19-01) — Specify Grok grammar capability scope and fixtures (ready now).
-9. [19.02](TASKS.md#todo-19-02) — Implement bundled Grok validation and description (after earlier forecast work).
-10. [19.03](TASKS.md#todo-19-03) — Qualify Grok plugin errors examples and installed use (after earlier forecast work).
+1. [17.03](TASKS.md#todo-17-03) — Qualify Codex plugin errors examples and installed use (ready now).
+2. [G17.1](TASKS.md#todo-g17-1) — Accept first-party Codex provider (after earlier forecast work).
+3. [18.01](TASKS.md#todo-18-01) — Specify Claude grammar capability scope and fixtures (ready now).
+4. [18.02](TASKS.md#todo-18-02) — Implement bundled Claude validation and description (after earlier forecast work).
+5. [18.03](TASKS.md#todo-18-03) — Qualify Claude plugin errors examples and installed use (after earlier forecast work).
+6. [G18.1](TASKS.md#todo-g18-1) — Accept first-party Claude provider (after earlier forecast work).
+7. [19.01](TASKS.md#todo-19-01) — Specify Grok grammar capability scope and fixtures (ready now).
+8. [19.02](TASKS.md#todo-19-02) — Implement bundled Grok validation and description (after earlier forecast work).
+9. [19.03](TASKS.md#todo-19-03) — Qualify Grok plugin errors examples and installed use (after earlier forecast work).
+10. [G19.1](TASKS.md#todo-g19-1) — Accept first-party Grok provider (after earlier forecast work).
 
 ## Deferrals
 
@@ -141,9 +141,8 @@ No remaining items.
 
 ### provider-codex — First-party Codex provider
 
-1/4 complete.
+2/4 complete.
 
-- [17.02](TASKS.md#todo-17-02) — Implement bundled Codex validation and description
 - [17.03](TASKS.md#todo-17-03) — Qualify Codex plugin errors examples and installed use
 - [G17.1](TASKS.md#todo-g17-1) — Accept first-party Codex provider
 

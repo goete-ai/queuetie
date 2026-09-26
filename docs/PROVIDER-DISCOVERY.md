@@ -9,9 +9,9 @@ src/queuetie/provider_plugins/
 ```
 
 The installed equivalent is `queuetie/provider_plugins/` next to the running
-`provider_discovery.py` module. The package is intentionally empty of provider
-implementations at this stage. Codex, Claude, Grok, Kimi and DeepSeek are the
-existing separate Groups 17–21; there are no misleading placeholder plugins.
+`provider_discovery.py` module. Task 17.02 adds the real [Codex implementation](PROVIDER-CODEX.md)
+to this package. Claude, Grok, Kimi and DeepSeek remain separate Groups 18–21;
+there are no placeholder plugins. Codex data lives in a non-candidate subdirectory.
 
 ## Mandatory installation root
 

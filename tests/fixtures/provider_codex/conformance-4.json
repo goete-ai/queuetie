@@ -1,0 +1,1556 @@
+{
+  "schema_version": 1,
+  "provider": "codex",
+  "identity": {
+    "api_version": 1,
+    "provider_id": "codex",
+    "plugin_version": "1.0.0",
+    "description_schema": "queuetie.codex.model.v1"
+  },
+  "cases": [
+    {
+      "id": "fixture-003",
+      "spec": "{\"model\":\"gpt-5.2\",\"model_reasoning_effort\":\"low\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5.2\",\"model_reasoning_effort\":\"low\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2",
+            "model_reasoning_effort": "low"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "none",
+              "scope": "api-model",
+              "source": "api-gpt-5.2"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "alias",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-007",
+      "spec": "{\"model\":\"gpt-5.2\",\"model_reasoning_effort\":\"minimal\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unsupported_effort",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-011",
+      "spec": "gpt-5.2-2025-12-11",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "gpt-5.2-2025-12-11",
+          "form": "bare",
+          "requested": {
+            "model": "gpt-5.2-2025-12-11"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-015",
+      "spec": "{\"model\":\"gpt-5.2-codex\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5.2-codex\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2-codex"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-019",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_effort\":\"xhigh\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_effort\":\"xhigh\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2-codex",
+            "model_reasoning_effort": "xhigh"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-023",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_effort\":\"ultra\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unsupported_effort",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-027",
+      "spec": "{\"model\":\"gpt-5-codex\",\"model_reasoning_effort\":\"ultra\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5-codex\",\"model_reasoning_effort\":\"ultra\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5-codex",
+            "model_reasoning_effort": "ultra"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "alias",
+            "documented_options": [],
+            "unverified_options": [
+              "model_reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unverified_capabilities",
+            "message": "Model-specific support for some requested options is not established.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-031",
+      "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"medium\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"medium\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6-astra",
+            "model_reasoning_effort": "medium"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-035",
+      "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unsupported_effort",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-039",
+      "spec": "gpt-6-sol",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "gpt-6-sol",
+          "form": "bare",
+          "requested": {
+            "model": "gpt-6-sol"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "medium",
+              "scope": "api-model",
+              "source": "api-gpt-6-sol"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-043",
+      "spec": "{\"model\":\"gpt-6-sol\",\"model_reasoning_effort\":\"medium\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6-sol\",\"model_reasoning_effort\":\"medium\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6-sol",
+            "model_reasoning_effort": "medium"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "medium",
+              "scope": "api-model",
+              "source": "api-gpt-6-sol"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-047",
+      "spec": "{\"model\":\"gpt-6-sol\",\"model_reasoning_effort\":\"minimal\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unsupported_effort",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-051",
+      "spec": "{\"model\":\"gpt-6-luna\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6-luna\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6-luna"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "medium",
+              "scope": "api-model",
+              "source": "api-gpt-6-luna"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-055",
+      "spec": "{\"model\":\"gpt-6-luna\",\"model_reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6-luna\",\"model_reasoning_effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6-luna",
+            "model_reasoning_effort": "high"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "medium",
+              "scope": "api-model",
+              "source": "api-gpt-6-luna"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-059",
+      "spec": "{\"model\":\"gpt-6-luna\",\"model_reasoning_effort\":\"ultra\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unsupported_effort",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-063",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_summary\":\"detailed\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_summary\":\"detailed\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2-codex",
+            "model_reasoning_summary": "detailed"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [
+              "model_reasoning_summary"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unverified_capabilities",
+            "message": "Model-specific support for some requested options is not established.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-067",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_verbosity\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5.2-codex\",\"model_verbosity\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2-codex",
+            "model_verbosity": "high"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [
+              "model_verbosity"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unverified_capabilities",
+            "message": "Model-specific support for some requested options is not established.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-071",
+      "spec": "future-codex-2099",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "future-codex-2099",
+          "form": "bare",
+          "requested": {
+            "model": "future-codex-2099"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-075",
+      "spec": "GPT-5.2-Codex",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "GPT-5.2-Codex",
+          "form": "bare",
+          "requested": {
+            "model": "GPT-5.2-Codex"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-079",
+      "spec": "latest",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "latest",
+          "form": "bare",
+          "requested": {
+            "model": "latest"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-083",
+      "spec": "gpt-5-codex-extra",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "gpt-5-codex-extra",
+          "form": "bare",
+          "requested": {
+            "model": "gpt-5-codex-extra"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-087",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_effort\":\"high\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2-codex",
+            "model_reasoning_effort": "high"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-091",
+      "spec": " \r\n { \"model\" : \"gpt-5.2-codex\" }\t",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": " \r\n { \"model\" : \"gpt-5.2-codex\" }\t",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2-codex"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-099",
+      "spec": "\ufeffgpt-5.2-codex",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.model_identifier",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-103",
+      "spec": "gpt-5.2-cod\u0435x",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.model_identifier",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-107",
+      "spec": "${MODEL}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.model_identifier",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-111",
+      "spec": "../model",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.model_identifier",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-115",
+      "spec": "{\"model\":\" m \"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.model_identifier",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-119",
+      "spec": "{\"model\":\"m\\u00a0\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.model_identifier",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-123",
+      "spec": "{\"model\":\"m\"",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.invalid_json",
+            "message": "Codex specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-127",
+      "spec": "{\"model\":NaN}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.invalid_json",
+            "message": "Codex specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-131",
+      "spec": "{\"model_reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex specification requires an explicit model.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.missing_model",
+            "message": "Codex specification requires an explicit model.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-135",
+      "spec": "true",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured Codex specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.object_required",
+            "message": "Structured Codex specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-139",
+      "spec": "{\"model\":\"m\",\"model\":\"n\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-143",
+      "spec": "{\"model\":\"m\",\"x\":1,\"x\":2}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-147",
+      "spec": "123-model",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "123-model",
+          "form": "bare",
+          "requested": {
+            "model": "123-model"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-151",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"profile\":\"x\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_option",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-155",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"temperature\":\"x\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_option",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-159",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_context_window\":\"x\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_option",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-163",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"Model\":\"x\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_option",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-167",
+      "spec": "{\"model\":0.5}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.option_type",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-171",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_effort\":null}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.option_type",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-175",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_effort\":[]}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.option_type",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-179",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_summary\":0.5}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.option_type",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-183",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_verbosity\":null}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.option_type",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-187",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_verbosity\":[]}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.option_type",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-191",
+      "spec": "{\"model\":\"future-2099\",\"model_reasoning_effort\":\"high \"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex reasoning effort does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.effort_syntax",
+            "message": "Codex reasoning effort does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-195",
+      "spec": "{\"model\":\"future-2099\",\"model_reasoning_effort\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex reasoning effort does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.effort_syntax",
+            "message": "Codex reasoning effort does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-199",
+      "spec": "{\"model\":\"future-2099\",\"model_reasoning_summary\":\"AUTO\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex reasoning summary must be auto, concise, detailed or none.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.summary_value",
+            "message": "Codex reasoning summary must be auto, concise, detailed or none.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-203",
+      "spec": "{\"model\":\"future-2099\",\"model_verbosity\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex verbosity must be low, medium or high.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.verbosity_value",
+            "message": "Codex verbosity must be low, medium or high.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-212",
+      "spec": "gpt-5.2-codex",
+      "config": {
+        "profile": "x"
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "Unknown Codex provider configuration field.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_config",
+            "message": "Unknown Codex provider configuration field.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-216",
+      "spec": "gpt-5.2-codex",
+      "config": {
+        "strict_known_models": "x"
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "Unknown Codex provider configuration field.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_config",
+            "message": "Unknown Codex provider configuration field.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-220",
+      "spec": "gpt-5.2-codex",
+      "config": {
+        "unknown_model_policy": []
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.config_value",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-224",
+      "spec": "gpt-5.2-codex",
+      "config": {
+        "unknown_model_policy": ""
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.config_value",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-228",
+      "spec": "{\"effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex specification requires an explicit model.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.missing_model",
+            "message": "Codex specification requires an explicit model.",
+            "severity": "error"
+          }
+        ]
+      }
+    }
+  ]
+}

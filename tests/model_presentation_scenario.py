@@ -114,9 +114,9 @@ def run_scenario(command, root, *, completion_asset, python, env=None):
         assert run(*args,expected=2)['code']=='invalid_arguments'
     run('status','--bad=\x1b[31m\u202e\rforged',expected=2,human=True)
     for words in [('providers','show',''),('providers','list','--provider',''),('model','describe','--provider',''),('add','--model-provider','')]:
-        assert complete(*words)==['display','sentinel']
-    assert complete('status','--model-provider','')==['display','sentinel','uninstalled']
-    assert complete('status','--model-provider','display','--model-provider','')==['sentinel','uninstalled']
+        assert complete(*words)==['codex','display','sentinel']
+    assert complete('status','--model-provider','')==['codex','display','sentinel','uninstalled']
+    assert complete('status','--model-provider','display','--model-provider','')==['codex','sentinel','uninstalled']
     assert complete('model','describe','--provider=d')==['--provider=display']
     metadata_candidate=complete('model','describe','--provider','display','--candidate','')[0]
     assert metadata_candidate.startswith('file:')

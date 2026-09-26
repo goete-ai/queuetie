@@ -464,7 +464,8 @@ class ProviderTrustTests(unittest.TestCase):
         self.write(site / 'demo' / '__init__.py', source(provider='example'))
         self.write(site / 'demo' / 'helper.py', 'VALUE=1\n')
         with patch.object(sys, 'path', [str(site)]): installed = ep.capture_entry_points()
-        candidate, = build_provider_registry(discovery.discover_providers(entry_points=installed)).candidates
+        candidate, = (row for row in build_provider_registry(discovery.discover_providers(entry_points=installed)).candidates
+                          if row.source == 'entry_point')
         with self.assertRaises(artifacts.ArtifactError) as error: artifacts.capture_artifact(candidate)
         self.assertEqual(error.exception.code, 'dependency_declaration_required')
         self.write(site / 'demo' / 'example.provider.json', '{"schema_version":1,"files":["demo/helper.py"]}')

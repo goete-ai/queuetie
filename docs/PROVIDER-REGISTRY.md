@@ -51,9 +51,8 @@ report = registry.inspect_provider("codex")
 # Returns a selected candidate or a typed failure report; no plugin is imported.
 ```
 
-The bundled package may still be empty until its first-party implementation
-owners complete. This example does not assert that Codex is installed or that a
-model is available. Supply `file_locations=capture_file_locations(...)` to the
+Task 17.02 supplies the real [bundled Codex interpreter](PROVIDER-CODEX.md).
+This metadata example does not load it or assert that a model/service is available. Supply `file_locations=capture_file_locations(...)` to the
 existing discovery call for the documented user/project roots.
 
 `build_provider_registry` accepts explicit `bindings`, `trust_assertions` and

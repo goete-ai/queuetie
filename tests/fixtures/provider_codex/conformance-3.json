@@ -1,0 +1,1581 @@
+{
+  "schema_version": 1,
+  "provider": "codex",
+  "identity": {
+    "api_version": 1,
+    "provider_id": "codex",
+    "plugin_version": "1.0.0",
+    "description_schema": "queuetie.codex.model.v1"
+  },
+  "cases": [
+    {
+      "id": "fixture-002",
+      "spec": "{\"model\":\"gpt-5.2\",\"model_reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5.2\",\"model_reasoning_effort\":\"none\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2",
+            "model_reasoning_effort": "none"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "none",
+              "scope": "api-model",
+              "source": "api-gpt-5.2"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "alias",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-006",
+      "spec": "{\"model\":\"gpt-5.2\",\"model_reasoning_effort\":\"xhigh\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5.2\",\"model_reasoning_effort\":\"xhigh\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2",
+            "model_reasoning_effort": "xhigh"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "none",
+              "scope": "api-model",
+              "source": "api-gpt-5.2"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "alias",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-010",
+      "spec": "{\"model\":\"gpt-5.2\",\"model_reasoning_effort\":\"future_effort\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unsupported_effort",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-014",
+      "spec": "gpt-5.2-codex",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "gpt-5.2-codex",
+          "form": "bare",
+          "requested": {
+            "model": "gpt-5.2-codex"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-018",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2-codex",
+            "model_reasoning_effort": "high"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-022",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_effort\":\"max\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unsupported_effort",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-026",
+      "spec": "{\"model\":\"gpt-5-codex\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5-codex\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5-codex"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "alias",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-030",
+      "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"low\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"low\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6-astra",
+            "model_reasoning_effort": "low"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-034",
+      "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"max\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"max\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6-astra",
+            "model_reasoning_effort": "max"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-038",
+      "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"future_effort\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unsupported_effort",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-042",
+      "spec": "{\"model\":\"gpt-6-sol\",\"model_reasoning_effort\":\"low\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6-sol\",\"model_reasoning_effort\":\"low\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6-sol",
+            "model_reasoning_effort": "low"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "medium",
+              "scope": "api-model",
+              "source": "api-gpt-6-sol"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-046",
+      "spec": "{\"model\":\"gpt-6-sol\",\"model_reasoning_effort\":\"max\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6-sol\",\"model_reasoning_effort\":\"max\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6-sol",
+            "model_reasoning_effort": "max"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "medium",
+              "scope": "api-model",
+              "source": "api-gpt-6-sol"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-050",
+      "spec": "gpt-6-luna",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "gpt-6-luna",
+          "form": "bare",
+          "requested": {
+            "model": "gpt-6-luna"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "medium",
+              "scope": "api-model",
+              "source": "api-gpt-6-luna"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-054",
+      "spec": "{\"model\":\"gpt-6-luna\",\"model_reasoning_effort\":\"medium\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6-luna\",\"model_reasoning_effort\":\"medium\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6-luna",
+            "model_reasoning_effort": "medium"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "medium",
+              "scope": "api-model",
+              "source": "api-gpt-6-luna"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-058",
+      "spec": "{\"model\":\"gpt-6-luna\",\"model_reasoning_effort\":\"minimal\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unsupported_effort",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-062",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_summary\":\"concise\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_summary\":\"concise\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2-codex",
+            "model_reasoning_summary": "concise"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [
+              "model_reasoning_summary"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unverified_capabilities",
+            "message": "Model-specific support for some requested options is not established.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-066",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_verbosity\":\"medium\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5.2-codex\",\"model_verbosity\":\"medium\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2-codex",
+            "model_verbosity": "medium"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [
+              "model_verbosity"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unverified_capabilities",
+            "message": "Model-specific support for some requested options is not established.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-070",
+      "spec": "{\"model\":\"gpt-5.2\",\"model_reasoning_summary\":\"auto\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5.2\",\"model_reasoning_summary\":\"auto\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2",
+            "model_reasoning_summary": "auto"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "none",
+              "scope": "api-model",
+              "source": "api-gpt-5.2"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "alias",
+            "documented_options": [],
+            "unverified_options": [
+              "model_reasoning_summary"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unverified_capabilities",
+            "message": "Model-specific support for some requested options is not established.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-074",
+      "spec": "gpt-5.2-codex-2099-01-01",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-078",
+      "spec": "codex",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-082",
+      "spec": "vendor/future-model:revision-7",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-086",
+      "spec": "{\"model\":\"future-codex-2099\",\"model_reasoning_effort\":\"new_mode-2\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"future-codex-2099\",\"model_reasoning_effort\":\"new_mode-2\"}",
+          "form": "object",
+          "requested": {
+            "model": "future-codex-2099",
+            "model_reasoning_effort": "new_mode-2"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "model_reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          },
+          {
+            "code": "codex.unverified_capabilities",
+            "message": "Model-specific support for some requested options is not established.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-090",
+      "spec": " \t\r\ngpt-5.2-codex \n",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": " \t\r\ngpt-5.2-codex \n",
+          "form": "bare",
+          "requested": {
+            "model": "gpt-5.2-codex"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-094",
+      "spec": "{\"model_verbosity\":\"low\", \"model_reasoning_effort\":\"high\", \"model\":\"gpt-5.2-codex\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model_verbosity\":\"low\", \"model_reasoning_effort\":\"high\", \"model\":\"gpt-5.2-codex\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2-codex",
+            "model_reasoning_effort": "high",
+            "model_verbosity": "low"
+          },
+          "omitted": [
+            "model_reasoning_summary"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [
+              "model_verbosity"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unverified_capabilities",
+            "message": "Model-specific support for some requested options is not established.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-102",
+      "spec": "cod\u00e9x",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.model_identifier",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-106",
+      "spec": "m;true",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.model_identifier",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-110",
+      "spec": "/model",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.model_identifier",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-114",
+      "spec": "--model",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.model_identifier",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-118",
+      "spec": "{\"model\":\"m\\u0000\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.model_identifier",
+            "message": "Codex model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-122",
+      "spec": "{\"model\":\"m\"/*x*/}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.invalid_json",
+            "message": "Codex specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-126",
+      "spec": "{\"model\":\"m\t\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.invalid_json",
+            "message": "Codex specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-130",
+      "spec": "{}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex specification requires an explicit model.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.missing_model",
+            "message": "Codex specification requires an explicit model.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-134",
+      "spec": "null",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured Codex specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.object_required",
+            "message": "Structured Codex specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-138",
+      "spec": "-12",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured Codex specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.object_required",
+            "message": "Structured Codex specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-142",
+      "spec": "{\"model\":\"m\",\"model_reasoning_effort\":\"low\",\"model_reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-146",
+      "spec": "[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.invalid_json",
+            "message": "Codex specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-150",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_provider\":\"x\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_option",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-154",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"sandbox_mode\":\"x\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_option",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-158",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"base_url\":\"x\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_option",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-162",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"unknown_model_policy\":\"x\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_option",
+            "message": "Unknown or excluded Codex model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-166",
+      "spec": "{\"model\":2}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.option_type",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-170",
+      "spec": "{\"model\":{}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.option_type",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-174",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_effort\":true}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.option_type",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-178",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_summary\":2}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.option_type",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-182",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_summary\":{}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.option_type",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-186",
+      "spec": "{\"model\":\"gpt-5.2-codex\",\"model_verbosity\":true}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.option_type",
+            "message": "Codex model and option values must be strings.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-190",
+      "spec": "{\"model\":\"future-2099\",\"model_reasoning_effort\":\"High\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex reasoning effort does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.effort_syntax",
+            "message": "Codex reasoning effort does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-194",
+      "spec": "{\"model\":\"future-2099\",\"model_reasoning_effort\":\"\\u00e9\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex reasoning effort does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.effort_syntax",
+            "message": "Codex reasoning effort does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-198",
+      "spec": "{\"model\":\"future-2099\",\"model_reasoning_summary\":\"verbose\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex reasoning summary must be auto, concise, detailed or none.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.summary_value",
+            "message": "Codex reasoning summary must be auto, concise, detailed or none.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-202",
+      "spec": "{\"model\":\"future-2099\",\"model_verbosity\":\"auto\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex verbosity must be low, medium or high.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.verbosity_value",
+            "message": "Codex verbosity must be low, medium or high.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-211",
+      "spec": "gpt-5.2-codex",
+      "config": {
+        "model": "x"
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "Unknown Codex provider configuration field.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_config",
+            "message": "Unknown Codex provider configuration field.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-215",
+      "spec": "gpt-5.2-codex",
+      "config": {
+        "unknown": "x"
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "Unknown Codex provider configuration field.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.unknown_config",
+            "message": "Unknown Codex provider configuration field.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-219",
+      "spec": "gpt-5.2-codex",
+      "config": {
+        "unknown_model_policy": 1
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.config_value",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-223",
+      "spec": "gpt-5.2-codex",
+      "config": {
+        "unknown_model_policy": "WARN"
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.config_value",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-227",
+      "spec": "{\"model\":\"future-2099\",\"model_verbosity\":\"invalid\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Codex verbosity must be low, medium or high.",
+            "severity": "error"
+          },
+          {
+            "code": "codex.verbosity_value",
+            "message": "Codex verbosity must be low, medium or high.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-231",
+      "spec": "gpt-5.2-codex                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   ",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "gpt-5.2-codex                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   ",
+          "form": "bare",
+          "requested": {
+            "model": "gpt-5.2-codex"
+          },
+          "omitted": [
+            "model_reasoning_effort",
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-09-26.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    }
+  ]
+}

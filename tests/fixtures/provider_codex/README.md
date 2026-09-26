@@ -34,8 +34,8 @@ boundary. It uses only Python's standard library plus the local queuetie SDK.
 The small schema checker explicitly supports only this schema's vocabulary, not
 arbitrary JSON Schema; unsupported validation keywords fail closed.
 
-Task 17.02 must consume the same raw corpus with its real SDK implementation and
-worker, without importing the reference. Task 17.03 owns actual public source,
+Task 17.02 consumes the same raw corpus with its real SDK implementation and
+workers, without importing the reference. Task 17.03 owns actual public source,
 wrapper and installed-wheel Codex examples. Known identity does not establish
 all capabilities; aliases are not resolved to snapshots, and unverified options
 produce warnings rather than fabricated capability claims. No test is a live
@@ -45,3 +45,26 @@ The authoring record in `verification/task-17.01/prepare_fixtures.py` deliberate
 does not import the reference checker. The reviewed files here remain the
 maintained contract inputs; any capability refresh requires new reviewed sources
 and a new local table revision, not automated network lookup during parsing.
+
+
+## Production conformance (17.02)
+
+The original `contract.json`, `capabilities.json`, `description-schema.json`,
+`sources.json` and `cases.json` are unchanged. The production provider uses its
+own code and byte-identical packaged data, never the test-only reference.
+
+`diagnostics-v1.json` independently records the static implementation messages.
+`conformance-1.json` through `conformance-4.json` adapt 223 worker-eligible cases
+to the existing public conformance schema (56, 56, 56 and 55 cases). The
+`conformance-index.json` maps every original fixture to a public case or one of
+15 direct-only raw/config guards. The host prepends its typed exception summary
+to provider-specific error diagnostics; the public expectations retain both.
+Descriptions and raw specifications remain the frozen 17.01 expectations.
+
+`test_codex_provider.py` runs all 238 original cases directly against the SDK
+export. `test_codex_provider_integration.py` runs every worker-eligible case
+twice in fresh captured workers, including exact diagnostic, identity and
+repeated-result comparisons. Test-only positive controls exercise environment,
+network, file and process guards during actual provider import and parsing.
+These finite checks are not an OS sandbox or a proof of purity for arbitrary code.
+The conformance files can also be passed to `queuetie providers check codex --suite`.

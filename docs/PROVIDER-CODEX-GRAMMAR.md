@@ -3,8 +3,9 @@
 Task **17.01** owns this specification, its dated source review, versioned JSON
 description and executable fixture expectations. **17.02** owns the production
 `src/queuetie/provider_plugins/codex.py` implementation and worker qualification;
-**17.03** owns the installed/public-command workflows. This document does not
-claim that the Codex plugin is already available. Package version remains 0.20.1.
+**17.03** owns the comprehensive installed/public-command workflows. The
+[production plugin](PROVIDER-CODEX.md) is implemented by 17.02 against this frozen
+contract; package version remains 0.20.1.
 
 The provider ID is **`codex`**, selecting a queuetie interpreter. It does not select
 a Codex backend, profile, account, sandbox, tool, approval policy or executable.
@@ -53,8 +54,8 @@ hash, hidden source content, or unavailable source bytes are invented. The local
 revision identifies the reviewed facts in this bundle, not the service revision.
 Sources may change after review. Updating known capabilities requires a deliberate
 new table revision, refreshed source record and re-reviewed fixtures; parsing must
-never refresh the table through a network request. Future production packaging
-belongs to 17.02.
+never refresh the table through a network request. Task 17.02 ships exact copies
+of the reviewed table, schema and source record as captured artifact dependencies.
 
 ## Input language
 
@@ -184,7 +185,7 @@ an explicit provider policy, not a redefinition of the host strict flag.
 
 The independent identities are provider API **1**, grammar **1**, description
 schema **`queuetie.codex.model.v1`**, and the capability-table revision above.
-A future implementation version is separately declared by 17.02. The closed
+Implementation version **1.0.0** is separately declared by 17.02. The closed
 [JSON Schema](../tests/fixtures/provider_codex/description-schema.json) uses JSON
 Schema draft 2020-12; its identifier is `urn:queuetie:codex:model:v1`.
 
@@ -265,10 +266,12 @@ claim that a Codex provider has been installed or executed. Full-suite evidence,
 input preservation, environment limitations and native task progress are recorded
 under `verification/task-17.01/`.
 
-17.02 must use the shared corpus with its actual production implementation,
-Provider API records, shipped revisioned data, bundled discovery and fresh worker.
-It must independently verify pure offline behavior and structured diagnostic
-mapping. This task does not add a test-only runtime provider or close that work.
+17.02 uses the shared corpus with its actual production implementation, Provider
+API records, shipped revisioned data, bundled discovery and fresh workers. Its
+separate tests verify controlled offline behavior and structured diagnostic
+mapping without importing the test-only reference into production. See
+[implementation and reproduction](PROVIDER-CODEX.md); comprehensive provider
+workflows and acceptance remain 17.03 and G17.1.
 
 ## Primary sources
 

@@ -1847,3 +1847,49 @@ checkboxes or journal entries. Archive qualification after packaging is retained
 as accompanying receipts rather than retroactively changing the shipped ZIP.
 <!-- /task-completion: 17.01 cycle=92b85c56ede94d6cb485583900bb8f4f bb0c2941b26dfd3d7cbd9130c45e060bec418d13988f64ce8fcf59b39ae80dd8 -->
 
+<a id="todo-17-02"></a>
+## 17.02 — Implement bundled Codex validation and description
+
+### Completion recorded 2026-09-26T17:50:55+00:00
+
+Canonical task: [17.02](TASKS.md#todo-17-02). Recorded without Git history.
+
+<!-- task-completion: 17.02 cycle=24cabb8ddf0f4610bd442ecd4e03fb6d 8e53bb5e2e32d152e4ffc44d31e88a938c9fe420822c11ec0f8afd2935f3164b -->
+Implemented 17.02: bundled offline Codex validation and description.
+
+- Added the production `plugin` export with provider ID `codex`, API 1,
+  implementation 1.0.0, grammar 1, schema `queuetie.codex.model.v1`, syntax help,
+  examples and explicit `unknown_model_policy` configuration.
+- Implemented the frozen 17.01 bare/strict-JSON grammar once per request,
+  preserving raw text and separating explicit requests, omissions, descriptive
+  defaults and unknown/partial capabilities. Expected specification and
+  configuration errors retain distinct SDK types and structured diagnostics.
+- Declared revisioned capability/schema/source records in the captured artifact,
+  source distribution and wheel. The implementation pins the bounded table's
+  revision/digest and reads loader-captured bytes, with no live-path fallback.
+  Corrupt/missing/changed data stays a plugin/artifact failure.
+- Added 45 tests; all 238 original corpus fixtures run against the production
+  export, and all 223 worker-eligible fixtures run twice through public
+  conformance. Controlled real-worker import/parse tests exercise environment,
+  network, file and process denial controls. No vendor client/SDK, credentials,
+  shell command, account lookup or model execution is involved.
+- Fresh baseline: 2,226 tests passed. Updated source: 2,271 tests passed with
+  zero failures/errors/skips/expected failures/unexpected successes and exact
+  inherited-case preservation. Nine recorded public commands include 446
+  distinct conformance workers. Installed-wheel data and worker smoke checks
+  passed as part of the full distribution regression. Inherited synthetic
+  inventory/completion fixtures now account for the first real bundled provider;
+  no original case or safety assertion was removed or disabled.
+
+Evidence: [qualification](verification/task-17.02/README.md),
+[acceptance crosswalk](verification/task-17.02/ACCEPTANCE.md),
+[complete source suite](verification/task-17.02/execution/updated/report.json),
+[public command receipts](verification/task-17.02/execution/source-commands-02/result.json),
+and [development disclosures](verification/task-17.02/development-notes.md).
+
+Qualification covers Linux x86_64 / Python 3.13.5 / Bash 5.2.37 only. No live
+service or account verification, source-review refresh, scheduling change or
+queuetie version bump is claimed. Package version remains 0.20.1. Task 17.03,
+G17.1, 07.01, G07.1 and unrelated work remain open.
+<!-- /task-completion: 17.02 cycle=24cabb8ddf0f4610bd442ecd4e03fb6d 8e53bb5e2e32d152e4ffc44d31e88a938c9fe420822c11ec0f8afd2935f3164b -->
+

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "files": [
+    "codex_data/capabilities.json",
+    "codex_data/description-schema.json",
+    "codex_data/sources.json"
+  ]
+}

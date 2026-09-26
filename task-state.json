@@ -1298,6 +1298,14 @@
         "recorded_at": "2026-09-26T07:34:24+00:00",
         "head": null
       }
+    ],
+    "17.02": [
+      {
+        "cycle": "24cabb8ddf0f4610bd442ecd4e03fb6d",
+        "digest": "8e53bb5e2e32d152e4ffc44d31e88a938c9fe420822c11ec0f8afd2935f3164b",
+        "recorded_at": "2026-09-26T17:50:55+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -2066,6 +2074,18 @@
       "digest": "5bbf9def3aa3c08116bf70c9c4cb7f71e67644f360bd0039ecc81baffd2afdca",
       "request_id": null,
       "recorded_at": "2026-09-26T07:07:11+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "cd00abe826c24e299bf995596c25bce0",
+      "task": "17.02",
+      "message": "Implementing the first-party offline Codex provider against the frozen 17.01 grammar and 238-case corpus. Scope: SDK plugin, revisioned packaged capability data, deterministic typed interpretation, bundled discovery and real-worker/public conformance verification. Baseline and complete updated regression suites will be recorded before completion; 17.03 and platform gates remain open.\n",
+      "digest": "8ce04757e8102553587b3e71dad7a286d88574e9fa26d6b533b4d031d9b72633",
+      "request_id": null,
+      "recorded_at": "2026-09-26T17:23:51+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,
