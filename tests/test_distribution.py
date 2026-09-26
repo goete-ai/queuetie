@@ -141,6 +141,18 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(str(environment), location)
             self.assertNotIn(str(SOURCE), location)
 
+            # 16.03: the same standalone no-tracker workflow from the sdist-built
+            # wheel, outside all source PYTHONPATHs and project directories.
+            from model_describe_scenario import run_scenario as model_describe_scenario
+            standalone = model_describe_scenario([command], root / 'standalone model description', env=env)
+            self.assertTrue(standalone['passed'])
+            self.assertEqual(standalone['commands'], 25)
+            self.assertTrue(standalone['no_tracker_created'])
+            self.assertTrue(standalone['all_inspections_readonly'])
+            self.assertTrue(standalone['explicit_project_only'])
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertIn('queuetie/model_describe.py', archive.namelist())
+
             # 16.02: explicit task inspections use the installed resolver, without
             # changing recommendation/selection semantics or stored metadata.
             from model_resolved_inspection_scenario import run_scenario as resolved_inspection_scenario

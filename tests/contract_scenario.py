@@ -22,6 +22,16 @@ def run_scenario(command, root, *, env=None):
     run('init')
     assert run('providers','list','--no-user-config','--no-user-directory','--no-entry-points',
                '--trust-store',root.parent/(root.name+'-provider-trust'))['metadata_only']
+    before_model={str(p.relative_to(root)): (p.read_bytes(), p.stat().st_mtime_ns)
+                  for p in root.rglob('*') if p.is_file()}
+    described=run('model','describe','--provider','missing','--spec','opaque',
+                  '--no-user-config','--no-user-directory','--no-entry-points',
+                  '--trust-store',root.parent/(root.name+'-provider-trust'))
+    assert described['model_override']=={'provider':'missing','spec':'opaque'}
+    assert described['model_resolution']['status']=='unvalidated'
+    assert described['model_resolution']['reason']=='provider_missing'
+    assert before_model=={str(p.relative_to(root)): (p.read_bytes(), p.stat().st_mtime_ns)
+                          for p in root.rglob('*') if p.is_file()}
     first=run('add','--title','First café'); assert first['task']=='01.01'
     run('edit','01.01','--priority','4')
     observed=run('note','01.01','-m','Observed, not completed','--request-id','contract-note')
@@ -40,5 +50,5 @@ def run_scenario(command, root, *, env=None):
     assert run('done','01.01','--message-file',message,expected=2)['code']=='invalid_data'
     incoming=root/'incoming.md';incoming.write_bytes((root/'TASKS.md').read_bytes().replace(b'"priority": 4',b'"priority": 7'))
     assert run('compare',incoming,expected=1)['metadata_changes']
-    assert seen=={'init','add','remove','edit','done','reopen','restore','status','plan','select','defer','undefer','sync','check','compare','note','next','providers'}
+    assert seen=={'init','add','remove','edit','done','reopen','restore','status','plan','select','defer','undefer','sync','check','compare','note','next','providers','model'}
     return dict(passed=True,records=records)

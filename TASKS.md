@@ -1662,7 +1662,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-16-03"></a>
 
-- [ ] **16.03 — Describe standalone specifications without creating a tracker**
+- [x] **16.03 — Describe standalone specifications without creating a tracker**
 
 <!-- task: {"requires": ["14.05", "15.07"], "after": [], "priority": 100, "unit": null} -->
 

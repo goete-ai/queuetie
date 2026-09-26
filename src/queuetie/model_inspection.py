@@ -105,24 +105,38 @@ def resolve_model_report(tracker: Tracker, report: dict | list) -> dict | list:
 
     # Capture optional services only when the requested output contains an
     # actual model choice. The winning authoring policy is irrelevant to reads.
-    from .configuration_schema import ProviderConfigurationError
     from .provider_configuration import capture_provider_configuration
+    from .provider_trust import UserTrustStore
+    _resolve_rows(requests,
+        capture_configuration=lambda: capture_provider_configuration(project=tracker.config),
+        capture_trust=lambda: UserTrustStore.from_user_environment(project_root=tracker.root))
+    return result
+
+
+def _resolve_rows(requests: list[dict], *, capture_configuration, capture_trust) -> None:
+    """Enrich detached raw rows under one capture, shared by task/standalone reads.
+
+    Only callers decide the project/discovery scope. Neither this helper nor the
+    resolver creates trackers, approval records or persistent caches. Setup and
+    late-generation failures use the same typed observations on both paths.
+    """
+    from .configuration_schema import ProviderConfigurationError
     from .provider_resolution import ProviderResolver
-    from .provider_trust import UserTrustStore, ProviderTrustError
+    from .provider_trust import ProviderTrustError
     try:
-        configuration = capture_provider_configuration(project=tracker.config)
+        configuration = capture_configuration()
     except ProviderConfigurationError as error:
         for row in requests:
             row['model_resolution'] = _setup_failure(row['model_override'],
                 'invalid_provider_config', error.reason, 'configuration')
-        return result
+        return
     try:
-        store = UserTrustStore.from_user_environment(project_root=tracker.root)
+        store = capture_trust()
     except ProviderTrustError as error:
         for row in requests:
             row['model_resolution'] = _setup_failure(row['model_override'],
                 'provider_trust_error', error.code, 'authorization')
-        return result
+        return
     with ProviderResolver(configuration, store).invocation() as invocation:
         for row in requests:
             resolved = invocation.resolve(row['model_override']).to_dict()
@@ -137,7 +151,6 @@ def resolve_model_report(tracker: Tracker, report: dict | list) -> dict | list:
         for row in requests:
             row['model_resolution'] = _setup_failure(row['model_override'],
                 'configuration_changed', error.reason, 'configuration', prior=row['model_resolution'])
-    return result
 
 
 def human_model_resolutions(report: dict | list) -> Iterator[str]:

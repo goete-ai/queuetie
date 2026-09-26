@@ -32,6 +32,14 @@ def run_scenario(command, root, *, env=None):
     providers = run('providers', 'list', '--no-user-config', '--no-user-directory', '--no-entry-points',
                     '--trust-store', root.parent / (root.name + '-provider-trust'))
     assert providers['metadata_only'] and before_providers == bytes_()
+    before_model = bytes_()
+    described = run('model', 'describe', '--provider', 'missing', '--spec', 'opaque',
+                    '--no-user-config', '--no-user-directory', '--no-entry-points',
+                    '--trust-store', root.parent / (root.name + '-provider-trust'))
+    assert described['model_override'] == {'provider': 'missing', 'spec': 'opaque'}
+    assert described['model_resolution']['status'] == 'unvalidated'
+    assert described['model_resolution']['reason'] == 'provider_missing'
+    assert before_model == bytes_()
     journal = root / 'history/DONE.md'
     handwritten = journal.read_bytes() + b'\nHandwritten release notes remain verbatim.\n'
     journal.write_bytes(handwritten)

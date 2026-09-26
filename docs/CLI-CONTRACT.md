@@ -83,6 +83,7 @@ These details are diagnostics, not authorization or transactional rollback.
 | Command/view | `data` shape |
 | --- | --- |
 | `providers ACTION` | Operation-specific discovery, recorded trust, review, load/check report, or explicit authorization receipt; no task definition. |
+| `model describe` | Exact `model_override` and typed `model_resolution`; no tracker required. `--strict` requires `valid`, otherwise exit 2 with the complete pair/resolution in error details. |
 | `init`, bare `status` | Object with task counts, queue state, selection, nullable HEAD, root and file bindings. |
 | `add`, `edit` task | Object with actual `task` ID, title, description, priority/metadata, lifecycle/eligibility and operation. |
 | `edit ID --also ID ...` | Object with ordered `tasks`, matching status objects in `items`, operation/result, current selection and nullable HEAD. |
@@ -342,3 +343,21 @@ Absent requests are `not_applicable` without optional provider work. Selection
 is committed before its optional unlocked inspection; interruption does not undo
 that write. No resolution fields are persisted. See the complete
 [resolved inspection contract](MODEL-RESOLVED-INSPECTION.md).
+
+
+## Standalone model description (16.03)
+
+`model describe --provider PROVIDER --spec SPEC` (or `--spec-file FILE`, with `-`
+for UTF-8 stdin) uses the same `model_override`/`model_resolution` shape as task
+inspection. The canonical envelope command is `model`. Non-strict resolution
+failures are successful inspection data (exit 0); `--strict` accepts only `valid`.
+A strict failure uses `model_validation_failed`, exit 2, empty stdout, and the
+complete raw pair/resolution plus `required_status: "valid"` in error details.
+Structural/usage/input errors are errors with or without strict mode. Interruption
+uses `interrupted`/130; broken-pipe handling is shared with the existing CLI.
+
+Only explicit `--root` supplies project context; no working-directory project
+search occurs. Bare/config-only project directories work without initialized task
+files. Sources/config/trust use the existing native provider options, and discovery
+cannot remove the bundled root. There is no auto-approval, live request or persistent
+interpretation cache. See [standalone semantics and input limits](MODEL-DESCRIBE.md).

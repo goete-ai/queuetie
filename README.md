@@ -2,6 +2,7 @@
 
 Explicit model authoring supports [auto, required and skip validation](docs/MODEL-VALIDATION.md).
 Task reports support [opt-in `--resolve-model` interpretation](docs/MODEL-RESOLVED-INSPECTION.md).
+Use [standalone `model describe`](docs/MODEL-DESCRIBE.md) to interpret a specification without a tracker.
 
 A small, local task tracker built around files you can read, review, and commit.
 `TASKS.md` is the authoritative catalogue. `TODO.md` is a generated pending-work
@@ -324,9 +325,10 @@ No PyPI publication is implied by this source release.
 | `check` | Validate tracker files without writing. |
 | `compare PATH` | Compare another catalogue without modifying either file. |
 | `providers ACTION` | Explicit provider discovery, inspection, checking and user-local approval/revocation. |
+| `model describe --provider ID (--spec TEXT \| --spec-file PATH)` | Locally interpret one specification without creating a tracker; `--strict` requires a valid resolution. |
 
-There are **18 public verbs and no command aliases** (17 tracker verbs and the
-provider-administration family). `note` appends an observation
+There are **19 public verbs and no command aliases** (17 tracker verbs, the
+provider-administration family, and standalone `model` inspection). `note` appends an observation
 without changing definitions, scheduling, or completion. See [progress notes](docs/NOTES.md). In particular, `done` is not
 `remove`: completion keeps the definition and checks its box; removal retires an
 item without claiming it was completed. `edit` changes fields but cannot create,
@@ -338,11 +340,14 @@ Only the verbs and options documented here and in `--help` are recognized.
 Unknown commands and options fail with exit 2 before accessing project files;
 there are no deprecated commands, compatibility dispatchers, or migration hints.
 
-Every verb accepts `--json`, `--root PATH`, and `--include-optional`.
-`--root`, `--json`, and `--include-optional` also work before the verb.
-Without `--root`, commands discover the closest enclosing `queuetie.toml` or
-unconfigured `TASKS.md`, stopping at a Git boundary. **`init` defaults to the current
-directory**, rather than unexpectedly initializing an enclosing project.
+Every verb accepts `--json` and `--root PATH`, including before the verb.
+`--include-optional` applies to tracker operations; provider administration and
+standalone model description reject it. Without `--root`, tracker commands discover
+the closest enclosing `queuetie.toml` or unconfigured `TASKS.md`, stopping at a Git
+boundary. **`init` defaults to the current directory**, rather than unexpectedly
+initializing an enclosing project. **`model describe` never discovers a project**:
+only an explicit `--root` enables project provider configuration and scoped trust.
+See [standalone description](docs/MODEL-DESCRIBE.md).
 
 ### Capture without bookkeeping
 

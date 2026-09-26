@@ -434,6 +434,11 @@
       "task": "15.05",
       "reason": "",
       "at_commit": null
+    },
+    {
+      "task": "16.03",
+      "reason": "",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1194,6 +1199,14 @@
         "recorded_at": "2026-09-25T05:41:40+00:00",
         "head": null
       }
+    ],
+    "16.03": [
+      {
+        "cycle": "2e85ff51fee94ca896e54896cf6081a5",
+        "digest": "bb4881c26de456c421e69427e1368844e58e320ca0aca4ae00eda28ac7632884",
+        "recorded_at": "2026-09-26T00:46:06+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -1794,6 +1807,18 @@
       "digest": "b66823aa5d2f8364981237c463b07aa9bac991ef2867d81014eeaa6ff662e2df",
       "request_id": null,
       "recorded_at": "2026-09-24T21:18:28+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "e225b842359643a08b0c97726e52bde5",
+      "task": "16.03",
+      "message": "Implemented standalone model describe with required provider/spec source, exact bounded UTF-8 capture, explicit-only project scope, shared raw/resolution and late/setup failure handling, native discovery/trust options, strict rejection with retained results, and safe human/JSON output. No tracker initialization, automatic approval, live provider request, or persistent interpretation cache was added.\n\nFocused validation passed 37 tests (35 new unit tests plus source and actual fresh/reused wrapper integration). The inherited 36-test resolved-inspection suite also passed after extracting the shared resolver adapter. One initial new-test error addressed a nonexistent test-harness attribute; it was corrected and the complete focused suite rerun. Full baseline, full candidate regression and installed-wheel qualification remain in progress; this note is not completion evidence.\n",
+      "digest": "534146374de4e998309dcbc9b8814372a3bf2ce8eb54e46d981e4cff92779d94",
+      "request_id": null,
+      "recorded_at": "2026-09-26T00:30:22+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

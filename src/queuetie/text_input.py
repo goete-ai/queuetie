@@ -38,11 +38,13 @@ def _bounded_read(stream, limit: int, kind: str):
     return (b'' if issubclass(value_type, bytes) else '').join(parts)
 
 
-def read_text_file(path, config: Config, kind: str, *, max_utf8_bytes=None) -> str:
+def read_text_file(path, config: Config | None, kind: str, *, max_utf8_bytes=None) -> str:
     """The exact string '-' is stdin. Path objects always designate real files.
 
     Keeping raw CLI spelling distinguishes '-' from './-'. A captured input is
     used once; a changing external source is not re-read during publication.
+    A read-only standalone consumer may pass config=None: it has no publication
+    targets and must not load/discover a tracker just to read an input file.
     """
     stdin = isinstance(path, str) and path == '-'
     try:
@@ -58,7 +60,8 @@ def read_text_file(path, config: Config, kind: str, *, max_utf8_bytes=None) -> s
             value = raw.decode('utf-8') if isinstance(raw, bytes) else raw
         else:
             actual = Path(path).resolve()
-            _separate(actual, config, kind)
+            if config is not None:
+                _separate(actual, config, kind)
             if max_utf8_bytes is None:
                 raw = actual.read_bytes()
             else:

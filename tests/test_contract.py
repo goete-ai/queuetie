@@ -50,6 +50,9 @@ class ContractTests(unittest.TestCase):
                  ('remove', '01.01'), ('restore', '01.01'), ('sync',), ('check', '--generated'),
                  ('compare', str(self.root / 'TASKS.md')),
                  ('providers', 'list', '--no-user-config', '--no-user-directory', '--no-entry-points',
+                  '--trust-store', str(self.root.parent / (self.root.name + '-provider-trust'))),
+                 ('model', 'describe', '--provider', 'missing', '--spec', 'opaque',
+                  '--no-user-config', '--no-user-directory', '--no-entry-points',
                   '--trust-store', str(self.root.parent / (self.root.name + '-provider-trust')))]
         seen = set()
         for args in cases:

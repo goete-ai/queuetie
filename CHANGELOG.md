@@ -1,5 +1,19 @@
 # Changelog
 
+
+## Task 16.03 development snapshot (package version remains 0.20.1)
+
+- Add `model describe --provider ... --spec ...|--spec-file ...` for standalone,
+  bounded exact UTF-8 interpretation, including stdin, without tracker discovery.
+- Reuse task inspection's raw/resolution structure, setup/late-failure handling,
+  authorized local workers, transient provenance and safe human rendering.
+- Add explicit project scope, native user/source/trust options and `--strict`:
+  unsuccessful required resolution retains complete data in an exit-2 error.
+- Cover no-write paths, exact byte limits, strict outcomes, source, cold/reused
+  wrapper and installed sdist-built wheel; retain inherited regression assertions.
+- No first-party provider grammars, live requests, automatic trust or model execution
+  are added. Other tasks and platform gates retain their existing scope.
+
 ## Development: task 16.02
 
 - Add opt-in `--resolve-model` to task status/inventory/context/sequence/tree/history,

@@ -846,3 +846,28 @@ an installed wheel built from a verified sdist. The workflow checks raw/derived
 separation, reviewed authorization, invalid member requests, partial inventories,
 archives, completed members, ID-only rejection and no persisted descriptions.
 See [resolved inspection](MODEL-RESOLVED-INSPECTION.md) for reproduction.
+
+
+## Standalone model description acceptance (16.03)
+
+`test_model_describe.py` exercises exact inline/file/stdin capture, byte limits,
+short reads, invalid UTF-8 and nonregular files, explicit-only project scope,
+mandatory bundled discovery, user sources, ambiguity/bindings, trust/configuration
+failures, strict outcomes, interruption, worker limits, safe output and late
+configuration changes. It compares the raw/resolution structure with task
+inspection and guards provider-free help/version/static completion.
+
+`test_model_describe_integration.py` and the additive distribution test run the
+same 25-command workflow under copied source, the actual fresh/reused wrapper,
+and an isolated wheel built from a verified sdist. A cold wrapper's first command
+is standalone description; its existing environment bootstrap is distinguished
+from tracker/trust/cache writes. Successful and unsuccessful inspections preserve
+file bytes, names, modes and mtimes. Native approval commands are explicit fixture
+setup, never incidental effects of description.
+
+The fixed-vocabulary tests now require 19 public verbs. Shared contract and release
+walkthrough scenarios also execute `model describe` and check its typed result and
+no-write behavior; all previous assertions and commands remain. Historical task
+15.07 counts above describe that earlier snapshot, not the current vocabulary.
+Focused and full-suite commands are in [MODEL-DESCRIBE.md](MODEL-DESCRIBE.md).
+Qualification records for this implementation are under `verification/task-16.03/`.

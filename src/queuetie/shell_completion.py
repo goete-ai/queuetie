@@ -11,7 +11,7 @@ if __name__ == '__main__' and not __package__:
     from queuetie.shell_completion import main
     raise SystemExit(main())
 
-from .cli import build_parser, COMMANDS, PROVIDER_ACTIONS
+from .cli import build_parser, COMMANDS, PROVIDER_ACTIONS, MODEL_ACTIONS
 from .config import discover_root
 from .errors import TaskError
 from .tracker import Tracker
@@ -63,9 +63,10 @@ def _context(words):
             if word not in commands: return None
             command = word
             options = _options(commands[command])
-        elif command == 'providers' and 'provider_action' not in values:
-            if word not in PROVIDER_ACTIONS: return None
-            values['provider_action'] = word
+        elif command in {'providers', 'model'} and ('provider_action' if command == 'providers' else 'model_action') not in values:
+            actions_by_name = PROVIDER_ACTIONS if command == 'providers' else MODEL_ACTIONS
+            if word not in actions_by_name: return None
+            values[('provider_action' if command == 'providers' else 'model_action')] = word
             actions = next(a.choices for a in commands[command]._actions if isinstance(a, argparse._SubParsersAction))
             options = _options(actions[word])
         else:
@@ -103,11 +104,11 @@ def suggest(words):
         if values.get('resolve_model'):
             names = [n for n in names if options[n].dest not in {'id', 'clear', 'resolve_model'}]
         return sorted(n for n in names if n.startswith(current))
-    if command == 'providers':
+    if command in {'providers', 'model'}:
         if expected is not None and expected.choices:
             candidates = [str(v) for v in expected.choices]
-        elif expected is None and 'provider_action' not in values:
-            candidates = list(PROVIDER_ACTIONS)
+        elif expected is None and ('provider_action' if command == 'providers' else 'model_action') not in values:
+            candidates = list(PROVIDER_ACTIONS if command == 'providers' else MODEL_ACTIONS)
         else:
             return []
         return [prefix+c for c in candidates if c.startswith(current)]

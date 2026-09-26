@@ -147,6 +147,35 @@ def _provider_commands(parser, *, json_mode=False):
                 sub.add_argument('--approval', action=_Once, metavar='KEY', help='revoke a listed approval key even when its code disappeared')
 
 
+MODEL_ACTIONS = {'describe': 'locally interpret one provider specification without creating a tracker'}
+
+
+def _model_commands(parser, *, json_mode=False):
+    # Keep declarations static: help and completion cannot discover/load plugins.
+    _provider_common(parser)
+    actions = parser.add_subparsers(dest='model_action', required=True)
+    sub = actions.add_parser('describe', help=MODEL_ACTIONS['describe'],
+                             description=MODEL_ACTIONS['describe'], allow_abbrev=False)
+    sub.json_mode, sub.command = json_mode, 'model'
+    _common(sub, suppress=True)
+    _provider_common(sub, suppress=True)
+    sub.add_argument('--provider', action=_Once, required=True, metavar='PROVIDER',
+                     help='native provider identifier; never inferred from credentials or ambient project files')
+    source = sub.add_mutually_exclusive_group(required=True)
+    source.add_argument('--spec', action=_Once, metavar='SPEC', help='exact opaque Unicode specification')
+    source.add_argument('--spec-file', action=_Once, metavar='FILE',
+                        help='UTF-8 file, or - for stdin; preserve all text (16384 bytes maximum)')
+    sub.add_argument('--strict', action=_Once, nargs=0, const=True, default=False,
+                     help='exit 2 unless resolution is valid; retain the full result in error details')
+    sub.add_argument('--candidate', action=_Once, metavar='ID',
+                     help='explicit candidate binding for this invocation, not trust')
+    # Unlike tracker commands and provider administration, model describe never
+    # discovers a project by walking the working directory or its parents.
+    for item in (parser, sub):
+        next(a for a in item._actions if a.dest == 'root').help = (
+            'explicit project directory for native provider configuration and trust scope; default: no project')
+
+
 # This is the complete public command vocabulary. No aliases or hidden verbs.
 COMMANDS = {
     'init': 'create missing tracker files or adopt an existing catalogue',
@@ -167,6 +196,7 @@ COMMANDS = {
     'check': 'validate tracker files without changing them',
     'compare': 'compare another catalogue without modifying either one',
     'providers': 'inspect providers, explicitly load/check them, and administer user trust',
+    'model': 'describe a standalone model specification with optional explicit project context',
 }
 
 
@@ -183,6 +213,8 @@ def build_parser(*, json_mode=False):
         _common(sub, suppress=True)
         if name == 'providers':
             _provider_commands(sub, json_mode=json_mode)
+        if name == 'model':
+            _model_commands(sub, json_mode=json_mode)
         if name in {'add', 'edit', 'remove', 'status', 'done'}:
             sub.add_argument('--sequence', '--series', '--epoch', dest='sequence', action='store_true',
                              help='address a named sequence instead of a task; status without an ID lists sequences')
@@ -573,9 +605,12 @@ def _run(argv=None):
     args = parser.parse_args(argv)
     parser.command = args.command
     command = args.command
-    if command == 'providers':
+    if command in {'providers', 'model'}:
         _merge_provider_options(args, parser)
-        from .provider_admin import run_cli
+        if command == 'providers':
+            from .provider_admin import run_cli
+        else:
+            from .model_describe import run_cli
         return run_cli(args, parser)
     sequence = getattr(args, 'sequence', False)
     if sequence and command != 'done' and getattr(args, 'include_optional', False):

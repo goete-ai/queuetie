@@ -87,8 +87,9 @@ codec; task **14.03** implements the selected-candidate worker protocol.
 Task **14.04** adds [user-bounded limits, cancellation and original-group cleanup](PROVIDER-LIMITS.md). The explicit resolver is implemented by 14.05 over discovery/trust/configuration
 services from 15.01–15.06. Provider-administration CLI is implemented by 15.07.
 The package version remains **0.20.1** pending release qualification; explicit
-authoring policies (16.01) and report resolution (16.02) are available. Standalone
-description commands and strict executor checks remain pending. Individual status and evidence
+authoring policies (16.01), report resolution (16.02), and standalone
+[model description (16.03)](MODEL-DESCRIBE.md) are available. Catalogue-wide strict
+model checks remain pending. Individual status and evidence
 belong to TASKS and DONE, not a second roadmap database. Existing completion
 history and independent platform requirements remain intact.
 
