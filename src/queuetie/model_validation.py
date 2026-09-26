@@ -2,8 +2,8 @@
 
 Used through the existing unlocked model-publication hook. Constructing a hook
 and explicitly skipping validation do not import provider services. Reports are
-command observations, never task metadata or execution evidence. Full optimistic
-provider/trust rechecking at the final publication boundary belongs to 16.07.
+command observations, never task metadata or execution evidence. Accepted attempts
+return a host-only receipt for non-executing checks at the publication boundary.
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ class ModelAuthoringValidation:
     def report(self) -> dict | None:
         return None if self._report is None else json.loads(self._report)
 
-    def __call__(self, proposal: ModelProposal) -> None:
+    def __call__(self, proposal: ModelProposal):
         require(type(proposal) is ModelProposal and bool(proposal.requests),
                 'model authoring requires a complete proposal', code='invalid_arguments')
         require(self._report is None, 'model authoring validation was already used', code='invalid_arguments')
@@ -65,6 +65,7 @@ class ModelAuthoringValidation:
         policy = self.requested_policy if self.requested_policy is not None else setting
         origin = 'invocation' if self.requested_policy is not None else 'project'
         configuration = None
+        store = None
         if policy != 'skip':
             from .provider_configuration import capture_provider_configuration
             configuration = capture_provider_configuration(project=project,
@@ -107,6 +108,11 @@ class ModelAuthoringValidation:
         if not accepted:
             raise TaskError('model validation policy rejected the proposed override; no task changes were published',
                 code='model_validation_failed', details={'model_validation': self.report, 'publication': 'not-started'})
+        if configuration is not None:
+            from .provider_publication import ProviderPublicationReceipt
+            return ProviderPublicationReceipt.capture(proposal, configuration, store, self.report)
+        # Explicit/project skip retains the provider-free publication seam.
+        return None
 
 
 def human_validation(report: dict) -> list[str]:

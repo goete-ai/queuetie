@@ -2,15 +2,19 @@
 
 A hook receives immutable proposed requests after full graph validation and runs
 outside both reader and writer locks. A later locked rebuild checks the reviewed
-fields and identities while retaining unrelated edits. Plugin/trust/dependency
-receipts and validation policy belong to the provider integration, not this seam.
+fields and identities while retaining unrelated edits. The optional host-only
+provider receipt extends this seam without invoking hooks or workers while the
+publisher holds its writer lock.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 import json
 from pathlib import Path
-from typing import Callable
+from typing import Callable, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .provider_publication import ProviderPublicationReceipt
 
 from .errors import TaskError, require
 
@@ -90,8 +94,8 @@ class ModelProposal:
     """Only these immutable inputs may inform the hook's model interpretation.
 
     The task IDs identify the proposed requests, not mutable task objects. No
-    catalogue/state handle or publisher is given to the hook. A future provider
-    layer must additionally bind its own code, trust and dependency snapshots.
+    catalogue/state handle or publisher is given to the hook. The provider
+    integration additionally binds its own code, trust and dependency snapshots.
     """
     root: Path
     operation: str
@@ -105,10 +109,21 @@ class ModelProposal:
                    tuple(ProposedModelRequest(i, **tracker.tasks[i].metadata['model_override']) for i in ids))
 
 
-ModelPrepublicationHook = Callable[[ModelProposal], None]
+ModelPrepublicationHook = Callable[[ModelProposal], "ProviderPublicationReceipt | None"]
 
 
-def run_model_prepublication(hook: ModelPrepublicationHook, proposal: ModelProposal) -> None:
-    """Raise to reject a proposal; a successful hook returns None, without writes."""
+def run_model_prepublication(hook: ModelPrepublicationHook, proposal: ModelProposal):
+    """Run unlocked, accepting None or the concrete host-only provider receipt.
+
+    Arbitrary callback objects are never carried into the locked publisher.
+    Ordinary provider-free hooks retain their existing None return contract.
+    """
     require(callable(hook), 'model pre-publication hook must be callable', code='invalid_arguments')
-    require(hook(proposal) is None, 'model pre-publication hook must return None', code='invalid_data')
+    result = hook(proposal)
+    if result is not None:
+        from .provider_publication import ProviderPublicationReceipt
+        require(type(result) is ProviderPublicationReceipt,
+                'model pre-publication hook must return None or a host provider receipt', code='invalid_data')
+        require(result.proposal == proposal, 'model validation receipt belongs to another proposal', code='conflict',
+                details={'publication': 'not-started'})
+    return result

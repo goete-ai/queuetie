@@ -1726,7 +1726,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-16-07"></a>
 
-- [ ] **16.07 — Reject stale validation before publication without locking workers**
+- [x] **16.07 — Reject stale validation before publication without locking workers**
 
 <!-- task: {"requires": ["13.07", "14.06", "16.01"], "after": [], "priority": 100, "unit": null} -->
 

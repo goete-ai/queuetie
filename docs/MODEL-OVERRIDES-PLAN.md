@@ -28,8 +28,9 @@ validation (16.01). No config file grants code authority.
 Task 13.07 now supplies [model publication guards](MODEL-PUBLICATION.md):
 slow-input target/field revisions and an immutable, lock-free preflight seam with
 fresh locked generation checks. Task 14.04 supplies configurable worker limits;
-authoring policies are integrated by 16.01. Final publication-boundary plugin/trust
-revalidation remains separately owned by 16.07.
+authoring policies are integrated by 16.01. Task 16.07 adds
+[publication-boundary plugin/trust freshness checks](MODEL-STALE-PUBLICATION.md)
+without executing workers under the writer lock.
 
 Task **14.02** now supplies the [strict result boundary](PROVIDER-RESULTS.md):
 six-state local outcomes, bounded JSON/diagnostics, detached exact raw requests,
@@ -548,4 +549,4 @@ help and status documentation, safe diagnostics and standalone spec-file complet
 Help/version/static completion remain discovery-free; dynamic suggestions never
 execute plugins or authorize them. The [CLI contract](CLI-CONTRACT.md#finalized-model-cli-contract-1606)
 finalizes model envelopes, typed codes, streams, interrupts and pipes in 16.06.
-Stale-input publication work (16.07) and later release/platform gates remain separate.
+Task 16.07 adds final stale-input publication checks. Later release/platform gates remain separate.

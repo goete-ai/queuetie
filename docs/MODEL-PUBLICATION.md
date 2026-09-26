@@ -57,14 +57,16 @@ For an explicitly supplied non-null pair, the flow is:
    and policy bytes, and a tuple of frozen `ProposedModelRequest` values. Each
    value contains canonical task ID, provider and exact specification. No mutable
    Tracker, state object, publisher or task dictionary is passed to the hook.
-3. Invoke the hook outside both reader and writer locks. It returns `None` for
-   acceptance or raises to reject. Non-callables and other return values fail
-   explicitly. Exceptions and cancellation before publication write no tracker
+3. Invoke the hook outside both reader and writer locks. A structural hook returns
+   `None`; model policy returns a concrete immutable host publication receipt.
+   Either can raise to reject. Other return values and non-callables fail explicitly. Exceptions and cancellation before publication write no tracker
    files and do not reserve an add candidate. The hook itself must not publish.
 4. Acquire the writer lock, reload, and compare the operation/targets, reviewed
    fields, lifecycle and reference identities. Rebuild and validate the complete
    proposed generation again, preserving independent changes. Check the exact
-   proposed model requests before invoking the ordinary publisher.
+   proposed model requests. After rendering outputs, check any host receipt using
+   bounded configuration, metadata, artifact and trust comparisons; no provider
+   invocation or hook runs under the lock. Then invoke the ordinary publisher.
 
 The hook executes once per attempt, including an explicitly supplied identical
 pair; successful identical edits remain byte/mtime no-ops. Clear, unrelated
@@ -78,12 +80,12 @@ renumbering a validated request. Ordinary automatic additions without a hook
 retain their existing late allocation behavior. Explicit duplicate additions
 still fail; retrying an automatic add is a new request, not an idempotency key.
 
-The hook contract is deliberately limited to its immutable model inputs. It
-must not silently base approval on uncaptured ambient files or mutable task prose.
-Task 16.07 must extend the handoff with checks for selected plugin artifacts,
-dependencies, configuration, trust and binding fingerprints before integrating
-real workers. This task does **not** claim that plugin/trust/code races are already
-solved, persist successful validation, or add recovery receipts for validation.
+The hook contract is deliberately limited to immutable model inputs. It must not
+silently base approval on uncaptured mutable task prose. Task 16.07 supplies the
+[provider publication receipt and final freshness checks](MODEL-STALE-PUBLICATION.md)
+for real authoring validation, including selected code, declared dependencies,
+configuration, trust and candidate binding. Receipts are transient observations,
+not persisted success, reusable authorization or recovery records.
 
 ## Publication and recovery boundaries
 

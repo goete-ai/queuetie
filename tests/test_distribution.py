@@ -650,6 +650,14 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertEqual(model_contract['interrupt_checks'], 5)
             self.assertEqual(model_contract['pipe_checks'], 7)
 
+            # 16.07: real handoff/worker barriers, conflicts and editor recovery.
+            from model_stale_publication_scenario import run_scenario as stale_publication_scenario
+            stale = stale_publication_scenario([command], root / 'stale model publication acceptance', env=env)
+            self.assertTrue(stale['passed'])
+            self.assertEqual(stale['barrier_checks'], 9)
+            self.assertTrue(stale['worker_lock_free'])
+            self.assertTrue(stale['editor_draft_preserved'])
+
             from release_scenario import run_scenario as release_scenario
             self.assertTrue(release_scenario([command], root / 'release acceptance', env=env)['passed'])
             from test_docs import run_examples

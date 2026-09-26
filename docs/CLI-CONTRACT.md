@@ -511,3 +511,28 @@ requests, multiple failures, file-barrier SIGINT and closed pipes. It runs from
 copied source, a fresh/reused wrapper, and an isolated wheel built from the source
 distribution. This is focused 16.06 contract qualification, not completion of the
 separate stale-publication task 16.07 or end-to-end integration task 16.08.
+
+## Stale model publication (16.07)
+
+An accepted authoring validation is only an observation of captured inputs. Before
+publication, a changed configuration, discovery binding, candidate, selected code
+or declared dependency, or authorization generation yields `conflict` (exit 2).
+JSON uses the existing error envelope on stderr, empty stdout, and canonical
+command identity. `details.reason` is `model_validation_stale`, `details.input`
+is a fixed category, and `details.publication` is `not-started`. The original
+complete report remains in `details.model_validation`; its `accepted=true` means
+that the earlier policy check accepted, not that the current generation is valid.
+Existing task/reference revision conflicts retain their original details.
+
+`input` categories are `configuration`, `discovery_binding`,
+`discovery_or_trust`, `artifact_or_authorization`, `selection`, `artifact` and
+`authorization`. Changes encountered during a comparison report the active
+category, not incidental exception text. These are diagnostic categories, not
+retry instructions or a replacement for the stable top-level `conflict` code.
+
+Editor failures retain `draft_path`. Automatic additions retain `candidate_id`
+without reserving or silently reallocating it. Cancellation stays exit 130.
+Once ordinary publication starts, existing per-file CAS and recovery rules apply;
+there is no all-files rollback or guarantee against a noncooperating external
+writer in the remaining final compare/replace window. See
+[stale model publication](MODEL-STALE-PUBLICATION.md) for the scope and test map.

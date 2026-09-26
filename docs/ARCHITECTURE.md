@@ -495,9 +495,10 @@ coherent capture and before any writer lock; it receives only immutable model
 inputs, not a mutable Tracker. Fresh locked preparation preserves independent
 fields and rejects changed reviewed fields, reference bindings and lifecycle.
 
-Ordinary model authoring, planning and recovery never load provider code. The
-future provider layer must bind its own artifact/trust inputs (16.07); this seam
-is not a plugin execution environment or persisted validation receipt. Existing
+Structural authoring, planning and recovery never load provider code. Explicit CLI
+model pairs use the 16.01 policy adapter; task 16.07 adds a host-only receipt and
+final artifact/trust comparisons, not a plugin execution environment or persisted
+validation record. Existing
 per-file CAS, exact lifecycle receipts, no-op behavior and non-transactional
 recovery claims remain unchanged. See [model publication](MODEL-PUBLICATION.md).
 
@@ -740,7 +741,11 @@ policy failures before publication, and exposes detached results without storing
 them. Explicit/project skip uses a data-only unchecked outcome; ordinary task
 reads, clears and unrelated edits never construct a resolver. See
 [model validation](MODEL-VALIDATION.md). Existing task revision checks still run
-before writes; 16.07 separately owns final provider/trust freshness at publication.
+before writes; `provider_publication.py` adds final provider/trust freshness checks.
+It reuses the invocation observation fingerprint, recaptures declared artifacts,
+compares authorization generations and rechecks path bindings/configuration before
+ordinary publication. It performs no provider invocation, approval or callback
+under the writer lock. See [stale publication](MODEL-STALE-PUBLICATION.md).
 
 ## Explicit model report decoration (16.02)
 

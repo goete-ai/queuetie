@@ -1,5 +1,22 @@
 # Changelog
 
+## Task 16.07 development snapshot (package version remains 0.20.1)
+
+- Carry immutable host-only validation receipts from unlocked authoring into the
+  final publication boundary; recheck the exact proposal and current generation.
+- Recheck captured user/project configuration, requested/canonical discovery
+  bindings, candidate selection, code/dependency closure, and authorization tokens.
+  Metadata-only checks include negative selection results and fail closed on change.
+- Reject stale inputs once with conflict and publication=not-started, retaining
+  the original complete validation report; no implicit revalidation or approval.
+- Keep workers and user hooks outside the writer lock. Preserve independent field
+  edits, batches, automatic candidate conflicts, editor drafts, preview/no-op
+  behavior, interruption, existing per-file CAS, durability and recovery boundaries.
+- Add focused barrier/adversarial regressions and a real CLI concurrency scenario
+  shared by source, fresh/reused wrapper and the sdist-built installed wheel.
+  Subsequent acceptance and unexecuted platform gates remain open.
+
+
 ## Task 16.06 development snapshot (package version remains 0.20.1)
 
 - Finalize the single version-1 CLI contract; model/provider adapters now use the

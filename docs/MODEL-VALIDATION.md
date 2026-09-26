@@ -136,10 +136,13 @@ Editors continue to edit the description only; model flags compose with the
 result. Rejection preserves the editor draft using the existing error contract.
 Batch+editor and preview+editor combinations remain unsupported.
 
-The resolver already checks configuration, artifacts and authorization around
-worker execution. Task **16.07** separately owns closing the later provider/trust
-freshness interval at the final publication boundary. This task does not claim
-that work, a multi-file rollback guarantee, or a sandbox for trusted Python code.
+The resolver checks configuration, artifacts and authorization around worker
+execution. [Final publication checks](MODEL-STALE-PUBLICATION.md) also compare the
+captured configuration, discovery bindings, selected artifacts/dependencies and
+trust immediately before writing. A changed observation returns `conflict`, exit
+2, with `publication=not-started` and the original complete validation report.
+No worker reruns under the writer lock. A new explicit attempt is required; this
+is neither multi-file rollback nor a sandbox for trusted Python code.
 
 ## Python and verification
 

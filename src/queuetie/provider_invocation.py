@@ -54,6 +54,18 @@ def _digest(value: dict) -> str:
         raise InvocationError('invocation_limit', 'invocation_snapshot_limit') from error
 
 
+def _observation_fingerprint(resolver, discovery) -> str:
+    """Shared metadata/trust observation, including unavailable-provider results.
+
+    This is a read-only host check, not resolution, approval or worker execution.
+    Authoring retains this digest only for its final publication precondition.
+    """
+    data = discovery.as_dict()
+    data['candidates'] = sorted(data['candidates'], key=lambda c: (c['candidate_id'], _digest(c)))
+    return _digest(dict(discovery=data, trust=resolver.trust_store.snapshot(),
+                       configuration=resolver.configuration.capture_fingerprint))
+
+
 @dataclass(frozen=True, slots=True)
 class _Entry:
     seed: str
@@ -183,13 +195,7 @@ class ProviderInvocation:
     def _observe(self, discovery):
         self._assert_active()
         try:
-            data = discovery.as_dict()
-            # Discovery already sorts these; keep identity independent of a
-            # caller's otherwise equivalent immutable candidate ordering.
-            data['candidates'] = sorted(data['candidates'], key=lambda c: (c['candidate_id'], _digest(c)))
-            snapshot = _digest(dict(discovery=data,
-                trust=self._resolver.trust_store.snapshot(),
-                configuration=self._resolver.configuration.capture_fingerprint))
+            snapshot = _observation_fingerprint(self._resolver, discovery)
             if self._observed and snapshot != self._snapshot:
                 raise InvocationError('invocation_changed', 'invocation_inputs_changed')
             self._snapshot = snapshot

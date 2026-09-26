@@ -31,11 +31,13 @@ Task 07.01 and final release gate G07.1 remain pending. Optional Group 90 is not
 part of required acceptance.
 
 
-The task-16.06 development snapshot finalizes the existing
-[version-1 model CLI contract](docs/CLI-CONTRACT.md#finalized-model-cli-contract-1606):
-complete policy failure reports, distinct typed provider failure codes, consistent
-command identity, exit 130 on host interruption and quiet exit 0 on closed pipes.
-The package version remains 0.20.1; this adds no compatibility output mode.
+The task-16.07 development snapshot adds [stale model publication guards](docs/MODEL-STALE-PUBLICATION.md).
+Accepted model edits recheck captured configuration, discovery bindings, selected
+code and declared dependencies, and user trust immediately before publication.
+A changed input conflicts without rerunning provider workers under the writer lock.
+Independent edits and existing recovery behavior are preserved. The existing
+[version-1 CLI contract](docs/CLI-CONTRACT.md#finalized-model-cli-contract-1606)
+and package version 0.20.1 remain unchanged.
 
 ## Native model overrides and provider development
 

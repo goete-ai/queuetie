@@ -68,9 +68,14 @@ def _state_text(tracker, files):
     return _json(tracker.state)
 
 
-def _publish(tracker, files, outputs):
+def _publish(tracker, files, outputs, *, _model_receipt=None):
     from .views import publication_outputs
     outputs = publication_outputs(tracker, files, list(outputs))
+    if _model_receipt is not None:
+        # Last host-only precondition after rendering and before any publication.
+        # Keep outside the recovery catch: a stale receipt has written nothing.
+        from .provider_publication import assert_publication_current
+        assert_publication_current(_model_receipt)
     try:
         publish(outputs, files, writer=atomic_write, validate_paths=tracker.config.validate_paths)
     except (TaskError, OSError) as error:
@@ -305,7 +310,7 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
     source = acquire_text(root, description_file, 'description') if description_file is not None else None
     require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
     requested_ids = tuple(ids)
-    prepared_revision = proposal = None
+    prepared_revision = proposal = publication_receipt = None
     if _model_validator is not None:
         require(callable(_model_validator), 'model pre-publication hook must be callable', code='invalid_arguments')
     if _model_validator is not None and changes.get('model_override') is not None:
@@ -321,7 +326,7 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
         prepared_revision = ModelPublicationRevision.capture(captured, operation='edit', targets=requested_ids,
                                                               fields=fields, references=references)
         proposal = ModelProposal.capture(proposed, 'edit', resolved)
-        run_model_prepublication(_model_validator, proposal)
+        publication_receipt = run_model_prepublication(_model_validator, proposal)
     with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
         tracker, files = _load(root, read_only=dry_run)
         tracker.include_optional = include_optional
@@ -337,9 +342,13 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
         if dry_run:
             from .preview import describe
             updated.preview = describe(tracker, updated, outputs, operation='edit', tasks=ids)
+            if publication_receipt is not None:
+                from .provider_publication import assert_publication_current
+                assert_publication_current(publication_receipt)
         else:
             try:
-                _publish(updated, files, outputs)
+                _publish(updated, files, outputs, **({} if publication_receipt is None else
+                         {'_model_receipt': publication_receipt}))
             except (TaskError, OSError) as error:
                 error.details = {**getattr(error, 'details', {}), 'tasks': ids,
                                  'recovery': 'inspect the entire named set; TASKS is replaced as one file, never per item; '
@@ -446,7 +455,7 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
                      requires=tuple(requires), after=tuple(after), unit=unit, labels=labels, aliases=aliases,
                      in_sequence=in_sequence, group=group, parent=parent, expected_revision=expected_revision,
                      model_override=model_override, _model_input=_model_input)
-    prepared_revision = proposal = None
+    prepared_revision = proposal = publication_receipt = None
     if _model_validator is not None:
         require(callable(_model_validator), 'model pre-publication hook must be callable', code='invalid_arguments')
     if _model_validator is not None and model_override is not None:
@@ -460,7 +469,7 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         prepared_revision = ModelPublicationRevision.capture(captured, operation='add', references=references,
                                                               candidate=candidate)
         proposal = ModelProposal.capture(proposed, 'add', [candidate])
-        run_model_prepublication(_model_validator, proposal)
+        publication_receipt = run_model_prepublication(_model_validator, proposal)
     with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
         tracker, files = _load(root, read_only=dry_run)
         tracker.include_optional = include_optional
@@ -477,9 +486,16 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
                 from .preview import describe
                 updated.preview = describe(tracker, updated, outputs, operation='add', tasks=[ident])
                 updated.preview['candidate_id'] = ident
+                if publication_receipt is not None:
+                    from .provider_publication import assert_publication_current
+                    assert_publication_current(publication_receipt)
             else:
-                _publish(updated, files, outputs)
+                _publish(updated, files, outputs, **({} if publication_receipt is None else
+                         {'_model_receipt': publication_receipt}))
         except (OSError, TaskError) as error:
+            if getattr(error, 'details', {}).get('publication') == 'not-started':
+                error.details = {**error.details, 'candidate_id': ident}
+                raise
             if not automatic:
                 raise
             message = (f'add candidate {ident}: {error}; publication may have succeeded. '
