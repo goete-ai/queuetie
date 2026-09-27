@@ -77,9 +77,12 @@ a checked contract/fixture map for 24.01–24.05, one integrated mixed-dispositi
 workflow across source, wrapper and installed wheel, and real publication/reader
 process barriers. The map connects concrete test identities to actual passing
 full-suite evidence; future authoring syntax remains specification-only.
-The [qualification record](verification/task-24.06/README.md) retains baseline,
-environment, regression and package checks. Gate **G24.1** separately accepts
-the completed foundation sequence.
+The [24.06 qualification record](verification/task-24.06/README.md) retains its
+baseline, environment, regression and package checks. Gate **G24.1** records the
+[six-member acceptance and regression ownership](docs/PLANNING-FOUNDATIONS-ACCEPTANCE.md)
+and [current gate qualification](verification/task-G24.1/README.md). Native task
+history records completion of the foundation sequence; later public workflows
+and unexecuted platform gates keep their separate owners.
 
 Task **24.05** adds consistent planning inspections, explicit live disposition
 counts, and separate review and rejection inventories. Use
@@ -117,7 +120,7 @@ metadata. Effective graph validation keeps dormant relationships and validates
 the combined proposed delivery scope across supported state schemas.
 
 Public disposition commands and direct off-plan creation remain sequences 26/27.
-Foundation qualification is owned by **24.06**; acceptance remains **G24.1**.
+Foundation qualification is owned by **24.06** and acceptance by **G24.1**.
 Package version remains **0.20.1**.
 
 ## Native model overrides and provider development

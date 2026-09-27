@@ -504,6 +504,11 @@
       "task": "24.06",
       "reason": "Qualify planning-state foundations with a checked contract/fixture map, integrated mixed-state workflows, complete regression and exact package verification.",
       "at_commit": null
+    },
+    {
+      "task": "G24.1",
+      "reason": "Accept the completed planning-state foundations against their checked contracts, actual regression and installation evidence, preserved history, and final extracted artifact.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1400,6 +1405,14 @@
         "recorded_at": "2026-09-27T09:45:21+00:00",
         "head": null
       }
+    ],
+    "G24.1": [
+      {
+        "cycle": "2eedef6585ea46a2a2d6d184ad6131e8",
+        "digest": "d22ec828fa14d34ebf824a7f2bc452e9f9690d9b42934b57341f381edfe448ed",
+        "recorded_at": "2026-09-27T18:13:30+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -2276,6 +2289,18 @@
       "digest": "19d3bf940b9b7103122c7223a7973c8f4b615ca34cfc4ffb112e27a8af4fdfea",
       "request_id": null,
       "recorded_at": "2026-09-27T09:08:30+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "e7c9c83bb2ed4ad2b5c8ae8a89a0d618",
+      "task": "G24.1",
+      "message": "Started G24.1 from the checksum-verified 24.06 ZIP. Reviewing acceptance and regression ownership for 24.01–24.06, running every runnable regression and the integrated source/wrapper/installed checks, then verifying native gate closure and exact ZIP extraction. Later public planning workflows and unavailable platform gates remain separately tracked.\n",
+      "digest": "f95b1c96bbeabdaca6096fc7d4d09141416146080778144902d950eae8107944",
+      "request_id": null,
+      "recorded_at": "2026-09-27T17:41:50+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

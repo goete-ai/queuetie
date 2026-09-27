@@ -7,8 +7,9 @@ a checked contract/fixture map, one integrated mixed-disposition scenario, real
 publication/reader process barriers, the complete regression suite, and fresh
 package workflows.
 
-Current task completion is recorded in TASKS, task-state and DONE. Gate G24.1
-separately accepts the foundation sequence. Sequence moves and public
+Current task completion is recorded in TASKS, task-state and DONE. The
+[G24.1 acceptance guide](PLANNING-FOUNDATIONS-ACCEPTANCE.md) records the separate
+foundation-sequence acceptance and its current evidence. Sequence moves and public
 unplan/plan or reject/reconsider authoring remain the work of sequences 25–27.
 The existing `plan` command remains an advisory implementation forecast.
 
@@ -95,12 +96,14 @@ python3 -B scripts/check_planning_foundations.py \
   --output /tmp/queuetie-foundations-static.json
 ```
 
-The delivered source ZIP retains the complete source-run directory. After its
-separately verified native completion, check that recorded execution with:
+The delivered source ZIP retains the complete source-run directories. The
+current G24.1 gate run covers the delivered documentation as well as the
+unchanged foundation code. After separately verified native completion, check
+that recorded execution with:
 
 ```sh
 python3 -B scripts/check_planning_foundations.py \
-  --suite verification/task-24.06/source --allow-tracker-progress \
+  --suite verification/task-G24.1/source --allow-tracker-progress \
   --output /tmp/queuetie-foundations-recorded.json
 ```
 
@@ -112,12 +115,13 @@ requires identical code, tests, documentation, fixtures and permissions. The
 option alone does not verify the meaning of tracker edits.
 
 For the recorded bounded full-run and package workflow, use the commands in
-`verification/task-24.06/README.md`. Each invocation writes actual outcomes to
+`verification/task-G24.1/README.md`. Each invocation writes actual outcomes to
 fresh evidence paths. Qualification checks the complete discovered inventory,
 module exits and raw logs, the contract map, baseline preservation and unchanged
 source/test/documentation inputs before native task completion.
 
-The source gate is `verification/task-24.06/QUALIFICATION.json`. Exact ZIP
+The current source gate is `verification/task-G24.1/QUALIFICATION.json`; the
+original 24.06 receipt remains unchanged in its own directory. Exact ZIP
 verification follows native completion: check the checksum, embedded file/mode
 manifest, fresh extraction, qualified source identity, native task state, fresh
 and reused wrapper, strict generated/evidence checks and extracted workflows.
@@ -126,6 +130,7 @@ This extraction check does not claim another execution of the complete suite.
 Actual platform and interpreter details belong to the retained receipts. A
 configured CI row, available plugin name or planned acceptance criterion is not
 an executed pass. Unavailable platform prerequisites, task 07.01 and gate G07.1
-remain separately tracked. This increment does not close G24.1 or later public
-feature gates, change the package version, or synthesize planning/completion
+remain separately tracked. The original 24.06 increment left G24.1 for separate
+acceptance. Neither foundation qualification nor acceptance closes later public
+feature gates, changes the package version, or synthesizes planning/completion
 history in the self-tracker.

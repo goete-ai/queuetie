@@ -11,7 +11,8 @@ captures and truthful empty implementation output. The
 filters, live/archive counts and historical provenance. The
 [foundation qualification guide](PLANNING-FOUNDATIONS-QUALIFICATION.md) connects
 these runtime contracts to checked fixtures and actual regression evidence.
-Gate G24.1 separately accepts the foundations. Sequences 26 and 27 own public
+The [G24.1 acceptance guide](PLANNING-FOUNDATIONS-ACCEPTANCE.md) records member
+ownership and gate evidence. Sequences 26 and 27 own public
 authoring workflows and direct off-plan creation. `plan` remains the existing
 advisory forecast. The requirements below specify the complete workflow across
 those separately owned increments.

@@ -9,7 +9,8 @@ The [transition API](PLANNING-TRANSITIONS.md) owns deliberate planning changes.
 The [scheduling guide](PLANNING-SCHEDULING.md) owns implementation eligibility.
 Public disposition commands and direct off-plan creation remain sequences 26/27.
 Task 24.06 supplies [integrated foundation qualification](PLANNING-FOUNDATIONS-QUALIFICATION.md);
-G24.1 separately accepts the completed foundations.
+the [G24.1 acceptance guide](PLANNING-FOUNDATIONS-ACCEPTANCE.md) records acceptance
+of all six foundation members and their regression ownership.
 
 ## Inspect the independent axes
 

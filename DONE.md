@@ -2421,3 +2421,32 @@ Runtime production code is unchanged. The inherited distribution test retains ev
 This message records the completed source qualification. Native completion, strict post-completion checking, preservation review, archive creation, and fresh-extraction verification occur afterward, with their actual receipts retained separately. The exact-archive proof is produced beside the immutable final ZIP and does not claim a second full-suite execution.
 <!-- /task-completion: 24.06 cycle=46007bfa2a4e4c8fbcef072c343eecae d94dfc6de564fc018798accc2550210a9d36c371ada4e3f7699363fc0e540f84 -->
 
+<a id="todo-g24-1"></a>
+## G24.1 — Accept planning state and decision-history foundations
+
+### Completion recorded 2026-09-27T18:13:30+00:00
+
+Canonical task: [G24.1](TASKS.md#todo-g24-1). Recorded without Git history.
+
+<!-- task-completion: G24.1 cycle=2eedef6585ea46a2a2d6d184ad6131e8 d22ec828fa14d34ebf824a7f2bc452e9f9690d9b42934b57341f381edfe448ed -->
+Accepted G24.1: planning state and decision-history foundations, covering all six completed members 24.01–24.06.
+
+The acceptance guide records each member's contract, regression ownership, relevant fixtures, supported installation modes and failure paths. The maintained checked map has 15 requirement groups, 68 distinct contract identities and 88 distinct runtime identities. It distinguishes implemented foundations from the specification-only witnesses for later public authoring. Native metadata, reversible decisions, effective delivery scope, inspections, retained history and integrated qualification satisfy their recorded foundation boundaries.
+
+The existing integrated ten-identity fixture exercises five phases through source Python, fresh/reused wrappers and an isolated wheel built from the source distribution. It combines closed-scope withdrawal, explicit acceptance of revised scope, renewed commitment, dependency reconciliation, detached previews, addressed revisions, captured snapshots and truthful review/rejection inventories. Its final four planned, four unplanned and two rejected identities have zero current completed checkboxes and three retained successful completion cycles. Three real writer/reader barrier tests, detailed corruption and publication-recovery tests, and all-planned compatibility regressions retain their existing ownership. Planning decisions remain separate from successful completion, execution, deferral and retirement.
+
+The original complete G24.1 execution reported all 2,847 methods across 161 modules passing, with zero failures, errors, skips, expected failures or unexpected successes. It ran from 2026-09-27T17:45:56.754229+00:00 to 2026-09-27T17:57:43.647445+00:00 and recorded exit 0 after 706.893223415 seconds. Final evidence validation found that four module text logs and the outer progress log retained earlier partial output inconsistent with their recorded hashes. The precise cause of the later byte loss is unproven. The original outer receipt is retained as recorded exit-0 context; its damaged log is explicitly not verified evidence.
+
+All 488 surviving original attempt files and the failed qualification diagnostics remain preserved, without rewriting recorded hashes or manufacturing missing output. The affected four modules were actually rerun, with complete output captured before atomic log publication. All 73 methods passed, with zero nonpassing outcomes; that outer process ran from 2026-09-27T18:03:00.949996+00:00 to 2026-09-27T18:03:06.732916+00:00, exiting 0 after 5.782923176 seconds. Its process and logs verify correctly.
+
+The final qualification explicitly selects 157 verified original modules containing 2,774 methods and four verified recovery modules containing 73 methods. Every selected report, process receipt and log is bound to its actual source segment and the identical frozen input manifest. This supplies all 2,847 unique maintained methods, with 2,920 actual method executions including recovery; it is not a second clean full-suite run. No original test identity was added, removed or changed. The final source-report SHA-256 is c006aa44c160cb7dfd1c803010df5ce5b8a176f28a3280ec4b4afc7d08d8e721.
+
+The strict source and contract-map qualification passed at 2026-09-27T18:11:16.765261+00:00. QUALIFICATION.json, foundations-contract.json, source/, source-attempt-01/, source-recovery-process.json, the recovery records and the integrity diagnostics retain the actual proof. Source qualification used exact input equality without a tracker-progress allowance. The current source/wrapper/installed foundation workflows, strict generated checks, publication barriers and every selected regression passed. Earlier focused evidence and the verified 24.06 baseline remain unchanged.
+
+The actual environment was Linux x86-64, CPython 3.12.14, Bash 5.2.21 and Git 2.43.0. A standard isolated venv used locally available build prerequisites without downloads; actual permission-denial and offline positive controls passed. Other Python/platform combinations, macOS/Bash 3.2, network-filesystem behavior and live model/provider services remain outside this execution evidence. Production runtime, inherited tests, fixtures, maintained scripts and earlier verification records are unchanged. Package version remains 0.20.1.
+
+This completion accepts only G24.1 and the planning-dispositions foundation sequence. Native publication closes its seven completed members and makes 25.01 ready. Public sequence moves, unplanned intake, planning, rejection/reconsideration, their later gates and unrelated platform/release gates remain incomplete. Existing identities, prior decisions, successful completion history and platform holds remain preserved.
+
+This message records passing source acceptance before native gate completion. Strict post-completion validation, final preservation review, ZIP creation and fresh-extraction verification follow, with actual receipts. The final archive proof is produced beside the immutable ZIP and does not claim another complete suite execution.
+<!-- /task-completion: G24.1 cycle=2eedef6585ea46a2a2d6d184ad6131e8 d22ec828fa14d34ebf824a7f2bc452e9f9690d9b42934b57341f381edfe448ed -->
+

@@ -1,5 +1,18 @@
 # Changelog
 
+## Gate G24.1 — planning-state foundation acceptance (0.20.1 development snapshot)
+
+- Record acceptance and regression ownership for all six planning-state
+  foundation members, using the maintained checked map and actual execution.
+- Qualify the complete current regression, source/wrapper/installed scenarios,
+  strict native checks and final extracted archive while retaining earlier
+  focused evidence, identities, decisions and successful completion cycles.
+- Complete only the foundation acceptance gate through queuetie after evidence
+  passes. Public sequence moves, unplanned intake, rejection/reconsideration
+  and unexecuted platform/release gates remain separately tracked.
+- Preserve production runtime, inherited tests and fixtures, prior verification
+  records and package version 0.20.1.
+
 ## Task 24.06 — planning-state foundation qualification (0.20.1 development snapshot)
 
 - Add a checked contract/fixture map covering 24.01–24.05 and connect exact

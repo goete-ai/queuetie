@@ -2438,7 +2438,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-g24-1"></a>
 
-- [ ] **G24.1 — Accept planning state and decision-history foundations**
+- [x] **G24.1 — Accept planning state and decision-history foundations**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 
