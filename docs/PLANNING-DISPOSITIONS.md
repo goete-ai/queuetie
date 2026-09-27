@@ -1,14 +1,15 @@
 # Planning dispositions and reversible transitions — contract 24.01
 
-**Status: native metadata storage (24.02) and the shared transition/history
-foundation (24.03) are implemented.** The [transition guide](PLANNING-TRANSITIONS.md)
-identifies the available Python API, schema-8 evidence and recovery guarantees.
-24.04–24.05 retain recommendation eligibility and comprehensive inspection;
-sequences 26 and 27 own public authoring workflows and direct off-plan creation.
-The runtime does not yet suppress off-plan items in every recommendation path.
-Do not use such metadata as a production scheduling control. `plan` remains the
-existing advisory forecast. The requirements below specify the completed workflow,
-not features all enabled in this intermediate snapshot.
+**Status: native metadata storage (24.02), shared transition/history publication
+(24.03), and planned-only scheduling/effective gate scope (24.04) are implemented.**
+The [transition guide](PLANNING-TRANSITIONS.md) identifies the Python API,
+schema-8 evidence and recovery guarantees. The
+[scheduling guide](PLANNING-SCHEDULING.md) describes runtime eligibility, legacy
+captures and truthful empty implementation output. Task 24.05 retains
+comprehensive inspection/filter integration; sequences 26 and 27 own public
+authoring workflows and direct off-plan creation. `plan` remains the existing
+advisory forecast. The requirements below specify the complete workflow across
+those separately owned increments.
 
 The normative companion documents are [storage and decision history](PLANNING-DISPOSITION-STORAGE.md)
 and [CLI and report contracts](PLANNING-DISPOSITION-CLI.md). The [original accepted

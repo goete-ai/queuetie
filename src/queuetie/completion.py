@@ -17,7 +17,7 @@ from .completion_state import digest, state_digest, upgrade_state
 from .config import Config
 from .errors import require
 from .evidence import completion_evidence
-from .operations import _json, _load, _policy, _publish, _state_text, _text_file, _updated
+from .operations import _json, _load, _policy, _publish, _require_planned, _state_text, _text_file, _updated
 from .storage import decode_json, snapshot, state_lock
 from .tracker import Tracker
 from .validation import validate_journal
@@ -34,7 +34,9 @@ def _finished(tracker, state, event, ident, catalogue):
     final = deepcopy(state)
     final['pending_completion'] = None
     final['completions'].setdefault(ident, []).append(dict(event))
-    if final['current'] and (final['current']['task'] == ident or final['current']['task'] in tracker.done):
+    if final['current'] and (final['current']['task'] == ident or
+            final['current']['task'] in tracker.done and
+            tracker.tasks[final['current']['task']].disposition == 'planned'):
         final['current'] = None
     return _updated(tracker, state=final, catalogue=catalogue)
 
@@ -67,6 +69,7 @@ def recover_completion(root, *, requested=None, payload=None, count=None, includ
     require(task_hash != after['tasks'] or done_hash == after['done'],
             'completion generation violates evidence-first ordering; restore the recorded journal')
     task = tracker.tasks[ident]
+    _require_planned(tracker, ident, operation='done')
     # The after-catalogue is already checked. Rendering the stored intent still
     # refers to the same originally pending task, never to a new completion cycle.
     journal_text = files[config.done].decode('utf-8') if files[config.done] is not None else ''
@@ -134,6 +137,7 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
         tracker.include_optional = include_optional
         require(ident in tracker.tasks, f'unknown task {ident}', code='unknown_identity', details={'task': ident})
         task = tracker.tasks[ident]
+        _require_planned(tracker, ident, operation='done')
         require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work', code='conflict')
         blockers = {target for member in tracker.units[task.key] for target in tracker.edges[member]
                     if target not in tracker.done and target not in tracker.units[task.key]}
@@ -149,7 +153,8 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
             require(len(entries) > evidence_cutoff(tracker.state, ident) and entries[-1].payload == payload,
                     f'{ident} is already complete with different or legacy evidence; review the existing record before reopening', code='conflict')
             state = deepcopy(tracker.state)
-            if state['current'] and state['current']['task'] in tracker.done:
+            if state['current'] and state['current']['task'] in tracker.done and \
+                    tracker.tasks[state['current']['task']].disposition == 'planned':
                 state['current'] = None
             updated = _updated(tracker, state=state)
             outputs = [(config.state, _state_text(updated, files)), (config.todo, updated.markdown())]

@@ -2390,7 +2390,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-24-04"></a>
 
-- [ ] **24.04 — Exclude non-planned work from implementation and effective gate membership**
+- [x] **24.04 — Exclude non-planned work from implementation and effective gate membership**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

@@ -61,6 +61,22 @@ def _updated(tracker, *, state=None, catalogue=None):
     return result
 
 
+def _require_planned(tracker, ident, *, operation):
+    """Implementation actions require a delivery commitment from the whole unit.
+
+    Optional-policy inclusion does not create that commitment. Check the native
+    disposition before changing eligibility or producing completion evidence,
+    including on readable legacy states that predate planning event storage.
+    """
+    require(ident in tracker.tasks, f'unknown task {ident}', code='unknown_identity')
+    members = tracker.units[tracker.tasks[ident].key]
+    off_plan = [member for member in members if tracker.tasks[member].disposition != 'planned']
+    require(not off_plan,
+            f'{ident}: {operation} requires planned work; an explicit planning transition is required for ' +
+            ', '.join(f'{member} ({tracker.tasks[member].disposition})' for member in off_plan),
+            code='conflict', details={'task': ident, 'operation': operation, 'off_plan': off_plan})
+
+
 def _state_text(tracker, files):
     raw = files[tracker.config.state]
     if raw is not None and decode_json(raw, 'task state') == tracker.state:
@@ -554,12 +570,14 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
         tracker, files = _load(root)
         tracker.include_optional = include_optional
         state = deepcopy(tracker.state)
-        if state['current'] and state['current']['task'] in tracker.done:
+        if state['current'] and state['current']['task'] in tracker.done and \
+                tracker.tasks[state['current']['task']].disposition == 'planned':
             state['current'] = None
         if not clear and operation in ('select', 'defer', 'undefer'):
             ident = tracker.resolve_id(ident)
             require(ident in tracker.tasks, f'unknown task {ident}', code='unknown_identity')
         if not clear and operation in ('select', 'defer'):
+            _require_planned(tracker, ident, operation=operation)
             require(ident not in tracker.done, f'{ident} is already complete', code='conflict')
             require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work', code='conflict')
         if operation == 'select' and clear:

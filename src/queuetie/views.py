@@ -91,6 +91,8 @@ def render_views(tracker, files):
         def selected(task):
             if kind == 'completed':
                 return task.done
+            if not tracker.planned(task.id):
+                return False
             postponed = (task.group in tracker.optional_groups or
                          any(d['state'] == 'deferred' for d in tracker.unit_deferrals(task.key)))
             # Projection membership is policy data, not a caller's temporary
@@ -111,6 +113,9 @@ def render_views(tracker, files):
         def task_block(task, gate=False):
             lines.extend([f'<a id="{task.anchor}"></a>', '',
                           f'- [{"x" if task.done else " "}] **{task.id} — {task.title}**', ''])
+            if not tracker.planned(task.id):
+                lines.extend(['Planning disposition: ' + task.disposition +
+                              '. Captured completion remains separate from current delivery scope.', ''])
             if task.model_override is not None:
                 lines.extend([model_request_line(task.model_override), ''])
             if task.description:
@@ -158,8 +163,26 @@ def render_views(tracker, files):
             for task in unsequenced:
                 seen.add(task.id)
                 task_block(task)
+        off_plan = [task for task in tracker.tasks.values() if not tracker.planned(task.id)]
         if not seen:
-            lines.extend(['No matching work in this view.', ''])
+            lines.extend(['No planned implementation work in this view.' if kind == 'pending' and off_plan
+                          else 'No matching work in this view.', ''])
+        if kind == 'pending' and off_plan:
+            for disposition, title, description in (
+                ('unplanned', 'Unplanned review', 'Retained for an explicit planning decision; outside implementation scope.'),
+                ('rejected', 'Rejected decisions', 'Retained decisions not to implement; outside implementation scope.'),
+            ):
+                tasks = [task for task in off_plan if task.disposition == disposition]
+                lines.extend(['## ' + title, '', f'Retained items: {len(tasks)}. ' + description,
+                              'Inspect each identity with `queuetie status ID --history`.', ''])
+                for task in tasks:
+                    lines.extend(['- [' + task.id + '](' + _link(config, 'tasks', path, task.anchor) +
+                                  ') — ' + task.title])
+                    if task.model_override is not None:
+                        lines.extend(['  ' + model_request_line(task.model_override)])
+                if not tasks:
+                    lines.append('None.')
+                lines.append('')
         outputs[path] = '\n'.join(lines).rstrip() + '\n'
     return outputs
 

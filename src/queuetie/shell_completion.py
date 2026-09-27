@@ -174,7 +174,8 @@ def suggest(words):
                           tracker.reopen_impact(positional[0])['required_also'] if positional else [])
         elif dest in {'items','requires','after','parent'}:
             candidates = [i for i,t in tracker.tasks.items()
-                          if dest != 'parent' or command != 'add' or positional or not t.gate]
+                          if (dest != 'items' or t.disposition == 'planned') and
+                          (dest != 'parent' or command != 'add' or positional or not t.gate)]
             if dest == 'parent' and command == 'edit':
                 from .hierarchy import walk_tree
                 targets = [tracker.resolve_id(i) for i in [*positional, *values.get('also', [])]]
@@ -191,6 +192,7 @@ def suggest(words):
             candidates=[]
             for ident, task in tracker.tasks.items():
                 enabled = tracker.enabled(ident)
+                if command in {'select', 'done', 'defer'} and task.disposition != 'planned': continue
                 if command == 'select' and not tracker.status(ident)['selectable']: continue
                 if command == 'done' and (task.done or not enabled or tracker.blockers(task.key)): continue
                 if command == 'reopen' and (not task.done or not enabled): continue

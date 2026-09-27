@@ -1,5 +1,9 @@
 # Native planning-disposition storage — task 24.02
 
+This guide records the storage increment. The current runtime also includes
+[auditable transitions](PLANNING-TRANSITIONS.md) from 24.03 and
+[planned-only scheduling](PLANNING-SCHEDULING.md) from 24.04.
+
 ## Implemented representation
 
 A task's optional `disposition` lives in its existing `<!-- task: ... -->` JSON
@@ -62,16 +66,15 @@ edit; the external change is preserved. An independent task's change can still
 be recaptured. Existing editor revisions bind exact task bytes, which is stronger
 than semantic comparison and remains intentional.
 
-## Not yet enabled
+## Increment boundaries and later foundations
 
-The complete planning contract spans multiple tasks. This increment does not
-publish planning decision events, enforce their consistency, reconcile gates or
-units, or offer public disposition transitions. `edit` has no disposition field
-and cannot bypass those future checks. Scheduling and checkbox completion retain
-their previous behavior; **an off-plan field is not yet a scheduling exclusion**.
-Do not use it to control production recommendations until 24.04 is implemented.
-Full filters, summaries and review/decision inventories belong to 24.05; public
-workflow sequences retain their original obligations.
+The complete planning contract spans multiple tasks. The original 24.02 increment
+stored values without changing scheduling. Task 24.03 subsequently added decision
+events, consistency and explicit gate/unit reconciliation. Task 24.04 now excludes
+off-plan items from implementation and effective delivery scope, while preserving
+legacy captured evidence. `edit` has no disposition field and cannot bypass the
+transition API. Full filters, summaries and review/decision inventories belong
+to 24.05; public workflow sequences retain their original obligations.
 
 ## Maintained verification
 

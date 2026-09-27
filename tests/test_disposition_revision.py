@@ -67,8 +67,9 @@ class DispositionRevisionTests(ProductCase):
         report=describe(before,after,[],operation='storage-witness',tasks=['01.01'])
         self.assertEqual(report['fields'],{'01.01':{'disposition':{'before':'planned','after':'unplanned'}}})
         self.assertEqual(report['dependencies'],{'added':[],'removed':[]})
-        # Scheduling is intentionally unchanged in the storage increment.
-        self.assertEqual(report['eligibility_changes'],[])
+        # 24.04 excludes off-plan work while retaining the separate metadata delta.
+        self.assertEqual(report['eligibility_changes'],
+                         [{'task':'01.01','before':'ready','after':'unplanned'}])
 
     def test_model_revision_tracks_disposition_even_when_pair_is_unchanged(self):
         before=create(self.root,value='unplanned')

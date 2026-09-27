@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 from .errors import require
-from .operations import _description, _load, _publish, _title, _updated
+from .operations import _description, _load, _publish, _require_planned, _title, _updated
 from .sequences import SEQUENCE_ID
 from .storage import state_lock
 
@@ -37,6 +37,9 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
             expected_revision.validate(tracker, operation=operation, ident=ident, sequence=True)
         if items is not None:
             items = [tracker.resolve_id(i) for i in items]
+            for member in items:
+                if member in tracker.tasks:
+                    _require_planned(tracker, member, operation='sequence membership')
         text = tracker.catalogue_text
         exists = ident in tracker.sequences
         require(not exists if operation == 'add' else exists,

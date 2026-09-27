@@ -41,18 +41,19 @@ def item_record(tracker, ident: str) -> dict:
                 'catalogue': str(tracker.config.tasks), 'head': tracker.head}
     detail = tracker._task_detail(ident)
     task = tracker.tasks[ident]
+    planned = tracker.planned(ident)
     current = tracker.active()
-    active = bool(not task.done and current and tracker.tasks[current['task']].key == task.key)
-    deferred = not task.done and any(d['state'] == 'deferred' for d in detail['deferrals'])
-    label = ('done' if task.done else 'excluded' if not detail['enabled'] else
+    active = bool(planned and not task.done and current and tracker.tasks[current['task']].key == task.key)
+    deferred = planned and not task.done and any(d['state'] == 'deferred' for d in detail['deferrals'])
+    label = (task.disposition if not planned else 'done' if task.done else 'excluded' if not detail['enabled'] else
              'blocked' if detail['blockers'] else 'active' if active else
              'deferred' if deferred else 'ready')
     return {**deepcopy(detail), 'state': 'done' if task.done else 'pending', 'status': label,
             'current_complete': task.done, 'group': task.group, 'gate': task.gate,
             'optional': task.group in tracker.optional_groups, 'position': task.position,
             'active': active, 'deferred': deferred,
-            'prerequisite_ready': not task.done and not detail['blockers'],
-            'selectable': not task.done and detail['enabled'] and not detail['blockers'] and not deferred,
+            'prerequisite_ready': planned and not task.done and not detail['blockers'],
+            'selectable': planned and not task.done and detail['enabled'] and not detail['blockers'] and not deferred,
             'description': task.description, 'metadata': deepcopy(task.metadata), 'labels': task.labels,
             'sequence': tracker.sequence_membership.get(ident), 'archive': None,
             'catalogue': str(tracker.config.tasks), 'head': tracker.head}
@@ -139,4 +140,3 @@ def inventory(tracker, *, search=None, states=(), groups=(), labels=(), provider
             'filters': {'search': search, 'states': states, 'groups': groups, 'labels': labels,
                         'providers': providers, 'has_model': has_model,
                         'min_priority': min_priority, 'max_priority': max_priority}}
-

@@ -2,8 +2,8 @@
 
 This module never allocates event identities, loads providers, writes files or
 changes a caller's snapshot.  The publication layer uses the same proposal for
-previews, real application and recovery.  The local graph deliberately suppresses
-dormant obligations; general scheduling eligibility is a separate concern.
+previews, real application and recovery.  The shared graph suppresses dormant
+obligations for both proposals and every supported live Tracker state schema.
 """
 from __future__ import annotations
 
@@ -77,13 +77,15 @@ def normalize_placement(tracker, placement):
     return result
 
 
-def planning_edges(tracker):
+def planning_edges(tracker, *, sequence_edges=True):
     """Build real graph edges while keeping off-plan raw relationships dormant.
 
     Raw references remain structurally checked even when dormant.  In particular
     withdrawal never deletes explicit ``requires`` or durable ``after`` links.
     The normal Tracker graph validator still owns unit contraction and cycle
-    detection, including required-to-optional restrictions on active edges.
+    detection. The optional ``sequence_edges`` switch preserves the existing
+    low-level ``Tracker.build_edges`` contract; membership is validated either
+    way, and ordinary snapshots always include sequence ordering.
     """
     edges = {ident: {} for ident in tracker.tasks}
 
@@ -95,7 +97,8 @@ def planning_edges(tracker):
                 code='unmet_prerequisites')
         require(tracker.tasks[owner].group in tracker.optional_groups or
                 tracker.tasks[target].group not in tracker.optional_groups,
-                f'{owner}: required work cannot depend on optional {target}', code='unmet_prerequisites')
+                f'{owner}: required work cannot depend on optional {target}',
+                code='invalid_data' if tracker.state['schema'] < 8 else 'unmet_prerequisites')
         edges[owner].setdefault(target, []).append(kind)
 
     for task in tracker.tasks.values():
@@ -121,8 +124,9 @@ def planning_edges(tracker):
             require(ident in tracker.tasks, f'{sequence.id}: unknown sequence task {ident}', code='unknown_identity')
             require(tracker.tasks[ident].disposition == 'planned',
                     f'{ident}: off-plan work cannot remain in delivery sequence {sequence.id}')
-        for earlier, later in zip(sequence.items, sequence.items[1:]):
-            add(later, earlier, 'sequence ' + sequence.id)
+        if sequence_edges:
+            for earlier, later in zip(sequence.items, sequence.items[1:]):
+                add(later, earlier, 'sequence ' + sequence.id)
     return edges
 
 

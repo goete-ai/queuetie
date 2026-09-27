@@ -11,12 +11,25 @@ from .deferrals import expiry_order, remaining_for_unit
 from .errors import require
 
 
+def off_plan_counts(tracker):
+    """Separate retained review/decision identities from implementation scope.
+
+    Keep the established all-planned report shape unchanged. These counts are
+    live identity counts, even when an older storage-only snapshot captured an
+    off-plan checkbox or hold which remains inspectable as historical input.
+    """
+    review = sum(task.disposition == 'unplanned' for task in tracker.tasks.values())
+    rejected = sum(task.disposition == 'rejected' for task in tracker.tasks.values())
+    return {'review_count': review, 'rejected_count': rejected} if review or rejected else {}
+
+
 def forecast(tracker, count=None):
     count = tracker.config.defaults['forecast_length'] if count is None else count
     require(type(count) is int and count > 0, 'next count must be positive')
     pending = tracker.pending_units()
     pending_tasks = sum(map(len, pending.values()))
-    total_pending = len(tracker.tasks) - len(tracker.done)
+    total_pending = sum(not task.done and tracker.planned(task.id) for task in tracker.tasks.values())
+    off_plan = off_plan_counts(tracker)
     current = tracker.active()
     active_key = tracker.tasks[current['task']].key if current else None
 
@@ -75,6 +88,8 @@ def forecast(tracker, count=None):
                         heappush(heap, rank[owner])
     if not remaining:
         remaining = 'more work' if pending else 'complete'
+    if remaining == 'complete' and off_plan:
+        remaining = 'no-planned-work'
 
     # Alternatives do NOT enter the frontier or release their dependants. Keep
     # incomparable deferral clocks grouped by the same shared display policy.
@@ -86,7 +101,7 @@ def forecast(tracker, count=None):
     deferred_rows = [dict(row, blockers=blockers[key]) for key, rows in waits.items() for row in rows]
     deferred_rows.sort(key=lambda row: (*expiry_order(row), tracker.tasks[row['task']].position))
     queue_status = ('active' if current else 'ready' if original_ready else
-                    'ineligible' if pending_tasks else 'drained')
+                    'ineligible' if pending_tasks else 'no-planned-work' if off_plan else 'drained')
     # Annotate only the final output. Model requests never enter the frontier,
     # rank, readiness, deferral evaluation or hypothetical-completion state.
     # Build separate detached reports even for a unit shown in multiple places.
@@ -99,4 +114,5 @@ def forecast(tracker, count=None):
             'total_pending_tasks': total_pending, 'optional_excluded_pending': total_pending-pending_tasks,
             'optional_policy': deepcopy(tracker.optional_policy), 'queue_status': queue_status,
             'forecast': entries, 'deferred': deferred_rows, 'ready': ready_rows,
-            'after_forecast': remaining, 'advisory': True, 'optional_included': tracker.include_optional}
+            'after_forecast': remaining, 'advisory': True, 'optional_included': tracker.include_optional,
+            **off_plan}

@@ -70,7 +70,16 @@ provenance are checked without optional vendor software. **G17.1** records the
 journal record completion; unexecuted platform gates and other provider sequences
 remain separate. No scheduling change or version bump is introduced.
 
-## Planning dispositions: shared transition foundation
+## Planning dispositions: transitions and scheduling
+
+Task **24.04** makes execution eligibility and effective delivery scope depend
+on planned commitment. Unplanned and rejected tasks stay out of forecasts,
+ready lists, strict next/select paths, deferred fallback and implementation
+completion suggestions. Optional inclusion, priority and wait expiry cannot
+promote them. Gate scope includes planned members, while withdrawal never
+completes a gate. Empty implementation output distinguishes retained review and
+rejection decisions from successful delivery. See the
+[scheduling guide](docs/PLANNING-SCHEDULING.md).
 
 Task **24.03** adds the provider-free Python `transition_tasks` API for all six
 planning-disposition changes, explicit reason amendments, detached previews and
@@ -84,14 +93,12 @@ Task **24.02** supplies native `disposition` metadata: exact `planned`, `unplann
 or `rejected`, with absence meaning planned. Existing schemas remain readable
 without automatic upgrades. Entering the transition workflow requires coherent
 decision history; it refuses to invent events for legacy hand-edited off-plan
-metadata. Schema-8 graph validation keeps dormant relationships and validates the
-combined proposed delivery scope.
+metadata. Effective graph validation keeps dormant relationships and validates
+the combined proposed delivery scope across supported state schemas.
 
 Public disposition commands and direct off-plan creation remain sequences 26/27.
-Implementation recommendation exclusions remain **24.04**, and comprehensive
-review/rejection views and filters remain **24.05**. Do not use this intermediate
-snapshot's off-plan metadata to control production scheduling. Package version
-remains **0.20.1**.
+Comprehensive review/rejection views, filters and historical report integration
+remain **24.05**. Package version remains **0.20.1**.
 
 ## Native model overrides and provider development
 
@@ -277,7 +284,9 @@ integrity, compatibility and regression coverage.
 `next --id` is a strict, read-only automation selector distinct from the advisory
 `plan --id`: it follows declared sequence/member order, excludes optional work
 unless explicitly included, and refuses to skip a blocked or deferred first item.
-Only a successfully drained queue prints `no_task`.
+Since 24.04 it also excludes unplanned and rejected identities. `no_task` means
+no unfinished authorized planned candidate; retained review or rejection records
+are reported separately and do not imply successful delivery.
 
 Explicit task `aliases` are native metadata, accepted by task inspection and
 lifecycle commands. They are never extracted from titles. Optional `[views]`
@@ -588,7 +597,7 @@ queuetie status 01.02                 # Status, dependencies, and description.
 queuetie status 01.02 --context       # Full joint-unit definitions and links.
 queuetie plan --next 20               # Multi-step advisory forecast.
 queuetie plan --ready                 # Current prerequisite-ready units.
-queuetie plan --id                    # One ID, or no_task when drained.
+queuetie plan --id                    # One ID, or no_task when no planned candidate remains.
 queuetie select 01.02
 queuetie select --clear
 queuetie sync --next 20

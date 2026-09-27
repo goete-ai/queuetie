@@ -17,7 +17,7 @@ def render_todo(self, count=None):
              'If you know there are other more important tasks to do first, do that instead; respect prerequisites and record the choice.',
              'Later recommendations assume preceding work completes; they never assume future commits.',
              'Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.', '',
-             f'**Remaining required tasks:** {sum(not t.done and t.group not in self.optional_groups for t in self.tasks.values())}.',
+             f'**Remaining required tasks:** {sum(not t.done and self.planned(t.id) and t.group not in self.optional_groups for t in self.tasks.values())}.',
              f'**Excluded optional tasks:** {result["optional_excluded_pending"]}.',
              'This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.', '']
     if result['current']:
@@ -77,27 +77,41 @@ def render_todo(self, count=None):
                 continue
             for ident, depth in walk_tree(self, root):
                 task = self.tasks[ident]
-                label = 'done' if task.done else 'pending'
+                label = task.disposition if not self.planned(ident) else 'done' if task.done else 'pending'
                 if task.group in self.optional_groups:
                     label += '; optional'
                 indent, annotation = text_tree_layout(depth, task.parent)
                 lines.append(indent + f'- [{ident}]({catalogue_link}#{task.anchor}) — {task.title} ({label})' + annotation + indicator(task))
-    lines += ['', '## All remaining unsequenced tasks by group' if self.sequences else '## All remaining tasks by group', '',
+    remaining = 'All remaining planned' if 'review_count' in result else 'All remaining'
+    lines += ['', f'## {remaining} unsequenced tasks by group' if self.sequences else f'## {remaining} tasks by group', '',
               'The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.', '']
-    groups = sorted({t.group for t in self.tasks.values() if not t.done and t.id not in self.sequence_membership})
+    groups = sorted({t.group for t in self.tasks.values() if not t.done and self.planned(t.id) and t.id not in self.sequence_membership})
     for group in groups:
         lines += [f'### Group {group}' + (' — optional, excluded by default' if group in self.optional_groups else ''), '']
         for task in self.tasks.values():
-            if task.group == group and not task.done and task.id not in self.sequence_membership:
+            if task.group == group and not task.done and self.planned(task.id) and task.id not in self.sequence_membership:
                 lines.append(f'- [{task.id}]({catalogue_link}#{task.anchor}) — {task.title}' + indicator(task))
         lines.append('')
+    if 'review_count' in result:
+        for disposition, title, description in (
+            ('unplanned', 'Unplanned review', 'Retained for an explicit planning decision; these items are outside implementation scope.'),
+            ('rejected', 'Rejected decisions', 'Retained decisions not to implement. Use `queuetie status ID --history` to inspect each identity and its history.'),
+        ):
+            tasks = [task for task in self.tasks.values() if task.disposition == disposition]
+            lines += ['', '## ' + title, '', f'Retained items: {len(tasks)}. ' + description, '']
+            for task in tasks:
+                lines.append(f'- [{task.id}]({catalogue_link}#{task.anchor}) — {task.title}' + indicator(task))
+            if not tasks:
+                lines.append('None.')
     requests = [task for task in self.tasks.values() if not task.done and task.model_override is not None]
     if requests:
+        scope = ('Full raw requests for incomplete definitions, including retained off-plan identities and optional work. '
+                 'These requests do not authorize implementation. ' if 'review_count' in result else
+                 'Full raw requests for pending items, including optional work. ')
         lines += ['', '## Explicit model requests', '',
-                  'Full raw requests for pending items, including optional work. JSON string escapes are presentation only; '
+                  scope + 'JSON string escapes are presentation only; '
                   'these requests are not validation results or execution evidence.', '']
         for task in requests:
-            lines += [f'- [{task.id}]({catalogue_link}#{task.anchor}): ' + model_request_line(task.model_override)]
+            label = f' [{task.disposition}]' if 'review_count' in result else ''
+            lines += [f'- [{task.id}]({catalogue_link}#{task.anchor}){label}: ' + model_request_line(task.model_override)]
     return '\n'.join(lines).rstrip() + '\n'
-
-

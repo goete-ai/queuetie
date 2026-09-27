@@ -160,8 +160,9 @@ exact keyed retry remains a read-only acknowledgement of that decision. Run
 history retains its established representation. Planning event order is durable
 append order; events carry `completion_evidence: false`.
 
-Schemas 2–7 remain readable without automatic upgrade, including the storage-only
-captured off-plan definitions introduced in 24.02. The transition API requires
+Schemas 2–7 remain readable without automatic upgrade, including the captured
+off-plan definitions introduced in 24.02. Task 24.04 excludes those identities
+from implementation while preserving their captured axes. The transition API requires
 coherent history even before the upgrade, and refuses to fabricate decisions for
 manually authored off-plan metadata. Schema-8 live/archive definitions must agree
 with their recorded planning chains. Parsing a standalone raw block still does
@@ -169,11 +170,11 @@ not assert a planning decision was executed.
 
 This increment exposes the foundation API for existing identities. Public
 `disposition` CLI commands and direct unplanned/rejected creation belong to
-sequences 26/27. General implementation recommendation exclusion is task 24.04;
-full counts, review/rejection inventories and filters are task 24.05. Schema-8
-validation already understands the effective graph needed to accept a reconciled
-transition, but this snapshot must not be used as complete planning-aware
-scheduling. The existing `plan` command keeps its advisory meaning.
+sequences 26/27. Task 24.04 implements
+[recommendation exclusion and effective gate scope](PLANNING-SCHEDULING.md).
+Comprehensive counts, review/rejection inventories, filters and historical
+integration retain task 24.05 ownership. The existing `plan` command keeps its
+advisory meaning.
 
 The maintained full suite includes transition contract adapters, file publication
 faults, stale/retry tests and a source/installed-wheel scenario. Actual execution

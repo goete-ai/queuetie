@@ -87,11 +87,14 @@ continue to bind raw bytes, so they can reject a spelling-only change even when 
 semantic comparison is empty.
 
 Task 24.03 adds [shared transition authoring](PLANNING-TRANSITIONS.md), state
-schema 8 and decision consistency. Scheduling does not yet exclude off-plan items
-in all recommendation paths (24.04), and comprehensive disposition views/filters
-belong to 24.05. Existing CLI authoring commands do not accept a disposition-change
-option; sequences 26/27 own those workflows. See [native storage](PLANNING-DISPOSITION-NATIVE.md)
-and the broader [contract](PLANNING-DISPOSITIONS.md).
+schema 8 and decision consistency. Task 24.04 makes
+[scheduling and effective gate scope](PLANNING-SCHEDULING.md) depend on planned
+commitment across supported schemas. Legacy captures remain inspectable without
+implicit cleanup, schema upgrades or invented decisions. Comprehensive disposition
+views/filters belong to 24.05. Existing CLI authoring commands do not accept a
+disposition-change option; sequences 26/27 own those workflows. See
+[native storage](PLANNING-DISPOSITION-NATIVE.md) and the broader
+[contract](PLANNING-DISPOSITIONS.md).
 
 ## Organizational parentage
 

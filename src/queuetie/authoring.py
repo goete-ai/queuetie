@@ -29,6 +29,8 @@ def _signature(tracker, ident, sequence):
         resolved = tracker.resolve_id(ident)
         return (resolved, _signature(tracker, resolved, False))
     item = tracker.tasks.get(ident)
+    from .disposition_state import latest_decisions
+    decision = latest_decisions(tracker.state).get(ident)
     return deepcopy({
         'body': None if item is None else item.body,
         'edges': tracker.edges.get(ident),
@@ -37,6 +39,10 @@ def _signature(tracker, ident, sequence):
         'archive': tracker.state.get('removed', {}).get(ident),
         'completions': tracker.state.get('completions', {}).get(ident, []),
         'lifecycle': [e for e in tracker.state.get('lifecycle', []) if ident in e['tasks']],
+        # A new delivery commitment must not reuse a draft from an earlier
+        # commitment even when a round trip restores identical source text.
+        # Mixed no-op participants keep their actual applicable decision ID.
+        'planning_decision': decision['operation_id'] if decision else None,
     })
 
 
@@ -150,6 +156,8 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
         if operation == 'done':
             task_id = tracker.closing_gate(ident) if sequence else ident
             task = tracker.tasks[task_id]
+            from .operations import _require_planned
+            _require_planned(tracker, task_id, operation='done')
             require(not task.done, f'{ident} is already complete; editor authoring cannot amend its evidence', code='conflict')
             require(tracker.enabled(task_id), f'{ident} is optional; explicitly enable optional work', code='conflict')
             require(not tracker.blockers(task.key), f'{ident} has unmet prerequisites', code='unmet_prerequisites')

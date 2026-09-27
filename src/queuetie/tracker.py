@@ -77,15 +77,11 @@ class Tracker:
             self.units.setdefault(task.key, []).append(task.id)
         self.sequences = read_sequences(self.catalogue_text)
         self.sequence_membership = validate_sequences(self.sequences, self.tasks)
-        self.edges = {ident: {} for ident in self.tasks}
-        if self.state['schema'] >= 8:
-            from .disposition_transitions import planning_edges
-            self.edges = planning_edges(self)
-        else:
-            self.build_edges()
-            for sequence in self.sequences.values():
-                for earlier, later in zip(sequence.items, sequence.items[1:]):
-                    self.add_edge(later, earlier, 'sequence ' + sequence.id)
+        # TASKS owns commitment in every readable state schema.  Older files do
+        # not acquire invented planning history, but their stored off-plan
+        # definitions must never become delivery obligations or recommendations.
+        from .disposition_transitions import planning_edges
+        self.edges = planning_edges(self)
         self.validate_graph()
         # A newly added child cannot silently inherit an earlier gate pass.
         for task in self.tasks.values():
@@ -227,25 +223,17 @@ class Tracker:
         self.edges[owner].setdefault(target, []).append(kind)
 
     def build_edges(self):
-        for task in self.tasks.values():
-            for kind in ('requires', 'after'):
-                for reference in task.metadata[kind]:
-                    for target in self.expand(reference):
-                        self.add_edge(task.id, target, kind)
-            if task.gate:
-                for member in self.tasks.values():
-                    if member.group == task.group and not member.gate:
-                        self.add_edge(task.id, member.id, 'group implementation')
-                gates = [x for x in self.tasks.values() if x.group == task.group and x.gate]
-                if task.id == gates[-1].id:
-                    for earlier in gates[:-1]:
-                        self.add_edge(task.id, earlier.id, 'final group gate')
+        """Build explicit/group edges through the same disposition-aware rules."""
+        from .disposition_transitions import planning_edges
+        self.edges = planning_edges(self, sequence_edges=False)
 
     def validate_graph(self):
         graph = {key: {} for key in self.units}
         for key, members in self.units.items():
             require(len({self.tasks[x].group for x in members}) == 1,
                     f'{key}: work unit must stay within one group')
+            require(len({self.tasks[x].disposition for x in members}) == 1,
+                    f'{key}: joint work-unit members have mixed planning dispositions')
             require(not (len(members) > 1 and any(self.tasks[x].gate for x in members)),
                     f'{key}: gate cannot be a joint implementation unit')
             for ident in members:
@@ -288,10 +276,14 @@ class Tracker:
     def enabled(self, ident):
         return self.include_optional or self.tasks[ident].group not in self.optional_groups
 
+    def planned(self, ident):
+        """Whether this live identity is committed, independent of optional policy."""
+        return self.tasks[ident].disposition == 'planned'
+
     def pending_units(self, done=None):
         done = self.done if done is None else done
         return {key: [x for x in members if x not in done] for key, members in self.units.items()
-                if self.enabled(members[0]) and any(x not in done for x in members)}
+                if self.planned(members[0]) and self.enabled(members[0]) and any(x not in done for x in members)}
 
     def blockers(self, key, done=None):
         done = self.done if done is None else done
@@ -322,12 +314,12 @@ class Tracker:
 
     def unit_deferrals(self, key, done=None):
         done = self.done if done is None else done
-        return [entry for ident in self.units[key] if ident not in done
+        return [entry for ident in self.units[key] if self.planned(ident) and ident not in done
                 and (entry := self.deferral(ident)) is not None]
 
     def active(self):
         selected = self.state['current']
-        if selected and selected['task'] not in self.done:
+        if selected and self.planned(selected['task']) and selected['task'] not in self.done:
             return {**selected, 'source': 'selection', 'complete': False}
         return None
 

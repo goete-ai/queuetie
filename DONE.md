@@ -2212,3 +2212,87 @@ CLI workflows and remaining acceptance/platform gates retain their own scope.
 Package version remains 0.20.1. The existing self-tracker schema is unchanged.
 <!-- /task-completion: 24.03 cycle=3b879afe6a1d46c393f3dbcbc507e3d4 4e9d288616d89321ec6dcf29f71b3c6fd32386c4a05d4dd5e62174a57de21c50 -->
 
+<a id="todo-24-04"></a>
+## 24.04 — Exclude non-planned work from implementation and effective gate membership
+
+### Completion recorded 2026-09-27T07:31:48+00:00
+
+Canonical task: [24.04](TASKS.md#todo-24-04). Recorded without Git history.
+
+<!-- task-completion: 24.04 cycle=985eeee442624d9fb0d1018467cb3f31 a47b640de3a47d96b7d8350894d7251a684c349c4b518681a850bb7feb4c5667 -->
+Implemented planned-only scheduling and effective delivery scope for task 24.04.
+
+Planning commitment is independent from optional authorization. Unplanned and
+rejected identities cannot enter pending/ready units, forecasts, strict next,
+selection, deferral, completion, or implementation command suggestions. Optional
+inclusion, priority, expired waits, and captured legacy selections do not grant
+implementation eligibility. Direct operations enforce the same commitment guard
+before editor execution or publication, including exact completion retries.
+
+All supported schemas use one disposition-aware dependency graph. Retained raw
+off-plan references remain structurally validated and dormant; planned explicit
+prerequisites cannot be satisfied by off-plan identities. Joint units, gates and
+active sequence membership retain their structural requirements. Group delivery
+gates count planned ordinary work only. No reduced or empty scope writes DONE or
+closes a gate automatically; explicit reconciliation remains required.
+
+Forecasts, next selection, generated queues and configured delivery views exclude
+off-plan implementation work while preserving separate review and rejection
+identities, rationale, raw model requests and captured lifecycle evidence. Empty
+authorized delivery scope reports no-planned-work without claiming every retained
+item was implemented. ID-only next output remains exactly no_task followed by a
+newline. Existing all-planned report shapes and behavior remain compatible.
+
+Completion editor revisions bind the addressed identity's latest applicable
+planning decision. A planned-to-off-plan-to-planned round trip invalidates an old
+draft even when its source text returns to identical bytes; unrelated decisions
+and progress notes remain compatible. Legacy schemas remain readable without
+invented decision history, implicit state cleanup, or an automatic schema upgrade.
+
+## Verification
+
+- The complete frozen-source run passed all 2,795 discovered cases across 153
+  modules in 470.23 seconds. It recorded zero failures, errors, skips, expected
+  failures, or unexpected successes. All module and outer processes exited
+  successfully, and every discovered case executed exactly once.
+- The complete inventory preserves all 2,727 inherited identities and adds 68
+  cases. Source, tests and documentation remained unchanged throughout execution.
+  QUALIFICATION.json passed at 2026-09-27T07:30:20.292192+00:00, before this native
+  completion operation, and binds the actual reports, logs and qualified inputs.
+- New coverage includes all twelve frozen report worlds, planned-only differential
+  catalogues, optional policies, priorities, waits, current selections, diamonds,
+  parent relationships, joint units, explicit prerequisites, group and sequence
+  gates, empty delivery scope, command suggestions and stale editor drafts.
+- A focused all-planned parity case also passed against the actual immutable
+  24.03 source package. Its receipt records the baseline ZIP checksum, API origin
+  and interpreter; that same case passed in the complete 24.04 run.
+- The complete suite passed source, fresh/reused wrapper, and installed-package
+  workflows. The new scheduling scenario passed against an isolated wheel built
+  from the source distribution, with actual API and interpreter origins checked.
+- Actual execution used Linux, CPython 3.12.14 and Bash 5.2.21. Real permission-denial
+  and offline controls passed. No additional operating-system/interpreter matrix
+  or live provider execution is claimed.
+- Focused development corrections are documented separately. The exhaustive
+  frozen-source run is a clean passing attempt; no failed focused invocation has
+  been relabelled as passing.
+
+## Evidence and scope
+
+The authoritative source gate is verification/task-24.04/QUALIFICATION.json.
+Its source/report.json, per-module reports, process receipts, input manifests,
+baseline reuse and parity records, runtime controls and development note remain
+packaged with this completion message. Native preview, completion and subsequent
+strict-check receipts are retained separately. Final archive qualification runs
+after native completion and does not claim a duplicate full-suite execution.
+
+All earlier task completions and historical evidence are preserved. The inherited
+storage-only scheduling placeholder changes through one exact reviewed assertion
+to require the new ready-to-unplanned result; all other inherited assertions and
+identities remain. The installed-distribution test gains additive coverage.
+
+This completion closes only task 24.04. Comprehensive inspection task 24.05,
+remaining planning-foundation work and gate G24.1, later public authoring, and
+unexecuted platform gates remain independently tracked. Package version stays
+0.20.1, and the self-tracker schema remains unchanged.
+<!-- /task-completion: 24.04 cycle=985eeee442624d9fb0d1018467cb3f31 a47b640de3a47d96b7d8350894d7251a684c349c4b518681a850bb7feb4c5667 -->
+

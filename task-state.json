@@ -489,6 +489,11 @@
       "task": "24.03",
       "reason": "Implement task 24.03 from the supplied 24.02 baseline; verify shared planning transitions, decision history and recovery.",
       "at_commit": null
+    },
+    {
+      "task": "24.04",
+      "reason": "Implement task 24.04: planned-only scheduling, effective delivery scope, preserved legacy evidence and all-planned behavior.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1361,6 +1366,14 @@
         "recorded_at": "2026-09-27T06:48:59+00:00",
         "head": null
       }
+    ],
+    "24.04": [
+      {
+        "cycle": "985eeee442624d9fb0d1018467cb3f31",
+        "digest": "a47b640de3a47d96b7d8350894d7251a684c349c4b518681a850bb7feb4c5667",
+        "recorded_at": "2026-09-27T07:31:48+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -2201,6 +2214,18 @@
       "digest": "4f9784b1513176f515e18820c48b15377538bc3d5c80d99aecc78da22d5e4de4",
       "request_id": null,
       "recorded_at": "2026-09-27T05:49:17+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "af404d82a23d4953aaccb36729d4f0c6",
+      "task": "24.04",
+      "message": "Started 24.04 from the verified 24.03 ZIP. Implementing planned-only scheduling and gate scope, direct execution guards, no-planned-work reporting, and differential/source/installed qualification before completion.\n",
+      "digest": "8a7c9fb6f7e952ac6b3157725d4ca351a168b108d16c7eda6a37f778d414852c",
+      "request_id": null,
+      "recorded_at": "2026-09-27T07:11:12+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

@@ -9,7 +9,7 @@ def _eligibility(tracker, key, done):
     blockers = tracker.blockers(key, done)
     deferrals = tracker.unit_deferrals(key, done)
     enabled = tracker.enabled(tracker.units[key][0])
-    ready = bool(members) and not blockers
+    ready = tracker.planned(tracker.units[key][0]) and bool(members) and not blockers
     return {'unit': key, 'tasks': members, 'blockers': blockers, 'deferrals': deferrals,
             'enabled': enabled, 'prerequisite_ready': ready,
             'selectable': ready and enabled and not any(d['state'] == 'deferred' for d in deferrals)}
@@ -61,14 +61,18 @@ def dependency_status(tracker, ident):
                                     for member in members for target, kinds in tracker.edges[member].items()
                                     if target in members]
     completion_blockers = {edge['prerequisite'] for edge in report['prerequisites'] if not edge['complete']}
-    simulation.update(tasks=[] if task.done else [ident],
-                      allowed_now=not task.done and tracker.enabled(ident) and not completion_blockers,
+    planned = tracker.planned(ident)
+    simulation.update(tasks=[] if task.done or not planned else [ident],
+                      allowed_now=planned and not task.done and tracker.enabled(ident) and not completion_blockers,
                       blockers=[i for i in tracker.tasks if i in completion_blockers],
                       policy_excluded=not tracker.enabled(ident))
-    simulation['reason'] = ('Already complete; no hypothetical change.' if task.done else
+    simulation['reason'] = (f'{task.disposition.capitalize()} work requires an explicit planning commitment before completion.' if not planned else
+                            'Already complete; no hypothetical change.' if task.done else
                             'Optional work is excluded by the current policy.' if not tracker.enabled(ident) else
                             'Completion has unmet work-unit prerequisites.' if completion_blockers else
                             'Completion is currently allowed; a message or --no-message is still required.')
+    if not planned:
+        simulation['assumption'] = 'Off-plan items cannot be completed or unlock planned work.'
 
     reverse = reverse_dependencies(tracker)
     paths = dependant_paths(tracker, ident, reverse=reverse)

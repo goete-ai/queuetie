@@ -726,6 +726,18 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertNotIn(str(SOURCE), transitions['api_origin'])
             self.assertEqual(transitions['interpreter'], str(python))
 
+            # 24.04: recommendation and gate scope use the same installed API
+            # and CLI, including all-planned compatibility and truthful emptiness.
+            from disposition_scheduling_scenario import run_scenario as scheduling_scenario
+            scheduling = scheduling_scenario(python, root / 'planning scheduling acceptance', env=env)
+            for key in ('passed', 'mixed_scope_exclusion', 'truthful_no_planned_work',
+                        'strict_next_and_id_streams', 'planned_waits_preserved',
+                        'gates_not_auto_completed', 'all_planned_compatibility', 'no_providers'):
+                self.assertTrue(scheduling[key], key)
+            self.assertIn(str(environment), scheduling['api_origin'])
+            self.assertNotIn(str(SOURCE), scheduling['api_origin'])
+            self.assertEqual(scheduling['interpreter'], str(python))
+
             from release_scenario import run_scenario as release_scenario
             self.assertTrue(release_scenario([command], root / 'release acceptance', env=env)['passed'])
             from test_docs import run_examples

@@ -14,25 +14,30 @@ queuetie status 23.11 --context --json
 
 The selector walks declared sequences in catalogue declaration order, each
 sequence's explicit member order, then unsequenced tasks in catalogue order.
-It skips completed tasks and disabled optional groups, never a first unfinished
-required task merely because a later task is easier or higher priority. The final
+It skips completed tasks, unplanned/rejected identities and disabled optional
+groups, never a first unfinished planned required task merely because a later
+task is easier or higher priority. The final
 gate is work in its own right. A joint unit uses all its member constraints.
 A required deferred item blocks progression; it does not mean the queue is done.
 A still-active different unit must be explicitly reconciled rather than silently
 replaced. Expired date/commit waits use the normal captured eligibility rules.
 
-A ready result prints the canonical identity. A drained authorized queue prints
-`no_task` with exit 0. Prerequisite-blocked, deferred or conflicting active work
+A ready result prints the canonical identity. With no unfinished authorized
+planned candidate, it prints `no_task` with exit 0. Retained off-plan identities
+produce `selection_status: "no-planned-work"` and separate review/rejected counts
+in JSON; they are not successful completion. Prerequisite-blocked, deferred or conflicting active work
 exits 2, with no stdout token and useful error details. Automation must check the
 exit status before accepting `no_task`. `--include-optional` explicitly widens the
-scope; it does not undefer work or bypass prerequisites. Selection is read-only:
+planned scope; it does not plan off-plan work, undefer work or bypass prerequisites. Selection is read-only:
 it neither creates the lock file nor completes, selects or undefer tasks.
 
 This is not a global enforcement mode on every explicit lifecycle command.
 Prerequisites/gates remain the authority for transitions, and direct `select`
 retains its documented override-with-reason behavior. The existing `plan --id`
-is advisory and may suggest a deferred fallback; do not use it for strict
+is advisory and may suggest a planned deferred fallback; do not use it for strict
 production burn-down. There is no automatic change to other projects' behavior.
+Direct select/defer/done authoring requires planned commitment. See
+[planned implementation scope](PLANNING-SCHEDULING.md) for the 24.04 boundary.
 
 ## Explicit task aliases
 

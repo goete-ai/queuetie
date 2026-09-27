@@ -168,13 +168,23 @@ is equivalent; read-only commands do not rewrite spelling. See [labels](LABELS.m
 ## Native strict selection and explicit identities (0.19.0)
 
 `next` never substitutes the advisory planner. In declaration/member order,
-then unsequenced catalogue order, the first incomplete enabled task either has
+then unsequenced catalogue order, the first incomplete enabled planned task either has
 `selection_status: "ready"` and a canonical `task` ID, or fails with exit 2.
 Ready results also contain `title`, lifecycle `status`, `sequence`, `unit`,
-`members` and `include_optional`. An empty authorized queue returns
+`members` and `include_optional`. An empty authorized queue in an all-planned catalogue returns
 `selection_status: "complete"`, `status: "complete"`, `task: null` and
 `include_optional`. `next --id` prints the ID or `no_task` on success; JSON mode
 always retains the envelope and data object.
+
+Task 24.04 excludes unplanned/rejected identities from both strict selection and
+advisory forecasts, independently of optional inclusion or wait expiry. When no
+authorized planned candidate remains but off-plan identities exist, `next`
+returns `selection_status: "no-planned-work"`, `status: "no-planned-work"`,
+`task: null`, `review_count` and `rejected_count`. ID-only success still emits
+exactly `no_task\n`; this token is not proof that retained features were delivered.
+Default status and generated pending views retain separate review/rejection
+identities. `plan --ready --json` retains its existing list shape with planned
+units only; comprehensive inspection/filter integration remains 24.05.
 
 Blocked work has error code `unmet_prerequisites`; an active deferral or another
 active work unit has `conflict`. `error.details.selection_status` is respectively

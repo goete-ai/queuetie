@@ -1,5 +1,23 @@
 # Changelog
 
+## Task 24.04 — planned implementation scope (0.20.1 development snapshot)
+
+- Exclude unplanned and rejected identities from forecasts, ready units, current
+  execution focus, strict next/select, ID-only recommendations and deferred
+  fallback, independently of optional policy, priority and elapsed waits.
+- Use one effective graph builder for supported state schemas. Keep off-plan
+  raw relationships dormant, reject planned prerequisites on off-plan targets,
+  reject mixed live units and retained off-plan sequence membership, and retain
+  planned-only group gate scope without automatic acceptance.
+- Guard direct completion, deferral, editor and sequence authoring paths; make
+  dependency hypotheses and implementation completion suggestions respect the
+  same commitment boundary. Preserve ordinary inspection and captured history.
+- Distinguish no planned implementation work from delivered work, retain visible
+  review/rejection identities, and preserve all-planned output contracts.
+- Add differential, source/wrapper/installed and scheduling regression coverage.
+  Full disposition inspection/filter integration remains task 24.05; public
+  authoring workflows remain sequences 26/27. Version stays 0.20.1.
+
 ## Task 24.03 — auditable planning transitions (0.20.1 development snapshot)
 
 - Add a shared provider-free Python proposal/publication API for all six

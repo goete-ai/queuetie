@@ -294,10 +294,10 @@ def build_parser(*, json_mode=False):
             choice.add_argument('task', nargs='?', help='ready task ID to select')
             choice.add_argument('--clear', action='store_true', help='clear active selection without removing/completing work')
         if name == 'next':
-            sub.add_argument('--id', action='store_true', help='print the canonical next ID, or no_task only when production is finished')
+            sub.add_argument('--id', action='store_true', help='print the canonical next ID, or no_task when no authorized planned work remains; retained off-plan items are not completion')
         if name == 'plan':
             view = sub.add_mutually_exclusive_group()
-            view.add_argument('--id', action='store_true', help='print one recommended ID (or no_task); JSON retains the one-unit plan')
+            view.add_argument('--id', action='store_true', help='print one recommended planned ID (or no_task if none remain); JSON retains the one-unit plan')
             view.add_argument('--ready', action='store_true', help='list current prerequisite-ready units, including labeled deferrals')
         if name == 'init':
             for field in ('tasks', 'todo', 'done', 'state', 'policy'):
@@ -348,12 +348,24 @@ def build_parser(*, json_mode=False):
 
 def _summary(tracker):
     plan = tracker.plan()
-    return {'tasks': len(tracker.tasks), 'done': len(tracker.done),
-            'removed': len(tracker.state.get('removed', {})), 'pending': plan['total_pending_tasks'], 'enabled_pending': plan['pending_tasks'],
+    report = {'tasks': len(tracker.tasks), 'done': len(tracker.done),
+            'removed': len(tracker.state.get('removed', {})), 'pending': len(tracker.tasks) - len(tracker.done), 'enabled_pending': plan['pending_tasks'],
             'optional_excluded_pending': plan['optional_excluded_pending'],
             'queue_status': plan['queue_status'], 'current': tracker.active(), 'head': tracker.head,
             'root': str(tracker.root), 'files': dict(tracker.config.names),
             'sequences': len(tracker.sequences), 'defaults': dict(tracker.config.defaults)}
+    if 'review_count' in plan:
+        report.update(planned_pending_tasks=plan['total_pending_tasks'],
+                      review_count=plan['review_count'], rejected_count=plan['rejected_count'],
+                      review=[{'task': t.id, 'title': t.title} for t in tracker.tasks.values() if t.disposition == 'unplanned'],
+                      rejected=[{'task': t.id, 'title': t.title} for t in tracker.tasks.values() if t.disposition == 'rejected'])
+    return report
+
+
+def _human_off_plan(result):
+    if 'review_count' in result:
+        print(f'Unplanned review: {result["review_count"]}; rejected decisions: {result["rejected_count"]}.')
+        print('Retained outside implementation scope; inspect status and task history for review.')
 
 
 
@@ -438,6 +450,17 @@ def _human_status(result):
         print(f'{result["tasks"]} tasks: {result["done"]} done, {result["pending"]} pending '
               f'({result["optional_excluded_pending"]} optional excluded).')
         print('Queue:', result['queue_status'])
+        if 'review_count' in result:
+            print('Planned pending:', result['planned_pending_tasks'])
+            if result['queue_status'] == 'no-planned-work':
+                print('No authorized planned implementation work; retained items remain outside delivery scope.')
+            for key, title in (('review', 'Unplanned review'), ('rejected', 'Rejected decisions')):
+                print(f'\n{title} ({len(result[key])}):')
+                for row in result[key]:
+                    print(f"  {row['task']} — {row['title']}")
+                if not result[key]:
+                    print('  None.')
+            print('Inspect each retained identity with `queuetie status ID --history`.')
         print('Current:', result['current']['task'] if result['current'] else 'none')
         print('Git HEAD:', result['head'] or 'unavailable (ordinary task operations still work)')
         return
@@ -522,6 +545,7 @@ def _human_impact(result):
 def _human_plan(result):
     print('Current:', result['current']['task'] if result['current'] else 'none')
     print(f'Remaining: {result["pending_tasks"]}; Git HEAD: {(result["head"] or "unavailable")[:12]}')
+    _human_off_plan(result)
     print('\nRecommended next work (advisory; later rows assume earlier completions):')
     for index, row in enumerate(result['forecast'], 1):
         label = ' + '.join(f'{ident} — {title}' for ident, title in zip(row['tasks'], row['titles']))
@@ -885,6 +909,9 @@ def _run(argv=None, *, parser=None):
             elif result['task']:
                 print(f"{result['task']} — {result['title']} [{result['status']}]" + model_indicator(result['model_override'])
                       + unit_model_indicator(result['unit_model']))
+            elif result['selection_status'] == 'no-planned-work':
+                print('No authorized planned implementation work.')
+                _human_off_plan(result)
             else:
                 print('No unfinished authorized work.')
         elif command == 'plan':
@@ -896,7 +923,12 @@ def _run(argv=None, *, parser=None):
                     print(labels + (' — ' + deferrals if deferrals else ' — ready')
                           + unit_model_indicator(row['unit_model']))
                 if not result:
-                    print('No prerequisite-ready work units.')
+                    plan = tracker.plan(1)
+                    if plan['queue_status'] == 'no-planned-work':
+                        print('No authorized planned implementation work.')
+                    else:
+                        print('No prerequisite-ready work units.')
+                    _human_off_plan(plan)
             else:
                 _human_plan(result)
         elif command in {'reopen', 'restore'}:

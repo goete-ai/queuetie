@@ -3,11 +3,12 @@
 **Native runtime metadata storage (24.02) and shared transition/history publication
 (24.03) are implemented.** See [the transition guide](PLANNING-TRANSITIONS.md)
 for concrete API and receipt shapes. Schema 8 adds planning decisions and typed
-pending intents; earlier schemas remain readable without upgrade. Their captured
-off-plan values retain the 24.02 storage-only interpretation, and the transition
-API refuses unrecorded off-plan input. Schema-8 trackers enforce decision/current
-consistency. Full recommendation exclusions and public planning commands remain
-later tasks. See [FORMAT](FORMAT.md).
+pending intents; earlier schemas remain readable without upgrade or fabricated
+decisions. Task 24.04 applies [planned-only scheduling](PLANNING-SCHEDULING.md)
+to every supported state schema while preserving legacy captured axes. The
+transition API refuses unrecorded off-plan input. Schema-8 trackers enforce
+decision/current consistency. Comprehensive inspections and public planning
+commands retain their later task ownership. See [FORMAT](FORMAT.md).
 
 ## One current authority
 
