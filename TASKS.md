@@ -2374,7 +2374,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-24-03"></a>
 
-- [ ] **24.03 — Implement auditable reversible planning transitions and explicit reconciliation**
+- [x] **24.03 — Implement auditable reversible planning transitions and explicit reconciliation**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

@@ -2139,3 +2139,76 @@ Final-ZIP execution is recorded separately after packaging. This source completi
 record does not claim that subsequent execution in advance.
 <!-- /task-completion: 24.02 cycle=54d1abe9118541ae9d3f641b996187f0 f335eb86f79b3409620d5884ce73ef3f7e0c243f42d27973bdce52c168b75dae -->
 
+<a id="todo-24-03"></a>
+## 24.03 — Implement auditable reversible planning transitions and explicit reconciliation
+
+### Completion recorded 2026-09-27T06:48:59+00:00
+
+Canonical task: [24.03](TASKS.md#todo-24-03). Recorded without Git history.
+
+<!-- task-completion: 24.03 cycle=3b879afe6a1d46c393f3dbcbc507e3d4 4e9d288616d89321ec6dcf29f71b3c6fd32386c4a05d4dd5e62174a57de21c50 -->
+Implemented the shared auditable planning transition foundation for task 24.03.
+
+The pure proposal API and durable publication API support all six directions
+between planned, unplanned and rejected; exact same-state retries; explicit reason
+amendments; canonical targets and whole-unit batches; and fresh group-only or
+sequence placement. Previewed named actions reconcile selection, current holds,
+sequence membership, gate scope and affected completed claims. Old and proposed
+graphs determine complete reopen impact, including pending intermediates.
+
+Schema 8 adds retained planning decisions and typed pending publication intents.
+Decisions preserve prior rationale, actual provenance and completion-cycle
+context, and explicitly declare that they are not successful completion evidence.
+Ordinary reopen correction records retain successful journal entries. Semantic
+revisions allow independent edits while refusing stale affected inputs. Exact
+request keys bind later retries to the decision and its eligibility/history
+postconditions. Recovery revalidates the complete semantic proposal at every
+publication boundary. Existing provider behavior is not invoked by transitions.
+
+## Verification
+
+- The exhaustive source attempt executed all 2,727 discovered cases: 2,726 passed,
+  with one documentation assertion failure and zero errors, skips, expected
+  failures or unexpected successes. The original failed report is retained in
+  `verification/task-24.03/source/report.json`; it is not relabelled as passing.
+- The only subsequent qualified-input change added the word “runtime” to the
+  storage guide. All 220 tests in the two affected documentation/contract modules
+  then passed. The exact diff and both original and corrected input manifests are
+  retained. Every executable source and test input remained unchanged.
+- The separately labelled final coverage report accounts for 2,727 unique cases
+  with actual passing outcomes: all 2,568 inherited identities and 159 new cases.
+  No second full-suite execution is claimed. The checked source gate passed before
+  this native completion operation.
+- The focused final disposition run passed 203/203 cases. New coverage includes
+  every transition direction, explicit reconciliation and completed cycles,
+  semantic revisions, deterministic concurrent writers, all publication stages
+  before/after replacement, repeated interruption, directory-fsync errors,
+  malicious rehashed receipts, exact retries and preserved completion history.
+- The complete source run passed installed-wheel, copied-source and fresh/reused
+  wrapper workflows. The transition acceptance scenario checks all six directions,
+  explicit actions, reason preservation, retry identity, retained completion
+  evidence, absence of provider execution, and actual package/interpreter origin.
+- The immutable 24.02 baseline executed all 2,568 cases: 2,566 passed and two
+  socket-fixture setups hit this container's AF_UNIX restriction. Their original
+  errors remain recorded. A narrow fixture accommodation creates a real socket
+  inode when socket creation returns EPERM, preserving all admission assertions;
+  both affected cases passed against unchanged baseline production code.
+- Actual local execution used Linux, CPython 3.12.14 and Bash 5.2.21, with real
+  permission-denial checks and recorded offline controls. This does not claim
+  additional operating-system or interpreter matrix coverage.
+
+## Evidence and scope
+
+The checked evidence is `verification/task-24.03/QUALIFICATION.json`,
+`source-final/report.json`, `documentation-recheck.json`, `documentation-fix.json`,
+`focused-final.json`, the original full-run and baseline records, and their process
+receipts. Native completion and post-completion strict-check receipts are retained
+beside this message. Historical fixtures, tests, scripts and verification records
+remain preserved; no inherited file or assertion is removed.
+
+This ordinary completion closes only implementation task 24.03. General planning
+recommendation exclusions (24.04), comprehensive inventories (24.05), later public
+CLI workflows and remaining acceptance/platform gates retain their own scope.
+Package version remains 0.20.1. The existing self-tracker schema is unchanged.
+<!-- /task-completion: 24.03 cycle=3b879afe6a1d46c393f3dbcbc507e3d4 4e9d288616d89321ec6dcf29f71b3c6fd32386c4a05d4dd5e62174a57de21c50 -->
+

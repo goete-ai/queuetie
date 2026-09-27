@@ -712,6 +712,20 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(dispositions['preserved_notes_and_completion_evidence'])
             self.assertTrue(dispositions['malformed_input_publishes_nothing'])
 
+            # 24.03: auditable reversible transitions and reconciliation use the
+            # API installed from this sdist-built wheel, outside source imports.
+            from disposition_transition_scenario import run_scenario as transition_scenario
+            transitions = transition_scenario(python, root / 'planning transition acceptance', env=env)
+            self.assertTrue(transitions['passed'])
+            self.assertTrue(transitions['six_directions'])
+            self.assertTrue(transitions['explicit_reconciliation'])
+            self.assertTrue(transitions['retained_completion_evidence'])
+            self.assertTrue(transitions['retry_identity'])
+            self.assertTrue(transitions['no_providers'])
+            self.assertIn(str(environment), transitions['api_origin'])
+            self.assertNotIn(str(SOURCE), transitions['api_origin'])
+            self.assertEqual(transitions['interpreter'], str(python))
+
             from release_scenario import run_scenario as release_scenario
             self.assertTrue(release_scenario([command], root / 'release acceptance', env=env)['passed'])
             from test_docs import run_examples

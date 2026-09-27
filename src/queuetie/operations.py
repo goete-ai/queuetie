@@ -38,7 +38,7 @@ def _load(root, *, read_only=False, allow_pending=False):
     tracker = Tracker(root, config=config, policy=_policy(config, files),
                       catalogue_text=text, state=state,
                       _allow_pending_completion=allow_pending, _allow_pending_lifecycle=allow_pending,
-                      _allow_pending_removal=allow_pending)
+                      _allow_pending_removal=allow_pending, _allow_pending_planning=allow_pending)
     tracker._files = dict(files)
     return tracker, files
 
@@ -543,6 +543,8 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
     with state_lock(root):
         require(count is None or type(count) is int and count > 0, 'next count must be positive')
         if operation == 'sync':
+            from .disposition_operations import recover_planning
+            recover_planning(root, count=count, include_optional=include_optional)
             from .lifecycle import recover_lifecycle
             recover_lifecycle(root, count=count, include_optional=include_optional)
             from .completion import recover_completion
@@ -591,4 +593,3 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
         _publish(updated, files, [(updated.config.state, _state_text(updated, files)),
                                  (updated.config.todo, updated.markdown(count))])
         return updated
-

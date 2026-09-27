@@ -8,7 +8,6 @@ import json
 import os
 from pathlib import Path
 import pwd
-import socket
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -16,6 +15,7 @@ import unittest
 from unittest.mock import patch
 
 from queuetie import provider_discovery as discovery
+from socket_fixture import create_socket_file
 
 
 class FileProviderLocationTests(unittest.TestCase):
@@ -268,12 +268,7 @@ class FileProviderLocationTests(unittest.TestCase):
         os.mkfifo(self.user/'fifo.py')
         (self.user/'dir.py').mkdir()
         (self.user/'link.py').symlink_to(self.user/'safe.py')
-        sock = socket.socket(socket.AF_UNIX); self.addCleanup(sock.close)
-        saved = Path.cwd()
-        try:
-            os.chdir(self.user); sock.bind('sock.py')
-        finally:
-            os.chdir(saved)
+        create_socket_file(self.user / 'sock.py')
         self.candidate(self.user, 'unreadable').chmod(0)
         result = self.discover()
         self.assertEqual([c.provider_id for c in result.candidates], ['a-1_b', 'safe', 'unreadable', 'z'*64])

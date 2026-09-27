@@ -1,13 +1,13 @@
 # Planning disposition storage and decision history — contract 24.01
 
-**Native metadata storage is implemented in 24.02.** The first section below is
-supported by the runtime; [native storage](PLANNING-DISPOSITION-NATIVE.md) documents
-its exact boundaries. State schema 8, transition/decision history, consistency
-reconciliation and pending planning publication in the later sections remain the
-24.03 contract. Existing state schemas are unchanged. This intermediate runtime
-validates and preserves off-plan definitions but does not yet require planning
-events or exclude them from scheduling. Public planning-authoring commands are
-not enabled. See [FORMAT](FORMAT.md).
+**Native runtime metadata storage (24.02) and shared transition/history publication
+(24.03) are implemented.** See [the transition guide](PLANNING-TRANSITIONS.md)
+for concrete API and receipt shapes. Schema 8 adds planning decisions and typed
+pending intents; earlier schemas remain readable without upgrade. Their captured
+off-plan values retain the 24.02 storage-only interpretation, and the transition
+API refuses unrecorded off-plan input. Schema-8 trackers enforce decision/current
+consistency. Full recommendation exclusions and public planning commands remain
+later tasks. See [FORMAT](FORMAT.md).
 
 ## One current authority
 
@@ -45,7 +45,7 @@ not whatever the current live item says. A removed record can be inspected witho
 acquiring live eligibility. Preserve IDs, raw specification text, source spans,
 CRLF, Unicode and file modes using the existing localized editing machinery.
 
-## State schema and evidence authority (future 24.03)
+## State schema and evidence authority (24.03)
 
 Reserve state schema **8** for the existing schema-7 fields plus exactly
 `planning_events` (ordered array) and `pending_planning` (null or the typed pending

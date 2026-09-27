@@ -70,22 +70,28 @@ provenance are checked without optional vendor software. **G17.1** records the
 journal record completion; unexecuted platform gates and other provider sequences
 remain separate. No scheduling change or version bump is introduced.
 
-## Planning dispositions: native storage increment
+## Planning dispositions: shared transition foundation
 
-Task **24.02** implements the native `disposition` metadata field specified by
-[24.01](docs/PLANNING-DISPOSITIONS.md): exact `planned`, `unplanned`, or `rejected`,
-with absence meaning planned. Parsing, localized metadata rewrites, semantic
-comparisons, revision guards, snapshots, removal archives and restoration retain
-the value without loading providers. Definition-bearing history shows its own
-captured disposition, not today's live value. See the
-[native storage guide](docs/PLANNING-DISPOSITION-NATIVE.md).
+Task **24.03** adds the provider-free Python `transition_tasks` API for all six
+planning-disposition changes, explicit reason amendments, detached previews and
+recoverable publication. It records structured decision events in state schema 8
+and requires exact associated actions for selection, holds, sequence membership,
+gate scope and completed claims. Prior reasons and successful completion evidence
+remain intact. See the [transition guide](docs/PLANNING-TRANSITIONS.md) for API
+examples, revision/retry semantics and the implemented boundaries.
 
-**Storage is not yet a planning workflow.** Decision events and reconciled
-transitions (24.03), eligibility (24.04), and full reporting/filtering (24.05)
-remain later work. Do not use an off-plan field to suppress scheduling in this
-snapshot: scheduling still has its previous behavior. No public disposition
-command or state-schema upgrade is introduced; `edit` cannot bypass the future
-transition contract. Package version remains 0.20.1.
+Task **24.02** supplies native `disposition` metadata: exact `planned`, `unplanned`
+or `rejected`, with absence meaning planned. Existing schemas remain readable
+without automatic upgrades. Entering the transition workflow requires coherent
+decision history; it refuses to invent events for legacy hand-edited off-plan
+metadata. Schema-8 graph validation keeps dormant relationships and validates the
+combined proposed delivery scope.
+
+Public disposition commands and direct off-plan creation remain sequences 26/27.
+Implementation recommendation exclusions remain **24.04**, and comprehensive
+review/rejection views and filters remain **24.05**. Do not use this intermediate
+snapshot's off-plan metadata to control production scheduling. Package version
+remains **0.20.1**.
 
 ## Native model overrides and provider development
 

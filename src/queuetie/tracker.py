@@ -20,7 +20,7 @@ def empty_state():
 
 
 class Tracker:
-    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _head=_UNSET, _today=_UNSET):
+    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _allow_pending_planning=False, _skip_planning_history=False, _head=_UNSET, _today=_UNSET):
         self.root = Path(root).resolve()
         self._files = None
         if all(value is None for value in (state, catalogue_text, config, policy)):
@@ -59,6 +59,9 @@ class Tracker:
         correction = self.state.get('pending_lifecycle')
         require(not correction or _allow_pending_lifecycle,
                 'interrupted lifecycle operation is pending; run queuetie sync or retry the same command', code='recovery_pending')
+        planning = self.state.get('pending_planning')
+        require(not planning or _allow_pending_planning,
+                'interrupted planning operation is pending; run queuetie sync or retry the exact request', code='recovery_pending')
         pending = self.state.get('pending_removal')
         require(not pending or _allow_pending_removal,
                 'interrupted removal is pending; run queuetie sync or retry the same remove command', code='recovery_pending')
@@ -75,10 +78,14 @@ class Tracker:
         self.sequences = read_sequences(self.catalogue_text)
         self.sequence_membership = validate_sequences(self.sequences, self.tasks)
         self.edges = {ident: {} for ident in self.tasks}
-        self.build_edges()
-        for sequence in self.sequences.values():
-            for earlier, later in zip(sequence.items, sequence.items[1:]):
-                self.add_edge(later, earlier, 'sequence ' + sequence.id)
+        if self.state['schema'] >= 8:
+            from .disposition_transitions import planning_edges
+            self.edges = planning_edges(self)
+        else:
+            self.build_edges()
+            for sequence in self.sequences.values():
+                for earlier, later in zip(sequence.items, sequence.items[1:]):
+                    self.add_edge(later, earlier, 'sequence ' + sequence.id)
         self.validate_graph()
         # A newly added child cannot silently inherit an earlier gate pass.
         for task in self.tasks.values():
@@ -86,6 +93,9 @@ class Tracker:
                 missing = [x for x, kinds in self.edges[task.id].items()
                            if x not in self.done]
                 require(not missing, f'{task.id}: completed gate has unfinished members {missing}; reopen the affected gate', code='unmet_prerequisites')
+        if self.state['schema'] >= 8 and not _skip_planning_history and not planning:
+            from .disposition_state import validate_current
+            validate_current(self)
 
     def resolve_id(self, ident):
         require(isinstance(ident, str), 'task identity must be a string', code='invalid_arguments')
@@ -109,9 +119,9 @@ class Tracker:
 
     def validate_state(self):
         value = self.state
-        require(isinstance(value, dict), 'invalid task state fields (expected schema 2, 3, 4, 5, 6 or 7)')
+        require(isinstance(value, dict), 'invalid task state fields (expected schema 2 through 8)')
         schema = value.get('schema')
-        require(type(schema) is int and schema in (2, 3, 4, 5, 6, 7), 'unsupported task state schema')
+        require(type(schema) is int and schema in (2, 3, 4, 5, 6, 7, 8), 'unsupported task state schema')
         fields = {'schema', 'current', 'deferrals', 'selections'}
         if schema >= 3:
             fields |= {'removed', 'pending_removal'}
@@ -123,7 +133,9 @@ class Tracker:
             fields |= {'deferral_events'}
         if schema >= 7:
             fields |= {'notes'}
-        require(set(value) == fields, 'invalid task state fields (expected schema 2, 3, 4, 5, 6 or 7)')
+        if schema >= 8:
+            fields |= {'planning_events', 'pending_planning'}
+        require(set(value) == fields, 'invalid task state fields (expected schema 2 through 8)')
         removed = value.get('removed', {})
         require(isinstance(removed, dict), 'removed must be an object')
         self._archived_tasks = {}
@@ -173,6 +185,10 @@ class Tracker:
         if schema >= 7:
             from .notes import validate_note_state
             validate_note_state(value, set(self.tasks) | set(removed))
+
+        if schema >= 8:
+            from .disposition_state import validate_state
+            validate_state(value, set(self.tasks) | set(removed))
 
     def validate_archive(self, ident, entry):
         require(isinstance(ident, str) and re.fullmatch(ID, ident), 'invalid retired task ID')

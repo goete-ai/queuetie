@@ -9,7 +9,7 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 55.
+**Remaining required tasks:** 54.
 **Excluded optional tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -206,9 +206,8 @@ No remaining items.
 
 ### planning-dispositions — Planning state and decision-history foundations
 
-2/7 complete.
+3/7 complete.
 
-- [24.03](TASKS.md#todo-24-03) — Implement auditable reversible planning transitions and explicit reconciliation
 - [24.04](TASKS.md#todo-24-04) — Exclude non-planned work from implementation and effective gate membership
 - [24.05](TASKS.md#todo-24-05) — Expose planning and decision state consistently in inspections and history
 - [24.06](TASKS.md#todo-24-06) — Qualify planning-state foundations and preserve existing workflow behavior

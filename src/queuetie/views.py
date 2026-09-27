@@ -172,7 +172,7 @@ def publication_outputs(tracker, files, outputs):
     combined = {**files, **{p: text.encode('utf-8') for p, text in outputs}}
     from .storage import decode_json
     state = decode_json(combined[tracker.config.state], 'proposed state')
-    if any(state.get('pending_' + op) for op in ('completion', 'removal', 'lifecycle')):
+    if any(state.get('pending_' + op) for op in ('completion', 'removal', 'lifecycle', 'planning')):
         return outputs
     require(state == tracker.state, 'proposed state differs from view snapshot')
     rendered = render_views(tracker, combined)

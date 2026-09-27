@@ -107,7 +107,9 @@ def change(tracker, state: dict, journal, ident: str, *, reason: str, interval: 
     upgraded['schema'] = max(6, upgraded['schema'])
     upgraded.setdefault('deferral_events', [])
     if cancel:
-        del upgraded['deferrals'][ident]
+        return cancel_current(upgraded, ident,
+                              recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),
+                              head=tracker.head)
     else:
         upgraded['deferrals'][ident] = record
     upgraded['deferral_events'].append({
@@ -115,6 +117,21 @@ def change(tracker, state: dict, journal, ident: str, *, reason: str, interval: 
         'recorded_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
         'head': tracker.head, 'record': deepcopy(record)})
     return upgraded
+
+
+def cancel_current(state: dict, ident: str, *, recorded_at: str, head: str | None) -> dict:
+    """Cancel a named hold in an already upgraded coordinated proposal.
+
+    The complete original record (including renewals) remains audit evidence.
+    A caller supplies its captured operation time so recovery is deterministic.
+    """
+    require(state['schema'] >= 6, 'deferral cancellation requires upgraded state')
+    require(ident in state['deferrals'], f'{ident} has no deferral')
+    result = deepcopy(state)
+    record = result['deferrals'].pop(ident)
+    result['deferral_events'].append(dict(task=ident, operation='undefer',
+                                        recorded_at=recorded_at, head=head, record=record))
+    return result
 
 
 def evaluated(ident: str, entry: dict, elapsed: int | None = None, *, today: date | None = None) -> dict:

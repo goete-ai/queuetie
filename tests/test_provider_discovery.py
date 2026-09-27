@@ -7,13 +7,13 @@ import importlib.util
 import json
 import os
 from pathlib import Path
-import socket
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from queuetie import provider_discovery as discovery
+from socket_fixture import create_socket_file
 
 
 class BundledProviderDiscoveryTests(unittest.TestCase):
@@ -210,14 +210,7 @@ class BundledProviderDiscoveryTests(unittest.TestCase):
         (self.root / 'broken.py').symlink_to(self.base / 'missing')
         (self.root / 'dir.py').mkdir()
         os.mkfifo(self.root / 'fifo.py')
-        sock = socket.socket(socket.AF_UNIX)
-        self.addCleanup(sock.close)
-        previous = Path.cwd()
-        try:
-            os.chdir(self.root)  # Avoid platform AF_UNIX absolute-path length limits.
-            sock.bind('sock.py')
-        finally:
-            os.chdir(previous)
+        create_socket_file(self.root / 'sock.py')
         result = discovery.discover_providers()
         self.assertTrue(result.complete)
         self.assertEqual([c.provider_id for c in result.candidates], ['ordinary'])

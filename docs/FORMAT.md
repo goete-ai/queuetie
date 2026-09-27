@@ -86,12 +86,12 @@ equal. Revision guards include the addressed disposition. Existing editor guards
 continue to bind raw bytes, so they can reject a spelling-only change even when a
 semantic comparison is empty.
 
-This is a storage increment, **not** public planning transitions or eligibility.
-State schema 8 and decision consistency belong to 24.03. Scheduling does not yet
-exclude off-plan items (24.04), and comprehensive disposition views/filters belong
-to 24.05. Existing authoring commands do not accept a disposition-change option.
-See [native storage](PLANNING-DISPOSITION-NATIVE.md) and the broader
-[contract](PLANNING-DISPOSITIONS.md).
+Task 24.03 adds [shared transition authoring](PLANNING-TRANSITIONS.md), state
+schema 8 and decision consistency. Scheduling does not yet exclude off-plan items
+in all recommendation paths (24.04), and comprehensive disposition views/filters
+belong to 24.05. Existing CLI authoring commands do not accept a disposition-change
+option; sequences 26/27 own those workflows. See [native storage](PLANNING-DISPOSITION-NATIVE.md)
+and the broader [contract](PLANNING-DISPOSITIONS.md).
 
 ## Organizational parentage
 
@@ -211,7 +211,7 @@ prose/historical anchors are valid. Explicit dependency metadata must not refere
 a removed ID; group membership edges are rebuilt from the remaining live tasks.
 `status ID` returns `status: "removed"`, the archived `definition`, historical
 `complete`, removal time/commit, previous deferral, and matching selections. Its
-shape is deliberately different from a live item's status. State schemas 2 through 7 are validated strictly; unknown fields are not silently ignored.
+shape is deliberately different from a live item's status. State schemas 2 through 8 are validated strictly; unknown fields are not silently ignored.
 
 
 ## Completion cycles and state schema 4
@@ -336,3 +336,32 @@ are invalid data. Valid surrogate pairs decode normally. Numeric-conversion and
 parser-depth errors are reported without a traceback or changing process-wide
 limits; string task IDs retain their existing unbounded decimal representation.
 Source bytes are not normalized or rewritten by inspection.
+
+
+## Planning decisions and state schema 8
+
+The first real planning transition or reason amendment upgrades state to schema 8,
+retaining all schema-7 fields and adding exactly `planning_events` (an ordered
+array) and `pending_planning` (null or a typed intent). Read-only capture, planned
+creation and same-state no-ops never upgrade state. TASKS remains the sole current
+disposition authority. Schema-8 history must agree with live/archive definitions;
+missing reasons, noncontiguous chains, duplicate retry identities and altered
+completion-cycle associations fail validation.
+
+Each decision records `operation: "planning"`, `kind`, `operation_id`, optional
+`request_id`, actual `recorded_at`/`head`, canonical ordered `targets`, per-target
+`changes`, normalized `reason`, captured `actions`, `placement`, `cycle_context`,
+`source_context`, and `completion_evidence: false`. Actions contain exact
+`requested` ID lists and captured `effects` under `clear_selection`,
+`cancel_deferrals`, `detach`, `acknowledge_gates`, and `reopen`.
+
+A pending planning intent has exactly `schema: 1`, `event`, `request`, `edits`,
+`before`, `after_tasks`, `state_sha256`, `files`, and `intent_sha256`. Recovery
+reconstructs the input catalogue and re-runs the original proposal; hashes alone
+do not authorize arbitrary edits. Publication writes intent state, one complete
+TASKS generation, final decision/correction state, and generated views. DONE is
+never written. An exact pending request or `sync` can recover; after final state
+is committed, `sync` can repair stale views without replaying a decision.
+
+See [the API and recovery guide](PLANNING-TRANSITIONS.md) for examples and
+[decision storage](PLANNING-DISPOSITION-STORAGE.md) for the complete contract.

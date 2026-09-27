@@ -44,6 +44,9 @@ def task_history(tracker, ident):
         history.extend(buckets.get(index, []))
     from .notes import merge_notes
     history = merge_notes(tracker.state, ident, history)
+    from .disposition_state import history_events, latest_decisions
+    planning_history = history_events(tracker.state, ident)
+    planning_decision = deepcopy(latest_decisions(tracker.state).get(ident))
     section = journal.sections.get(ident)
     context = ''
     if section:
@@ -58,6 +61,7 @@ def task_history(tracker, ident):
                 model_override=detail['model_override'], disposition=detail['disposition'],
                 complete=ident in tracker.done, archived_complete=detail['complete'] if archive is not None else None,
                 history=history, journal_context=context, journal=tracker.config.names['done'],
+                planning_history=planning_history, planning_decision=planning_decision,
                 deferral_history=retained_history(tracker, ident),
                 retained_deferral=deepcopy(archive['deferral'] if archive else tracker.state['deferrals'].get(ident)),
                 ordering='Recorded completion order with lifecycle transitions and progress notes at captured positions; unknown times stay unknown.',

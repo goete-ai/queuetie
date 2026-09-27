@@ -1,5 +1,22 @@
 # Changelog
 
+## Task 24.03 — auditable planning transitions (0.20.1 development snapshot)
+
+- Add a shared provider-free Python proposal/publication API for all six
+  disposition changes, reason amendments, true no-ops and explicit retry keys.
+- Require exact selection, stored-hold, sequence-detach, gate-scope and reopen
+  actions; preserve unit identity, explicit dependencies, prior reasons and
+  successful completion evidence. Re-entry requires fresh placement.
+- Store strictly validated schema-8 decision events and localized recovery
+  intents; revalidate complete proposals at publication/recovery and bind retry
+  keys to current decision and completion context. No planning write targets DONE.
+- Add production fixture adapters, stale/concurrent request tests, corruption and
+  publication-boundary tests, plus a shared installed-wheel scenario.
+- Public authoring/creation workflows, comprehensive recommendation exclusions and
+  full disposition reporting remain their separately tracked tasks. Version stays
+  0.20.1; no provider execution or automatic task/gate completion is introduced.
+
+
 ## Task 24.02 — native planning-disposition storage (0.20.1 development snapshot)
 
 - Validate one optional TASKS `disposition` field with exact planned/unplanned/
