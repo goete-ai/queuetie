@@ -8,7 +8,10 @@ schema-8 evidence and recovery guarantees. The
 [scheduling guide](PLANNING-SCHEDULING.md) describes runtime eligibility, legacy
 captures and truthful empty implementation output. The
 [inspection guide](PLANNING-INSPECTIONS.md) describes current fields, composed
-filters, live/archive counts and historical provenance. Sequences 26 and 27 own public
+filters, live/archive counts and historical provenance. The
+[foundation qualification guide](PLANNING-FOUNDATIONS-QUALIFICATION.md) connects
+these runtime contracts to checked fixtures and actual regression evidence.
+Gate G24.1 separately accepts the foundations. Sequences 26 and 27 own public
 authoring workflows and direct off-plan creation. `plan` remains the existing
 advisory forecast. The requirements below specify the complete workflow across
 those separately owned increments.

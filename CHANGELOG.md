@@ -1,5 +1,23 @@
 # Changelog
 
+## Task 24.06 — planning-state foundation qualification (0.20.1 development snapshot)
+
+- Add a checked contract/fixture map covering 24.01–24.05 and connect exact
+  maintained test identities to actual complete passing execution evidence.
+  Distinguish future authoring/creation specification witnesses from implemented
+  runtime behavior.
+- Add one mixed planned/unplanned/rejected workflow combining closed-gate
+  correction, adversarial dependencies, explicit reconciliation, retained
+  completion history, snapshots, previews and revision boundaries. Exercise it
+  through source, fresh/reused wrapper and an isolated sdist-built wheel with
+  positive provider-free controls.
+- Add real process barriers around planning publication and reader capture,
+  including interrupted publication and derived-view repair. Reuse existing
+  corruption, retry, all-planned and detailed fault-injection coverage.
+- Bind source qualification and exact extracted-package checks to the verified
+  baseline, preserved inherited tests/evidence and recorded runtime limitations.
+  Gate G24.1 and later public workflows remain separate. Version stays 0.20.1.
+
 ## Task 24.05 — planning inspections and decision inventories (0.20.1 development snapshot)
 
 - Expose planning disposition independently from lifecycle, blocking, optional

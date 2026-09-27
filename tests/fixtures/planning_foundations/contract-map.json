@@ -1,0 +1,830 @@
+{
+  "schema_version": 1,
+  "task": "24.06",
+  "implemented_tasks": [
+    "24.01",
+    "24.02",
+    "24.03",
+    "24.04",
+    "24.05"
+  ],
+  "boundaries": {
+    "deferred_owners": [
+      "25",
+      "26",
+      "27"
+    ],
+    "platform_limits": [
+      "Only actual recorded source, Bash-wrapper and offline installed-wheel executions qualify those modes.",
+      "Local cooperating POSIX-process tests do not qualify Windows, network filesystems or an unexecuted platform matrix.",
+      "Foundation qualification does not close G24.1, later authoring sequences, release gates or unrelated platform tasks."
+    ]
+  },
+  "requirements": [
+    {
+      "id": "native-authority",
+      "scope": "foundation",
+      "owners": [
+        "24.01",
+        "24.02"
+      ],
+      "areas": [
+        "storage",
+        "provider-free"
+      ],
+      "claim": "One strict metadata authority defaults to planned, preserves raw Unicode/CRLF and opaque model requests, and rejects malformed or duplicate values without publication.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-DISPOSITION-STORAGE.md",
+          "heading": "## One current authority"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/storage.json",
+          "pointer": "/cases",
+          "ids": [
+            "legacy_missing",
+            "explicit_planned",
+            "unplanned",
+            "rejected",
+            "unicode_payload",
+            "crlf_json",
+            "null",
+            "duplicate",
+            "second_authority"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.StorageFixtures.test_legacy_missing",
+        "test_planning_disposition_contract.StorageFixtures.test_explicit_planned",
+        "test_planning_disposition_contract.StorageFixtures.test_unplanned",
+        "test_planning_disposition_contract.StorageFixtures.test_rejected",
+        "test_planning_disposition_contract.StorageFixtures.test_unicode_payload",
+        "test_planning_disposition_contract.StorageFixtures.test_crlf_json",
+        "test_planning_disposition_contract.StorageFixtures.test_null",
+        "test_planning_disposition_contract.StorageFixtures.test_duplicate",
+        "test_planning_disposition_contract.StorageFixtures.test_second_authority"
+      ],
+      "runtime_tests": [
+        "test_disposition_storage.DispositionStorageTests.test_exact_values_match_frozen_contract",
+        "test_disposition_storage.DispositionStorageTests.test_explicit_values_preserve_read_representation_and_raw_spans",
+        "test_disposition_storage.DispositionStorageTests.test_canonical_output_omits_only_planned_and_does_not_mutate_input",
+        "test_disposition_storage.DispositionStorageTests.test_duplicate_fields_even_identical_or_escaped_fail",
+        "test_disposition_storage.DispositionStorageTests.test_structural_read_and_canonical_serialization_are_provider_free",
+        "test_disposition_storage.DispositionStorageTests.test_invalid_stored_values_make_edits_previews_and_sync_publish_nothing"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "captured-storage-and-retirement",
+      "scope": "foundation",
+      "owners": [
+        "24.02",
+        "24.05"
+      ],
+      "areas": [
+        "storage",
+        "history",
+        "snapshots"
+      ],
+      "claim": "Removal/restoration and detached captured snapshots preserve their own definitions and evidence; legacy records do not acquire present-day dispositions or fabricated rationale.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-DISPOSITION-STORAGE.md",
+          "heading": "## One current authority"
+        },
+        {
+          "path": "docs/PLANNING-INSPECTIONS.md",
+          "heading": "## Current decisions and captured history"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/reports.json",
+          "pointer": "/cases",
+          "ids": [
+            "archived_disposition_not_live",
+            "historical_planned_completion_and_review"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.ReportingFixtures.test_archived_disposition_not_live",
+        "test_planning_disposition_contract.ReportingFixtures.test_historical_planned_completion_and_review"
+      ],
+      "runtime_tests": [
+        "test_disposition_lifecycle.DispositionLifecycleTests.test_remove_restore_exact_unplanned_and_rejected_blocks_without_providers",
+        "test_disposition_lifecycle.DispositionLifecycleTests.test_non_definition_evidence_does_not_acquire_invented_historical_values",
+        "test_disposition_lifecycle.DispositionLifecycleTests.test_project_snapshot_captures_live_and_archived_values_not_later_disk",
+        "test_disposition_lifecycle.DispositionLifecycleTests.test_removal_and_restore_recovery_preserve_disposition_at_all_publication_boundaries",
+        "test_disposition_inspection_history.DispositionInspectionHistoryTests.test_project_snapshot_carries_old_reason_and_provenance_without_live_reads"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "reversible-decisions",
+      "scope": "foundation",
+      "owners": [
+        "24.01",
+        "24.03"
+      ],
+      "areas": [
+        "transitions",
+        "history"
+      ],
+      "claim": "All six state changes use the real proposal path; no-ops and explicit reason amendments preserve actual identity, prior reasons and completion evidence.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-DISPOSITIONS.md",
+          "heading": "## Transition matrix"
+        },
+        {
+          "path": "docs/PLANNING-DISPOSITIONS.md",
+          "heading": "### Creation, same-state requests and reasons"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/transitions.json",
+          "pointer": "/cases",
+          "ids": [
+            "planned_to_unplanned",
+            "planned_to_rejected",
+            "unplanned_to_planned",
+            "unplanned_to_rejected",
+            "rejected_to_unplanned",
+            "rejected_to_planned",
+            "planned_same_state",
+            "rejected_reason_amendment",
+            "reason_unicode_blank",
+            "unicode_and_multiline_reason"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.TransitionFixtures.test_planned_to_unplanned",
+        "test_planning_disposition_contract.TransitionFixtures.test_planned_to_rejected",
+        "test_planning_disposition_contract.TransitionFixtures.test_unplanned_to_planned",
+        "test_planning_disposition_contract.TransitionFixtures.test_unplanned_to_rejected",
+        "test_planning_disposition_contract.TransitionFixtures.test_rejected_to_unplanned",
+        "test_planning_disposition_contract.TransitionFixtures.test_rejected_to_planned",
+        "test_planning_disposition_contract.TransitionFixtures.test_planned_same_state",
+        "test_planning_disposition_contract.TransitionFixtures.test_rejected_reason_amendment",
+        "test_planning_disposition_contract.TransitionFixtures.test_reason_unicode_blank",
+        "test_planning_disposition_contract.TransitionFixtures.test_unicode_and_multiline_reason"
+      ],
+      "runtime_tests": [
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_planned_to_unplanned",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_planned_to_rejected",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_unplanned_to_planned",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_unplanned_to_rejected",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_rejected_to_unplanned",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_rejected_to_planned",
+        "test_disposition_state.DispositionStateTests.test_all_six_directions_retain_append_order_and_never_create_completion",
+        "test_disposition_state.DispositionStateTests.test_mixed_transition_and_amendment_noops_preserve_the_applicable_reason",
+        "test_disposition_state.DispositionStateTests.test_normalization_is_lossless_inside_the_reason_and_rejects_invalid_text"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "explicit-reconciliation",
+      "scope": "foundation",
+      "owners": [
+        "24.03",
+        "24.04"
+      ],
+      "areas": [
+        "transitions",
+        "graph"
+      ],
+      "claim": "Selection, all stored holds, sequence detachment, whole units, planned incoming dependencies and fresh placement require exact explicit associated actions.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-DISPOSITIONS.md",
+          "heading": "## Explicit reconciliations: no hidden cascades"
+        },
+        {
+          "path": "docs/PLANNING-DISPOSITIONS.md",
+          "heading": "## Incoming dependencies and final graph"
+        },
+        {
+          "path": "docs/PLANNING-DISPOSITIONS.md",
+          "heading": "## Gate objects and joint units"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/transitions.json",
+          "pointer": "/cases",
+          "ids": [
+            "selected_to_unplanned_clear",
+            "expired_hold_cancelled",
+            "commits_hold_cancelled",
+            "whole_unit",
+            "partial_unit",
+            "diamond_partial",
+            "diamond_complete",
+            "explicit_gate_requires_not_erased",
+            "sequence_middle_detach",
+            "reentry_group_only_does_not_resurrect_sequence"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.TransitionFixtures.test_selected_to_unplanned_clear",
+        "test_planning_disposition_contract.TransitionFixtures.test_expired_hold_cancelled",
+        "test_planning_disposition_contract.TransitionFixtures.test_commits_hold_cancelled",
+        "test_planning_disposition_contract.TransitionFixtures.test_whole_unit",
+        "test_planning_disposition_contract.TransitionFixtures.test_partial_unit",
+        "test_planning_disposition_contract.TransitionFixtures.test_diamond_partial",
+        "test_planning_disposition_contract.TransitionFixtures.test_diamond_complete",
+        "test_planning_disposition_contract.TransitionFixtures.test_explicit_gate_requires_not_erased",
+        "test_planning_disposition_contract.TransitionFixtures.test_sequence_middle_detach",
+        "test_planning_disposition_contract.TransitionFixtures.test_reentry_group_only_does_not_resurrect_sequence"
+      ],
+      "runtime_tests": [
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_selected_to_unplanned_clear",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_expired_hold_cancelled",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_commits_hold_cancelled",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_whole_unit",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_partial_unit",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_diamond_partial",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_diamond_complete",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_explicit_gate_requires_not_erased",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_sequence_middle_detach",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_reentry_group_only_does_not_resurrect_sequence"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "truthful-cycles-and-corruption",
+      "scope": "foundation",
+      "owners": [
+        "24.03",
+        "24.05"
+      ],
+      "areas": [
+        "history",
+        "corruption"
+      ],
+      "claim": "Structured schema-8 decisions retain actual completion cycles and correction IDs; malformed, noncontiguous or missing decision history is refused rather than reconstructed.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-DISPOSITION-STORAGE.md",
+          "heading": "## State schema and evidence authority (24.03)"
+        },
+        {
+          "path": "docs/PLANNING-DISPOSITIONS.md",
+          "heading": "## Completed cycles and closed sequences"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/transitions.json",
+          "pointer": "/cases",
+          "ids": [
+            "completed_rejected_retains_success",
+            "reject_missing_history_reason",
+            "state_history_disagree",
+            "offplan_has_no_creation_or_transition_event"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.TransitionFixtures.test_completed_rejected_retains_success",
+        "test_planning_disposition_contract.TransitionFixtures.test_reject_missing_history_reason",
+        "test_planning_disposition_contract.TransitionFixtures.test_state_history_disagree",
+        "test_planning_disposition_contract.TransitionFixtures.test_offplan_has_no_creation_or_transition_event"
+      ],
+      "runtime_tests": [
+        "test_disposition_state.DispositionStateTests.test_reopen_has_a_separate_real_correction_and_preserves_successful_cycle",
+        "test_disposition_state.DispositionStateTests.test_strict_event_fields_and_wrong_types_are_reported_as_data_errors",
+        "test_disposition_state.DispositionStateTests.test_noncontiguous_history_and_missing_current_decisions_fail_without_repair",
+        "test_disposition_state.DispositionStateTests.test_cycle_bindings_reference_retained_journal_entries_and_order",
+        "test_disposition_state.DispositionStateTests.test_schema_eight_rejects_receipt_edits_even_after_an_integrity_rehash",
+        "test_disposition_state.DispositionStateTests.test_legacy_storage_remains_readable_but_cannot_fabricate_a_transition"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "previews-and-freshness",
+      "scope": "foundation",
+      "owners": [
+        "24.03",
+        "24.04"
+      ],
+      "areas": [
+        "previews",
+        "stale-inputs",
+        "provider-free"
+      ],
+      "claim": "Provider-free previews/no-ops publish nothing; reviewed scope rejects stale addressed definitions and lifecycle decisions while preserving independent edits and exact legitimate retries.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-DISPOSITION-STORAGE.md",
+          "heading": "## Proposal publication, previews and recovery"
+        },
+        {
+          "path": "docs/PLANNING-DISPOSITION-STORAGE.md",
+          "heading": "## Retry and consistency boundaries"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/transitions.json",
+          "pointer": "/cases",
+          "ids": [
+            "stale_revision",
+            "planned_same_state",
+            "unplanned_same_reason_retry"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.TransitionFixtures.test_stale_revision",
+        "test_planning_disposition_contract.TransitionFixtures.test_planned_same_state",
+        "test_planning_disposition_contract.TransitionFixtures.test_unplanned_same_reason_retry"
+      ],
+      "runtime_tests": [
+        "test_disposition_publication.DispositionPublicationTests.test_preview_and_true_noop_preserve_every_byte_mtime_and_absent_lock",
+        "test_disposition_publication.DispositionPublicationTests.test_revision_refuses_changed_target_definition_and_alias_retargeting",
+        "test_disposition_publication.DispositionPublicationTests.test_revision_permits_independent_edits_without_losing_them",
+        "test_disposition_publication.DispositionPublicationTests.test_cooperating_writer_can_progress_during_review_and_stale_target_is_refused",
+        "test_disposition_publication.DispositionPublicationTests.test_exact_keyed_retry_retains_identity_across_independent_notes_and_prose",
+        "test_disposition_publication.DispositionPublicationTests.test_keyed_reentry_retry_cannot_cross_completion_and_reopening",
+        "test_disposition_state.DispositionStateTests.test_retry_rejects_selection_and_wait_cycles_even_after_current_state_returns",
+        "test_disposition_review.DispositionReviewTests.test_revision_binds_dependency_closure_activated_by_reentry"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "durable-publication-and-recovery",
+      "scope": "foundation",
+      "owners": [
+        "24.03"
+      ],
+      "areas": [
+        "recovery",
+        "corruption"
+      ],
+      "claim": "Every durable publication boundary retains either a recoverable explicit intent or coherent final decision; changed inputs, extra edits and missing authorization cannot be repaired by rehashing a receipt.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-DISPOSITION-STORAGE.md",
+          "heading": "## Proposal publication, previews and recovery"
+        },
+        {
+          "path": "docs/PLANNING-TRANSITIONS.md",
+          "heading": "## Storage and recovery"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/transitions.json",
+          "pointer": "/cases",
+          "ids": [
+            "pending_recovery",
+            "invalid_later_batch_member"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.TransitionFixtures.test_pending_recovery",
+        "test_planning_disposition_contract.TransitionFixtures.test_invalid_later_batch_member"
+      ],
+      "runtime_tests": [
+        "test_disposition_publication.DispositionPublicationTests.test_before_and_after_every_boundary_exact_retry_and_sync",
+        "test_disposition_publication.DispositionPublicationTests.test_pending_intent_blocks_readers_previews_and_unrelated_writers",
+        "test_disposition_publication.DispositionPublicationTests.test_sync_refuses_every_changed_managed_input_without_overwriting",
+        "test_disposition_publication.DispositionPublicationTests.test_recomputed_receipt_hashes_cannot_authorize_arbitrary_catalogue_edits",
+        "test_disposition_publication.DispositionPublicationTests.test_recomputed_receipt_hash_does_not_bless_missing_named_action",
+        "test_disposition_publication.DispositionPublicationTests.test_recovery_can_itself_be_interrupted_without_duplicating_decision",
+        "test_disposition_publication.DispositionPublicationTests.test_directory_fsync_failure_after_intent_replace_is_recoverable"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "cooperating-process-boundaries",
+      "scope": "foundation",
+      "owners": [
+        "24.03",
+        "24.05"
+      ],
+      "areas": [
+        "process-barriers",
+        "recovery",
+        "snapshots"
+      ],
+      "claim": "Real cooperating readers wait through planning writes, observe pending diagnostics after interrupted publication, and require explicit sync for stale derived views after committed state.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-DISPOSITION-STORAGE.md",
+          "heading": "## Proposal publication, previews and recovery"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/transitions.json",
+          "pointer": "/cases",
+          "ids": [
+            "pending_recovery",
+            "closed_sequence_complete_reopen"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.TransitionFixtures.test_pending_recovery",
+        "test_planning_disposition_contract.TransitionFixtures.test_closed_sequence_complete_reopen"
+      ],
+      "runtime_tests": [
+        "test_disposition_foundation_barriers.DispositionFoundationBarrierTests.test_reader_waits_for_complete_planning_generation_at_every_publication_stage",
+        "test_disposition_foundation_barriers.DispositionFoundationBarrierTests.test_interrupted_catalogue_replace_releases_reader_to_pending_diagnostic_without_recovery",
+        "test_disposition_foundation_barriers.DispositionFoundationBarrierTests.test_interrupted_final_state_exposes_coherent_decision_and_requires_explicit_view_sync"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "withdrawal-never-certifies-delivery",
+      "scope": "foundation",
+      "owners": [
+        "24.03",
+        "24.04"
+      ],
+      "areas": [
+        "graph",
+        "withdrawn-scope",
+        "history"
+      ],
+      "claim": "Withdrawal leaves pending gates pending and empty sequences empty; successful closed claims require explicit reopening across old and proposed relationships and retain earlier evidence.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-DISPOSITIONS.md",
+          "heading": "## Gate objects and joint units"
+        },
+        {
+          "path": "docs/PLANNING-DISPOSITIONS.md",
+          "heading": "## Completed cycles and closed sequences"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/transitions.json",
+          "pointer": "/cases",
+          "ids": [
+            "withdraw_last_member_does_not_complete_gate",
+            "reject_last_member_does_not_complete_gate",
+            "closed_sequence_incomplete_reopen",
+            "closed_sequence_complete_reopen",
+            "join_closed_sequence_reopens_closure"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.TransitionFixtures.test_withdraw_last_member_does_not_complete_gate",
+        "test_planning_disposition_contract.TransitionFixtures.test_reject_last_member_does_not_complete_gate",
+        "test_planning_disposition_contract.TransitionFixtures.test_closed_sequence_incomplete_reopen",
+        "test_planning_disposition_contract.TransitionFixtures.test_closed_sequence_complete_reopen",
+        "test_planning_disposition_contract.TransitionFixtures.test_join_closed_sequence_reopens_closure"
+      ],
+      "runtime_tests": [
+        "test_disposition_graph.DispositionGraphTests.test_fully_withdrawn_sequence_is_empty_without_any_successful_completion",
+        "test_disposition_scheduling.DispositionSchedulingTests.test_effective_group_gates_exclude_offplan_and_never_auto_accept_empty_scope",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_closed_sequence_incomplete_reopen",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_closed_sequence_complete_reopen",
+        "test_disposition_transitions.DispositionTransitionFixtures.test_fixture_join_closed_sequence_reopens_closure",
+        "test_disposition_transitions.DispositionTransitionInvariants.test_completed_descendant_beyond_pending_intermediates_requires_explicit_reopen"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "planned-only-scheduling-and-parity",
+      "scope": "foundation",
+      "owners": [
+        "24.04"
+      ],
+      "areas": [
+        "graph",
+        "reports",
+        "all-planned"
+      ],
+      "claim": "Optional inclusion, priorities and wait expiry never promote off-plan work; raw legacy axes remain captured and all-planned graph, forecast and strict output semantics retain established behavior.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-SCHEDULING.md",
+          "heading": "## One commitment boundary"
+        },
+        {
+          "path": "docs/PLANNING-SCHEDULING.md",
+          "heading": "## Empty implementation output"
+        },
+        {
+          "path": "docs/PLANNING-SCHEDULING.md",
+          "heading": "## Legacy captured state and current decisions"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/reports.json",
+          "pointer": "/cases",
+          "ids": [
+            "only_unplanned",
+            "only_rejected",
+            "mixed_offplan",
+            "offplan_optional_included",
+            "offplan_extreme_priority",
+            "planned_optional_policy",
+            "ordinary_planned_and_offplan"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.ReportingFixtures.test_only_unplanned",
+        "test_planning_disposition_contract.ReportingFixtures.test_only_rejected",
+        "test_planning_disposition_contract.ReportingFixtures.test_mixed_offplan",
+        "test_planning_disposition_contract.ReportingFixtures.test_offplan_optional_included",
+        "test_planning_disposition_contract.ReportingFixtures.test_offplan_extreme_priority",
+        "test_planning_disposition_contract.ReportingFixtures.test_planned_optional_policy",
+        "test_planning_disposition_contract.ReportingFixtures.test_ordinary_planned_and_offplan"
+      ],
+      "runtime_tests": [
+        "test_disposition_scheduling.DispositionSchedulingTests.test_frozen_report_worlds_project_through_real_runtime_events",
+        "test_disposition_scheduling.DispositionSchedulingTests.test_offplan_only_empty_streams_truthful_status_and_no_implicit_publication",
+        "test_disposition_scheduling.DispositionWaitingSchedulingTests.test_date_wait_cancellation_never_resurfaces_offplan_before_or_after_expiry",
+        "test_disposition_scheduling.DispositionWaitingSchedulingTests.test_real_commit_wait_expiry_promotes_only_planned_work",
+        "test_disposition_scheduling.AllPlannedDispositionParityTests.test_all_planned_semantics_match_frozen_scan_reference_and_legacy_order",
+        "test_disposition_projection.DispositionProjectionTests.test_explicit_and_absent_planned_values_keep_exact_all_planned_reports"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "ordinary-authoring-boundary",
+      "scope": "foundation",
+      "owners": [
+        "24.02",
+        "24.04"
+      ],
+      "areas": [
+        "provider-free",
+        "stale-inputs"
+      ],
+      "claim": "Ordinary metadata/notes preserve identity and disposition; select/defer/done/sequence authoring cannot promote off-plan work or reuse a completion draft from an earlier commitment.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-SCHEDULING.md",
+          "heading": "## One commitment boundary"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/transitions.json",
+          "pointer": "/cases",
+          "ids": [
+            "opaque_identity_payload_preserved",
+            "offplan_stale_current",
+            "offplan_stale_deferrals",
+            "offplan_stale_sequences"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.TransitionFixtures.test_opaque_identity_payload_preserved",
+        "test_planning_disposition_contract.TransitionFixtures.test_offplan_stale_current",
+        "test_planning_disposition_contract.TransitionFixtures.test_offplan_stale_deferrals",
+        "test_planning_disposition_contract.TransitionFixtures.test_offplan_stale_sequences"
+      ],
+      "runtime_tests": [
+        "test_disposition_authoring.DispositionAuthoringTests.test_each_offplan_disposition_rejects_direct_implementation_in_legacy_and_managed_states",
+        "test_disposition_authoring.DispositionAuthoringTests.test_offplan_done_editor_is_refused_before_a_process_or_draft_is_created",
+        "test_disposition_authoring.DispositionAuthoringTests.test_done_editor_revision_rejects_a_new_commitment_with_identical_source",
+        "test_disposition_authoring.DispositionAuthoringTests.test_done_editor_revision_allows_unrelated_planning_and_progress_notes",
+        "test_disposition_authoring.DispositionAuthoringTests.test_ordinary_priority_parent_and_note_authoring_retains_offplan_identity",
+        "test_disposition_authoring.DispositionAuthoringTests.test_planned_waits_and_deliberate_completion_retain_existing_semantics"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "visible-and-composable-inspections",
+      "scope": "foundation",
+      "owners": [
+        "24.05"
+      ],
+      "areas": [
+        "reports",
+        "provider-free"
+      ],
+      "claim": "Current and archived records retain separate planning/lifecycle fields; review and rejection inventories support safe reasons, composed filters, stable pages, full counts and detached read-only results.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-INSPECTIONS.md",
+          "heading": "## Review and rejection inventories"
+        },
+        {
+          "path": "docs/PLANNING-INSPECTIONS.md",
+          "heading": "## Counts, ordering and pagination"
+        },
+        {
+          "path": "docs/PLANNING-DISPOSITION-CLI.md",
+          "heading": "## Inspection fields, filters and truthful empty views"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/reports.json",
+          "pointer": "/cases",
+          "ids": [
+            "mixed_offplan",
+            "only_rejected",
+            "archived_disposition_not_live"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.ReportingFixtures.test_mixed_offplan",
+        "test_planning_disposition_contract.ReportingFixtures.test_only_rejected",
+        "test_planning_disposition_contract.ReportingFixtures.test_archived_disposition_not_live"
+      ],
+      "runtime_tests": [
+        "test_disposition_inspection.DispositionInspectionTests.test_normal_detail_context_tree_and_dependencies_expose_separate_axes",
+        "test_disposition_inspection.DispositionInspectionTests.test_dispositions_and_parents_are_or_within_and_across_categories",
+        "test_disposition_inspection.DispositionInspectionTests.test_filtered_sorting_and_pagination_are_stable_with_complete_counts",
+        "test_disposition_inspection.DispositionInspectionTests.test_inspection_is_provider_free_readonly_detached_and_does_not_change_forecast",
+        "test_disposition_inspection_review.DispositionInspectionReviewTests.test_removed_parent_alias_and_composed_archive_filters_keep_full_counts",
+        "test_disposition_inspection_cli.DispositionInspectionCLITests.test_safe_current_reason_and_all_prior_reasons_survive_reconsideration",
+        "test_disposition_inspection_cli.DispositionInspectionCLITests.test_id_only_streams_and_forecast_do_not_gain_inventory_fields"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "captured-decisions-and-comparison",
+      "scope": "foundation",
+      "owners": [
+        "24.02",
+        "24.05"
+      ],
+      "areas": [
+        "history",
+        "snapshots",
+        "reports"
+      ],
+      "claim": "Current decisions use actual addressed provenance; removal captures preserve as-of rationale; comparisons expose changed dispositions independently from completion without importing incoming history or manufacturing differences.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-INSPECTIONS.md",
+          "heading": "## Current decisions and captured history"
+        },
+        {
+          "path": "docs/PLANNING-INSPECTIONS.md",
+          "heading": "## Semantic comparisons"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/transitions.json",
+          "pointer": "/cases",
+          "ids": [
+            "rejected_reason_amendment"
+          ]
+        },
+        {
+          "path": "tests/fixtures/planning_dispositions/reports.json",
+          "pointer": "/cases",
+          "ids": [
+            "historical_planned_completion_and_review",
+            "archived_disposition_not_live"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.TransitionFixtures.test_rejected_reason_amendment",
+        "test_planning_disposition_contract.ReportingFixtures.test_historical_planned_completion_and_review",
+        "test_planning_disposition_contract.ReportingFixtures.test_archived_disposition_not_live"
+      ],
+      "runtime_tests": [
+        "test_disposition_inspection_history.DispositionInspectionHistoryTests.test_each_retirement_captures_its_own_definition_and_applicable_rationale",
+        "test_disposition_inspection_history.DispositionInspectionHistoryTests.test_unrecorded_legacy_rationale_stays_unknown_for_live_and_archived_records",
+        "test_disposition_inspection_history.DispositionInspectionHistoryTests.test_decision_provenance_uses_actual_git_head_and_retains_prior_no_git_record",
+        "test_disposition_inspection_history.DispositionInspectionHistoryTests.test_shared_index_is_built_once_and_ordinary_rows_do_not_repeat_batch_receipts",
+        "test_disposition_inspection_history.DispositionInspectionHistoryTests.test_comparison_exposes_all_changed_definitions_without_importing_incoming_history",
+        "test_disposition_inspection_history.DispositionInspectionHistoryTests.test_equal_counts_do_not_hide_swapped_dispositions_and_equal_catalogues_stay_empty"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "mixed-foundation-runtime-modes",
+      "scope": "foundation",
+      "owners": [
+        "24.02",
+        "24.03",
+        "24.04",
+        "24.05"
+      ],
+      "areas": [
+        "installation-modes",
+        "snapshots",
+        "withdrawn-scope",
+        "stale-inputs",
+        "provider-free"
+      ],
+      "claim": "One mixed fixture exercises real native decisions, closed-scope reconciliation, adversarial explicit prerequisites, captured review/freshness and truthful final API/CLI projections in source, wrapper and offline installed wheel modes.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-DISPOSITIONS.md",
+          "heading": "## Executable coverage and implementation handoff"
+        },
+        {
+          "path": "docs/PLANNING-INSPECTIONS.md",
+          "heading": "## Delivery output and verification"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_foundations/mixed.json",
+          "pointer": "/phases",
+          "ids": [
+            "mixed-native-capture",
+            "closed-scope-withdrawal",
+            "explicit-dependency-reconciliation",
+            "reviewed-input-freshness",
+            "truthful-final-projections"
+          ]
+        }
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_disposition_foundation_integration.DispositionFoundationIntegrationTests.test_source_interpreter_foundation_workflow",
+        "test_disposition_foundation_integration.DispositionFoundationIntegrationTests.test_fresh_and_reused_wrapper_foundation_workflow",
+        "test_distribution.DistributionTests.test_sdist_wheel_and_offline_installed_cli_without_source_pythonpath"
+      ],
+      "deferred_to": []
+    },
+    {
+      "id": "future-public-authoring-remains-specification",
+      "scope": "specification-only",
+      "owners": [
+        "24.01"
+      ],
+      "areas": [],
+      "claim": "Direct off-plan creation and public disposition/reconsideration/sequence-move authoring remain owned by sequences 25\u201327. Their abstract accepted/refused syntax and creation witnesses are specification coverage only.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-DISPOSITIONS.md",
+          "heading": "### Creation, same-state requests and reasons"
+        },
+        {
+          "path": "docs/PLANNING-DISPOSITION-CLI.md",
+          "heading": "## Authoring vocabulary"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/planning_dispositions/transitions.json",
+          "pointer": "/cases",
+          "ids": [
+            "create_unplanned",
+            "create_rejected",
+            "create_unplanned_no_reason",
+            "create_rejected_requires_reason",
+            "create_offplan_gate"
+          ]
+        },
+        {
+          "path": "tests/fixtures/planning_dispositions/cli.json",
+          "pointer": "/cases",
+          "ids": [
+            "create_unplanned",
+            "create_rejected",
+            "withdraw_batch",
+            "fresh_commitment",
+            "fresh_sequence_position",
+            "reconsider_review",
+            "rejection_amendment",
+            "plan_not_authoring"
+          ]
+        }
+      ],
+      "contract_tests": [
+        "test_planning_disposition_contract.TransitionFixtures.test_create_unplanned",
+        "test_planning_disposition_contract.TransitionFixtures.test_create_rejected",
+        "test_planning_disposition_contract.TransitionFixtures.test_create_unplanned_no_reason",
+        "test_planning_disposition_contract.TransitionFixtures.test_create_rejected_requires_reason",
+        "test_planning_disposition_contract.TransitionFixtures.test_create_offplan_gate",
+        "test_planning_disposition_contract.SyntaxFixtures.test_create_unplanned",
+        "test_planning_disposition_contract.SyntaxFixtures.test_create_rejected",
+        "test_planning_disposition_contract.SyntaxFixtures.test_withdraw_batch",
+        "test_planning_disposition_contract.SyntaxFixtures.test_fresh_commitment",
+        "test_planning_disposition_contract.SyntaxFixtures.test_fresh_sequence_position",
+        "test_planning_disposition_contract.SyntaxFixtures.test_reconsider_review",
+        "test_planning_disposition_contract.SyntaxFixtures.test_rejection_amendment",
+        "test_planning_disposition_contract.SyntaxFixtures.test_plan_not_authoring"
+      ],
+      "runtime_tests": [],
+      "deferred_to": [
+        "25",
+        "26",
+        "27"
+      ]
+    }
+  ]
+}

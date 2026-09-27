@@ -499,6 +499,11 @@
       "task": "24.05",
       "reason": "Implement task 24.05: consistent planning inspections, review and decision inventories, captured history, filters and verified package views.",
       "at_commit": null
+    },
+    {
+      "task": "24.06",
+      "reason": "Qualify planning-state foundations with a checked contract/fixture map, integrated mixed-state workflows, complete regression and exact package verification.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1387,6 +1392,14 @@
         "recorded_at": "2026-09-27T08:58:41+00:00",
         "head": null
       }
+    ],
+    "24.06": [
+      {
+        "cycle": "46007bfa2a4e4c8fbcef072c343eecae",
+        "digest": "d94dfc6de564fc018798accc2550210a9d36c371ada4e3f7699363fc0e540f84",
+        "recorded_at": "2026-09-27T09:45:21+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -2251,6 +2264,18 @@
       "digest": "4ba3a19fa1bceab84b2130b2d0f200a6d2def5fb35edee1366547b899b3b1567",
       "request_id": null,
       "recorded_at": "2026-09-27T08:17:41+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "07d5678274354c99a06f7c969b28c857",
+      "task": "24.06",
+      "message": "Started 24.06 from the checksum-verified 24.05 ZIP. Qualifying the 24.01–24.05 contracts against real fixtures and passing cases, one integrated mixed-disposition scenario, source/wrapper/installed workflows, full regression and fresh-extraction checks. G24.1 and later public authoring remain separately tracked.\n",
+      "digest": "19d3bf940b9b7103122c7223a7973c8f4b615ca34cfc4ffb112e27a8af4fdfea",
+      "request_id": null,
+      "recorded_at": "2026-09-27T09:08:30+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

@@ -2422,7 +2422,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-24-06"></a>
 
-- [ ] **24.06 — Qualify planning-state foundations and preserve existing workflow behavior**
+- [x] **24.06 — Qualify planning-state foundations and preserve existing workflow behavior**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

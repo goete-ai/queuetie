@@ -1,0 +1,44 @@
+{
+  "id": "planning-foundations-mixed-v1",
+  "description": "Native-built identities and independently specified affected sets; all completion and planning evidence is produced by real APIs during execution.",
+  "tasks": [
+    {"id": "01.01", "title": "Previously delivered feature", "aliases": ["delivered"], "labels": ["foundation"], "description": "Retain the original acceptance criteria.\n\nA decision is not implementation."},
+    {"id": "G01.1", "title": "Accepted feature delivery"},
+    {"id": "02.01", "title": "Diamond prerequisite", "aliases": ["prerequisite"]},
+    {"id": "02.02", "title": "Required left branch", "requires": ["02.01"]},
+    {"id": "02.03", "title": "Ordered right branch", "after": ["02.01"]},
+    {"id": "02.04", "title": "Diamond join", "requires": ["02.02", "02.03"]},
+    {"id": "G04.1", "title": "Cross-group explicit acceptance", "requires": ["02.01"]},
+    {"id": "03.01", "title": "Independent organizational parent", "aliases": ["parent"]},
+    {"id": "03.01.01", "title": "Review child café", "parent": "03.01", "aliases": ["review"], "labels": ["foundation", "review"], "model_override": {"provider": "unavailable-foundation-provider", "spec": "  exact café é 🧠\r\n\t${MODEL}<!-- task: -->  "}},
+    {"id": "03.01.02", "title": "Retained rejection", "parent": "03.01", "aliases": ["rejected"], "labels": ["foundation"]}
+  ],
+  "sequence": {"name": "accepted", "title": "An explicitly accepted delivery", "items": ["01.01", "G01.1"]},
+  "seed_decisions": [
+    {"targets": ["review"], "disposition": "unplanned", "reason": "Persistent review, independent of the planned parent."},
+    {"targets": ["rejected"], "disposition": "rejected", "reason": "Outside the accepted scope café\r\nKeep literal ${HOME} and \u001b[31m\u202eEND."}
+  ],
+  "initial_disposition_counts": {"planned": 8, "unplanned": 1, "rejected": 1},
+  "closed_withdrawal": {
+    "targets": ["delivered"], "disposition": "unplanned", "reason": "Withdraw the current commitment; preserve the earlier successful cycle.",
+    "actions": {"detach": ["01.01"], "acknowledge_gates": ["G01.1"], "reopen": ["01.01", "G01.1"]}
+  },
+  "fresh_commitment": {
+    "targets": ["delivered"], "disposition": "planned", "reason": "Commit a fresh cycle after reviewing the reduced delivery scope.",
+    "placement": {"01.01": {"sequence": "accepted", "position": 0}},
+    "actions": {"acknowledge_gates": ["G01.1"], "reopen": ["G01.1"]}
+  },
+  "diamond_withdrawal": {
+    "targets": ["02.01", "02.02", "02.03", "02.04"], "disposition": "unplanned", "reason": "Withdraw the complete diamond into persistent review, retaining its explicit relationships.",
+    "actions": {"clear_selection": ["02.01"], "cancel_deferrals": ["02.04"]}
+  },
+  "final_disposition_counts": {"planned": 4, "unplanned": 4, "rejected": 2},
+  "final_planned_ids": ["01.01", "G01.1", "03.01", "G04.1"],
+  "phases": [
+    {"id": "mixed-native-capture", "scope": "Native schema-8 decisions, detached captured values, independent parent/model metadata and planned-only graph projections."},
+    {"id": "closed-scope-withdrawal", "scope": "Exact old/proposed completed impact, rejected incomplete actions, retained successful evidence, reduced-scope acceptance and explicitly reopened fresh commitment."},
+    {"id": "explicit-dependency-reconciliation", "scope": "Requires/after diamond and explicit cross-group gate prerequisite; explicit authoring before whole-set withdrawal and retained selection/hold history."},
+    {"id": "reviewed-input-freshness", "scope": "Read-only previews, detached results, stale addressed revision refusal and independent progress across a valid captured revision."},
+    {"id": "truthful-final-projections", "scope": "Separate live review/rejection inventories, unpolluted implementation IDs, captured historical truth and strict generated/evidence checks."}
+  ]
+}

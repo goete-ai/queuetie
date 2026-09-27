@@ -2394,3 +2394,30 @@ G24.1, later public authoring and unexecuted platform gates remain independently
 tracked. Package version remains 0.20.1 and the self-tracker schema is unchanged.
 <!-- /task-completion: 24.05 cycle=e847f18c18b24833b824f5e99e5a0c77 562efb175a5df771e470014951fce18cf2f695708508c09b7885b10345d2e1aa -->
 
+<a id="todo-24-06"></a>
+## 24.06 — Qualify planning-state foundations and preserve existing workflow behavior
+
+### Completion recorded 2026-09-27T09:45:21+00:00
+
+Canonical task: [24.06](TASKS.md#todo-24-06). Recorded without Git history.
+
+<!-- task-completion: 24.06 cycle=46007bfa2a4e4c8fbcef072c343eecae d94dfc6de564fc018798accc2550210a9d36c371ada4e3f7699363fc0e540f84 -->
+Implemented and qualified task 24.06: the shared planning-state foundations for tasks 24.01–24.05.
+
+The maintained contract/fixture map now covers 15 requirement groups, including one explicitly specification-only group for future public authoring. Its 68 distinct contract/oracle identities and 88 distinct runtime test identities resolve to real maintained fixtures, document headings, and test methods. The reusable checker distinguishes static map validity from complete passing execution evidence. Its execution check verifies discovery, aggregate and individual case accounting, subprocess receipts, log hashes, and the frozen input manifest. The final source gate used strict source equality without a tracker-progress allowance.
+
+One integrated, ten-identity mixed-disposition fixture exercises five stable phases through source Python, fresh and reused wrappers, and an isolated wheel built from the source distribution. It covers native captured state, planned/unplanned/rejected inventories, completed cycles, organizational parentage, graph eligibility, explicit dependency reconciliation, closed-scope withdrawal and renewed commitment, detached preview, addressed revision freshness, retained historical snapshots, and truthful final projections. Its final state has four planned, four unplanned, and two rejected identities, no currently completed checkboxes, and three retained successful completion-cycle records. Positive provider guards apply to the parent APIs and every CLI child.
+
+Three real process-barrier tests qualify readers and writers across pending state, catalogue replacement, state finalization, and generated-view publication. A separate nonblocking lock probe demonstrates that the writer owns the operating-system lock. Explicit process acknowledgements establish when readers attempt and acquire it. Interrupted publication checks preserve pending diagnostics, require explicit recovery or view synchronization where appropriate, and verify that retries do not duplicate decisions or rewrite old completion evidence. Existing detailed corruption, stale-input, retry, provider-free, all-planned, graph, history, and inspection tests remain part of the checked map and full regression.
+
+The independent complete source run passed all 2,847 discovered test methods across 161 modules: all 2,833 inherited methods plus 14 new methods. There were zero failures, errors, skips, expected failures, or unexpected successes. The actual originating subprocess exited 0, starting at 2026-09-27T09:21:47.753080+00:00 and finishing at 2026-09-27T09:38:51.940190+00:00, with an outer duration of 1,024.187121 seconds. Source inputs remained unchanged during qualification. The source report SHA-256 is 27aea94f0d22c46438f94e27651ef9bf9a4e968c30aec9c99cdf6447f0878a2e. The checked qualification gate passed at 2026-09-27T09:39:27.084944+00:00.
+
+Actual evidence is retained in verification/task-24.06/source/, source-process.json and its log, QUALIFICATION.json, and foundations-contract.json. Focused development attempts, including three initial integration-test assumption failures and their corrections, remain under development/ with an explanation. There was no failed task-24.06 full-suite attempt. The checksum-verified task-24.05 baseline and all its prior evidence were reused and preserved; the baseline suite was not rerun.
+
+Qualification used Linux x86-64, CPython 3.12.14, Bash 5.2.21, and Git 2.43.0, with actual permission-denial and offline positive controls. Source, wrapper, and installed-wheel paths passed. No live provider, model, or service execution was needed. Other Python versions, macOS/Bash 3.2, other operating systems, and network-filesystem behavior remain outside this run's platform evidence.
+
+Runtime production code is unchanged. The inherited distribution test retains every original line and adds the installed foundation scenario and origin assertions. The package remains version 0.20.1, and native tracker schema and unrelated history remain unchanged. This completion closes only 24.06. G24.1 remains the separate acceptance task; later public sequence-move, unplan, plan, reject, and reconsider workflows are not claimed complete.
+
+This message records the completed source qualification. Native completion, strict post-completion checking, preservation review, archive creation, and fresh-extraction verification occur afterward, with their actual receipts retained separately. The exact-archive proof is produced beside the immutable final ZIP and does not claim a second full-suite execution.
+<!-- /task-completion: 24.06 cycle=46007bfa2a4e4c8fbcef072c343eecae d94dfc6de564fc018798accc2550210a9d36c371ada4e3f7699363fc0e540f84 -->
+

@@ -750,6 +750,19 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertNotIn(str(SOURCE), inspected_planning['api_origin'])
             self.assertEqual(inspected_planning['interpreter'], str(python))
 
+            # 24.06: one native mixed foundation fixture, including old closed
+            # delivery scope, explicit reconciliation and captured evidence.
+            from disposition_foundation_scenario import run_scenario as foundation_scenario
+            foundations = foundation_scenario(python, root / 'planning foundation acceptance', env=env)
+            for key in ('passed', 'mixed_native_capture', 'closed_scope_reconciliation',
+                        'explicit_dependency_reconciliation', 'reviewed_input_freshness',
+                        'truthful_completion_history', 'projections_read_only', 'no_providers'):
+                self.assertTrue(foundations[key], key)
+            for origin in foundations['api_origins'].values():
+                self.assertIn(str(environment), origin)
+                self.assertNotIn(str(SOURCE), origin)
+            self.assertEqual(foundations['interpreter'], str(python))
+
             from release_scenario import run_scenario as release_scenario
             self.assertTrue(release_scenario([command], root / 'release acceptance', env=env)['passed'])
             from test_docs import run_examples

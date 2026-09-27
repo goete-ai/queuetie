@@ -7,8 +7,9 @@ plan an item nor authorize implementation or provider execution.
 
 The [transition API](PLANNING-TRANSITIONS.md) owns deliberate planning changes.
 The [scheduling guide](PLANNING-SCHEDULING.md) owns implementation eligibility.
-Public disposition commands and direct off-plan creation remain sequences 26/27;
-24.06 and G24.1 separately qualify the completed foundations.
+Public disposition commands and direct off-plan creation remain sequences 26/27.
+Task 24.06 supplies [integrated foundation qualification](PLANNING-FOUNDATIONS-QUALIFICATION.md);
+G24.1 separately accepts the completed foundations.
 
 ## Inspect the independent axes
 

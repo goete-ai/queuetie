@@ -72,6 +72,15 @@ remain separate. No scheduling change or version bump is introduced.
 
 ## Planning dispositions: inspections, transitions and scheduling
 
+Task **24.06** adds [foundation qualification](docs/PLANNING-FOUNDATIONS-QUALIFICATION.md):
+a checked contract/fixture map for 24.01–24.05, one integrated mixed-disposition
+workflow across source, wrapper and installed wheel, and real publication/reader
+process barriers. The map connects concrete test identities to actual passing
+full-suite evidence; future authoring syntax remains specification-only.
+The [qualification record](verification/task-24.06/README.md) retains baseline,
+environment, regression and package checks. Gate **G24.1** separately accepts
+the completed foundation sequence.
+
 Task **24.05** adds consistent planning inspections, explicit live disposition
 counts, and separate review and rejection inventories. Use
 `status --disposition unplanned --state pending` for pending live review work and
@@ -108,8 +117,8 @@ metadata. Effective graph validation keeps dormant relationships and validates
 the combined proposed delivery scope across supported state schemas.
 
 Public disposition commands and direct off-plan creation remain sequences 26/27.
-Foundation qualification remains **24.06** and **G24.1**. Package version remains
-**0.20.1**.
+Foundation qualification is owned by **24.06**; acceptance remains **G24.1**.
+Package version remains **0.20.1**.
 
 ## Native model overrides and provider development
 
@@ -214,13 +223,14 @@ See [gate evidence](verification/gate-G14.1/README.md).
 and administration scope using [the acceptance crosswalk](docs/PROVIDER-DISCOVERY-ACCEPTANCE.md).
 See [current gate evidence](verification/gate-G15.1/README.md).
 
-The [planning lifecycle backlog](docs/PLANNING-LIFECYCLE-PLAN.md) adds **four
-sequences and 26 pending items** (22 implementation tasks and four gates) for
-shared planning-state foundations, atomic sequence moves, unplanned review and
-reversible rejection decisions. These features are **not yet implemented**.
-Unplanned will have no delivery commitment or gate membership and will never be
-recommended for implementation; rejected will retain decisions not to implement.
-Both will support explicit entry and exit, independently of deferral and removal.
+The [planning lifecycle backlog](docs/PLANNING-LIFECYCLE-PLAN.md) introduced **four
+sequences and 26 total items** (22 implementation tasks and four gates) for shared
+planning-state foundations, atomic sequence moves, unplanned review and reversible
+rejection decisions. The shared foundations are implemented, including the Python
+transition API, planned-only delivery scope and separate review/decision views.
+Public sequence-move, unplan/plan and reject/reconsider workflows remain later
+work. Current progress is recorded in the live catalogue and completion journal;
+the original backlog narrative remains frozen.
 
 Task **14.01** supplies the public [provider SDK](docs/PROVIDER-API.md):
 structural Protocol/result/diagnostic types, separate specification/configuration
