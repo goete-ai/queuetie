@@ -110,17 +110,22 @@ class LifecycleRecoveryTests(ProductCase):
         path.write_text(json.dumps(original));self.cli('sync')
 
     def test_completed_restoration_has_three_changed_files_and_keeps_derived_view(self):
-        for step in range(1,4):
+        # Keep the inherited test identity; live counts now add a fourth publication stage.
+        for step in range(1,5):
             for after in (False,True):
                 with self.subTest(step=step,after=after),tempfile.TemporaryDirectory() as directory:
                     root=Path(directory);initialize(root);add_task(root,'01.01',title='Completed')
                     done_task(root,'01.01',message='Verified');remove_tasks(root,['01.01'],allow_done=True)
                     todo=(root/'TODO.md').read_bytes();journal=(root/'DONE.md').read_bytes()
+                    old_count=b'**Planning dispositions (live):** 0 planned; 0 unplanned; 0 rejected.'
+                    new_count=b'**Planning dispositions (live):** 1 planned; 0 unplanned; 0 rejected.'
+                    self.assertEqual(todo.count(old_count),1)
+                    expected_todo=todo.replace(old_count,new_count,1)
                     self.interrupt(root,'restore',step,after)
                     change_state(root,'sync')
                     if step==1 and not after:self.invoke(root,'restore')
                     self.assertTrue(Tracker(root).tasks['01.01'].done)
-                    self.assertEqual((root/'TODO.md').read_bytes(),todo)
+                    self.assertEqual((root/'TODO.md').read_bytes(),expected_todo)
                     self.assertEqual((root/'DONE.md').read_bytes(),journal)
 
     def test_changed_well_formed_intent_fields_are_detected_before_recovery(self):

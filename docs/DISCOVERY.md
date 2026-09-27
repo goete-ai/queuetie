@@ -20,6 +20,10 @@ items ordered by removal timestamp and then natural numbered ID.
 
 A row's `state` is exactly `pending`, `done`, or `removed`. Its separate `status`
 label is `ready`, `blocked`, `active`, `deferred`, `excluded`, `done`, or `removed`.
+Task 24.05 also exposes `disposition` independently, with off-plan status labels
+`unplanned` and `rejected`, compact actual decision evidence and effective
+`delivery_membership`. See [planning inspections](PLANNING-INSPECTIONS.md) for
+current/captured semantics and full live/archive disposition counts.
 Independent boolean attributes expose eligibility even when several conditions
 coexist: `prerequisite_ready`, `deferred`, `active`, `enabled`, and `selectable`.
 A completed member of a still-active joint unit is not itself active. Optional
@@ -46,6 +50,8 @@ queuetie status --search "focus repaint"
 queuetie status --state pending --group 03 --sort priority
 queuetie status --state done --state removed --search "parser" --json
 queuetie status --min-priority 0 --max-priority 30 --limit 5 --offset 0
+queuetie status --disposition unplanned --state pending --state done
+queuetie status --disposition rejected --parent 01.01 --label design --json
 ```
 
 Any filter, sort, limit or offset requests inventory mode; `--all` requests that
@@ -61,7 +67,10 @@ collapsed, punctuation is literal, and there is no regex mode. A blank search is
 an error. Archived descriptions are searched exactly like live descriptions.
 
 Repeated `--state` values form a union, as do repeated `--group` values. Distinct
-filter categories combine with AND. State is lifecycle state only: use `pending`
+filter categories combine with AND. The same rule applies to repeatable
+`--disposition` and direct-parent `--parent` filters. Parent aliases resolve to
+canonical live/removed identities; matching uses each definition's actual
+captured parent. State is lifecycle state only: use `pending`
 for work that may be ready, blocked, active, deferred or excluded; `blocked` is
 not a lifecycle state. Without a state filter, all three lifecycle states are
 included. Groups must be ASCII two-digit IDs that occur in at least one live or

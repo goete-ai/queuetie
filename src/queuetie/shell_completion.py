@@ -94,7 +94,7 @@ def suggest(words):
         names = list(options)
         if values.get('sequence'):
             forbidden = {'priority','requires','after','unit','clear_unit','clear_parent','tree','in_sequence','group','parent',
-                         'include_optional','context','history','impact','dependencies','all','search','state',
+                         'include_optional','context','history','impact','dependencies','all','search','state','disposition',
                          'model_provider','model_spec','model_spec_file','model_validation','clear_model','has_model',
                          'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label','aliases'}
             if command == 'done':
@@ -152,7 +152,7 @@ def suggest(words):
         if dest == 'task' and command in {'init','plan','next','sync','check','compare'}: return []
         if dest == 'task' and positional and (command != 'remove' or values.get('sequence')): return []
         if dest == 'task' and command == 'status' and any(k in values for k in
-                ('all','search','state','group','label','model_provider','has_model','min_priority','max_priority','sort','limit','offset')): return []
+                ('all','search','state','disposition','parent','group','label','model_provider','has_model','min_priority','max_priority','sort','limit','offset')): return []
         root = Path(values['root']) if values.get('root') is not None else discover_root()
         tracker = Tracker(root, include_optional=bool(values.get('include_optional')))
         if dest == 'in_sequence' or dest == 'task' and values.get('sequence'):
@@ -173,7 +173,8 @@ def suggest(words):
             candidates = ([i for i in tracker.tasks if i not in positional] if command == 'edit' else
                           tracker.reopen_impact(positional[0])['required_also'] if positional else [])
         elif dest in {'items','requires','after','parent'}:
-            candidates = [i for i,t in tracker.tasks.items()
+            tasks = {**tracker.tasks, **tracker._archived_tasks} if dest == 'parent' and command == 'status' else tracker.tasks
+            candidates = [i for i,t in tasks.items()
                           if (dest != 'items' or t.disposition == 'planned') and
                           (dest != 'parent' or command != 'add' or positional or not t.gate)]
             if dest == 'parent' and command == 'edit':
@@ -202,7 +203,8 @@ def suggest(words):
                     if task.done or not enabled or active and tracker.tasks[active['task']].key == task.key: continue
                 candidates.append(ident)
             if command == 'status': candidates.extend(tracker.state.get('removed', {}))
-        used = values.get(dest, []) if expected is not None and expected.nargs in ('*','+') else positional
+        used = values.get(dest, []) if expected is not None and (expected.nargs in ('*','+') or
+                    isinstance(expected, (argparse._AppendAction, argparse._ExtendAction))) else positional
         candidates = [c for c in candidates if c not in used]
     return [prefix+c for c in candidates if c.startswith(current)]
 

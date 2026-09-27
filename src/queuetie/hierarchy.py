@@ -71,14 +71,20 @@ def tree_status(tracker, root=None):
     if root is not None:
         root = tracker.resolve_id(root)
         require(root in tracker.tasks, f'unknown or removed tree root {root}', code='unknown_identity')
+    from .disposition_inspection import inspection_planning
+    from .inventory import count_dispositions, eligibility_fields
     rows = []
     for ident, depth in walk_tree(tracker, root):
         task = tracker.tasks[ident]
         rows.append({'task': ident, 'title': task.title, 'parent': task.parent,
+                     'disposition': task.disposition, **inspection_planning(tracker, ident),
+                     'delivery_membership': tracker.delivery_membership(ident),
+                     **eligibility_fields(tracker, ident),
                      'children': list(tracker.children[ident]), 'depth': depth,
                      'state': 'done' if task.done else 'pending',
                      'optional': task.group in tracker.optional_groups, 'model_override': task.model_override})
     return {'view': 'tree', 'root': root, 'items': rows, 'total': len(rows),
+            'disposition_counts': count_dispositions(tracker.tasks[r['task']] for r in rows),
             'roots': [r['task'] for r in rows if r['depth'] == 0]}
 
 

@@ -90,8 +90,9 @@ Task 24.03 adds [shared transition authoring](PLANNING-TRANSITIONS.md), state
 schema 8 and decision consistency. Task 24.04 makes
 [scheduling and effective gate scope](PLANNING-SCHEDULING.md) depend on planned
 commitment across supported schemas. Legacy captures remain inspectable without
-implicit cleanup, schema upgrades or invented decisions. Comprehensive disposition
-views/filters belong to 24.05. Existing CLI authoring commands do not accept a
+implicit cleanup, schema upgrades or invented decisions. Task 24.05 adds
+[disposition inspections and filters](PLANNING-INSPECTIONS.md), with separate
+live/archive counts and captured historical provenance. Existing CLI authoring commands do not accept a
 disposition-change option; sequences 26/27 own those workflows. See
 [native storage](PLANNING-DISPOSITION-NATIVE.md) and the broader
 [contract](PLANNING-DISPOSITIONS.md).

@@ -1,8 +1,9 @@
 # Planning authoring and inspection — CLI contract 24.01
 
-**Future syntax, not shipped runtime commands in task 24.01.** The executable
-syntax witnesses live in `tests/fixtures/planning_dispositions/cli.json`; runtime
-public workflows belong to sequences 26 and 27. `plan` keeps its advisory meaning.
+**Authoring syntax below remains future public workflow work. Inspection fields,
+filters and rendering are implemented by 24.05.** The executable authoring syntax
+witnesses live in `tests/fixtures/planning_dispositions/cli.json`; runtime public
+workflows belong to sequences 26 and 27. `plan` keeps its advisory meaning.
 No compatibility aliases or synthetic completion/defer commands are introduced.
 
 ## Authoring vocabulary
@@ -176,6 +177,6 @@ extreme priorities, exhausted/expired waits and forecasts of any length must not
 create a fallback recommendation. Human/JSON summaries can communicate review
 needs without changing machine ID streams.
 
-Task 24.05 owns actual rendering, pagination and historical field integration.
+Task 24.05 implements [actual rendering, pagination and historical field integration](PLANNING-INSPECTIONS.md).
 The fixture projection only asserts scope exclusion, counts and the empty-view
 wire examples above; it is not a replacement scheduler or proof of installed UI.

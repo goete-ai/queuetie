@@ -7,6 +7,35 @@ from .errors import require
 from .labels import normalize_labels
 from .model_overrides import PROVIDER
 
+DISPOSITION_ORDER = ('planned', 'unplanned', 'rejected')
+
+
+def count_dispositions(tasks):
+    """Count captured task values, retaining explicit zeroes in a stable order."""
+    counts = dict.fromkeys(DISPOSITION_ORDER, 0)
+    for task in tasks:
+        counts[task.disposition] += 1
+    return counts
+
+
+def eligibility_fields(tracker, ident, *, detail=None):
+    """Shared live lifecycle/eligibility projection without history scans."""
+    task = tracker.tasks[ident]
+    planned = tracker.planned(ident)
+    blockers = tracker.blockers(task.key) if detail is None else detail['blockers']
+    deferrals = tracker.unit_deferrals(task.key) if detail is None else detail['deferrals']
+    enabled = tracker.enabled(ident)
+    current = tracker.active()
+    active = bool(planned and not task.done and current and tracker.tasks[current['task']].key == task.key)
+    deferred = planned and not task.done and any(d['state'] == 'deferred' for d in deferrals)
+    label = (task.disposition if not planned else 'done' if task.done else 'excluded' if not enabled else
+             'blocked' if blockers else 'active' if active else 'deferred' if deferred else 'ready')
+    return dict(state='done' if task.done else 'pending', status=label, complete=task.done,
+                current_complete=task.done, group=task.group, gate=task.gate,
+                optional=task.group in tracker.optional_groups, enabled=enabled, position=task.position,
+                active=active, deferred=deferred, prerequisite_ready=planned and not task.done and not blockers,
+                selectable=planned and not task.done and enabled and not blockers and not deferred)
+
 
 def task_id_key(ident: str) -> tuple:
     """Natural numbered order, with raw spelling breaking leading-zero ties.
@@ -22,6 +51,7 @@ def task_id_key(ident: str) -> tuple:
 def item_record(tracker, ident: str) -> dict:
     """The shared normal status/inventory row, detached from mutable snapshot data."""
     if ident in tracker.state.get('removed', {}):
+        from .disposition_inspection import inspection_planning
         entry = tracker.state['removed'][ident]
         task = tracker._archived_tasks[ident]
         return {'task': ident, 'title': task.title, 'description': task.description,
@@ -30,6 +60,8 @@ def item_record(tracker, ident: str) -> dict:
                 'parent': task.parent, 'children': [], 'depth': None,
                 'priority': task.metadata['priority'], 'metadata': deepcopy(task.metadata), 'labels': task.labels,
                 'model_override': task.model_override, 'disposition': task.disposition,
+                **inspection_planning(tracker, ident),
+                'delivery_membership': {'group_gates': [], 'sequence': None},
                 'unit': task.key, 'members': [], 'sequence': None, 'position': None,
                 'optional': task.group in tracker.optional_groups, 'enabled': False,
                 'active': False, 'deferred': False, 'prerequisite_ready': False, 'selectable': False,
@@ -41,19 +73,7 @@ def item_record(tracker, ident: str) -> dict:
                 'catalogue': str(tracker.config.tasks), 'head': tracker.head}
     detail = tracker._task_detail(ident)
     task = tracker.tasks[ident]
-    planned = tracker.planned(ident)
-    current = tracker.active()
-    active = bool(planned and not task.done and current and tracker.tasks[current['task']].key == task.key)
-    deferred = planned and not task.done and any(d['state'] == 'deferred' for d in detail['deferrals'])
-    label = (task.disposition if not planned else 'done' if task.done else 'excluded' if not detail['enabled'] else
-             'blocked' if detail['blockers'] else 'active' if active else
-             'deferred' if deferred else 'ready')
-    return {**deepcopy(detail), 'state': 'done' if task.done else 'pending', 'status': label,
-            'current_complete': task.done, 'group': task.group, 'gate': task.gate,
-            'optional': task.group in tracker.optional_groups, 'position': task.position,
-            'active': active, 'deferred': deferred,
-            'prerequisite_ready': planned and not task.done and not detail['blockers'],
-            'selectable': planned and not task.done and detail['enabled'] and not detail['blockers'] and not deferred,
+    return {**deepcopy(detail),
             'description': task.description, 'metadata': deepcopy(task.metadata), 'labels': task.labels,
             'sequence': tracker.sequence_membership.get(ident), 'archive': None,
             'catalogue': str(tracker.config.tasks), 'head': tracker.head}
@@ -70,7 +90,7 @@ def _choices(values, name, allowed):
     return sorted(set(values))
 
 
-def inventory(tracker, *, search=None, states=(), groups=(), labels=(), providers=(), has_model=None, min_priority=None,
+def inventory(tracker, *, search=None, states=(), dispositions=(), parents=(), groups=(), labels=(), providers=(), has_model=None, min_priority=None,
               max_priority=None, sort='catalogue', limit=None, offset=0) -> dict:
     """Literal search and small, composable filters over a captured inventory.
 
@@ -80,6 +100,13 @@ def inventory(tracker, *, search=None, states=(), groups=(), labels=(), provider
     require(search is None or isinstance(search, str) and bool(search.strip()),
             'search must be a nonempty literal phrase', code='invalid_arguments')
     states = _choices(states, 'lifecycle state', ('pending', 'done', 'removed'))
+    dispositions = _choices(dispositions, 'planning disposition', DISPOSITION_ORDER)
+    require(isinstance(parents, (list, tuple)) and all(isinstance(i, str) for i in parents),
+            'parents must be a list of task IDs or aliases', code='invalid_arguments')
+    parents = sorted({tracker.resolve_id(i) for i in parents}, key=task_id_key)
+    known = set(tracker.tasks) | set(tracker.state.get('removed', {}))
+    require(set(parents) <= known, 'unknown parent(s): ' + ', '.join(i for i in parents if i not in known),
+            code='unknown_identity')
     require(isinstance(groups, (list, tuple)) and
             all(isinstance(g, str) and re.fullmatch(r'[0-9]{2}', g) for g in groups),
             'group must be an ASCII two-digit ID', code='invalid_arguments')
@@ -119,6 +146,8 @@ def inventory(tracker, *, search=None, states=(), groups=(), labels=(), provider
     provider_set = set(providers)
     matches = [task for task in tasks if
                (not states or state(task) in states) and
+               (not dispositions or task.disposition in dispositions) and
+               (not parents or task.parent in parents) and
                (not groups or task.group in groups) and
                (not labels or label_set.intersection(task.metadata.get('labels', ()))) and
                (has_model is None or ('model_override' in task.metadata) == has_model) and
@@ -136,7 +165,12 @@ def inventory(tracker, *, search=None, states=(), groups=(), labels=(), provider
     following = offset + len(shown)
     return {'view': 'inventory', 'items': shown, 'total': len(tasks), 'matched': len(matches),
             'displayed': len(shown), 'totals': totals, 'sort': sort, 'offset': offset,
+            'disposition_counts': count_dispositions(tracker.tasks.values()),
+            'removed_disposition_counts': count_dispositions(tracker._archived_tasks.values()),
+            'matched_disposition_counts': count_dispositions(task for task in matches if task.id not in archived),
+            'matched_removed_disposition_counts': count_dispositions(task for task in matches if task.id in archived),
             'limit': limit, 'next_offset': following if following < len(matches) else None,
-            'filters': {'search': search, 'states': states, 'groups': groups, 'labels': labels,
+            'filters': {'search': search, 'states': states, 'dispositions': dispositions, 'parents': parents,
+                        'groups': groups, 'labels': labels,
                         'providers': providers, 'has_model': has_model,
                         'min_priority': min_priority, 'max_priority': max_priority}}

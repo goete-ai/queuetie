@@ -172,8 +172,8 @@ This increment exposes the foundation API for existing identities. Public
 `disposition` CLI commands and direct unplanned/rejected creation belong to
 sequences 26/27. Task 24.04 implements
 [recommendation exclusion and effective gate scope](PLANNING-SCHEDULING.md).
-Comprehensive counts, review/rejection inventories, filters and historical
-integration retain task 24.05 ownership. The existing `plan` command keeps its
+Task 24.05 adds [comprehensive inspections](PLANNING-INSPECTIONS.md): counts,
+review/rejection inventories, filters and captured historical state. The existing `plan` command keeps its
 advisory meaning.
 
 The maintained full suite includes transition contract adapters, file publication

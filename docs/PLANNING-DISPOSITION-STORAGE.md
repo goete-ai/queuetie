@@ -7,8 +7,9 @@ pending intents; earlier schemas remain readable without upgrade or fabricated
 decisions. Task 24.04 applies [planned-only scheduling](PLANNING-SCHEDULING.md)
 to every supported state schema while preserving legacy captured axes. The
 transition API refuses unrecorded off-plan input. Schema-8 trackers enforce
-decision/current consistency. Comprehensive inspections and public planning
-commands retain their later task ownership. See [FORMAT](FORMAT.md).
+decision/current consistency. Task 24.05 supplies
+[comprehensive inspections](PLANNING-INSPECTIONS.md), including captured history;
+public planning commands retain their later task ownership. See [FORMAT](FORMAT.md).
 
 ## One current authority
 

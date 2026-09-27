@@ -44,12 +44,23 @@ def dependant_paths(tracker, ident, *, reverse=None):
 def reopen_impact(tracker, ident):
     require(isinstance(ident, str) and ident in tracker.tasks, f'unknown live task {ident}', code='unknown_identity')
     require(ident in tracker.done, f'{ident} is not complete; there is no completion to reopen', code='conflict')
+    from .disposition_inspection import inspection_planning
+
+    def captured_fields(key):
+        task = tracker.tasks[key]
+        return dict(disposition=task.disposition, complete=task.done,
+                    state='done' if task.done else 'pending',
+                    delivery_membership=tracker.delivery_membership(key),
+                    **inspection_planning(tracker, key))
+
     paths = dependant_paths(tracker, ident)
     affected = [dict(task=key, title=task.title, direct=len(paths[key]) == 1,
-                     path=paths[key], optional=task.group in tracker.optional_groups, model_override=task.model_override)
+                     path=paths[key], optional=task.group in tracker.optional_groups,
+                     model_override=task.model_override, **captured_fields(key))
                 for key, task in tracker.tasks.items()
                 if key != ident and key in paths and task.done]
     return dict(task=ident, operation='reopen', affected=affected, model_override=tracker.tasks[ident].model_override,
+                **captured_fields(ident),
                 required_also=[row['task'] for row in affected],
                 pending_dependants=[key for key in tracker.tasks if key in paths and key not in tracker.done],
                 policy='Name every affected completed item with --also; pending dependants are not changed.')

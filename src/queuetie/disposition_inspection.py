@@ -1,0 +1,98 @@
+"""Detached planning projections from the inspected snapshot's retained events.
+
+The index is transient, never state-file data. Event append order and captured
+lifecycle positions determine applicable decisions; wall-clock sorting cannot.
+"""
+from __future__ import annotations
+
+from bisect import bisect_right
+from copy import deepcopy
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class PlanningIndex:
+    latest: dict
+    history: dict
+    positions: dict
+    decisions: dict
+
+
+def planning_index(state):
+    """Index all decisions once, preserving no-op participation separately."""
+    latest, history, positions, decisions = {}, {}, {}, {}
+    for retained in state.get('planning_events', []):
+        event = deepcopy(retained)
+        for ident, change in event['changes'].items():
+            previous = latest.get(ident)
+            applied = change['changed'] or (event['kind'] == 'reason_amendment' and
+                       previous is not None and previous['reason'] != event['reason'])
+            history.setdefault(ident, []).append((event, applied))
+            if applied:
+                latest[ident] = event
+                positions.setdefault(ident, []).append(event['cycle_context'][ident]['lifecycle_count'])
+                decisions.setdefault(ident, []).append(event)
+    return PlanningIndex(latest, history, positions, decisions)
+
+
+def _index(tracker):
+    # Track state/list replacement and append on copied/staged snapshots too.
+    # Public projections copy every nested value; callers cannot mutate this
+    # cache by changing returned inventory, history, or context records.
+    state = tracker.state
+    events = state.get('planning_events')
+    size = len(events) if events is not None else 0
+    last = events[-1] if size else None
+    cached = getattr(tracker, '_planning_inspection_cache', None)
+    if cached is None or cached[0] is not state or cached[1] is not events or cached[2] != size or cached[3] is not last:
+        cached = (state, events, size, last, planning_index(state))
+        tracker._planning_inspection_cache = cached
+    return cached[-1]
+
+
+def _decision(event, ident):
+    if event is None:
+        return None
+    result = {key: deepcopy(event[key]) for key in ('operation', 'kind', 'operation_id', 'request_id',
+              'recorded_at', 'head', 'reason', 'completion_evidence')}
+    result.update(task=ident, change=deepcopy(event['changes'][ident]), applied=True, scope='task',
+                  cycle_context=deepcopy(event['cycle_context'][ident]),
+                  source='task-state', provenance='git' if event['head'] else 'no-git')
+    return result
+
+
+def _event_row(event, ident, *, applied):
+    result = deepcopy(event)
+    result.update(task=ident, change=deepcopy(event['changes'][ident]), applied=applied, scope='event',
+                  source='task-state', provenance='git' if event['head'] else 'no-git')
+    return result
+
+
+def inspection_planning(tracker, ident, *, history=False, index=None):
+    """Return actual decision evidence; absent historical rationale stays unknown.
+
+    The caller supplies the current/captured definition's disposition separately.
+    An incoming catalogue without recorded decision history therefore has a null
+    decision, never an imported or inferred event from another live tracker.
+    """
+    index = _index(tracker) if index is None else index
+    result = {'planning_decision': _decision(index.latest.get(ident), ident)}
+    if history:
+        result['planning_history'] = [_event_row(event, ident, applied=applied)
+                                      for event, applied in index.history.get(ident, ())]
+    return result
+
+
+def captured_planning(tracker, ident, *, lifecycle_count, disposition, index=None):
+    """Find a recorded rationale before one removal's retained timeline position.
+
+    Removal rows own their captured definition. A legacy capture without a
+    matching recorded decision has unknown rationale; its disposition is never
+    supplied by the present-day event index.
+    """
+    index = _index(tracker) if index is None else index
+    position = bisect_right(index.positions.get(ident, ()), lifecycle_count) - 1
+    latest = None if position < 0 else index.decisions[ident][position]
+    if latest is not None and latest['changes'][ident]['after'] != disposition:
+        latest = None
+    return {'planning_decision': _decision(latest, ident)}

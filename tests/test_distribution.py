@@ -738,6 +738,18 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertNotIn(str(SOURCE), scheduling['api_origin'])
             self.assertEqual(scheduling['interpreter'], str(python))
 
+            # 24.05: filtered inventories, captured decision history and safe
+            # read-only inspection from the wheel built from the actual sdist.
+            from disposition_inspection_scenario import run_scenario as inspection_scenario
+            inspected_planning = inspection_scenario(python, root / 'planning inspection acceptance', env=env)
+            for key in ('passed', 'mixed_inventory_filters', 'full_count_pagination',
+                        'retained_historical_values', 'safe_reason_rendering',
+                        'read_only_detached', 'no_provider_launch', 'id_streams_preserved'):
+                self.assertTrue(inspected_planning[key], key)
+            self.assertIn(str(environment), inspected_planning['api_origin'])
+            self.assertNotIn(str(SOURCE), inspected_planning['api_origin'])
+            self.assertEqual(inspected_planning['interpreter'], str(python))
+
             from release_scenario import run_scenario as release_scenario
             self.assertTrue(release_scenario([command], root / 'release acceptance', env=env)['passed'])
             from test_docs import run_examples

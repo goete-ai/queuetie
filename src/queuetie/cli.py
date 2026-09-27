@@ -15,7 +15,7 @@ from .tracker import Tracker
 from .deferrals import wait_label, record_label
 from .contract import JSONArgumentParser, error_exit_code, report_error, success, wants_json, write_json
 from .model_presentation import (model_text, model_indicator, display_definition, display_diff,
-                                 unit_model_text, unit_model_indicator)
+                                 unit_model_text, unit_model_indicator, diagnostic_text)
 
 
 def _common(parser, *, suppress=False):
@@ -271,6 +271,10 @@ def build_parser(*, json_mode=False):
             sub.add_argument('--search', metavar='TEXT', help='literal case-insensitive title/description phrase, including archives')
             sub.add_argument('--state', action='append', choices=('pending', 'done', 'removed'),
                              help='filter lifecycle state; repeat for OR, combine other filters with AND')
+            sub.add_argument('--disposition', action='append', choices=('planned', 'unplanned', 'rejected'),
+                             help='filter planning disposition independently of lifecycle; repeat for OR, combine other filters with AND')
+            sub.add_argument('--parent', action='append', metavar='ID',
+                             help='filter exact direct organizational parent (ID or alias); repeat for OR')
             sub.add_argument('--group', action='append', metavar='NN', help='filter a known numeric group; repeat for OR')
             sub.add_argument('--label', action='append', metavar='LABEL',
                              help='filter exact normalized label membership; repeat for OR, combine other filters with AND')
@@ -348,18 +352,40 @@ def build_parser(*, json_mode=False):
 
 def _summary(tracker):
     plan = tracker.plan()
+    from .inventory import count_dispositions
+    counts = count_dispositions(tracker.tasks.values())
     report = {'tasks': len(tracker.tasks), 'done': len(tracker.done),
             'removed': len(tracker.state.get('removed', {})), 'pending': len(tracker.tasks) - len(tracker.done), 'enabled_pending': plan['pending_tasks'],
             'optional_excluded_pending': plan['optional_excluded_pending'],
             'queue_status': plan['queue_status'], 'current': tracker.active(), 'head': tracker.head,
             'root': str(tracker.root), 'files': dict(tracker.config.names),
-            'sequences': len(tracker.sequences), 'defaults': dict(tracker.config.defaults)}
-    if 'review_count' in plan:
-        report.update(planned_pending_tasks=plan['total_pending_tasks'],
-                      review_count=plan['review_count'], rejected_count=plan['rejected_count'],
-                      review=[{'task': t.id, 'title': t.title} for t in tracker.tasks.values() if t.disposition == 'unplanned'],
-                      rejected=[{'task': t.id, 'title': t.title} for t in tracker.tasks.values() if t.disposition == 'rejected'])
+            'sequences': len(tracker.sequences), 'defaults': dict(tracker.config.defaults),
+            'disposition_counts': counts, 'planned_pending_tasks': plan['total_pending_tasks'],
+            'review_count': counts['unplanned'], 'rejected_count': counts['rejected'],
+            'review': [{'task': t.id, 'title': t.title, 'disposition': t.disposition,
+                        'state': 'done' if t.done else 'pending', 'complete': t.done}
+                       for t in tracker.tasks.values() if t.disposition == 'unplanned'],
+            'rejected': [{'task': t.id, 'title': t.title, 'disposition': t.disposition,
+                          'state': 'done' if t.done else 'pending', 'complete': t.done}
+                         for t in tracker.tasks.values() if t.disposition == 'rejected']}
     return report
+
+
+def _human_disposition_counts(result):
+    if 'disposition_counts' in result:
+        counts = result['disposition_counts']
+        print(f'Planning dispositions (live): {counts["planned"]} planned; '
+              f'{counts["unplanned"]} unplanned; {counts["rejected"]} rejected.')
+
+
+def _human_planning_decision(result, *, indent=''):
+    decision = result.get('planning_decision')
+    if decision is None:
+        print(indent + 'Planning reason/provenance: unknown; no recorded planning decision.')
+        return
+    print(indent + 'Planning reason:', diagnostic_text(decision['reason']) if decision['reason'] is not None else 'not recorded')
+    print(indent + 'Decision:', decision['operation_id'], 'at', decision['recorded_at'],
+          '(' + (decision['head'] or decision['provenance']) + ')')
 
 
 def _human_off_plan(result):
@@ -371,8 +397,9 @@ def _human_off_plan(result):
 
 def _human_inventory(result):
     print(f'{result["displayed"]} displayed / {result["matched"]} matched / {result["total"]} total tasks.')
+    _human_disposition_counts(result)
     for row in result['items']:
-        detail = f'{row["state"]}; {row["status"]}; priority {row["priority"]}; group {row["group"]}'
+        detail = f'{row["state"]}; disposition {row["disposition"]}; {row["status"]}; priority {row["priority"]}; group {row["group"]}'
         if row['parent']:
             detail += '; parent ' + row['parent']
         if row['sequence']:
@@ -381,7 +408,9 @@ def _human_inventory(result):
             detail += '; optional'
         if row['labels']:
             detail += '; labels ' + ', '.join(row['labels'])
-        print(f'{row["task"]} — {row["title"]} [{detail}]' + model_indicator(row['model_override']))
+        print(f'{row["task"]} — {diagnostic_text(row["title"])} [{diagnostic_text(detail)}]' + model_indicator(row['model_override']))
+        if row.get('planning_decision') is not None or row['disposition'] != 'planned':
+            _human_planning_decision(row, indent='  ')
     if not result['items']:
         print('No matching tasks.')
     if result['next_offset'] is not None:
@@ -389,7 +418,8 @@ def _human_inventory(result):
 
 
 def _human_dependencies(result):
-    print(f'{result["task"]} — {result["title"]} [{result["state"]}; {result["status"]}]')
+    print(f'{result["task"]} — {diagnostic_text(result["title"])} [{result["state"]}; {result["status"]}]')
+    print('Planning disposition:', result['disposition'])
     print('Model request:', model_text(result['model_override']))
     sequence = result['sequence_detail']
     if sequence:
@@ -437,12 +467,13 @@ def _human_status(result):
     if result.get('view') == 'tree':
         from .hierarchy import text_tree_layout, MAX_TEXT_INDENT_DEPTH
         print('Organizational tree (not dependency or execution order):')
+        _human_disposition_counts(result)
         if any(row['depth'] > MAX_TEXT_INDENT_DEPTH for row in result['items']):
             print(f'Indentation is compact beyond depth {MAX_TEXT_INDENT_DEPTH}; deeper rows name their exact depth and parent. No items are omitted.')
         for row in result['items']:
             suffix = '; optional' if row['optional'] else ''
             indent, annotation = text_tree_layout(row['depth'], row['parent'])
-            print(indent + f"{row['task']} — {row['title']} [{row['state']}{suffix}]" + annotation + model_indicator(row['model_override']))
+            print(indent + f"{row['task']} — {diagnostic_text(row['title'])} [{row['state']}; disposition {row['disposition']}{suffix}]" + annotation + model_indicator(row['model_override']))
         if not result['items']:
             print('No tasks.')
         return
@@ -450,6 +481,7 @@ def _human_status(result):
         print(f'{result["tasks"]} tasks: {result["done"]} done, {result["pending"]} pending '
               f'({result["optional_excluded_pending"]} optional excluded).')
         print('Queue:', result['queue_status'])
+        _human_disposition_counts(result)
         if 'review_count' in result:
             print('Planned pending:', result['planned_pending_tasks'])
             if result['queue_status'] == 'no-planned-work':
@@ -457,14 +489,18 @@ def _human_status(result):
             for key, title in (('review', 'Unplanned review'), ('rejected', 'Rejected decisions')):
                 print(f'\n{title} ({len(result[key])}):')
                 for row in result[key]:
-                    print(f"  {row['task']} — {row['title']}")
+                    print(f"  {row['task']} — {diagnostic_text(row['title'])}")
                 if not result[key]:
                     print('  None.')
+            print('Review inventory: `queuetie status --disposition unplanned --state pending --state done`.')
+            print('Decision register: `queuetie status --disposition rejected --state pending --state done`.')
             print('Inspect each retained identity with `queuetie status ID --history`.')
         print('Current:', result['current']['task'] if result['current'] else 'none')
         print('Git HEAD:', result['head'] or 'unavailable (ordinary task operations still work)')
         return
-    print(f'{result["task"]} — {result["title"]}')
+    print(f'{result["task"]} — {diagnostic_text(result["title"])}')
+    print('Planning disposition:', result['disposition'], '(independent of lifecycle and readiness)')
+    _human_planning_decision(result)
     print('Model request:', model_text(result['model_override']), '(requested, not execution evidence)')
     print('Parent:', result['parent'] or 'none', '(organization only)')
     print('Children:', ', '.join(result['children']) or 'none')
@@ -472,7 +508,7 @@ def _human_status(result):
         print('Labels:', ', '.join(result['labels']))
     if result['status'] == 'removed':
         print(f"Status: removed; removed at: {result['removed_at']}; previously complete: {result['complete']}")
-        print('\n' + display_definition(result['definition']))
+        print('\n' + display_diff(display_definition(result['definition'])))
         return
     print(f'Status: {result["status"]}; priority: {result["priority"]}; work unit: {result["unit"]}')
     print('Unit model requests:', unit_model_text(result['unit_model']))
@@ -485,15 +521,17 @@ def _human_status(result):
         state = 'done' if dependency['complete'] else 'pending'
         print(f"  {dependency['task']}: {state} ({', '.join(dependency['kinds'])})")
     for entry in result['deferrals']:
-        print(f'Deferral {entry["task"]}: {entry["state"]}; {wait_label(entry)}; {entry["reason"]}')
+        print(f'Deferral {entry["task"]}: {entry["state"]}; {wait_label(entry)}; {diagnostic_text(entry["reason"])}')
         if entry['history_note']:
             print(entry['history_note'])
     if result['description']:
-        print('\n' + result['description'])
+        print('\n' + display_diff(result['description']))
 
 
 def _human_history(result):
-    print(f"{result['task']} — {result['title']} (current status: {result['status']})")
+    print(f"{result['task']} — {diagnostic_text(result['title'])} (current status: {result['status']})")
+    print('Planning disposition:', result['disposition'], '(captured archive)' if not result['live'] else '(live)')
+    _human_planning_decision(result)
     print('Definition model request:', model_text(result['model_override']))
     print(result['evidence_notice'])
     for index, event in enumerate(result['history'], 1):
@@ -503,38 +541,59 @@ def _human_history(result):
         if event.get('requested_task') not in (None, result['task']):
             print('   Explicit affected-item decision for:', event['requested_task'])
         if event.get('reason'):
-            print('   Reason:', event['reason'])
+            print('   Reason:', diagnostic_text(event['reason']))
         if 'message' in event:
-            print(event['message'].rstrip('\r\n'))
+            print(display_diff(event['message'].rstrip('\r\n')))
         if event['operation'] == 'remove':
             print('   Completed before removal:', event['complete_before'])
+            print('   Captured planning disposition:', event['disposition'])
+            _human_planning_decision(event, indent='   Captured ')
             print('   Archived model request:', model_text(event['model_override']))
     if not result['history']:
         print('No managed completion, lifecycle, or progress-note events recorded.')
+    print('\nPlanning decision history (recorded append order; not completion evidence):')
+    for index, event in enumerate(result['planning_history'], 1):
+        change = event['changes'][result['task']]
+        print(f"  {index}. {event['kind']}: {change['before'] or 'not yet created'} -> {change['after']}")
+        print('     Reason:', diagnostic_text(event['reason']) if event['reason'] is not None else 'not recorded')
+        print('     Operation:', event['operation_id'], 'at', event['recorded_at'],
+              '; provenance:', event['head'] or event.get('provenance', 'no-git'))
+        if not event.get('applied', True):
+            print('     Unchanged batch participant; does not replace the applicable decision.')
+    if not result['planning_history']:
+        print('  None recorded; historical planning reasons and provenance remain unknown.')
     if result.get('deferral_history'):
         print('\nDeferral history (recorded scheduling order; not a merged lifecycle timeline):')
         for event in result['deferral_history']:
             record = event['record']
             lifetime = record_label(record)
-            print(f"  {event['operation']} — {event['recorded_at']}; {lifetime}; {record['reason']}")
+            print(f"  {event['operation']} — {event['recorded_at']}; {lifetime}; {diagnostic_text(record['reason'])}")
             print('    Recorded at:', event['head'] or 'without Git history')
             for old in record['history']:
                 prior = record_label(old)
-                print(f"    Prior rationale ({prior}): {old['reason']}")
+                print(f"    Prior rationale ({prior}): {diagnostic_text(old['reason'])}")
     if result.get('retained_deferral'):
         record = result['retained_deferral']
         print('\nRetained deferral record (may be historical):')
-        print(json.dumps(record, indent=2, ensure_ascii=False))
+        print(json.dumps(record, indent=2, ensure_ascii=True))
     if result['journal_context'].strip():
         print('\nRetained journal section context (not independently verified):')
-        print(result['journal_context'].rstrip('\r\n'))
+        print(display_diff(result['journal_context'].rstrip('\r\n')))
 
 
 def _human_impact(result):
     print('Reopen impact for', result['task'])
+    if 'disposition' in result:
+        print('Planning disposition:', result['disposition'])
+        if 'state' in result:
+            print('Lifecycle:', result['state'])
+        _human_planning_decision(result)
     print('Model request:', model_text(result['model_override']))
     for row in result['affected']:
-        print(f"  {row['task']} — {row['title']} ({'direct' if row['direct'] else 'transitive'})" + model_indicator(row['model_override']))
+        axes = '; disposition ' + row['disposition'] if 'disposition' in row else ''
+        if 'state' in row:
+            axes += '; lifecycle ' + row['state']
+        print(f"  {row['task']} — {diagnostic_text(row['title'])} ({'direct' if row['direct'] else 'transitive'}{axes})" + model_indicator(row['model_override']))
         for edge in row['path']:
             via = ' via joint member ' + edge['member'] if edge['member'] != edge['task'] else ''
             print(f"    {edge['task']} depends on {edge['prerequisite']} ({', '.join(edge['kinds'])}){via}")
@@ -548,7 +607,7 @@ def _human_plan(result):
     _human_off_plan(result)
     print('\nRecommended next work (advisory; later rows assume earlier completions):')
     for index, row in enumerate(result['forecast'], 1):
-        label = ' + '.join(f'{ident} — {title}' for ident, title in zip(row['tasks'], row['titles']))
+        label = ' + '.join(f'{ident} — {diagnostic_text(title)}' for ident, title in zip(row['tasks'], row['titles']))
         availability = 'ready now' if row['ready_now'] else 'after prior forecast work'
         if row['fallback']:
             availability = f'still deferred; {wait_label(row)}'
@@ -561,7 +620,7 @@ def _human_plan(result):
         print('Forecast status:', result['after_forecast'])
     print('\nDeferrals:')
     for row in result['deferred']:
-        print(f'{row["task"]}: {row["reason"]} ({wait_label(row)}; {row["state"]})')
+        print(f'{row["task"]}: {diagnostic_text(row["reason"])} ({wait_label(row)}; {row["state"]})')
         if row['history_note']:
             print(row['history_note'])
     if not result['deferred']:
@@ -571,13 +630,17 @@ def _human_plan(result):
 def _human_context(result):
     print('Canonical catalogue:', result['catalogue'])
     print(f'Work unit: {result["unit"]}; requested task: {result["task"]}')
+    print('Planning disposition:', result['disposition'])
+    _human_planning_decision(result)
     print('Unit model requests:', unit_model_text(result['unit_model']))
     if result['current']:
         print('Current:', result['current']['task'])
     if result['group_context']:
-        print('\n' + result['group_context'])
+        print('\n' + display_diff(result['group_context']))
     for member in result['members']:
-        print('\n' + display_definition(member['definition']))
+        print('\n' + display_diff(display_definition(member['definition'])))
+        print('Planning disposition:', member['disposition'], '; lifecycle:', 'done' if member['complete'] else 'pending')
+        _human_planning_decision(member)
         print('Model request:', model_text(member['model_override']))
         print('\nPrerequisite status for', member['task'] + ':')
         for dependency in member['dependencies']:
@@ -589,10 +652,10 @@ def _human_context(result):
             print('Optional work: excluded from default selection.')
     print('\nOutstanding work-unit prerequisites:', ', '.join(x['task'] for x in result['blockers']) or 'none')
     for entry in result['deferrals']:
-        print(f'Deferral {entry["task"]}: {entry["reason"]} ({wait_label(entry)}; {entry["state"]})')
+        print(f'Deferral {entry["task"]}: {diagnostic_text(entry["reason"])} ({wait_label(entry)}; {entry["state"]})')
     print('\nLinked documents (relative to the catalogue):')
     for link in result['documents']:
-        print(f'- {link["label"]}: {link["target"]}')
+        print(f'- {diagnostic_text(link["label"])}: {diagnostic_text(link["target"])}')
     if not result['documents']:
         print('None.')
 
@@ -606,14 +669,15 @@ def _human_sequence(result):
             print(('Would remove' if row['dry_run'] else 'Removed') + ' sequence ' + row['sequence'] +
                   '; task definitions, explicit dependencies, and completion journal retained.')
             continue
-        print(f"{row['sequence']} — {row['title']} ({row['done']}/{row['total']} done; {row['status']})")
+        print(f"{row['sequence']} — {diagnostic_text(row['title'])} ({row['done']}/{row['total']} done; {row['status']})")
+        _human_disposition_counts(row)
         if row['description']:
-            print(row['description'])
+            print(display_diff(row['description']))
         if row.get('closure'):
             gate = row['closure']
             print(f"  Closing gate: {gate['gate']}; {'closed' if gate['closed'] else 'pending'}; commentary: status {gate['history_task']} --history")
         for number, member in enumerate(row['members'], 1):
-            print(f"  {number}. {member['task']} — {member['title']} [{member['status']}]" + model_indicator(member['model_override']))
+            print(f"  {number}. {member['task']} — {diagnostic_text(member['title'])} [{member['state']}; disposition {member['disposition']}; {member['status']}]" + model_indicator(member['model_override']))
 
 
 def _human_preview(result):
@@ -699,7 +763,7 @@ def _run(argv=None, *, parser=None):
         parser.error('remove --sequence takes one sequence ID and does not accept --allow-done')
     inventory_view = command == 'status' and (args.all or any(
         getattr(args, name) is not None for name in
-        ('search', 'state', 'group', 'label', 'model_provider', 'has_model', 'min_priority', 'max_priority', 'sort', 'limit', 'offset')))
+        ('search', 'state', 'disposition', 'parent', 'group', 'label', 'model_provider', 'has_model', 'min_priority', 'max_priority', 'sort', 'limit', 'offset')))
     if inventory_view and (args.task or sequence or args.context or args.history or args.impact or args.dependencies or args.tree):
         parser.error('inventory filters/--all cannot be combined with a task ID, --sequence, or an item view')
     if command == 'status' and args.history and (not args.task or sequence):
@@ -830,6 +894,7 @@ def _run(argv=None, *, parser=None):
             if command == 'status':
                 result = (tracker.sequence_status(args.task) if sequence else
                           tracker.inventory(search=args.search, states=args.state or [], groups=args.group or [], labels=args.label or [],
+                                            dispositions=args.disposition or [], parents=args.parent or [],
                                             providers=args.model_provider or [], has_model=args.has_model,
                                             min_priority=args.min_priority, max_priority=args.max_priority,
                                             sort=args.sort or 'catalogue', limit=args.limit,

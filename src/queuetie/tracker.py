@@ -1,5 +1,6 @@
 """Validated task snapshots and advisory dependency/deferral planning."""
 from __future__ import annotations
+from copy import deepcopy
 from datetime import date
 from . import clock
 from pathlib import Path
@@ -346,9 +347,14 @@ class Tracker:
 
     def _task_detail(self, ident):
         require(ident in self.tasks, f'unknown task {ident}', code='unknown_identity')
+        from .disposition_inspection import inspection_planning
+        from .inventory import eligibility_fields
         task = self.tasks[ident]
-        return {'task': ident, 'title': task.title, 'complete': task.done,
+        result = {'task': ident, 'title': task.title, 'complete': task.done,
                 'disposition': task.disposition,
+                **inspection_planning(self, ident),
+                'delivery_membership': self.delivery_membership(ident),
+                'metadata': deepcopy(task.metadata),
                 'enabled': self.enabled(ident), 'priority': task.metadata['priority'],
                 'model_override': task.model_override,
                 'parent': task.parent, 'children': list(self.children[ident]), 'depth': self.depths[ident],
@@ -357,11 +363,39 @@ class Tracker:
                                  for target, kinds in self.edges[ident].items()],
                 'blockers': self.blockers(task.key),
                 'deferrals': self.unit_deferrals(task.key)}
+        result.update(eligibility_fields(self, ident, detail=result))
+        return result
+
+    def delivery_membership(self, ident):
+        """Detached effective delivery scope, independent of numeric organization.
+
+        The small index belongs only to this captured snapshot. Cache bindings
+        also tolerate internal staged clones replacing their task/sequence maps.
+        No authority or derived data is written to task-state.json.
+        """
+        if ident not in self.tasks or not self.planned(ident):
+            return {'group_gates': [], 'sequence': None}
+        cached = getattr(self, '_inspection_delivery', None)
+        if cached is None or cached[0] is not self.tasks or cached[1] is not self.sequences:
+            groups, sequences = {}, {}
+            for task in self.tasks.values():
+                if task.gate:
+                    groups.setdefault(task.group, []).append(task.id)
+            for name, sequence in self.sequences.items():
+                for position, task_id in enumerate(sequence.items):
+                    sequences[task_id] = {'sequence': name, 'position': position}
+            cached = self._inspection_delivery = (self.tasks, self.sequences, groups, sequences)
+        task = self.tasks[ident]
+        return {'group_gates': list(cached[2].get(task.group, ())) if not task.gate else [],
+                'sequence': deepcopy(cached[3].get(ident))}
 
     def _task_context(self, ident):
         require(ident in self.tasks, f'unknown task {ident}', code='unknown_identity')
+        from .disposition_inspection import inspection_planning
+        from .inventory import item_record
         task = self.tasks[ident]
-        members = [{**self._task_detail(member), 'definition': self.tasks[member].body}
+        detail = item_record(self, ident)
+        members = [{**item_record(self, member), 'definition': self.tasks[member].body}
                    for member in self.units[task.key]]
         # Include the owning group's introduction, but do not recursively dump
         # prerequisite task bodies or every document those bodies reference.
@@ -381,8 +415,9 @@ class Tracker:
             epoch = {'sequence': sequence.id, 'title': sequence.title, 'description': sequence.description,
                      'items': list(sequence.items), 'gate': None if gate is None else
                      {'task': gate.id, 'description': gate.description, 'closed': gate.done,
+                      'disposition': gate.disposition, **inspection_planning(self, gate.id),
                       'model_override': gate.model_override}}
-        return {'task': ident, 'head': self.head, 'catalogue': str(self.config.tasks),
+        return {**detail, 'task': ident, 'head': self.head, 'catalogue': str(self.config.tasks),
                 'model_override': task.model_override,
                 'parent': task.parent, 'children': list(self.children[ident]), 'depth': self.depths[ident],
                 'sequence_context': epoch, 'unit_model': self.unit_model(task.key),
@@ -403,17 +438,21 @@ class Tracker:
         """Inspect named ordering, without modifying state or selecting any work."""
         if ident is None:
             return {'sequences': [self.sequence_status(key) for key in self.sequences]}
+        from .disposition_inspection import inspection_planning
+        from .inventory import count_dispositions
         require(ident in self.sequences, f'unknown sequence {ident}', code='unknown_identity')
         sequence = self.sequences[ident]
         members = [self.status(item) for item in sequence.items]
         pending = [member for member in members if not member['complete']]
         gate = sequence.items[-1] if sequence.items and self.tasks[sequence.items[-1]].gate else None
         closure = None if gate is None else {'gate': gate, 'closed': gate in self.done,
+            'disposition': self.tasks[gate].disposition, **inspection_planning(self, gate),
             'ready': gate not in self.done and not self.blockers(self.tasks[gate].key),
             'history_task': gate}
         return {'closure': closure, 'sequence': ident, 'title': sequence.title, 'description': sequence.description,
                 'items': list(sequence.items), 'members': members,
                 'total': len(members), 'done': len(members) - len(pending),
+                'disposition_counts': count_dispositions(self.tasks[i] for i in sequence.items),
                 'pending': len(pending), 'next': pending[0]['task'] if pending else None,
                 'status': 'empty' if not members else pending[0]['status'] if pending else 'done'}
 
@@ -446,11 +485,12 @@ class Tracker:
         from .hierarchy import tree_status
         return tree_status(self, root)
 
-    def inventory(self, *, search=None, states=(), groups=(), labels=(), providers=(), has_model=None, min_priority=None,
+    def inventory(self, *, search=None, states=(), dispositions=(), parents=(), groups=(), labels=(), providers=(), has_model=None, min_priority=None,
                   max_priority=None, sort='catalogue', limit=None, offset=0):
         """Inspect every live and archived identity without changing the forecast."""
         from .inventory import inventory
-        return inventory(self, search=search, states=states, groups=groups, labels=labels,
+        return inventory(self, search=search, states=states, dispositions=dispositions, parents=parents,
+                         groups=groups, labels=labels,
                          providers=providers, has_model=has_model,
                          min_priority=min_priority, max_priority=max_priority,
                          sort=sort, limit=limit, offset=offset)

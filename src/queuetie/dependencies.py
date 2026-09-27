@@ -11,6 +11,7 @@ def _eligibility(tracker, key, done):
     enabled = tracker.enabled(tracker.units[key][0])
     ready = tracker.planned(tracker.units[key][0]) and bool(members) and not blockers
     return {'unit': key, 'tasks': members, 'blockers': blockers, 'deferrals': deferrals,
+            'disposition': tracker.tasks[tracker.units[key][0]].disposition,
             'enabled': enabled, 'prerequisite_ready': ready,
             'selectable': ready and enabled and not any(d['state'] == 'deferred' for d in deferrals)}
 
@@ -90,6 +91,8 @@ def dependency_status(tracker, ident):
         old, new = before[candidate.key], after[candidate.key]
         report['dependants'].append({
             'task': owner, 'title': candidate.title, 'state': row['state'], 'status': row['status'],
+            'disposition': candidate.disposition, 'planning_decision': row['planning_decision'],
+            'delivery_membership': row['delivery_membership'], 'complete': candidate.done,
             'model_override': candidate.model_override,
             'unit': candidate.key, 'optional': row['optional'], 'enabled': row['enabled'],
             'direct': len(paths[owner]) == 1, 'path': paths[owner],

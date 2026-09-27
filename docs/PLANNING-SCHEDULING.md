@@ -98,13 +98,14 @@ Forecast `pending_tasks` counts unfinished authorized planned tasks.
 groups, and `optional_excluded_pending` is the difference. Ordinary overview
 lifecycle pending/done counts remain separate. Off-plan trackers include
 `review_count` and `rejected_count` for their live identities; those are never
-treated as completed implementation. Existing all-planned report shapes, sorting
-and empty/completed outcomes remain unchanged.
+treated as completed implementation. Existing all-planned forecast shapes,
+sorting and empty/completed outcomes remain unchanged. Inspection reports gain
+the additive fields documented by task 24.05.
 
-Minimal status eligibility reports use `unplanned` or `rejected` and
-`selectable: false`. Task 24.05 owns comprehensive disposition filters,
-pagination, counts and historical report integration; this increment supplies
-the output needed to keep current scheduling and empty queues truthful.
+Status eligibility reports use `unplanned` or `rejected` and
+`selectable: false`. Task 24.05 supplies [comprehensive inspections](PLANNING-INSPECTIONS.md),
+including disposition filters, pagination, counts and captured history. Those
+inspection additions do not feed into the scheduling algorithm.
 
 ## Legacy captured state and current decisions
 

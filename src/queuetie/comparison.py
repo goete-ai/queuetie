@@ -66,7 +66,7 @@ def compare_catalogues(local, path):
             sequence_changes.append({'sequence': ident, 'local': left, 'incoming': right})
     local_order = [ident for ident in local.tasks if ident in incoming.tasks]
     incoming_order = [ident for ident in incoming.tasks if ident in local.tasks]
-    return {
+    result = {
         'only_local': sorted(local.tasks.keys() - incoming.tasks.keys()),
         'only_incoming': sorted(incoming.tasks.keys() - local.tasks.keys()),
         'state_changes': [{'task': ident, 'local_complete': local.tasks[ident].done,
@@ -79,3 +79,36 @@ def compare_catalogues(local, path):
         'task_order_changes': [{'local': local_order, 'incoming': incoming_order}] if local_order != incoming_order else [],
         'sequence_changes': sequence_changes,
     }
+    # Keep the established change-only result contract: every value remains
+    # empty for equivalent catalogues, including absent versus explicit planned.
+    # These are captured definitions, not the incoming project's decision log.
+    result['disposition_changes'] = [
+        {'task': ident, 'local_disposition': local.tasks[ident].disposition,
+         'incoming_disposition': incoming.tasks[ident].disposition,
+         'local_complete': local.tasks[ident].done, 'incoming_complete': incoming.tasks[ident].done}
+        for ident in shared if local.tasks[ident].disposition != incoming.tasks[ident].disposition]
+    changed = (set(result['only_local']) | set(result['only_incoming']) |
+               set(result['definition_changes']) | {row['task'] for row in result['state_changes']} |
+               {row['task'] for row in metadata_changes})
+
+    def task_definition(tracker, ident):
+        task = tracker.tasks.get(ident)
+        return (None if task is None else
+                dict(title=task.title, description=task.description, complete=task.done,
+                     disposition=task.disposition, metadata=deepcopy(task.metadata)))
+
+    result['item_changes'] = [dict(task=ident, local=task_definition(local, ident),
+                                  incoming=task_definition(incoming, ident),
+                                  comparison_basis='catalogue-definitions', decision_history_compared=False)
+                              for ident in sorted(changed)]
+
+    def disposition_counts(tracker):
+        counts = dict(planned=0, unplanned=0, rejected=0)
+        for task in tracker.tasks.values():
+            counts[task.disposition] += 1
+        return counts
+
+    left_counts, right_counts = disposition_counts(local), disposition_counts(incoming)
+    result['disposition_count_changes'] = ([] if left_counts == right_counts else
+                                            [dict(local=left_counts, incoming=right_counts)])
+    return result

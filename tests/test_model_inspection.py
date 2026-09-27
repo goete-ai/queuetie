@@ -246,7 +246,7 @@ class ModelFilterTests(ModelInspectionCase):
         self.assertEqual([r['task'] for r in rows[:2]],['01.01','01.10'])
         # Retain the independent eager row-first algorithm as an oracle for
         # combined provider/presence and historical filters, not just counts.
-        from inventory_reference import reference_inventory
+        from inspection_inventory_reference import reference_inventory
         for sort in ('catalogue','id','priority','title'):
             for filters in ({'has_model':True},{'has_model':False},{'providers':['example','other']},
                             {'providers':['example'],'states':['removed']},

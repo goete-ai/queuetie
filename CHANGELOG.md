@@ -1,5 +1,25 @@
 # Changelog
 
+## Task 24.05 — planning inspections and decision inventories (0.20.1 development snapshot)
+
+- Expose planning disposition independently from lifecycle, blocking, optional
+  authorization and current delivery membership in task, context, tree, sequence
+  and dependency inspections. Preserve raw metadata and organizational identity.
+- Add repeatable disposition and direct-parent inventory filters, composed with
+  labels, provider identifiers and existing filters. Preserve deterministic
+  ordering, detached rows and full live/archive counts before pagination.
+- Show all three live disposition counts and persistent unplanned review in
+  normal overviews and generated pending views, with a separate discoverable
+  rejected-decision register. Off-plan records never enter delivery projections.
+- Expose retained decision reasons, amendments and reconsideration history with
+  actual provenance; distinguish captured historical state from unknown state
+  without projecting present values into old events.
+- Extend semantic comparison with disposition-bearing definition differences
+  while preserving empty comparison and exit-status semantics.
+- Add source, wrapper, installed-wheel, historical, composed-filter and rendering
+  regression coverage. Foundation qualification remains 24.06/G24.1 and public
+  authoring remains sequences 26/27. Version stays 0.20.1.
+
 ## Task 24.04 — planned implementation scope (0.20.1 development snapshot)
 
 - Exclude unplanned and rejected identities from forecasts, ready units, current

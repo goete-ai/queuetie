@@ -2406,7 +2406,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-24-05"></a>
 
-- [ ] **24.05 — Expose planning and decision state consistently in inspections and history**
+- [x] **24.05 — Expose planning and decision state consistently in inspections and history**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

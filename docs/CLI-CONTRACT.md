@@ -184,7 +184,8 @@ returns `selection_status: "no-planned-work"`, `status: "no-planned-work"`,
 exactly `no_task\n`; this token is not proof that retained features were delivered.
 Default status and generated pending views retain separate review/rejection
 identities. `plan --ready --json` retains its existing list shape with planned
-units only; comprehensive inspection/filter integration remains 24.05.
+units only. Task 24.05 adds the [inspection fields and filters](PLANNING-INSPECTIONS.md)
+without adding prose or review IDs to implementation ID streams.
 
 Blocked work has error code `unmet_prerequisites`; an active deferral or another
 active work unit has `conflict`. `error.details.selection_status` is respectively
@@ -215,6 +216,25 @@ recursive JSON structure. Parent-cycle errors retain `invalid_data` with
 `details.relationship: "parent"` and a closed `details.cycle` witness. Invalid
 parent references supplied for writes report `unknown_identity`; orphaning
 removal reports `conflict`, not `unmet_prerequisites`. See [parentage](HIERARCHY.md).
+
+## Planning inspections (24.05)
+
+`status --disposition planned|unplanned|rejected` and `status --parent ID` are
+repeatable inventory filters. Values within one category form a union; categories
+compose with AND, including lifecycle, labels and stored model providers. Parent
+aliases resolve to canonical live/removed identities and match direct captured
+parent relationships. Inventory selection still includes removed rows unless a
+lifecycle filter excludes them.
+
+Task, context, tree, sequence-member, dependency and reopen-impact inspections
+expose disposition independently from completion and eligibility, with compact
+actual `planning_decision` evidence and effective `delivery_membership` where
+applicable. History preserves full events and captured removal state; unknown
+past state is not filled from the current task. Three-value live and removed
+disposition count maps remain complete before filtering/page slicing, with
+separate matched maps. All additions use the existing version-1 envelope.
+See [planning inspections](PLANNING-INSPECTIONS.md) for exact fields, scopes,
+comparison semantics and safe reason rendering.
 
 ## Atomic model authoring (13.03)
 

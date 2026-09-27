@@ -2296,3 +2296,101 @@ unexecuted platform gates remain independently tracked. Package version stays
 0.20.1, and the self-tracker schema remains unchanged.
 <!-- /task-completion: 24.04 cycle=985eeee442624d9fb0d1018467cb3f31 a47b640de3a47d96b7d8350894d7251a684c349c4b518681a850bb7feb4c5667 -->
 
+<a id="todo-24-05"></a>
+## 24.05 — Expose planning and decision state consistently in inspections and history
+
+### Completion recorded 2026-09-27T08:58:41+00:00
+
+Canonical task: [24.05](TASKS.md#todo-24-05). Recorded without Git history.
+
+<!-- task-completion: 24.05 cycle=e847f18c18b24833b824f5e99e5a0c77 562efb175a5df771e470014951fce18cf2f695708508c09b7885b10345d2e1aa -->
+Implemented consistent planning and decision inspections for task 24.05.
+
+Task, context, dependency, impact, tree, sequence, overview, comparison and
+historical reports now expose planning disposition independently of completion,
+blocking, deferral and retirement. Stable count maps explicitly retain planned,
+unplanned and rejected keys, including zeros. Current delivery membership is
+reported separately from numeric group, organizational parent and retained raw
+metadata. Off-plan or removed identities do not acquire delivery obligations.
+
+Inventory accepts repeatable disposition and direct-parent filters, composed
+with existing lifecycle, label, provider, search and priority filters. Repeated
+values within a category mean OR; independent categories mean AND. Canonical
+parent aliases, archived parents, deterministic ordering, complete counts before
+pagination, empty pages and detached nested results are covered. Filtering raw
+provider identifiers does not load providers or persist validation state.
+
+Normal overview and generated pending views display all three live disposition
+counts. Unplanned review and rejected decisions remain separately discoverable;
+rejection does not become outstanding implementation or unplanned review. Human
+reasons and titles safely render Unicode, control characters and markup. Current
+implementation forecasts and ID-only streams retain the planned-only rules.
+
+Inspection decisions project the actual latest applicable retained event for the
+addressed identity. Mixed no-op participants do not inherit a batch reason;
+explicit amendments retain earlier rationale in history. Full planning history
+remains separate from completion evidence. Removed history uses its archived
+definition and decision at the captured lifecycle position. Later transitions
+cannot rewrite that capture. Uncaptured historical values remain unknown instead
+of borrowing current disposition; legacy captured definitions retain their
+documented planned default. Comparison reports actual catalogue differences
+without importing or inventing another project's decision history.
+
+## Verification
+
+- The final independent full-source run passed all 2,833 discovered tests across
+  158 modules in 469.380 seconds. It recorded zero failures, errors, skips,
+  expected failures or unexpected successes. Every discovered case executed
+  exactly once, and all module and outer processes exited successfully.
+- The inventory retains all 2,795 inherited test identities and adds 38 tests in
+  five inspection modules. Source, tests and documentation remained unchanged
+  throughout the final run. QUALIFICATION.json passed at
+  2026-09-27T08:56:39.954866+00:00, before this native completion, and binds actual
+  reports, process logs, baseline reuse and qualified input manifests.
+- The original complete attempt is retained as failed: six fault-injection
+  subtests of one inherited recovery method expected restoring a completed item
+  to leave the live planned count at zero. The corrected expectation independently
+  replaces exactly one literal count line with one planned item, preserves full
+  TODO byte equality and all completion/DONE checks, and adds both interruption
+  sides of the fourth publication stage. Its eight-method module and the entire
+  suite passed in the final independent run. No original outcome was relabelled
+  or combined into the final passing result.
+- The exact correction between full attempts changes only that test file;
+  implementation, documentation and every other test retain identical bytes and
+  modes. The original 479 receipt/log files remain hash-indexed and unchanged.
+- New coverage includes mixed inventories, no planned tasks, all rejected tasks,
+  composed labels/providers/parents, full counts and pagination, removed and
+  historical records, captured snapshots, amendments, safe reason rendering,
+  raw metadata, detached read-only results and unchanged ID-only output.
+- The complete suite passed source, fresh/reused wrapper and installed-package
+  workflows. The inspection scenario also passed under an isolated wheel built
+  from the source distribution, checking actual API and interpreter origins.
+  Existing ordinary, transition, scheduling, publication/recovery and provider
+  coverage remains part of the complete run.
+- Actual execution used Linux x86-64, CPython 3.12.14 and Bash 5.2.21. Real kernel
+  permission denials and offline controls passed. No additional operating-system
+  or interpreter matrix, live provider execution or external service access is
+  claimed.
+
+## Evidence and scope
+
+The authoritative source gate is verification/task-24.05/QUALIFICATION.json.
+Its source-final reports, all module/process logs, input manifests, baseline
+reuse, original failed attempt, exact correction proof, runtime controls and
+actual development records are retained with this completion message. Native
+preview, completion and subsequent strict checks receive separate receipts.
+Exact ZIP verification follows native completion and checks fresh extraction,
+source identity, wrapper reuse, strict tracker checks and ordinary, transition,
+scheduling and inspection workflows; it does not claim another full suite.
+
+Reviewed inherited schema expectations receive exact additive adaptations; the
+original inventory oracle remains unchanged. The installed-distribution test
+retains every inherited line and adds the inspection scenario. All other
+inherited tests, frozen fixtures, scripts and earlier evidence retain their
+bytes and modes. Existing completion histories and the DONE prefix are preserved.
+
+This completion closes only task 24.05. Foundation qualification 24.06, gate
+G24.1, later public authoring and unexecuted platform gates remain independently
+tracked. Package version remains 0.20.1 and the self-tracker schema is unchanged.
+<!-- /task-completion: 24.05 cycle=e847f18c18b24833b824f5e99e5a0c77 562efb175a5df771e470014951fce18cf2f695708508c09b7885b10345d2e1aa -->
+

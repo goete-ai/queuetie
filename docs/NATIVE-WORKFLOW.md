@@ -105,10 +105,15 @@ the project, without symlinks, hard-link aliases, ancestor collisions or `.git`
 components. Referenced introduction files must exist and be UTF-8 without NUL. No executable
 template, arbitrary hook or project-specific Python code is evaluated.
 
-Membership is deterministic: completed tasks appear in the completed view;
-incomplete optional tasks and still-deferred required joint units appear in the
-deferred view; other incomplete required tasks appear in the pending view even
-when blocked. Temporary `--include-optional` cannot relabel a generated file.
+Membership is deterministic: captured completed tasks appear in the completed
+view, with any off-plan disposition labeled independently. Incomplete planned
+optional tasks and still-deferred planned required joint units appear in the
+deferred view; other incomplete planned required tasks appear in the pending
+implementation view even when blocked. The pending document separately retains
+**Unplanned review**, rejected decisions and all three live disposition counts.
+Raw model requests and organizational links remain inspectable without creating
+delivery obligations. See [planning inspections](PLANNING-INSPECTIONS.md).
+Temporary `--include-optional` cannot relabel a generated file.
 Expiry follows the captured date/HEAD just like the native queue, so regenerate
 after advancing time/HEAD. Group headings follow sequence declaration order;
 task requirements and epoch descriptions are retained. Pending sequences retain

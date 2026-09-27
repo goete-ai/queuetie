@@ -132,7 +132,8 @@ class StrictSelectionTests(NativeCase):
         context = self.cli('status', 'legacy', '--context')['sequence_context']
         self.assertEqual(context, {'sequence': 'delivery', 'title': 'Delivery',
             'description': 'Shared scope.', 'items': ['01.01', 'G01.1'],
-            'gate': {'task': 'G01.1', 'description': 'Integration requirements.', 'closed': False, 'model_override': None}})
+            'gate': {'task': 'G01.1', 'description': 'Integration requirements.', 'closed': False, 'model_override': None,
+                     'disposition': 'planned', 'planning_decision': None}})
         self.add('02.01')
         self.assertIsNone(self.cli('status', '02.01', '--context')['sequence_context'])
 

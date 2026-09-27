@@ -20,7 +20,8 @@ def task_history(tracker, ident):
             reason=None, recorded_at=archive['removed_at'], head=archive['at_commit'],
             completion_counts=counts(journal, [ident]), archives={ident: archive}, source='archive')]
     buckets = {}
-    for event in transitions:
+    from .disposition_inspection import captured_planning, inspection_planning
+    for lifecycle_count, event in enumerate(transitions):
         # The captured completion position, not a wall-clock sort, orders the
         # transition. Same-second events and unknown legacy times remain stable.
         row = dict(operation=event['operation'], operation_id=event['operation_id'],
@@ -32,7 +33,9 @@ def task_history(tracker, ident):
             row.update(complete_before=old['complete'], disposition=captured.disposition,
                        archived_definition=old['block'],
                        archived_deferral=deepcopy(old['deferral']),
-                       model_override=captured.model_override)
+                       model_override=captured.model_override, metadata=deepcopy(captured.metadata))
+            row.update(captured_planning(tracker, ident, lifecycle_count=lifecycle_count,
+                                         disposition=captured.disposition))
         buckets.setdefault(event['completion_counts'][ident], []).append(row)
     history = list(buckets.get(0, []))
     for index, record in enumerate(records, 1):
@@ -44,9 +47,7 @@ def task_history(tracker, ident):
         history.extend(buckets.get(index, []))
     from .notes import merge_notes
     history = merge_notes(tracker.state, ident, history)
-    from .disposition_state import history_events, latest_decisions
-    planning_history = history_events(tracker.state, ident)
-    planning_decision = deepcopy(latest_decisions(tracker.state).get(ident))
+    planning = inspection_planning(tracker, ident, history=True)
     section = journal.sections.get(ident)
     context = ''
     if section:
@@ -61,8 +62,8 @@ def task_history(tracker, ident):
                 model_override=detail['model_override'], disposition=detail['disposition'],
                 complete=ident in tracker.done, archived_complete=detail['complete'] if archive is not None else None,
                 history=history, journal_context=context, journal=tracker.config.names['done'],
-                planning_history=planning_history, planning_decision=planning_decision,
+                **planning,
                 deferral_history=retained_history(tracker, ident),
                 retained_deferral=deepcopy(archive['deferral'] if archive else tracker.state['deferrals'].get(ident)),
-                ordering='Recorded completion order with lifecycle transitions and progress notes at captured positions; unknown times stay unknown.',
-                evidence_notice='Progress notes are observations, not completion evidence. Completion messages record caller-supplied evidence, not tests executed or certified by queuetie.')
+                ordering='Recorded completion order with lifecycle transitions and progress notes at captured positions; planning history uses durable append order and its recorded cycle context; unknown times stay unknown.',
+                evidence_notice='Progress notes and planning decisions are not completion evidence. Completion messages record caller-supplied evidence, not tests executed or certified by queuetie. Historical events without a captured definition do not acquire the current disposition.')

@@ -70,7 +70,18 @@ provenance are checked without optional vendor software. **G17.1** records the
 journal record completion; unexecuted platform gates and other provider sequences
 remain separate. No scheduling change or version bump is introduced.
 
-## Planning dispositions: transitions and scheduling
+## Planning dispositions: inspections, transitions and scheduling
+
+Task **24.05** adds consistent planning inspections, explicit live disposition
+counts, and separate review and rejection inventories. Use
+`status --disposition unplanned --state pending` for pending live review work and
+`status --disposition rejected --state pending` for pending live rejection decisions.
+Repeat disposition values for OR; combine them with labels, model providers,
+direct parents and existing filters using AND. Full counts precede pagination.
+Task, context, tree, sequence, dependency, comparison and history reports retain
+planning commitment separately from completion and execution eligibility.
+Captured history keeps its own provenance and prior reasons. See the
+[inspection guide](docs/PLANNING-INSPECTIONS.md).
 
 Task **24.04** makes execution eligibility and effective delivery scope depend
 on planned commitment. Unplanned and rejected tasks stay out of forecasts,
@@ -97,8 +108,8 @@ metadata. Effective graph validation keeps dormant relationships and validates
 the combined proposed delivery scope across supported state schemas.
 
 Public disposition commands and direct off-plan creation remain sequences 26/27.
-Comprehensive review/rejection views, filters and historical report integration
-remain **24.05**. Package version remains **0.20.1**.
+Foundation qualification remains **24.06** and **G24.1**. Package version remains
+**0.20.1**.
 
 ## Native model overrides and provider development
 
@@ -573,13 +584,20 @@ queuetie status --all                         # Every live and archived identity
 queuetie status --search "focus repaint"       # Literal title/description search.
 queuetie status --state pending --group 03 --sort priority
 queuetie status --state done --state removed --limit 10 --offset 0 --json
+queuetie status --disposition unplanned --state pending --limit 10 --json
+queuetie status --disposition rejected --state pending
+queuetie status --disposition unplanned --label design --parent 03.01
 queuetie status 03.01 --dependencies           # What blocks it, and what it would unblock.
 ```
 
 Inspection includes optional work without enabling it. Lifecycle state (`pending`,
 `done`, `removed`) is separate from eligibility (`ready`, `blocked`, `active`,
-`deferred`, `excluded`). Filters combine with AND; repeated states or groups form
-unions. Search is Unicode-normalized and case-insensitive, not a regular expression.
+`deferred`, `excluded`) and planning disposition (`planned`, `unplanned`,
+`rejected`). Off-plan status labels are `unplanned` and `rejected`; they do not
+claim completion or removal. Filters combine with AND; repeated values within a
+category form unions. `--parent` matches direct organizational children and
+accepts canonical IDs or recorded aliases. Search is Unicode-normalized and
+case-insensitive, not a regular expression.
 JSON reports full totals, matched/displayed counts and `next_offset`. Priority
 bounds, four stable sort choices and explicit limit/offset allow small subsets
 without a query language or new command verbs.

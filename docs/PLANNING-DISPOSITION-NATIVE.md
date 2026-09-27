@@ -73,8 +73,9 @@ stored values without changing scheduling. Task 24.03 subsequently added decisio
 events, consistency and explicit gate/unit reconciliation. Task 24.04 now excludes
 off-plan items from implementation and effective delivery scope, while preserving
 legacy captured evidence. `edit` has no disposition field and cannot bypass the
-transition API. Full filters, summaries and review/decision inventories belong
-to 24.05; public workflow sequences retain their original obligations.
+transition API. Task 24.05 adds [full inspections](PLANNING-INSPECTIONS.md),
+summaries and separate review/decision inventories; public workflow sequences
+retain their original obligations.
 
 ## Maintained verification
 

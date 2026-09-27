@@ -43,8 +43,23 @@ class DispositionRevisionTests(ProductCase):
                 result=self.compare(Tracker(self.root),new)
                 expected=[] if old==new else [{'task':'01.01','fields':{'disposition':{'local':old,'incoming':new}}}]
                 self.assertEqual(result['metadata_changes'],expected)
-                for key,value in result.items():
-                    if key!='metadata_changes': self.assertEqual(value,[],key)
+                for key in ('only_local', 'only_incoming', 'state_changes', 'definition_changes',
+                            'task_order_changes', 'sequence_changes'):
+                    self.assertEqual(result[key], [], key)
+                self.assertEqual(result['disposition_changes'], [] if old == new else [
+                    {'task': '01.01', 'local_disposition': old, 'incoming_disposition': new,
+                     'local_complete': False, 'incoming_complete': False}])
+                self.assertEqual([row['task'] for row in result['item_changes']], [] if old == new else ['01.01'])
+                if old != new:
+                    row, = result['item_changes']
+                    self.assertEqual((row['local']['disposition'], row['incoming']['disposition']), (old, new))
+                    self.assertFalse(row['decision_history_compared'])
+                left_counts = {'planned': 1, 'unplanned': 0, 'rejected': 0}
+                right_counts = dict(left_counts)
+                left_counts[old] += 1
+                right_counts[new] += 1
+                self.assertEqual(result['disposition_count_changes'], [] if old == new else [
+                    {'local': left_counts, 'incoming': right_counts}])
 
     def test_missing_to_offplan_uses_planned_not_null_or_empty_list(self):
         result=self.compare(create(self.root,value=None),'rejected')

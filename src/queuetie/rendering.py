@@ -1,11 +1,30 @@
 """Derived TODO rendering; canonical definitions and DONE notes are not regenerated."""
 
 from .deferrals import wait_label
-from .model_presentation import model_indicator, model_request_line, unit_model_indicator
+from .model_presentation import (model_indicator, model_request_line, unit_model_indicator,
+                                 diagnostic_text, markdown_code)
+
+
+def planning_counts(tracker):
+    from .inventory import count_dispositions
+    return count_dispositions(tracker.tasks.values())
+
+
+def planning_reason_line(tracker, ident):
+    """Render exact decision text safely without asserting unknown provenance."""
+    from .disposition_inspection import inspection_planning
+    decision = inspection_planning(tracker, ident)['planning_decision']
+    if decision is None:
+        return 'Planning reason/provenance: unknown; no recorded planning decision.'
+    reason = 'not recorded' if decision['reason'] is None else markdown_code(diagnostic_text(decision['reason']))
+    return ('Planning reason: ' + reason + '. Recorded decision ' + decision['operation_id'] +
+            ' at ' + decision['recorded_at'] + '; provenance: ' +
+            (decision['head'] or decision['provenance']) + '. Not completion evidence.')
 
 
 def render_todo(self, count=None):
     result = self.plan(count)
+    counts = planning_counts(self)
     catalogue_link = self.config.link('tasks', 'todo')
     done_link = self.config.link('done', 'todo')
     def indicator(task):
@@ -19,6 +38,8 @@ def render_todo(self, count=None):
              'Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.', '',
              f'**Remaining required tasks:** {sum(not t.done and self.planned(t.id) and t.group not in self.optional_groups for t in self.tasks.values())}.',
              f'**Excluded optional tasks:** {result["optional_excluded_pending"]}.',
+             f'**Planning dispositions (live):** {counts["planned"]} planned; {counts["unplanned"]} unplanned; {counts["rejected"]} rejected.',
+             f'**Planned pending tasks:** {result["total_pending_tasks"]}.',
              'This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.', '']
     if result['current']:
         current = result['current']; ident = current['task']
@@ -81,7 +102,10 @@ def render_todo(self, count=None):
                 if task.group in self.optional_groups:
                     label += '; optional'
                 indent, annotation = text_tree_layout(depth, task.parent)
-                lines.append(indent + f'- [{ident}]({catalogue_link}#{task.anchor}) — {task.title} ({label})' + annotation + indicator(task))
+                title = diagnostic_text(task.title)
+                if not self.planned(ident):
+                    title = markdown_code(title)
+                lines.append(indent + f'- [{ident}]({catalogue_link}#{task.anchor}) — {title} ({label})' + annotation + indicator(task))
     remaining = 'All remaining planned' if 'review_count' in result else 'All remaining'
     lines += ['', f'## {remaining} unsequenced tasks by group' if self.sequences else f'## {remaining} tasks by group', '',
               'The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.', '']
@@ -98,9 +122,11 @@ def render_todo(self, count=None):
             ('rejected', 'Rejected decisions', 'Retained decisions not to implement. Use `queuetie status ID --history` to inspect each identity and its history.'),
         ):
             tasks = [task for task in self.tasks.values() if task.disposition == disposition]
-            lines += ['', '## ' + title, '', f'Retained items: {len(tasks)}. ' + description, '']
+            lines += ['', '## ' + title, '', f'Retained items: {len(tasks)}. ' + description,
+                      f'Inventory: `queuetie status --disposition {disposition} --state pending --state done`.', '']
             for task in tasks:
-                lines.append(f'- [{task.id}]({catalogue_link}#{task.anchor}) — {task.title}' + indicator(task))
+                lines.append(f'- [{task.id}]({catalogue_link}#{task.anchor}) — ' + markdown_code(diagnostic_text(task.title)) + indicator(task))
+                lines.append('  ' + planning_reason_line(self, task.id))
             if not tasks:
                 lines.append('None.')
     requests = [task for task in self.tasks.values() if not task.done and task.model_override is not None]

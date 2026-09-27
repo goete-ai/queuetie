@@ -494,6 +494,11 @@
       "task": "24.04",
       "reason": "Implement task 24.04: planned-only scheduling, effective delivery scope, preserved legacy evidence and all-planned behavior.",
       "at_commit": null
+    },
+    {
+      "task": "24.05",
+      "reason": "Implement task 24.05: consistent planning inspections, review and decision inventories, captured history, filters and verified package views.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1374,6 +1379,14 @@
         "recorded_at": "2026-09-27T07:31:48+00:00",
         "head": null
       }
+    ],
+    "24.05": [
+      {
+        "cycle": "e847f18c18b24833b824f5e99e5a0c77",
+        "digest": "562efb175a5df771e470014951fce18cf2f695708508c09b7885b10345d2e1aa",
+        "recorded_at": "2026-09-27T08:58:41+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -2226,6 +2239,18 @@
       "digest": "8a7c9fb6f7e952ac6b3157725d4ca351a168b108d16c7eda6a37f778d414852c",
       "request_id": null,
       "recorded_at": "2026-09-27T07:11:12+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "a2a6678cb324454a8d69fa864381bdb7",
+      "task": "24.05",
+      "message": "Started 24.05 from the checksum-verified 24.04 ZIP. Implementing disposition-aware inspections, separate review and rejection inventories, composed filters and truthful captured history; full regression and exact ZIP qualification precede completion.\n",
+      "digest": "4ba3a19fa1bceab84b2130b2d0f200a6d2def5fb35edee1366547b899b3b1567",
+      "request_id": null,
+      "recorded_at": "2026-09-27T08:17:41+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

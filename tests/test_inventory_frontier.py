@@ -12,7 +12,7 @@ from queuetie.operations import initialize, add_task, edit_task, done_task, chan
 from queuetie.removal import remove_tasks
 from queuetie.tracker import Tracker
 from hardening_support import definition, staged
-from inventory_reference import reference_inventory
+from inspection_inventory_reference import reference_inventory
 
 
 class InventoryFrontierTests(unittest.TestCase):
