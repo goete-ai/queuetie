@@ -2456,7 +2456,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-25-01"></a>
 
-- [ ] **25.01 — Specify atomic sequence transfers and their associated actions**
+- [x] **25.01 — Specify atomic sequence transfers and their associated actions**
 
 <!-- task: {"requires": ["G24.1"], "after": [], "priority": 100, "unit": null} -->
 

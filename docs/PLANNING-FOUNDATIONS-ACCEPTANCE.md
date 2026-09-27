@@ -92,17 +92,20 @@ model metadata, without executing models:
   --model-scope all --single-model-units --json
 ```
 
-After separately checked native gate completion, inspect the delivered current
-source evidence using a fresh output filename:
+The G24.1 records above retain that gate's actual accepted execution. To inspect
+the delivered current source, which also includes task 25.01's transfer contract,
+use its complete suite evidence and a fresh output filename:
 
 ```sh
 python3 -B scripts/check_planning_foundations.py \
-  --suite verification/task-G24.1/source --allow-tracker-progress \
-  --output /tmp/queuetie-g24-1-foundations.json
+  --suite verification/task-25.01/source --allow-tracker-progress \
+  --output /tmp/queuetie-current-foundations.json
 ```
 
-The pre-completion source gate does not allow tracker changes. The final archive
-check allows named tracker files only and independently verifies their native
+Each pre-completion source gate disallows tracker changes. Its final archive
+check permits only independently verified native progress for that increment.
+The original G24.1 archive check allows named tracker files only and independently
+verifies their native
 meaning: one G24.1 completion, cleared current selection, the expected closed
 seven-member sequence, and unchanged earlier identities and evidence. Code,
 tests, fixtures, scripts, configuration, policy and qualified documentation must

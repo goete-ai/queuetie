@@ -2450,3 +2450,30 @@ This completion accepts only G24.1 and the planning-dispositions foundation sequ
 This message records passing source acceptance before native gate completion. Strict post-completion validation, final preservation review, ZIP creation and fresh-extraction verification follow, with actual receipts. The final archive proof is produced beside the immutable ZIP and does not claim another complete suite execution.
 <!-- /task-completion: G24.1 cycle=2eedef6585ea46a2a2d6d184ad6131e8 d22ec828fa14d34ebf824a7f2bc452e9f9690d9b42934b57341f381edfe448ed -->
 
+<a id="todo-25-01"></a>
+## 25.01 — Specify atomic sequence transfers and their associated actions
+
+### Completion recorded 2026-09-27T19:07:13+00:00
+
+Canonical task: [25.01](TASKS.md#todo-25-01). Recorded without Git history.
+
+<!-- task-completion: 25.01 cycle=50aade58f0fc410e8b145c3426edb249 e7e99890c4decdd6a646fb9d6e52aeae9dc07d7d410626502860f4a4aebea0b1 -->
+Completed 25.01: specify atomic sequence transfers and their associated actions.
+
+The normative SEQUENCE-TRANSFERS contract defines ordered canonical targets, explicit captured source membership and positions, one explicit existing destination or detachment, and deterministic block insertion after all addressed removals. It distinguishes omitted, empty and null inputs; preserves stable task identities, numeric groups, organizational parents and raw relationships; and defines exact no-op, revision, request-key replay and stable error behavior. Preview and application consume one complete proposal.
+
+The contract separates numeric-group gate obligations from ordered closing-sequence context. Gate objects cannot be transferred, and an existing final closing gate cannot be displaced. Changed scope or acceptance order requires exact gate acknowledgement; changed completed acceptance requires explicit reopening. Completed-prefix and downstream correction analysis uses the old and proposed effective graphs. Exact associated actions cover required reopening, invalid selection clearing and cancellation of current withdrawal-related holds, including expired records. Joint-unit restrictions remain in force. Withdrawal, rejection and fresh commitment require explicitly named planning companions and fresh placement; transfer never silently plans work or records successful delivery.
+
+Five new test-only inputs provide 27 abstract worlds, 111 independently authored expected cases and 18 invariant methods. The cases comprise 37 applicable proposals, eight incomplete-consent previews and 66 typed refusals. The pure oracle and harness test exact actions and errors, detached inputs/results, one shared proposal path, identity/raw metadata/history preservation, unique membership, unchanged retained order, no fabricated completion and exact addressed-history retry binding. Independent review found no remaining blocker before the source freeze; REVIEW.md records its scope and resolved draft discrepancies.
+
+The first focused execution passed all 129 new methods with zero nonpassing outcomes. The complete frozen current execution then passed all 2,976 discovered methods across 162 modules: all 2,847 inherited methods plus 129 new contract methods, with zero failures, errors, skips, expected failures or unexpected successes. Its actual process ran from 2026-09-27T18:52:55.387151+00:00 to 2026-09-27T19:05:28.179031+00:00, exited zero, and took 752.791906085 seconds. Every new module log and the outer log were finalized before publication and passed strict hash validation; this current run needs no damaged-log allowance or reconstructed result.
+
+The strict source qualification passed at 2026-09-27T19:05:36.376746+00:00. It binds the exact complete inventory, every actual outcome, process exits and finalized log hashes, the unchanged frozen source manifest, the actual focused report, the maintained foundations map and the checksum-verified G24.1 baseline. The source report SHA-256 is 0ba2e8fe6fc18fdc707d99c79ccee684d04c150d622a6c52fbe8b706c9ecbad9; the qualified-input manifest SHA-256 is bc292faca11be13a487251f2e20097057b8043d26f815112ccb2bd871e3f557c. Source qualification uses exact inputs without a tracker-progress allowance. Existing source, fresh/reused-wrapper and isolated-wheel workflows, publication/recovery regressions and the foundations map passed in the complete current suite.
+
+The recorded environment is Linux x86-64, CPython 3.12.14, Bash 5.2.21 and Git 2.43.0, using an isolated offline runtime with actual permission-denial and network-hook controls. All 8,547 protected inherited runtime, test, fixture, maintained-script and prior verification files retain their bytes and modes. The prior G24.1 reconstruction and its original evidence remain unchanged. Package version remains 0.20.1. No unexecuted platform or live provider service is represented as qualified.
+
+This completes the 25.01 specification and executable examples only. Production transfer publication, graph/lifecycle integration, public commands and end-to-end transfer qualification remain 25.02–25.06 and G25.1. Native completion advances sequence-moves to one of seven completed members and makes 25.02 ready; G24.1 remains accepted and planning-dispositions stays closed at seven of seven. Earlier identities, decisions, completion history, unrelated holds and later task states remain preserved.
+
+This message records passing source acceptance before native task completion. Strict post-completion checks, final preservation review, ZIP construction and fresh-extraction verification follow with their actual receipts. The external archive proof identifies the immutable final ZIP and does not claim another complete suite execution.
+<!-- /task-completion: 25.01 cycle=50aade58f0fc410e8b145c3426edb249 e7e99890c4decdd6a646fb9d6e52aeae9dc07d7d410626502860f4a4aebea0b1 -->
+

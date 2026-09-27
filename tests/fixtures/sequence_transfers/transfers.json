@@ -1,0 +1,6509 @@
+{
+  "schema_version": 1,
+  "task": "25.01",
+  "worlds": {
+    "basic": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [
+            "first"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [
+            "second"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.02",
+          "title": "Retained 02.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "03.01",
+          "title": "Retained 03.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01",
+          "01.02"
+        ],
+        "beta": [
+          "02.01",
+          "02.02"
+        ],
+        "empty": []
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "gated": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "G01.1",
+          "title": "Retained G01.1",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "G02.1",
+          "title": "Retained G02.1",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "03.01",
+          "title": "Retained 03.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01",
+          "01.02",
+          "G01.1"
+        ],
+        "beta": [
+          "02.01",
+          "G02.1"
+        ],
+        "empty": []
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "closed": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": true,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "G01.1",
+          "title": "Retained G01.1",
+          "complete": true,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": true,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "G02.1",
+          "title": "Retained G02.1",
+          "complete": true,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "03.01",
+          "title": "Retained 03.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01",
+          "G01.1"
+        ],
+        "beta": [
+          "02.01",
+          "G02.1"
+        ],
+        "empty": []
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "completed_foreign": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": true,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "G01.1",
+          "title": "Retained G01.1",
+          "complete": true,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": true,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "G02.1",
+          "title": "Retained G02.1",
+          "complete": true,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "03.01",
+          "title": "Retained 03.01",
+          "complete": true,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01",
+          "G01.1"
+        ],
+        "beta": [
+          "02.01",
+          "G02.1"
+        ],
+        "empty": []
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "completed_prefix": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": true,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "G01.1",
+          "title": "Retained G01.1",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01",
+          "01.02",
+          "G01.1"
+        ],
+        "beta": [
+          "02.01"
+        ],
+        "empty": []
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "selected": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [
+            "first"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [
+            "second"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.02",
+          "title": "Retained 02.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "03.01",
+          "title": "Retained 03.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01",
+          "01.02"
+        ],
+        "beta": [
+          "02.01",
+          "02.02"
+        ],
+        "empty": []
+      },
+      "current": "02.01",
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [
+        {
+          "task": "02.01",
+          "reason": "Previous explicit selection."
+        }
+      ],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "held": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [
+            "first"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [
+            "second"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.02",
+          "title": "Retained 02.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "03.01",
+          "title": "Retained 03.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01",
+          "01.02"
+        ],
+        "beta": [
+          "02.01",
+          "02.02"
+        ],
+        "empty": []
+      },
+      "current": null,
+      "deferrals": {
+        "01.01": {
+          "mode": "until",
+          "until": "2001-01-01",
+          "reason": "Expired stored hold still retained."
+        }
+      },
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [
+        {
+          "task": "01.01",
+          "operation": "defer",
+          "record": {
+            "mode": "until",
+            "until": "2001-01-01",
+            "reason": "Expired stored hold still retained."
+          }
+        }
+      ],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "unit": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "unit": "pair"
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "unit": "pair"
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [],
+        "beta": [
+          "02.01"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "singleton_unit": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "unit": "one"
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01"
+        ],
+        "beta": [
+          "02.01"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "review": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [
+            "idea"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "disposition": "unplanned"
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "disposition": "rejected"
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [],
+        "beta": [
+          "02.01"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [
+        {
+          "ordinal": 1,
+          "kind": "transition",
+          "targets": [
+            "01.01"
+          ],
+          "before": {
+            "01.01": "planned"
+          },
+          "to": "unplanned",
+          "reason": "Original review.",
+          "completion_evidence": false
+        },
+        {
+          "ordinal": 2,
+          "kind": "transition",
+          "targets": [
+            "01.02"
+          ],
+          "before": {
+            "01.02": "planned"
+          },
+          "to": "rejected",
+          "reason": "Original rejection.",
+          "completion_evidence": false
+        }
+      ],
+      "transfer_events": []
+    },
+    "unit_review": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "unit": "pair",
+          "disposition": "unplanned"
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "unit": "pair",
+          "disposition": "unplanned"
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [],
+        "beta": [
+          "02.01"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [
+        {
+          "ordinal": 1,
+          "kind": "transition",
+          "targets": [
+            "01.01",
+            "01.02"
+          ],
+          "before": {
+            "01.01": "planned",
+            "01.02": "planned"
+          },
+          "to": "unplanned",
+          "reason": "Original unit review.",
+          "completion_evidence": false
+        }
+      ],
+      "transfer_events": []
+    },
+    "dependency": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [
+            "01.01"
+          ],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01"
+        ],
+        "beta": [
+          "01.02",
+          "02.01"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "after_dependency": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [
+            "01.01"
+          ],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01"
+        ],
+        "beta": [
+          "01.02",
+          "02.01"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "diamond": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [
+            "01.01"
+          ],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [
+            "01.01"
+          ],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.02",
+          "title": "Retained 02.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [
+            "01.02",
+            "02.01"
+          ],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01"
+        ],
+        "beta": [
+          "01.02",
+          "02.02"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "explicit_gate": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [
+            "01.01"
+          ],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "G02.1",
+          "title": "Retained G02.1",
+          "complete": false,
+          "aliases": [],
+          "requires": [
+            "01.01"
+          ],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01"
+        ],
+        "beta": [
+          "01.02",
+          "G02.1"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "organizational": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": "03.01",
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "G01.1",
+          "title": "Retained G01.1",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "G01.2",
+          "title": "Retained G01.2",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "G02.1",
+          "title": "Retained G02.1",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "03.01",
+          "title": "Retained 03.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01",
+          "G01.1"
+        ],
+        "beta": [
+          "02.01",
+          "G02.1"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "optional": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "90.01",
+          "title": "Retained 90.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01"
+        ],
+        "beta": [
+          "90.01"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [
+        "90"
+      ],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "optional_review": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "90.01",
+          "title": "Retained 90.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "disposition": "unplanned"
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01"
+        ],
+        "empty": []
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [
+        "90"
+      ],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [
+        {
+          "ordinal": 1,
+          "kind": "transition",
+          "targets": [
+            "90.01"
+          ],
+          "before": {
+            "90.01": "planned"
+          },
+          "to": "unplanned",
+          "reason": "Optional review.",
+          "completion_evidence": false
+        }
+      ],
+      "transfer_events": []
+    },
+    "retired": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [
+            "first"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [
+            "second"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.02",
+          "title": "Retained 02.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "03.01",
+          "title": "Retained 03.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "removed": true
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01",
+          "01.02"
+        ],
+        "beta": [
+          "02.01",
+          "02.02"
+        ],
+        "empty": []
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "pending": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [
+            "first"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [
+            "second"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.02",
+          "title": "Retained 02.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "03.01",
+          "title": "Retained 03.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01",
+          "01.02"
+        ],
+        "beta": [
+          "02.01",
+          "02.02"
+        ],
+        "empty": []
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": [],
+      "pending_operation": "abstract-intent"
+    },
+    "duplicate_membership": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [
+            "first"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [
+            "second"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.02",
+          "title": "Retained 02.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "03.01",
+          "title": "Retained 03.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01",
+          "01.02"
+        ],
+        "beta": [
+          "02.01",
+          "02.02",
+          "01.01"
+        ],
+        "empty": []
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "mixed_unit": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "unit": "pair",
+          "disposition": "unplanned"
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "unit": "pair",
+          "disposition": "planned"
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [],
+        "beta": [
+          "02.01"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [
+        {
+          "ordinal": 1,
+          "kind": "transition",
+          "targets": [
+            "01.01",
+            "01.02"
+          ],
+          "before": {
+            "01.01": "planned",
+            "01.02": "planned"
+          },
+          "to": "unplanned",
+          "reason": "Original unit review.",
+          "completion_evidence": false
+        }
+      ],
+      "transfer_events": []
+    },
+    "unsequenced_dependent": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [
+            "01.01"
+          ],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01"
+        ],
+        "beta": [
+          "02.01"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "note_key": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [
+            "first"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [
+            "second"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "02.02",
+          "title": "Retained 02.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        },
+        {
+          "id": "03.01",
+          "title": "Retained 03.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [
+          "01.01",
+          "01.02"
+        ],
+        "beta": [
+          "02.01",
+          "02.02"
+        ],
+        "empty": []
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "request_id": "reserved",
+          "message": "Reserved note."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [],
+      "transfer_events": []
+    },
+    "planning_key": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [
+            "idea"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "disposition": "unplanned"
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "disposition": "rejected"
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [],
+        "beta": [
+          "02.01"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [
+        {
+          "ordinal": 1,
+          "kind": "transition",
+          "targets": [
+            "01.01"
+          ],
+          "before": {
+            "01.01": "planned"
+          },
+          "to": "unplanned",
+          "reason": "Original review.",
+          "completion_evidence": false,
+          "request_id": "reserved"
+        },
+        {
+          "ordinal": 2,
+          "kind": "transition",
+          "targets": [
+            "01.02"
+          ],
+          "before": {
+            "01.02": "planned"
+          },
+          "to": "rejected",
+          "reason": "Original rejection.",
+          "completion_evidence": false
+        }
+      ],
+      "transfer_events": []
+    },
+    "amended_review": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [
+            "idea"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "disposition": "unplanned"
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "disposition": "rejected"
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [],
+        "beta": [
+          "02.01"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [
+        {
+          "ordinal": 1,
+          "kind": "transition",
+          "targets": [
+            "01.01"
+          ],
+          "before": {
+            "01.01": "planned"
+          },
+          "to": "unplanned",
+          "reason": "Original review.",
+          "completion_evidence": false
+        },
+        {
+          "ordinal": 2,
+          "kind": "transition",
+          "targets": [
+            "01.02"
+          ],
+          "before": {
+            "01.02": "planned"
+          },
+          "to": "rejected",
+          "reason": "Original rejection.",
+          "completion_evidence": false
+        },
+        {
+          "ordinal": 3,
+          "kind": "reason_amendment",
+          "targets": [
+            "01.01"
+          ],
+          "before": {
+            "01.01": "unplanned"
+          },
+          "to": "unplanned",
+          "reason": "Latest amended review.",
+          "completion_evidence": false
+        }
+      ],
+      "transfer_events": []
+    },
+    "mixed_participation": {
+      "tasks": [
+        {
+          "id": "01.01",
+          "title": "Retained 01.01",
+          "complete": false,
+          "aliases": [
+            "idea"
+          ],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "disposition": "unplanned"
+        },
+        {
+          "id": "01.02",
+          "title": "Retained 01.02",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          },
+          "disposition": "unplanned"
+        },
+        {
+          "id": "02.01",
+          "title": "Retained 02.01",
+          "complete": false,
+          "aliases": [],
+          "requires": [],
+          "after": [],
+          "parent": null,
+          "labels": [
+            "contract"
+          ],
+          "model_override": {
+            "provider": "unavailable-provider",
+            "spec": "  exact café é\r\n${MODEL}<!-- task: -->  "
+          }
+        }
+      ],
+      "sequences": {
+        "alpha": [],
+        "beta": [
+          "02.01"
+        ]
+      },
+      "current": null,
+      "deferrals": {},
+      "optional_groups": [],
+      "revision": "r1",
+      "completion_journal": "Earlier successful cycle retained verbatim.\r\n",
+      "completion_history": [
+        {
+          "task": "01.01",
+          "cycle": "abstract-prior-cycle",
+          "message": "Earlier success, not this proposal."
+        }
+      ],
+      "notes": [
+        {
+          "task": "01.01",
+          "message": "Earlier observation."
+        }
+      ],
+      "selection_history": [],
+      "deferral_history": [],
+      "planning_events": [
+        {
+          "ordinal": 1,
+          "kind": "transition",
+          "targets": [
+            "01.01"
+          ],
+          "before": {
+            "01.01": "planned"
+          },
+          "to": "unplanned",
+          "reason": "Original review.",
+          "completion_evidence": false
+        },
+        {
+          "ordinal": 2,
+          "kind": "transition",
+          "targets": [
+            "01.02"
+          ],
+          "before": {
+            "01.02": "planned"
+          },
+          "to": "rejected",
+          "reason": "Original rejection.",
+          "completion_evidence": false
+        },
+        {
+          "ordinal": 3,
+          "kind": "transition",
+          "targets": [
+            "01.01",
+            "01.02"
+          ],
+          "before": {
+            "01.01": "unplanned",
+            "01.02": "rejected"
+          },
+          "to": "unplanned",
+          "reason": "Reason applies only to the changed rejected item.",
+          "completion_evidence": false
+        }
+      ],
+      "transfer_events": []
+    }
+  },
+  "cases": [
+    {
+      "id": "move_between_sequences",
+      "tags": [
+        "move",
+        "identity"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02"
+          ],
+          "beta": [
+            "02.01",
+            "01.01",
+            "02.02"
+          ],
+          "empty": []
+        }
+      }
+    },
+    {
+      "id": "move_using_aliases",
+      "tags": [
+        "move",
+        "aliases"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "first"
+        ],
+        "source": {
+          "first": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 0
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02"
+          ],
+          "beta": [
+            "01.01",
+            "02.01",
+            "02.02"
+          ],
+          "empty": []
+        },
+        "targets": [
+          "01.01"
+        ]
+      }
+    },
+    {
+      "id": "ordered_batch_retains_request_order",
+      "tags": [
+        "batch",
+        "move"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.02",
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          },
+          "01.02": {
+            "sequence": "alpha",
+            "position": 1
+          }
+        },
+        "destination": "beta",
+        "position": 1
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [],
+          "beta": [
+            "02.01",
+            "01.02",
+            "01.01",
+            "02.02"
+          ],
+          "empty": []
+        }
+      }
+    },
+    {
+      "id": "batch_from_multiple_sources",
+      "tags": [
+        "batch",
+        "empty"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "02.02",
+          "01.01"
+        ],
+        "source": {
+          "02.02": {
+            "sequence": "beta",
+            "position": 1
+          },
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "empty",
+        "position": 0
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02"
+          ],
+          "beta": [
+            "02.01"
+          ],
+          "empty": [
+            "02.02",
+            "01.01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "attach_unattached_identity",
+      "tags": [
+        "attach",
+        "identity"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "03.01"
+        ],
+        "source": {
+          "03.01": null
+        },
+        "destination": "alpha",
+        "position": 2
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.01",
+            "01.02",
+            "03.01"
+          ],
+          "beta": [
+            "02.01",
+            "02.02"
+          ],
+          "empty": []
+        }
+      }
+    },
+    {
+      "id": "attach_to_empty_sequence",
+      "tags": [
+        "attach",
+        "empty"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "03.01"
+        ],
+        "source": {
+          "03.01": null
+        },
+        "destination": "empty",
+        "position": 0
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.01",
+            "01.02"
+          ],
+          "beta": [
+            "02.01",
+            "02.02"
+          ],
+          "empty": [
+            "03.01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "detach_preserves_empty_container",
+      "tags": [
+        "detach",
+        "empty"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01",
+          "01.02"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          },
+          "01.02": {
+            "sequence": "alpha",
+            "position": 1
+          }
+        },
+        "destination": null,
+        "position": null
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [],
+          "beta": [
+            "02.01",
+            "02.02"
+          ],
+          "empty": []
+        }
+      }
+    },
+    {
+      "id": "reorder_index_after_extraction",
+      "tags": [
+        "reorder",
+        "position"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "alpha",
+        "position": 1
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02",
+            "01.01"
+          ],
+          "beta": [
+            "02.01",
+            "02.02"
+          ],
+          "empty": []
+        }
+      }
+    },
+    {
+      "id": "reorder_batch_after_extraction",
+      "tags": [
+        "reorder",
+        "batch"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "02.02",
+          "02.01"
+        ],
+        "source": {
+          "02.01": {
+            "sequence": "beta",
+            "position": 0
+          },
+          "02.02": {
+            "sequence": "beta",
+            "position": 1
+          }
+        },
+        "destination": "beta",
+        "position": 0
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.01",
+            "01.02"
+          ],
+          "beta": [
+            "02.02",
+            "02.01"
+          ],
+          "empty": []
+        }
+      }
+    },
+    {
+      "id": "current_binding_same_position_noop",
+      "tags": [
+        "noop",
+        "retry"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "alpha",
+        "position": 0,
+        "request_id": "unused-noop-key"
+      },
+      "expected": {
+        "accepted": true,
+        "changed": false,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.01",
+            "01.02"
+          ],
+          "beta": [
+            "02.01",
+            "02.02"
+          ],
+          "empty": []
+        }
+      }
+    },
+    {
+      "id": "already_unattached_noop",
+      "tags": [
+        "noop",
+        "detach"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "03.01"
+        ],
+        "source": {
+          "03.01": null
+        },
+        "destination": null,
+        "position": null
+      },
+      "expected": {
+        "accepted": true,
+        "changed": false,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.01",
+            "01.02"
+          ],
+          "beta": [
+            "02.01",
+            "02.02"
+          ],
+          "empty": []
+        }
+      }
+    },
+    {
+      "id": "offplan_unattached_noop",
+      "tags": [
+        "noop",
+        "planning"
+      ],
+      "world": "review",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": null
+        },
+        "destination": null,
+        "position": null
+      },
+      "expected": {
+        "accepted": true,
+        "changed": false,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [],
+          "beta": [
+            "02.01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "explicit_empty_actions_same_as_omitted",
+      "tags": [
+        "empty",
+        "actions"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 2,
+        "actions": {}
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02"
+          ],
+          "beta": [
+            "02.01",
+            "02.02",
+            "01.01"
+          ],
+          "empty": []
+        }
+      }
+    },
+    {
+      "id": "explicit_null_actions_same_as_omitted",
+      "tags": [
+        "empty",
+        "actions"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 2,
+        "actions": null
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02"
+          ],
+          "beta": [
+            "02.01",
+            "02.02",
+            "01.01"
+          ],
+          "empty": []
+        }
+      }
+    },
+    {
+      "id": "singleton_named_unit_can_be_step",
+      "tags": [
+        "units",
+        "move"
+      ],
+      "world": "singleton_unit",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [],
+          "beta": [
+            "02.01",
+            "01.01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "plain_move_preserves_expired_hold",
+      "tags": [
+        "holds",
+        "move"
+      ],
+      "world": "held",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "empty",
+        "position": 0
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02"
+          ],
+          "beta": [
+            "02.01",
+            "02.02"
+          ],
+          "empty": [
+            "01.01"
+          ]
+        },
+        "deferrals": {
+          "01.01": {
+            "mode": "until",
+            "until": "2001-01-01",
+            "reason": "Expired stored hold still retained."
+          }
+        }
+      }
+    },
+    {
+      "id": "plain_move_keeps_unrelated_selection",
+      "tags": [
+        "selection",
+        "move"
+      ],
+      "world": "selected",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "empty",
+        "position": 0
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02"
+          ],
+          "beta": [
+            "02.01",
+            "02.02"
+          ],
+          "empty": [
+            "01.01"
+          ]
+        },
+        "current": "02.01"
+      }
+    },
+    {
+      "id": "moving_before_selected_needs_clear",
+      "tags": [
+        "selection",
+        "actions"
+      ],
+      "world": "selected",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 0
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": false,
+        "required_actions": {
+          "clear_selection": [
+            "02.01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "moving_before_selected_named_clear",
+      "tags": [
+        "selection",
+        "actions"
+      ],
+      "world": "selected",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 0,
+        "actions": {
+          "clear_selection": [
+            "02.01"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02"
+          ],
+          "beta": [
+            "01.01",
+            "02.01",
+            "02.02"
+          ],
+          "empty": []
+        },
+        "current": null,
+        "required_actions": {
+          "clear_selection": [
+            "02.01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pending_scopes_acknowledged",
+      "tags": [
+        "gates",
+        "move"
+      ],
+      "world": "gated",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "actions": {
+          "acknowledge_gates": [
+            "G01.1",
+            "G02.1"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02",
+            "G01.1"
+          ],
+          "beta": [
+            "02.01",
+            "01.01",
+            "G02.1"
+          ],
+          "empty": []
+        },
+        "required_actions": {
+          "acknowledge_gates": [
+            "G01.1",
+            "G02.1"
+          ]
+        },
+        "gates": [
+          "G01.1",
+          "G02.1"
+        ]
+      }
+    },
+    {
+      "id": "pending_scope_missing_acknowledgement",
+      "tags": [
+        "gates",
+        "actions"
+      ],
+      "world": "gated",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": false,
+        "required_actions": {
+          "acknowledge_gates": [
+            "G01.1",
+            "G02.1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "order_only_scope_change_needs_ack",
+      "tags": [
+        "reorder",
+        "gates"
+      ],
+      "world": "gated",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "alpha",
+        "position": 1
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": false,
+        "required_actions": {
+          "acknowledge_gates": [
+            "G01.1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "order_only_scope_change_acknowledged",
+      "tags": [
+        "reorder",
+        "gates"
+      ],
+      "world": "gated",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "alpha",
+        "position": 1,
+        "actions": {
+          "acknowledge_gates": [
+            "G01.1"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02",
+            "01.01",
+            "G01.1"
+          ],
+          "beta": [
+            "02.01",
+            "G02.1"
+          ],
+          "empty": []
+        },
+        "required_actions": {
+          "acknowledge_gates": [
+            "G01.1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "closed_source_destination_exact_reopen",
+      "tags": [
+        "closed",
+        "completed",
+        "gates"
+      ],
+      "world": "closed",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "reason": "Review both changed delivery scopes.",
+        "actions": {
+          "acknowledge_gates": [
+            "G01.1",
+            "G02.1"
+          ],
+          "reopen": [
+            "G01.1",
+            "G02.1"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "G01.1"
+          ],
+          "beta": [
+            "02.01",
+            "01.01",
+            "G02.1"
+          ],
+          "empty": []
+        },
+        "required_actions": {
+          "acknowledge_gates": [
+            "G01.1",
+            "G02.1"
+          ],
+          "reopen": [
+            "G01.1",
+            "G02.1"
+          ]
+        },
+        "complete": {
+          "01.01": true,
+          "G01.1": false,
+          "02.01": true,
+          "G02.1": false
+        }
+      }
+    },
+    {
+      "id": "closed_acknowledgement_is_not_reopening",
+      "tags": [
+        "closed",
+        "completed"
+      ],
+      "world": "closed",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "reason": "Review both scopes.",
+        "actions": {
+          "acknowledge_gates": [
+            "G01.1",
+            "G02.1"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": false,
+        "required_actions": {
+          "acknowledge_gates": [
+            "G01.1",
+            "G02.1"
+          ],
+          "reopen": [
+            "G01.1",
+            "G02.1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "closed_reopen_requires_reason",
+      "tags": [
+        "closed",
+        "reasons"
+      ],
+      "world": "closed",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "actions": {
+          "acknowledge_gates": [
+            "G01.1",
+            "G02.1"
+          ],
+          "reopen": [
+            "G01.1",
+            "G02.1"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "reason_required"
+      }
+    },
+    {
+      "id": "completed_foreign_changes_closed_scope",
+      "tags": [
+        "closed",
+        "completed",
+        "attach"
+      ],
+      "world": "completed_foreign",
+      "request": {
+        "targets": [
+          "03.01"
+        ],
+        "source": {
+          "03.01": null
+        },
+        "destination": "beta",
+        "position": 1,
+        "reason": "Review the newly assigned closed scope.",
+        "actions": {
+          "acknowledge_gates": [
+            "G02.1"
+          ],
+          "reopen": [
+            "G02.1"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.01",
+            "G01.1"
+          ],
+          "beta": [
+            "02.01",
+            "03.01",
+            "G02.1"
+          ],
+          "empty": []
+        },
+        "required_actions": {
+          "acknowledge_gates": [
+            "G02.1"
+          ],
+          "reopen": [
+            "G02.1"
+          ]
+        },
+        "complete": {
+          "03.01": true,
+          "G02.1": false,
+          "G01.1": true
+        }
+      }
+    },
+    {
+      "id": "completed_prefix_requires_reopen",
+      "tags": [
+        "completed",
+        "reorder"
+      ],
+      "world": "completed_prefix",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "alpha",
+        "position": 1,
+        "reason": "Correct the completed prefix.",
+        "actions": {
+          "acknowledge_gates": [
+            "G01.1"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": false,
+        "required_actions": {
+          "acknowledge_gates": [
+            "G01.1"
+          ],
+          "reopen": [
+            "01.01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "completed_prefix_explicit_correction",
+      "tags": [
+        "completed",
+        "reorder"
+      ],
+      "world": "completed_prefix",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "alpha",
+        "position": 1,
+        "reason": "Correct the completed prefix.",
+        "actions": {
+          "acknowledge_gates": [
+            "G01.1"
+          ],
+          "reopen": [
+            "01.01"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02",
+            "01.01",
+            "G01.1"
+          ],
+          "beta": [
+            "02.01"
+          ],
+          "empty": []
+        },
+        "required_actions": {
+          "acknowledge_gates": [
+            "G01.1"
+          ],
+          "reopen": [
+            "01.01"
+          ]
+        },
+        "complete": {
+          "01.01": false,
+          "G01.1": false
+        }
+      }
+    },
+    {
+      "id": "numeric_group_and_parent_never_transfer",
+      "tags": [
+        "organization",
+        "gates"
+      ],
+      "world": "organizational",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "actions": {
+          "acknowledge_gates": [
+            "G01.1",
+            "G02.1"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "G01.1"
+          ],
+          "beta": [
+            "02.01",
+            "01.01",
+            "G02.1"
+          ]
+        },
+        "required_actions": {
+          "acknowledge_gates": [
+            "G01.1",
+            "G02.1"
+          ]
+        },
+        "retained_group_prerequisites": {
+          "G01.1": [
+            "01.01",
+            "01.02"
+          ],
+          "G01.2": [
+            "01.01",
+            "01.02",
+            "G01.1"
+          ]
+        },
+        "parent": {
+          "01.01": "03.01"
+        }
+      }
+    },
+    {
+      "id": "explicit_planning_attaches_review",
+      "tags": [
+        "planning",
+        "attach"
+      ],
+      "world": "review",
+      "request": {
+        "targets": [
+          "idea"
+        ],
+        "source": {
+          "idea": null
+        },
+        "destination": "alpha",
+        "position": 0,
+        "planning": {
+          "targets": [
+            "idea"
+          ],
+          "disposition": "planned",
+          "reason": "Commit deliberately."
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.01"
+          ],
+          "beta": [
+            "02.01"
+          ]
+        },
+        "dispositions": {
+          "01.01": "planned",
+          "01.02": "rejected"
+        }
+      }
+    },
+    {
+      "id": "explicit_reconsideration_attaches_rejected",
+      "tags": [
+        "planning",
+        "attach"
+      ],
+      "world": "review",
+      "request": {
+        "targets": [
+          "01.02"
+        ],
+        "source": {
+          "01.02": null
+        },
+        "destination": "beta",
+        "position": 1,
+        "planning": {
+          "targets": [
+            "01.02"
+          ],
+          "disposition": "planned",
+          "reason": "Reconsider deliberately."
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [],
+          "beta": [
+            "02.01",
+            "01.02"
+          ]
+        },
+        "dispositions": {
+          "01.01": "unplanned",
+          "01.02": "planned"
+        }
+      }
+    },
+    {
+      "id": "withdraw_detaches_keeps_identity",
+      "tags": [
+        "planning",
+        "detach",
+        "identity"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "unplanned",
+          "reason": "Explicit withdrawal."
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02"
+          ],
+          "beta": [
+            "02.01",
+            "02.02"
+          ],
+          "empty": []
+        },
+        "dispositions": {
+          "01.01": "unplanned"
+        }
+      }
+    },
+    {
+      "id": "reject_detaches_without_completion",
+      "tags": [
+        "planning",
+        "detach"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "rejected",
+          "reason": "Retain this decision."
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02"
+          ],
+          "beta": [
+            "02.01",
+            "02.02"
+          ],
+          "empty": []
+        },
+        "dispositions": {
+          "01.01": "rejected"
+        }
+      }
+    },
+    {
+      "id": "withdrawal_cancels_expired_hold",
+      "tags": [
+        "planning",
+        "holds"
+      ],
+      "world": "held",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "unplanned",
+          "reason": "Explicit held withdrawal."
+        },
+        "actions": {
+          "cancel_deferrals": [
+            "01.01"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.02"
+          ],
+          "beta": [
+            "02.01",
+            "02.02"
+          ],
+          "empty": []
+        },
+        "required_actions": {
+          "cancel_deferrals": [
+            "01.01"
+          ]
+        },
+        "deferrals": {}
+      }
+    },
+    {
+      "id": "held_withdrawal_needs_cancel",
+      "tags": [
+        "planning",
+        "holds"
+      ],
+      "world": "held",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "unplanned",
+          "reason": "Explicit withdrawal."
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": false,
+        "required_actions": {
+          "cancel_deferrals": [
+            "01.01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "whole_unit_group_only_planning",
+      "tags": [
+        "planning",
+        "units"
+      ],
+      "world": "unit_review",
+      "request": {
+        "targets": [
+          "01.01",
+          "01.02"
+        ],
+        "source": {
+          "01.01": null,
+          "01.02": null
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01",
+            "01.02"
+          ],
+          "disposition": "planned",
+          "reason": "Commit the complete joint unit."
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [],
+          "beta": [
+            "02.01"
+          ]
+        },
+        "dispositions": {
+          "01.01": "planned",
+          "01.02": "planned"
+        }
+      }
+    },
+    {
+      "id": "whole_unit_group_only_withdrawal",
+      "tags": [
+        "planning",
+        "units"
+      ],
+      "world": "unit",
+      "request": {
+        "targets": [
+          "01.01",
+          "01.02"
+        ],
+        "source": {
+          "01.01": null,
+          "01.02": null
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01",
+            "01.02"
+          ],
+          "disposition": "unplanned",
+          "reason": "Withdraw the complete joint unit."
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [],
+          "beta": [
+            "02.01"
+          ]
+        },
+        "dispositions": {
+          "01.01": "unplanned",
+          "01.02": "unplanned"
+        }
+      }
+    },
+    {
+      "id": "unsequenced_dependent_planning_superset",
+      "tags": [
+        "planning",
+        "dependencies"
+      ],
+      "world": "unsequenced_dependent",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01",
+            "01.02"
+          ],
+          "disposition": "unplanned",
+          "reason": "Withdraw complete incoming commitments."
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [],
+          "beta": [
+            "02.01"
+          ]
+        },
+        "dispositions": {
+          "01.01": "unplanned",
+          "01.02": "unplanned"
+        }
+      }
+    },
+    {
+      "id": "complete_diamond_withdrawal",
+      "tags": [
+        "planning",
+        "dependencies",
+        "batch"
+      ],
+      "world": "diamond",
+      "request": {
+        "targets": [
+          "01.01",
+          "01.02",
+          "02.02"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          },
+          "01.02": {
+            "sequence": "beta",
+            "position": 0
+          },
+          "02.02": {
+            "sequence": "beta",
+            "position": 1
+          }
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01",
+            "01.02",
+            "02.01",
+            "02.02"
+          ],
+          "disposition": "unplanned",
+          "reason": "Withdraw the complete diamond."
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [],
+          "beta": []
+        },
+        "dispositions": {
+          "01.01": "unplanned",
+          "01.02": "unplanned",
+          "02.01": "unplanned",
+          "02.02": "unplanned"
+        }
+      }
+    },
+    {
+      "id": "optional_planning_explicit_inclusion",
+      "tags": [
+        "optional",
+        "planning"
+      ],
+      "world": "optional_review",
+      "request": {
+        "targets": [
+          "90.01"
+        ],
+        "source": {
+          "90.01": null
+        },
+        "destination": "empty",
+        "position": 0,
+        "include_optional": true,
+        "planning": {
+          "targets": [
+            "90.01"
+          ],
+          "disposition": "planned",
+          "reason": "Authorize optional commitment."
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [
+            "01.01"
+          ],
+          "empty": [
+            "90.01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "same_state_same_reason_noop",
+      "tags": [
+        "noop",
+        "planning"
+      ],
+      "world": "review",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": null
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "unplanned",
+          "reason": "Original review."
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": false,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [],
+          "beta": [
+            "02.01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "same_state_latest_amended_reason_noop",
+      "tags": [
+        "noop",
+        "planning",
+        "history"
+      ],
+      "world": "amended_review",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": null
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "unplanned",
+          "reason": "Latest amended review."
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": false,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [],
+          "beta": [
+            "02.01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mixed_unchanged_participant_keeps_reason",
+      "tags": [
+        "noop",
+        "planning",
+        "history"
+      ],
+      "world": "mixed_participation",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": null
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "unplanned",
+          "reason": "Original review."
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": false,
+        "can_apply": true,
+        "sequences": {
+          "alpha": [],
+          "beta": [
+            "02.01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "omitted_targets",
+      "tags": [
+        "omission"
+      ],
+      "world": "basic",
+      "request": {
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_request"
+      }
+    },
+    {
+      "id": "omitted_source",
+      "tags": [
+        "omission"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "destination": "beta",
+        "position": 1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_source"
+      }
+    },
+    {
+      "id": "omitted_destination",
+      "tags": [
+        "omission"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "position": 1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_destination"
+      }
+    },
+    {
+      "id": "omitted_position",
+      "tags": [
+        "omission"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta"
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_position"
+      }
+    },
+    {
+      "id": "empty_targets",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_request"
+      }
+    },
+    {
+      "id": "scalar_targets",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": "01.01",
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_request"
+      }
+    },
+    {
+      "id": "empty_source",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {},
+        "destination": "beta",
+        "position": 1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_source"
+      }
+    },
+    {
+      "id": "null_source",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": null,
+        "destination": "beta",
+        "position": 1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_source"
+      }
+    },
+    {
+      "id": "empty_destination",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "",
+        "position": 1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_destination"
+      }
+    },
+    {
+      "id": "array_destination",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": [],
+        "position": 1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_destination"
+      }
+    },
+    {
+      "id": "null_named_position",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": null
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_position"
+      }
+    },
+    {
+      "id": "boolean_position",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": true
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_position"
+      }
+    },
+    {
+      "id": "negative_position",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": -1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_position"
+      }
+    },
+    {
+      "id": "past_retained_destination",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 3
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_position"
+      }
+    },
+    {
+      "id": "array_actions",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "actions": []
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_actions"
+      }
+    },
+    {
+      "id": "unknown_action",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "actions": {
+          "cancel_task": [
+            "01.01"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_actions"
+      }
+    },
+    {
+      "id": "scalar_action_ids",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "actions": {
+          "reopen": "01.01"
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_actions"
+      }
+    },
+    {
+      "id": "nontext_action_id",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "actions": {
+          "reopen": [
+            true
+          ]
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_actions"
+      }
+    },
+    {
+      "id": "blank_transfer_reason",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "reason": " \t\n"
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_reason"
+      }
+    },
+    {
+      "id": "nul_transfer_reason",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "reason": "bad\u0000reason"
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_reason"
+      }
+    },
+    {
+      "id": "malformed_request_id",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "request_id": "space key"
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_request_id"
+      }
+    },
+    {
+      "id": "boolean_optional",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "include_optional": 1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_request"
+      }
+    },
+    {
+      "id": "stale_expected_revision",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "expected_revision": "r0"
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "stale_revision"
+      }
+    },
+    {
+      "id": "empty_revision_token",
+      "tags": [
+        "invalid-input"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "expected_revision": ""
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_request"
+      }
+    },
+    {
+      "id": "duplicate_alias_and_id_target",
+      "tags": [
+        "aliases",
+        "batch"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01",
+          "first"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "duplicate_target"
+      }
+    },
+    {
+      "id": "duplicate_alias_source_key",
+      "tags": [
+        "aliases",
+        "source"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          },
+          "first": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_source"
+      }
+    },
+    {
+      "id": "duplicate_action_after_alias_resolution",
+      "tags": [
+        "aliases",
+        "actions"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 0,
+        "actions": {
+          "clear_selection": [
+            "01.01",
+            "first"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "duplicate_action"
+      }
+    },
+    {
+      "id": "unknown_target_identity",
+      "tags": [
+        "identity"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "99.99"
+        ],
+        "source": {
+          "99.99": null
+        },
+        "destination": "beta",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "unknown_identity",
+        "details": {
+          "kind": "task",
+          "value": "99.99"
+        }
+      }
+    },
+    {
+      "id": "retired_target_identity",
+      "tags": [
+        "identity"
+      ],
+      "world": "retired",
+      "request": {
+        "targets": [
+          "03.01"
+        ],
+        "source": {
+          "03.01": null
+        },
+        "destination": "beta",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "retired_target"
+      }
+    },
+    {
+      "id": "missing_destination_container",
+      "tags": [
+        "empty",
+        "destination"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "absent",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "unknown_identity",
+        "details": {
+          "kind": "sequence",
+          "value": "absent"
+        }
+      }
+    },
+    {
+      "id": "missing_source_container",
+      "tags": [
+        "source"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "absent",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "unknown_identity",
+        "details": {
+          "kind": "sequence",
+          "value": "absent"
+        }
+      }
+    },
+    {
+      "id": "stale_source_sequence",
+      "tags": [
+        "source",
+        "stale"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "beta",
+            "position": 0
+          }
+        },
+        "destination": "empty",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "stale_source"
+      }
+    },
+    {
+      "id": "stale_source_position",
+      "tags": [
+        "source",
+        "stale"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 1
+          }
+        },
+        "destination": "beta",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "stale_source"
+      }
+    },
+    {
+      "id": "false_unattached_source",
+      "tags": [
+        "source",
+        "attach"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": null
+        },
+        "destination": "beta",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "stale_source"
+      }
+    },
+    {
+      "id": "non_null_detach_position",
+      "tags": [
+        "position",
+        "detach"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": null,
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_position"
+      }
+    },
+    {
+      "id": "source_boolean_position",
+      "tags": [
+        "source"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": true
+          }
+        },
+        "destination": "beta",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_source"
+      }
+    },
+    {
+      "id": "reorder_position_uses_retained_length",
+      "tags": [
+        "reorder",
+        "position"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "alpha",
+        "position": 2
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_position"
+      }
+    },
+    {
+      "id": "cannot_insert_after_closing_gate",
+      "tags": [
+        "gates",
+        "attach"
+      ],
+      "world": "gated",
+      "request": {
+        "targets": [
+          "03.01"
+        ],
+        "source": {
+          "03.01": null
+        },
+        "destination": "alpha",
+        "position": 3
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "closing_gate_position"
+      }
+    },
+    {
+      "id": "cannot_transfer_gate_identity",
+      "tags": [
+        "gates",
+        "move"
+      ],
+      "world": "gated",
+      "request": {
+        "targets": [
+          "G01.1"
+        ],
+        "source": {
+          "G01.1": {
+            "sequence": "alpha",
+            "position": 2
+          }
+        },
+        "destination": "beta",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "gate_target"
+      }
+    },
+    {
+      "id": "partial_unit_is_not_a_step",
+      "tags": [
+        "units"
+      ],
+      "world": "unit",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": null
+        },
+        "destination": "alpha",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "partial_unit"
+      }
+    },
+    {
+      "id": "whole_unit_still_cannot_be_sequence_steps",
+      "tags": [
+        "units",
+        "batch"
+      ],
+      "world": "unit",
+      "request": {
+        "targets": [
+          "01.01",
+          "01.02"
+        ],
+        "source": {
+          "01.01": null,
+          "01.02": null
+        },
+        "destination": "alpha",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "joint_unit_sequence"
+      }
+    },
+    {
+      "id": "partial_unit_noop_is_incomplete_target_set",
+      "tags": [
+        "units",
+        "noop"
+      ],
+      "world": "unit",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": null
+        },
+        "destination": null,
+        "position": null
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "partial_unit"
+      }
+    },
+    {
+      "id": "whole_transfer_partial_planning_unit",
+      "tags": [
+        "units",
+        "planning"
+      ],
+      "world": "unit",
+      "request": {
+        "targets": [
+          "01.01",
+          "01.02"
+        ],
+        "source": {
+          "01.01": null,
+          "01.02": null
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "unplanned",
+          "reason": "Partial unit request."
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "partial_unit"
+      }
+    },
+    {
+      "id": "attach_review_requires_planning",
+      "tags": [
+        "planning",
+        "attach"
+      ],
+      "world": "review",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": null
+        },
+        "destination": "alpha",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "planning_required"
+      }
+    },
+    {
+      "id": "attach_rejected_requires_reconsideration",
+      "tags": [
+        "planning",
+        "attach"
+      ],
+      "world": "review",
+      "request": {
+        "targets": [
+          "01.02"
+        ],
+        "source": {
+          "01.02": null
+        },
+        "destination": "alpha",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "planning_required"
+      }
+    },
+    {
+      "id": "planning_requires_reason",
+      "tags": [
+        "planning",
+        "reasons"
+      ],
+      "world": "review",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": null
+        },
+        "destination": "alpha",
+        "position": 0,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "planned",
+          "reason": null
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "reason_required"
+      }
+    },
+    {
+      "id": "reject_requires_nonblank_reason",
+      "tags": [
+        "planning",
+        "reasons"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "rejected",
+          "reason": " \n"
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "reason_required"
+      }
+    },
+    {
+      "id": "cannot_withdraw_into_sequence",
+      "tags": [
+        "planning"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 0,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "unplanned",
+          "reason": "Withdraw."
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "incompatible_actions"
+      }
+    },
+    {
+      "id": "same_state_new_reason_is_not_amendment",
+      "tags": [
+        "planning",
+        "history"
+      ],
+      "world": "review",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": null
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "unplanned",
+          "reason": "An unsolicited amendment."
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "incompatible_actions"
+      }
+    },
+    {
+      "id": "stale_reason_before_amendment_refused",
+      "tags": [
+        "planning",
+        "history"
+      ],
+      "world": "amended_review",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": null
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "unplanned",
+          "reason": "Original review."
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "incompatible_actions"
+      }
+    },
+    {
+      "id": "companion_cannot_plan_without_named_placement",
+      "tags": [
+        "planning"
+      ],
+      "world": "review",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": null
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01",
+            "01.02"
+          ],
+          "disposition": "planned",
+          "reason": "Cannot infer another placement."
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_placement"
+      }
+    },
+    {
+      "id": "withdrawal_retains_incoming_requires",
+      "tags": [
+        "planning",
+        "dependencies"
+      ],
+      "world": "dependency",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "unplanned",
+          "reason": "Cannot erase incoming requirements."
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "incoming_commitment"
+      }
+    },
+    {
+      "id": "withdrawal_retains_incoming_after",
+      "tags": [
+        "planning",
+        "dependencies"
+      ],
+      "world": "after_dependency",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "rejected",
+          "reason": "Cannot erase durable ordering."
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "incoming_commitment"
+      }
+    },
+    {
+      "id": "sequenced_companion_requires_source_and_target",
+      "tags": [
+        "planning",
+        "dependencies"
+      ],
+      "world": "dependency",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01",
+            "01.02"
+          ],
+          "disposition": "unplanned",
+          "reason": "Incomplete membership targets."
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "incompatible_actions"
+      }
+    },
+    {
+      "id": "explicit_gate_requirement_never_satisfied_by_withdrawal",
+      "tags": [
+        "planning",
+        "dependencies",
+        "gates"
+      ],
+      "world": "explicit_gate",
+      "request": {
+        "targets": [
+          "01.01",
+          "01.02"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          },
+          "01.02": {
+            "sequence": "beta",
+            "position": 0
+          }
+        },
+        "destination": null,
+        "position": null,
+        "planning": {
+          "targets": [
+            "01.01",
+            "01.02"
+          ],
+          "disposition": "unplanned",
+          "reason": "A gate is not withdrawn."
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "incoming_commitment"
+      }
+    },
+    {
+      "id": "opposing_explicit_requires_cycle",
+      "tags": [
+        "dependencies",
+        "move"
+      ],
+      "world": "dependency",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 2
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "dependency_cycle"
+      }
+    },
+    {
+      "id": "opposing_durable_after_cycle",
+      "tags": [
+        "dependencies",
+        "move"
+      ],
+      "world": "after_dependency",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 2
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "dependency_cycle"
+      }
+    },
+    {
+      "id": "required_sequence_cannot_depend_on_optional",
+      "tags": [
+        "optional",
+        "dependencies"
+      ],
+      "world": "optional",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "optional_dependency"
+      }
+    },
+    {
+      "id": "optional_planning_requires_inclusion",
+      "tags": [
+        "optional",
+        "planning"
+      ],
+      "world": "optional_review",
+      "request": {
+        "targets": [
+          "90.01"
+        ],
+        "source": {
+          "90.01": null
+        },
+        "destination": "empty",
+        "position": 0,
+        "planning": {
+          "targets": [
+            "90.01"
+          ],
+          "disposition": "planned",
+          "reason": "Authorize optional commitment."
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "invalid_placement"
+      }
+    },
+    {
+      "id": "irrelevant_hold_cancellation_not_cleanup",
+      "tags": [
+        "holds",
+        "actions"
+      ],
+      "world": "held",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "empty",
+        "position": 0,
+        "actions": {
+          "cancel_deferrals": [
+            "01.01"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": false,
+        "required_actions": {},
+        "unexpected_actions": {
+          "cancel_deferrals": [
+            "01.01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "irrelevant_reopen_not_cleanup",
+      "tags": [
+        "closed",
+        "actions"
+      ],
+      "world": "closed",
+      "request": {
+        "targets": [
+          "03.01"
+        ],
+        "source": {
+          "03.01": null
+        },
+        "destination": "empty",
+        "position": 0,
+        "reason": "Cannot reopen unrelated work.",
+        "actions": {
+          "reopen": [
+            "G01.1"
+          ]
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "changed": true,
+        "can_apply": false,
+        "required_actions": {},
+        "unexpected_actions": {
+          "reopen": [
+            "G01.1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mixed_invalid_batch_has_no_partial_result",
+      "tags": [
+        "batch",
+        "stale"
+      ],
+      "world": "basic",
+      "request": {
+        "targets": [
+          "01.01",
+          "03.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          },
+          "03.01": {
+            "sequence": "beta",
+            "position": 0
+          }
+        },
+        "destination": "empty",
+        "position": 0
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "stale_source"
+      }
+    },
+    {
+      "id": "pending_receipt_blocks_proposal",
+      "tags": [
+        "recovery"
+      ],
+      "world": "pending",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "recovery_pending"
+      }
+    },
+    {
+      "id": "duplicate_membership_is_invalid_input",
+      "tags": [
+        "identity"
+      ],
+      "world": "duplicate_membership",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "duplicate_membership"
+      }
+    },
+    {
+      "id": "mixed_unit_is_invalid_input",
+      "tags": [
+        "units"
+      ],
+      "world": "mixed_unit",
+      "request": {
+        "targets": [
+          "01.01",
+          "01.02"
+        ],
+        "source": {
+          "01.01": null,
+          "01.02": null
+        },
+        "destination": null,
+        "position": null
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "mixed_unit"
+      }
+    },
+    {
+      "id": "request_key_reserved_by_note",
+      "tags": [
+        "retry"
+      ],
+      "world": "note_key",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": {
+            "sequence": "alpha",
+            "position": 0
+          }
+        },
+        "destination": "beta",
+        "position": 1,
+        "request_id": "reserved"
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "request_id_conflict"
+      }
+    },
+    {
+      "id": "request_key_reserved_by_planning",
+      "tags": [
+        "retry"
+      ],
+      "world": "planning_key",
+      "request": {
+        "targets": [
+          "01.01"
+        ],
+        "source": {
+          "01.01": null
+        },
+        "destination": "alpha",
+        "position": 0,
+        "request_id": "reserved",
+        "planning": {
+          "targets": [
+            "01.01"
+          ],
+          "disposition": "planned",
+          "reason": "Commit."
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "request_id_conflict"
+      }
+    }
+  ]
+}

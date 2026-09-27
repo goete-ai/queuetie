@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "task": "25.01",
+  "status": "test-only future contract; no production transfer authoring",
+  "required_request_fields": [
+    "targets",
+    "source",
+    "destination",
+    "position"
+  ],
+  "actions": [
+    "acknowledge_gates",
+    "reopen",
+    "clear_selection",
+    "cancel_deferrals"
+  ],
+  "insertion": "remove all targets first; insert one contiguous block at zero-based retained destination position",
+  "null_destination": "explicit detach; position must be null",
+  "missing_destination": "invalid_destination; never infer detach or create a container",
+  "action_order": "lexical canonical IDs; target and planning-target order retained",
+  "errors": {
+    "invalid_request": "invalid_arguments",
+    "duplicate_target": "invalid_arguments",
+    "invalid_source": "invalid_arguments",
+    "invalid_destination": "invalid_arguments",
+    "invalid_position": "invalid_arguments",
+    "invalid_actions": "invalid_arguments",
+    "duplicate_action": "invalid_arguments",
+    "incompatible_actions": "invalid_arguments",
+    "invalid_reason": "invalid_arguments",
+    "reason_required": "invalid_arguments",
+    "invalid_request_id": "invalid_arguments",
+    "unknown_identity": "unknown_identity",
+    "retired_target": "conflict",
+    "gate_target": "conflict",
+    "stale_source": "conflict",
+    "stale_revision": "conflict",
+    "stale_retry": "conflict",
+    "request_id_conflict": "conflict",
+    "partial_unit": "conflict",
+    "joint_unit_sequence": "conflict",
+    "planning_required": "conflict",
+    "closing_gate_position": "conflict",
+    "invalid_placement": "conflict",
+    "reconciliation_required": "conflict",
+    "incoming_commitment": "unmet_prerequisites",
+    "optional_dependency": "unmet_prerequisites",
+    "invalid_data": "invalid_data",
+    "duplicate_membership": "invalid_data",
+    "dependency_cycle": "invalid_data",
+    "mixed_unit": "invalid_data",
+    "recovery_pending": "recovery_pending"
+  },
+  "boundaries": [
+    "No filesystem publication or recovery engine",
+    "No implemented public transfer command",
+    "No provider discovery or execution",
+    "No newly asserted successful completion",
+    "Abstract revision tokens and receipt ordinals only"
+  ]
+}

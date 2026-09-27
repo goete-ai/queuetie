@@ -97,13 +97,13 @@ python3 -B scripts/check_planning_foundations.py \
 ```
 
 The delivered source ZIP retains the complete source-run directories. The
-current G24.1 gate run covers the delivered documentation as well as the
-unchanged foundation code. After separately verified native completion, check
+current 25.01 run covers the delivered transfer contract and documentation as
+well as the unchanged foundation code. After separately verified native completion, check
 that recorded execution with:
 
 ```sh
 python3 -B scripts/check_planning_foundations.py \
-  --suite verification/task-G24.1/source --allow-tracker-progress \
+  --suite verification/task-25.01/source --allow-tracker-progress \
   --output /tmp/queuetie-foundations-recorded.json
 ```
 
@@ -115,13 +115,13 @@ requires identical code, tests, documentation, fixtures and permissions. The
 option alone does not verify the meaning of tracker edits.
 
 For the recorded bounded full-run and package workflow, use the commands in
-`verification/task-G24.1/README.md`. Each invocation writes actual outcomes to
+`verification/task-25.01/README.md`. Each invocation writes actual outcomes to
 fresh evidence paths. Qualification checks the complete discovered inventory,
 module exits and raw logs, the contract map, baseline preservation and unchanged
 source/test/documentation inputs before native task completion.
 
-The current source gate is `verification/task-G24.1/QUALIFICATION.json`; the
-original 24.06 receipt remains unchanged in its own directory. Exact ZIP
+The current source gate is `verification/task-25.01/QUALIFICATION.json`; the
+original 24.06 and G24.1 receipts remain unchanged in their own directories. Exact ZIP
 verification follows native completion: check the checksum, embedded file/mode
 manifest, fresh extraction, qualified source identity, native task state, fresh
 and reused wrapper, strict generated/evidence checks and extracted workflows.

@@ -5,6 +5,11 @@ numeric group, a joint work unit, a second task catalogue, or a task executor.
 Separate sequences can progress independently; explicit task prerequisites may
 connect them. Sequence edges use the same planner and validation as other edges.
 
+Task 25.01 defines the [atomic transfer contract](SEQUENCE-TRANSFERS.md) and
+test-only examples for moving existing tasks. Its runtime engine and public
+commands remain later work. The existing operations below edit one sequence at
+a time; separate detach/add edits do not form one atomic transfer proposal.
+
 ## Create and inspect
 
 From an initialized project:

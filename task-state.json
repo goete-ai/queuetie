@@ -509,6 +509,11 @@
       "task": "G24.1",
       "reason": "Accept the completed planning-state foundations against their checked contracts, actual regression and installation evidence, preserved history, and final extracted artifact.",
       "at_commit": null
+    },
+    {
+      "task": "25.01",
+      "reason": "Specify atomic sequence-transfer proposals, exact associated actions, stable errors and executable contract witnesses while preserving the accepted planning foundations.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1413,6 +1418,14 @@
         "recorded_at": "2026-09-27T18:13:30+00:00",
         "head": null
       }
+    ],
+    "25.01": [
+      {
+        "cycle": "50aade58f0fc410e8b145c3426edb249",
+        "digest": "e7e99890c4decdd6a646fb9d6e52aeae9dc07d7d410626502860f4a4aebea0b1",
+        "recorded_at": "2026-09-27T19:07:13+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -2301,6 +2314,18 @@
       "digest": "f95b1c96bbeabdaca6096fc7d4d09141416146080778144902d950eae8107944",
       "request_id": null,
       "recorded_at": "2026-09-27T17:41:50+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "e4d1efa3e440401fb1127cd39d779358",
+      "task": "25.01",
+      "message": "Started 25.01 from the checksum-verified G24.1 bundle. Defining explicit transfer source, destination and position, ordered batches, no-ops/retries/revisions, gate obligations and associated lifecycle actions with independent executable contract fixtures. Later runtime/public transfer work remains25.02–25.06; all existing tests and history are retained.\n",
+      "digest": "38a0d9d3e81058519d3c9f5b021eea4b4fb7273b204334d1819179b6306ec0fc",
+      "request_id": null,
+      "recorded_at": "2026-09-27T18:33:00+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

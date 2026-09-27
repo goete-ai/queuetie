@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 25.01 — atomic sequence-transfer contract (0.20.1 development snapshot)
+
+- Specify explicit source membership, destination and insertion position for
+  move, reorder, attach, detach and deterministic ordered batches.
+- Define identity-preserving proposals, omitted/empty inputs, no-ops, revision
+  checks, receipt-backed retries and stable error families with precise reasons.
+- Define sequence-induced gate effects independently of unchanged numeric group
+  and parent identity. Require named acknowledgements, completed-claim reopening,
+  selection/hold reconciliation and deliberate planning for off-plan re-entry.
+- Add independently expected contract fixtures and a test-only proposal model;
+  retain inherited runtime, tests, fixtures and accepted foundation evidence.
+  Runtime transfer publication and public commands remain 25.02–25.06. Package
+  version stays 0.20.1.
+
 ## Gate G24.1 — planning-state foundation acceptance (0.20.1 development snapshot)
 
 - Record acceptance and regression ownership for all six planning-state

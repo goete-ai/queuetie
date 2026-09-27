@@ -70,6 +70,22 @@ provenance are checked without optional vendor software. **G17.1** records the
 journal record completion; unexecuted platform gates and other provider sequences
 remain separate. No scheduling change or version bump is introduced.
 
+## Atomic sequence transfers: contract and executable examples
+
+Task **25.01** specifies [atomic sequence transfers](docs/SEQUENCE-TRANSFERS.md):
+explicit source membership and insertion positions, ordered batches, previews,
+revision checks, exact retries, gate obligations and named associated actions.
+Its [contract fixtures](tests/fixtures/sequence_transfers/README.md) exercise
+move, reorder, attach and detach examples through a test-only proposal model.
+They preserve task identity, distinguish numeric groups and parents from
+sequence membership, and make invalid or incomplete proposals fail as a whole.
+
+The [25.01 verification record](verification/task-25.01/README.md) records the
+current complete regression and package checks. The runtime transfer engine,
+public commands and end-to-end transfer qualification remain **25.02–25.06**.
+Existing sequence add/edit/remove operations retain their documented behavior;
+separate membership edits are not an atomic cross-sequence transfer.
+
 ## Planning dispositions: inspections, transitions and scheduling
 
 Task **24.06** adds [foundation qualification](docs/PLANNING-FOUNDATIONS-QUALIFICATION.md):
@@ -80,7 +96,7 @@ full-suite evidence; future authoring syntax remains specification-only.
 The [24.06 qualification record](verification/task-24.06/README.md) retains its
 baseline, environment, regression and package checks. Gate **G24.1** records the
 [six-member acceptance and regression ownership](docs/PLANNING-FOUNDATIONS-ACCEPTANCE.md)
-and [current gate qualification](verification/task-G24.1/README.md). Native task
+and [recorded gate qualification](verification/task-G24.1/README.md). Native task
 history records completion of the foundation sequence; later public workflows
 and unexecuted platform gates keep their separate owners.
 
@@ -231,6 +247,7 @@ sequences and 26 total items** (22 implementation tasks and four gates) for shar
 planning-state foundations, atomic sequence moves, unplanned review and reversible
 rejection decisions. The shared foundations are implemented, including the Python
 transition API, planned-only delivery scope and separate review/decision views.
+Task 25.01 adds the sequence-transfer contract and executable design examples.
 Public sequence-move, unplan/plan and reject/reconsider workflows remain later
 work. Current progress is recorded in the live catalogue and completion journal;
 the original backlog narrative remains frozen.
