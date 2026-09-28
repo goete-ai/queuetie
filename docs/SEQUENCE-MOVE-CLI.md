@@ -261,6 +261,7 @@ and strict generated views. The test-only process fault driver is not a producti
 command, environment switch, or recovery shortcut.
 
 Run `python3 scripts/test.py --pattern 'test_sequence_move*.py'` for these tests,
-and `python3 scripts/test.py` for the complete regression. Task **25.06** still owns
-the sequence-wide end-to-end qualification; **G25.1** remains its acceptance gate.
-Passing this command boundary does not close either or unexecuted platform gates.
+and `python3 scripts/test.py` for the complete regression. Task **25.06** supplies
+the [connected mixed-state qualification](SEQUENCE-MOVE-QUALIFICATION.md) and
+additional real-process recovery cases. **G25.1** remains the separate acceptance
+gate. Passing these tests does not close unexecuted platform or later workflow gates.

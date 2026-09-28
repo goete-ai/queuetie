@@ -92,12 +92,16 @@ transfer intent, with complete human/JSON previews. Task **25.05** exposes the
 [public `move` command and Python API](docs/SEQUENCE-MOVE-CLI.md): exact ordered
 IDs/aliases and source positions, explicit destination indexes, bounded JSON
 file/stdin requests, revision-bound previews, safe completion, and retained
-retry/recovery reports. End-to-end qualification and acceptance remain
-**25.06/G25.1**. The [25.01 record](verification/task-25.01/README.md) retains the
+retry/recovery reports. Task **25.06** adds the connected mixed-state
+[end-to-end qualification](docs/SEQUENCE-MOVE-QUALIFICATION.md), including actual
+source, wrapper and installed-wheel workflows, competing recovery processes,
+complete regression accounting and fresh archive checks. **G25.1** remains the
+separate acceptance gate. The [25.01 record](verification/task-25.01/README.md) retains the
 original contract qualification; current engine evidence is in
 [task 25.02](verification/task-25.02/README.md) and
 [task 25.03](verification/task-25.03/README.md) and
-[task 25.04](verification/task-25.04/README.md).
+[task 25.04](verification/task-25.04/README.md). Current qualification outcomes
+and reproduction commands are in [task 25.06](verification/task-25.06/README.md).
 Existing sequence add/edit/remove operations retain their documented behavior;
 separate membership edits are not an atomic cross-sequence transfer.
 

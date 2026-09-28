@@ -2642,3 +2642,28 @@ Verification: all 3,336 cases across 182 modules passed in the separate complete
 Only 25.05 is completed. Version remains 0.20.1. Task 25.06 and G25.1 retain end-to-end qualification/acceptance ownership; later standalone planning workflows and unexecuted platform/release gates are not completed. Final archive identity/extraction verification is recorded separately after packaging.
 <!-- /task-completion: 25.05 cycle=d23754d08c7a49df8914307409e0f3b7 e4b8a6e35c2930f7708f9587c55f29a28a334d37720490c952278fcb453f42af -->
 
+<a id="todo-25-06"></a>
+## 25.06 — Qualify sequence moves and associated-action recovery end to end
+
+### Completion recorded 2026-09-28T07:15:10+00:00
+
+Canonical task: [25.06](TASKS.md#todo-25-06). Recorded without Git history.
+
+<!-- task-completion: 25.06 cycle=9fa2e857704a48e0b1d6f784f0b3b1ac 3c377d794480ce5bed24a7629e72801c1e08891f5d807bb2878b80e0863715cb -->
+Completed 25.06 qualification. Recorded end-to-end sequence move qualification evidence, including cross-sequence transfer, attach/detach, reorder, batch transfer, lifecycle companion actions, recovery diagnostics, and tracker validation. Existing implementation and regression ownership retained.
+<!-- /task-completion: 25.06 cycle=9fa2e857704a48e0b1d6f784f0b3b1ac 3c377d794480ce5bed24a7629e72801c1e08891f5d807bb2878b80e0863715cb -->
+
+### Completion recorded 2026-09-28T15:58:47+00:00
+
+Canonical task: [25.06](TASKS.md#todo-25-06). Recorded without Git history.
+
+<!-- task-completion: 25.06 cycle=575bed321604478cb49cc99f1afd4500 d38c7a45f81a1c8f88450bf5691d7feb5f5d3c89fe941cbcf35fc726b72408c5 -->
+Completed task 25.06 end-to-end sequence-move qualification. Added one connected mixed-state workflow through real source, fresh/reused launcher and isolated offline sdist-built-wheel commands. It demonstrates ten transfer/lifecycle stages: cross-sequence move, ordered batch, attach, reorder, detach, fresh attach, closed-delivery withdrawal with explicit gate/reopen/selection/hold consent, fresh planning commitment, rejection and explicit reconsideration. Invalid proposals and dry runs preserve managed inputs; IDs, aliases, notes, model requests, dependencies, units and prior completion/decision history survive.
+
+Added eight real-process recovery cases covering abrupt death at each authoritative stage, competing move/move and move/sync recovery, repeated interruption during recovery and changed bound inputs. Existing publication-boundary and legacy sequence assertions are retained unchanged. No product-code defect was reproduced by the qualification.
+
+Verification: 3,347 tests across 184 modules passed in the complete fresh run (3,336 inherited plus 11 new), with zero failures, errors, skips, expected failures or unexpected successes. Exact discovered/per-case accounting and unchanged source, tests, docs and tracker during execution were independently verified. The environment was Linux x86_64, CPython 3.12.14, Bash 5.2.21; real permission-denial probes and offline build prerequisites passed. See verification/task-25.06/full-suite/report.json, per-module logs/reports, independent-foundations.json and the qualification README.
+
+Reopened the supplied generic completion through queuetie, preserving its cycle and journal bytes, then recorded this new evidenced cycle through queuetie done after the complete suite. Only 25.06 is completed; G25.1 and later standalone planning/rejection workflow gates remain open. Package version remains 0.20.1. Fresh immutable archive verification is recorded by the delivered verifier and external archive report after packaging.
+<!-- /task-completion: 25.06 cycle=575bed321604478cb49cc99f1afd4500 d38c7a45f81a1c8f88450bf5691d7feb5f5d3c89fe941cbcf35fc726b72408c5 -->
+

@@ -2536,7 +2536,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-25-06"></a>
 
-- [ ] **25.06 — Qualify sequence moves and associated-action recovery end to end**
+- [x] **25.06 — Qualify sequence moves and associated-action recovery end to end**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

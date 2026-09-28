@@ -9,10 +9,10 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 45.
+**Remaining required tasks:** 44.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 159 planned; 0 unplanned; 0 rejected.
-**Planned pending tasks:** 45.
+**Planned pending tasks:** 44.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
@@ -214,9 +214,8 @@ No remaining items.
 
 ### sequence-moves — Atomic sequence moves and associated workflow actions
 
-5/7 complete.
+6/7 complete.
 
-- [25.06](TASKS.md#todo-25-06) — Qualify sequence moves and associated-action recovery end to end
 - [G25.1](TASKS.md#todo-g25-1) — Accept atomic sequence moves and associated workflow actions
 
 ### unplanned-items — Unplanned intake and explicit delivery commitments

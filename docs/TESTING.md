@@ -970,3 +970,18 @@ This focused command supplements, not replaces, complete `scripts/test.py`
 discovery and exact archive verification. The task's records live under
 `verification/task-25.03/`; earlier verification remains historical. No compound
 lifecycle publication or public move adapter is claimed by these checks.
+
+## End-to-end sequence-move qualification (25.06)
+
+The [qualification guide](SEQUENCE-MOVE-QUALIFICATION.md) connects the mixed-state
+CLI workflow, real process termination and competing recovery commands to the
+retained transfer, graph, composition, editor and legacy sequence tests. The same
+connected workflow executes through source, fresh/reused launcher and an isolated
+wheel built offline from its sdist. Run `python3 scripts/test.py` for all cases;
+the focused `test_sequence_move_qualification*.py` pattern runs the added cases.
+
+`verification/task-25.06/` records actual complete-suite outcomes, source and case
+preservation, environment prerequisites and native tracker progress. The archive
+verifier binds the full execution to a fresh extraction and runs the qualification
+cases and ordinary walkthrough again. Only actual executed platforms are recorded.
+Task 25.06 completion does not complete G25.1 or the later public planning workflows.

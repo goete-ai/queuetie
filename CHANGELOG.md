@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 25.06 — end-to-end sequence-move qualification (0.20.1 development snapshot)
+
+- Add one connected mixed-state workflow through real source, fresh/reused
+  launcher and offline sdist-built-wheel commands, covering transfer, attachment,
+  detachment, reordering, ordered batches and explicit lifecycle/gate actions.
+- Check identity, aliases, notes, requested model metadata, completion and
+  decision history, dependencies, units and generated views across the workflow.
+- Exercise process termination and competing recovery attempts against durable
+  compound publication, while retaining the existing write-boundary, freshness,
+  reader/writer and legacy sequence regression assertions.
+- Retain complete per-case test outcomes, input preservation and fresh archive
+  verification. Record completion through the native tracker only after the
+  complete inherited-plus-new suite passes. Version remains 0.20.1; G25.1 and
+  later standalone planning-workflow gates remain separate tasks.
+
 ## Task 25.05 — public atomic move commands and adapters (0.20.1 development snapshot)
 
 - Expose canonical `move` and Python `move_tasks` through the composed writer,
