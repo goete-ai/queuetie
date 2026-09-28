@@ -1,0 +1,92 @@
+"""Run the complete 25.03 graph scenario outside each real installation."""
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+
+from sequence_transfer_graph_scenario import run_scenario
+
+SOURCE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SOURCE / 'scripts'))
+from release_support import copy_sources, clean_environment, manifest, digest
+
+
+class TransferGraphInstallationTests(unittest.TestCase):
+    def command(self, command, cwd, env):
+        result = subprocess.run(list(map(str, command)), cwd=cwd, env=env, text=True,
+                                capture_output=True, timeout=120)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result
+
+    def test_source_graph_scenario(self):
+        with tempfile.TemporaryDirectory(prefix='qt graph source ') as directory:
+            report = run_scenario(sys.executable, Path(directory) / 'graph cases',
+                                  env=dict(clean_environment(), PYTHONPATH=str(SOURCE / 'src')))
+            self.assertTrue(report['passed'])
+            self.assertEqual(Path(report['graph_origin']), SOURCE / 'src/queuetie/sequence_transfer_impact.py')
+
+    def test_fresh_and_reused_launcher_graph_scenario(self):
+        with tempfile.TemporaryDirectory(prefix='qt graph launcher ') as directory:
+            root = Path(directory); source = root / 'source with spaces'
+            copy_sources(SOURCE, source)
+            env = clean_environment(python=sys.executable)
+            self.command([source / 'queuetie', '--version'], root, env)
+            marker = source / '.venv/.queuetie-bootstrap.json'
+            original = marker.read_bytes(), marker.stat().st_mtime_ns
+            for name in ('fresh graph cases', 'reused graph cases'):
+                report = run_scenario(source / '.venv/bin/python', root / name,
+                                      env=dict(env, PYTHONPATH=str(source / 'src')))
+                self.assertTrue(report['passed'])
+                self.assertEqual(Path(report['graph_origin']), source / 'src/queuetie/sequence_transfer_impact.py')
+                for project in ('closed', 'diamond'):
+                    self.command([source / 'queuetie', '--root', root / name / project,
+                                  'check', '--generated', '--strict-evidence'], root, env)
+            self.assertEqual((marker.read_bytes(), marker.stat().st_mtime_ns), original)
+
+    def test_offline_sdist_built_wheel_graph_scenario(self):
+        with tempfile.TemporaryDirectory(prefix='qt graph installed ') as directory:
+            root = Path(directory); source = root / 'source'
+            copy_sources(SOURCE, source)
+            env = clean_environment(python=sys.executable)
+            dist = root / 'dist'; dist.mkdir()
+            self.command([sys.executable, '-c', 'from setuptools.build_meta import build_sdist; '
+                          'import sys; build_sdist(sys.argv[1])', dist], source, env)
+            archive, = dist.glob('*.tar.gz')
+            unpacked = root / 'unpacked'; unpacked.mkdir()
+            with tarfile.open(archive) as stream:
+                # Run against the shipped fixture catalogue, including TOML
+                # project configuration in authentic older-writer snapshots.
+                for relative, expected in manifest(source).items():
+                    member = stream.getmember('queuetie-0.20.1/' + relative)
+                    self.assertEqual(digest(stream.extractfile(member).read()), expected['sha256'], relative)
+                    self.assertEqual(member.mode & 0o777, expected['mode'], relative)
+                for member in stream.getmembers():
+                    relative = Path(member.name)
+                    self.assertFalse(relative.is_absolute())
+                    self.assertNotIn('..', relative.parts)
+                    self.assertTrue(member.isdir() or member.isfile())
+                    target = unpacked / relative
+                    if member.isdir():
+                        target.mkdir(parents=True, exist_ok=True)
+                    else:
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        target.write_bytes(stream.extractfile(member).read())
+                        target.chmod(member.mode & 0o777)
+            delivered, = unpacked.iterdir()
+            self.command([sys.executable, '-c', 'from setuptools.build_meta import build_wheel; '
+                          'import sys; build_wheel(sys.argv[1])', dist], delivered, env)
+            wheel, = dist.glob('*.whl')
+            installed = root / 'isolated environment'
+            self.command([sys.executable, '-m', 'venv', installed], root, env)
+            python = installed / 'bin/python'
+            self.command([python, '-m', 'pip', 'install', '--disable-pip-version-check',
+                          '--no-index', '--no-deps', wheel], root, env)
+            report = run_scenario(python, root / 'graph cases', env=env)
+            self.assertTrue(report['passed'])
+            self.assertTrue(Path(report['graph_origin']).is_relative_to(installed))
+            self.assertIn('site-packages', report['graph_origin'])
+            for project in ('closed', 'diamond'):
+                self.command([installed / 'bin/queuetie', '--root', root / 'graph cases' / project,
+                              'check', '--generated', '--strict-evidence'], root, env)

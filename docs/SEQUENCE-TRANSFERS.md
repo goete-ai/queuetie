@@ -19,6 +19,11 @@ now implements one-generation publication, bound reviews and durable retries.
 The original specification and independent fixtures below remain the complete
 future contract; associated actions and public adapters remain later work.
 
+**Implementation update (25.03):** [complete graph analysis](SEQUENCE-TRANSFER-GRAPH.md)
+now validates gate, prefix, dependency and selection effects and exact consent
+sets. Publishing associated actions remains 25.04; `decisions_valid` in current
+runtime previews distinguishes consent validation from supported publication.
+
 ## One proposal, stable identities
 
 A transfer changes named sequence membership and ordering in one complete

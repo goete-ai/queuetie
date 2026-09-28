@@ -2488,7 +2488,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-25-03"></a>
 
-- [ ] **25.03 — Validate move effects on order dependencies units and delivery gates**
+- [x] **25.03 — Validate move effects on order dependencies units and delivery gates**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

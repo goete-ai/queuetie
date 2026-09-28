@@ -82,11 +82,14 @@ sequence membership, and make invalid or incomplete proposals fail as a whole.
 
 Task **25.02** adds the [internal membership-transfer engine](docs/SEQUENCE-TRANSFER-ENGINE.md):
 one validated catalogue generation, bound previews, durable schema-9 receipts,
-exact retry/recovery, and preserved unrelated bytes and history. Associated
-gate/lifecycle actions, public commands and end-to-end qualification remain
-**25.03–25.06**. The [25.01 record](verification/task-25.01/README.md) retains the
+exact retry/recovery, and preserved unrelated bytes and history.
+Task **25.03** adds [complete graph and delivery-claim analysis](docs/SEQUENCE-TRANSFER-GRAPH.md):
+typed cycle witnesses, exact gate/completion/selection effects, validated consent
+sets and affected-gate revision binding. Associated-action publication, public
+commands and end-to-end qualification remain **25.04–25.06**. The [25.01 record](verification/task-25.01/README.md) retains the
 original contract qualification; current engine evidence is in
-[task 25.02](verification/task-25.02/README.md).
+[task 25.02](verification/task-25.02/README.md) and
+[task 25.03](verification/task-25.03/README.md).
 Existing sequence add/edit/remove operations retain their documented behavior;
 separate membership edits are not an atomic cross-sequence transfer.
 
@@ -252,7 +255,8 @@ planning-state foundations, atomic sequence moves, unplanned review and reversib
 rejection decisions. The shared foundations are implemented, including the Python
 transition API, planned-only delivery scope and separate review/decision views.
 Task 25.01 adds the sequence-transfer contract and executable design examples;
-25.02 implements the internal ordinary membership writer and recovery layer.
+25.02 implements the internal ordinary membership writer and recovery layer;
+25.03 validates the complete resulting graph and exact delivery-claim impacts.
 Public sequence-move, unplan/plan and reject/reconsider workflows remain later
 work. Current progress is recorded in the live catalogue and completion journal;
 the original backlog narrative remains frozen.

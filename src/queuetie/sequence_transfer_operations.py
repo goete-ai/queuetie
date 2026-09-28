@@ -2,7 +2,8 @@
 
 All membership edits publish in a single TASKS replacement. State and generated
 views retain the established per-file durable replacement model, not rollback.
-Public command/API adapters and associated lifecycle actions belong to 25.03–05.
+25.03 validates graph/claim effects; associated lifecycle publication belongs to
+25.04 and public command/API adapters to 25.05.
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ from .tracker import Tracker
 from .validation import validate_journal
 
 
-def _signature(tracker, request):
+def _signature(tracker, request, *, legacy=False):
     """Bind affected meaning, not unrelated notes or absolute filesystem paths.
 
     Local epoch counters also reject managed away-and-back sequence edits, even
@@ -32,6 +33,13 @@ def _signature(tracker, request):
     """
     names = affected_sequences(request)
     connected = set(request['targets'])
+    if not legacy:
+        # The full graph may contain retained ordinary completion claims beyond
+        # pending prerequisites. New proposals explicitly correct those claims;
+        # their context is therefore affected even outside the moved component.
+        from .impact import effective_dependencies
+        connected.update(i for i in tracker.done if any(
+            e['prerequisite'] not in tracker.done for e in effective_dependencies(tracker, i)))
     for name in names:
         if name in tracker.sequences:
             connected.update(tracker.sequences[name].items)
@@ -55,7 +63,7 @@ def _signature(tracker, request):
         config=tracker.config.raw.decode('utf-8') if tracker.config.raw is not None else None,
         policy=tracker.optional_policy, order=[i for i in tracker.tasks if i in connected],
         tasks={ident: dict(metadata=task.metadata, done=task.done,
-                           body=task.body if ident in request['targets'] else None)
+                           body=task.body if ident in request['targets'] or (not legacy and (task.gate or task.done)) else None)
                for ident, task in tracker.tasks.items() if ident in connected},
         edges={ident: edges for ident, edges in tracker.edges.items() if ident in connected},
         sequences={name: (None if name not in tracker.sequences else
@@ -73,7 +81,17 @@ def _signature(tracker, request):
         selections=[e for e in tracker.state['selections'] if e['task'] in connected],
         deferrals={i: e for i, e in tracker.state['deferrals'].items() if i in connected},
         deferral_events=[e for e in tracker.state.get('deferral_events', []) if e['task'] in connected])
+    if not legacy:
+        # Domain separation makes a new review unambiguously bind gate prose.
+        # Existing schema-9 tokens/receipts used the older affected-input hash;
+        # retain that exact algorithm for their explicitly recorded identities.
+        value['transfer_graph_contract'] = 1
     return hash_data(value)
+
+
+def _matches_revision(tracker, request, expected):
+    return (expected == _signature(tracker, request) or
+            expected == _signature(tracker, request, legacy=True))
 
 
 def capture_revision(tracker, request):
@@ -95,7 +113,7 @@ def _retry(tracker, request):
         return None
     if previous['request'] != request:
         fail('request_id_conflict', request_id=key)
-    if _signature(tracker, request) != previous['post_revision']:
+    if not _matches_revision(tracker, request, previous['post_revision']):
         fail('stale_retry', 'transfer retry crosses a later affected generation or execution/decision history',
              request_id=key, operation_id=previous['operation_id'])
     return previous
@@ -113,9 +131,9 @@ def _report(proposal, *, revision=None, dry_run=False, event=None, already=False
     return report
 
 
-def _event_report(event, *, already=False, recovered=False, dry_run=False):
+def _event_report(event, *, already=False, recovered=False, dry_run=False, proposal=None):
     pairs = event['memberships']
-    proposal = dict(request=event['request'], targets=event['request']['targets'], memberships=pairs,
+    proposal = proposal or dict(request=event['request'], targets=event['request']['targets'], memberships=pairs,
                     sequences=event['sequences'], changed=True, can_apply=True,
                     changed_targets=[i for i, pair in pairs.items() if pair['before'] != pair['after']],
                     unchanged_targets=[i for i, pair in pairs.items() if pair['before'] == pair['after']])
@@ -123,7 +141,7 @@ def _event_report(event, *, already=False, recovered=False, dry_run=False):
                    recovered=recovered, dry_run=dry_run)
 
 
-def _build(tracker, files, request, proposal, *, identity=None):
+def _build(tracker, files, request, proposal, *, identity=None, legacy_signature=False):
     journal = validate_journal(tracker, files[tracker.config.done])
     state = advance_epochs(upgrade(tracker, journal), tracker, proposal['tracker'])
     updated = _updated(proposal['tracker'], state=state)
@@ -135,7 +153,8 @@ def _build(tracker, files, request, proposal, *, identity=None):
                  memberships=deepcopy(proposal['memberships']),
                  before_tasks=digest(tracker.catalogue_text.encode('utf-8')),
                  after_tasks=digest(updated.catalogue_text.encode('utf-8')),
-                 revision=_signature(tracker, request), post_revision=_signature(updated, request),
+                 revision=_signature(tracker, request, legacy=legacy_signature),
+                 post_revision=_signature(updated, request, legacy=legacy_signature),
                  completion_evidence=False)
     state['sequence_transfers'].append(event)
     updated = _updated(updated, state=state)
@@ -181,15 +200,18 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
     before_files = {**files, config.tasks: before_text.encode('utf-8')}
     tracker._files = before_files
     require(canonical_request(tracker, request) == request, 'transfer receipt has noncanonical bindings')
-    proposal = _propose(tracker, request)
+    legacy = (event['revision'] != _signature(tracker, request) and
+              event['revision'] == _signature(tracker, request, legacy=True))
+    proposal = _propose(tracker, request, legacy_recovery=legacy)
     require(proposal['can_apply'] and proposal['changed'] and proposal['edits'] == receipt['edits'],
             'sequence-transfer receipt differs from the validated proposal')
     identity = {key: event[key] for key in ('operation_id', 'recorded_at', 'head')}
-    updated, rebuilt = _build(tracker, before_files, request, proposal, identity=identity)
+    updated, rebuilt = _build(tracker, before_files, request, proposal, identity=identity,
+                              legacy_signature=legacy)
     require(rebuilt == event, 'sequence-transfer event differs from the reproduced proposal')
     _publish(updated, files, [(config.tasks, updated.catalogue_text), (config.state, _json(updated.state)),
                              (config.todo, updated.markdown(count))])
-    return updated, _event_report(event, recovered=True)
+    return updated, _event_report(event, recovered=True, proposal=proposal)
 
 
 def _canonical_review(tracker, raw, expected):
@@ -229,7 +251,7 @@ def transfer_tasks(root, request, *, dry_run=False):
         if previous is not None:
             return captured, _event_report(previous, already=True, dry_run=dry_run)
         revision = _signature(captured, canonical)
-        if expected is not None and revision != expected:
+        if expected is not None and not _matches_revision(captured, canonical, expected):
             fail('stale_revision', publication='not-started')
         proposal = _propose(captured, canonical)
         if dry_run or not proposal['changed'] and proposal['can_apply']:
@@ -275,9 +297,11 @@ def transfer_tasks(root, request, *, dry_run=False):
             fail('stale_revision', publication='not-started')
         proposal = _propose(tracker, fresh)
         if not proposal['can_apply']:
-            fail('reconciliation_required', 'ordinary transfer requires separately implemented associated actions',
+            fail('reconciliation_required', 'transfer requires exact decisions and associated-action publication (25.04)',
                  required_actions=proposal['required_actions'], missing_actions=proposal['missing_actions'],
                  unexpected_actions=proposal['unexpected_actions'], unsupported_actions=proposal['unsupported_actions'],
+                 decisions_valid=proposal['decisions_valid'], gates=proposal['gate_effects'],
+                 current_selection=proposal['current_selection'], completed_impact=proposal['completed_impact'],
                  publication='not-started')
         updated, event = _build(tracker, files, fresh, proposal)
         state = upgrade(tracker, validate_journal(tracker, files[tracker.config.done]))

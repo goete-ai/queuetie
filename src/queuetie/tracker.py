@@ -277,7 +277,12 @@ class Tracker:
                     for source, target in zip(cycle, cycle[1:]):
                         left, right, kinds = graph[source][target]
                         details.append(f'{left} --{", ".join(kinds)}--> {right}')
-                    raise TaskError('dependency cycle: ' + ' ; '.join(details))
+                    raise TaskError('dependency cycle: ' + ' ; '.join(details), details={
+                        'reason': 'dependency_cycle',
+                        'cycle': [dict(task=graph[source][target][0],
+                                       prerequisite=graph[source][target][1],
+                                       kinds=list(graph[source][target][2]))
+                                  for source, target in zip(cycle, cycle[1:])]})
                 elif other not in visited:
                     active[other] = len(chain)
                     chain.append(other)

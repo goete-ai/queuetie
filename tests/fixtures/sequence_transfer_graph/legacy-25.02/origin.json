@@ -1,0 +1,88 @@
+{
+  "baseline_zip_sha256": "ec1075863a11dbab7325b63625b8623b1f5b63f5dd136ee0d1fafaed28c67b44",
+  "engine_sha256": "3da6f09486e0ca72f40e02a9fa84b45085c8c7765be50535b28300d9daca0e81",
+  "description": "Genuine prior-engine inputs, interrupted intent and settled receipt. No abstract history was serialized.",
+  "request": {
+    "targets": [
+      "01.02"
+    ],
+    "source": {
+      "01.02": {
+        "sequence": "alpha",
+        "position": 1
+      }
+    },
+    "destination": "beta",
+    "position": 0,
+    "request_id": "legacy:25.02",
+    "reason": "Preserve the original ordinary transfer contract."
+  },
+  "revision": "8ccdfc46b5bae77af0d4fc0c6810355896a21f164a2fd676232b1ed025b0ee86",
+  "event": {
+    "operation": "sequence_transfer",
+    "operation_id": "66f8af4c16e242a4af4199a4ef298f2f",
+    "recorded_at": "2026-09-28T03:34:54+00:00",
+    "head": null,
+    "request_id": "legacy:25.02",
+    "request": {
+      "targets": [
+        "01.02"
+      ],
+      "source": {
+        "01.02": {
+          "sequence": "alpha",
+          "position": 1
+        }
+      },
+      "destination": "beta",
+      "position": 0,
+      "reason": "Preserve the original ordinary transfer contract.",
+      "actions": {
+        "acknowledge_gates": [],
+        "reopen": [],
+        "clear_selection": [],
+        "cancel_deferrals": []
+      },
+      "planning": null,
+      "request_id": "legacy:25.02",
+      "include_optional": false
+    },
+    "sequences": {
+      "alpha": {
+        "before": [
+          "01.01",
+          "01.02"
+        ],
+        "after": [
+          "01.01"
+        ]
+      },
+      "beta": {
+        "before": [
+          "02.01"
+        ],
+        "after": [
+          "01.02",
+          "02.01"
+        ]
+      }
+    },
+    "memberships": {
+      "01.02": {
+        "before": {
+          "sequence": "alpha",
+          "position": 1
+        },
+        "after": {
+          "sequence": "beta",
+          "position": 0
+        }
+      }
+    },
+    "before_tasks": "20d102f457c48450cef8b129c0d13245c01c8510e2cba4c6c65dc99ee8357be2",
+    "after_tasks": "de47b90a11bd317f51a0f340d4721e721895ecac4a8f0d078b2574c140e9fa9c",
+    "revision": "8ccdfc46b5bae77af0d4fc0c6810355896a21f164a2fd676232b1ed025b0ee86",
+    "post_revision": "0e8c1aed7823b365a8c0d20f0aa8a024c77e0f0c4a477c0f4eacfc1ad9914ca4",
+    "completion_evidence": false
+  }
+}

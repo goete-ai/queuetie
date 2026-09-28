@@ -3,9 +3,10 @@
 Task 25.02 implements the membership-publication layer of the
 [25.01 transfer contract](SEQUENCE-TRANSFERS.md). It is an **internal Python
 engine**, not a public move command or a completed sequence-move feature.
-25.03 owns the detailed gate/graph affected-set contract, 25.04 associated
-lifecycle and selection actions, 25.05 public CLI/API adapters, and 25.06/G25.1
-end-to-end qualification and acceptance. Version remains 0.20.1.
+The [25.03 graph-analysis layer](SEQUENCE-TRANSFER-GRAPH.md) implements detailed
+gate/graph affected-set validation. Task 25.04 owns associated lifecycle and
+selection publication, 25.05 public CLI/API adapters, and 25.06/G25.1 end-to-end
+qualification and acceptance. Version remains 0.20.1.
 
 ## Request and preview
 
@@ -77,7 +78,9 @@ missing and unexpected action sets and `can_apply=false`. Even fully supplied
 consent cannot make this membership-only writer apply those actions. Companion
 planning requests are likewise refused with `reconciliation_required`. No
 implicit promotion, cascading completion reset, dependency dropping or cleanup
-is performed. The exact compound-action contract remains 25.03/25.04 work.
+is performed. Task 25.03 validates the exact required action sets and hypothetical corrected
+graph; `decisions_valid` reports exact consent independently of `can_apply`.
+Compound-action publication remains 25.04 work.
 
 ## Freshness, no-ops, and retries
 

@@ -2525,3 +2525,63 @@ to their subsequent tasks. No provider is invoked by a transfer. Package version
 remains 0.20.1; other platform and release gates are not claimed from this run.
 <!-- /task-completion: 25.02 cycle=beaeeb36e6dd464fa7b81c6b9b72cd41 cc03e0f3fa98fe7ffcb352c93ccb10c12042f7bf3a5eac092d289ec1a714d271 -->
 
+<a id="todo-25-03"></a>
+## 25.03 — Validate move effects on order dependencies units and delivery gates
+
+### Completion recorded 2026-09-28T03:53:15+00:00
+
+Canonical task: [25.03](TASKS.md#todo-25-03). Recorded without Git history.
+
+<!-- task-completion: 25.03 cycle=c8b0a709c7e942e5b95200cf26edf36f 06f9964db6e0987fdeac6f2876c1045f5d026e016442bacf1f582636e171dcf2 -->
+Implemented complete post-transfer graph and delivery-obligation validation for
+25.03, using the shared membership proposal path for preview, application and
+recovery.
+
+The analyzer recomputes complete sequence adjacency while preserving explicit
+requires/after links, task/group/parent identities and joint-unit semantics. It
+rejects structural/optional-policy violations and exposes typed dependency-cycle
+witnesses. Exact gate acceptance contexts, completed-prefix corrections,
+old/new dependency paths, downstream completed claims and selection effects are
+reported without rewriting earlier completion or closure evidence. Exact named
+consent and reopening rationale are validated; unsupported compound publication
+is refused rather than silently performed.
+
+New reviews bind affected gate and completion definitions while independent edits
+remain permissible. Genuine 25.02 fixtures verify older-token recognition,
+settled retries and interrupted recovery without inventing completion history.
+The source distribution now includes the fixtures' TOML configuration, and the
+installed scenario verifies every maintained distribution input by hash and mode.
+
+The fresh complete regression passed **3,159 tests across 170 modules**: all
+3,095 inherited identities plus 64 new graph/freshness/installation tests.
+Failures, errors, skips, expected failures and unexpected successes were all zero.
+Exact case accounting, every module process/log receipt, the complete frozen
+source inputs and the retained planning-foundation map were independently checked.
+All 312 transfer cases are part of that passing full run; a separate focused
+312-case development run is also retained.
+
+Evidence:
+- [Complete current regression](verification/task-25.03/full-suite-final/report.json)
+- [Full process receipt](verification/task-25.03/full-suite-final-process.json)
+- [Independent source/case/log checks](verification/task-25.03/foundations-current.json)
+- [Task acceptance mapping](verification/task-25.03/acceptance-qualified.json)
+- [Implementation contract](docs/SEQUENCE-TRANSFER-GRAPH.md)
+- [Development and environment record](verification/task-25.03/README.md)
+
+The first full attempt was stopped after the inherited distribution test caught
+missing fixture TOML files. That failure and interruption remain recorded; no
+partial result was substituted for the separate complete passing run. New-test
+JSON-order assertion corrections and their original failed logs are also retained.
+No inherited tests, fixtures or previous evidence were removed or weakened.
+
+Validation used Linux, CPython 3.13.5 and Bash 5.2.37, locally provisioned build
+dependencies, working offline guards, no permission-bypass capabilities and real
+permission-denial controls. No other platform or live-provider qualification is
+claimed. Package version remains 0.20.1.
+
+This completes only 25.03. Task 25.04 still owns compound gate/lifecycle/selection
+and planning publication; 25.05 owns public adapters. G25.1 and later acceptance
+remain open. These administrative changes are not completion evidence for moved
+work and do not close any unrelated delivery gate.
+<!-- /task-completion: 25.03 cycle=c8b0a709c7e942e5b95200cf26edf36f 06f9964db6e0987fdeac6f2876c1045f5d026e016442bacf1f582636e171dcf2 -->
+

@@ -1,0 +1,119 @@
+{
+  "schema": 9,
+  "current": null,
+  "deferrals": {},
+  "selections": [],
+  "removed": {},
+  "pending_removal": null,
+  "completions": {},
+  "pending_completion": null,
+  "lifecycle": [],
+  "pending_lifecycle": null,
+  "deferral_events": [],
+  "notes": [],
+  "planning_events": [],
+  "pending_planning": null,
+  "sequence_transfers": [],
+  "pending_transfer": {
+    "schema": 1,
+    "event": {
+      "operation": "sequence_transfer",
+      "operation_id": "66f8af4c16e242a4af4199a4ef298f2f",
+      "recorded_at": "2026-09-28T03:34:54+00:00",
+      "head": null,
+      "request_id": "legacy:25.02",
+      "request": {
+        "targets": [
+          "01.02"
+        ],
+        "source": {
+          "01.02": {
+            "sequence": "alpha",
+            "position": 1
+          }
+        },
+        "destination": "beta",
+        "position": 0,
+        "reason": "Preserve the original ordinary transfer contract.",
+        "actions": {
+          "acknowledge_gates": [],
+          "reopen": [],
+          "clear_selection": [],
+          "cancel_deferrals": []
+        },
+        "planning": null,
+        "request_id": "legacy:25.02",
+        "include_optional": false
+      },
+      "sequences": {
+        "alpha": {
+          "before": [
+            "01.01",
+            "01.02"
+          ],
+          "after": [
+            "01.01"
+          ]
+        },
+        "beta": {
+          "before": [
+            "02.01"
+          ],
+          "after": [
+            "01.02",
+            "02.01"
+          ]
+        }
+      },
+      "memberships": {
+        "01.02": {
+          "before": {
+            "sequence": "alpha",
+            "position": 1
+          },
+          "after": {
+            "sequence": "beta",
+            "position": 0
+          }
+        }
+      },
+      "before_tasks": "20d102f457c48450cef8b129c0d13245c01c8510e2cba4c6c65dc99ee8357be2",
+      "after_tasks": "de47b90a11bd317f51a0f340d4721e721895ecac4a8f0d078b2574c140e9fa9c",
+      "revision": "8ccdfc46b5bae77af0d4fc0c6810355896a21f164a2fd676232b1ed025b0ee86",
+      "post_revision": "0e8c1aed7823b365a8c0d20f0aa8a024c77e0f0c4a477c0f4eacfc1ad9914ca4",
+      "completion_evidence": false
+    },
+    "edits": [
+      {
+        "start": 978,
+        "before": "{\"items\": [\"01.01\", \"01.02\"]}",
+        "after": "{\"items\": [\"01.01\"]}"
+      },
+      {
+        "start": 1067,
+        "before": "{\"items\": [\"02.01\"]}",
+        "after": "{\"items\": [\"01.02\", \"02.01\"]}"
+      }
+    ],
+    "inputs": {
+      "queuetie.toml": "8b4efcc133d6e3b34dc3a322e34dc4d8be2281f4068b9f1b7855bac4e06beea1",
+      "TASKS.md": "20d102f457c48450cef8b129c0d13245c01c8510e2cba4c6c65dc99ee8357be2",
+      "TODO.md": "fd6013a315427b12a9367cb955c250151fd0271031e4c4b56aded195ff0f5be9",
+      "DONE.md": "afafe09133ac61adc2528a3715d0008f1d1573b0d22a92ce0d7985fd46cdb7cf",
+      "task-policy.json": null
+    },
+    "files": {
+      "tasks": "TASKS.md",
+      "todo": "TODO.md",
+      "done": "DONE.md",
+      "state": "task-state.json",
+      "policy": "task-policy.json"
+    },
+    "state_sha256": "7553de6c1fb8e092dc13b7ee1da579f33e19d4e6d15cf087ef7d70c21771db2d",
+    "intent_sha256": "14ed4d4c1b7b8c9aeedb3101e6c08cb4533027180ec7d9bc6d42f083dca9de98"
+  },
+  "sequence_epochs": {
+    "sequences": {},
+    "tasks": {}
+  }
+}

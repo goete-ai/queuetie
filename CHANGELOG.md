@@ -1,5 +1,21 @@
 # Changelog
 
+## Task 25.03 — complete transfer graph and delivery-claim analysis (0.20.1 development snapshot)
+
+- Validate the complete post-transfer graph, preserving raw dependencies and
+  group/parent identity; expose typed cycle witnesses rather than classifying
+  errors by their message text.
+- Report exact changed gate contexts, numeric obligations, completion-prefix
+  corrections, downstream completion paths and selection effects after the
+  hypothetical corrections. Retain historical closure and completion records.
+- Validate exact named consent and a reopening rationale without silently
+  publishing unsupported lifecycle changes. Compound publication remains 25.04.
+- Bind affected gate and completion definitions in new reviews while preserving
+  independent edits, exact older receipt retries and verified 25.02 recovery.
+- Exercise real parsed contract cases, adversarial graph/freshness cases and
+  source, fresh/reused launcher and offline installed-wheel scenarios. Version
+  remains 0.20.1; public transfer adapters and final acceptance stay open.
+
 ## Task 25.02 — ordinary atomic transfer engine (0.20.1 development snapshot)
 
 - Publish ordered multi-source moves, attachments, detachments and reorders in

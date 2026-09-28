@@ -949,3 +949,24 @@ local-provider lifecycle in source, fresh/reused wrapper and isolated sdist-buil
 wheel. See [the qualification contract](MODEL-CLI-QUALIFICATION.md) for commands,
 audited offline boundaries, exact evidence fields and platform limitations. Its
 focused reports do not replace `scripts/test.py` complete-suite qualification.
+
+
+## Task 25.03: complete transfer graph and delivery effects
+
+The [graph-analysis contract](SEQUENCE-TRANSFER-GRAPH.md) is covered by real parsed
+25.01 examples and adversarial cases in `test_sequence_transfer_graph.py`, review
+and older-writer compatibility cases in `test_sequence_transfer_graph_freshness.py`,
+and source/fresh/reused/installed execution in
+`test_sequence_transfer_graph_integration.py`. The shared scenario checks native
+completed gates and selection, exact consent refusal, changed-gate staleness,
+an actual cross-sequence diamond transfer, exact retry and a typed cycle.
+
+```bash
+python3 scripts/test.py --pattern 'test_sequence_transfer*.py' \
+  --json-report /tmp/queuetie-transfer-tests.json
+```
+
+This focused command supplements, not replaces, complete `scripts/test.py`
+discovery and exact archive verification. The task's records live under
+`verification/task-25.03/`; earlier verification remains historical. No compound
+lifecycle publication or public move adapter is claimed by these checks.
