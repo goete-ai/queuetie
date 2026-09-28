@@ -21,8 +21,14 @@ future contract; associated actions and public adapters remain later work.
 
 **Implementation update (25.03):** [complete graph analysis](SEQUENCE-TRANSFER-GRAPH.md)
 now validates gate, prefix, dependency and selection effects and exact consent
-sets. Publishing associated actions remains 25.04; `decisions_valid` in current
-runtime previews distinguishes consent validation from supported publication.
+sets. At that increment, publishing associated actions remained 25.04;
+`decisions_valid` distinguished consent validation from supported publication.
+
+**Implementation update (25.04):** [composed publication](SEQUENCE-TRANSFER-COMPOSITION.md)
+now applies the exact approved planning, gate, selection, hold and reopen actions
+under one transfer intent. Complete human/JSON previews include the final corrected
+generation without reserving identities. Earlier staged limitations below describe
+their original increments; public adapters and final acceptance remain later work.
 
 ## One proposal, stable identities
 

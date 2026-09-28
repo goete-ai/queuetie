@@ -103,12 +103,12 @@ membership transfers preserve deferrals and require no cancellation action.
 candidate from an unchanged lifecycle. `completion_evidence` is always false:
 administrative analysis is not proof of delivered work.
 
-The membership-only writer applies ordinary valid transfers with no required
-associated actions. When a transfer needs actions, preview supplies the exact
-sets and diagnostics; apply returns `reconciliation_required` without reserving
-an intent or changing files, even with the exact set supplied. Companion planning
-requests likewise remain refused pending 25.04. No implicit dependency removal,
-destination choice, planning promotion or completion cascade is performed.
+The original 25.03 membership-only writer refused companion publication even
+with exact consent. The current [25.04 composition layer](SEQUENCE-TRANSFER-COMPOSITION.md)
+uses this graph analysis to publish exactly the approved planning, gate, selection,
+hold and reopen effects together. Missing or excess actions still return
+`reconciliation_required` without publishing an intent. No implicit dependency
+removal, destination choice, planning promotion or completion cascade is performed.
 
 ## Freshness and durable compatibility
 

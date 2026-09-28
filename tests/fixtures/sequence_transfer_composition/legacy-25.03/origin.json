@@ -1,0 +1,118 @@
+{
+  "baseline_archive": "queuetie-25.03-source-tests.zip",
+  "baseline_sha256": "99193a124a8dc94b92af8770d8720c9afdd99731a3f11760ad44827ccc069e32",
+  "producer": "/mnt/data/qt2503-origin/src/queuetie/sequence_transfer_operations.py",
+  "python": "3.13.5",
+  "request": {
+    "targets": [
+      "alias-01.02"
+    ],
+    "source": {
+      "01.02": {
+        "sequence": "alpha",
+        "position": 1
+      }
+    },
+    "destination": "beta",
+    "position": 0,
+    "reason": "Coordinate caf\u00e9\r\nKeep identity.",
+    "request_id": "authentic:25.03"
+  },
+  "revision": "0e64db86e77a5f0f353dd191cd80c3fb76390fe0e8661e77298dc5b5968bbdd4",
+  "source_sha256": {
+    "src/queuetie/sequence_transfer_operations.py": "2b4a0fc9c2182c9a706bfd6919c14dd52e1d21d14ff5c8dfb449c2d21b51d76a",
+    "src/queuetie/sequence_transfer_impact.py": "3c67f67b55d06213d25c7327494815e64342e38d1e928020a25740a80b2ca03b",
+    "src/queuetie/sequence_transfer_state.py": "7c439706fe1e66a66ac76114b2165f7dca5a0b9a02eb54f627a4c3cf0f1996c1",
+    "src/queuetie/sequence_transfers.py": "43b69015208b3e749f8502b7d852c0c573553c78fe9af872a57d8a210ba6a24a"
+  },
+  "snapshots": {
+    "before": {
+      "TASKS.md": {
+        "sha256": "f254068c270ed0883f7fad9e9ee6a874183b69635eb81d67eeb2b2ba6fe70659",
+        "mode": 416
+      },
+      "TODO.md": {
+        "sha256": "e0b135295d2b4f05adcbc6db64803ee11f6dad7734664b39a69ab65fad7463b5",
+        "mode": 420
+      },
+      "queuetie.toml": {
+        "sha256": "8b4efcc133d6e3b34dc3a322e34dc4d8be2281f4068b9f1b7855bac4e06beea1",
+        "mode": 420
+      },
+      "task-state.json": {
+        "sha256": "5fb5d0931c9ab7ce603577698325b68ac187f17e65fbb3af719e9fb2e3c664be",
+        "mode": 416
+      },
+      "DONE.md": {
+        "sha256": "afafe09133ac61adc2528a3715d0008f1d1573b0d22a92ce0d7985fd46cdb7cf",
+        "mode": 416
+      }
+    },
+    "settled": {
+      "TASKS.md": {
+        "sha256": "723cc319cd325a92f6ea494d468a59328d57f032540c5fb4b6710e40d67813bb",
+        "mode": 416
+      },
+      "TODO.md": {
+        "sha256": "a05358d4985f3b799a3356a608ad32bed67c9e8c0ea0f29e0fd62b6844fabbbf",
+        "mode": 420
+      },
+      "queuetie.toml": {
+        "sha256": "8b4efcc133d6e3b34dc3a322e34dc4d8be2281f4068b9f1b7855bac4e06beea1",
+        "mode": 420
+      },
+      "task-state.json": {
+        "sha256": "6e8692b8534ca8499c6ddf9aae5b8e97978ffb0e3d6c5129346bb4850473db44",
+        "mode": 416
+      },
+      "DONE.md": {
+        "sha256": "afafe09133ac61adc2528a3715d0008f1d1573b0d22a92ce0d7985fd46cdb7cf",
+        "mode": 416
+      }
+    },
+    "pending-before-tasks": {
+      "TASKS.md": {
+        "sha256": "f254068c270ed0883f7fad9e9ee6a874183b69635eb81d67eeb2b2ba6fe70659",
+        "mode": 416
+      },
+      "TODO.md": {
+        "sha256": "e0b135295d2b4f05adcbc6db64803ee11f6dad7734664b39a69ab65fad7463b5",
+        "mode": 420
+      },
+      "queuetie.toml": {
+        "sha256": "8b4efcc133d6e3b34dc3a322e34dc4d8be2281f4068b9f1b7855bac4e06beea1",
+        "mode": 420
+      },
+      "task-state.json": {
+        "sha256": "4b6759f6436a3204a310ba0142436321379dbd177c3f9bfed976e62df7632636",
+        "mode": 416
+      },
+      "DONE.md": {
+        "sha256": "afafe09133ac61adc2528a3715d0008f1d1573b0d22a92ce0d7985fd46cdb7cf",
+        "mode": 416
+      }
+    },
+    "pending-after-tasks": {
+      "TASKS.md": {
+        "sha256": "723cc319cd325a92f6ea494d468a59328d57f032540c5fb4b6710e40d67813bb",
+        "mode": 416
+      },
+      "TODO.md": {
+        "sha256": "e0b135295d2b4f05adcbc6db64803ee11f6dad7734664b39a69ab65fad7463b5",
+        "mode": 420
+      },
+      "queuetie.toml": {
+        "sha256": "8b4efcc133d6e3b34dc3a322e34dc4d8be2281f4068b9f1b7855bac4e06beea1",
+        "mode": 420
+      },
+      "task-state.json": {
+        "sha256": "db8a4ecc8f775d2a97d28b07d8fe37d15b715ee05405775bc037f10101789f3d",
+        "mode": 416
+      },
+      "DONE.md": {
+        "sha256": "afafe09133ac61adc2528a3715d0008f1d1573b0d22a92ce0d7985fd46cdb7cf",
+        "mode": 416
+      }
+    }
+  }
+}

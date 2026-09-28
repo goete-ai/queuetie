@@ -1,0 +1,121 @@
+{
+  "schema": 9,
+  "current": null,
+  "deferrals": {},
+  "selections": [],
+  "removed": {},
+  "pending_removal": null,
+  "completions": {},
+  "pending_completion": null,
+  "lifecycle": [],
+  "pending_lifecycle": null,
+  "deferral_events": [],
+  "notes": [],
+  "planning_events": [],
+  "pending_planning": null,
+  "sequence_transfers": [],
+  "pending_transfer": {
+    "schema": 1,
+    "event": {
+      "operation": "sequence_transfer",
+      "operation_id": "b487c175bf8c42b988c1382a21d6e9b7",
+      "recorded_at": "2026-09-28T04:34:45+00:00",
+      "head": null,
+      "request_id": "authentic:25.03",
+      "request": {
+        "targets": [
+          "01.02"
+        ],
+        "source": {
+          "01.02": {
+            "sequence": "alpha",
+            "position": 1
+          }
+        },
+        "destination": "beta",
+        "position": 0,
+        "reason": "Coordinate café\r\nKeep identity.",
+        "actions": {
+          "acknowledge_gates": [],
+          "reopen": [],
+          "clear_selection": [],
+          "cancel_deferrals": []
+        },
+        "planning": null,
+        "request_id": "authentic:25.03",
+        "include_optional": false
+      },
+      "sequences": {
+        "alpha": {
+          "before": [
+            "01.01",
+            "01.02",
+            "01.03"
+          ],
+          "after": [
+            "01.01",
+            "01.03"
+          ]
+        },
+        "beta": {
+          "before": [
+            "02.01"
+          ],
+          "after": [
+            "01.02",
+            "02.01"
+          ]
+        }
+      },
+      "memberships": {
+        "01.02": {
+          "before": {
+            "sequence": "alpha",
+            "position": 1
+          },
+          "after": {
+            "sequence": "beta",
+            "position": 0
+          }
+        }
+      },
+      "before_tasks": "f254068c270ed0883f7fad9e9ee6a874183b69635eb81d67eeb2b2ba6fe70659",
+      "after_tasks": "723cc319cd325a92f6ea494d468a59328d57f032540c5fb4b6710e40d67813bb",
+      "revision": "0e64db86e77a5f0f353dd191cd80c3fb76390fe0e8661e77298dc5b5968bbdd4",
+      "post_revision": "155a3b00f051ed3219e0ff8162f1f5a0c3870a4e8f5f5da5a8b618789ab23b38",
+      "completion_evidence": false
+    },
+    "edits": [
+      {
+        "start": 2789,
+        "before": "{\"items\": [\"01.01\", \"01.02\", \"01.03\"]}",
+        "after": "{\"items\": [\"01.01\", \"01.03\"]}"
+      },
+      {
+        "start": 2900,
+        "before": "{\"items\": [\"02.01\"]}",
+        "after": "{\"items\": [\"01.02\", \"02.01\"]}"
+      }
+    ],
+    "inputs": {
+      "queuetie.toml": "8b4efcc133d6e3b34dc3a322e34dc4d8be2281f4068b9f1b7855bac4e06beea1",
+      "TASKS.md": "f254068c270ed0883f7fad9e9ee6a874183b69635eb81d67eeb2b2ba6fe70659",
+      "TODO.md": "e0b135295d2b4f05adcbc6db64803ee11f6dad7734664b39a69ab65fad7463b5",
+      "DONE.md": "afafe09133ac61adc2528a3715d0008f1d1573b0d22a92ce0d7985fd46cdb7cf",
+      "task-policy.json": null
+    },
+    "files": {
+      "tasks": "TASKS.md",
+      "todo": "TODO.md",
+      "done": "DONE.md",
+      "state": "task-state.json",
+      "policy": "task-policy.json"
+    },
+    "state_sha256": "7553de6c1fb8e092dc13b7ee1da579f33e19d4e6d15cf087ef7d70c21771db2d",
+    "intent_sha256": "98782ab8f9a09da50253063182507af76e2bde7644bd03944b74df52bf84116b"
+  },
+  "sequence_epochs": {
+    "sequences": {},
+    "tasks": {}
+  }
+}

@@ -7,7 +7,7 @@ It validates a hypothetical correction as well as the raw membership result;
 from __future__ import annotations
 
 from collections import deque
-from copy import deepcopy
+from copy import copy, deepcopy
 from dataclasses import replace
 
 from .disposition_transitions import _view
@@ -82,7 +82,8 @@ def _prefix(items, done):
     return dict(completed=completed, pending=pending, violations=violations)
 
 
-def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False):
+def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False,
+                  tasks=None, planning_roots=(), leaving=()):
     """Return detached impact and a validated hypothetical final view.
 
     ``sequences`` is the complete post-transfer mapping, not one edited list.
@@ -93,10 +94,12 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False):
     Only the internal return value contains a Tracker. All public projections
     remove it and remain detached from the captured source and request.
     """
-    membership = _validate_structure(tracker, sequences)
+    definitions = copy(tracker)
+    definitions.tasks = tracker.tasks if tasks is None else tasks
+    membership = _validate_structure(definitions, sequences)
     # The shared validator supplies typed cycle witnesses; never classify an
     # arbitrary invalid-data error by matching its human-readable message.
-    staged = _view(tracker, sequences=sequences, check_completion=False)
+    staged = _view(tracker, tasks=definitions.tasks, sequences=sequences, check_completion=False)
     staged.sequence_membership = membership
     old_edges = {i: effective_dependencies(tracker, i) for i in tracker.tasks}
     new_edges = {i: effective_dependencies(staged, i) for i in tracker.tasks}
@@ -112,6 +115,7 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False):
     # Changed acceptance context is an impact root even at a pending gate.
     # Retained completed work beyond a pending intermediate is not invisible.
     roots = {i: [dict(kind='gate_context_changed')] for i in gates}
+    roots.update({i: [dict(kind='planning_commitment_changed')] for i in planning_roots})
     remaining = set(tracker.done)
     while True:
         previous = set(roots)
@@ -141,7 +145,7 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False):
         new_blockers = staged.blockers(key, done=remaining)
         old_missing = {row['task'] for row in old_blockers}
         new_missing = [row for row in new_blockers if row['task'] not in old_missing]
-        if ident in reopened or (new_blockers if legacy_recovery else new_missing):
+        if ident in leaving or ident in reopened or (new_blockers if legacy_recovery else new_missing):
             clear = [ident]
     selection = dict(before=deepcopy(current), after=None if clear else deepcopy(current),
                      before_blockers=old_blockers, after_blockers=new_blockers,
@@ -149,8 +153,11 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False):
 
     # Validate the entire reconciled candidate without presenting those checkbox
     # or selection changes as applied, authorized, or successful delivery.
-    tasks = {i: replace(t, done=False) if i in reopened else t for i, t in tracker.tasks.items()}
+    tasks = {i: replace(t, done=False) if i in reopened else t for i, t in definitions.tasks.items()}
     state = deepcopy(tracker.state)
+    holds = [i for i in leaving if i in state['deferrals']]
+    for ident in holds:
+        del state['deferrals'][ident]
     if clear:
         state['current'] = None
     corrected = _view(staged, tasks=tasks, state=state)
@@ -191,7 +198,7 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False):
                 impact_roots=deepcopy(roots), completed_prefixes=prefixes,
                 affected=[i for i in tracker.tasks if i in paths or i in targets or i in dependency_changes or i in clear],
                 required_actions=dict(acknowledge_gates=sorted(gates), reopen=sorted(reopened),
-                                      clear_selection=clear, cancel_deferrals=[]),
+                                      clear_selection=clear, cancel_deferrals=sorted(holds)),
                 graph_validation=dict(contract='25.02-recovery' if legacy_recovery else '25.03',
                                       structural=True, completed_prefixes=True,
                                       completed_gates=True, hypothetical_corrections=bool(reopened or clear),

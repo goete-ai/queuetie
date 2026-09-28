@@ -203,28 +203,58 @@ def _event_report(event, *, already=False, recovered=False, dry_run=False):
     return _report(proposal, event, already=already, recovered=recovered, dry_run=dry_run)
 
 
-def _build(tracker, files, request, proposal, *, identity=None):
-    from .disposition_state import upgrade, cycle_context, postconditions
+def apply_actions(state, journal, actions, *, identity, reason):
+    """Apply explicitly validated eligibility/cycle corrections to detached state.
+
+    Standalone planning and compound transfers share these native history paths;
+    neither operation rewrites DONE or replaces selection/hold history.
+    """
     from .deferrals import cancel_current
     from .lifecycle_state import counts
+    state = deepcopy(state)
+    for ident in actions['cancel_deferrals']:
+        state = cancel_current(state, ident, recorded_at=identity['recorded_at'], head=identity['head'])
+    if actions['clear_selection']:
+        state['current'] = None
+    reopen = actions['reopen']
+    if reopen:
+        state['lifecycle'].append(dict(operation_id=identity['correction_id'], operation='reopen',
+            task=reopen[0], tasks=list(reopen), reason=reason,
+            recorded_at=identity['recorded_at'], head=identity['head'],
+            completion_counts=counts(journal, reopen), archives={}, source='recorded'))
+    return state
+
+
+def decision_event(tracker, files, request, proposal, staged, journal, *, identity, composition=None):
+    """Record one native planning decision, also inside a compound publication."""
+    from .disposition_state import cycle_context, postconditions
+    before_cycles = cycle_context(tracker, journal,
+                                  list(dict.fromkeys([*request['targets'], *request['actions']['reopen']])))
+    event = dict(operation='planning', kind=proposal['kind'], operation_id=identity['operation_id'],
+                 request_id=request['request_id'], recorded_at=identity['recorded_at'], head=identity['head'],
+                 targets=list(request['targets']), changes=deepcopy(proposal['changes']), reason=proposal['reason'],
+                 actions={'requested': deepcopy(request['actions']), 'effects': deepcopy(proposal['action_context'])},
+                 placement=deepcopy(request['placement']), cycle_context=before_cycles,
+                 source_context=dict(before_tasks=digest(files[tracker.config.tasks]),
+                                     after_tasks=digest(proposal['catalogue'].encode('utf-8')),
+                                     revision=_signature(tracker, request, proposal), request=deepcopy(request),
+                                     impact=deepcopy(proposal['impact']),
+                                     postconditions=postconditions(staged, journal, _involved(request)),
+                                     correction_id=identity['correction_id']), completion_evidence=False)
+    if composition is not None:
+        event['source_context']['composition'] = deepcopy(composition)
+    return event
+
+
+def _build(tracker, files, request, proposal, *, identity=None):
+    from .disposition_state import upgrade
     journal = validate_journal(tracker, files[tracker.config.done])
     state = upgrade(tracker, journal)
     identity = identity or dict(operation_id=uuid.uuid4().hex,
                                 recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),
                                 head=tracker.head,
                                 correction_id=uuid.uuid4().hex if request['actions']['reopen'] else None)
-    before_cycles = cycle_context(tracker, journal,
-                                  list(dict.fromkeys([*request['targets'], *request['actions']['reopen']])))
-    for ident in request['actions']['cancel_deferrals']:
-        state = cancel_current(state, ident, recorded_at=identity['recorded_at'], head=identity['head'])
-    if request['actions']['clear_selection']:
-        state['current'] = None
-    reopen = request['actions']['reopen']
-    if reopen:
-        state['lifecycle'].append(dict(operation_id=identity['correction_id'], operation='reopen',
-            task=reopen[0], tasks=list(reopen), reason=request['reason'],
-            recorded_at=identity['recorded_at'], head=identity['head'],
-            completion_counts=counts(journal, reopen), archives={}, source='recorded'))
+    state = apply_actions(state, journal, request['actions'], identity=identity, reason=request['reason'])
     catalogue = proposal['catalogue']
     # The event depends on its proposed postconditions; this internal snapshot
     # validates graph/state structures before the event is appended.
@@ -233,17 +263,7 @@ def _build(tracker, files, request, proposal, *, identity=None):
                      _head=identity['head'], _today=tracker.today, _skip_planning_history=True)
     from .sequence_transfer_state import advance_epochs
     state = advance_epochs(state, tracker, staged)
-    event = dict(operation='planning', kind=proposal['kind'], operation_id=identity['operation_id'],
-                 request_id=request['request_id'], recorded_at=identity['recorded_at'], head=identity['head'],
-                 targets=list(request['targets']), changes=deepcopy(proposal['changes']), reason=proposal['reason'],
-                 actions={'requested': deepcopy(request['actions']), 'effects': deepcopy(proposal['action_context'])},
-                 placement=deepcopy(request['placement']), cycle_context=before_cycles,
-                 source_context=dict(before_tasks=digest(files[tracker.config.tasks]),
-                                     after_tasks=digest(catalogue.encode('utf-8')),
-                                     revision=_signature(tracker, request, proposal), request=deepcopy(request),
-                                     impact=deepcopy(proposal['impact']),
-                                     postconditions=postconditions(staged, journal, _involved(request)),
-                                     correction_id=identity['correction_id']), completion_evidence=False)
+    event = decision_event(tracker, files, request, proposal, staged, journal, identity=identity)
     state['planning_events'].append(event)
     updated = Tracker(tracker.root, config=tracker.config, policy=(tracker.optional_policy, tracker.policy_bytes),
                       state=state, catalogue_text=catalogue, include_optional=request['include_optional'],

@@ -1,9 +1,9 @@
-"""Internal ordinary sequence-transfer writer, review tokens and exact recovery.
+"""Internal composed sequence-transfer writer, review tokens and exact recovery.
 
 All membership edits publish in a single TASKS replacement. State and generated
 views retain the established per-file durable replacement model, not rollback.
-25.03 validates graph/claim effects; associated lifecycle publication belongs to
-25.04 and public command/API adapters to 25.05.
+Graph, planning, selection and permitted lifecycle effects publish under one
+outer intent (25.04). Public command/API adapters remain 25.05 work.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from .tracker import Tracker
 from .validation import validate_journal
 
 
-def _signature(tracker, request, *, legacy=False):
+def _signature(tracker, request, *, legacy=False, composition_contract=True):
     """Bind affected meaning, not unrelated notes or absolute filesystem paths.
 
     Local epoch counters also reject managed away-and-back sequence edits, even
@@ -32,7 +32,11 @@ def _signature(tracker, request, *, legacy=False):
     External edits that leave exactly the same bytes are inherently unobservable.
     """
     names = affected_sequences(request)
-    connected = set(request['targets'])
+    subjects = set(request['targets'])
+    if composition_contract and not legacy:
+        from .sequence_transfer_composition import involved
+        subjects.update(involved(request))
+    connected = set(subjects)
     if not legacy:
         # The full graph may contain retained ordinary completion claims beyond
         # pending prerequisites. New proposals explicitly correct those claims;
@@ -45,7 +49,17 @@ def _signature(tracker, request, *, legacy=False):
             connected.update(tracker.sequences[name].items)
     while True:
         previous = set(connected)
-        for ident, edges in tracker.edges.items():
+        bindings = {i: set(edges) for i, edges in tracker.edges.items()}
+        if composition_contract and not legacy:
+            # Re-entry activates dormant explicit links. Bind their definitions
+            # and gates now, rather than discovering them after review.
+            for ident, task in tracker.tasks.items():
+                for kind in ('requires', 'after'):
+                    for reference in task.metadata[kind]:
+                        bindings[ident].update(tracker.expand(reference))
+                if task.gate:
+                    bindings[ident].update(i for i, t in tracker.tasks.items() if t.group == task.group and not t.gate)
+        for ident, edges in bindings.items():
             if ident in connected or connected.intersection(edges):
                 connected.add(ident)
                 connected.update(edges)
@@ -63,7 +77,7 @@ def _signature(tracker, request, *, legacy=False):
         config=tracker.config.raw.decode('utf-8') if tracker.config.raw is not None else None,
         policy=tracker.optional_policy, order=[i for i in tracker.tasks if i in connected],
         tasks={ident: dict(metadata=task.metadata, done=task.done,
-                           body=task.body if ident in request['targets'] or (not legacy and (task.gate or task.done)) else None)
+                           body=task.body if ident in subjects or (not legacy and (task.gate or task.done)) else None)
                for ident, task in tracker.tasks.items() if ident in connected},
         edges={ident: edges for ident, edges in tracker.edges.items() if ident in connected},
         sequences={name: (None if name not in tracker.sequences else
@@ -86,12 +100,16 @@ def _signature(tracker, request, *, legacy=False):
         # Existing schema-9 tokens/receipts used the older affected-input hash;
         # retain that exact algorithm for their explicitly recorded identities.
         value['transfer_graph_contract'] = 1
+    if composition_contract and not legacy:
+        value['transfer_composition_contract'] = 1
     return hash_data(value)
 
 
 def _matches_revision(tracker, request, expected):
     return (expected == _signature(tracker, request) or
-            expected == _signature(tracker, request, legacy=True))
+            request['planning'] is None and not any(request['actions'].values()) and
+            (expected == _signature(tracker, request, composition_contract=False) or
+             expected == _signature(tracker, request, legacy=True)))
 
 
 def capture_revision(tracker, request):
@@ -137,30 +155,76 @@ def _event_report(event, *, already=False, recovered=False, dry_run=False, propo
                     sequences=event['sequences'], changed=True, can_apply=True,
                     changed_targets=[i for i, pair in pairs.items() if pair['before'] != pair['after']],
                     unchanged_targets=[i for i, pair in pairs.items() if pair['before'] == pair['after']])
+    if 'composition' in event:
+        compound = event['composition']
+        proposal = deepcopy(proposal)
+        proposal.update(planning_changes=deepcopy(compound['planning_changes']),
+                        action_context=deepcopy(compound['actions']), associated_actions_supported=True,
+                        required_actions=deepcopy(event['request']['actions']),
+                        correction_reason=compound['correction_event']['reason'] if compound['correction_event'] else None)
     return _report(proposal, revision=event['revision'], event=event, already=already,
                    recovered=recovered, dry_run=dry_run)
 
 
-def _build(tracker, files, request, proposal, *, identity=None, legacy_signature=False):
+def _build(tracker, files, request, proposal, *, identity=None, legacy_signature=False,
+           composition_contract=True, retained_composition=None):
     journal = validate_journal(tracker, files[tracker.config.done])
-    state = advance_epochs(upgrade(tracker, journal), tracker, proposal['tracker'])
-    updated = _updated(proposal['tracker'], state=state)
-    updated._files = {**files, updated.config.tasks: updated.catalogue_text.encode('utf-8')}
     identity = identity or dict(operation_id=uuid.uuid4().hex,
                                 recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'), head=tracker.head)
+    composition = None
+    if request['planning'] is not None or any(request['actions'].values()):
+        from .sequence_transfer_composition import build_compound
+        updated, composition = build_compound(tracker, files, request, proposal, journal,
+                                             identity=identity, retained=retained_composition)
+        state = updated.state
+    else:
+        state = advance_epochs(upgrade(tracker, journal), tracker, proposal['tracker'])
+        updated = _updated(proposal['tracker'], state=state)
+    updated._files = {**files, updated.config.tasks: updated.catalogue_text.encode('utf-8')}
     event = dict(operation='sequence_transfer', **identity, request_id=request['request_id'],
                  request=deepcopy(request), sequences=deepcopy(proposal['sequences']),
                  memberships=deepcopy(proposal['memberships']),
                  before_tasks=digest(tracker.catalogue_text.encode('utf-8')),
                  after_tasks=digest(updated.catalogue_text.encode('utf-8')),
-                 revision=_signature(tracker, request, legacy=legacy_signature),
-                 post_revision=_signature(updated, request, legacy=legacy_signature),
+                 revision=_signature(tracker, request, legacy=legacy_signature, composition_contract=composition_contract),
+                 post_revision=_signature(updated, request, legacy=legacy_signature, composition_contract=composition_contract),
                  completion_evidence=False)
+    if composition is not None:
+        event['composition'] = composition
     state['sequence_transfers'].append(event)
     updated = _updated(updated, state=state)
     validate_journal(updated, files[updated.config.done])
     updated.markdown()
     return updated, event
+
+
+
+def _preview_generation(tracker, files, request, proposal, revision):
+    """Validate/render the full candidate without allocating or exposing IDs.
+
+    Private deterministic placeholders exist only to run the ordinary native
+    event validators and view renderer. They never escape in a report, reserve a
+    request key, or promise an application time. Missing consent remains missing
+    in the report; the hypothetical candidate shows what that exact consent
+    would authorize, not a more permissive application path.
+    """
+    used = {e['operation_id'] for name in ('planning_events', 'lifecycle', 'notes', 'sequence_transfers')
+            for e in tracker.state.get(name, [])}
+    used.update(e['cycle'] for rows in tracker.state.get('completions', {}).values() for e in rows)
+    def placeholder(kind):
+        counter = 0
+        while True:
+            value = hash_data(dict(preview=revision, kind=kind, counter=counter))[:32]
+            if value not in used:
+                used.add(value)
+                return value
+            counter += 1
+    identity = dict(operation_id=placeholder('transfer'), head=tracker.head,
+                    recorded_at=tracker.today.isoformat() + 'T00:00:00+00:00')
+    retained = {key: dict(operation_id=placeholder(key)) for key in ('planning_event', 'correction_event')}
+    hypothetical = deepcopy(request)
+    hypothetical['actions'] = deepcopy(proposal['required_actions'])
+    return _build(tracker, files, hypothetical, proposal, identity=identity, retained_composition=retained)[0]
 
 
 def recover_transfer(root, *, requested=None, count=None, include_optional=False):
@@ -202,12 +266,14 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
     require(canonical_request(tracker, request) == request, 'transfer receipt has noncanonical bindings')
     legacy = (event['revision'] != _signature(tracker, request) and
               event['revision'] == _signature(tracker, request, legacy=True))
+    composition_contract = event['revision'] == _signature(tracker, request)
     proposal = _propose(tracker, request, legacy_recovery=legacy)
     require(proposal['can_apply'] and proposal['changed'] and proposal['edits'] == receipt['edits'],
             'sequence-transfer receipt differs from the validated proposal')
     identity = {key: event[key] for key in ('operation_id', 'recorded_at', 'head')}
     updated, rebuilt = _build(tracker, before_files, request, proposal, identity=identity,
-                              legacy_signature=legacy)
+                              legacy_signature=legacy, composition_contract=composition_contract,
+                              retained_composition=event.get('composition'))
     require(rebuilt == event, 'sequence-transfer event differs from the reproduced proposal')
     _publish(updated, files, [(config.tasks, updated.catalogue_text), (config.state, _json(updated.state)),
                              (config.todo, updated.markdown(count))])
@@ -225,7 +291,7 @@ def _canonical_review(tracker, raw, expected):
 
 
 def transfer_tasks(root, request, *, dry_run=False):
-    """Internal JSON-shaped ordinary transfer API. No public command is added.
+    """Internal JSON-shaped composed transfer API. No public command is added.
 
     `expected_revision` accepts the token returned by a dry run/capture_revision.
     Exact keyed replay is checked before obsolete source assertions. A fresh true
@@ -258,18 +324,18 @@ def transfer_tasks(root, request, *, dry_run=False):
             report = _report(proposal, revision=revision, dry_run=dry_run)
             if not proposal['changed']:
                 report['files'] = []
-            if dry_run and proposal['can_apply'] and proposal['changed']:
+            if dry_run and proposal['changed']:
                 from .preview import describe
-                updated = proposal['tracker']
+                updated = _preview_generation(captured, files, canonical, proposal, revision)
                 preview = describe(captured, updated, [(updated.config.tasks, updated.catalogue_text),
+                                   (updated.config.state, _json(updated.state)),
                                    (updated.config.todo, updated.markdown())],
                                    operation='sequence_transfer', tasks=canonical['targets'])
                 # Preserve the explicit membership lists, not describe's broader
                 # presentation-oriented sequence records.
                 preview.pop('sequences', None)
+                preview['can_apply'] = proposal['can_apply']
                 report.update(preview)
-                if proposal['changed']:
-                    report['files'].insert(1, dict(path=captured.config.names['state'], changed=True))
             return captured, report
     with state_lock(root):
         try:
@@ -297,7 +363,7 @@ def transfer_tasks(root, request, *, dry_run=False):
             fail('stale_revision', publication='not-started')
         proposal = _propose(tracker, fresh)
         if not proposal['can_apply']:
-            fail('reconciliation_required', 'transfer requires exact decisions and associated-action publication (25.04)',
+            fail('reconciliation_required', 'transfer requires the exact explicitly approved associated actions',
                  required_actions=proposal['required_actions'], missing_actions=proposal['missing_actions'],
                  unexpected_actions=proposal['unexpected_actions'], unsupported_actions=proposal['unsupported_actions'],
                  decisions_valid=proposal['decisions_valid'], gates=proposal['gate_effects'],

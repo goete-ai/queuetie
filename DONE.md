@@ -2585,3 +2585,43 @@ remain open. These administrative changes are not completion evidence for moved
 work and do not close any unrelated delivery gate.
 <!-- /task-completion: 25.03 cycle=c8b0a709c7e942e5b95200cf26edf36f 06f9964db6e0987fdeac6f2876c1045f5d026e016442bacf1f582636e171dcf2 -->
 
+<a id="todo-25-04"></a>
+## 25.04 — Compose sequence transfers with explicit lifecycle and selection actions
+
+### Completion recorded 2026-09-28T04:52:28+00:00
+
+Canonical task: [25.04](TASKS.md#todo-25-04). Recorded without Git history.
+
+<!-- task-completion: 25.04 cycle=9514eed82246461fbe59ea9280b52b2e 6b5a35132ede1a64f67a15523d51eb44162a24612684c02ceb05447c703af3cc -->
+Implemented 25.04: compose sequence transfers with explicit lifecycle and selection actions.
+
+One captured proposal now applies exactly the approved membership, planning, selection,
+hold cancellation and gate/reopen changes. Complete detached human/JSON previews use
+the same corrected generation without reserving identities or invoking providers.
+Withdrawals retain task definitions and model overrides; fresh re-entry requires an
+explicit placement. No implicit promotion or blanket cascade is introduced.
+
+Native planning/lifecycle children share one durable transfer intent. Completion and
+decision history, unrelated records, and genuine earlier ordinary receipts are retained.
+Recovery recomputes semantics and reuses exact child identities. Tests cover all six
+planning directions, every real publication boundary, real reader/writer processes,
+affected/independent races, stale requests, exact retries and tampering refusals.
+
+Fresh complete qualification: 3,248 tests across 175 modules passed, with zero failures,
+errors, skips, expected failures or unexpected successes. All 3,159 inherited cases are
+retained and 89 new cases added. Executable inputs remained unchanged during the run.
+The transfer subset also passed 401 cases, including copied source, fresh/reused
+launchers and a separately installed wheel built offline from the sdist. Strict
+generated-view, journal-evidence and all-scope model/unit checks passed without warnings.
+
+Evidence: verification/task-25.04/full-suite-final/report.json and matching per-module
+reports/logs, full-suite-final-process.json, transfer-regression-01.json, case-inventory.json.
+Earlier unsuccessful/interrupted development attempts remain separately recorded.
+Runtime: Linux x86_64, CPython 3.13.5, Bash 5.2.37; permission tests use a capability-free
+interpreter and isolated owned user directories. No unsupported platform result is claimed.
+
+Contract: docs/SEQUENCE-TRANSFER-COMPOSITION.md. Version remains 0.20.1. Public adapters
+remain 25.05, end-to-end qualification 25.06, and G25.1 stays open. This completes only
+25.04. Packaging and final extracted checks are recorded separately in the archive report.
+<!-- /task-completion: 25.04 cycle=9514eed82246461fbe59ea9280b52b2e 6b5a35132ede1a64f67a15523d51eb44162a24612684c02ceb05447c703af3cc -->
+

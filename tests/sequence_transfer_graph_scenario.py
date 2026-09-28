@@ -33,14 +33,7 @@ def exercise(root):
         assert managed(closed) == original
         request['actions'] = exact
         _, consented = engine.transfer_tasks(closed, request, dry_run=True)
-        assert consented['decisions_valid'] and not consented['can_apply']
-        try:
-            engine.transfer_tasks(closed, request)
-        except TaskError as error:
-            assert error.details['reason'] == 'reconciliation_required'
-            assert error.details['decisions_valid']
-        else:
-            raise AssertionError('25.03 must not publish 25.04 lifecycle actions')
+        assert consented['decisions_valid'] and consented['can_apply']
         assert managed(closed) == original
         request['expected_revision'] = consented['revision']
         edit_task(closed, 'G02.1', changes={'description': 'A changed acceptance contract after review'})
@@ -56,6 +49,14 @@ def exercise(root):
         assert tracker.state['completions'] == historical
         assert tracker.config.done.read_bytes() == journal
         assert tracker.state['current']['task'] == '04.02'
+        request.pop('expected_revision')
+        tracker, applied = engine.transfer_tasks(closed, request)
+        assert applied['required_actions'] == exact
+        assert tracker.state['current'] is None
+        assert tracker.state['completions'] == historical
+        assert tracker.config.done.read_bytes() == journal
+        assert tracker.state['lifecycle'][-1]['tasks'] == exact['reopen']
+        assert not set(exact['reopen']).intersection(tracker.done)
         check_project(tracker, generated=True, strict_evidence=True)
 
         diamond = root / 'diamond'
@@ -86,7 +87,7 @@ def exercise(root):
         assert original == managed(diamond)
         check_project(Tracker(diamond), generated=True, strict_evidence=True)
     return dict(passed=True, graph_cases=6, closed_gate_and_selection_impact=True,
-                exact_decisions_without_lifecycle_publication=True, changed_gate_revision_refused=True,
+                exact_decisions_with_atomic_lifecycle_publication=True, changed_gate_revision_refused=True,
                 successful_diamond_transfer=True, typed_cycle_refused=True,
                 history_preserved=True, provider_free=True,
                 graph_origin=str(Path(impact.__file__).resolve()),

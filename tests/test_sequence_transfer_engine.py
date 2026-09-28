@@ -265,12 +265,21 @@ class SequenceTransferEngineTests(ProductCase):
         add_task(self.root, 'G01.1', title='Gate')
         change_sequence(self.root, 'edit', 'alpha', items=['01.01', '01.02', '01.03', 'G01.1'])
         before = managed(self.root)
-        for actions in ({}, {'acknowledge_gates': ['G01.1']}):
-            _, preview = transfer_tasks(self.root, move(actions=actions), dry_run=True)
-            self.assertFalse(preview['can_apply'])
-            self.assertEqual(preview['required_actions']['acknowledge_gates'], ['G01.1'])
-            self.assert_refused(move(actions=actions), 'reconciliation_required')
+        _, preview = transfer_tasks(self.root, move(), dry_run=True)
+        self.assertFalse(preview['can_apply'])
+        self.assertEqual(preview['required_actions']['acknowledge_gates'], ['G01.1'])
+        self.assert_refused(move(), 'reconciliation_required')
         self.assertEqual(before, managed(self.root))
+        explicit = move(actions={'acknowledge_gates': ['G01.1']})
+        _, preview = transfer_tasks(self.root, explicit, dry_run=True)
+        self.assertTrue(preview['can_apply'])
+        self.assertEqual(before, managed(self.root))
+        result, applied = transfer_tasks(self.root, explicit)
+        self.assertEqual(applied['required_actions'], preview['required_actions'])
+        self.assertFalse(result.tasks['G01.1'].done)
+        self.assertEqual(result.config.done.read_bytes(), before['DONE.md'][0])
+        self.assertEqual(result.sequences['alpha'].items, ('01.01', '01.03', 'G01.1'))
+
 
     def test_pending_predecessor_cannot_silently_invalidate_active_selection(self):
         change_state(self.root, 'select', ident='01.01', reason='Continue')
@@ -305,7 +314,7 @@ class SequenceTransferEngineTests(ProductCase):
     def test_explicit_irrelevant_actions_are_not_cleanup_requests(self):
         self.assert_refused(move(actions={'clear_selection': ['09.01']}), 'reconciliation_required')
         self.assert_refused(move(planning={'targets': ['01.02'], 'disposition': 'unplanned', 'reason': 'Review'}),
-                            'reconciliation_required')
+                            'incompatible_actions')
 
     def test_pure_preview_checks_bound_revision_after_target_change(self):
         request = move()

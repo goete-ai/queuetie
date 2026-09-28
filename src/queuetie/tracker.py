@@ -93,7 +93,7 @@ class Tracker:
                 missing = [x for x, kinds in self.edges[task.id].items()
                            if x not in self.done]
                 require(not missing, f'{task.id}: completed gate has unfinished members {missing}; reopen the affected gate', code='unmet_prerequisites')
-        if self.state['schema'] >= 8 and not _skip_planning_history and not planning:
+        if self.state['schema'] >= 8 and not _skip_planning_history and not planning and not self.state.get('pending_transfer'):
             from .disposition_state import validate_current
             validate_current(self)
 

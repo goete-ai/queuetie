@@ -357,7 +357,16 @@ def validate_event(event, known):
     require(set(event['cycle_context']) == set(targets) | set(event['actions']['requested']['reopen']),
             'planning cycle context omits or adds affected identities')
     source = event['source_context']
-    require(isinstance(source, dict) and set(source) == SOURCE_FIELDS, 'invalid planning source context fields')
+    require(isinstance(source, dict) and set(source) in (SOURCE_FIELDS, SOURCE_FIELDS | {'composition'}),
+            'invalid planning source context fields')
+    if 'composition' in source:
+        association = source['composition']
+        require(isinstance(association, dict) and set(association) == {'transfer_id', 'correction_reason'} and
+                _hex(association['transfer_id'], 32), 'invalid planning transfer association')
+        rationale = normalize_reason(association['correction_reason'], optional=True)
+        require(rationale == association['correction_reason'] and
+                (rationale is None) == (not event['actions']['requested']['reopen']),
+                'invalid compound correction rationale')
     require(all(_hex(source[key]) for key in ('before_tasks', 'after_tasks', 'revision')),
             'invalid planning source identity')
     validate_request(source['request'], known)
@@ -411,6 +420,8 @@ def validate_state(state, known):
     lifecycle = {ident: [e for e in state.get('lifecycle', []) if ident in e['tasks']] for ident in known}
     for event in events:
         validate_event(event, known)
+        require('composition' not in event['source_context'] or state['schema'] >= 9,
+                'compound planning evidence requires its schema-9 transfer owner')
         require(event['operation_id'] not in seen, 'duplicate planning/event operation ID')
         seen.add(event['operation_id'])
         key = event['request_id']
@@ -453,7 +464,8 @@ def validate_state(state, known):
             correction = next((e for e in state.get('lifecycle', []) if e['operation_id'] == correction_id), None)
             require(correction is not None and correction['operation'] == 'reopen' and
                     set(correction['tasks']) == set(event['actions']['requested']['reopen']) and
-                    correction['reason'] == event['reason'] and correction['recorded_at'] == event['recorded_at'] and
+                    correction['reason'] == event['source_context'].get('composition', {}).get('correction_reason', event['reason']) and
+                    correction['recorded_at'] == event['recorded_at'] and
                     correction['head'] == event['head'], 'planning correction association differs from lifecycle history')
             for ident in correction['tasks']:
                 context = event['cycle_context'][ident]

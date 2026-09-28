@@ -53,8 +53,8 @@ class TransferFrozenGraphTests(ProductCase):
                 self.assertEqual(report['required_actions'], required)
                 self.assertEqual(report['decisions_valid'], expected['can_apply'])
                 self.assertEqual(report['changed'], expected['changed'])
-                self.assertEqual(report['can_apply'], expected['can_apply'] and not any(required.values()))
-                self.assertFalse(report['associated_actions_supported'])
+                self.assertEqual(report['can_apply'], expected['can_apply'])
+                self.assertTrue(report['associated_actions_supported'])
                 self.assertTrue(report['graph_validation']['structural'])
                 self.assertTrue(report['graph_validation']['completed_prefixes'])
                 for pair in report['completed_prefixes'].values():
@@ -75,7 +75,7 @@ class TransferFrozenGraphTests(ProductCase):
                 self.assertEqual(applied['target_contexts'], preview['target_contexts'])
                 for ident, old in tracker.tasks.items():
                     self.assertEqual(result.tasks[ident].metadata, old.metadata)
-                    self.assertEqual(result.tasks[ident].done, old.done)
+                    self.assertEqual(result.tasks[ident].done, old.done and ident not in required['reopen'])
                 check_project(result, generated=True)
 
 
@@ -181,13 +181,16 @@ class TransferGraphTests(ProductCase):
         request['actions'] = required
         _, consented = transfer_tasks(self.root, request, dry_run=True)
         self.assertTrue(consented['decisions_valid'])
-        self.assertFalse(consented['can_apply'])
+        self.assertTrue(consented['can_apply'])
         original = managed(self.root)
-        with self.assertRaises(TaskError) as caught:
-            transfer_tasks(self.root, request)
-        self.assertTrue(caught.exception.details['decisions_valid'])
-        self.assertEqual(caught.exception.details['current_selection'], report['current_selection'])
-        self.assertEqual(managed(self.root), original)
+        result, applied = transfer_tasks(self.root, request)
+        self.assertEqual(applied['current_selection'], report['current_selection'])
+        self.assertIsNone(result.state['current'])
+        self.assertEqual(result.done, tracker.done - set(required['reopen']))
+        self.assertEqual(result.state['completions'], tracker.state['completions'])
+        self.assertEqual(result.state['selections'], tracker.state['selections'])
+        self.assertEqual(result.config.done.read_bytes(), original['DONE.md'][0])
+        self.assertEqual(result.state['lifecycle'][-1]['tasks'], required['reopen'])
         for gate in ('G01.1', 'G02.1'):
             self.assertEqual(report['gate_effects'][gate]['closure_records'], tracker.state['completions'][gate])
         check_project(Tracker(self.root), generated=True, strict_evidence=True)

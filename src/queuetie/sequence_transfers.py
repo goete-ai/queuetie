@@ -1,18 +1,16 @@
-"""Internal ordinary membership proposals over one captured catalogue.
+"""Internal composed transfer proposals over one captured catalogue.
 
-25.02 owns membership publication; 25.03 owns complete graph/claim validation.
-25.04 owns associated-action publication and 25.05 public command adapters.
-Requests needing those actions fail closed, even when their consent is exact.
+Membership algebra, planning definitions and exact companion decisions are
+validated together. Public command adapters remain a separate boundary (25.05).
 No proposal allocates identities or mutates the caller's tracker/request.
 """
 from __future__ import annotations
 
 from copy import copy, deepcopy
 from dataclasses import replace
-import json
 import re
 
-from .errors import TaskError, require
+from .errors import TaskError
 from .sequences import SEQUENCE_ID
 
 ACTIONS = ('acknowledge_gates', 'reopen', 'clear_selection', 'cancel_deferrals')
@@ -21,7 +19,7 @@ REQUEST_FIELDS = frozenset({'targets', 'source', 'destination', 'position', 'rea
 INVALID = frozenset({'invalid_request', 'duplicate_target', 'invalid_source',
                      'invalid_destination', 'invalid_position', 'invalid_actions',
                      'duplicate_action', 'invalid_reason', 'reason_required',
-                     'invalid_request_id'})
+                     'invalid_request_id', 'incompatible_actions'})
 
 
 def fail(reason, message=None, **details):
@@ -103,7 +101,7 @@ def normalize_request(request, resolve, sequence):
                 companion.get('disposition') not in ('planned', 'unplanned', 'rejected')):
             fail('invalid_request')
         companion = dict(targets=ids(companion.get('targets')), disposition=companion['disposition'],
-                         reason=reason_text(companion.get('reason'), required=True))
+                         reason=reason_text(companion.get('reason'), required=companion.get('reason') is not None))
     key = request.get('request_id')
     if key is not None and (not isinstance(key, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._:-]*', key)):
         fail('invalid_request_id')
@@ -180,12 +178,12 @@ def gate_contexts(tracker):
 
 
 def _propose(tracker, request, *, legacy_recovery=False):
-    """Normalize elsewhere, then use this exact path for review/apply/recovery."""
+    """One captured generation for membership, planning and exact consent."""
     from .sequence_transfer_impact import analyze_graph
-    from .lifecycle import _apply
-    from .operations import _updated
+    from .disposition_transitions import (transition_definitions, _latest_reason,
+                                         _catalogue_edits, _task_context)
+    from .tracker import Tracker
 
-    # Evaluation policy belongs to this request, without mutating its snapshot.
     tracker = copy(tracker)
     tracker.include_optional = request['include_optional']
     targets = request['targets']
@@ -196,10 +194,32 @@ def _propose(tracker, request, *, legacy_recovery=False):
         members = tracker.units[tracker.tasks[ident].key]
         if not set(members) <= set(targets):
             fail('partial_unit', task=ident, members=list(members))
-        if request['destination'] is not None:
-            if len(members) > 1:
-                fail('joint_unit_sequence', task=ident)
-            if tracker.tasks[ident].disposition != 'planned' and request['planning'] is None:
+        if request['destination'] is not None and len(members) > 1:
+            fail('joint_unit_sequence', task=ident)
+
+    companion = request['planning']
+    definitions = dict(tasks=tracker.tasks, changes={}, changed=[], leaving=[], joining=[])
+    if companion is not None:
+        for ident in companion['targets']:
+            if tracker.tasks[ident].gate:
+                fail('gate_target', task=ident)
+        definitions = transition_definitions(tracker, companion['targets'], companion['disposition'])
+        if definitions['changed']:
+            reason_text(companion['reason'], required=True)
+        elif companion['reason'] is not None and not all(
+                _latest_reason(tracker, i) == (True, companion['reason']) for i in companion['targets']):
+            fail('incompatible_actions', 'reason amendment is a separate planning operation')
+
+    leaving, joining = definitions['leaving'], definitions['joining']
+    if any(i not in targets for i in joining):
+        fail('invalid_placement', 'new commitments must name an explicit transfer placement')
+    if leaving and request['destination'] is not None:
+        fail('incompatible_actions', 'withdrawal cannot insert work into a delivery sequence')
+    if any(i not in targets and i in tracker.sequence_membership for i in leaving):
+        fail('incompatible_actions', 'every withdrawing sequence member must have an explicit source assertion')
+    if request['destination'] is not None:
+        for ident in targets:
+            if definitions['tasks'][ident].disposition != 'planned':
                 fail('planning_required', task=ident)
 
     names = affected_sequences(request)
@@ -210,44 +230,60 @@ def _propose(tracker, request, *, legacy_recovery=False):
     for name, items in before.items():
         if items and tracker.tasks[items[-1]].gate and (not after[name] or after[name][-1] != items[-1]):
             fail('closing_gate_position', sequence=name, gate=items[-1])
-    # No implicit promotion, even with a future companion request. Its application
-    # is deliberately not implemented by this membership-only writer.
-    if request['planning'] is not None:
-        fail('reconciliation_required', 'companion planning is not part of the ordinary transfer engine',
-             unsupported_planning=True, publication='not-started')
-    impact = analyze_graph(tracker, sequences, targets, legacy_recovery=legacy_recovery)
+    # Validate the combined candidate, never an intermediate move/transition.
+    roots = set(leaving) | set(joining) | set(definitions['changed']).intersection(tracker.done)
+    try:
+        impact = analyze_graph(tracker, sequences, targets, legacy_recovery=legacy_recovery,
+                               tasks=definitions['tasks'], planning_roots=roots, leaving=leaving)
+    except TaskError as error:
+        if error.code == 'unmet_prerequisites' and not error.details.get('reason'):
+            fail('incoming_commitment', str(error), publication='not-started')
+        raise
     staged = impact.pop('tracker')
     required = impact['required_actions']
-    if required['reopen'] and request['reason'] is None:
+    correction_reason = request['reason'] or (companion['reason'] if companion else None)
+    if required['reopen'] and correction_reason is None:
         fail('reason_required', 'reopening affected completion claims requires an explicit nonblank rationale',
              required_actions=required, completed_impact=impact['completed_impact'], publication='not-started')
     missing = {key: sorted(set(required[key]) - set(request['actions'][key])) for key in ACTIONS}
     extra = {key: sorted(set(request['actions'][key]) - set(required[key])) for key in ACTIONS}
     decisions_valid = not any(missing.values()) and not any(extra.values())
-    # Exact consent is validated here, but no lifecycle edit is published until
-    # 25.04 integrates it with the shared correction/recovery engine. Even a
-    # fully consented changed gate cannot be silently treated as unchanged.
-    can_apply = decisions_valid and not any(required.values())
-    edits = []
-    for name, sequence in tracker.sequences.items():
-        if name in after and before[name] != after[name]:
-            edits.append(dict(start=sequence.metadata_start,
-                              before=tracker.catalogue_text[sequence.metadata_start:sequence.metadata_end],
-                              after=json.dumps({'items': after[name]}, ensure_ascii=True)))
-    edits.sort(key=lambda edit: edit['start'])
-    text = _apply(tracker.catalogue_text, edits)
-    updated = _updated(tracker, catalogue=text) if can_apply else None
-    memberships = {i: dict(before=membership(tracker, i), after=membership(staged, i)) for i in targets}
-    changed_targets = [i for i in targets if memberships[i]['before'] != memberships[i]['after']]
+    text, edits = _catalogue_edits(tracker, staged.tasks, staged.sequences,
+                                  definitions['changed'], required['reopen'])
+    # This internal candidate has corrected eligibility but not yet recorded
+    # events. The writer records them before exposing a normal validated Tracker.
+    updated = Tracker(tracker.root, config=tracker.config,
+                      policy=(tracker.optional_policy, tracker.policy_bytes),
+                      catalogue_text=text, state=deepcopy(staged.state),
+                      include_optional=request['include_optional'], _skip_planning_history=True,
+                      _head=tracker.head, _today=tracker.today)
+    memberships = {i: dict(before=membership(tracker, i), after=membership(updated, i)) for i in targets}
+    changed_targets = [i for i in targets if memberships[i]['before'] != memberships[i]['after']
+                       or definitions['changes'].get(i, {}).get('changed')]
+    context = dict(acknowledge_gates=deepcopy(impact['gates']),
+                   reopen={i: dict(before=True, after=False) for i in required['reopen']},
+                   clear_selection={i: dict(before=deepcopy(tracker.state['current']), after=None)
+                                    for i in required['clear_selection']},
+                   cancel_deferrals={i: dict(before=deepcopy(tracker.state['deferrals'][i]), after=None)
+                                     for i in required['cancel_deferrals']})
+    planning_context = {i: dict(before=_task_context(tracker, i), after=_task_context(updated, i))
+                        for i in definitions['changes']}
+    subjects = set(targets) | set(definitions['changes'])
+    preserved = {i: dict(title=tracker.tasks[i].title, description=tracker.tasks[i].description,
+                        metadata={k: deepcopy(v) for k, v in tracker.tasks[i].metadata.items() if k != 'disposition'})
+                 for i in tracker.tasks if i in subjects}
+    involved = set(impact['affected']) | set(definitions['changes'])
+    impact['affected'] = [i for i in tracker.tasks if i in involved]
     return dict(request=deepcopy(request), targets=list(targets), memberships=memberships,
                 sequences={name: dict(before=before[name], after=after[name]) for name in before},
                 changed_targets=changed_targets, unchanged_targets=[i for i in targets if i not in changed_targets],
-                **impact, missing_actions=missing, unexpected_actions=extra,
+                **impact, planning_changes=deepcopy(definitions['changes']), planning_context=planning_context,
+                action_context=context, preserved_definitions=preserved,
+                missing_actions=missing, unexpected_actions=extra,
                 decisions_valid=decisions_valid,
-                correction_reason=request['reason'] if required['reopen'] else None,
-                associated_actions_supported=False,
-                unsupported_actions=deepcopy(request['actions']),
-                changed=bool(edits), can_apply=can_apply, edits=edits, catalogue=text, tracker=updated)
+                correction_reason=correction_reason if required['reopen'] else None,
+                associated_actions_supported=True, unsupported_actions={key: [] for key in ACTIONS},
+                changed=bool(edits), can_apply=decisions_valid, edits=edits, catalogue=text, tracker=updated)
 
 
 def propose_transfer(tracker, request):

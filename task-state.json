@@ -524,6 +524,11 @@
       "task": "25.03",
       "reason": "Implement complete post-transfer graph and exact gate/completion impact validation for task 25.03.",
       "at_commit": null
+    },
+    {
+      "task": "25.04",
+      "reason": "Implement explicit atomic transfer composition with lifecycle, selection, planning and recoverable publication.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1450,6 +1455,14 @@
         "cycle": "c8b0a709c7e942e5b95200cf26edf36f",
         "digest": "06f9964db6e0987fdeac6f2876c1045f5d026e016442bacf1f582636e171dcf2",
         "recorded_at": "2026-09-28T03:53:15+00:00",
+        "head": null
+      }
+    ],
+    "25.04": [
+      {
+        "cycle": "9514eed82246461fbe59ea9280b52b2e",
+        "digest": "6b5a35132ede1a64f67a15523d51eb44162a24612684c02ceb05447c703af3cc",
+        "recorded_at": "2026-09-28T04:52:28+00:00",
         "head": null
       }
     ]
@@ -2436,6 +2449,42 @@
       "digest": "da5b1727bf81eb44a375af67eaf16fbc4aa124d517231cee8503699914650e81",
       "request_id": "task-25.03-tests-passed",
       "recorded_at": "2026-09-28T03:53:15+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "d9e73e2466aa4ab082da838bddec48eb",
+      "task": "25.04",
+      "message": "Started from the verified 25.03 archive (SHA-256 99193a124a8dc94b92af8770d8720c9afdd99731a3f11760ad44827ccc069e32). Implement shared-generation composition, exact affected actions and durable retries/recovery; retain provider-free semantics, model metadata and inherited evidence. Public adapters remain 25.05.\n",
+      "digest": "a79fea59a80726a21f6ab4e67a77a45cfb59973135d9e7decc9d60ceb1d5b0ed",
+      "request_id": "task-25.04-start",
+      "recorded_at": "2026-09-28T04:11:48+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "08ba5f82186444b38cb2dc78d46b3a4b",
+      "task": "25.04",
+      "message": "Implemented the composed internal writer, exact companion graph validation, native child evidence and recovery, complete provider-free human/JSON previews, and compatibility snapshots produced by the actual 25.03 source. The 83-test compound run and 323-test planning regression passed in development. Final full-suite qualification is still pending; public adapters and later gates remain outside 25.04.\n",
+      "digest": "1770094a07a5b1a9ac9a2a283567f7e652fa05a5d4c9c174be5eafde8756c789",
+      "request_id": "task-25.04-implementation",
+      "recorded_at": "2026-09-28T04:38:18+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "da80ad70ecda4d9ca2beaae300880419",
+      "task": "25.04",
+      "message": "Full frozen-source qualification passed all 3,248 tests across 175 modules, including 89 new tests; zero failures, errors, skips, expected failures or unexpected successes. All 3,159 inherited case identities remain. The early ambient-HOME attempt is retained as interrupted, not reused. Current result: verification/task-25.04/full-suite-final/report.json. Native completion follows this successful qualification; archive checks are separate.\n",
+      "digest": "4001e89413204c3e1a010b46b891aee9cd0b2f13855da7ce3793a85871508fdb",
+      "request_id": "task-25.04-qualified",
+      "recorded_at": "2026-09-28T04:52:27+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

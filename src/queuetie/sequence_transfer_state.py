@@ -94,7 +94,7 @@ def _ids(value, known):
 
 
 def validate_event(event, known):
-    require(isinstance(event, dict) and set(event) == EVENT_FIELDS, 'invalid sequence-transfer event fields')
+    require(isinstance(event, dict) and set(event) in (EVENT_FIELDS, EVENT_FIELDS | {'composition'}), 'invalid sequence-transfer event fields')
     require(event['operation'] == 'sequence_transfer' and _hex(event['operation_id'], 32) and
             event['completion_evidence'] is False, 'invalid sequence-transfer event identity or evidence')
     stamp = event['recorded_at']
@@ -119,8 +119,8 @@ def validate_event(event, known):
     except TaskError as error:
         raise TaskError('invalid retained sequence-transfer request: ' + str(error)) from error
     require(normalized == request and event['request_id'] == request['request_id'] and
-            not any(i.startswith('G') for i in request['targets']) and request['planning'] is None and
-            not any(request['actions'].values()), 'noncanonical or unsupported retained sequence-transfer request')
+            not any(i.startswith('G') for i in request['targets']) and
+            ('composition' in event or request['planning'] is None and not any(request['actions'].values())), 'noncanonical or unsupported retained sequence-transfer request')
     sequences = event['sequences']
     require(isinstance(sequences, dict) and set(sequences) == affected_sequences(request),
             'sequence-transfer receipt omits or adds affected containers')
@@ -136,7 +136,7 @@ def validate_event(event, known):
     for lists in (old, new):
         flat = [ident for items in lists.values() for ident in items]
         require(len(flat) == len(set(flat)), 'duplicate membership in sequence-transfer receipt')
-    require(any(old[name] != new[name] for name in old), 'no-op cannot record a sequence transfer')
+    require('composition' in event or any(old[name] != new[name] for name in old), 'no-op cannot record a sequence transfer')
     try:
         expected = membership_lists(old, request)
     except (TaskError, KeyError) as error:
@@ -152,6 +152,10 @@ def validate_event(event, known):
         require(isinstance(pair, dict) and set(pair) == {'before', 'after'} and
                 pair['before'] == locate(old, ident) == request['source'][ident] and
                 pair['after'] == locate(new, ident), 'sequence-transfer receipt has stale membership assertions')
+
+    if 'composition' in event:
+        from .sequence_transfer_composition_state import validate_composition
+        validate_composition(event, known)
 
 
 def validate_state(state, known):
@@ -181,6 +185,10 @@ def validate_state(state, known):
             keys.add(key)
     for event in events:
         event_check(event)
+    from .sequence_transfer_composition_state import validate_associations
+    # Validate the pending shape below before traversing its optional children.
+    if state['pending_transfer'] is None:
+        validate_associations(state, known, seen)
     pending = state['pending_transfer']
     if pending is None:
         return
@@ -208,3 +216,5 @@ def validate_state(state, known):
         end = edit['start'] + len(edit['before'])
     require(intent_digest(pending) == pending['intent_sha256'], 'sequence-transfer intent digest mismatch')
     require(state_digest(state) == pending['state_sha256'], 'state changed after interrupted sequence transfer', code='conflict')
+
+    validate_associations(state, known, seen)

@@ -17,7 +17,7 @@ from sequence_transfer_support import create, move, managed, forbid_providers
 from test_product import ProductCase
 
 
-def paused_writer(root, pipe, *, interrupt=False, before_lock=False):
+def paused_writer(root, pipe, *, interrupt=False, before_lock=False, request=None):
     """Block at an actual replacement or after the optimistic capture."""
     count = 0
     def barrier():
@@ -40,7 +40,7 @@ def paused_writer(root, pipe, *, interrupt=False, before_lock=False):
              if before_lock else mock.patch('queuetie.operations.atomic_write', side_effect=replace))
     try:
         with forbid_providers(), patch:
-            _, report = transfer_tasks(root, move())
+            _, report = transfer_tasks(root, move() if request is None else request)
         pipe.send(('written', report['operation_id']))
     except BaseException as error:
         pipe.send(('error', type(error).__name__, getattr(error, 'code', None),
@@ -49,7 +49,7 @@ def paused_writer(root, pipe, *, interrupt=False, before_lock=False):
         pipe.close()
 
 
-def reader(root, pipe):
+def reader(root, pipe, *, composition=False):
     flock = fcntl.flock
     def observed(fd, operation):
         if operation == fcntl.LOCK_SH:
@@ -72,8 +72,15 @@ def reader(root, pipe):
             os.close(fd)
         with forbid_providers(), mock.patch('queuetie.snapshots.fcntl.flock', side_effect=observed):
             tracker = Tracker(root)
-        pipe.send(('read', {n: list(s.items) for n, s in tracker.sequences.items()},
-                   len(tracker.state['sequence_transfers'])))
+        if composition:
+            pipe.send(('read', dict(dispositions={i: t.disposition for i, t in tracker.tasks.items()},
+                       sequences={n: list(s.items) for n, s in tracker.sequences.items()},
+                       current=tracker.state['current'], deferrals=tracker.state['deferrals'],
+                       planning=tracker.state['planning_events'], lifecycle=tracker.state['lifecycle'],
+                       transfers=tracker.state['sequence_transfers'])))
+        else:
+            pipe.send(('read', {n: list(s.items) for n, s in tracker.sequences.items()},
+                       len(tracker.state['sequence_transfers'])))
     except BaseException as error:
         pipe.send(('error', type(error).__name__, getattr(error, 'code', None), str(error)))
     finally:

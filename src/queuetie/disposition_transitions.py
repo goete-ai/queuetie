@@ -94,11 +94,13 @@ def planning_edges(tracker, *, sequence_edges=True):
         require(tracker.tasks[target].disposition == 'planned',
                 f'{owner}: planned work has an explicit or sequence prerequisite on off-plan {target}; '
                 'withdraw the complete dependent commitment set or edit the relationship explicitly',
-                code='unmet_prerequisites')
+                code='unmet_prerequisites',
+                details={'reason': 'incoming_commitment', 'task': owner, 'prerequisite': target})
         require(tracker.tasks[owner].group in tracker.optional_groups or
                 tracker.tasks[target].group not in tracker.optional_groups,
                 f'{owner}: required work cannot depend on optional {target}',
-                code='invalid_data' if tracker.state['schema'] < 8 else 'unmet_prerequisites')
+                code='invalid_data' if tracker.state['schema'] < 8 else 'unmet_prerequisites',
+                details={'reason': 'optional_dependency', 'task': owner, 'prerequisite': target})
         edges[owner].setdefault(target, []).append(kind)
 
     for task in tracker.tasks.values():
@@ -242,6 +244,37 @@ def _catalogue_edits(tracker, tasks, sequences, changed, reopened):
     return ''.join(parts), edits
 
 
+def transition_definitions(before, targets, disposition):
+    """Shared provider-free definition step, before validating the final graph.
+
+    Both standalone planning and compound sequence publication use this step.
+    It deliberately does not validate an intermediate membership generation:
+    withdrawal and fresh commitment must be reconciled in the same proposal.
+    """
+    changes = {i: dict(before=before.tasks[i].disposition, after=disposition,
+                      changed=before.tasks[i].disposition != disposition) for i in targets}
+    changed = [i for i in targets if changes[i]['changed']]
+    for ident in changed:
+        members = before.units[before.tasks[ident].key]
+        missing = [i for i in members if i not in targets]
+        require(not missing, f'{ident}: name the whole live joint unit; missing: ' + ', '.join(missing),
+                code='conflict', details={'reason': 'partial_unit', 'missing': missing})
+    leaving = [i for i in changed if before.tasks[i].disposition == 'planned']
+    joining = [i for i in changed if disposition == 'planned']
+    for ident in joining:
+        require(before.enabled(ident), f'{ident}: optional fresh commitment requires explicit optional inclusion',
+                code='conflict', details={'reason': 'invalid_placement', 'task': ident})
+    tasks = dict(before.tasks)
+    for ident in changed:
+        metadata = deepcopy(tasks[ident].metadata)
+        if disposition == 'planned':
+            metadata.pop('disposition', None)
+        else:
+            metadata['disposition'] = disposition
+        tasks[ident] = replace(tasks[ident], metadata=metadata)
+    return dict(tasks=tasks, changes=changes, changed=changed, leaving=leaving, joining=joining)
+
+
 def propose_transition(tracker, targets, disposition, *, reason=None, actions=None, placement=None,
                        amend_reason=False):
     """Return a complete detached proposal, including exact missing decisions.
@@ -291,28 +324,13 @@ def propose_transition(tracker, targets, disposition, *, reason=None, actions=No
         return result
     require(not amend_reason, 'reason amendment cannot change disposition', code='invalid_arguments')
     reason = normalize_reason(reason, required=True)
-    for ident in changed:
-        members = before.units[before.tasks[ident].key]
-        missing = [i for i in members if i not in targets]
-        require(not missing, f'{ident}: name the whole live joint unit; missing: ' + ', '.join(missing), code='conflict')
-
-    leaving = [i for i in changed if before.tasks[i].disposition == 'planned']
-    joining = [i for i in changed if disposition == 'planned']
-    for ident in joining:
-        require(before.enabled(ident), f'{ident}: optional fresh commitment requires explicit optional inclusion',
-                code='conflict')
+    definitions = transition_definitions(before, targets, disposition)
+    leaving, joining = definitions['leaving'], definitions['joining']
     require(set(placement) == set(joining),
             'fresh placement must name exactly the newly planned tasks; missing: ' +
             ', '.join(i for i in joining if i not in placement) + '; unexpected: ' +
             ', '.join(i for i in placement if i not in joining), code='conflict')
-    tasks = dict(before.tasks)
-    for ident in changed:
-        metadata = deepcopy(tasks[ident].metadata)
-        if disposition == 'planned':
-            metadata.pop('disposition', None)
-        else:
-            metadata['disposition'] = disposition
-        tasks[ident] = replace(tasks[ident], metadata=metadata)
+    tasks = definitions['tasks']
     sequences = {name: replace(seq, items=tuple(i for i in seq.items if i not in leaving))
                  for name, seq in before.sequences.items()}
     insertions = {}

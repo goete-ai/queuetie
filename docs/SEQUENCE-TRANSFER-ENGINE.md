@@ -4,8 +4,9 @@ Task 25.02 implements the membership-publication layer of the
 [25.01 transfer contract](SEQUENCE-TRANSFERS.md). It is an **internal Python
 engine**, not a public move command or a completed sequence-move feature.
 The [25.03 graph-analysis layer](SEQUENCE-TRANSFER-GRAPH.md) implements detailed
-gate/graph affected-set validation. Task 25.04 owns associated lifecycle and
-selection publication, 25.05 public CLI/API adapters, and 25.06/G25.1 end-to-end
+gate/graph affected-set validation. [Task 25.04](SEQUENCE-TRANSFER-COMPOSITION.md)
+now composes associated planning, lifecycle and selection publication. Task 25.05
+owns public CLI/API adapters, and 25.06/G25.1 end-to-end
 qualification and acceptance. Version remains 0.20.1.
 
 ## Request and preview
@@ -72,15 +73,14 @@ placement are refused. Optional inclusion does not authorize invalid
 required-to-optional dependencies. Ordinary transfers preserve valid selections,
 holds, planning decisions and completion history; they never write DONE.
 
-This layer **fails closed** when changed delivery obligations require a gate
-acknowledgement, reopening, or selection correction. Dry runs show the required,
-missing and unexpected action sets and `can_apply=false`. Even fully supplied
-consent cannot make this membership-only writer apply those actions. Companion
-planning requests are likewise refused with `reconciliation_required`. No
-implicit promotion, cascading completion reset, dependency dropping or cleanup
-is performed. Task 25.03 validates the exact required action sets and hypothetical corrected
-graph; `decisions_valid` reports exact consent independently of `can_apply`.
-Compound-action publication remains 25.04 work.
+The original 25.02 membership-only layer refused associated actions. The current
+[25.04 composition layer](SEQUENCE-TRANSFER-COMPOSITION.md) applies exactly the
+explicitly approved gate, planning, selection, hold and reopen actions in the same
+generation. Missing or excess consent still fails closed; previews show complete
+required, missing and unexpected sets. `decisions_valid` and `can_apply` distinguish
+an incomplete proposal from one whose exact companion consent can be published.
+No implicit promotion, cascading completion reset, dependency dropping or cleanup
+is performed. Public adapters remain 25.05, with 25.06/G25.1 qualification separate.
 
 ## Freshness, no-ops, and retries
 

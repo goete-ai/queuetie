@@ -40,6 +40,8 @@ def validate_journal(tracker, raw):
     validate_note_history(tracker.state, journal)
     from .disposition_state import validate_planning_evidence
     validate_planning_evidence(tracker.state, journal)
+    from .sequence_transfer_composition_state import validate_evidence as validate_transfer_evidence
+    validate_transfer_evidence(tracker.state, journal)
     return journal
 
 
