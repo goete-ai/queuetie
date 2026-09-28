@@ -70,7 +70,7 @@ provenance are checked without optional vendor software. **G17.1** records the
 journal record completion; unexecuted platform gates and other provider sequences
 remain separate. No scheduling change or version bump is introduced.
 
-## Atomic sequence transfers: internal engine and contract
+## Atomic sequence transfers: public move commands
 
 Task **25.01** specifies [atomic sequence transfers](docs/SEQUENCE-TRANSFERS.md):
 explicit source membership and insertion positions, ordered batches, previews,
@@ -88,8 +88,12 @@ typed cycle witnesses, exact gate/completion/selection effects, validated consen
 sets and affected-gate revision binding. Task **25.04** adds
 [composed publication](docs/SEQUENCE-TRANSFER-COMPOSITION.md): explicit planning,
 selection, hold cancellation and native reopen actions under one recoverable
-transfer intent, with complete human/JSON previews. Public commands and end-to-end
-qualification remain **25.05–25.06**. The [25.01 record](verification/task-25.01/README.md) retains the
+transfer intent, with complete human/JSON previews. Task **25.05** exposes the
+[public `move` command and Python API](docs/SEQUENCE-MOVE-CLI.md): exact ordered
+IDs/aliases and source positions, explicit destination indexes, bounded JSON
+file/stdin requests, revision-bound previews, safe completion, and retained
+retry/recovery reports. End-to-end qualification and acceptance remain
+**25.06/G25.1**. The [25.01 record](verification/task-25.01/README.md) retains the
 original contract qualification; current engine evidence is in
 [task 25.02](verification/task-25.02/README.md) and
 [task 25.03](verification/task-25.03/README.md) and

@@ -1,4 +1,4 @@
-"""Read-only human projection of an internal composed transfer report.
+"""Read-only human projection of a composed transfer report.
 
 No public command grammar lives here. Both accepted and incomplete proposals
 use the same report. Values are complete and JSON-escaped (including controls,
@@ -24,11 +24,14 @@ def human_transfer(report: dict) -> str:
     fields = (
         ('request', 'Explicit request'),
         ('revision', 'Reviewed revision'),
+        ('operation_id', 'Retained operation identity'),
+        ('effects_basis', 'Effect evidence basis'),
         ('memberships', 'Membership before and after'),
         ('sequences', 'Sequence generations'),
         ('planning_changes', 'Planning dispositions'),
         ('planning_context', 'Planning definition and eligibility context'),
         ('required_actions', 'Required companion actions'),
+        ('associated_actions', 'Explicitly approved companion actions'),
         ('missing_actions', 'Missing explicit actions'),
         ('unexpected_actions', 'Unexpected explicit actions'),
         ('action_context', 'Captured companion effects'),

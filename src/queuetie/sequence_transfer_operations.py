@@ -3,7 +3,7 @@
 All membership edits publish in a single TASKS replacement. State and generated
 views retain the established per-file durable replacement model, not rollback.
 Graph, planning, selection and permitted lifecycle effects publish under one
-outer intent (25.04). Public command/API adapters remain 25.05 work.
+outer intent (25.04). The public move adapter supplies bounded input and configuration binding (25.05).
 """
 from __future__ import annotations
 
@@ -290,8 +290,8 @@ def _canonical_review(tracker, raw, expected):
         raise
 
 
-def transfer_tasks(root, request, *, dry_run=False):
-    """Internal JSON-shaped composed transfer API. No public command is added.
+def transfer_tasks(root, request, *, dry_run=False, _text_input=None):
+    """Shared JSON-shaped composed transfer engine; public input is in moves.py.
 
     `expected_revision` accepts the token returned by a dry run/capture_revision.
     Exact keyed replay is checked before obsolete source assertions. A fresh true
@@ -309,6 +309,8 @@ def transfer_tasks(root, request, *, dry_run=False):
     except TaskError as error:
         if error.code != 'recovery_pending' or dry_run:
             raise
+    if _text_input is not None:
+        _text_input.validate(captured.config if captured is not None else Config.load(root))
     if captured is not None:
         from .disposition_state import validate_current
         validate_current(captured, strict=True)
@@ -344,10 +346,14 @@ def transfer_tasks(root, request, *, dry_run=False):
             if error.code != 'recovery_pending':
                 raise
             pending, _ = _load(root, allow_pending=True)
+            if _text_input is not None:
+                _text_input.validate(pending.config)
             if pending.state.get('pending_transfer') is None:
                 fail('recovery_pending', 'another operation is pending; run sync or retry that operation')
             canonical = canonical_request(pending, raw)
             return recover_transfer(root, requested=canonical)
+        if _text_input is not None:
+            _text_input.validate(tracker.config)
         if captured is None:
             # Another authorized process may have recovered while we waited.
             canonical = _canonical_review(tracker, raw, expected)

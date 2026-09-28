@@ -51,6 +51,10 @@ def run_scenario(command, root, *, env=None):
     assert second['task'] == '01.02'
     run('add', '02.01', '--title', 'Independent work')
     run('add', '90.01', '--title', 'Optional experiment')
+    before_move = bytes_()
+    noop = run('move', '02.01', '--source', '02.01=none', '--detach')
+    assert not noop['changed'] and not noop['completion_evidence']
+    assert bytes_() == before_move
     observation = run('note', '02.01', '--message', 'Recorded progress, not completion.', '--request-id', 'release-note')
     assert observation['note']['completion_evidence'] is False
     before = bytes_()

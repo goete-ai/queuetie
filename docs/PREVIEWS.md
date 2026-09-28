@@ -1,7 +1,7 @@
 # Safe previews
 
 `--dry-run` is available on task `add`, `edit`, `done`, `remove`, `reopen`, and
-`restore`, and on sequence `add`, `edit`, and `remove`. Initialization and
+`restore`, and public `move`, and on sequence `add`, `edit`, and `remove`. Initialization and
 advisory selection/waiting are not catalogue previews. Inspection remains under
 `status` and recommendations under `plan`; no second family of preview verbs exists.
 
@@ -64,3 +64,14 @@ Shared-field `edit ID --also ID ... --dry-run` lists the exact named set and all
 resulting field/dependency/eligibility changes. The combined final graph, rather
 than a series of partially edited graphs, is the validation target. No inputs,
 lock inode or state schema are changed. See [batch editing](BATCHES.md).
+
+## Atomic move reviews (25.05)
+
+`move --dry-run` accepts the same exact inline or complete JSON request as
+publication. It shows all membership, gate, planning and companion-action
+effects, including exact missing/unexpected consent. Use the returned opaque
+`revision` with `--expected-revision` to bind affected inputs on application.
+It creates no lock inode, identity, request-key reservation or recovery write.
+Moving away and back invalidates affected managed editor drafts even when
+visible membership returns; unrelated editor work remains independent.
+See [public move inputs and reports](SEQUENCE-MOVE-CLI.md).

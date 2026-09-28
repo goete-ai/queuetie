@@ -28,6 +28,7 @@ executable coverage; [DONE.md](../DONE.md) retains the actual recorded evidence.
 | Optional append-only progress observations | `note ID`, `status ID --history` | [90.02](../TASKS.md#todo-90-02) | [Notes](../tests/test_notes.py), [public integration](../tests/test_notes_integration.py) |
 | Optional shared-field changes on explicit task sets | `edit ID --also ID ...` | [90.03](../TASKS.md#todo-90-03) | [Batch edits](../tests/test_batch_edits.py), [public integration](../tests/test_batch_integration.py) |
 | Optional cross-cutting labels without scheduling effects | `add/edit --labels`, `status --label` | [90.04](../TASKS.md#todo-90-04) | [Labels](../tests/test_labels.py), [public integration](../tests/test_labels_integration.py) |
+| Atomic existing-task sequence transfers and exact companion consent | `move`, Python `move_tasks` | [25.05](../TASKS.md#todo-25-05) | [Public move guide](SEQUENCE-MOVE-CLI.md), [command integration](../tests/test_sequence_move_integration.py) |
 | Machine-readable results and meaningful errors | `--json` | [06.01](../TASKS.md#todo-06-01) | [Contract](../tests/test_contract.py) |
 | Safe previews with the same validation as application | `--dry-run` | [06.02](../TASKS.md#todo-06-02) | [Previews](../tests/test_previews.py) |
 | Small persistent defaults and optional Bash completion | TOML defaults; packaged shell asset | [06.03–06.04](../TASKS.md#todo-06-03) | [Defaults](../tests/test_defaults.py), [completion](../tests/test_shell_completion.py) |
@@ -37,7 +38,7 @@ executable coverage; [DONE.md](../DONE.md) retains the actual recorded evidence.
 The syntax slashes in this table separate choices, not combined flag spellings.
 `status` describes what exists. `plan` recommends pending work. `edit` changes
 fields; it does not complete, remove, restore, or rename identities. There are
-16 canonical verbs and no command aliases; see the [command contract](CLI-CONTRACT.md).
+20 canonical verbs and no command aliases; see the [command contract](CLI-CONTRACT.md).
 
 ## Executable newcomer workflow
 

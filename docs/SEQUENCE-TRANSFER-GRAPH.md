@@ -1,5 +1,10 @@
 # Complete sequence-transfer graph analysis — 25.03
 
+**25.05 adapter update:** the [public `move` command and Python API](SEQUENCE-MOVE-CLI.md)
+now expose this engine with bounded explicit input, shared reviews, typed reports
+and safe completion. The original implementation scope recorded below is retained;
+sequence-wide qualification and acceptance remain 25.06/G25.1.
+
 Task 25.03 extends the [ordinary atomic transfer engine](SEQUENCE-TRANSFER-ENGINE.md)
 with complete post-transfer dependency and delivery-claim analysis. The runtime
 entrypoints remain the internal `transfer_tasks` and `propose_transfer` Python

@@ -81,3 +81,16 @@ quoted roots, escaped filename spaces and candidate IDs without duplicate prefix
 or changing global word breaks. No eval or variable/command/glob expansion is
 performed; unsupported shell contexts yield no suggestions. Actual Tab-key tests
 use interactive Bash, alongside direct asset tests across installation modes.
+
+## Public moves (25.05)
+
+`move` completes canonical task IDs and exact aliases in ordered operand lists,
+existing destination names, and explicit original `ID=sequence:index` / `ID=none`
+source assertions. Already named canonical targets/sources are not suggested
+again. Named gate/reopen/selection/hold suggestions are advisory, never automatic
+consent. Opaque review tokens, indices and rationale text are not invented.
+`--request-file` uses literal filename completion, including spaces and the
+equals form; its contents are not opened. File and inline modes suppress
+incompatible suggestions. Static flags and help remain project/provider-free;
+dynamic native-identity lookup is read-only and cannot initialize, recover or
+create a missing lock. See [the public command contract](SEQUENCE-MOVE-CLI.md).

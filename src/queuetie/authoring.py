@@ -24,6 +24,7 @@ def _signature(tracker, ident, sequence):
     if sequence:
         item = tracker.sequences.get(ident)
         return None if item is None else (item.title, item.description, item.items,
+            tracker.state.get('sequence_epochs', {}).get('sequences', {}).get(ident, 0),
             _signature(tracker, item.items[-1], False) if item.items and tracker.tasks[item.items[-1]].gate else None)
     if ident in tracker.aliases:
         resolved = tracker.resolve_id(ident)
@@ -36,6 +37,9 @@ def _signature(tracker, ident, sequence):
         'edges': tracker.edges.get(ident),
         'members': None if item is None else tracker.units[item.key],
         'sequence': tracker.sequence_membership.get(ident),
+        # A managed transfer away and back is a new reviewed generation, even
+        # when it restores the original description, membership and edges.
+        'sequence_epoch': tracker.state.get('sequence_epochs', {}).get('tasks', {}).get(ident, 0),
         'archive': tracker.state.get('removed', {}).get(ident),
         'completions': tracker.state.get('completions', {}).get(ident, []),
         'lifecycle': [e for e in tracker.state.get('lifecycle', []) if ident in e['tasks']],

@@ -529,6 +529,11 @@
       "task": "25.04",
       "reason": "Implement explicit atomic transfer composition with lifecycle, selection, planning and recoverable publication.",
       "at_commit": null
+    },
+    {
+      "task": "25.05",
+      "reason": "Implement the contracted public sequence-transfer workflow and qualify source, wrapper, and installed commands.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1463,6 +1468,14 @@
         "cycle": "9514eed82246461fbe59ea9280b52b2e",
         "digest": "6b5a35132ede1a64f67a15523d51eb44162a24612684c02ceb05447c703af3cc",
         "recorded_at": "2026-09-28T04:52:28+00:00",
+        "head": null
+      }
+    ],
+    "25.05": [
+      {
+        "cycle": "d23754d08c7a49df8914307409e0f3b7",
+        "digest": "e4b8a6e35c2930f7708f9587c55f29a28a334d37720490c952278fcb453f42af",
+        "recorded_at": "2026-09-28T06:00:46+00:00",
         "head": null
       }
     ]
@@ -2485,6 +2498,42 @@
       "digest": "4001e89413204c3e1a010b46b891aee9cd0b2f13855da7ce3793a85871508fdb",
       "request_id": "task-25.04-qualified",
       "recorded_at": "2026-09-28T04:52:27+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "34aeec02d9494fb3802c20e7f5c6bad2",
+      "task": "25.05",
+      "message": "Started 25.05 from the verified 25.04 bundle. Read the task scope and existing transfer request, revision, composition and recovery contracts. Implement one explicit public move command and Python adapter; preserve legacy sequence authoring and later qualification/platform gates. Verify bounded file/stdin input, safe output, typed errors, help/completion, source/wrapper/installed workflows and the complete inherited suite before completion.\n",
+      "digest": "a3c888c17e44c2a117614c5c7094c6b958f84759b1558f8b780188efb92164e2",
+      "request_id": "task-25.05-start",
+      "recorded_at": "2026-09-28T05:20:55+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "98f66ee8039a424bac38f867dcf544cc",
+      "task": "25.05",
+      "message": "Implemented the canonical move CLI and public move_tasks adapter on the existing composed transfer writer, with exact sources/placement, bounded once-captured file/stdin requests, typed reports and retained retry contexts. Added local membership-generation guards for real editor drafts, safe completion, executable guide examples and real source/wrapper/wheel process scenarios. Focused development covers nonmutating previews, consent, conflicts, publication recovery, interruption, broken pipes and preserved history. Corrected test-fixture expectations and a completion-helper argument in retained development attempts. Starting the complete frozen-source regression; task remains selected and incomplete until verification passes.\n",
+      "digest": "1dba9691c7fbc6b560f59423c90bcb4ada9eb154781f4a7fdf523c84d1668945",
+      "request_id": "task-25.05-implementation",
+      "recorded_at": "2026-09-28T05:43:27+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "966a216164a841fc8d29cbc6729ae9f6",
+      "task": "25.05",
+      "message": "Complete capability-free frozen-source qualification passed all 3,336 tests across 182 modules, including 88 new public move cases. Zero failures, errors, skips, expected failures or unexpected successes; exact test accounting and source stability confirmed. Actual source, fresh/reused wrapper and sdist-built-wheel commands exercise all applicable error families and successful move/companion/recovery flows. Strict generated/evidence/model checks pass without warnings. Earlier development and privileged-environment attempts remain separate and do not substitute for this full run. Proceeding to the native completion preview and task-25.05 completion only.\n",
+      "digest": "6dbb864f3c6303505d2eed8bc280b50410ee2005b6c87fd9e2dfebce0484a5e6",
+      "request_id": "task-25.05-qualified",
+      "recorded_at": "2026-09-28T06:00:46+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

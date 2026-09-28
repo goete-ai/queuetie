@@ -1,5 +1,23 @@
 # Changelog
 
+## Task 25.05 — public atomic move commands and adapters (0.20.1 development snapshot)
+
+- Expose canonical `move` and Python `move_tasks` through the composed writer,
+  with exact ordered targets/aliases, explicit source assertions and insertion
+  positions, and bounded complete JSON input from a file or stdin.
+- Preserve the version-1 envelope and typed errors; return old/new memberships,
+  gate effects, exact companion consent, safe complete human previews and
+  explicit current-proposal versus retained-receipt evidence.
+- Capture input once before locking, recheck project/output bindings at the
+  writer boundary, and retain true no-op, exact retry and durable recovery rules.
+- Bind managed editor drafts to local membership generations, including an
+  away-and-back move, while allowing unrelated edits to finish independently.
+- Add parser-derived safe Bash completion and actual source, fresh/reused-wrapper
+  and sdist-built-wheel command scenarios for success and applicable typed
+  failures. Legacy sequence editing and advisory plan retain their contracts.
+- Keep version 0.20.1; sequence-wide qualification and G25.1 acceptance remain
+  separate later work.
+
 ## Task 25.03 — complete transfer graph and delivery-claim analysis (0.20.1 development snapshot)
 
 - Validate the complete post-transfer graph, preserving raw dependencies and

@@ -106,12 +106,26 @@ def suggest(words):
             names = [n for n in names if options[n].dest != 'resolve_model']
         if values.get('resolve_model'):
             names = [n for n in names if options[n].dest not in {'id', 'clear', 'resolve_model'}]
+        if command == 'move':
+            if values.get('request_file') is not None:
+                names = [n for n in names if options[n].dest in {'help', 'root', 'json', 'dry_run', 'expected_revision'}]
+            elif positional or any(values.get(k) is not None for k in
+                    ('source', 'to', 'position', 'reason', 'request_id', 'acknowledge_gates',
+                     'reopen', 'clear_selection', 'cancel_deferrals')) or values.get('detach') or values.get('include_optional'):
+                names = [n for n in names if options[n].dest != 'request_file']
+            if values.get('detach'):
+                names = [n for n in names if options[n].dest not in {'to', 'position'}]
+            elif values.get('to') is not None or values.get('position') is not None:
+                names = [n for n in names if options[n].dest != 'detach']
         if command == 'status':
             if values.get('has_model') is False:
                 names = [n for n in names if n not in {'--has-model', '--model-provider'}]
             elif values.get('has_model') is True or values.get('model_provider'):
                 names = [n for n in names if n != '--no-model']
         return sorted(n for n in names if n.startswith(current))
+    if command == 'move':
+        return [prefix + candidate for candidate in _move_candidates(values, positional, expected)
+                if candidate.startswith(current)]
     provider_value = expected is not None and expected.dest in {'provider', 'model_provider', 'candidate'}
     provider_operand = (command == 'providers' and expected is None and not positional
                         and values.get('provider_action') in {'show', 'check', 'approve', 'revoke'}
@@ -208,6 +222,49 @@ def suggest(words):
         candidates = [c for c in candidates if c not in used]
     return [prefix+c for c in candidates if c.startswith(current)]
 
+
+
+def _move_candidates(values, positional, expected):
+    """Advisory native identities only, never infer or authorize companion sets."""
+    if values.get('request_file') is not None:
+        return []
+    dest = expected.dest if expected is not None else 'targets'
+    if dest not in {'targets', 'source', 'to', 'acknowledge_gates', 'reopen', 'clear_selection', 'cancel_deferrals'}:
+        return []
+    if dest == 'to' and values.get('detach'):
+        return []
+    root = Path(values['root']) if values.get('root') is not None else discover_root()
+    tracker = Tracker(root, include_optional=bool(values.get('include_optional')))
+    def canonical(value):
+        return tracker.aliases.get(value, value)
+    if dest == 'to':
+        return list(tracker.sequences)
+    if dest == 'source':
+        used = {canonical(v.partition('=')[0]) for v in values.get('source', ())}
+        targets = positional or list(tracker.tasks)
+        candidates = []
+        for reference in targets:
+            ident = canonical(reference)
+            task = tracker.tasks.get(ident)
+            if task is None or task.gate or ident in used:
+                continue
+            name = tracker.sequence_membership.get(ident)
+            locator = 'none' if name is None else name + ':' + str(tracker.sequences[name].items.index(ident))
+            candidates.append(reference + '=' + locator)
+        return candidates
+    if dest == 'acknowledge_gates':
+        candidates = [i for i, task in tracker.tasks.items() if task.gate]
+    elif dest == 'reopen':
+        candidates = [i for i, task in tracker.tasks.items() if task.done]
+    elif dest == 'clear_selection':
+        candidates = [tracker.state['current']['task']] if tracker.state['current'] else []
+    elif dest == 'cancel_deferrals':
+        candidates = list(tracker.state['deferrals'])
+    else:
+        candidates = [i for i, task in tracker.tasks.items() if not task.gate and task.disposition == 'planned']
+        candidates += [a for a, i in tracker.aliases.items() if i in candidates]
+    used = {canonical(v) for v in (positional if dest == 'targets' else values.get(dest, ()))}
+    return [v for v in candidates if canonical(v) not in used]
 
 def main(argv=None):
     try:

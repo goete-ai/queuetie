@@ -1,5 +1,10 @@
 # Composed sequence transfers — 25.04
 
+**25.05 adapter update:** the [public `move` command and Python API](SEQUENCE-MOVE-CLI.md)
+now expose this engine with bounded explicit input, shared reviews, typed reports
+and safe completion. The original implementation scope recorded below is retained;
+sequence-wide qualification and acceptance remain 25.06/G25.1.
+
 Task 25.04 composes the [membership engine](SEQUENCE-TRANSFER-ENGINE.md),
 [graph analysis](SEQUENCE-TRANSFER-GRAPH.md), and existing
 [planning transition engine](PLANNING-TRANSITIONS.md). One explicit proposal can

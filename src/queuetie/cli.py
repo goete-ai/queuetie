@@ -188,6 +188,7 @@ COMMANDS = {
     'add': 'create a pending item, or a named ordered sequence with --sequence',
     'remove': 'retire items, or remove a sequence container while retaining its items',
     'edit': 'change explicit items with shared fields, or edit a sequence container',
+    'move': 'atomically transfer existing sequence members with explicit placement and associated decisions',
     'reopen': 'return completed work to pending with explicit affected-item decisions',
     'restore': 'recover a removed task as the same archived identity',
     'done': 'record completion and a required message (unless explicitly omitted)',
@@ -223,6 +224,9 @@ def build_parser(*, json_mode=False):
                           'requests where supported; check --models checks the catalogue. '
                           'See docs/MODEL-PRESENTATION.md for status meanings and safe completion.')
         _common(sub, suppress=True)
+        if name == 'move':
+            from .moves import add_arguments
+            add_arguments(sub, once=_Once)
         if name == 'providers':
             _provider_commands(sub, json_mode=json_mode)
         if name == 'model':
@@ -721,6 +725,12 @@ def _run(argv=None, *, parser=None):
         else:
             from .model_describe import run_cli
         return run_cli(args, parser)
+    if command == 'move':
+        from .moves import request_from_arguments
+        try:
+            move_request = request_from_arguments(args)
+        except TaskError as error:
+            parser.error(str(error))
     if command == 'check' and args.model_scope is not None and not (args.models or args.strict_models):
         parser.error('--model-scope requires --models or --strict-models')
     sequence = getattr(args, 'sequence', False)
@@ -828,6 +838,10 @@ def _run(argv=None, *, parser=None):
                 title=getattr(args, 'title', None), description=getattr(args, 'description', None),
                 description_file=getattr(args, 'description_file', None), items=getattr(args, 'items', None),
                 dry_run=getattr(args, 'dry_run', False), expected_revision=revision)
+        elif command == 'move':
+            from .moves import move_tasks
+            tracker, result = move_tasks(root, move_request, request_file=args.request_file,
+                                         expected_revision=args.expected_revision, dry_run=args.dry_run)
         elif command == 'init':
             paths = {key: getattr(args, key + '_file') for key in ('tasks', 'todo', 'done', 'state', 'policy')
                      if getattr(args, key + '_file') is not None}
@@ -949,6 +963,9 @@ def _run(argv=None, *, parser=None):
         exit_code = 3 if command == 'plan' and args.id and not result['forecast'] and result['pending_tasks'] else 0
         if args.json:
             write_json(success(command, result, exit_code=exit_code))
+        elif command == 'move':
+            from .sequence_transfer_presentation import human_transfer
+            print(human_transfer(result), end='')
         elif getattr(args, 'dry_run', False):
             _human_preview(result)
         elif sequence and command == 'done':

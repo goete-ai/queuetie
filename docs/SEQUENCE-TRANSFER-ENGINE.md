@@ -1,5 +1,10 @@
 # Ordinary atomic sequence-transfer engine — 25.02
 
+**25.05 adapter update:** the [public `move` command and Python API](SEQUENCE-MOVE-CLI.md)
+now expose this engine with bounded explicit input, shared reviews, typed reports
+and safe completion. The original implementation scope recorded below is retained;
+sequence-wide qualification and acceptance remain 25.06/G25.1.
+
 Task 25.02 implements the membership-publication layer of the
 [25.01 transfer contract](SEQUENCE-TRANSFERS.md). It is an **internal Python
 engine**, not a public move command or a completed sequence-move feature.

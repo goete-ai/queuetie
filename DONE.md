@@ -2625,3 +2625,20 @@ remain 25.05, end-to-end qualification 25.06, and G25.1 stays open. This complet
 25.04. Packaging and final extracted checks are recorded separately in the archive report.
 <!-- /task-completion: 25.04 cycle=9514eed82246461fbe59ea9280b52b2e 6b5a35132ede1a64f67a15523d51eb44162a24612684c02ceb05447c703af3cc -->
 
+<a id="todo-25-05"></a>
+## 25.05 — Expose safe move commands previews and structured change reports
+
+### Completion recorded 2026-09-28T06:00:46+00:00
+
+Canonical task: [25.05](TASKS.md#todo-25-05). Recorded without Git history.
+
+<!-- task-completion: 25.05 cycle=d23754d08c7a49df8914307409e0f3b7 e4b8a6e35c2930f7708f9587c55f29a28a334d37720490c952278fcb453f42af -->
+Implemented the public atomic move CLI and move_tasks Python adapter using the existing composed transfer writer. Exact ordered IDs/aliases, asserted source positions, explicit destination/index or detach, bounded strict JSON file/stdin input, revision binding and explicit companion consent share one proposal and publication/recovery path. Reports preserve the version-1 envelope, old/new memberships, gate effects, no-op/retry status and truthful current-proposal versus retained-receipt evidence. No editor or provider is implicitly run.
+
+Added safe static/native-identity Bash completion, complete escaped human output, executable documentation, and local membership-generation guards for existing editor drafts. The actual process scenarios cover source, fresh/reused wrapper and an isolated wheel built offline from the source distribution, including all eight applicable typed error families, real stdin interruption, durable-write recovery, closed output pipes and retained native history.
+
+Verification: all 3,336 cases across 182 modules passed in the separate complete capability-free Linux/CPython 3.13.5 run, with zero failures, errors, skips, expected failures or unexpected successes. All 3,248 inherited cases remain; 88 new cases were added. Exact case accounting and unchanged qualified source are verified. See verification/task-25.05/full-suite/report.json, its per-module reports/logs, full-suite-process.json and case-inventory.json. Strict generated-view, journal-evidence and model/unit checks passed without warnings before completion. Unsuccessful development/environment attempts are retained separately.
+
+Only 25.05 is completed. Version remains 0.20.1. Task 25.06 and G25.1 retain end-to-end qualification/acceptance ownership; later standalone planning workflows and unexecuted platform/release gates are not completed. Final archive identity/extraction verification is recorded separately after packaging.
+<!-- /task-completion: 25.05 cycle=d23754d08c7a49df8914307409e0f3b7 e4b8a6e35c2930f7708f9587c55f29a28a334d37720490c952278fcb453f42af -->
+

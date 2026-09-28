@@ -94,6 +94,7 @@ These details are diagnostics, not authorization or transactional rollback.
 | `done` | Object with operation, addressed task, result, current selection and nullable HEAD. |
 | `remove` | Object with requested/removed/already-removed IDs, current-selection consequence and retained-history flags. |
 | `reopen`, `restore` | Object with addressed/affected IDs, reason, can-apply/already-applied/recovered flags and nullable operation identity. |
+| `move` | Atomic `sequence_transfer` report: canonical request, ordered targets, old/new memberships, gate effects, explicit associated actions, no-op/retry/recovery status and evidence basis. See [public moves](SEQUENCE-MOVE-CLI.md). |
 | Sequence operations | Object with sequence identity, title, description, ordered members and progress; removal preserves members. |
 | `status --sequence` | Object with `sequences` array in catalogue order. |
 | Task `status` | Live eligibility/definition object or explicitly archived `status: removed` object. |
@@ -566,3 +567,14 @@ Once ordinary publication starts, existing per-file CAS and recovery rules apply
 there is no all-files rollback or guarantee against a noncooperating external
 writer in the remaining final compare/replace window. See
 [stale model publication](MODEL-STALE-PUBLICATION.md) for the scope and test map.
+
+## Public sequence move boundary (25.05)
+
+`move` is one canonical verb, not an alias for advisory `plan` or for multiple
+sequence edits. Use exact ordered targets plus original source assertions and
+explicit placement, or a bounded complete JSON request from a file/stdin.
+Previews and application share the composed writer; no provider code or editor
+runs. Success, incomplete decision previews, true no-ops and exact retries use
+the same envelope. Retried reports distinguish retained receipt contexts from
+live graph analysis. See [the full move contract](SEQUENCE-MOVE-CLI.md) for
+input bounds, companion consent, revision/editor interactions and recovery.

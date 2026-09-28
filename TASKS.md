@@ -2520,7 +2520,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-25-05"></a>
 
-- [ ] **25.05 — Expose safe move commands previews and structured change reports**
+- [x] **25.05 — Expose safe move commands previews and structured change reports**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

@@ -3,4 +3,6 @@ from .errors import TaskError
 from .tracker import Tracker
 
 __version__ = '0.20.1'
-__all__ = ['TaskError', 'Tracker', '__version__']
+from .moves import move_tasks
+
+__all__ = ['TaskError', 'Tracker', 'move_tasks', '__version__']
