@@ -188,6 +188,7 @@ COMMANDS = {
     'add': 'create a pending item, or a named ordered sequence with --sequence',
     'remove': 'retire items, or remove a sequence container while retaining its items',
     'edit': 'change explicit items with shared fields, or edit a sequence container',
+    'disposition': 'explicitly withdraw planned work into review or make a fresh planned commitment',
     'move': 'atomically transfer existing sequence members with explicit placement and associated decisions',
     'reopen': 'return completed work to pending with explicit affected-item decisions',
     'restore': 'recover a removed task as the same archived identity',
@@ -224,6 +225,9 @@ def build_parser(*, json_mode=False):
                           'requests where supported; check --models checks the catalogue. '
                           'See docs/MODEL-PRESENTATION.md for status meanings and safe completion.')
         _common(sub, suppress=True)
+        if name == 'disposition':
+            from .commitments import add_arguments
+            add_arguments(sub, once=_Once)
         if name == 'move':
             from .moves import add_arguments
             add_arguments(sub, once=_Once)
@@ -736,6 +740,12 @@ def _run(argv=None, *, parser=None):
         else:
             from .model_describe import run_cli
         return run_cli(args, parser)
+    if command == 'disposition':
+        from .commitments import arguments
+        try:
+            commitment_arguments = arguments(args)
+        except TaskError as error:
+            parser.error(str(error))
     if command == 'move':
         from .moves import request_from_arguments
         try:
@@ -862,6 +872,9 @@ def _run(argv=None, *, parser=None):
                 title=getattr(args, 'title', None), description=getattr(args, 'description', None),
                 description_file=getattr(args, 'description_file', None), items=getattr(args, 'items', None),
                 dry_run=getattr(args, 'dry_run', False), expected_revision=revision)
+        elif command == 'disposition':
+            from .commitments import disposition_tasks
+            tracker, result = disposition_tasks(root, [args.task, *args.also], args.to, **commitment_arguments)
         elif command == 'move':
             from .moves import move_tasks
             tracker, result = move_tasks(root, move_request, request_file=args.request_file,
@@ -988,6 +1001,9 @@ def _run(argv=None, *, parser=None):
         exit_code = 3 if command == 'plan' and args.id and not result['forecast'] and result['pending_tasks'] else 0
         if args.json:
             write_json(success(command, result, exit_code=exit_code))
+        elif command == 'disposition':
+            from .commitments import human_disposition
+            print(human_disposition(result), end='')
         elif command == 'move':
             from .sequence_transfer_presentation import human_transfer
             print(human_transfer(result), end='')

@@ -2586,7 +2586,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-26-02"></a>
 
-- [ ] **26.02 — Unplan and explicitly plan existing items with atomic obligation changes**
+- [x] **26.02 — Unplan and explicitly plan existing items with atomic obligation changes**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

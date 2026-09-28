@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 26.02 — explicit planned/unplanned commitments (0.20.1 development snapshot)
+
+- Expose canonical `disposition` and Python `disposition_tasks` over the common
+  planning proposal, history, graph validation and recoverable writer.
+- Require explicit ordered targets, exact cleanup/gate/reopen consent and fresh
+  group or sequence placement; share the transfer membership algebra.
+- Add bounded file/stdin rationale, safe previews, affected-input revisions,
+  keyed retries, no-ops/amendments and parser-derived shell completion.
+- Preserve identities, raw models, descriptions, notes and successful cycles;
+  never restore earlier selection/deferral/membership or manufacture completion.
+- Exercise real publication faults, killed/competing writers and connected
+  source/launcher/offline-sdist-wheel workflows alongside every inherited test.
+- Keep advisory `plan`, version 0.20.1 and separate rejection/reconsideration scope.
+
 ## Task 26.01 — native unplanned capture (0.20.1 development snapshot)
 
 - Add explicit unplanned creation through the public CLI and Python API while

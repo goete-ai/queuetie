@@ -57,6 +57,32 @@ def run_scenario(command, root, *, env=None):
     assert bytes_() == before_move
     observation = run('note', '02.01', '--message', 'Recorded progress, not completion.', '--request-id', 'release-note')
     assert observation['note']['completion_evidence'] is False
+    # Commitment changes are planning decisions, not successful implementation.
+    prior_planning_state = json.loads((root / 'task-state.json').read_text())
+    withdrawal = ['disposition', '02.01', '--to', 'unplanned',
+                  '--reason', 'Retain independent work for review', '--request-id', 'release-unplan']
+    before_withdrawal = bytes_()
+    preview = run(*withdrawal, '--dry-run')
+    assert preview['can_apply'] and preview['changed'] and bytes_() == before_withdrawal
+    withdrawn = run(*withdrawal, '--expected-revision', preview['revision'])
+    assert withdrawn['changed'] and not withdrawn['completion_evidence']
+    offplan = run('status', '02.01')
+    assert offplan['disposition'] == 'unplanned' and not offplan['selectable']
+    before_retry = bytes_()
+    replay = run(*withdrawal, '--expected-revision', preview['revision'])
+    assert replay['already_applied'] and replay['operation_id'] == withdrawn['operation_id']
+    assert bytes_() == before_retry
+    committed = run('disposition', '02.01', '--to', 'planned', '--group-only',
+                    '--reason', 'Fresh independent commitment', '--request-id', 'release-plan')
+    assert committed['changed'] and not committed['completion_evidence']
+    fresh = run('status', '02.01')
+    assert fresh['disposition'] == 'planned' and not fresh['deferred']
+    planning_state = json.loads((root / 'task-state.json').read_text())
+    assert planning_state['current'] is None and not planning_state['deferrals']
+    assert planning_state['notes'] == prior_planning_state['notes']
+    assert planning_state['completions'] == prior_planning_state['completions']
+    assert len(planning_state['planning_events']) == len(prior_planning_state.get('planning_events', [])) + 2
+    assert journal.read_bytes() == handwritten
     before = bytes_()
     run('edit', '01.01', '--priority', '0', '--dry-run')
     assert before == bytes_()

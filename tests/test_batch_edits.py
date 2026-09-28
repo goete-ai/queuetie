@@ -76,7 +76,8 @@ class BatchEditTests(unittest.TestCase):
         out, _ = self.cli('edit', '01.01', '--also', '01.03', '--priority', '7')
         self.assertIn('01.01, 01.03', out)
         self.assertIn('complete set', out)
-        self.assertEqual(len(COMMANDS), 20)
+        self.assertEqual(len(COMMANDS), 21)
+        self.assertIn('disposition', COMMANDS)
         self.assertNotIn('batch', COMMANDS)
 
     def test_preview_lists_all_requested_effects_without_writes_or_lock_creation(self):

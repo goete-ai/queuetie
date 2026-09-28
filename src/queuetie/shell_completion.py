@@ -117,6 +117,23 @@ def suggest(words):
                 names = [n for n in names if options[n].dest != 'reason_file']
             if values.get('reason_file') is not None:
                 names = [n for n in names if options[n].dest != 'reason']
+        if command == 'disposition':
+            if values.get('to') == 'unplanned':
+                names = [n for n in names if options[n].dest not in
+                         {'group_only', 'in_sequence', 'at_start', 'at_end', 'before_item', 'after_item'}]
+            if values.get('group_only'):
+                names = [n for n in names if options[n].dest not in
+                         {'in_sequence', 'at_start', 'at_end', 'before_item', 'after_item'}]
+            if values.get('in_sequence') is not None:
+                names = [n for n in names if options[n].dest != 'group_only']
+            chosen = {k for k in ('at_start', 'at_end', 'before_item', 'after_item') if values.get(k)}
+            if chosen:
+                names = [n for n in names if options[n].dest not in
+                         {'at_start', 'at_end', 'before_item', 'after_item'} - chosen]
+            if values.get('reason') is not None:
+                names = [n for n in names if options[n].dest != 'reason_file']
+            if values.get('reason_file') is not None:
+                names = [n for n in names if options[n].dest != 'reason']
         if command == 'move':
             if values.get('request_file') is not None:
                 names = [n for n in names if options[n].dest in {'help', 'root', 'json', 'dry_run', 'expected_revision'}]
@@ -134,6 +151,9 @@ def suggest(words):
             elif values.get('has_model') is True or values.get('model_provider'):
                 names = [n for n in names if n != '--no-model']
         return sorted(n for n in names if n.startswith(current))
+    if command == 'disposition':
+        candidates = list(expected.choices) if expected is not None and expected.choices else _commitment_candidates(values, positional, expected)
+        return [prefix + candidate for candidate in candidates if candidate.startswith(current)]
     if command == 'move':
         return [prefix + candidate for candidate in _move_candidates(values, positional, expected)
                 if candidate.startswith(current)]
@@ -242,6 +262,41 @@ def suggest(words):
         candidates = [c for c in candidates if c not in used]
     return [prefix+c for c in candidates if c.startswith(current)]
 
+
+
+def _commitment_candidates(values, positional, expected):
+    """Suggest native identities; never run a proposal or grant effect consent."""
+    dest = expected.dest if expected is not None else 'task'
+    identities = {'task', 'also', 'in_sequence', 'before_item', 'after_item',
+                  'clear_selection', 'cancel_deferrals', 'detach', 'acknowledge_gates', 'reopen'}
+    if dest not in identities or dest == 'task' and positional:
+        return []
+    if values.get('to') == 'unplanned' and dest in {'in_sequence', 'before_item', 'after_item'}:
+        return []
+    root = Path(values['root']) if values.get('root') is not None else discover_root()
+    tracker = Tracker(root)
+    named = [*positional, *values.get('also', [])]
+    excluded = {tracker.resolve_id(i) for i in named}
+    raw_used = values.get(dest)
+    used = {tracker.resolve_id(i) for i in raw_used} if isinstance(raw_used, list) else set()
+    if dest == 'in_sequence':
+        return list(tracker.sequences)
+    if dest in {'task', 'also'}:
+        candidates = [i for i, task in tracker.tasks.items() if not task.gate and task.disposition != 'rejected' and i not in excluded]
+    elif dest in {'before_item', 'after_item'}:
+        seq = tracker.sequences.get(values.get('in_sequence'))
+        candidates = [i for i in seq.items if i not in excluded] if seq else []
+    elif dest == 'acknowledge_gates':
+        candidates = [i for i, task in tracker.tasks.items() if task.gate]
+    elif dest == 'reopen':
+        candidates = [i for i in tracker.tasks if i in tracker.done]
+    elif dest == 'clear_selection':
+        candidates = [tracker.state['current']['task']] if tracker.state['current'] else []
+    elif dest == 'cancel_deferrals':
+        candidates = list(tracker.state['deferrals'])
+    else:
+        candidates = list(tracker.sequence_membership)
+    return [i for i in candidates if i not in used]
 
 
 def _move_candidates(values, positional, expected):

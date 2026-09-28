@@ -549,6 +549,11 @@
       "task": "26.01",
       "reason": "User requested implementation of unplanned capture with full regression and native completion.",
       "at_commit": null
+    },
+    {
+      "task": "26.02",
+      "reason": "Implement task 26.02 as requested: reversible explicit commitment changes, full regression qualification.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1521,6 +1526,14 @@
         "cycle": "f13c5b022a6e427181fbf97688bd2f7c",
         "digest": "34471c8e2b14cf62b2a002dcf0b5ef0dd0edfaf9f0891d0580179119d3bf23bf",
         "recorded_at": "2026-09-28T18:16:55+00:00",
+        "head": null
+      }
+    ],
+    "26.02": [
+      {
+        "cycle": "cfd6ca4eb79f43ef9f7a481ecac5a1eb",
+        "digest": "cd70c6e17ddb13a36320c4d06d43f4afac634dc918b90d9e2ef8e8363011b4e5",
+        "recorded_at": "2026-09-28T22:54:46+00:00",
         "head": null
       }
     ]
@@ -2679,6 +2692,66 @@
       "digest": "57df31af068b3b2cbbc8f4625c43f731f5bd634be2eea0f927f7a086f681d854",
       "request_id": null,
       "recorded_at": "2026-09-28T17:23:52+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "118b3e7d117a4f73a2e904d54df324a2",
+      "task": "26.02",
+      "message": "Started 26.02 from the verified 26.01 ZIP. Implement the public disposition planned/unplanned adapter over the native proposal/recovery engine; preserve advisory plan and sequence-27 rejection boundaries. Qualify explicit actions, fresh placement, revision-bound previews/retries, concurrency/recovery and all inherited tests.\n",
+      "digest": "a32a489366a08a5714359f0d69cb80a8cfbd27687ae79a8379103ff0415efb03",
+      "request_id": null,
+      "recorded_at": "2026-09-28T21:53:16+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "4aa7590e554b46cca5aadedc92fb39e2",
+      "task": "26.02",
+      "message": "Implemented the public disposition adapter, explicit ordered fresh placement and exact reconciliation flags, revision-bound previews and keyed retries. Focused CLI/input/freshness/publication tests and source/fresh-reused-launcher/offline-wheel workflow pass. Added 47 runtime tests; existing canonical-vocabulary and all-command-envelope tests extended additively for disposition. Beginning complete inherited-plus-new regression under an unprivileged OS identity with real permission-denial probes.\n",
+      "digest": "e1227c81df5bd1ab15796930d56710630ac0422bac0bd14fdaa8c593de9a89aa",
+      "request_id": null,
+      "recorded_at": "2026-09-28T22:08:11+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "e1e4b53442444a26a41d2f790e3e6213",
+      "task": "26.02",
+      "message": "The first complete-suite attempt was stopped after an inherited offline provider guard failed its positive control: the ambient /opt interpreter prepends a container sitecustomize ahead of test instrumentation. No test or production guard was weakened. A fresh /usr/bin Python 3.13 venv with the locally provisioned setuptools wheel passes real permission-denial, build-backend and DNS-blocking controls. Starting a fresh complete suite under uid 1000; no cases from the abandoned environment attempt contribute to qualification.\n",
+      "digest": "019a700f9ca65930317eab254162125bfe8bcc269c672697d7dee464ef5bdad2",
+      "request_id": null,
+      "recorded_at": "2026-09-28T22:11:26+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "803515c41858425383b5b380b6c6e874",
+      "task": "26.02",
+      "message": "Review found an inherited README vocabulary table still naming 19 verbs and omitting move. Corrected it to all 21 current verbs including disposition, and added a parser/documentation consistency test (now 48 new cases). The clean preliminary run had passed its completed modules, including distribution and Codex qualification, but was stopped before this documentation change. Its completed records and interrupted console are retained separately; final qualification starts the entire 3449-case inventory afresh from the final source generation.\n",
+      "digest": "8d88544373775a2c39e042d1257d45424afeade815b0a0f618f8df1a97c9fe9f",
+      "request_id": null,
+      "recorded_at": "2026-09-28T22:18:25+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "51ec1f87aa694365a14f7d5f4bbdba55",
+      "task": "26.02",
+      "message": "The complete pre-walkthrough execution ran all 3,449 tests in 194 modules with exactly two failures, both canonical-vocabulary integration gaps: the ordinary release walkthrough omitted disposition, and the batch-edit contract still expected 20 public verbs. All 48 new feature cases passed. The complete failed generation, process receipts and raw logs are retained separately under verification/task-26.02/pre-walkthrough-*; none are reused as qualifying results.\n\nExtended the ordinary walkthrough with real unplanning, read-only revision-bound preview, exact keyed retry, explicit fresh group-only planning, and history/no-wait preservation assertions. It retains every original command/assertion and now runs 45 commands spanning all 21 verbs. Updated the exact batch vocabulary count to 21 and added explicit disposition membership without altering its behavioral assertions. The immutable-baseline audit permits only these precise changes plus the two earlier command-contract additions: 359 of 363 inherited test/helper/fixture files remain byte/mode identical, and all inherited cases remain discovered.\n\nThe focused rerun of all test_b*.py modules passed all 47 cases, including both formerly failing contracts. Task 26.02 remains selected and incomplete while a new entire-suite execution qualifies the final unchanged source. No skipped cases, removed assertions, stale result reuse or production weakening is used.\n",
+      "digest": "82d92b782ba37c1641e2604b98584e5623632288957e12a66389542cb37acf4d",
+      "request_id": "26.02-release-walkthrough",
+      "recorded_at": "2026-09-28T22:37:14+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

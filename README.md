@@ -81,6 +81,22 @@ history; explicit model authoring retains its existing validation policy.
 Public commitment transitions and later review/rejection workflow tasks keep
 their separate ownership.
 
+## Explicit commitment changes
+
+Task **26.02** adds public [planned/unplanned commitment changes](docs/UNPLANNED-COMMITMENTS.md):
+
+```sh
+./queuetie disposition 01.01 --to unplanned --reason "Retain for review" --dry-run
+./queuetie disposition 01.01 --to planned --group-only --reason "Fresh commitment" --dry-run
+```
+
+Review exact gate, selection, hold, membership and reopen effects before applying.
+Fresh planning requires explicit placement; neither old waits nor old positions
+are restored. Ordered batches, revision-bound previews and keyed retries use the
+shared recoverable planning writer. No planning decision fabricates completion
+or invokes a model provider. `plan` remains a read-only forecast, and public
+rejection/reconsideration remain separate sequence-27 work.
+
 ## Atomic sequence transfers: public move commands
 
 Task **25.01** specifies [atomic sequence transfers](docs/SEQUENCE-TRANSFERS.md):
@@ -168,7 +184,9 @@ decision history; it refuses to invent events for legacy hand-edited off-plan
 metadata. Effective graph validation keeps dormant relationships and validates
 the combined proposed delivery scope across supported state schemas.
 
-Public disposition commands and direct off-plan creation remain sequences 26/27.
+Direct unplanned capture and existing-item planned/unplanned commitment commands
+are implemented by **26.01–26.02**. Public rejection and reconsideration remain
+sequence 27; later review and lifecycle qualification remain with sequence 26.
 Foundation qualification is owned by **24.06** and acceptance by **G24.1**.
 Package version remains **0.20.1**.
 
@@ -465,6 +483,8 @@ No PyPI publication is implied by this source release.
 | `init` | Create missing tracker files or adopt a catalogue without resetting it. |
 | `add [ID] --title TEXT` | Create a pending item; allocate its stable ID when omitted. |
 | `remove ID [ID ...]` | Remove explicitly named definitions, retaining history and retired IDs. |
+| `move ID ...` | Atomically transfer explicit ordered items between sequence positions or detach them. |
+| `disposition ID --to planned\|unplanned` | Withdraw planned work into review or explicitly make a fresh commitment. |
 | `edit ID ...` | Change title, description, priority, dependency/unit metadata, or organizational parent. |
 | `note ID -m TEXT` | Append a progress observation; leave definitions, completion and scheduling unchanged. |
 | `done ID -m TEXT` | Record completion and its message, retaining the definition in TASKS. |
@@ -476,13 +496,13 @@ No PyPI publication is implied by this source release.
 | `select ID` | Record active work; `select --clear` clears only the active selection. |
 | `defer ID --reason TEXT` | Postpone indefinitely, until a UTC date (`--until`), or for N Git commits (`--for-commits`). |
 | `undefer ID` | Cancel an existing explicit deferral. |
-| `sync` | Reconcile initialized state and regenerate the forecast and configured views; recover interrupted completion, removal, or correction. |
+| `sync` | Reconcile initialized state and regenerate the forecast and configured views; recover interrupted completion, removal, correction, planning, or sequence transfer. |
 | `check` | Validate tracker files without writing; explicitly opt into model interpretation or single-model-unit policy. |
 | `compare PATH` | Compare another catalogue without modifying either file. |
 | `providers ACTION` | Explicit provider discovery, inspection, checking and user-local approval/revocation. |
 | `model describe --provider ID (--spec TEXT \| --spec-file PATH)` | Locally interpret one specification without creating a tracker; `--strict` requires a valid resolution. |
 
-There are **19 public verbs and no command aliases** (17 tracker verbs, the
+There are **21 public verbs and no command aliases** (19 tracker verbs, the
 provider-administration family, and standalone `model` inspection). `note` appends an observation
 without changing definitions, scheduling, or completion. See [progress notes](docs/NOTES.md). In particular, `done` is not
 `remove`: completion keeps the definition and checks its box; removal retires an

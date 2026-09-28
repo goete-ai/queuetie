@@ -162,7 +162,8 @@ captures retain honestly unknown decision provenance. Schema-8 off-plan metadata
 without matching planning history is refused; adoption cannot invent an event
 to bless a hand-edited disposition. This task adds no general merge/import verb.
 
-Public transitions for existing items remain task 26.02. Broader review and
+Public planned/unplanned transitions for existing items are implemented by
+[26.02](UNPLANNED-COMMITMENTS.md). Broader review and
 lifecycle qualification remain 26.03–26.05/G26.1, and direct rejected creation and
 public rejection/reconsideration remain sequence 27. The existing advisory
 `plan` command keeps its forecasting meaning.

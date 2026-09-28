@@ -1,4 +1,4 @@
-"""Shared, recoverable planning authoring for later public CLI workflows.
+"""Shared, recoverable planning authoring for public commitment workflows.
 
 One pending intent binds one complete catalogue generation. Decision and reopen
 records are state evidence; DONE is never a planning publication target.
@@ -8,6 +8,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
+import re
 from pathlib import Path
 import uuid
 
@@ -45,7 +46,7 @@ def _ids(tracker, values, name):
 
 
 def _canonical(tracker, targets, disposition, *, reason, actions, placement, amend_reason,
-               request_id, include_optional):
+               request_id, include_optional, _placement_intent=None, _allowed_sources=None):
     from .disposition_state import validate_request_id
     from .disposition_transitions import normalize_reason
     from .dispositions import validate_disposition
@@ -54,6 +55,14 @@ def _canonical(tracker, targets, disposition, *, reason, actions, placement, ame
             'planning options must be booleans', code='invalid_arguments')
     targets = _ids(tracker, targets, 'targets')
     require(bool(targets), 'planning requires at least one target', code='invalid_arguments')
+    if _allowed_sources is not None:
+        require(all(tracker.tasks[i].disposition in _allowed_sources for i in targets),
+                'rejected identities require explicit reconsideration; that public workflow is separate',
+                code='conflict', details={'reason': 'reconsideration_required'})
+    if _placement_intent is not None:
+        require(placement is None, 'supply either native placement or public placement intent', code='invalid_arguments')
+        from .commitments import resolve_placement
+        placement = resolve_placement(tracker, targets, _placement_intent, request_id)
     reason = normalize_reason(reason)
     validate_request_id(request_id)
     require(actions is None or isinstance(actions, dict) and set(actions) <= set(ACTION_NAMES),
@@ -186,18 +195,23 @@ def _retry(tracker, journal, request):
 def _report(proposal, event=None, *, dry_run=False, already=False, recovered=False):
     result = {key: deepcopy(proposal[key]) for key in
               ('targets', 'changes', 'unchanged_targets', 'actions', 'placement', 'required_actions',
-               'missing_actions', 'unexpected_actions', 'impact') if key in proposal}
+               'missing_actions', 'unexpected_actions', 'impact', 'reason', 'action_context') if key in proposal}
     result.update(operation='planning', tasks=list(proposal['targets']), result='ok',
                   changed=proposal['kind'] is not None and not already,
                   can_apply=proposal['can_apply'], dry_run=dry_run, already_applied=already,
                   recovered=recovered, completion_evidence=False, done_preserved=True,
                   operation_id=None if dry_run or event is None else event['operation_id'],
                   event=None if dry_run else deepcopy(event), event_identity_reserved=False)
+    result['revalidate_on_apply'] = True
+    if event is not None:
+        result['revision'] = event['source_context']['revision']
     return result
 
 
 def _event_report(event, *, already=False, recovered=False, dry_run=False):
     proposal = dict(targets=event['targets'], changes=event['changes'], kind=event['kind'],
+                    reason=event['reason'], action_context=event['actions']['effects'],
+                    impact=event['source_context']['impact'],
                     actions=event['actions']['requested'], placement=event['placement'], can_apply=True,
                     unchanged_targets=[i for i, c in event['changes'].items() if not c['changed']])
     return _report(proposal, event, already=already, recovered=recovered, dry_run=dry_run)
@@ -330,23 +344,26 @@ def recover_planning(root, *, requested=None, count=None, include_optional=False
 
 def transition_tasks(root, targets, disposition, *, reason=None, actions=None, placement=None,
                      amend_reason=False, request_id=None, expected_revision=None, dry_run=False,
-                     include_optional=False):
+                     include_optional=False, _placement_intent=None, _allowed_sources=None, _text_input=None):
     """Propose/publish a complete explicit existing-item planning decision.
 
-    Public disposition commands and direct off-plan creation remain separately
-    owned workflows. This provider-free API is their common foundation.
+    The public commitment adapter and direct off-plan creation share this
+    provider-free foundation. Private adapter inputs resolve on both snapshots;
+    persisted requests retain the established canonical schema.
     """
     from .disposition_state import validate_current, upgrade, state_digest, intent_digest
     require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
-    require(expected_revision is None or isinstance(expected_revision, DispositionRevision),
-            'expected_revision must be a DispositionRevision', code='invalid_arguments')
+    require(expected_revision is None or isinstance(expected_revision, DispositionRevision) or
+            isinstance(expected_revision, str) and re.fullmatch(r'[0-9a-f]{64}', expected_revision),
+            'expected_revision must be a DispositionRevision or captured SHA-256 token', code='invalid_arguments')
     require(not isinstance(targets, (str, bytes, dict)), 'targets must be a sequence of IDs', code='invalid_arguments')
     try:
         targets = list(targets)
     except TypeError:
         require(False, 'targets must be a sequence of IDs', code='invalid_arguments')
     arguments = dict(reason=reason, actions=deepcopy(actions), placement=deepcopy(placement),
-                     amend_reason=amend_reason, request_id=request_id, include_optional=include_optional)
+                     amend_reason=amend_reason, request_id=request_id, include_optional=include_optional,
+                     _placement_intent=deepcopy(_placement_intent), _allowed_sources=_allowed_sources)
     root = Path(root).resolve()
     captured = None
     try:
@@ -355,6 +372,8 @@ def transition_tasks(root, targets, disposition, *, reason=None, actions=None, p
         if error.code != 'recovery_pending' or dry_run:
             raise
     if captured is not None:
+        if _text_input is not None:
+            _text_input.validate(captured.config)
         validate_current(captured, strict=True)
         request = _canonical(captured, targets, disposition, **arguments)
         journal = validate_journal(captured, files[captured.config.done])
@@ -362,12 +381,20 @@ def transition_tasks(root, targets, disposition, *, reason=None, actions=None, p
         if previous is not None:
             return captured, _event_report(previous, already=True, dry_run=dry_run)
         proposal = _propose(captured, request)
-        if expected_revision is not None:
+        signature = _signature(captured, request, proposal)
+        if isinstance(expected_revision, DispositionRevision):
             expected_revision.validate(captured, request, proposal)
+        elif expected_revision is not None:
+            require(signature == expected_revision, 'planning proposal changed since review; capture a fresh proposal',
+                    code='conflict', details={'reason': 'stale_revision', 'publication': 'not-started'})
         if proposal['kind'] is None and proposal['can_apply']:
-            return captured, _report(proposal, dry_run=dry_run)
+            return captured, dict(_report(proposal, dry_run=dry_run), revision=signature)
         if dry_run:
-            report = _report(proposal, dry_run=True)
+            import difflib
+            report = dict(_report(proposal, dry_run=True), revision=signature,
+                          catalogue_diff=''.join(difflib.unified_diff(captured.catalogue_text.splitlines(True),
+                              proposal['catalogue'].splitlines(True), fromfile=captured.config.names['tasks'],
+                              tofile=captured.config.names['tasks'])))
             if proposal['can_apply']:
                 updated, _ = _build(captured, files, request, proposal)
                 from .preview import describe
@@ -382,11 +409,15 @@ def transition_tasks(root, targets, disposition, *, reason=None, actions=None, p
     with state_lock(root):
         if captured is None:
             pending, _ = _load(root, allow_pending=True)
+            if _text_input is not None:
+                _text_input.validate(pending.config)
             request = _canonical(pending, targets, disposition, **arguments)
             recovered = recover_planning(root, requested=request, include_optional=include_optional)
             require(recovered is not None, 'another operation is pending; run sync or its exact request', code='recovery_pending')
             return recovered
         tracker, files = _load(root)
+        if _text_input is not None:
+            _text_input.validate(tracker.config)
         validate_current(tracker, strict=True)
         fresh_request = _canonical(tracker, targets, disposition, **arguments)
         require(fresh_request == request, 'planning aliases changed while acquiring writer lock', code='conflict')

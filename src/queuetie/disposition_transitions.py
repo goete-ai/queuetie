@@ -348,9 +348,15 @@ def propose_transition(tracker, targets, disposition, *, reason=None, actions=No
         inserted = {item for _, item in entries}
         require([i for _, i in sorted(entries)] == [i for i in joining if i in inserted],
                 f'{name}: fresh insertion must preserve explicit target batch order', code='conflict')
-        by_position = dict(entries)
-        old_items = iter(retained)
-        items = tuple(by_position[index] if index in by_position else next(old_items) for index in range(size))
+        ordered = sorted(entries)
+        if positions and sorted(positions) == list(range(min(positions), min(positions) + len(positions))):
+            from .sequence_transfers import membership_lists
+            items = tuple(membership_lists({name: list(retained)}, dict(
+                targets=[i for _, i in ordered], destination=name, position=ordered[0][0]))[name])
+        else:
+            by_position = dict(entries)
+            old_items = iter(retained)
+            items = tuple(by_position[index] if index in by_position else next(old_items) for index in range(size))
         sequences[name] = replace(sequences[name], items=items)
 
     after = _view(before, tasks=tasks, sequences=sequences, check_completion=False)

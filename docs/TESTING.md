@@ -1016,3 +1016,23 @@ coverage, then the complete maintained suite. Actual per-case results, commands,
 input preservation and final artifact checks are retained under
 `verification/task-26.01/`. Task completion follows the full passing regression
 and native strict checks; later sequence members and G26.1 retain their own work.
+
+
+## Explicit planned/unplanned commitments (26.02)
+
+The `test_unplanned_commitment*.py` modules qualify the public adapter over the
+native transition/recovery engine. Tests cover complete explicit batches, exact
+cleanup and gate effects, fresh placement, no-ops, retries, history, model and
+input preservation, provider-free execution, safe output/completion, stale
+reviews, independent edits and racing/killed real processes. Both directions run
+before and after every real publication boundary, through exact retry and sync.
+
+`unplanned_commitment_scenario.py` runs the same connected public workflow under
+source, fresh/reused launchers and an isolated offline sdist-built wheel. The
+installed mode checks the operation's site-packages origin without a source
+PYTHONPATH. See [the feature guide](UNPLANNED-COMMITMENTS.md) and actual records in
+`verification/task-26.02/`. All earlier tests remain in complete discovery; the
+canonical-vocabulary, batch-edit vocabulary and all-command envelope tests are
+extended for the new verb. The ordinary release walkthrough retains all earlier
+commands/assertions and adds withdrawal, revision-bound preview, exact retry and
+fresh group-only commitment, exercising all 21 canonical verbs in 45 commands.

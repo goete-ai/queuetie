@@ -4,5 +4,6 @@ from .tracker import Tracker
 
 __version__ = '0.20.1'
 from .moves import move_tasks
+from .commitments import disposition_tasks
 
-__all__ = ['TaskError', 'Tracker', 'move_tasks', '__version__']
+__all__ = ['TaskError', 'Tracker', 'move_tasks', 'disposition_tasks', '__version__']

@@ -1,8 +1,9 @@
 # Planning authoring and inspection — CLI contract 24.01
 
 **Direct planned/unplanned `add` authoring is implemented by [26.01](UNPLANNED-CAPTURE.md).
-Existing-item disposition transitions and rejected creation below remain later
-public workflow work. Inspection fields, filters and rendering are implemented
+[26.02](UNPLANNED-COMMITMENTS.md) implements existing-item planned/unplanned
+transitions. Rejected creation and rejected-source/target transitions below remain
+sequence-27 public workflow work. Inspection fields, filters and rendering are implemented
 by 24.05.** The executable authoring syntax
 witnesses live in `tests/fixtures/planning_dispositions/cli.json`; runtime public
 workflows belong to sequences 26 and 27. `plan` keeps its advisory meaning.
@@ -15,15 +16,17 @@ Use the one new verb **`disposition`**, not `plan`, for explicit decisions:
 ```bash
 # Implemented unplanned capture (26.01).
 queuetie add 01.01 --title "Explore import support" --disposition unplanned
-# Later workflow examples: assume the named live identities and scope exist.
+# Sequence-27 examples below are not implemented public commands yet.
 queuetie add 01.02 --title "Discarded alternative" --disposition rejected \
   --reason "Does not fit the intended product"
 queuetie disposition 01.01 --to rejected --reason "Not pursuing this approach"
 queuetie disposition 01.02 --to unplanned --reason "Reconsider during review"
+# Implemented 26.02 examples: assume non-rejected live identities and scope exist.
 queuetie disposition 01.01 --to planned --group-only --reason "Commit to delivery"
 queuetie disposition 01.02 --to planned --in-sequence delivery \
   --before-item G01.1 --reason "Commit to this release" --dry-run
 queuetie disposition 01.01 --to unplanned --reason-file decision.txt
+# Sequence-27 rejection amendment (not implemented publicly yet).
 queuetie disposition 01.02 --to rejected --amend-reason \
   --reason "Updated decision rationale" --request-id review:01.02-v2
 ```
@@ -35,7 +38,9 @@ It respects existing stable-ID allocation, alias/parent/description handling,
 no-clobber rules and model-authoring policy for *explicitly* supplied model pairs.
 Managing disposition alone never triggers provider interpretation or execution.
 
-`disposition ID --to planned|unplanned|rejected` requires a target value.
+The complete contract `disposition ID --to planned|unplanned|rejected` requires a
+target value. The implemented 26.02 subset is `planned|unplanned` and refuses
+rejected sources; rejection/reconsideration remains sequence 27.
 `--also ID ...` names an ordered explicit batch under one target value; resolve
 aliases before rejecting duplicates. Every distinct-state change needs a nonblank
 `--reason TEXT` or mutually exclusive `--reason-file FILE`; `-` means UTF-8 stdin.

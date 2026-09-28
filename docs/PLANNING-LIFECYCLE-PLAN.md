@@ -2,7 +2,8 @@
 
 **Current delivery status:** planning-state foundations and atomic sequence moves
 are accepted through G24.1 and [G25.1](SEQUENCE-MOVE-ACCEPTANCE.md).
-[Task 26.01](UNPLANNED-CAPTURE.md) implements direct unplanned capture. Remaining
+[Task 26.01](UNPLANNED-CAPTURE.md) implements direct unplanned capture;
+[26.02](UNPLANNED-COMMITMENTS.md) exposes reversible existing-item commitments. Remaining
 public commitment, review and rejection workflows retain their sequence-26/27
 ownership. The initial planning narrative below is retained as historical scope.
 

@@ -171,8 +171,9 @@ not assert a planning decision was executed.
 This increment exposes the foundation API for existing identities. Task 26.01
 now implements [direct unplanned capture](UNPLANNED-CAPTURE.md) through the
 common planning state and publication protocol. Public `disposition` CLI
-commands for existing identities remain task 26.02, and direct rejected
-creation remains in sequence 27. Task 24.04 implements
+commands for existing planned/unplanned identities are implemented by
+[26.02](UNPLANNED-COMMITMENTS.md). Rejected-source reconsideration and direct
+rejected creation remain in sequence 27. Task 24.04 implements
 [recommendation exclusion and effective gate scope](PLANNING-SCHEDULING.md).
 Task 24.05 adds [comprehensive inspections](PLANNING-INSPECTIONS.md): counts,
 review/rejection inventories, filters and captured historical state. The existing `plan` command keeps its
