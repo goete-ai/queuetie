@@ -1000,3 +1000,19 @@ The archive verifier extracts to a private temporary directory, checks complete
 manifest and source identities, validates native gate/sequence closure, and runs
 real packaged workflows. Trust stores must have safe owned ancestors; permission
 and provider-trust checks are not relaxed for a writable workspace directory.
+
+
+## Native unplanned capture (26.01)
+
+The `test_unplanned_capture*` modules exercise direct capture, organization,
+closed gates, retained metadata/history, bounded CLI/editor input and the
+source/fresh-reused-launcher/offline-sdist-wheel workflow.
+`test_unplanned_creation_recovery.py` covers typed pending creation publication,
+reconstruction and refusal of conflicting or forged inputs. Existing planning,
+sequence, model, authoring and installation regressions retain their ownership.
+
+Run `python3 -B scripts/test.py --pattern 'test_unplanned*.py'` for the added
+coverage, then the complete maintained suite. Actual per-case results, commands,
+input preservation and final artifact checks are retained under
+`verification/task-26.01/`. Task completion follows the full passing regression
+and native strict checks; later sequence members and G26.1 retain their own work.

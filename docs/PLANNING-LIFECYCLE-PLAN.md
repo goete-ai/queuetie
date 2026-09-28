@@ -2,8 +2,9 @@
 
 **Current delivery status:** planning-state foundations and atomic sequence moves
 are accepted through G24.1 and [G25.1](SEQUENCE-MOVE-ACCEPTANCE.md).
-Standalone unplanned/rejected public workflows remain work for sequences 26 and
-27. The initial planning narrative below is retained as historical scope.
+[Task 26.01](UNPLANNED-CAPTURE.md) implements direct unplanned capture. Remaining
+public commitment, review and rejection workflows retain their sequence-26/27
+ownership. The initial planning narrative below is retained as historical scope.
 
 This is **planned work**, not a claim that the runtime already supports sequence
 transfer, unplanned or rejected commands. The work is tracked through queuetie's

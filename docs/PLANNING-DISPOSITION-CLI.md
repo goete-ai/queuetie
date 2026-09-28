@@ -1,7 +1,9 @@
 # Planning authoring and inspection — CLI contract 24.01
 
-**Authoring syntax below remains future public workflow work. Inspection fields,
-filters and rendering are implemented by 24.05.** The executable authoring syntax
+**Direct planned/unplanned `add` authoring is implemented by [26.01](UNPLANNED-CAPTURE.md).
+Existing-item disposition transitions and rejected creation below remain later
+public workflow work. Inspection fields, filters and rendering are implemented
+by 24.05.** The executable authoring syntax
 witnesses live in `tests/fixtures/planning_dispositions/cli.json`; runtime public
 workflows belong to sequences 26 and 27. `plan` keeps its advisory meaning.
 No compatibility aliases or synthetic completion/defer commands are introduced.
@@ -11,8 +13,9 @@ No compatibility aliases or synthetic completion/defer commands are introduced.
 Use the one new verb **`disposition`**, not `plan`, for explicit decisions:
 
 ```bash
-# Future examples: assume the named live identities and scope exist.
+# Implemented unplanned capture (26.01).
 queuetie add 01.01 --title "Explore import support" --disposition unplanned
+# Later workflow examples: assume the named live identities and scope exist.
 queuetie add 01.02 --title "Discarded alternative" --disposition rejected \
   --reason "Does not fit the intended product"
 queuetie disposition 01.01 --to rejected --reason "Not pursuing this approach"

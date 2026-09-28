@@ -544,6 +544,11 @@
       "task": "G25.1",
       "reason": "User requested acceptance of atomic sequence moves after every member and all regressions pass.",
       "at_commit": null
+    },
+    {
+      "task": "26.01",
+      "reason": "User requested implementation of unplanned capture with full regression and native completion.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1508,6 +1513,14 @@
         "cycle": "eaf85e649a8d40f0897b651f423ac2f7",
         "digest": "983b348ecda482abb896b8c2fbb0b3ef54585be7cbf5c01fa19a95856fb64a7e",
         "recorded_at": "2026-09-28T16:47:58+00:00",
+        "head": null
+      }
+    ],
+    "26.01": [
+      {
+        "cycle": "f13c5b022a6e427181fbf97688bd2f7c",
+        "digest": "34471c8e2b14cf62b2a002dcf0b5ef0dd0edfaf9f0891d0580179119d3bf23bf",
+        "recorded_at": "2026-09-28T18:16:55+00:00",
         "head": null
       }
     ]
@@ -2642,6 +2655,30 @@
       "digest": "45db0f05b79050b14f280650f06846bff97835630f0f09bf4a16d1792d706416",
       "request_id": null,
       "recorded_at": "2026-09-28T16:27:34+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "4448b65507ad421ebfd45a644e141eda",
+      "task": "26.01",
+      "message": "Implementation started from the verified G25.1 archive. Read task26.01 and full unplanned-items sequence. Implement explicit unplanned creation/import/editing through the common planning disposition; retain ordinary planned defaults, stable identities and review visibility while preventing gate obligations and every recommendation path. Verify contradictory input refusal, bounded authoring inputs, closed groups/parents, provider-free operation, source/wrapper/installed modes, and all inherited/new tests before native completion. Later transition/review/lifecycle qualification tasks remain separate.\n",
+      "digest": "745c9557512f152ccbcd3674fb9aeaaf9d8ee94bd287ebb8e7fef685b2013254",
+      "request_id": null,
+      "recorded_at": "2026-09-28T17:02:17+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "9cb8d88cfc4e40d3998a1b2527eee327",
+      "task": "26.01",
+      "message": "Implemented direct unplanned capture through add --disposition unplanned, with planned creation unchanged by default. Captured identities retain descriptions, aliases, labels, parent and raw model requests; subsequent edits and notes preserve disposition and creation history. Unplanned work remains outside implementation sequences, effective delivery gates, recommendations, selection, deferral and completion, including optional/force/fallback paths. Closed gates and prior completion evidence remain unchanged.\n\nThe native creation variant records before null -> unplanned through a typed pending planning intent, one catalogue publication and a real creation decision. Recovery replays the canonical add recipe and verifies the complete source/event generation. The final independent review tightened malformed parent/model values and native capture bounds in retained event and receipt validation. New capture inputs enforce a 1 MiB UTF-8 description bound and a 16 KiB reason bound, reject competing stdin consumers, retain invalid editor drafts, and honor the existing explicit model-validation policy.\n\nFocused API, CLI/editor/completion, publication/recovery, source, fresh/reused launcher and offline sdist-built-wheel scenarios pass. New regressions cover the added behavior and final review findings. All inherited tests remain unchanged. The complete inherited and new suite, exact tested-input bindings and strict generated/evidence/model validation are required before native completion. Public transitions for existing identities and the remaining G26.1/G27.1 workflows stay separately tracked.\n",
+      "digest": "57df31af068b3b2cbbc8f4625c43f731f5bd634be2eea0f927f7a086f681d854",
+      "request_id": null,
+      "recorded_at": "2026-09-28T17:23:52+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

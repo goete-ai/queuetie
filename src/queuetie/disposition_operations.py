@@ -285,6 +285,10 @@ def recover_planning(root, *, requested=None, count=None, include_optional=False
     receipt = state.get('pending_planning') if isinstance(state, dict) else None
     if receipt is None:
         return None
+    if isinstance(receipt, dict) and receipt.get('schema') == 2:
+        from .unplanned_creation import recover_creation
+        return recover_creation(root, requested=requested, count=count,
+                                include_optional=include_optional)
     require(files[config.tasks] is not None, 'missing catalogue during planning recovery', code='conflict')
     published = Tracker(root, config=config, policy=_policy(config, files), state=state,
                         catalogue_text=files[config.tasks].decode('utf-8'), _allow_pending_planning=True,

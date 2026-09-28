@@ -27,6 +27,8 @@ EVENT_FIELDS = frozenset({'operation', 'kind', 'operation_id', 'request_id', 're
                           'cycle_context', 'source_context', 'completion_evidence'})
 SOURCE_FIELDS = frozenset({'before_tasks', 'after_tasks', 'revision', 'request', 'impact',
                            'postconditions', 'correction_id'})
+CREATION_FIELDS = frozenset({'title', 'description', 'priority', 'requires', 'after', 'unit',
+                            'labels', 'aliases', 'parent', 'model_override', 'disposition'})
 REQUEST_ID = r'[A-Za-z0-9][A-Za-z0-9._:-]*'
 
 
@@ -161,6 +163,33 @@ def validate_request(request, known):
             'invalid planning request options')
     _actions(request['actions'], known)
     _placement(request['placement'], known, request['targets'])
+
+
+def validate_creation(value):
+    """A captured native add recipe is data, never an arbitrary source edit."""
+    from .catalogue import validate_metadata
+    from .operations import _description, _title
+    from .text_input import CAPTURE_DESCRIPTION_MAX_BYTES
+    require(isinstance(value, dict) and set(value) == CREATION_FIELDS,
+            'invalid unplanned creation fields')
+    _text(value['title'], 'creation title')
+    _text(value['description'], 'creation description')
+    require(len(value['description'].encode('utf-8')) <= CAPTURE_DESCRIPTION_MAX_BYTES,
+            'native creation description exceeds its UTF-8 byte limit')
+    require(_title(value['title']) == value['title'], 'noncanonical unplanned creation title')
+    _description(value['description'])
+    require(value['disposition'] == 'unplanned', 'native capture requires unplanned disposition')
+    require(isinstance(value['requires'], list) and isinstance(value['after'], list) and
+            isinstance(value['labels'], list) and isinstance(value['aliases'], list),
+            'invalid unplanned creation collection')
+    metadata = {key: deepcopy(value[key]) for key in ('requires', 'after', 'priority', 'unit', 'disposition')}
+    for key in ('labels', 'aliases'):
+        if value[key]:
+            metadata[key] = deepcopy(value[key])
+    for key in ('parent', 'model_override'):
+        if value[key] is not None:
+            metadata[key] = deepcopy(value[key])
+    require(validate_metadata(metadata) == metadata, 'noncanonical unplanned creation metadata')
 
 
 def _effects(actions, known):
@@ -357,8 +386,20 @@ def validate_event(event, known):
     require(set(event['cycle_context']) == set(targets) | set(event['actions']['requested']['reopen']),
             'planning cycle context omits or adds affected identities')
     source = event['source_context']
-    require(isinstance(source, dict) and set(source) in (SOURCE_FIELDS, SOURCE_FIELDS | {'composition'}),
+    require(isinstance(source, dict) and set(source) in
+            (SOURCE_FIELDS, SOURCE_FIELDS | {'composition'}, SOURCE_FIELDS | {'creation'}),
             'invalid planning source context fields')
+    if 'creation' in source:
+        from .text_input import CAPTURE_REASON_MAX_BYTES
+        validate_creation(source['creation'])
+        require(event['reason'] is None or len(event['reason'].encode('utf-8')) <= CAPTURE_REASON_MAX_BYTES,
+                'native creation reason exceeds its UTF-8 byte limit')
+        require(event['kind'] == 'creation' and len(targets) == 1 and
+                event['request_id'] is None and not any(event['actions']['requested'].values()) and
+                not event['placement'] and source['correction_id'] is None and
+                all(change == {'before': None, 'after': 'unplanned', 'changed': True}
+                    for change in changes.values()),
+                'native creation cannot transition existing work or perform delivery actions')
     if 'composition' in source:
         association = source['composition']
         require(isinstance(association, dict) and set(association) == {'transfer_id', 'correction_reason'} and
@@ -396,6 +437,20 @@ def validate_event(event, known):
                 after['deferral'] is None and after['membership'] is None,
                 'off-plan decision has unreconciled eligibility state')
     _impact(event, known)
+    if 'creation' in source:
+        ident, = targets
+        require(event['cycle_context'][ident] ==
+                dict(completion_count=0, cycles=[], lifecycle_count=0, complete=False) and
+                source['postconditions'][ident] ==
+                dict(complete=False, selection=None, deferral=None, membership=None,
+                     selection_count=0, deferral_count=0, lifecycle_count=0, completion_cycles=[]),
+                'native creation cannot fabricate earlier eligibility or completion history')
+        require(not any(source['impact'][key] for key in ('gates', 'sequences', 'reopen', 'dependency_changes')),
+                'native unplanned creation cannot change delivery obligations')
+        context = source['impact']['targets'][ident]['after']
+        require(all(context[key] == source['creation'][key] for key in ('requires', 'after')) and
+                context['effective_dependencies'] == [],
+                'native creation impact differs from its captured dormant relationships')
 
 
 def latest_decisions(state):
@@ -476,13 +531,40 @@ def validate_state(state, known):
     pending = state['pending_planning']
     if pending is None:
         return
-    require(not any(state.get('pending_' + op) for op in ('completion', 'removal', 'lifecycle')),
+    require(not any(state.get('pending_' + op) for op in ('completion', 'removal', 'lifecycle', 'transfer')),
             'conflicting planning publication receipts', code='conflict')
     fields = {'schema', 'event', 'request', 'edits', 'before', 'after_tasks', 'state_sha256', 'files', 'intent_sha256'}
-    require(isinstance(pending, dict) and set(pending) == fields and type(pending['schema']) is int and pending['schema'] == 1,
+    require(isinstance(pending, dict) and type(pending.get('schema')) is int and
+            (pending['schema'] == 1 and set(pending) == fields or
+             pending['schema'] == 2 and set(pending) == fields | {'creation'}),
             'invalid pending planning receipt')
-    validate_event(pending['event'], known)
-    validate_request(pending['request'], known)
+    pending_known = known
+    if pending['schema'] == 2:
+        validate_creation(pending['creation'])
+        event = pending['event']
+        require(isinstance(event, dict) and isinstance(event.get('targets'), list) and
+                len(event['targets']) == 1 and isinstance(event['targets'][0], str) and
+                re.fullmatch(ID, event['targets'][0]) and not event['targets'][0].startswith('G') and
+                isinstance(event.get('source_context'), dict) and
+                event['source_context'].get('creation') == pending['creation'],
+                'invalid pending unplanned creation identity')
+        ident, = event['targets']
+        require(ident not in state.get('removed', {}) and ident not in state.get('completions', {}) and
+                ident not in state['deferrals'] and
+                not any(e['task'] == ident for e in state['selections']) and
+                not any(e['task'] == ident for e in state.get('deferral_events', [])) and
+                not any(e['task'] == ident for e in state.get('notes', [])) and
+                not any(ident in e['tasks'] for e in state.get('lifecycle', [])) and
+                not any(ident in e['targets'] for e in events) and
+                ident not in state.get('sequence_epochs', {}).get('tasks', {}),
+                'pending creation identity already has retained history')
+        # The one pending creation target may not have reached TASKS yet. This
+        # exception never broadens known identities for previously recorded data.
+        pending_known = set(known) | {ident}
+    validate_event(pending['event'], pending_known)
+    require((pending['schema'] == 2) == ('creation' in pending['event']['source_context']),
+            'planning receipt kind disagrees with native creation event')
+    validate_request(pending['request'], pending_known)
     require(pending['request'] == pending['event']['source_context']['request'], 'pending planning request mismatch')
     require(pending['event']['operation_id'] not in seen and
             (pending['event']['request_id'] is None or pending['event']['request_id'] not in keys),

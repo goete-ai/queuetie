@@ -1,5 +1,21 @@
 # Changelog
 
+## Task 26.01 — native unplanned capture (0.20.1 development snapshot)
+
+- Add explicit unplanned creation through the public CLI and Python API while
+  preserving ordinary planned defaults, stable allocation and descriptive fields.
+- Record one native creation decision through a typed recoverable planning
+  intent, with no transient planned membership, reopened gate or completion claim.
+- Keep captured work outside delivery recommendations and gate obligations,
+  including closed numeric groups, parents, aliases and optional overrides.
+- Bound unplanned descriptions, reason sources and editor results; retain strict
+  stream/error contracts, raw model requests and explicit validation policy.
+- Preserve unplanned metadata/history through ordinary editing and existing
+  adoption/comparison paths. Add source/launcher/offline-wheel and recovery
+  coverage, with full inherited-plus-new regression before native completion.
+- Keep package version 0.20.1; later public commitment and rejection workflows
+  remain owned by their existing tasks.
+
 ## Gate G25.1 — atomic sequence-move acceptance (0.20.1 development snapshot)
 
 - Accept the complete 25.01–25.06 transfer contract, membership engine, graph

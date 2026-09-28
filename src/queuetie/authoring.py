@@ -104,20 +104,25 @@ class EditorDraft:
                                   **({'editor_output_path': str(self.editor_output)} if self.editor_output else {})})
 
 
-def _read_draft(path: Path) -> str:
+def _read_draft(path: Path, *, max_utf8_bytes=None) -> str:
     # Editors often save by rename. Accept a new regular inode, but not a symlink
     # or a FIFO that would make reading hang or silently read a managed output.
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         require(stat.S_ISREG(os.fstat(fd).st_mode), 'editor draft must be a regular file')
         with os.fdopen(fd, 'rb', closefd=False) as stream:
-            return stream.read().decode('utf-8')
+            if max_utf8_bytes is None:
+                raw = stream.read()
+            else:
+                from .text_input import _bounded_read
+                raw = _bounded_read(stream, max_utf8_bytes, 'editor description')
+            return raw.decode('utf-8')
     finally:
         os.close(fd)
 
 
 def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
-                   parent=None, include_optional=False, json_mode=False) -> EditorDraft:
+                   parent=None, include_optional=False, json_mode=False, max_utf8_bytes=None) -> EditorDraft:
     """Capture one target, edit without locks, return text plus its revision token.
 
     On failure, an existing draft stays in its private directory; the error names
@@ -125,6 +130,8 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
     """
     require(operation in ('add', 'edit', 'done', 'note'), 'editor supports add, edit, done, and note only')
     require(not sequence or operation != 'note', 'sequence notes are not editor operations; address the gate task')
+    require(max_utf8_bytes is None or type(max_utf8_bytes) is int and max_utf8_bytes > 0,
+            'editor input byte limit must be a positive integer', code='invalid_arguments')
     command = os.environ.get('VISUAL', '').strip() or os.environ.get('EDITOR', '').strip()
     require(bool(command), 'set VISUAL or EDITOR before using --editor; no editor is launched by default')
     try:
@@ -170,6 +177,10 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
             seed = ''  # Notes neither replace descriptions nor recycle completion evidence.
         else:
             seed = items[ident].description
+            if not sequence and items[ident].disposition == 'unplanned':
+                from .text_input import CAPTURE_DESCRIPTION_MAX_BYTES
+                max_utf8_bytes = (CAPTURE_DESCRIPTION_MAX_BYTES if max_utf8_bytes is None else
+                                  min(max_utf8_bytes, CAPTURE_DESCRIPTION_MAX_BYTES))
     # Preserve a selected parent's identity, not its title/body or ancestor chain.
     # An alias may be reassigned while the editor runs outside the writer lock;
     # silently resolving it to a different item would publish an unreviewed edge.
@@ -200,7 +211,7 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
         else:
             completed = subprocess.run([*argv, str(draft.path)], stdout=sys.stderr, check=False)
         require(completed.returncode == 0, f'editor exited with status {completed.returncode}; no publication attempted')
-        draft.text = _read_draft(draft.path)
+        draft.text = _read_draft(draft.path, max_utf8_bytes=max_utf8_bytes)
         return draft
     except KeyboardInterrupt as error:
         raise draft.retained_error(TaskError('editor cancelled; no publication attempted', code='interrupted')) from error

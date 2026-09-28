@@ -70,6 +70,17 @@ provenance are checked without optional vendor software. **G17.1** records the
 journal record completion; unexecuted platform gates and other provider sequences
 remain separate. No scheduling change or version bump is introduced.
 
+## Capture unplanned work
+
+Task **26.01** adds [native unplanned capture](docs/UNPLANNED-CAPTURE.md) through
+`add --disposition unplanned`, with optional rationale and bounded text input.
+Captured work keeps its identity, descriptive metadata and review visibility
+without delivery/gate obligations or implementation recommendations. Ordinary
+creation remains planned. A recoverable native creation decision preserves prior
+history; explicit model authoring retains its existing validation policy.
+Public commitment transitions and later review/rejection workflow tasks keep
+their separate ownership.
+
 ## Atomic sequence transfers: public move commands
 
 Task **25.01** specifies [atomic sequence transfers](docs/SEQUENCE-TRANSFERS.md):

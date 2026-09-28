@@ -274,6 +274,9 @@ def _prepare_task_edit(tracker, requested_ids, changes, *, source=None, expected
     if source is not None:
         source.validate(tracker.config)
         changes['description'] = source.text
+    if 'description' in changes and any(tracker.tasks[i].disposition == 'unplanned' for i in ids):
+        from .text_input import bounded_text, CAPTURE_DESCRIPTION_MAX_BYTES
+        bounded_text(changes['description'], CAPTURE_DESCRIPTION_MAX_BYTES, 'unplanned description')
     text = _edited_catalogue(tracker, ids, changes)
     updated = _updated(tracker, catalogue=text)
     require(updated.tasks.keys() == tracker.tasks.keys(), 'edit cannot add, remove, or rename task IDs')
@@ -323,8 +326,14 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
             'choose a description or description file, not both')
     require(len(ids) == 1 or expected_revision is None,
             'batch edit cannot use a single-item editor revision; use shared inline text or a file', code='invalid_arguments')
-    from .text_input import acquire_text
-    source = acquire_text(root, description_file, 'description') if description_file is not None else None
+    from .text_input import acquire_text, CAPTURE_DESCRIPTION_MAX_BYTES
+    source = None
+    if description_file is not None:
+        captured, _ = _load(root, read_only=True)
+        resolved = [captured.resolve_id(i) for i in ids]
+        bounded = any(i in captured.tasks and captured.tasks[i].disposition == 'unplanned' for i in resolved)
+        source = (acquire_text(root, description_file, 'description', max_utf8_bytes=CAPTURE_DESCRIPTION_MAX_BYTES)
+                  if bounded else acquire_text(root, description_file, 'description'))
     require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
     requested_ids = tuple(ids)
     prepared_revision = proposal = publication_receipt = None
@@ -376,7 +385,8 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
 
 
 def _prepare_task_add(tracker, ident, *, title, description, source, priority, requires, after, unit,
-                      labels, aliases, in_sequence, group, parent, expected_revision, model_override, _model_input):
+                      labels, aliases, in_sequence, group, parent, expected_revision, model_override, _model_input,
+                      disposition='planned', reason=None):
     """Build and validate an addition without reserving an ID or writing files."""
     automatic = ident is None
     if expected_revision is not None:
@@ -396,9 +406,14 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
     if source is not None:
         source.validate(tracker.config)
         description = source.text
+    if disposition == 'unplanned':
+        from .text_input import bounded_text, CAPTURE_DESCRIPTION_MAX_BYTES
+        bounded_text(description, CAPTURE_DESCRIPTION_MAX_BYTES, 'unplanned description')
     description = _description(description)
     priority = tracker.config.defaults['priority'] if priority is None else priority
     metadata = {'requires': list(requires), 'after': list(after), 'priority': priority, 'unit': unit}
+    if disposition == 'unplanned':
+        metadata['disposition'] = disposition
     if model_override is not None:
         metadata['model_override'] = model_override
     if parent is not None:
@@ -439,7 +454,14 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
     if in_sequence is not None:
         from .sequences import append_item
         text = append_item(text, in_sequence, ident)
-    updated = _updated(tracker, catalogue=text)
+    if disposition == 'unplanned':
+        from .unplanned_creation import candidate_creation
+        updated = candidate_creation(tracker, text, ident)
+        updated.creation_arguments = dict(title=title, description=description, priority=priority,
+            requires=list(requires), after=list(after), unit=unit, labels=list(labels), aliases=list(aliases),
+            parent=parent, model_override=deepcopy(model_override), disposition=disposition)
+    else:
+        updated = _updated(tracker, catalogue=text)
     if in_sequence is not None:
         from .sequence_transfer_state import track_sequence_edit
         updated = track_sequence_edit(tracker, updated)
@@ -449,7 +471,29 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
 
 
 def add_task(root, ident=None, *, title, description='', description_file=None, priority=None,
-             requires=(), after=(), unit=None, labels=(), aliases=(), in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False, model_override=None, _model_input=None, _model_validator=None):
+             requires=(), after=(), unit=None, labels=(), aliases=(), in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False, model_override=None, _model_input=None, _model_validator=None,
+             disposition='planned', reason=None, reason_file=None):
+    """Create planned work by default, or capture a native unplanned identity.
+
+    Unplanned creation publishes a common planning intent and creation decision;
+    it never creates a temporary delivery commitment or a completion record.
+    """
+    require(isinstance(disposition, str) and disposition in {'planned', 'unplanned'},
+            'add disposition must be planned or unplanned', code='invalid_arguments',
+            details={'reason': 'unsupported_disposition'})
+    require(disposition == 'unplanned' or reason is None and reason_file is None,
+            'a capture reason requires --disposition unplanned', code='invalid_arguments')
+    require(reason is None or reason_file is None, 'choose a reason or reason file, not both', code='invalid_arguments')
+    require(disposition == 'planned' or in_sequence is None,
+            'unplanned capture cannot have delivery sequence placement', code='invalid_arguments',
+            details={'reason': 'incompatible_placement'})
+    require(disposition == 'planned' or not isinstance(ident, str) or not ident.startswith('G'),
+            'gate objects must remain planned', code='conflict', details={'reason': 'gate_target'})
+    require(not (isinstance(description_file, str) and description_file == '-'
+                 and isinstance(reason_file, str) and reason_file == '-'),
+            'description and reason cannot both consume stdin', code='invalid_arguments')
+    require(disposition == 'planned' or type(include_optional) is bool,
+            'include_optional must be a boolean', code='invalid_arguments')
     labels = normalize_labels(labels)
     aliases = normalize_aliases(aliases)
     if _model_input is not None:
@@ -468,13 +512,24 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
             'ID must use a stable numbered form such as 01.01, 01.01.1, or G01.1')
     title = _title(title)
     require(description_file is None or not description, 'choose description or description file, not both')
-    from .text_input import acquire_text
-    source = acquire_text(root, description_file, 'description') if description_file is not None else None
+    from .text_input import acquire_text, bounded_text, CAPTURE_DESCRIPTION_MAX_BYTES, CAPTURE_REASON_MAX_BYTES
+    source = None
+    if description_file is not None:
+        source = (acquire_text(root, description_file, 'description', max_utf8_bytes=CAPTURE_DESCRIPTION_MAX_BYTES)
+                  if disposition == 'unplanned' else acquire_text(root, description_file, 'description'))
+    reason_source = (acquire_text(root, reason_file, 'planning reason', max_utf8_bytes=CAPTURE_REASON_MAX_BYTES)
+                     if reason_file is not None else None)
+    if reason_source is not None:
+        reason = reason_source.text
+    if reason is not None:
+        bounded_text(reason, CAPTURE_REASON_MAX_BYTES, 'planning reason')
+    from .disposition_transitions import normalize_reason
+    reason = normalize_reason(reason)
     require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
     arguments = dict(title=title, description=description, source=source, priority=priority,
                      requires=tuple(requires), after=tuple(after), unit=unit, labels=labels, aliases=aliases,
                      in_sequence=in_sequence, group=group, parent=parent, expected_revision=expected_revision,
-                     model_override=model_override, _model_input=_model_input)
+                     model_override=model_override, _model_input=_model_input, disposition=disposition, reason=reason)
     prepared_revision = proposal = publication_receipt = None
     if _model_validator is not None:
         require(callable(_model_validator), 'model pre-publication hook must be callable', code='invalid_arguments')
@@ -482,6 +537,8 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         from .model_publication import ModelProposal, ModelPublicationRevision, run_model_prepublication
         captured, _ = _load(root, read_only=True)
         captured.include_optional = include_optional
+        if reason_source is not None:
+            reason_source.validate(captured.config)
         proposed, candidate = _prepare_task_add(captured, ident, **arguments)
         references = [*arguments['requires'], *arguments['after']]
         if parent is not None:
@@ -493,6 +550,8 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
     with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
         tracker, files = _load(root, read_only=dry_run)
         tracker.include_optional = include_optional
+        if reason_source is not None:
+            reason_source.validate(tracker.config)
         if prepared_revision is not None:
             prepared_revision.validate(tracker, operation='add')
         updated, ident = _prepare_task_add(tracker, ident, **arguments)
@@ -501,6 +560,19 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
                     'prepared add candidate changed before publication; review and retry', code='conflict')
         text = updated.catalogue_text
         try:
+            if disposition == 'unplanned':
+                from .unplanned_creation import describe_creation, publish_creation
+                if dry_run:
+                    updated.preview = describe_creation(tracker, files, updated, ident, reason=reason)
+                    updated.preview['candidate_id'] = ident
+                    if publication_receipt is not None:
+                        from .provider_publication import assert_publication_current
+                        assert_publication_current(publication_receipt)
+                else:
+                    updated = publish_creation(tracker, files, updated, ident, reason=reason,
+                                               _model_receipt=publication_receipt)
+                updated.added_task = ident
+                return updated
             outputs = [(updated.config.tasks, text), (updated.config.todo, updated.markdown())]
             if updated.state != tracker.state:
                 # An appended task must exist before schema-9 epoch state may

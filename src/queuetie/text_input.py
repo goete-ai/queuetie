@@ -8,6 +8,21 @@ import sys
 from .config import Config
 from .errors import TaskError, require
 
+CAPTURE_DESCRIPTION_MAX_BYTES = 1024 * 1024
+CAPTURE_REASON_MAX_BYTES = 16 * 1024
+
+
+def bounded_text(value, limit, kind):
+    """Check already acquired authoring text using its UTF-8 byte length."""
+    require(isinstance(value, str), f'{kind} must be UTF-8 text', code='invalid_arguments')
+    try:
+        size = len(value.encode('utf-8'))
+    except UnicodeError as error:
+        raise TaskError(f'{kind} must be UTF-8 text', code='invalid_arguments') from error
+    require(size <= limit, f'{kind}: exceeds {limit} decoded UTF-8 bytes',
+            code='invalid_arguments', details={'reason': 'input_too_large', 'max_utf8_bytes': limit})
+    return value
+
 
 def _separate(path: Path, config: Config, kind: str) -> None:
     managed = [*config.managed_paths(), config.root / '.task-state.lock']

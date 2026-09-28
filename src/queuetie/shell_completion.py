@@ -97,6 +97,8 @@ def suggest(words):
                          'include_optional','context','history','impact','dependencies','all','search','state','disposition',
                          'model_provider','model_spec','model_spec_file','model_validation','clear_model','has_model',
                          'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label','aliases'}
+            if command == 'add':
+                forbidden.update({'reason', 'reason_file'})
             if command == 'done':
                 forbidden.discard('include_optional')
             names = [n for n in names if options[n].dest not in forbidden]
@@ -106,6 +108,15 @@ def suggest(words):
             names = [n for n in names if options[n].dest != 'resolve_model']
         if values.get('resolve_model'):
             names = [n for n in names if options[n].dest not in {'id', 'clear', 'resolve_model'}]
+        if command == 'add':
+            if values.get('disposition') == 'unplanned':
+                names = [n for n in names if options[n].dest != 'in_sequence']
+            elif values.get('disposition') == 'planned':
+                names = [n for n in names if options[n].dest not in {'reason', 'reason_file'}]
+            if values.get('reason') is not None:
+                names = [n for n in names if options[n].dest != 'reason_file']
+            if values.get('reason_file') is not None:
+                names = [n for n in names if options[n].dest != 'reason']
         if command == 'move':
             if values.get('request_file') is not None:
                 names = [n for n in names if options[n].dest in {'help', 'root', 'json', 'dry_run', 'expected_revision'}]
@@ -154,8 +165,17 @@ def suggest(words):
         else:
             return []
         return [prefix+c for c in candidates if c.startswith(current)]
+    if command == 'add' and expected is not None and expected.dest in {'disposition', 'reason', 'reason_file'} and values.get('sequence'):
+        return []
+    if command == 'add' and expected is not None and expected.dest == 'in_sequence' and values.get('disposition') == 'unplanned':
+        return []
     if expected is not None and expected.choices:
         candidates = list(expected.choices)
+        if command == 'add' and expected.dest == 'disposition':
+            if values.get('in_sequence') is not None or positional and positional[0].startswith('G'):
+                candidates = ['planned']
+            if values.get('reason') is not None or values.get('reason_file') is not None:
+                candidates = [c for c in candidates if c == 'unplanned']
     elif command is None and expected is None:
         candidates = list(COMMANDS)
     else:

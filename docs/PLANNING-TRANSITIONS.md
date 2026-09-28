@@ -168,9 +168,11 @@ manually authored off-plan metadata. Schema-8 live/archive definitions must agre
 with their recorded planning chains. Parsing a standalone raw block still does
 not assert a planning decision was executed.
 
-This increment exposes the foundation API for existing identities. Public
-`disposition` CLI commands and direct unplanned/rejected creation belong to
-sequences 26/27. Task 24.04 implements
+This increment exposes the foundation API for existing identities. Task 26.01
+now implements [direct unplanned capture](UNPLANNED-CAPTURE.md) through the
+common planning state and publication protocol. Public `disposition` CLI
+commands for existing identities remain task 26.02, and direct rejected
+creation remains in sequence 27. Task 24.04 implements
 [recommendation exclusion and effective gate scope](PLANNING-SCHEDULING.md).
 Task 24.05 adds [comprehensive inspections](PLANNING-INSPECTIONS.md): counts,
 review/rejection inventories, filters and captured historical state. The existing `plan` command keeps its

@@ -344,7 +344,7 @@ Source bytes are not normalized or rewritten by inspection.
 
 ## Planning decisions and state schema 8
 
-The first real planning transition or reason amendment upgrades state to schema 8,
+The first real unplanned creation, planning transition or reason amendment upgrades state to schema 8,
 retaining all schema-7 fields and adding exactly `planning_events` (an ordered
 array) and `pending_planning` (null or a typed intent). Read-only capture, planned
 creation and same-state no-ops never upgrade state. TASKS remains the sole current
@@ -359,7 +359,7 @@ Each decision records `operation: "planning"`, `kind`, `operation_id`, optional
 `requested` ID lists and captured `effects` under `clear_selection`,
 `cancel_deferrals`, `detach`, `acknowledge_gates`, and `reopen`.
 
-A pending planning intent has exactly `schema: 1`, `event`, `request`, `edits`,
+An existing-item planning intent has exactly `schema: 1`, `event`, `request`, `edits`,
 `before`, `after_tasks`, `state_sha256`, `files`, and `intent_sha256`. Recovery
 reconstructs the input catalogue and re-runs the original proposal; hashes alone
 do not authorize arbitrary edits. Publication writes intent state, one complete
@@ -369,3 +369,12 @@ is committed, `sync` can repair stale views without replaying a decision.
 
 See [the API and recovery guide](PLANNING-TRANSITIONS.md) for examples and
 [decision storage](PLANNING-DISPOSITION-STORAGE.md) for the complete contract.
+
+Native unplanned creation (26.01) uses `pending_planning.schema: 2`, the same
+receipt fields plus a strictly validated `creation` recipe. The matching
+`source_context.creation` records that recipe on a `kind: "creation"` event with
+null prior disposition and no prior execution history. Only the prospective
+pending target can be absent from the old catalogue; retained event validation
+still requires known identities. Recovery replays canonical add semantics and
+compares its exact source generation and native event. See
+[unplanned capture](UNPLANNED-CAPTURE.md) for input bounds, previews and adoption.

@@ -30,7 +30,7 @@ def _common(parser, *, suppress=False):
 
 
 class _Once(argparse.Action):
-    """An atomic model request must not silently accept last-option-wins input."""
+    """An atomic request must not silently accept last-option-wins input."""
     def __call__(self, parser, namespace, values, option_string=None):
         # Empty strings are supplied values too, so use a separate seen marker.
         marker = '_seen_' + self.dest
@@ -241,6 +241,13 @@ def build_parser(*, json_mode=False):
             location.add_argument('--group', metavar='NN', help='allocate in this two-digit group (project default, otherwise 01)')
             location.add_argument('--parent', metavar='ID', help='set organizational parent; omitted ID allocates a child of a non-gate parent; no dependency')
             sub.add_argument('--in-sequence', metavar='NAME', help='append the new task to this sequence atomically')
+            sub.add_argument('--disposition', action=_Once, choices=('planned', 'unplanned'),
+                             help='create a task with this planning disposition (default: planned); unplanned work has no delivery obligation')
+            reason = sub.add_mutually_exclusive_group()
+            reason.add_argument('--reason', action=_Once,
+                                help='optional rationale for unplanned capture (16384 UTF-8 bytes maximum)')
+            reason.add_argument('--reason-file', action=_Once, metavar='FILE',
+                                help='UTF-8 unplanned capture rationale file, or - for stdin (16384 bytes maximum)')
         if name in {'plan', 'sync', 'check'}:
             sub.add_argument('--next', type=int, default=None,
                              help='forecast length in work units (project default, otherwise 10)')
@@ -706,6 +713,10 @@ def _human_preview(result):
         print('Progress note:', 'new observation' if result['note']['new_event'] else 'exact retry; no new note')
         print(result['note']['message'].rstrip())
         print('Not completion evidence; task definition, selection, and scheduling are unchanged.')
+    if result.get('planning') and result['operation'] == 'add':
+        print('Planning disposition:', result['planning']['after'], '(new capture)')
+        reason = result['planning']['reason']
+        print('Capture rationale:', diagnostic_text(reason) if reason is not None else 'not recorded')
     if result.get('catalogue_diff'):
         print(display_diff(result['catalogue_diff']), end='')
     print('Applying later revalidates the current project; this preview is not a reservation.')
@@ -744,10 +755,20 @@ def _run(argv=None, *, parser=None):
         if sequence:
             if not args.task:
                 parser.error('add --sequence requires a sequence name')
-            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file', 'model_validation')) or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
+            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file', 'model_validation', 'disposition', 'reason', 'reason_file')) or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
                 parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), and --items')
         elif args.items is not None:
             parser.error('--items requires --sequence')
+        if command == 'add':
+            unplanned = args.disposition == 'unplanned'
+            if not unplanned and (args.reason is not None or args.reason_file is not None):
+                parser.error('--reason and --reason-file require add --disposition unplanned')
+            if unplanned and args.in_sequence is not None:
+                parser.error('unplanned capture cannot use --in-sequence; delivery placement requires planned work')
+            if unplanned and args.task is not None and args.task.startswith('G'):
+                parser.error('gates must be planned; unplanned capture requires a non-gate task ID')
+            if sum(value == '-' for value in (args.description_file, args.model_spec_file, args.reason_file)) > 1:
+                parser.error('description, model specification, and capture reason cannot share stdin')
         from .model_authoring import check_model_options
         try:
             check_model_options(provider=args.model_provider, spec=args.model_spec,
@@ -824,9 +845,12 @@ def _run(argv=None, *, parser=None):
             model_validator = ModelAuthoringValidation(args.model_validation)
         if getattr(args, 'editor', False):
             from .authoring import prepare_editor
+            from .text_input import CAPTURE_DESCRIPTION_MAX_BYTES
             draft = prepare_editor(root, command, args.task, sequence=sequence,
                                    group=getattr(args, 'group', None), parent=getattr(args, 'parent', None),
-                                   include_optional=args.include_optional, json_mode=args.json)
+                                   include_optional=args.include_optional, json_mode=args.json,
+                                   max_utf8_bytes=(CAPTURE_DESCRIPTION_MAX_BYTES
+                                       if command == 'add' and args.disposition == 'unplanned' else None))
             if command in {'done', 'note'}:
                 args.message = draft.text
             else:
@@ -886,6 +910,7 @@ def _run(argv=None, *, parser=None):
             tracker = add_task(root, args.task, title=args.title, description=args.description or '',
                                description_file=args.description_file, priority=args.priority,
                                in_sequence=args.in_sequence, group=args.group, parent=args.parent,
+                               disposition=args.disposition or 'planned', reason=args.reason, reason_file=args.reason_file,
                                requires=args.requires or [], after=args.after or [], unit=args.unit, labels=args.labels or [], aliases=args.aliases or [],
                                include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run, _model_input=model_input, _model_validator=model_validator)
             result = {'operation': 'add', 'result': 'ok', **tracker.status(tracker.added_task)}

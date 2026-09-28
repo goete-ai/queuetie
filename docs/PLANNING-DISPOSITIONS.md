@@ -12,8 +12,9 @@ filters, live/archive counts and historical provenance. The
 [foundation qualification guide](PLANNING-FOUNDATIONS-QUALIFICATION.md) connects
 these runtime contracts to checked fixtures and actual regression evidence.
 The [G24.1 acceptance guide](PLANNING-FOUNDATIONS-ACCEPTANCE.md) records member
-ownership and gate evidence. Sequences 26 and 27 own public
-authoring workflows and direct off-plan creation. `plan` remains the existing
+ownership and gate evidence. [Task 26.01](UNPLANNED-CAPTURE.md) implements direct
+unplanned creation. Remaining sequence-26 and sequence-27 tasks own the later
+public authoring workflows and rejected creation. `plan` remains the existing
 advisory forecast. The requirements below specify the complete workflow across
 those separately owned increments.
 

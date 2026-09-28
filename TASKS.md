@@ -2570,7 +2570,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-26-01"></a>
 
-- [ ] **26.01 — Create and capture unplanned work without delivery obligations**
+- [x] **26.01 — Create and capture unplanned work without delivery obligations**
 
 <!-- task: {"requires": ["G25.1"], "after": [], "priority": 100, "unit": null} -->
 
