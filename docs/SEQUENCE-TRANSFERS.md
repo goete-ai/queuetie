@@ -1,5 +1,11 @@
 # Atomic sequence transfers and associated actions — contract 25.01
 
+**Current feature status:** the full contract is implemented by 25.02–25.05,
+qualified end to end by 25.06 and accepted through
+[G25.1](SEQUENCE-MOVE-ACCEPTANCE.md). The specification and staged implementation
+notes below retain their original ownership; use the
+[public move guide](SEQUENCE-MOVE-CLI.md) for current executable commands.
+
 **Status: specification and executable test-only examples.** This document fixes
 the transfer contract for existing task identities. It does not add a runtime
 transfer engine, persistent receipt schema, Python authoring API or public move

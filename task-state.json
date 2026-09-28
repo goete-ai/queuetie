@@ -539,6 +539,11 @@
       "task": "25.06",
       "reason": "User explicitly requested finishing qualification task 25.06 and running every inherited and new test.",
       "at_commit": null
+    },
+    {
+      "task": "G25.1",
+      "reason": "User requested acceptance of atomic sequence moves after every member and all regressions pass.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1495,6 +1500,14 @@
         "cycle": "575bed321604478cb49cc99f1afd4500",
         "digest": "d38c7a45f81a1c8f88450bf5691d7feb5f5d3c89fe941cbcf35fc726b72408c5",
         "recorded_at": "2026-09-28T15:58:47+00:00",
+        "head": null
+      }
+    ],
+    "G25.1": [
+      {
+        "cycle": "eaf85e649a8d40f0897b651f423ac2f7",
+        "digest": "983b348ecda482abb896b8c2fbb0b3ef54585be7cbf5c01fa19a95856fb64a7e",
+        "recorded_at": "2026-09-28T16:47:58+00:00",
         "head": null
       }
     ]
@@ -2608,6 +2621,30 @@
       "head": null,
       "completion_count": 1,
       "lifecycle_count": 1,
+      "complete": false
+    },
+    {
+      "operation_id": "725523df787f4656a5e8902865097edd",
+      "task": "G25.1",
+      "message": "Gate acceptance in progress. All six sequence-move implementation members are complete in the verified 25.06 baseline. Auditing each acceptance criterion and its retained runtime/fixture ownership, adding a checked acceptance map with fail-closed evidence validation, and preparing a fresh complete inherited-plus-new regression before native gate closure. Later standalone planning/rejection and unrelated platform/release gates remain separate.\n",
+      "digest": "b1b5929fb39ca212aaf0946d22df319111a7bfebe8b7e403b0f0a3c834eb9cb8",
+      "request_id": null,
+      "recorded_at": "2026-09-28T16:19:24+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "5c3a17584bed457b90313ae4668f6844",
+      "task": "G25.1",
+      "message": "All six members audited with no production blocker. Added the maintained G25.1 acceptance map, fail-closed suite binding and 10 new negative/static/evidence tests; all 10 pass focused execution. The audit retains 500 sequence-transfer/move tests and 24 legacy sequence tests, verifies all 3347 inherited cases and preserves earlier evidence. Source, tests, docs and tracker now freeze for a fresh complete 3357-case regression; native gate completion is withheld until the recorded complete suite and strict checks pass. G26.1, G27.1 and unrelated platform/release tasks remain separate.\n",
+      "digest": "45db0f05b79050b14f280650f06846bff97835630f0f09bf4a16d1792d706416",
+      "request_id": null,
+      "recorded_at": "2026-09-28T16:27:34+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
       "complete": false
     }
   ]

@@ -1,5 +1,17 @@
 # Changelog
 
+## Gate G25.1 — atomic sequence-move acceptance (0.20.1 development snapshot)
+
+- Accept the complete 25.01–25.06 transfer contract, membership engine, graph
+  checks, explicit associated actions, public CLI/API and recovery qualification.
+- Maintain a checked requirement/fixture/runtime-test map and fail-closed evidence
+  validation. Static contract checks remain distinct from actual passing tests.
+- Preserve all inherited tests and native completion/decision history; record a
+  fresh complete regression and verify the exact source/test download.
+- Close the sequence through the ordinary Queuetie gate completion operation.
+  Standalone planning/rejection workflows and unrelated release/platform gates
+  retain their own tasks. Package version remains 0.20.1.
+
 ## Task 25.06 — end-to-end sequence-move qualification (0.20.1 development snapshot)
 
 - Add one connected mixed-state workflow through real source, fresh/reused

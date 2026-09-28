@@ -1,5 +1,10 @@
 # Sequence moves and planning lifecycle — implementation backlog
 
+**Current delivery status:** planning-state foundations and atomic sequence moves
+are accepted through G24.1 and [G25.1](SEQUENCE-MOVE-ACCEPTANCE.md).
+Standalone unplanned/rejected public workflows remain work for sequences 26 and
+27. The initial planning narrative below is retained as historical scope.
+
 This is **planned work**, not a claim that the runtime already supports sequence
 transfer, unplanned or rejected commands. The work is tracked through queuetie's
 own catalogue. At backlog creation all 26 added items began pending: 22 implementation items

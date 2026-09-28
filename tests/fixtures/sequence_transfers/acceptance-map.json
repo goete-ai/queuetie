@@ -1,0 +1,725 @@
+{
+  "schema_version": 1,
+  "task": "G25.1",
+  "implemented_tasks": [
+    "25.01",
+    "25.02",
+    "25.03",
+    "25.04",
+    "25.05",
+    "25.06"
+  ],
+  "boundaries": {
+    "deferred_gates": [
+      "G26.1",
+      "G27.1"
+    ],
+    "deferred_workflows": [
+      "standalone-unplanned-authoring",
+      "standalone-rejection-reconsideration"
+    ],
+    "platform_limits": [
+      "Evidence qualifies only the operating system, interpreter and installation modes actually executed and recorded; source or shell grammar checks do not establish other platform support.",
+      "This gate cannot close unrelated platform/release gates, later sequences, or unplanned/rejected example features. Planning disposition remains separate from completion, deferral and retirement."
+    ]
+  },
+  "requirements": [
+    {
+      "id": "25.01",
+      "areas": [
+        "membership-algebra",
+        "request-contract",
+        "stable-identities",
+        "typed-refusals"
+      ],
+      "claim": "One explicit request captures identities, exact sources, destination and post-extraction insertion position; ordered batches, aliases, no-ops, typed refusals, gate obligations and opt-in companions share one proposal contract. Frozen witnesses are contract-only; the separately identified engine tests execute production proposals.",
+      "clauses": [
+        {
+          "path": "docs/SEQUENCE-TRANSFERS.md",
+          "heading": "## One proposal, stable identities"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFERS.md",
+          "heading": "## Concrete request and normalization"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFERS.md",
+          "heading": "## Deterministic membership algebra"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFERS.md",
+          "heading": "## Gate obligations and explicit scope transfer"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFERS.md",
+          "heading": "## Companion planning without implicit promotion"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFERS.md",
+          "heading": "## Detached proposal, results and error reasons"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/sequence_transfers/transfers.json",
+          "pointer": "/cases",
+          "ids": [
+            "move_between_sequences",
+            "move_using_aliases",
+            "ordered_batch_retains_request_order",
+            "batch_from_multiple_sources",
+            "attach_unattached_identity",
+            "attach_to_empty_sequence",
+            "detach_preserves_empty_container",
+            "reorder_batch_after_extraction",
+            "current_binding_same_position_noop",
+            "omitted_destination",
+            "empty_destination",
+            "duplicate_alias_and_id_target",
+            "stale_source_sequence",
+            "missing_destination_container",
+            "cannot_transfer_gate_identity",
+            "attach_review_requires_planning",
+            "attach_rejected_requires_reconsideration"
+          ]
+        }
+      ],
+      "support_files": [
+        "tests/sequence_transfer_contract.py",
+        "tests/sequence_transfer_support.py"
+      ],
+      "contract_tests": [
+        "test_sequence_transfer_contract.TransferFixtures.test_move_between_sequences",
+        "test_sequence_transfer_contract.TransferFixtures.test_move_using_aliases",
+        "test_sequence_transfer_contract.TransferFixtures.test_ordered_batch_retains_request_order",
+        "test_sequence_transfer_contract.TransferFixtures.test_batch_from_multiple_sources",
+        "test_sequence_transfer_contract.TransferFixtures.test_attach_to_empty_sequence",
+        "test_sequence_transfer_contract.TransferFixtures.test_detach_preserves_empty_container",
+        "test_sequence_transfer_contract.TransferFixtures.test_reorder_batch_after_extraction",
+        "test_sequence_transfer_contract.TransferFixtures.test_omitted_destination",
+        "test_sequence_transfer_contract.TransferFixtures.test_empty_destination",
+        "test_sequence_transfer_contract.TransferFixtures.test_stale_source_sequence",
+        "test_sequence_transfer_contract.TransferFixtures.test_missing_destination_container",
+        "test_sequence_transfer_contract.TransferFixtures.test_cannot_transfer_gate_identity",
+        "test_sequence_transfer_contract.TransferContractInvariants.test_fixed_vocabulary_and_unique_frozen_ids",
+        "test_sequence_transfer_contract.TransferContractInvariants.test_required_domains_have_positive_and_negative_witnesses",
+        "test_sequence_transfer_contract.TransferContractInvariants.test_pure_oracle_has_no_io_provider_clock_or_runtime_import"
+      ],
+      "runtime_tests": [
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_multi_source_ordered_batch_is_one_generation",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_attach_at_first_middle_and_last_positions",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_attach_to_empty_and_detach_keep_empty_containers",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_reorder_extracts_before_interpreting_insertion_position",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_true_noops_never_create_locks_state_receipts_or_repairs",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_offplan_attach_requires_planning_and_detach_noop_does_not_promote",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_action_not_array",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_action_not_object",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_bad_destination_type",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_bad_revision",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_bad_target_type",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_blank_destination",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_blank_optional_reason",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_boolean_position",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_boolean_source_position",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_cannot_insert_after_retained_closing_gate",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_detach_with_position",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_duplicate_action_alias",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_duplicate_alias",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_duplicate_source_alias",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_duplicate_target",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_empty_key",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_empty_planning",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_empty_source",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_empty_targets",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_extra_request_field",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_extra_source",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_extra_source_field",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_fractional_position",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_gate_target_refused_even_for_same_position_noop",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_missing_required_fields_are_not_inferred",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_missing_source_position",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_negative_position",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_negative_source_position",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_nonboolean_optional",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_nontext_reason",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_nul_reason",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_null_insert_position",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_null_source",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_out_of_range_position",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_retired_target_refused_without_restoration",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_stale_source_position",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_stale_source_sequence",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_stale_unsequenced_source",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_string_targets",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_surrogate_reason",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_unicode_key",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_unknown_action",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_unknown_alias",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_unknown_batch_member",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_unknown_destination",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_unknown_source_sequence",
+        "test_sequence_transfer_inputs.SequenceTransferInputTests.test_unordered_targets"
+      ]
+    },
+    {
+      "id": "25.02",
+      "areas": [
+        "atomic-publication",
+        "freshness-recovery",
+        "localized-edits",
+        "noops-retries"
+      ],
+      "claim": "The writer publishes one validated TASKS generation across every affected sequence, preserves unrelated bytes/modes and empty containers, binds revisions to identities and placements, and provides true no-op/exact-retry behavior. Pending publication, changed inputs, readers and concurrent writers retain the existing recovery guarantees.",
+      "clauses": [
+        {
+          "path": "docs/SEQUENCE-TRANSFER-ENGINE.md",
+          "heading": "## Request and preview"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFER-ENGINE.md",
+          "heading": "## Membership, identity, and scope"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFER-ENGINE.md",
+          "heading": "## Freshness, no-ops, and retries"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFER-ENGINE.md",
+          "heading": "## State schema 9 and durable publication"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/sequence_transfers/transfers.json",
+          "pointer": "/cases",
+          "ids": [
+            "ordered_batch_retains_request_order",
+            "mixed_invalid_batch_has_no_partial_result",
+            "attach_to_empty_sequence",
+            "detach_preserves_empty_container",
+            "current_binding_same_position_noop",
+            "stale_expected_revision",
+            "stale_source_position",
+            "pending_receipt_blocks_proposal"
+          ]
+        }
+      ],
+      "support_files": [
+        "tests/sequence_transfer_support.py",
+        "tests/sequence_transfer_scenario.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_multi_source_ordered_batch_is_one_generation",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_crlf_unicode_modes_and_all_unrelated_bytes_survive",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_exact_keyed_retry_is_byte_and_mtime_noop_through_aliases",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_unkeyed_stale_assertion_is_not_inferred_from_current_placement",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_review_allows_unrelated_prose_notes_and_preserves_them",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_review_binds_target_definition_and_alias",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_review_binds_source_position_and_affected_container_prose",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_alias_rebinding_during_review_refuses_other_identity",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_managed_transfer_away_and_back_makes_old_retry_stale",
+        "test_sequence_transfer_engine.SequenceTransferEngineTests.test_preview_is_detached_read_only_and_reserves_nothing",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_1_after_retry",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_1_after_sync",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_1_before_retry",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_1_before_sync",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_2_after_retry",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_2_after_sync",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_2_before_retry",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_2_before_sync",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_3_after_retry",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_3_after_sync",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_3_before_retry",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_3_before_sync",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_4_after_retry",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_4_after_sync",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_4_before_retry",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_4_before_sync",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_5_after_retry",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_5_after_sync",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_5_before_retry",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_boundary_5_before_sync",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_cas_rejects_external_edit_after_intent_publication",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_final_receipt_retry_does_not_repair_stale_views",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_forged_final_event_and_epoch_corruption_are_rejected",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_legacy_append_1_after",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_legacy_append_1_before",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_legacy_append_2_after",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_legacy_append_2_before",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_legacy_append_3_after",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_legacy_append_3_before",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_new_writer_lock_is_not_created_by_pending_preview",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_pending_hash_state_edit_and_generation_mismatch_are_refused",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_readers_and_unrelated_mutations_do_not_recover",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_recovery_refuses_any_changed_bound_input",
+        "test_sequence_transfer_publication.SequenceTransferPublicationTests.test_resigned_extra_edit_cannot_authorize_task_changes",
+        "test_sequence_transfer_barriers.SequenceTransferBarrierTests.test_reader_of_interrupted_transfer_refuses_without_recovery",
+        "test_sequence_transfer_barriers.SequenceTransferBarrierTests.test_reader_sees_only_final_multi_sequence_generation",
+        "test_sequence_transfer_barriers.SequenceTransferBarrierTests.test_target_writer_between_review_and_lock_invalidates_proposal",
+        "test_sequence_transfer_barriers.SequenceTransferBarrierTests.test_unrelated_writer_between_review_and_lock_is_retained",
+        "test_sequence_transfer_integration.SequenceTransferIntegrationTests.test_fresh_and_reused_wrapper_interpreter_workflow",
+        "test_sequence_transfer_integration.SequenceTransferIntegrationTests.test_sdist_built_wheel_installed_offline_without_source_pythonpath",
+        "test_sequence_transfer_integration.SequenceTransferIntegrationTests.test_source_interpreter_workflow"
+      ]
+    },
+    {
+      "id": "25.03",
+      "areas": [
+        "completed-prefixes",
+        "gate-obligations",
+        "joint-units",
+        "selection",
+        "whole-graph"
+      ],
+      "claim": "Validation uses the complete proposed graph and old/new delivery scope, preserves explicit links and numeric-group/parent identity, and rejects cycles, optional-policy violations, duplicate membership, invalid completed prefixes and partial joint units. Affected gates, completed downstream work and selection require exact explicit consent; stale gate review and earlier genuine receipts remain distinguished.",
+      "clauses": [
+        {
+          "path": "docs/SEQUENCE-TRANSFERS.md",
+          "heading": "## Final graph, completed prefixes and exact actions"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFER-GRAPH.md",
+          "heading": "## One complete candidate graph"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFER-GRAPH.md",
+          "heading": "## Gates and completion claims"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFER-GRAPH.md",
+          "heading": "## Selection and exact consent"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFER-GRAPH.md",
+          "heading": "## Freshness and durable compatibility"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/sequence_transfers/transfers.json",
+          "pointer": "/cases",
+          "ids": [
+            "closed_source_destination_exact_reopen",
+            "closed_acknowledgement_is_not_reopening",
+            "completed_prefix_requires_reopen",
+            "completed_prefix_explicit_correction",
+            "numeric_group_and_parent_never_transfer",
+            "moving_before_selected_needs_clear",
+            "partial_unit_is_not_a_step",
+            "whole_unit_still_cannot_be_sequence_steps",
+            "opposing_explicit_requires_cycle",
+            "required_sequence_cannot_depend_on_optional",
+            "duplicate_membership_is_invalid_input",
+            "mixed_unit_is_invalid_input"
+          ]
+        },
+        {
+          "path": "tests/fixtures/sequence_transfer_graph/legacy-25.02/origin.json",
+          "pointer": "/request",
+          "ids": []
+        },
+        {
+          "path": "tests/fixtures/sequence_transfer_graph/legacy-25.02-retained-claim/origin.json",
+          "pointer": "/request",
+          "ids": []
+        }
+      ],
+      "support_files": [
+        "tests/sequence_transfer_graph_support.py",
+        "tests/sequence_transfer_graph_scenario.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_sequence_transfer_graph.TransferGraphTests.test_cross_sequence_diamond_preserves_explicit_edges_and_rebuilds_adjacency",
+        "test_sequence_transfer_graph.TransferGraphTests.test_unit_contraction_cycle_has_typed_member_and_edge_kind_witness",
+        "test_sequence_transfer_graph.TransferGraphTests.test_cycle_through_numeric_group_gate_is_not_repaired_by_membership",
+        "test_sequence_transfer_graph.TransferGraphTests.test_whole_result_rejects_duplicate_membership_outside_target_list",
+        "test_sequence_transfer_graph.TransferGraphTests.test_whole_result_rejects_mixed_unit_without_calling_it_a_cycle",
+        "test_sequence_transfer_graph.TransferGraphTests.test_closed_gate_reopening_newly_invalidates_downstream_selection",
+        "test_sequence_transfer_graph.TransferGraphTests.test_exact_consents_reject_missing_extra_and_duplicate_alias_actions",
+        "test_sequence_transfer_graph.TransferGraphTests.test_completion_correction_traverses_removed_old_adjacency",
+        "test_sequence_transfer_graph.TransferGraphTests.test_pending_intermediates_transmit_union_impact",
+        "test_sequence_transfer_graph.TransferGraphTests.test_joint_peers_inherit_external_reopen_impacts",
+        "test_sequence_transfer_graph.TransferGraphTests.test_all_planned_nochange_closed_scope_is_true_noop",
+        "test_sequence_transfer_graph.TransferGraphTests.test_gate_obligations_do_not_follow_parent_or_destination_numeric_group",
+        "test_sequence_transfer_graph_freshness.TransferGraphFreshnessTests.test_changed_gate_between_capture_and_lock_refuses_without_publication",
+        "test_sequence_transfer_graph_freshness.TransferGraphFreshnessTests.test_gate_acceptance_prose_changes_stale_both_review_entrypoints",
+        "test_sequence_transfer_graph_freshness.TransferGraphFreshnessTests.test_gate_dependency_change_after_preview_invalidates_review",
+        "test_sequence_transfer_graph_freshness.TransferGraphFreshnessTests.test_gate_title_change_invalidates_new_keyed_receipt_without_legacy_fallback",
+        "test_sequence_transfer_graph_freshness.TransferGraphFreshnessTests.test_independent_gate_prose_does_not_overinvalidate_review",
+        "test_sequence_transfer_graph_freshness.TransferGraphFreshnessTests.test_new_downstream_completed_definition_changes_cannot_reuse_old_preview",
+        "test_sequence_transfer_graph_freshness.TransferGraphFreshnessTests.test_new_gate_added_after_preview_expands_affected_binding",
+        "test_sequence_transfer_graph_freshness.TransferLegacyGraphReceiptTests.test_genuine_25_02_intent_after_tasks_recovers_by_sync",
+        "test_sequence_transfer_graph_freshness.TransferLegacyGraphReceiptTests.test_genuine_25_02_intent_before_tasks_recovers_by_sync",
+        "test_sequence_transfer_graph_freshness.TransferLegacyGraphReceiptTests.test_genuine_25_02_intent_recovers_by_exact_authorized_retry",
+        "test_sequence_transfer_graph_freshness.TransferLegacyGraphReceiptTests.test_genuine_25_02_settled_receipt_is_a_write_free_exact_retry",
+        "test_sequence_transfer_graph_freshness.TransferLegacyGraphReceiptTests.test_legacy_pending_input_tampering_is_not_masked_by_hash_compatibility",
+        "test_sequence_transfer_graph_freshness.TransferLegacyGraphReceiptTests.test_legacy_reader_cannot_recover_an_intent",
+        "test_sequence_transfer_graph_freshness.TransferLegacyGraphReceiptTests.test_legacy_retry_still_refuses_changed_affected_definitions",
+        "test_sequence_transfer_graph_freshness.TransferLegacyGraphReceiptTests.test_original_25_02_review_token_is_accepted_without_fabricating_history",
+        "test_sequence_transfer_graph_freshness.TransferLegacyRetainedClaimTests.test_durable_prior_intent_preserves_unrelated_imported_completion",
+        "test_sequence_transfer_graph_freshness.TransferLegacyRetainedClaimTests.test_new_review_binds_preexisting_completed_correction_outside_moved_component",
+        "test_sequence_transfer_graph_freshness.TransferLegacyRetainedClaimTests.test_old_unpublished_review_does_not_waive_new_claim_validation",
+        "test_sequence_transfer_graph_integration.TransferGraphInstallationTests.test_fresh_and_reused_launcher_graph_scenario",
+        "test_sequence_transfer_graph_integration.TransferGraphInstallationTests.test_offline_sdist_built_wheel_graph_scenario",
+        "test_sequence_transfer_graph_integration.TransferGraphInstallationTests.test_source_graph_scenario"
+      ]
+    },
+    {
+      "id": "25.04",
+      "areas": [
+        "compound-recovery",
+        "explicit-companions",
+        "fresh-commitment",
+        "history",
+        "provider-free"
+      ],
+      "claim": "One captured proposal composes membership, planning, selection, explicit gate acknowledgement/reopening and exact deferral cancellation. Unplanning/rejection detaches without losing the record or asserting completion; re-entry chooses a fresh commitment and destination. Native prior decisions, completion cycles, notes, requested models and unrelated history survive provider-free publication, compatibility reads and recovery.",
+      "clauses": [
+        {
+          "path": "docs/SEQUENCE-TRANSFER-COMPOSITION.md",
+          "heading": "## One captured proposal"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFER-COMPOSITION.md",
+          "heading": "## Withdrawal and fresh commitment"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFER-COMPOSITION.md",
+          "heading": "## Complete read-only previews"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFER-COMPOSITION.md",
+          "heading": "## One durable publication and native history"
+        },
+        {
+          "path": "docs/SEQUENCE-TRANSFER-COMPOSITION.md",
+          "heading": "## Freshness and compatibility"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/sequence_transfers/transfers.json",
+          "pointer": "/cases",
+          "ids": [
+            "withdraw_detaches_keeps_identity",
+            "reject_detaches_without_completion",
+            "explicit_planning_attaches_review",
+            "explicit_reconsideration_attaches_rejected",
+            "withdrawal_cancels_expired_hold",
+            "held_withdrawal_needs_cancel",
+            "complete_diamond_withdrawal",
+            "unsequenced_dependent_planning_superset",
+            "companion_cannot_plan_without_named_placement",
+            "irrelevant_reopen_not_cleanup",
+            "irrelevant_hold_cancellation_not_cleanup"
+          ]
+        },
+        {
+          "path": "tests/fixtures/sequence_transfer_composition/legacy-25.03/origin.json",
+          "pointer": "/snapshots",
+          "ids": []
+        }
+      ],
+      "support_files": [
+        "tests/sequence_transfer_composition_support.py",
+        "tests/sequence_transfer_composition_scenario.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_sequence_transfer_composition.TransferCompositionTests.test_all_companions_publish_one_task_generation_and_preserve_evidence",
+        "test_sequence_transfer_composition.TransferCompositionTests.test_incomplete_preview_shows_full_diff_but_is_not_permission_to_write",
+        "test_sequence_transfer_composition.TransferCompositionTests.test_missing_and_extra_actions_refuse_without_blanket_reopen",
+        "test_sequence_transfer_composition.TransferCompositionTests.test_reentry_uses_fresh_destination_and_never_restores_hold_or_selection",
+        "test_sequence_transfer_composition.TransferCompositionTests.test_old_transfer_key_cannot_survive_a_planning_round_trip",
+        "test_sequence_transfer_composition.TransferCompositionTests.test_independent_prose_and_note_survive_review_and_exact_retry",
+        "test_sequence_transfer_composition.TransferCompositionTests.test_reports_and_human_output_are_detached_complete_and_control_safe",
+        "test_sequence_transfer_composition.TransferCompositionTests.test_custom_paths_use_one_outer_intent_and_no_nested_publications",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_1_after_retry",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_1_after_sync",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_1_before_retry",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_1_before_sync",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_2_after_retry",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_2_after_sync",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_2_before_retry",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_2_before_sync",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_3_after_retry",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_3_after_sync",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_3_before_retry",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_3_before_sync",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_4_after_retry",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_4_after_sync",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_4_before_retry",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_4_before_sync",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_5_after_retry",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_5_after_sync",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_5_before_retry",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_5_before_sync",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_6_after_retry",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_6_after_sync",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_6_before_retry",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_boundary_6_before_sync",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_changed_done_and_input_generation_refuse_pending_recovery",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_compound_cycle_context_is_bound_to_actual_done_records",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_native_child_missing_or_modified_is_never_accepted_as_settled",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_pending_native_identity_collision_and_schema_downgrade_are_rejected",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_pending_refuses_readers_unrelated_writers_and_nonidentical_retries",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_resigned_extra_catalogue_edit_is_not_a_companion_authorization",
+        "test_sequence_transfer_composition_publication.TransferCompositionPublicationTests.test_settled_retry_does_not_repair_incomplete_derived_views",
+        "test_sequence_transfer_composition_barriers.TransferCompositionBarrierTests.test_interrupted_reader_never_repairs_partial_companion_state",
+        "test_sequence_transfer_composition_barriers.TransferCompositionBarrierTests.test_reader_sees_all_companions_only_after_final_publication",
+        "test_sequence_transfer_composition_barriers.TransferCompositionBarrierTests.test_unrelated_edit_between_capture_and_lock_is_preserved",
+        "test_sequence_transfer_composition_barriers.TransferCompositionBarrierTests.test_unsequenced_companion_edit_between_capture_and_lock_is_stale",
+        "test_sequence_transfer_composition_compatibility.TransferCompositionCompatibilityTests.test_25_03_pending_after_tasks_recovers_by_exact_retry",
+        "test_sequence_transfer_composition_compatibility.TransferCompositionCompatibilityTests.test_25_03_pending_after_tasks_recovers_by_sync",
+        "test_sequence_transfer_composition_compatibility.TransferCompositionCompatibilityTests.test_25_03_pending_before_tasks_recovers_by_sync",
+        "test_sequence_transfer_composition_compatibility.TransferCompositionCompatibilityTests.test_25_03_receipt_never_hides_affected_later_edits",
+        "test_sequence_transfer_composition_compatibility.TransferCompositionCompatibilityTests.test_25_03_settled_receipt_remains_an_exact_write_free_retry",
+        "test_sequence_transfer_composition_compatibility.TransferCompositionCompatibilityTests.test_25_03_unpublished_review_token_is_still_valid_for_ordinary_move",
+        "test_sequence_transfer_composition_integration.TransferCompositionInstallationTests.test_fresh_and_reused_launcher_composition_scenario",
+        "test_sequence_transfer_composition_integration.TransferCompositionInstallationTests.test_offline_sdist_built_wheel_composition_scenario",
+        "test_sequence_transfer_composition_integration.TransferCompositionInstallationTests.test_source_composition_scenario"
+      ]
+    },
+    {
+      "id": "25.05",
+      "areas": [
+        "editor-revisions",
+        "help-completion",
+        "input-streams",
+        "public-cli-api",
+        "safe-output"
+      ],
+      "claim": "The public move CLI and Python API support exact aliases, ordered explicit source bindings, insertion positions and complete requests from files/stdin. JSON envelopes expose all memberships, gate effects, companions and no-ops; previews are read-only and output is safe. Help/completion are static or read-only, editors honor revisions, and legacy sequence authoring/advisory plan retain their separate contracts.",
+      "clauses": [
+        {
+          "path": "docs/SEQUENCE-MOVE-CLI.md",
+          "heading": "## Exact inputs and positions"
+        },
+        {
+          "path": "docs/SEQUENCE-MOVE-CLI.md",
+          "heading": "## Complete JSON requests, files and stdin"
+        },
+        {
+          "path": "docs/SEQUENCE-MOVE-CLI.md",
+          "heading": "## Report and output contract"
+        },
+        {
+          "path": "docs/SEQUENCE-MOVE-CLI.md",
+          "heading": "## Freshness, retries, no-ops and editors"
+        },
+        {
+          "path": "docs/SEQUENCE-MOVE-CLI.md",
+          "heading": "## Python API"
+        },
+        {
+          "path": "docs/SEQUENCE-MOVE-CLI.md",
+          "heading": "## Completion and verification ownership"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/sequence_transfers/transfers.json",
+          "pointer": "/cases",
+          "ids": [
+            "move_using_aliases",
+            "batch_from_multiple_sources",
+            "reorder_index_after_extraction",
+            "duplicate_alias_source_key",
+            "non_null_detach_position",
+            "empty_destination",
+            "same_state_same_reason_noop",
+            "irrelevant_reopen_not_cleanup"
+          ]
+        }
+      ],
+      "support_files": [
+        "tests/sequence_move_support.py",
+        "tests/sequence_move_cli_scenario.py",
+        "tests/sequence_move_process_fixture.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_sequence_move_cli.MoveCLITests.test_alias_move_uses_the_shared_proposal_and_preserves_definitions",
+        "test_sequence_move_cli.MoveCLITests.test_compound_file_preview_application_and_retry_preserve_all_native_history",
+        "test_sequence_move_cli.MoveCLITests.test_covered_edit_invalidates_a_review_but_independent_edits_survive",
+        "test_sequence_move_cli.MoveCLITests.test_detach_and_fresh_attach_do_not_restore_an_old_position",
+        "test_sequence_move_cli.MoveCLITests.test_exact_retry_keeps_memberships_and_receipt_context_without_writes",
+        "test_sequence_move_cli.MoveCLITests.test_explicit_sources_are_not_inferred_from_current_destination",
+        "test_sequence_move_cli.MoveCLITests.test_human_preview_and_apply_escape_all_unsafe_text_without_hiding_effects",
+        "test_sequence_move_cli.MoveCLITests.test_inline_gate_consent_is_exact_not_automatic_or_ignored",
+        "test_sequence_move_cli.MoveCLITests.test_legacy_sequence_authoring_and_advisory_plan_stay_separate",
+        "test_sequence_move_cli.MoveCLITests.test_noop_never_upgrades_repairs_or_reserves_a_key",
+        "test_sequence_move_cli.MoveCLITests.test_ordered_batch_across_sources_includes_an_unsequenced_item",
+        "test_sequence_move_cli.MoveCLITests.test_reorder_interprets_index_after_removing_the_complete_batch",
+        "test_sequence_move_cli.MoveCLITests.test_same_key_different_intent_conflicts_without_publication",
+        "test_sequence_move_cli.MoveCLITests.test_unknown_identity_gate_target_and_bad_batch_are_typed",
+        "test_sequence_move_cli.MoveUsageTests.test_help_is_static_and_the_vocabulary_has_only_one_new_verb",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_abbreviated_flag",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_bad_revision",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_bad_source",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_both_destinations",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_detach_with_index",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_duplicate_file",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_duplicate_reason",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_duplicate_revision",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_editor",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_file_and_action",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_file_and_destination",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_file_and_detach",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_file_and_index",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_file_and_key",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_file_and_optional",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_file_and_reason",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_file_and_source",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_file_and_targets",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_missing_source_id",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_model_option",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_negative_index",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_no_destination",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_no_request",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_no_source",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_repeated_source",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_source_negative",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_source_unicode_index",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_to_without_index",
+        "test_sequence_move_cli.MoveUsageTests.test_invalid_mode_unknown_flag",
+        "test_sequence_move_inputs.MoveInputTests.test_api_invalid_modes_do_not_discover_read_or_write",
+        "test_sequence_move_inputs.MoveInputTests.test_captured_input_is_not_reread_after_an_external_edit",
+        "test_sequence_move_inputs.MoveInputTests.test_config_change_during_input_is_a_conflict_not_new_authority",
+        "test_sequence_move_inputs.MoveInputTests.test_duplicate_json_keys_are_not_last_value_wins",
+        "test_sequence_move_inputs.MoveInputTests.test_exact_request_input_limit_and_one_byte_over",
+        "test_sequence_move_inputs.MoveInputTests.test_literal_dash_file_is_distinct_from_stdin",
+        "test_sequence_move_inputs.MoveInputTests.test_managed_files_hardlinks_and_symlinks_cannot_be_input",
+        "test_sequence_move_inputs.MoveInputTests.test_mapping_file_and_stdin_have_equivalent_readonly_reports",
+        "test_sequence_move_inputs.MoveInputTests.test_mapping_rejects_cycles_subclasses_and_conversion_hooks",
+        "test_sequence_move_inputs.MoveInputTests.test_missing_file_is_io_error_and_fifo_is_rejected_without_blocking",
+        "test_sequence_move_inputs.MoveInputTests.test_nonobject_json_is_an_invalid_request_not_a_partial_batch",
+        "test_sequence_move_inputs.MoveInputTests.test_request_depth_and_canonical_ascii_budget_are_bounded",
+        "test_sequence_move_inputs.MoveInputTests.test_revision_keyword_cannot_overwrite_a_file_or_mapping_token",
+        "test_sequence_move_inputs.MoveInputTests.test_short_stdin_reads_continue_through_eof_and_are_not_repeated",
+        "test_sequence_move_inputs.MoveInputTests.test_source_rebinding_to_managed_output_is_rechecked_at_writer_lock",
+        "test_sequence_move_inputs.MoveInputTests.test_unknown_request_fields_and_bad_shapes_reject_atomically",
+        "test_sequence_move_inputs.MoveInputTests.test_utf8_nonfinite_numbers_and_surrogates_are_invalid_data",
+        "test_sequence_move_editors.MoveEditorTests.test_completed_editor_edit_invalidates_a_transfer_review",
+        "test_sequence_move_editors.MoveEditorTests.test_completion_draft_rejects_a_move_away_and_back_without_false_done",
+        "test_sequence_move_editors.MoveEditorTests.test_independent_editor_is_not_invalidated_by_an_unrelated_transfer",
+        "test_sequence_move_editors.MoveEditorTests.test_move_does_not_invoke_ambient_editor_in_preview_or_application",
+        "test_sequence_move_editors.MoveEditorTests.test_sequence_description_draft_rejects_roundtrip_membership",
+        "test_sequence_move_editors.MoveEditorTests.test_task_description_draft_rejects_a_move_away_and_back",
+        "test_sequence_move_completion.MoveCompletionTests.test_companion_values_are_advisory_identities_not_automatic_actions",
+        "test_sequence_move_completion.MoveCompletionTests.test_destination_names_are_existing_containers_not_task_or_provider_names",
+        "test_sequence_move_completion.MoveCompletionTests.test_explicit_source_completion_uses_original_positions_and_alias_spelling",
+        "test_sequence_move_completion.MoveCompletionTests.test_file_mode_does_not_open_input_or_suggest_ignored_semantic_flags",
+        "test_sequence_move_completion.MoveCompletionTests.test_missing_lock_stays_missing_for_dynamic_completion",
+        "test_sequence_move_completion.MoveCompletionTests.test_readline_equals_and_colon_reconstruction_preserves_source_locator",
+        "test_sequence_move_completion.MoveCompletionTests.test_real_bash_completes_sources_and_destinations",
+        "test_sequence_move_completion.MoveCompletionTests.test_real_bash_request_file_paths_preserve_spaces_and_literal_shell_text",
+        "test_sequence_move_completion.MoveCompletionTests.test_static_vocabulary_is_available_without_project_or_provider_reads",
+        "test_sequence_move_completion.MoveCompletionTests.test_targets_are_live_ordinary_ids_and_aliases_with_no_duplicate_recommendation",
+        "test_sequence_move_barriers.MoveBarrierTests.test_broken_output_pipe_does_not_reapply_or_undo_an_accepted_move",
+        "test_sequence_move_barriers.MoveBarrierTests.test_host_interruption_is_typed_and_never_masquerades_as_an_empty_result",
+        "test_sequence_move_barriers.MoveBarrierTests.test_publication_io_failure_preview_refusal_and_exact_recovery_share_the_envelope",
+        "test_sequence_move_barriers.MoveBarrierTests.test_rebound_project_during_slow_stdin_refuses_without_overwriting_it",
+        "test_sequence_move_barriers.MoveBarrierTests.test_request_file_recovery_also_checks_input_binding_before_writing",
+        "test_sequence_move_barriers.MoveBarrierTests.test_slow_input_does_not_hold_a_lock_and_retains_independent_writer_progress",
+        "test_sequence_move_documentation.MoveDocumentationTests.test_all_bash_examples_execute_in_the_documented_order",
+        "test_sequence_move_documentation.MoveDocumentationTests.test_documented_inline_flags_are_the_actual_static_parser",
+        "test_sequence_move_integration.MoveInstallationTests.test_fresh_and_reused_launcher_move_scenario",
+        "test_sequence_move_integration.MoveInstallationTests.test_offline_sdist_built_wheel_move_scenario",
+        "test_sequence_move_integration.MoveInstallationTests.test_source_move_scenario"
+      ]
+    },
+    {
+      "id": "25.06",
+      "areas": [
+        "connected-workflow",
+        "installation-modes",
+        "legacy-sequences",
+        "process-recovery"
+      ],
+      "claim": "One connected mixed-state CLI workflow exercises moves, attach/detach, reordered batches and explicit lifecycle/gate actions through source, fresh/reused wrappers and an isolated wheel built from the sdist. Abruptly killed processes, competing move/sync recovery and changed recovery authority preserve evidence exactly once. All legacy sequence tests remain owned and the optional complete-suite binding proves every currently discovered regression passed; archive extraction and native completion require separately retained actual commands.",
+      "clauses": [
+        {
+          "path": "docs/SEQUENCE-MOVE-QUALIFICATION.md",
+          "heading": "## Connected workflow"
+        },
+        {
+          "path": "docs/SEQUENCE-MOVE-QUALIFICATION.md",
+          "heading": "## Fault, concurrency and legacy coverage"
+        },
+        {
+          "path": "docs/SEQUENCE-MOVE-QUALIFICATION.md",
+          "heading": "## Reproduction and evidence"
+        },
+        {
+          "path": "docs/SEQUENCE-MOVE-QUALIFICATION.md",
+          "heading": "## Completion boundary"
+        }
+      ],
+      "fixtures": [
+        {
+          "path": "tests/fixtures/sequence_transfers/transfers.json",
+          "pointer": "/cases",
+          "ids": [
+            "move_between_sequences",
+            "attach_unattached_identity",
+            "detach_preserves_empty_container",
+            "reorder_batch_after_extraction",
+            "batch_from_multiple_sources",
+            "closed_source_destination_exact_reopen",
+            "withdraw_detaches_keeps_identity",
+            "reject_detaches_without_completion",
+            "explicit_reconsideration_attaches_rejected",
+            "partial_unit_is_not_a_step",
+            "pending_receipt_blocks_proposal"
+          ]
+        }
+      ],
+      "support_files": [
+        "tests/sequence_move_qualification_scenario.py",
+        "tests/sequence_move_qualification_recovery_process.py",
+        "tests/sequence_transfer_composition_support.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_sequence_move_qualification_integration.SequenceMoveQualificationInstallationTests.test_connected_workflow_from_fresh_and_reused_launcher",
+        "test_sequence_move_qualification_integration.SequenceMoveQualificationInstallationTests.test_connected_workflow_from_offline_sdist_built_wheel",
+        "test_sequence_move_qualification_integration.SequenceMoveQualificationInstallationTests.test_connected_workflow_from_source",
+        "test_sequence_move_qualification_recovery.SequenceMoveQualificationRecoveryTests.test_abrupt_death_after_stage_1_with_move_peer",
+        "test_sequence_move_qualification_recovery.SequenceMoveQualificationRecoveryTests.test_abrupt_death_after_stage_1_with_sync_peer",
+        "test_sequence_move_qualification_recovery.SequenceMoveQualificationRecoveryTests.test_abrupt_death_after_stage_2_with_move_peer",
+        "test_sequence_move_qualification_recovery.SequenceMoveQualificationRecoveryTests.test_abrupt_death_after_stage_2_with_sync_peer",
+        "test_sequence_move_qualification_recovery.SequenceMoveQualificationRecoveryTests.test_abrupt_death_after_stage_3_with_move_peer",
+        "test_sequence_move_qualification_recovery.SequenceMoveQualificationRecoveryTests.test_abrupt_death_after_stage_3_with_sync_peer",
+        "test_sequence_move_qualification_recovery.SequenceMoveQualificationRecoveryTests.test_competing_recoverers_refuse_changed_authority_then_recover_same_intent",
+        "test_sequence_move_qualification_recovery.SequenceMoveQualificationRecoveryTests.test_recovery_can_itself_be_interrupted_after_each_remaining_authority",
+        "test_sequences.SequenceTests.test_append_is_atomic_and_blocks_selection_and_done_out_of_order",
+        "test_sequences.SequenceTests.test_append_unknown_sequence_does_not_create_task",
+        "test_sequences.SequenceTests.test_concurrent_appends_preserve_every_member_and_order",
+        "test_sequences.SequenceTests.test_crlf_local_edits_and_task_insertion_preserve_sequences",
+        "test_sequences.SequenceTests.test_description_cannot_inject_sequence_structure",
+        "test_sequences.SequenceTests.test_description_file_and_empty_membership_edit",
+        "test_sequences.SequenceTests.test_duplicate_ids_membership_unknown_and_retired_rejected_without_writes",
+        "test_sequences.SequenceTests.test_empty_sequence_and_read_only_inventory",
+        "test_sequences.SequenceTests.test_fenced_sequence_examples_are_not_parsed",
+        "test_sequences.SequenceTests.test_gate_closure_and_sequence_order_both_apply",
+        "test_sequences.SequenceTests.test_graph_cycle_reports_sequence_edge_and_never_publishes",
+        "test_sequences.SequenceTests.test_independent_sequences_interleave_and_respect_explicit_dependencies",
+        "test_sequences.SequenceTests.test_interrupted_sequence_changes_recover_with_sync",
+        "test_sequences.SequenceTests.test_invalid_flag_combinations_fail_before_project_access",
+        "test_sequences.SequenceTests.test_joint_members_cannot_be_separate_steps",
+        "test_sequences.SequenceTests.test_optional_to_required_order_is_rejected",
+        "test_sequences.SequenceTests.test_orphan_malformed_and_duplicate_metadata_detected",
+        "test_sequences.SequenceTests.test_remove_sequence_keeps_members_journal_and_explicit_edges",
+        "test_sequences.SequenceTests.test_sequence_completion_must_be_a_prefix",
+        "test_sequences.SequenceTests.test_sequence_edit_preserves_task_bodies_done_and_state",
+        "test_sequences.SequenceTests.test_sequence_edits_cannot_block_active_work",
+        "test_sequences.SequenceTests.test_sequence_publication_detects_noncooperating_editor_change",
+        "test_sequences.SequenceTests.test_task_removal_requires_explicit_membership_edit",
+        "test_sequences.SequenceTests.test_unsequenced_and_sequenced_rendering_with_custom_paths"
+      ]
+    }
+  ]
+}

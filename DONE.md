@@ -2667,3 +2667,20 @@ Verification: 3,347 tests across 184 modules passed in the complete fresh run (3
 Reopened the supplied generic completion through queuetie, preserving its cycle and journal bytes, then recorded this new evidenced cycle through queuetie done after the complete suite. Only 25.06 is completed; G25.1 and later standalone planning/rejection workflow gates remain open. Package version remains 0.20.1. Fresh immutable archive verification is recorded by the delivered verifier and external archive report after packaging.
 <!-- /task-completion: 25.06 cycle=575bed321604478cb49cc99f1afd4500 d38c7a45f81a1c8f88450bf5691d7feb5f5d3c89fe941cbcf35fc726b72408c5 -->
 
+<a id="todo-g25-1"></a>
+## G25.1 — Accept atomic sequence moves and associated workflow actions
+
+### Completion recorded 2026-09-28T16:47:58+00:00
+
+Canonical task: [G25.1](TASKS.md#todo-g25-1). Recorded without Git history.
+
+<!-- task-completion: G25.1 cycle=eaf85e649a8d40f0897b651f423ac2f7 983b348ecda482abb896b8c2fbb0b3ef54585be7cbf5c01fa19a95856fb64a7e -->
+Accepted G25.1: atomic sequence moves and associated workflow actions. All six members 25.01–25.06 meet their acceptance criteria and remain complete. The independent member audit reviews exact request/identity semantics, atomic membership publication, full graph/gate/selection analysis, explicit associated planning and lifecycle consent, public CLI/API behavior, installation workflows and real process recovery. It retains the 500 sequence-transfer/move cases and 24 legacy sequence cases with actual commands, fixtures, runtime ownership and prior reports. No production blocker was found.
+
+Added a maintained six-member acceptance map and developer checker with exact contract headings, fixtures and discovered runtime identities. Static map validity makes no execution claim. Complete acceptance requires the current entire discovered suite, all module outcomes, process receipts and log hashes, and unchanged tested inputs. Ten new tests reject omitted requirements, invalid references, contract oracles relabeled as runtime, missing installation/legacy/recovery ownership, future-scope claims and incomplete, failed or stale execution evidence. Updated current documentation while preserving historical qualification records.
+
+Fresh complete verification: 3,357 tests in 185 modules passed (3,347 inherited plus 10 new), with zero failures, errors, skips, expected failures or unexpected successes. Every inherited test file is byte- and mode-identical to the immutable 25.06 input ZIP. Both independent foundation and sequence acceptance checkers bind the exact complete passing run. Executed on Linux x86_64, CPython 3.12.14, Bash 5.2.21 with real filesystem permission denials enforced. Source, fresh/reused launcher and isolated offline sdist-built-wheel workflows are included. See verification/gate-G25.1/full-suite/report.json, per-module reports/logs, member-audit.json and the acceptance README.
+
+Selected and tracked this gate through Queuetie, then previewed and applied only its completion after the complete suite and strict generated/evidence/model validation. Prior completion cycles, journal bytes and decision history are preserved. Closing sequence-moves at 7/7 makes 26.01 ready without completing it. Standalone unplanned intake/planning and rejection/reconsideration remain owned by G26.1/G27.1; unrelated platform, provider and release work remains separately tracked. Version stays 0.20.1. Exact final ZIP verification follows packaging and is recorded by the delivered archive verifier and external report.
+<!-- /task-completion: G25.1 cycle=eaf85e649a8d40f0897b651f423ac2f7 983b348ecda482abb896b8c2fbb0b3ef54585be7cbf5c01fa19a95856fb64a7e -->
+

@@ -2552,7 +2552,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-g25-1"></a>
 
-- [ ] **G25.1 — Accept atomic sequence moves and associated workflow actions**
+- [x] **G25.1 — Accept atomic sequence moves and associated workflow actions**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

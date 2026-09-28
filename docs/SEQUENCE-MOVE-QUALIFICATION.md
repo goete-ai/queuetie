@@ -104,8 +104,9 @@ outside the immutable archive to avoid a self-referential checksum.
 ## Completion boundary
 
 Task 25.06 qualifies the existing sequence-move feature and its associated actions.
-Its native completion record names the actual verification result. G25.1 remains
-the separate sequence acceptance gate. Standalone unplanned/rejected workflows,
+Its native completion record names the actual verification result.
+[G25.1](SEQUENCE-MOVE-ACCEPTANCE.md) separately records acceptance of all six
+implemented sequence-move members. Standalone unplanned/rejected workflows,
 later provider work and unexecuted platform/release gates retain their own tasks.
 The report names the operating system and interpreter actually used; grammar or
 source inspection does not establish support on another platform.

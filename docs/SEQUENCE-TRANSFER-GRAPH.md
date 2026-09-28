@@ -3,7 +3,9 @@
 **25.05 adapter update:** the [public `move` command and Python API](SEQUENCE-MOVE-CLI.md)
 now expose this engine with bounded explicit input, shared reviews, typed reports
 and safe completion. The original implementation scope recorded below is retained;
-sequence-wide qualification and acceptance remain 25.06/G25.1.
+sequence-wide qualification is recorded by 25.06 and
+[acceptance by G25.1](SEQUENCE-MOVE-ACCEPTANCE.md). The staged scope descriptions
+below retain the responsibilities of each original implementation increment.
 
 Task 25.03 extends the [ordinary atomic transfer engine](SEQUENCE-TRANSFER-ENGINE.md)
 with complete post-transfer dependency and delivery-claim analysis. The runtime

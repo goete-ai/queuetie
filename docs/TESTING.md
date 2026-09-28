@@ -985,3 +985,18 @@ preservation, environment prerequisites and native tracker progress. The archive
 verifier binds the full execution to a fresh extraction and runs the qualification
 cases and ordinary walkthrough again. Only actual executed platforms are recorded.
 Task 25.06 completion does not complete G25.1 or the later public planning workflows.
+
+
+## Atomic sequence-move acceptance (G25.1)
+
+The [acceptance guide](SEQUENCE-MOVE-ACCEPTANCE.md) documents the maintained
+`check_sequence_moves.py` requirement/fixture/test map, complete-suite binding,
+negative evidence-checker cases and native gate closure. Static map validation
+is not an execution result. The G25.1 full run executes every inherited and new
+case; source, wrapper, installed-wheel, recovery and legacy sequence coverage
+remain required. Current outcomes and commands live in `verification/gate-G25.1/`.
+
+The archive verifier extracts to a private temporary directory, checks complete
+manifest and source identities, validates native gate/sequence closure, and runs
+real packaged workflows. Trust stores must have safe owned ancestors; permission
+and provider-trust checks are not relaxed for a writable workspace directory.

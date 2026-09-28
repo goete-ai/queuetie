@@ -263,5 +263,7 @@ command, environment switch, or recovery shortcut.
 Run `python3 scripts/test.py --pattern 'test_sequence_move*.py'` for these tests,
 and `python3 scripts/test.py` for the complete regression. Task **25.06** supplies
 the [connected mixed-state qualification](SEQUENCE-MOVE-QUALIFICATION.md) and
-additional real-process recovery cases. **G25.1** remains the separate acceptance
-gate. Passing these tests does not close unexecuted platform or later workflow gates.
+additional real-process recovery cases. **G25.1** records
+[sequence-wide acceptance](SEQUENCE-MOVE-ACCEPTANCE.md) against the checked
+requirement map and complete passing suite. Unexecuted platform and later
+standalone planning/rejection workflow gates remain separate.
