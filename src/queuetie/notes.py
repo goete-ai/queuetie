@@ -151,6 +151,10 @@ def note_task(root, ident, *, message=None, message_file=None, request_id=None,
         require(planning is None, 'request ID already belongs to a planning decision', code='conflict',
                 details={'request_id': request_id,
                          'operation_id': planning['operation_id'] if planning else None})
+        require(not any(request_id is not None and e['request_id'] == request_id
+                        for e in tracker.state.get('sequence_transfers', [])),
+                'request ID already belongs to a sequence transfer', code='conflict',
+                details={'reason': 'request_id_conflict', 'request_id': request_id})
         previous = next((n for n in tracker.state.get('notes', [])
                          if request_id is not None and n['request_id'] == request_id), None)
         if previous is not None:

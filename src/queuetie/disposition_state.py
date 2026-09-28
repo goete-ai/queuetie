@@ -79,7 +79,7 @@ def upgrade(tracker, journal):
     """Upgrade only when an actual decision/intent is authored, preserving evidence."""
     from .lifecycle_state import upgrade as upgrade_lifecycle
     state = upgrade_lifecycle(tracker, journal)
-    state['schema'] = 8
+    state['schema'] = max(8, state['schema'])
     state.setdefault('deferral_events', [])
     state.setdefault('notes', [])
     state.setdefault('planning_events', [])

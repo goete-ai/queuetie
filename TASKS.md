@@ -2472,7 +2472,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-25-02"></a>
 
-- [ ] **25.02 — Publish multi-sequence membership transfers as one validated generation**
+- [x] **25.02 — Publish multi-sequence membership transfers as one validated generation**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

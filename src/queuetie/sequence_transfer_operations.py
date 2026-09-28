@@ -1,0 +1,292 @@
+"""Internal ordinary sequence-transfer writer, review tokens and exact recovery.
+
+All membership edits publish in a single TASKS replacement. State and generated
+views retain the established per-file durable replacement model, not rollback.
+Public command/API adapters and associated lifecycle actions belong to 25.03–05.
+"""
+from __future__ import annotations
+
+from copy import deepcopy
+from datetime import datetime, timezone
+from pathlib import Path
+import uuid
+
+from .completion_state import digest
+from .config import Config
+from .errors import TaskError, require
+from .lifecycle import _apply
+from .operations import _json, _load, _policy, _publish, _updated
+from .sequence_transfers import _propose, affected_sequences, canonical_request, fail
+from .sequence_transfer_state import advance_epochs, hash_data, intent_digest, state_digest, upgrade
+from .storage import decode_json, snapshot, state_lock
+from .tracker import Tracker
+from .validation import validate_journal
+
+
+def _signature(tracker, request):
+    """Bind affected meaning, not unrelated notes or absolute filesystem paths.
+
+    Local epoch counters also reject managed away-and-back sequence edits, even
+    when the visible lists return. New incoming relationships expand the binding.
+    External edits that leave exactly the same bytes are inherently unobservable.
+    """
+    names = affected_sequences(request)
+    connected = set(request['targets'])
+    for name in names:
+        if name in tracker.sequences:
+            connected.update(tracker.sequences[name].items)
+    while True:
+        previous = set(connected)
+        for ident, edges in tracker.edges.items():
+            if ident in connected or connected.intersection(edges):
+                connected.add(ident)
+                connected.update(edges)
+        for ident in tuple(connected):
+            if ident in tracker.tasks:
+                connected.update(tracker.units[tracker.tasks[ident].key])
+        if previous == connected:
+            break
+    journal = validate_journal(tracker, tracker.file_bytes('done'))
+    epochs = tracker.state.get('sequence_epochs', {'sequences': {}, 'tasks': {}})
+    relevant_sequences = {name for name, seq in tracker.sequences.items() if connected.intersection(seq.items)} | names
+    current = tracker.state['current']
+    value = dict(
+        request=request, files=tracker.config.names,
+        config=tracker.config.raw.decode('utf-8') if tracker.config.raw is not None else None,
+        policy=tracker.optional_policy, order=[i for i in tracker.tasks if i in connected],
+        tasks={ident: dict(metadata=task.metadata, done=task.done,
+                           body=task.body if ident in request['targets'] else None)
+               for ident, task in tracker.tasks.items() if ident in connected},
+        edges={ident: edges for ident, edges in tracker.edges.items() if ident in connected},
+        sequences={name: (None if name not in tracker.sequences else
+                           dict(items=list(tracker.sequences[name].items),
+                                block=tracker.catalogue_text[tracker.sequences[name].start:tracker.sequences[name].end]
+                                if name in names else None)) for name in sorted(relevant_sequences)},
+        epochs={
+            'sequences': {name: epochs['sequences'].get(name, 0) for name in sorted(relevant_sequences)},
+            'tasks': {ident: epochs['tasks'].get(ident, 0) for ident in sorted(connected)}},
+        completion={ident: [(r.cycle, r.digest) for r in journal.by_task.get(ident, ())]
+                    for ident in sorted(connected)},
+        lifecycle=[e for e in tracker.state.get('lifecycle', []) if connected.intersection(e['tasks'])],
+        planning=[e for e in tracker.state.get('planning_events', []) if connected.intersection(e['targets'])],
+        selection=deepcopy(current) if current and current['task'] in connected else None,
+        selections=[e for e in tracker.state['selections'] if e['task'] in connected],
+        deferrals={i: e for i, e in tracker.state['deferrals'].items() if i in connected},
+        deferral_events=[e for e in tracker.state.get('deferral_events', []) if e['task'] in connected])
+    return hash_data(value)
+
+
+def capture_revision(tracker, request):
+    """Capture an opaque, detached review token without reserving a write."""
+    request = canonical_request(tracker, request)
+    _propose(tracker, request)
+    return _signature(tracker, request)
+
+
+def _retry(tracker, request):
+    key = request['request_id']
+    if key is None:
+        return None
+    for row in [*tracker.state.get('notes', []), *tracker.state.get('planning_events', [])]:
+        if row['request_id'] == key:
+            fail('request_id_conflict', 'request ID belongs to a note or planning decision', request_id=key)
+    previous = next((e for e in tracker.state.get('sequence_transfers', []) if e['request_id'] == key), None)
+    if previous is None:
+        return None
+    if previous['request'] != request:
+        fail('request_id_conflict', request_id=key)
+    if _signature(tracker, request) != previous['post_revision']:
+        fail('stale_retry', 'transfer retry crosses a later affected generation or execution/decision history',
+             request_id=key, operation_id=previous['operation_id'])
+    return previous
+
+
+def _report(proposal, *, revision=None, dry_run=False, event=None, already=False, recovered=False):
+    report = {key: deepcopy(value) for key, value in proposal.items() if key not in {'tracker', 'catalogue', 'edits'}}
+    report.update(operation='sequence_transfer', result='ok' if report['can_apply'] else 'needs-decisions',
+                  tasks=list(proposal['targets']), dry_run=dry_run,
+                  changed=proposal['changed'] and not already, already_applied=already,
+                  recovered=recovered, completion_evidence=False, done_preserved=True,
+                  revision=revision, operation_id=event['operation_id'] if event is not None else None,
+                  event=deepcopy(event) if event is not None and not dry_run else None,
+                  event_identity_reserved=False, revalidate_on_apply=True)
+    return report
+
+
+def _event_report(event, *, already=False, recovered=False, dry_run=False):
+    pairs = event['memberships']
+    proposal = dict(request=event['request'], targets=event['request']['targets'], memberships=pairs,
+                    sequences=event['sequences'], changed=True, can_apply=True,
+                    changed_targets=[i for i, pair in pairs.items() if pair['before'] != pair['after']],
+                    unchanged_targets=[i for i, pair in pairs.items() if pair['before'] == pair['after']])
+    return _report(proposal, revision=event['revision'], event=event, already=already,
+                   recovered=recovered, dry_run=dry_run)
+
+
+def _build(tracker, files, request, proposal, *, identity=None):
+    journal = validate_journal(tracker, files[tracker.config.done])
+    state = advance_epochs(upgrade(tracker, journal), tracker, proposal['tracker'])
+    updated = _updated(proposal['tracker'], state=state)
+    updated._files = {**files, updated.config.tasks: updated.catalogue_text.encode('utf-8')}
+    identity = identity or dict(operation_id=uuid.uuid4().hex,
+                                recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'), head=tracker.head)
+    event = dict(operation='sequence_transfer', **identity, request_id=request['request_id'],
+                 request=deepcopy(request), sequences=deepcopy(proposal['sequences']),
+                 memberships=deepcopy(proposal['memberships']),
+                 before_tasks=digest(tracker.catalogue_text.encode('utf-8')),
+                 after_tasks=digest(updated.catalogue_text.encode('utf-8')),
+                 revision=_signature(tracker, request), post_revision=_signature(updated, request),
+                 completion_evidence=False)
+    state['sequence_transfers'].append(event)
+    updated = _updated(updated, state=state)
+    validate_journal(updated, files[updated.config.done])
+    updated.markdown()
+    return updated, event
+
+
+def recover_transfer(root, *, requested=None, count=None, include_optional=False):
+    """Finish only the semantically reproduced intent under a held writer lock."""
+    root = Path(root).resolve()
+    config = Config.load(root)
+    files = snapshot(config.managed_paths())
+    if files[config.state] is None:
+        return None
+    state = decode_json(files[config.state], str(config.state))
+    receipt = state.get('pending_transfer') if isinstance(state, dict) else None
+    if receipt is None:
+        return None
+    require(files[config.tasks] is not None, 'missing catalogue during sequence-transfer recovery', code='conflict')
+    published = Tracker(root, config=config, policy=_policy(config, files), state=state,
+                        catalogue_text=files[config.tasks].decode('utf-8'), _allow_pending_transfer=True,
+                        include_optional=include_optional)
+    event, request = receipt['event'], receipt['event']['request']
+    if requested is not None and requested != request:
+        fail('recovery_pending', 'another sequence transfer is pending; run sync or retry its exact request')
+    require(config.names == receipt['files'], 'configured paths changed during sequence transfer', code='conflict')
+    actual_inputs = {str(p.relative_to(root)): digest(raw) for p, raw in files.items() if p != config.state}
+    task_path = config.names['tasks']
+    require(set(actual_inputs) == set(receipt['inputs']), 'configured input set changed during sequence transfer', code='conflict')
+    for name, expected in receipt['inputs'].items():
+        allowed = (expected, event['after_tasks']) if name == task_path else (expected,)
+        require(actual_inputs[name] in allowed, name + ' changed during sequence transfer; preserve the recorded inputs', code='conflict')
+    after = actual_inputs[task_path] == event['after_tasks']
+    before_text = _apply(published.catalogue_text, receipt['edits'], reverse=True) if after else published.catalogue_text
+    require(digest(before_text.encode('utf-8')) == event['before_tasks'] == receipt['inputs'][task_path],
+            'cannot reconstruct sequence-transfer input generation')
+    plain = deepcopy(state)
+    plain['pending_transfer'] = None
+    require(state_digest(plain) == receipt['state_sha256'], 'state changed during sequence transfer', code='conflict')
+    tracker = Tracker(root, config=config, policy=_policy(config, files), state=plain, catalogue_text=before_text,
+                      _head=event['head'], _today=published.today)
+    before_files = {**files, config.tasks: before_text.encode('utf-8')}
+    tracker._files = before_files
+    require(canonical_request(tracker, request) == request, 'transfer receipt has noncanonical bindings')
+    proposal = _propose(tracker, request)
+    require(proposal['can_apply'] and proposal['changed'] and proposal['edits'] == receipt['edits'],
+            'sequence-transfer receipt differs from the validated proposal')
+    identity = {key: event[key] for key in ('operation_id', 'recorded_at', 'head')}
+    updated, rebuilt = _build(tracker, before_files, request, proposal, identity=identity)
+    require(rebuilt == event, 'sequence-transfer event differs from the reproduced proposal')
+    _publish(updated, files, [(config.tasks, updated.catalogue_text), (config.state, _json(updated.state)),
+                             (config.todo, updated.markdown(count))])
+    return updated, _event_report(event, recovered=True)
+
+
+def _canonical_review(tracker, raw, expected):
+    try:
+        return canonical_request(tracker, raw)
+    except TaskError as error:
+        if expected is not None and (error.code in {'unknown_identity', 'conflict'} or
+                                     error.details.get('reason') in {'invalid_source', 'duplicate_target', 'duplicate_action'}):
+            fail('stale_revision', 'reviewed target or container binding changed', publication='not-started')
+        raise
+
+
+def transfer_tasks(root, request, *, dry_run=False):
+    """Internal JSON-shaped ordinary transfer API. No public command is added.
+
+    `expected_revision` accepts the token returned by a dry run/capture_revision.
+    Exact keyed replay is checked before obsolete source assertions. A fresh true
+    no-op never locks, upgrades storage, appends a receipt, or repairs stale views.
+    """
+    require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
+    require(isinstance(request, dict), 'transfer requires a request object', code='invalid_arguments',
+            details={'reason': 'invalid_request'})
+    raw = deepcopy(request)
+    expected = raw.get('expected_revision')
+    root = Path(root).resolve()
+    captured = None
+    try:
+        captured, files = _load(root, read_only=True)
+    except TaskError as error:
+        if error.code != 'recovery_pending' or dry_run:
+            raise
+    if captured is not None:
+        from .disposition_state import validate_current
+        validate_current(captured, strict=True)
+        canonical = _canonical_review(captured, raw, expected)
+        previous = _retry(captured, canonical)
+        if previous is not None:
+            return captured, _event_report(previous, already=True, dry_run=dry_run)
+        revision = _signature(captured, canonical)
+        if expected is not None and revision != expected:
+            fail('stale_revision', publication='not-started')
+        proposal = _propose(captured, canonical)
+        if dry_run or not proposal['changed'] and proposal['can_apply']:
+            report = _report(proposal, revision=revision, dry_run=dry_run)
+            if not proposal['changed']:
+                report['files'] = []
+            if dry_run and proposal['can_apply'] and proposal['changed']:
+                from .preview import describe
+                updated = proposal['tracker']
+                preview = describe(captured, updated, [(updated.config.tasks, updated.catalogue_text),
+                                   (updated.config.todo, updated.markdown())],
+                                   operation='sequence_transfer', tasks=canonical['targets'])
+                # Preserve the explicit membership lists, not describe's broader
+                # presentation-oriented sequence records.
+                preview.pop('sequences', None)
+                report.update(preview)
+                if proposal['changed']:
+                    report['files'].insert(1, dict(path=captured.config.names['state'], changed=True))
+            return captured, report
+    with state_lock(root):
+        try:
+            tracker, files = _load(root)
+        except TaskError as error:
+            if error.code != 'recovery_pending':
+                raise
+            pending, _ = _load(root, allow_pending=True)
+            if pending.state.get('pending_transfer') is None:
+                fail('recovery_pending', 'another operation is pending; run sync or retry that operation')
+            canonical = canonical_request(pending, raw)
+            return recover_transfer(root, requested=canonical)
+        if captured is None:
+            # Another authorized process may have recovered while we waited.
+            canonical = _canonical_review(tracker, raw, expected)
+            previous = _retry(tracker, canonical)
+            if previous is not None:
+                return tracker, _event_report(previous, already=True)
+            fail('recovery_pending', 'pending operation changed while acquiring the writer lock; inspect and retry')
+        fresh = _canonical_review(tracker, raw, revision)
+        previous = _retry(tracker, fresh)
+        if previous is not None:
+            return tracker, _event_report(previous, already=True)
+        if fresh != canonical or _signature(tracker, fresh) != revision:
+            fail('stale_revision', publication='not-started')
+        proposal = _propose(tracker, fresh)
+        if not proposal['can_apply']:
+            fail('reconciliation_required', 'ordinary transfer requires separately implemented associated actions',
+                 required_actions=proposal['required_actions'], missing_actions=proposal['missing_actions'],
+                 unexpected_actions=proposal['unexpected_actions'], unsupported_actions=proposal['unsupported_actions'],
+                 publication='not-started')
+        updated, event = _build(tracker, files, fresh, proposal)
+        state = upgrade(tracker, validate_journal(tracker, files[tracker.config.done]))
+        receipt = dict(schema=1, event=event, edits=deepcopy(proposal['edits']),
+                       inputs={str(p.relative_to(root)): digest(raw) for p, raw in files.items() if p != tracker.config.state},
+                       files=dict(tracker.config.names), state_sha256=state_digest(state))
+        receipt['intent_sha256'] = intent_digest(receipt)
+        state['pending_transfer'] = receipt
+        _publish(updated, files, [(tracker.config.state, _json(state))])
+        result, report = recover_transfer(root, requested=fresh)
+        report['recovered'] = False
+        return result, report

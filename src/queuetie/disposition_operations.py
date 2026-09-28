@@ -155,6 +155,9 @@ def _retry(tracker, journal, request):
     key = request['request_id']
     if key is None:
         return None
+    require(not any(e['request_id'] == key for e in tracker.state.get('sequence_transfers', [])),
+            'request ID is already reserved by a sequence transfer', code='conflict',
+            details={'reason': 'request_id_conflict'})
     require(not any(n.get('request_id') == key for n in tracker.state.get('notes', [])),
             'request ID is already reserved by a note', code='conflict', details={'reason': 'stale_retry'})
     event = next((e for e in tracker.state.get('planning_events', []) if e['request_id'] == key), None)
@@ -228,6 +231,8 @@ def _build(tracker, files, request, proposal, *, identity=None):
     staged = Tracker(tracker.root, config=tracker.config, policy=(tracker.optional_policy, tracker.policy_bytes),
                      state=state, catalogue_text=catalogue, include_optional=request['include_optional'],
                      _head=identity['head'], _today=tracker.today, _skip_planning_history=True)
+    from .sequence_transfer_state import advance_epochs
+    state = advance_epochs(state, tracker, staged)
     event = dict(operation='planning', kind=proposal['kind'], operation_id=identity['operation_id'],
                  request_id=request['request_id'], recorded_at=identity['recorded_at'], head=identity['head'],
                  targets=list(request['targets']), changes=deepcopy(proposal['changes']), reason=proposal['reason'],

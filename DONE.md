@@ -2477,3 +2477,51 @@ This completes the 25.01 specification and executable examples only. Production 
 This message records passing source acceptance before native task completion. Strict post-completion checks, final preservation review, ZIP construction and fresh-extraction verification follow with their actual receipts. The external archive proof identifies the immutable final ZIP and does not claim another complete suite execution.
 <!-- /task-completion: 25.01 cycle=50aade58f0fc410e8b145c3426edb249 e7e99890c4decdd6a646fb9d6e52aeae9dc07d7d410626502860f4a4aebea0b1 -->
 
+<a id="todo-25-02"></a>
+## 25.02 — Publish multi-sequence membership transfers as one validated generation
+
+### Completion recorded 2026-09-28T01:50:33+00:00
+
+Canonical task: [25.02](TASKS.md#todo-25-02). Recorded without Git history.
+
+<!-- task-completion: 25.02 cycle=beaeeb36e6dd464fa7b81c6b9b72cd41 cc03e0f3fa98fe7ffcb352c93ccb10c12042f7bf3a5eac092d289ec1a714d271 -->
+Implemented the ordinary atomic sequence-transfer publication engine for 25.02.
+
+The internal proposal and writer validate exact canonical identities and source
+positions, remove the full ordered batch before insertion, and publish one
+localized TASKS generation. They preserve task definitions, IDs, unrelated
+sequence prose, CRLF/Unicode, modes, completion evidence and independent history.
+Bound previews, exact keyed retries, true no-ops, lazy schema-9 administrative
+receipts, durable pending intent, and explicit synchronization recovery are
+covered by source, launcher and installed-wheel workflows. The schema-9 legacy
+append path publishes the new catalogue identity before its epoch references;
+all of its interruption boundaries retain readable authority.
+
+The fresh final complete regression passed **3,095 tests across 167 modules**:
+2,976 inherited tests and 119 new cases. There were zero failures, errors, skips,
+expected failures or unexpected successes. Exact case accounting, unchanged
+source inputs, all module log/process receipts and the inherited planning
+foundation contract map were independently verified. The focused transfer suite
+also passed **248/248** (129 retained specification cases plus 119 new cases).
+
+Evidence:
+- [Complete fresh suite](verification/task-25.02/full-suite-final/report.json)
+- [Full-run process receipt](verification/task-25.02/full-suite-final-process.json)
+- [Independent source and foundation evidence checks](verification/task-25.02/foundations-current.json)
+- [Focused transfer results](verification/task-25.02/transfer-qualified.json)
+- [Implementation guide](docs/SEQUENCE-TRANSFER-ENGINE.md)
+- [Development and environment record](verification/task-25.02/README.md)
+
+The earlier interrupted full attempt and failed development attempts are retained
+as failures, not spliced into the successful final run. The final run used a clean
+locally provisioned CPython 3.13.5 environment, Linux x86-64 and Bash 5.2.37, with
+package-index access disabled, working inherited offline guards, all capabilities
+dropped and actual filesystem permission-denial controls. No inherited test,
+fixture or earlier verification record was weakened or rewritten.
+
+This completes only 25.02. Detailed gate/graph actions, lifecycle composition,
+public transfer commands, later transfer qualification and G25.1 remain assigned
+to their subsequent tasks. No provider is invoked by a transfer. Package version
+remains 0.20.1; other platform and release gates are not claimed from this run.
+<!-- /task-completion: 25.02 cycle=beaeeb36e6dd464fa7b81c6b9b72cd41 cc03e0f3fa98fe7ffcb352c93ccb10c12042f7bf3a5eac092d289ec1a714d271 -->
+

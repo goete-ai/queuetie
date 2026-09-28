@@ -17,13 +17,13 @@
     },
     "CHANGELOG.md": {
       "mode": 420,
-      "sha256": "83bed46b42c998780906560b86c24930e59fd15e15894afe7cc77ca3b511d44d",
-      "size": 68826
+      "sha256": "84d7ea995e32147a8b8088ba8189813a815dc6a7d3480b86f3493c17ad3f4075",
+      "size": 69779
     },
     "DONE.md": {
       "mode": 420,
-      "sha256": "3f944ca8ae53ff8469dcdc3fe30bbd9ec53b13f86db47e81227ecb3de3fe2fa8",
-      "size": 304279
+      "sha256": "b15c54631a6a5747942975cd042d8a170dc63add7822555b72adb04b481be3b6",
+      "size": 307314
     },
     "MANIFEST.in": {
       "mode": 420,
@@ -32,18 +32,18 @@
     },
     "README.md": {
       "mode": 420,
-      "sha256": "dc0b693c2116455baa0d85c6e94a3d21fc7b8f4b3d6c576934eadcbcfdd83d9a",
-      "size": 53986
+      "sha256": "63fe0933e300b15b5301855213668f101d4d43c28321c50c997331258fe14309",
+      "size": 54348
     },
     "TASKS.md": {
       "mode": 420,
-      "sha256": "7607a17ca9f855ec143b16c6de6d5dfb6863c078945601924e34509b964541b8",
+      "sha256": "149b6ced93c7a7c769b604e6fe6435e3152d70973384cc4abd1d3388302f62e3",
       "size": 227740
     },
     "TODO.md": {
       "mode": 420,
-      "sha256": "cfb031f663801339aaf7f35854681288f78c2229ceeb878870228685f39e29cf",
-      "size": 10806
+      "sha256": "08321901f2fd5fd8739ac5811fdcb737b1de28bca496c5275a2e3ef0e2bce008",
+      "size": 10699
     },
     "ci/platforms.json": {
       "mode": 420,
@@ -52,8 +52,8 @@
     },
     "docs/ARCHITECTURE.md": {
       "mode": 420,
-      "sha256": "71dece33439726df825a70b5cfb69424739c281b6116bdbc44833e6995f4a3da",
-      "size": 46678
+      "sha256": "dddb8d1c923b77b1e28286fa41401914e34b69247ca74ab83d489871cff23fbe",
+      "size": 47337
     },
     "docs/BACKLOG.md": {
       "mode": 420,
@@ -415,10 +415,15 @@
       "sha256": "7cb721eece40e0ef2957d4196f291826be1bfc3b8f1bc52f723281b3c860cb94",
       "size": 5871
     },
+    "docs/SEQUENCE-TRANSFER-ENGINE.md": {
+      "mode": 420,
+      "sha256": "8e8027d1abda7d00b9a7428bd1d4f8058cb800fac235b61d832416169dc4f934",
+      "size": 10037
+    },
     "docs/SEQUENCE-TRANSFERS.md": {
       "mode": 420,
-      "sha256": "d94d69e0efc99528c65ca2ee72b6a5c1218687476522750f37a6cd2071c502fb",
-      "size": 28930
+      "sha256": "301827834c392b4b0515bae7674fcc9651431ddfc46b4ae288ab4e5fdff7df76",
+      "size": 29268
     },
     "docs/SEQUENCES.md": {
       "mode": 420,
@@ -677,13 +682,13 @@
     },
     "src/queuetie/disposition_operations.py": {
       "mode": 420,
-      "sha256": "1e5852e1b8dd9eef4314eb241dacaaae52c9c3876174519335ec43ea733396a8",
-      "size": 23700
+      "sha256": "4c50dcc0164c7c3551ae0080ad192f27d1b35c563df836c5a7f2bfb91ee790ea",
+      "size": 24046
     },
     "src/queuetie/disposition_state.py": {
       "mode": 420,
-      "sha256": "374902de69bee5f3a84d794c821644aef7469c53c9819e4c7b66b324e9a5718c",
-      "size": 32599
+      "sha256": "954ad678d547540330bac5d638bb0a637b5ae46e818d864ab2e346f0bc29878d",
+      "size": 32621
     },
     "src/queuetie/disposition_transitions.py": {
       "mode": 420,
@@ -802,13 +807,13 @@
     },
     "src/queuetie/notes.py": {
       "mode": 420,
-      "sha256": "bb54df6f775990f2d1f729f73f489836510c11dcef3c61fb6756bdc6dbe9d85b",
-      "size": 10934
+      "sha256": "e43aa00038b86a7b698c382e708fd0641227f8d25bbb44487827c864977ef7e8",
+      "size": 11265
     },
     "src/queuetie/operations.py": {
       "mode": 420,
-      "sha256": "3cad81ad8ed69f6fdb8b2b6841daa890335b611ecc2adfc3491cdc3d9188c0ec",
-      "size": 36296
+      "sha256": "1df7140721363aa1cb4532bd6cc76d6ddc318ff98ac13721b726cbbec53c79ce",
+      "size": 37097
     },
     "src/queuetie/planning.py": {
       "mode": 420,
@@ -987,8 +992,23 @@
     },
     "src/queuetie/sequence_ops.py": {
       "mode": 420,
-      "sha256": "317b8ad41b55f57b8ed15f974ff4f32e3b1fbdad0a28c96b357af739dd99aa75",
-      "size": 6138
+      "sha256": "658d05d68ed56320178fae376e01254fdff91171f930e9d1fdc7082a5f0fb7a7",
+      "size": 6385
+    },
+    "src/queuetie/sequence_transfer_operations.py": {
+      "mode": 420,
+      "sha256": "3da6f09486e0ca72f40e02a9fa84b45085c8c7765be50535b28300d9daca0e81",
+      "size": 17188
+    },
+    "src/queuetie/sequence_transfer_state.py": {
+      "mode": 420,
+      "sha256": "7c439706fe1e66a66ac76114b2165f7dca5a0b9a02eb54f627a4c3cf0f1996c1",
+      "size": 11216
+    },
+    "src/queuetie/sequence_transfers.py": {
+      "mode": 420,
+      "sha256": "d71959fb72f42e213f7f56a884cb5cf7d4e775741a095acb9ae21ebf5ed87159",
+      "size": 14876
     },
     "src/queuetie/sequences.py": {
       "mode": 420,
@@ -1037,18 +1057,18 @@
     },
     "src/queuetie/tracker.py": {
       "mode": 420,
-      "sha256": "72d37c9ffc60c04ae4c0e23be942d24359e2a0d05311d06df5c8e79ef2d8599e",
-      "size": 28042
+      "sha256": "79429a72260d70c4b01e3e8681c9866061fff35b2e44d7338f8243338981aa17",
+      "size": 28609
     },
     "src/queuetie/validation.py": {
       "mode": 420,
-      "sha256": "43acee0e624fb309ea81eb11ce1498eab7c385ddae8993a71729c2b84b52dc2e",
-      "size": 5434
+      "sha256": "a592ec1656cc0d513014950be4aba0480aae20ab2342d72a3877f14c5d9e6cce",
+      "size": 5446
     },
     "src/queuetie/views.py": {
       "mode": 420,
-      "sha256": "892c0a5f7b21e39ffadab9f03c828803c6c814065fd5b885c5e01c4b814db434",
-      "size": 12075
+      "sha256": "e5e37b83443945e93d5692e69d357547b5c1f6224207fdd5176ae24174b0dba8",
+      "size": 12087
     },
     "task-policy.json": {
       "mode": 420,
@@ -1057,8 +1077,8 @@
     },
     "task-state.json": {
       "mode": 420,
-      "sha256": "80babe9f883a4080b20cd03f131bd52e6db71c12fede10865caeeb748db1c38e",
-      "size": 101290
+      "sha256": "9243407e04dc2e7648f199f8a4908f164b396677175781ce72606930ecefafb7",
+      "size": 104787
     },
     "tests/batch_scenario.py": {
       "mode": 420,
@@ -1579,6 +1599,16 @@
       "mode": 420,
       "sha256": "f93a7edf64e7b2cf06ff785d6fa233ebc8647dc563e10d532c575dac82f32a83",
       "size": 23324
+    },
+    "tests/sequence_transfer_scenario.py": {
+      "mode": 420,
+      "sha256": "6cf45024b4b189b630e3f38fa73fb1df2f81b032c11c5c2d3b0b16be22892543",
+      "size": 4505
+    },
+    "tests/sequence_transfer_support.py": {
+      "mode": 420,
+      "sha256": "effe1464e9ff0a5cc233653bfc8da85b16653f9003ecc2b0cfdfa1790ac48924",
+      "size": 2435
     },
     "tests/socket_fixture.py": {
       "mode": 420,
@@ -2345,10 +2375,35 @@
       "sha256": "5176663409da1bb4f004ef853841541b3f3795e8495c7603a2c6dc27f8538ab0",
       "size": 11868
     },
+    "tests/test_sequence_transfer_barriers.py": {
+      "mode": 420,
+      "sha256": "1d8eb9952e90a85b3ff2a0efb6f6dc0a6ad052d6e259e93ae6934bddeb2ce495",
+      "size": 7156
+    },
     "tests/test_sequence_transfer_contract.py": {
       "mode": 420,
       "sha256": "a5ebe978eacf7880aff471d6b5b31902bc3292515346fc356b90e4ddbf69014f",
       "size": 20651
+    },
+    "tests/test_sequence_transfer_engine.py": {
+      "mode": 420,
+      "sha256": "b8f9e2291671fb6dfe9efe70ae829df719fa33fa673b872321a2f64b8ee4ffda",
+      "size": 20886
+    },
+    "tests/test_sequence_transfer_inputs.py": {
+      "mode": 420,
+      "sha256": "2022f21bfb5b9f1494b367ebaa4c8c36f303b5b445646e569dda92f292f0ba0f",
+      "size": 6923
+    },
+    "tests/test_sequence_transfer_integration.py": {
+      "mode": 420,
+      "sha256": "1d1e9aabd9f0b03213c29cc5d059b6944e7fcfc4bb413fb5b35170051166a393",
+      "size": 5066
+    },
+    "tests/test_sequence_transfer_publication.py": {
+      "mode": 420,
+      "sha256": "05f0fe657b5ff8554a4f8acfacc0cfbbea432b7f0c96162dc06e622747e7fd2c",
+      "size": 13541
     },
     "tests/test_sequences.py": {
       "mode": 420,
@@ -40754,6 +40809,3106 @@
       "mode": 420,
       "sha256": "6fd2d424946f35b5f4f25da2828a11ce4b0faf0f7735ad83f8993b24f78271ed",
       "size": 21382
+    },
+    "verification/task-25.02/README.md": {
+      "mode": 420,
+      "sha256": "ff619fe4267c30c78822f98dae9985471610c92b2a2d6c6ee93651a1054aeee3",
+      "size": 8285
+    },
+    "verification/task-25.02/barriers-first.json": {
+      "mode": 384,
+      "sha256": "50b32e1bee5c64d555ddd2a87780d43488f3fd13cb3f4892034bda227f6fbdc8",
+      "size": 2685
+    },
+    "verification/task-25.02/barriers-first.log": {
+      "mode": 420,
+      "sha256": "7f0936418f6f839be5eaceeb5fa078f3d300437a17515d57bb0741e94e88d742",
+      "size": 2922
+    },
+    "verification/task-25.02/check-after-completion-process.json": {
+      "mode": 420,
+      "sha256": "ffb23a0911bb4abdab1949c02c600441507b1c5edd70fb79c53f4995004d0737",
+      "size": 626
+    },
+    "verification/task-25.02/check-after-completion.json": {
+      "mode": 420,
+      "sha256": "cebbe4449411685028ac82edadd977e3bc1d0c4b9a183dec9b65baf9190bebe0",
+      "size": 136582
+    },
+    "verification/task-25.02/check-after-completion.stderr": {
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "verification/task-25.02/check-after-completion.stdout": {
+      "mode": 420,
+      "sha256": "cebbe4449411685028ac82edadd977e3bc1d0c4b9a183dec9b65baf9190bebe0",
+      "size": 136582
+    },
+    "verification/task-25.02/check-before-completion-process.json": {
+      "mode": 420,
+      "sha256": "b508ae091ddfb97366d32dadd72c83747abc07e3b9e14460234001ce4c7ca2db",
+      "size": 627
+    },
+    "verification/task-25.02/check-before-completion.json": {
+      "mode": 420,
+      "sha256": "b9f8f4f81145d140b340115b4ab9950146c07e649bca7f644a653d9076b3acda",
+      "size": 136584
+    },
+    "verification/task-25.02/check-before-completion.stderr": {
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "verification/task-25.02/check-before-completion.stdout": {
+      "mode": 420,
+      "sha256": "b9f8f4f81145d140b340115b4ab9950146c07e649bca7f644a653d9076b3acda",
+      "size": 136584
+    },
+    "verification/task-25.02/check-before-final-full.json": {
+      "mode": 420,
+      "sha256": "03af2d202668492eb950bacaf00cb5d3f66507b49c6a989494e3fc9f3ddb6370",
+      "size": 79263
+    },
+    "verification/task-25.02/check-before-full.json": {
+      "mode": 420,
+      "sha256": "40e8f88615161fb10dac11b01cd91efe96cb732fa35649e1733990754dc69dd2",
+      "size": 340
+    },
+    "verification/task-25.02/completion-preview-process.json": {
+      "mode": 420,
+      "sha256": "55ab3c2f23632dac1164fdce4dd57b011a1237a94216934c41c8b913096e805c",
+      "size": 621
+    },
+    "verification/task-25.02/completion-preview.json": {
+      "mode": 420,
+      "sha256": "09d0c32e4da14e3fa12eeca9dd2f6dfc29dd33d2814b0db0a333bc5ff3fbeb86",
+      "size": 4287
+    },
+    "verification/task-25.02/completion-preview.stderr": {
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "verification/task-25.02/completion-preview.stdout": {
+      "mode": 420,
+      "sha256": "f8f4f64e2c48e93049d600f7d7384f34585633b80318d38139c587f75a2858c7",
+      "size": 4293
+    },
+    "verification/task-25.02/completion-process.json": {
+      "mode": 420,
+      "sha256": "7de1672b8360a215bd3a8063799ef0a7414f63a24b981172dc56ee6a2527e74c",
+      "size": 589
+    },
+    "verification/task-25.02/completion.json": {
+      "mode": 420,
+      "sha256": "fc44e17a87f8264f2e69cd6ac1423ee1ee7d74b3e5df872d434cd0ce3244e451",
+      "size": 200
+    },
+    "verification/task-25.02/completion.md": {
+      "mode": 420,
+      "sha256": "cc03e0f3fa98fe7ffcb352c93ccb10c12042f7bf3a5eac092d289ec1a714d271",
+      "size": 2523
+    },
+    "verification/task-25.02/completion.stderr": {
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "verification/task-25.02/completion.stdout": {
+      "mode": 420,
+      "sha256": "fc44e17a87f8264f2e69cd6ac1423ee1ee7d74b3e5df872d434cd0ce3244e451",
+      "size": 200
+    },
+    "verification/task-25.02/context-before.json": {
+      "mode": 420,
+      "sha256": "5c64937bb543f69fe9d505ef9ebab4299021fa82a956612e5bf9a63e69a4efb6",
+      "size": 9248
+    },
+    "verification/task-25.02/engine-first.json": {
+      "mode": 384,
+      "sha256": "ab66bf558fec69f7edd6c898023715c4ba3576dd150c90141c2e7a6877f7d683",
+      "size": 6696
+    },
+    "verification/task-25.02/engine-first.log": {
+      "mode": 420,
+      "sha256": "55a620138bf8ef99e7f0cc66ec18471e37a66559e99763ff3b2da82be22d4354",
+      "size": 7235
+    },
+    "verification/task-25.02/engine-inputs.json": {
+      "mode": 384,
+      "sha256": "72be9172a8b91f2d4c55ad7ca698a49a498715bc5d2f6d164280e312027b4edc",
+      "size": 11729
+    },
+    "verification/task-25.02/engine-inputs.log": {
+      "mode": 420,
+      "sha256": "34fe736dbcfad75b6e3b3c62f4ffd0838da8beb83601848d8f03dc2dba11775f",
+      "size": 10740
+    },
+    "verification/task-25.02/foundations-after-completion-process.json": {
+      "mode": 384,
+      "sha256": "d3b6d1f3ea32c89a514ec1259e9a7d249583fc379371071158ff4c001ca6e790",
+      "size": 1666
+    },
+    "verification/task-25.02/foundations-after-completion-process.log": {
+      "mode": 384,
+      "sha256": "92fddb172e0250863e1e2df07455ed0254db9f523ae0f21496a59dd40db0a0ad",
+      "size": 47963
+    },
+    "verification/task-25.02/foundations-after-completion.json": {
+      "mode": 420,
+      "sha256": "92fddb172e0250863e1e2df07455ed0254db9f523ae0f21496a59dd40db0a0ad",
+      "size": 47963
+    },
+    "verification/task-25.02/foundations-current-process.json": {
+      "mode": 384,
+      "sha256": "adb6e2b0a8e288e49a9a82f41df85c4bf684cb12d8b249ccae6e9e498513c68d",
+      "size": 1616
+    },
+    "verification/task-25.02/foundations-current-process.log": {
+      "mode": 384,
+      "sha256": "f4de5241694f6ebbf2e9e84efbd94edd19de0e850d98290052488669dbbe7cf7",
+      "size": 47883
+    },
+    "verification/task-25.02/foundations-current.json": {
+      "mode": 420,
+      "sha256": "f4de5241694f6ebbf2e9e84efbd94edd19de0e850d98290052488669dbbe7cf7",
+      "size": 47883
+    },
+    "verification/task-25.02/full-suite-final-process.json": {
+      "mode": 384,
+      "sha256": "910ae34fad19b497ec1ba41d1b443b68a5db13fd43a7e0454529b5fa0703a0dc",
+      "size": 1500
+    },
+    "verification/task-25.02/full-suite-final-process.log": {
+      "mode": 384,
+      "sha256": "8566a7d3256075a91f40c0b1c4af33372aa1ef0ee274cc6c990bfdf90ce4f813",
+      "size": 43294
+    },
+    "verification/task-25.02/full-suite-final/plan.json": {
+      "mode": 384,
+      "sha256": "3cec7f0ef4e0cbc8194729b71828f1e7434373093417913eab9cd1e50d498d0f",
+      "size": 358544
+    },
+    "verification/task-25.02/full-suite-final/qualified-inputs.json": {
+      "mode": 384,
+      "sha256": "ae2bb8c3e5babe6b91cf9fa27cc3c2172709ae70efdfdc766f49f73802f73e5a",
+      "size": 79068
+    },
+    "verification/task-25.02/full-suite-final/report.json": {
+      "mode": 384,
+      "sha256": "2cd293b4bc17475da278f3dea4addbe406a8a01110b04afdd8e5a90b8328f80c",
+      "size": 628612
+    },
+    "verification/task-25.02/full-suite-final/test_allocation-process.json": {
+      "mode": 384,
+      "sha256": "e805b3536502f3dadc665742bf7c3dab4ec0c610e560a4fd772939d125bcfb6c",
+      "size": 728
+    },
+    "verification/task-25.02/full-suite-final/test_allocation.json": {
+      "mode": 384,
+      "sha256": "e34eb854c287a5abcb0e92049ea73ee602b1ecd14193905f886d44e102a66167",
+      "size": 2525
+    },
+    "verification/task-25.02/full-suite-final/test_allocation.log": {
+      "mode": 384,
+      "sha256": "9bf3982332f3670d5e277c5e497d7c9dcdfb536cb8c528379e2814c3b6f16380",
+      "size": 2209
+    },
+    "verification/task-25.02/full-suite-final/test_authoring-process.json": {
+      "mode": 384,
+      "sha256": "4c464c21c62d0ff044b5367f5bcd9b5f5bf8db46f9462f480e0f471f4de0a1b9",
+      "size": 724
+    },
+    "verification/task-25.02/full-suite-final/test_authoring.json": {
+      "mode": 384,
+      "sha256": "01e4e74d3b7788e1438f1ac349adfb58adaf7c4268812a64600713521a7460dc",
+      "size": 5160
+    },
+    "verification/task-25.02/full-suite-final/test_authoring.log": {
+      "mode": 384,
+      "sha256": "6317958a06d25c7c87e32b116d9873617c89db52f1faa3736b80ed9939d3e142",
+      "size": 5186
+    },
+    "verification/task-25.02/full-suite-final/test_backlog-process.json": {
+      "mode": 384,
+      "sha256": "51f091ba1ec3fd0183230a2068468ad036bb5a0a10c7b6cec7fd96713501da7b",
+      "size": 713
+    },
+    "verification/task-25.02/full-suite-final/test_backlog.json": {
+      "mode": 384,
+      "sha256": "b624b258fba217d5b780dca3d572b590c95ccad0fa5ecc78337a61ef8765e89b",
+      "size": 956
+    },
+    "verification/task-25.02/full-suite-final/test_backlog.log": {
+      "mode": 384,
+      "sha256": "2c3de004276baaf728ba6ad1054559b9d568815ed48aaadbae206d3871033c03",
+      "size": 536
+    },
+    "verification/task-25.02/full-suite-final/test_batch_edits-process.json": {
+      "mode": 384,
+      "sha256": "d18023b27999f5c7e11c9c0241992890bb9d812b94566f7ef2cad9aa42a0cbf7",
+      "size": 728
+    },
+    "verification/task-25.02/full-suite-final/test_batch_edits.json": {
+      "mode": 384,
+      "sha256": "7110885fadf7d3f5b27c7bb41cb32ccdb9eed3c793ae7346a2a0190a7adc8913",
+      "size": 4908
+    },
+    "verification/task-25.02/full-suite-final/test_batch_edits.log": {
+      "mode": 384,
+      "sha256": "75d4c448680b494f149b67c9a74d510d02b08b79b0467cda7f31507d62e1f999",
+      "size": 5008
+    },
+    "verification/task-25.02/full-suite-final/test_batch_integration-process.json": {
+      "mode": 384,
+      "sha256": "8875b5dde1b9e903c3c32d161160c4265fe678915c2e65a0ddc50a7dfc6c7993",
+      "size": 757
+    },
+    "verification/task-25.02/full-suite-final/test_batch_integration.json": {
+      "mode": 384,
+      "sha256": "4e77b8f0fa747c83c19e77fa1cd8f6f5712b42531202016d1cc0eb084c6d8701",
+      "size": 737
+    },
+    "verification/task-25.02/full-suite-final/test_batch_integration.log": {
+      "mode": 384,
+      "sha256": "1eb6fa94f649676e609d259d86946386c18d4fb726878aa0e1285770ace1c27d",
+      "size": 308
+    },
+    "verification/task-25.02/full-suite-final/test_bundles-process.json": {
+      "mode": 384,
+      "sha256": "40b19ddd6d180971669d4638abf7bedf9e2b03a73231e0f3f06681d3322f5f22",
+      "size": 713
+    },
+    "verification/task-25.02/full-suite-final/test_bundles.json": {
+      "mode": 384,
+      "sha256": "d36109afbe3e7834772cd4f4ae5f0e70b79b68bae520ae558c2945d43567ab86",
+      "size": 2370
+    },
+    "verification/task-25.02/full-suite-final/test_bundles.log": {
+      "mode": 384,
+      "sha256": "cc85aa73eb73be054e6d637ccc008ab871115d12f3a38313c12e34fae222a5f7",
+      "size": 1988
+    },
+    "verification/task-25.02/full-suite-final/test_capture-process.json": {
+      "mode": 384,
+      "sha256": "ddea1dad594008959dc4c7da6ca7739d5cf9b30e6a2bdfd03f5521ca18f220f3",
+      "size": 713
+    },
+    "verification/task-25.02/full-suite-final/test_capture.json": {
+      "mode": 384,
+      "sha256": "a0c19ae639848ef8cf73be52bad859ca747f81ae0883722cf402ec0b12f64594",
+      "size": 1773
+    },
+    "verification/task-25.02/full-suite-final/test_capture.log": {
+      "mode": 384,
+      "sha256": "6283a0a1ba8c801917807e794ddedc82e56f47dcea29c4d7a926c7b3f0fcff62",
+      "size": 1420
+    },
+    "verification/task-25.02/full-suite-final/test_capture_integration-process.json": {
+      "mode": 384,
+      "sha256": "d15bf0e066790c76b2abbc4bd3dad1003095c7119d8db6ffe21b5a7e69e37ade",
+      "size": 761
+    },
+    "verification/task-25.02/full-suite-final/test_capture_integration.json": {
+      "mode": 384,
+      "sha256": "12f4479c304d2bffe9fcda56e1d33011bc7a1b2885c565238820f03814ef3734",
+      "size": 710
+    },
+    "verification/task-25.02/full-suite-final/test_capture_integration.log": {
+      "mode": 384,
+      "sha256": "fe23f07209885b068dc536c00641f3ae062f961b1b4b89771dcdccc20408f221",
+      "size": 246
+    },
+    "verification/task-25.02/full-suite-final/test_catalogue_snapshot-process.json": {
+      "mode": 384,
+      "sha256": "781cee2b1f8949e13348444349848a3c7290f2cf00e71f9b63d0853067d6804f",
+      "size": 756
+    },
+    "verification/task-25.02/full-suite-final/test_catalogue_snapshot.json": {
+      "mode": 384,
+      "sha256": "26fa837e63c055dd2f65e4e9a7ddfd563c91e2a001e54cfda48eeb6755ec1ad2",
+      "size": 1990
+    },
+    "verification/task-25.02/full-suite-final/test_catalogue_snapshot.log": {
+      "mode": 384,
+      "sha256": "7022b90610aff000829780325c3e5f97e292dd748b57048c5dfc873cb6772920",
+      "size": 1644
+    },
+    "verification/task-25.02/full-suite-final/test_codex_cli-process.json": {
+      "mode": 384,
+      "sha256": "b33e73c9dafbcbbc30d373a446cb91220026903040e74fbaf5255e54bf0a07c2",
+      "size": 725
+    },
+    "verification/task-25.02/full-suite-final/test_codex_cli.json": {
+      "mode": 384,
+      "sha256": "62722eb2867ac2902c62ad70c2f8a2a445d182bebd31113d3abd69b636ac40eb",
+      "size": 5894
+    },
+    "verification/task-25.02/full-suite-final/test_codex_cli.log": {
+      "mode": 384,
+      "sha256": "523c88edc667983d517fd34feb5eeedf5fb850c37c8ddcd395095f60b273c70c",
+      "size": 5868
+    },
+    "verification/task-25.02/full-suite-final/test_codex_grammar_contract-process.json": {
+      "mode": 384,
+      "sha256": "f7617d1ffc9b02456fbbb5ec84cb615aec21225dab77b7db4033c83fa9d1ba8d",
+      "size": 777
+    },
+    "verification/task-25.02/full-suite-final/test_codex_grammar_contract.json": {
+      "mode": 384,
+      "sha256": "6b034cf74ad4f70d7c587287a8d4823421522a8fe5ba26357e40608850f4a678",
+      "size": 8262
+    },
+    "verification/task-25.02/full-suite-final/test_codex_grammar_contract.log": {
+      "mode": 384,
+      "sha256": "ed989d4d078ff8504ae676cf2b8041f6a3e84cd5229fc0acd84574162b87eae9",
+      "size": 8604
+    },
+    "verification/task-25.02/full-suite-final/test_codex_provider-process.json": {
+      "mode": 384,
+      "sha256": "7f0dda9168b496be53a51a1b2c699079d14cf0015c3192a82cc50fbbd78c785a",
+      "size": 741
+    },
+    "verification/task-25.02/full-suite-final/test_codex_provider.json": {
+      "mode": 384,
+      "sha256": "9b90f7ad2c37f46324cfd0684b39d885fc949419f092a60d84cb48ecbb7626d9",
+      "size": 4794
+    },
+    "verification/task-25.02/full-suite-final/test_codex_provider.log": {
+      "mode": 384,
+      "sha256": "813b3086410a7bc19043a98f67d3cad8155d0058f4672a3d665174e2f1b22035",
+      "size": 4703
+    },
+    "verification/task-25.02/full-suite-final/test_codex_provider_integration-process.json": {
+      "mode": 384,
+      "sha256": "c76bd95be5483dfb3b06cfd7e3b1fe6538265fe71df7ca2c7559825223db1165",
+      "size": 792
+    },
+    "verification/task-25.02/full-suite-final/test_codex_provider_integration.json": {
+      "mode": 384,
+      "sha256": "51f17d3e7e9d76e59486415cc033dc6d1f5a434483dded36e990b8736a2a7879",
+      "size": 3617
+    },
+    "verification/task-25.02/full-suite-final/test_codex_provider_integration.log": {
+      "mode": 384,
+      "sha256": "136e223f4e0afbbbce580773d5242b2e964e766b53ec9e70c98b534c1cee0c1c",
+      "size": 3466
+    },
+    "verification/task-25.02/full-suite-final/test_commands-process.json": {
+      "mode": 384,
+      "sha256": "e3a285a81e825a3eb41541f3a7cb7b59b50f5d641f7286364c5a660dd44e17b6",
+      "size": 715
+    },
+    "verification/task-25.02/full-suite-final/test_commands.json": {
+      "mode": 384,
+      "sha256": "1ea5af472cec0e293d38365b84b442ee59f00ca72fb32a538ea9f8baae99612c",
+      "size": 3167
+    },
+    "verification/task-25.02/full-suite-final/test_commands.log": {
+      "mode": 384,
+      "sha256": "23d84433ac6f0d441c5ba08b7e52618410662701194436575fc0da257a567899",
+      "size": 3060
+    },
+    "verification/task-25.02/full-suite-final/test_comparison-process.json": {
+      "mode": 384,
+      "sha256": "0c67469aa43aeb21cdd181910f2e0b5c0fcbf903d18109a9a4c86a44d144a95e",
+      "size": 729
+    },
+    "verification/task-25.02/full-suite-final/test_comparison.json": {
+      "mode": 384,
+      "sha256": "cf55329c2f4a5e2da05864c90be70ed5685862fcf2e9d0c838d99728f0468bfe",
+      "size": 1893
+    },
+    "verification/task-25.02/full-suite-final/test_comparison.log": {
+      "mode": 384,
+      "sha256": "42972d367ccc3572435f355e28d208e76c84ccbf827e0ae33db3868c267d26bf",
+      "size": 1601
+    },
+    "verification/task-25.02/full-suite-final/test_completion_cycles-process.json": {
+      "mode": 384,
+      "sha256": "859cfdf40e27a9535a612c0dde9e36353168417afc606c58d6e9983766d4780e",
+      "size": 752
+    },
+    "verification/task-25.02/full-suite-final/test_completion_cycles.json": {
+      "mode": 384,
+      "sha256": "3b1a959114cc58706bbe2fe3ae5d10e66cd3c07cdb927420572c7561e8638909",
+      "size": 2413
+    },
+    "verification/task-25.02/full-suite-final/test_completion_cycles.log": {
+      "mode": 384,
+      "sha256": "d27c6a4cc3725b0da0e08c2b9a3d0a89c1aff3866a8e639139a62426207e240f",
+      "size": 2087
+    },
+    "verification/task-25.02/full-suite-final/test_completion_recovery-process.json": {
+      "mode": 384,
+      "sha256": "f060c99c359922f3dcf30a4e74a079e134aa48fc95b9d9671751a48071edf908",
+      "size": 761
+    },
+    "verification/task-25.02/full-suite-final/test_completion_recovery.json": {
+      "mode": 384,
+      "sha256": "896726f5676494ad90a4d1bfab3102e2d0009c59f36214cf31674af9de0479c0",
+      "size": 2058
+    },
+    "verification/task-25.02/full-suite-final/test_completion_recovery.log": {
+      "mode": 384,
+      "sha256": "92212b7d179e56340da836290a85fbb2bf7b0102d40518adc17d58603cf2e5d5",
+      "size": 1759
+    },
+    "verification/task-25.02/full-suite-final/test_config_admission-process.json": {
+      "mode": 384,
+      "sha256": "b82f7e0ca004f8aa0ca8222e582ef8600e5efcff970a3339d63e7f647e580e2a",
+      "size": 749
+    },
+    "verification/task-25.02/full-suite-final/test_config_admission.json": {
+      "mode": 384,
+      "sha256": "8e695b4006c2cd6a3882e2cee049a2d6b885491936a743a0f868e5bc37b9f8d9",
+      "size": 1536
+    },
+    "verification/task-25.02/full-suite-final/test_config_admission.log": {
+      "mode": 384,
+      "sha256": "26fc05996c2ce82fada5617f26c09076e914b0f69aacbbd736201064dd7d22bd",
+      "size": 1198
+    },
+    "verification/task-25.02/full-suite-final/test_context_isolation-process.json": {
+      "mode": 384,
+      "sha256": "010f792970976f2d2245ffaa14e412887a89fd2b7aee097c2dd68fa8c070dc01",
+      "size": 756
+    },
+    "verification/task-25.02/full-suite-final/test_context_isolation.json": {
+      "mode": 384,
+      "sha256": "b3620350b46eee0e706340a6abe9f7f7d79cfa6fdf1d2c506e2cb05aebc9d5ee",
+      "size": 1823
+    },
+    "verification/task-25.02/full-suite-final/test_context_isolation.log": {
+      "mode": 384,
+      "sha256": "f07b5659406b730883bedda61cb3aca55652095365a37052f6127b518e20ba1c",
+      "size": 1468
+    },
+    "verification/task-25.02/full-suite-final/test_contract-process.json": {
+      "mode": 384,
+      "sha256": "55615a02eaa11ba7032d3003eb441e281f0aecc5e0f132704312673b12bd663f",
+      "size": 721
+    },
+    "verification/task-25.02/full-suite-final/test_contract.json": {
+      "mode": 384,
+      "sha256": "54a89ee2a03fe5de88a6d36290bfe0005b1e67850849378394b1c71dd385b4e0",
+      "size": 3062
+    },
+    "verification/task-25.02/full-suite-final/test_contract.log": {
+      "mode": 384,
+      "sha256": "f308bd5004cc544d84f59d4ba50e8b1ed25cb60d2fece8277ac9dd4cc28a55ec",
+      "size": 2834
+    },
+    "verification/task-25.02/full-suite-final/test_date_deferrals-process.json": {
+      "mode": 384,
+      "sha256": "9c8f97d9daf0283dfc2ff98a2001eb76c0fcd1e7ea5027ee9687f13707237ad6",
+      "size": 741
+    },
+    "verification/task-25.02/full-suite-final/test_date_deferrals.json": {
+      "mode": 384,
+      "sha256": "0ab4fc901748a68a52a45275ad7890835ffbc2fd39a5403d17eb03f93ad3132e",
+      "size": 5301
+    },
+    "verification/task-25.02/full-suite-final/test_date_deferrals.log": {
+      "mode": 384,
+      "sha256": "a63aa845e294bf0202fa31b5b7ab06c1f5ff53a403502f7429c04ac7f4f84195",
+      "size": 5504
+    },
+    "verification/task-25.02/full-suite-final/test_date_waiting_integration-process.json": {
+      "mode": 384,
+      "sha256": "fd47dde2eb26b1fd741de0337e673f7bc3d91d455fc9a0f3203bfb51db33a466",
+      "size": 783
+    },
+    "verification/task-25.02/full-suite-final/test_date_waiting_integration.json": {
+      "mode": 384,
+      "sha256": "729596f8e2a1ae440c10c74434930b439f4d516a490a649b77fe24a8fd48a1f8",
+      "size": 889
+    },
+    "verification/task-25.02/full-suite-final/test_date_waiting_integration.log": {
+      "mode": 384,
+      "sha256": "154efe7ba0c31ec15d306c96865cf10d1aa2649abb70f6f51afe4672e0f2b95f",
+      "size": 431
+    },
+    "verification/task-25.02/full-suite-final/test_defaults-process.json": {
+      "mode": 384,
+      "sha256": "0f37d68a29e345d430ff492fcea2156200c9365270d56b31c702e6a60cbcc7ad",
+      "size": 717
+    },
+    "verification/task-25.02/full-suite-final/test_defaults.json": {
+      "mode": 384,
+      "sha256": "dafb89aa454550ebb3787f62e064ed7ba62bd886a36da253e2f392791e9dc57f",
+      "size": 2209
+    },
+    "verification/task-25.02/full-suite-final/test_defaults.log": {
+      "mode": 384,
+      "sha256": "9810196087284aa6687112ccde2b32e1980d288697c8931067222174146850a9",
+      "size": 1887
+    },
+    "verification/task-25.02/full-suite-final/test_deferrals-process.json": {
+      "mode": 384,
+      "sha256": "135ecf1edde0b197b5c8418778ede38f0efbe8a7b6f66885cc16cf2d36e42b51",
+      "size": 724
+    },
+    "verification/task-25.02/full-suite-final/test_deferrals.json": {
+      "mode": 384,
+      "sha256": "0ddcb7b29057a4c419b2c9679dd37134992bb2758997312d396beea597488990",
+      "size": 6262
+    },
+    "verification/task-25.02/full-suite-final/test_deferrals.log": {
+      "mode": 384,
+      "sha256": "495aca8f4d07cd67e3cef503661399153eab3039fe13e7f1a9417fcb2b16c9c4",
+      "size": 6573
+    },
+    "verification/task-25.02/full-suite-final/test_dependencies-process.json": {
+      "mode": 384,
+      "sha256": "6d529f17152bb2a5a731fc968cf2b31875aec7f8b9897cf06b8a8bf550a64394",
+      "size": 736
+    },
+    "verification/task-25.02/full-suite-final/test_dependencies.json": {
+      "mode": 384,
+      "sha256": "cab8bb0df1e2b99c6b41c8003ca69215b689371a1e4cae5c87e08e5a8f9f388f",
+      "size": 3443
+    },
+    "verification/task-25.02/full-suite-final/test_dependencies.log": {
+      "mode": 384,
+      "sha256": "a7b13242db6e091550f9f8c530d494cc684a0094df06a94af864e40cae604c3f",
+      "size": 3442
+    },
+    "verification/task-25.02/full-suite-final/test_discovery-process.json": {
+      "mode": 384,
+      "sha256": "28247b17d2dfd9fde74b00ea52f788b5394085d356d951fc805466262f72a98b",
+      "size": 724
+    },
+    "verification/task-25.02/full-suite-final/test_discovery.json": {
+      "mode": 384,
+      "sha256": "ba27c09a7f3c76fd15bb6c8a76ca1261e392b1991a2dab25f3c336ff26805553",
+      "size": 2775
+    },
+    "verification/task-25.02/full-suite-final/test_discovery.log": {
+      "mode": 384,
+      "sha256": "f6b7e5617b2a9bf9f07aaf619d649857866f20a0af218719a8f01d19f3b73b01",
+      "size": 2609
+    },
+    "verification/task-25.02/full-suite-final/test_discovery_integration-process.json": {
+      "mode": 384,
+      "sha256": "33afc4076dcbaca0d337e7b8d0a9fcd6356f38a070ebe94a9f8d647c4e215bb8",
+      "size": 769
+    },
+    "verification/task-25.02/full-suite-final/test_discovery_integration.json": {
+      "mode": 384,
+      "sha256": "6624680b7dd212c708c02e51eb9c4d52e0b98dfc13ef2ffa930bbcceb94d44ab",
+      "size": 746
+    },
+    "verification/task-25.02/full-suite-final/test_discovery_integration.log": {
+      "mode": 384,
+      "sha256": "3108d37b3c0534b21abb20a2474173b0480f4a78529a6833cdf77e81704f2b28",
+      "size": 310
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_authoring-process.json": {
+      "mode": 384,
+      "sha256": "15d1c116a4df6d4f3a826a0fca3d724542e2107bb0bacb3e14383f7a797d52d3",
+      "size": 772
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_authoring.json": {
+      "mode": 384,
+      "sha256": "7391baddb6d3d628b79788b2615e07043672a05c7fea4870c7c74feebdc9ccd8",
+      "size": 2577
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_authoring.log": {
+      "mode": 384,
+      "sha256": "3213656e5aa3a9a3e1703752b96e4f9ab99c54ab5edd890637175a7f84c6feb2",
+      "size": 2451
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_dependencies-process.json": {
+      "mode": 384,
+      "sha256": "892e6206c277998c952ade4e58573e0c42a511057e0747828620e6a94291af8d",
+      "size": 781
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_dependencies.json": {
+      "mode": 384,
+      "sha256": "4018c4db6cb8800ee3983d4e091fa5c47a68fc02b5601fad59e93085dc6aeab2",
+      "size": 1891
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_dependencies.log": {
+      "mode": 384,
+      "sha256": "4b1b84744f08e2f501ac3ffed5fa3e9831e324e44d8de26abe1d6e9c37bf1907",
+      "size": 1654
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_eligibility_review-process.json": {
+      "mode": 384,
+      "sha256": "19a324265ce828af10ecae134fdb66a1ac37d296ceb1c567096fe96383f5776b",
+      "size": 805
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_eligibility_review.json": {
+      "mode": 384,
+      "sha256": "c1755710b490ed77896eb62b73be3dd526bf4d95a8da9f727ab4004409f0a9ab",
+      "size": 1145
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_eligibility_review.log": {
+      "mode": 384,
+      "sha256": "3f9d20598d04de6b68a4ffc172c6682481ac9645b20a4f4da8f8322ed8ef4025",
+      "size": 743
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_foundation_barriers-process.json": {
+      "mode": 384,
+      "sha256": "39688ee4afa6a05841849b4e76ff3b3e28b93bc3b1765bab42e2f4be9e8f17f7",
+      "size": 813
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_foundation_barriers.json": {
+      "mode": 384,
+      "sha256": "e36b19aeccaa10e1a32c9862aa852343c284263c472796a15bb6c6eb6708ef26",
+      "size": 1204
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_foundation_barriers.log": {
+      "mode": 384,
+      "sha256": "207a0c26341b3aa257ef5fd24329d5f33ebfc28c7a1de386d2c81458df0061c5",
+      "size": 849
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_foundation_contract-process.json": {
+      "mode": 384,
+      "sha256": "40cabce73fcae88c74b25191cbd5c4adc556ea153838f2d417fb05bf5042691a",
+      "size": 812
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_foundation_contract.json": {
+      "mode": 384,
+      "sha256": "309ae3aed0c89ee05ee364bcbd5df5eb54ea109c08bc64a10e9c144ed08da7b3",
+      "size": 2359
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_foundation_contract.log": {
+      "mode": 384,
+      "sha256": "b035d3cf11ff19679b1280c3cfcb402932b459a89a716acc9f17485c857e0e57",
+      "size": 2131
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_foundation_integration-process.json": {
+      "mode": 384,
+      "sha256": "6319a0d9080ed4dc9d88c0e486846c73fc84a8df6bd52bd496468bc0de4db9a4",
+      "size": 823
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_foundation_integration.json": {
+      "mode": 384,
+      "sha256": "ef75facb0327a742ef084e81fe727b6ae4417e31f1e010dd1e3d39edb2b564be",
+      "size": 935
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_foundation_integration.log": {
+      "mode": 384,
+      "sha256": "0d28e791253ea275e2b1d81a9b8826747dbb3236c7dc6cc8a649d4fc957b8f51",
+      "size": 461
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_graph-process.json": {
+      "mode": 384,
+      "sha256": "513f45fb9756b59809266f8bfc09ad76e0416b64ddb68abca048880d48965c0b",
+      "size": 752
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_graph.json": {
+      "mode": 384,
+      "sha256": "eeda1f3f071e8dc7a3e8a4115edc8a5574d339a21929a80bf6d33f55aa040d2c",
+      "size": 3670
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_graph.log": {
+      "mode": 384,
+      "sha256": "e1729c6c36c55ba3fdf2bf4fd52e8bf076967604c18ebf201c497fe1a1d453d4",
+      "size": 3723
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection-process.json": {
+      "mode": 384,
+      "sha256": "e63ede5d2ce43344b7f7bb60fceefb92396d3da59c37b71759240b4cfa4383d9",
+      "size": 776
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection.json": {
+      "mode": 384,
+      "sha256": "ee5dd4c09dd240244b5a7d2bdb9e1b9ef0f7eef5de18e171c7c94debeabaf584",
+      "size": 2978
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection.log": {
+      "mode": 384,
+      "sha256": "8b7a9e37218d0e37bf52008f519877306fdcdc5892b8387f085c2d0a2e24ec71",
+      "size": 2920
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection_cli-process.json": {
+      "mode": 384,
+      "sha256": "506d22eb0092ba0879b321de44c33d3493f0b92f1f8972824686d917f343f026",
+      "size": 792
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection_cli.json": {
+      "mode": 384,
+      "sha256": "aed7f0e401ab91c3afa8d118957c6c58877729ec5b6763266af8eeff74d07213",
+      "size": 2423
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection_cli.log": {
+      "mode": 384,
+      "sha256": "924f25c79ec4dea4a1edf5afd69210193c770cf79d7d26ef0f2ead2372d58275",
+      "size": 2195
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection_history-process.json": {
+      "mode": 384,
+      "sha256": "cfa46421407fbd325e9b473b8e47ccd82a69a569a20516f40add1ef740ad2eaa",
+      "size": 808
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection_history.json": {
+      "mode": 384,
+      "sha256": "8439de29335efb36829458a58349dd99eda231ad2d5577f138b5bde68754185b",
+      "size": 1990
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection_history.log": {
+      "mode": 384,
+      "sha256": "cfd74508354d7970c31a35c8ebedd57a373486e3fb6183938382476b177b0929",
+      "size": 1749
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection_integration-process.json": {
+      "mode": 384,
+      "sha256": "01d306c2f2134ca62933773be89a8df8242c2fe035816d7fa4009fb823ffbbc3",
+      "size": 824
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection_integration.json": {
+      "mode": 384,
+      "sha256": "423d498cacb43ff1649f4a068005d498771cf4181c3089fc052db89f5fabd4bc",
+      "size": 935
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection_integration.log": {
+      "mode": 384,
+      "sha256": "e218cedd881927205d9abde1303ec7ebd17c5edc9d1883124434ca00d94439a2",
+      "size": 461
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection_review-process.json": {
+      "mode": 384,
+      "sha256": "c0bf0f52bd2ab37a500ea7ef2d9f429e0dbfa5e4986596002d88e15708833576",
+      "size": 805
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection_review.json": {
+      "mode": 384,
+      "sha256": "cdfa1d316825d2e1563ca9c1fc367d2306a2e209653af829f07567dec857f4ac",
+      "size": 1748
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_inspection_review.log": {
+      "mode": 384,
+      "sha256": "7168f488ab1d39e03dfd9970cbd56fa74e5989327fb4731563163b3b66786a97",
+      "size": 1448
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_lifecycle-process.json": {
+      "mode": 384,
+      "sha256": "592bffd21d1db084accf4d48427dce5099b67ddec826e2adaefb13249d09e0c7",
+      "size": 773
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_lifecycle.json": {
+      "mode": 384,
+      "sha256": "089fa3513a30663d514446f048f965bdb939d42984e89b267c39d04690ef2b8f",
+      "size": 2896
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_lifecycle.log": {
+      "mode": 384,
+      "sha256": "48a3bc4341af04e68f297e84eea93e4517110993335e0ff5e8530b52d64901c9",
+      "size": 2784
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_projection-process.json": {
+      "mode": 384,
+      "sha256": "44727678494f3442ba762d44555fb3a88b3b452de8fcf38258c9eccaf5f3e8d8",
+      "size": 773
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_projection.json": {
+      "mode": 384,
+      "sha256": "ca92c483caad888bb9e9b6c8e86690c7a6ec73012b40e5b8328a4ad9ecbaa6c6",
+      "size": 1996
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_projection.log": {
+      "mode": 384,
+      "sha256": "62771d730cddb059106c0e968d318a6edba1fdb302886a04170bba1128421876",
+      "size": 1740
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_publication-process.json": {
+      "mode": 384,
+      "sha256": "7f313189d7c34f57267851cf6be4ddeff44cc2749715a291a859c90772372240",
+      "size": 780
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_publication.json": {
+      "mode": 384,
+      "sha256": "bb85c227d1856adabed37eb13600e67e2257347c415dda7ea12fb9deb1d28c0c",
+      "size": 4290
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_publication.log": {
+      "mode": 384,
+      "sha256": "ccadde431d29cf7c0b0d3f57b3661780d14f72f96d3b51afe29a38baf37cf998",
+      "size": 4248
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_review-process.json": {
+      "mode": 384,
+      "sha256": "cea5ccd66fcf8abb21be7866d56cd0964253a97d3ee0223b9a35a93ec044e534",
+      "size": 761
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_review.json": {
+      "mode": 384,
+      "sha256": "91a8a04201e2d0f57333d983995b5524524ef31882708d6a3bdb7d9796e8fcf0",
+      "size": 1395
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_review.log": {
+      "mode": 384,
+      "sha256": "01a3f7713643a67c56cc1f3a3c53519afe61bd01622d2d99b815d116100b7011",
+      "size": 1036
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_revision-process.json": {
+      "mode": 384,
+      "sha256": "c71f0684b6e771823e8575cd94369567a7fb6dade35818dc4c3ecc925ddfba73",
+      "size": 768
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_revision.json": {
+      "mode": 384,
+      "sha256": "2c096ffb52ce0f144b71c4da38f6c50d91493e68ade939b10f4261ccbd91c285",
+      "size": 2639
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_revision.log": {
+      "mode": 384,
+      "sha256": "8c6a283dc6c1b783b2b0524bee84c10711ab408735d0af910ecbec13c2cc6c74",
+      "size": 2447
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_scheduling-process.json": {
+      "mode": 384,
+      "sha256": "bb101250776be534500033e71fb783ef56efc41f998e2d48a8db31feb2268bd0",
+      "size": 775
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_scheduling.json": {
+      "mode": 384,
+      "sha256": "882492c09e9f779c604a38ababab3afcfe36e3bba2aada5db6e881c19473eed8",
+      "size": 4357
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_scheduling.log": {
+      "mode": 384,
+      "sha256": "d410d457e1eae31a4384e9aa0013354b99c2bc304fabca1f1293513e693d47e5",
+      "size": 4404
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_state-process.json": {
+      "mode": 384,
+      "sha256": "f045fcd7d9b6367a2f4a16be69dd9255349822cbc46e848db4a78931cef1e943",
+      "size": 752
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_state.json": {
+      "mode": 384,
+      "sha256": "057f83f5cc06c7c9c696709e3601a184dc35e9637ae817d149850e20e325915b",
+      "size": 2930
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_state.log": {
+      "mode": 384,
+      "sha256": "723bb0c22895368f98607b0e701bb4f00107127f9cc000955340d7daa6987d55",
+      "size": 2821
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_storage-process.json": {
+      "mode": 384,
+      "sha256": "4b96dd1bf58c8f005c1a5f206686ca1039bdce7b78cffdeaa491ba4c4a3f93d6",
+      "size": 761
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_storage.json": {
+      "mode": 384,
+      "sha256": "a3568ba81f2b9c9a38d59f00d01e17647f82c81f986c2a095598f866cd1203a2",
+      "size": 3342
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_storage.log": {
+      "mode": 384,
+      "sha256": "2d3dfc046c615e9aa2d42c52f74d15726e57ecf0fd53ff52deb363e54c59f009",
+      "size": 3139
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_storage_integration-process.json": {
+      "mode": 384,
+      "sha256": "283e18f33c5314e81b1cb562eb360379e6b6bb224bab8bd8da347520c683dae3",
+      "size": 812
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_storage_integration.json": {
+      "mode": 384,
+      "sha256": "304eeaa6fe8a5470cfdd88e208a9379c5fdc618c9b39fe6ede93cce260eb2db9",
+      "size": 910
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_storage_integration.log": {
+      "mode": 384,
+      "sha256": "0381b0dda3ed263b29b08ed0d6c5490cd9756b77eb799fe479eafc5817c6e432",
+      "size": 429
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_transitions-process.json": {
+      "mode": 384,
+      "sha256": "4d11853127cd49ba9521db0eaf76ad9042de493bea6c89643653c714a572c597",
+      "size": 780
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_transitions.json": {
+      "mode": 384,
+      "sha256": "cc90a2b5ca53a41da726251861a264d48ca26753ce29e7243aa6b4fbc60b278d",
+      "size": 19254
+    },
+    "verification/task-25.02/full-suite-final/test_disposition_transitions.log": {
+      "mode": 384,
+      "sha256": "350b133ca61737b5433f6ba1b8f4ba6fa9b85c8c3a5b39b41fa03f3aba416680",
+      "size": 18644
+    },
+    "verification/task-25.02/full-suite-final/test_distribution-process.json": {
+      "mode": 384,
+      "sha256": "f25735ad267f40370f547a8057b1cee5d607b4ca106f210bb4d95be76833869a",
+      "size": 731
+    },
+    "verification/task-25.02/full-suite-final/test_distribution.json": {
+      "mode": 384,
+      "sha256": "c38cdbd5ace58b8f2a16374cb20812b7103b078e483d974a51add2f7b2cf0a1d",
+      "size": 709
+    },
+    "verification/task-25.02/full-suite-final/test_distribution.log": {
+      "mode": 384,
+      "sha256": "eaef3d6ac5a1c7df007d43e39dc6e234d494de8f6c6d98723834e39d2a33d5cf",
+      "size": 282
+    },
+    "verification/task-25.02/full-suite-final/test_docs-process.json": {
+      "mode": 384,
+      "sha256": "e17a1dcd1bf7577ef7fb0f32cb776a7251c3e2a276866c49573ee21d23ac6564",
+      "size": 703
+    },
+    "verification/task-25.02/full-suite-final/test_docs.json": {
+      "mode": 384,
+      "sha256": "3c5e4846b3d6a7aa71a81f6ea6db92dd46c3e8c149a5b768d504b12041941f82",
+      "size": 821
+    },
+    "verification/task-25.02/full-suite-final/test_docs.log": {
+      "mode": 384,
+      "sha256": "fb58e0d45f18375f70e6fba9539967a3589c75a28ee3b867809bf5acca33295d",
+      "size": 391
+    },
+    "verification/task-25.02/full-suite-final/test_epoch_closure-process.json": {
+      "mode": 384,
+      "sha256": "b9cadf0837d5b87493fda4e71a28398af42cf3ba532d3917b8883598735fb830",
+      "size": 737
+    },
+    "verification/task-25.02/full-suite-final/test_epoch_closure.json": {
+      "mode": 384,
+      "sha256": "4d8448a559d73f9d22ad6e1e55403905bcea4754967e0edd8810e682aae29635",
+      "size": 2294
+    },
+    "verification/task-25.02/full-suite-final/test_epoch_closure.log": {
+      "mode": 384,
+      "sha256": "aebdc4ad68f428bcb0dd575e2b1a0ce3ecee4d75f4d8c700ad193b2045bf914c",
+      "size": 1940
+    },
+    "verification/task-25.02/full-suite-final/test_graph_scale-process.json": {
+      "mode": 384,
+      "sha256": "13a570fd05bb35a977f50e52c7b291dcde2ade849b29c0d8ba83e80b097158c3",
+      "size": 733
+    },
+    "verification/task-25.02/full-suite-final/test_graph_scale.json": {
+      "mode": 384,
+      "sha256": "66d6d02324f2a45354b4c927507c78724162c9d9b986bd67ef7855c7c6c4afbe",
+      "size": 1435
+    },
+    "verification/task-25.02/full-suite-final/test_graph_scale.log": {
+      "mode": 384,
+      "sha256": "90cd870da96ea0ef6e0a1ad599e392549885c20a02d54869717be3e0f0830d48",
+      "size": 1068
+    },
+    "verification/task-25.02/full-suite-final/test_hardening_integration-process.json": {
+      "mode": 384,
+      "sha256": "e967204205a8c0d1e67a58f5fcdd7cfa4e0a3da521b6dee5a02947504406d78d",
+      "size": 768
+    },
+    "verification/task-25.02/full-suite-final/test_hardening_integration.json": {
+      "mode": 384,
+      "sha256": "b758d4cbec55454a65a6641e1dcd25cbcbd9b7a60b7b20a017180dc128b34d6b",
+      "size": 881
+    },
+    "verification/task-25.02/full-suite-final/test_hardening_integration.log": {
+      "mode": 384,
+      "sha256": "cad4fed94bb8856a846ed58c8269e7da17b2f9566d68d0d14a4ec0b40d122316",
+      "size": 429
+    },
+    "verification/task-25.02/full-suite-final/test_hierarchy-process.json": {
+      "mode": 384,
+      "sha256": "29a46b074e7235f72f714b5c6147c1eae09570a0ff0e4df70f8ad6f989a3552f",
+      "size": 720
+    },
+    "verification/task-25.02/full-suite-final/test_hierarchy.json": {
+      "mode": 384,
+      "sha256": "982382fe7ccb24b1f826fd60931a3148ef14bde8a7473ad61d8c4bd17c5d48c1",
+      "size": 7621
+    },
+    "verification/task-25.02/full-suite-final/test_hierarchy.log": {
+      "mode": 384,
+      "sha256": "981bd423066030e9ee89febbbba5f70a334feef4fe98d452e5731fc4319aeb8f",
+      "size": 7784
+    },
+    "verification/task-25.02/full-suite-final/test_impact-process.json": {
+      "mode": 384,
+      "sha256": "2ff39cd12da9a38cb928d7e8fca9649704fedadb2ea1f34dc0772985476439af",
+      "size": 713
+    },
+    "verification/task-25.02/full-suite-final/test_impact.json": {
+      "mode": 384,
+      "sha256": "fc03ea784de16ddcbec5e426c3781581cb340051300738e30c7b02e5aee35b2e",
+      "size": 1833
+    },
+    "verification/task-25.02/full-suite-final/test_impact.log": {
+      "mode": 384,
+      "sha256": "4b9085acbc4fd946966cdab32e29981b0ea8bfc1ca4027d36951b5d683a75814",
+      "size": 1559
+    },
+    "verification/task-25.02/full-suite-final/test_input_integrity_integration-process.json": {
+      "mode": 384,
+      "sha256": "1dd75c8b6112f5fa5a61c654277e1dc3c903a5e5a5221bd29754934d2bc20d59",
+      "size": 795
+    },
+    "verification/task-25.02/full-suite-final/test_input_integrity_integration.json": {
+      "mode": 384,
+      "sha256": "eebe5fae052e0fa1e0b441e45a6ca09604947e24d928c17583718f2023a17852",
+      "size": 840
+    },
+    "verification/task-25.02/full-suite-final/test_input_integrity_integration.log": {
+      "mode": 384,
+      "sha256": "669f586c1c37ff86f217aa6f47950933cde84c5da2c1346e7a4f0b18e078130e",
+      "size": 315
+    },
+    "verification/task-25.02/full-suite-final/test_inventory-process.json": {
+      "mode": 384,
+      "sha256": "10fbfc245e9ad08ce7c1610be93c9cec820df496a06b8df93ec2364978e7b635",
+      "size": 720
+    },
+    "verification/task-25.02/full-suite-final/test_inventory.json": {
+      "mode": 384,
+      "sha256": "efe377242052106c4084317a4160c9c2140a660b1e37095e7049b6c1773cf812",
+      "size": 2240
+    },
+    "verification/task-25.02/full-suite-final/test_inventory.log": {
+      "mode": 384,
+      "sha256": "4db21e0e6553f9db97db91e859e892c407cc5c5716a576a4e127cb871796630d",
+      "size": 2047
+    },
+    "verification/task-25.02/full-suite-final/test_inventory_frontier-process.json": {
+      "mode": 384,
+      "sha256": "a7a6ca3905780a0b5f8840692ae9d2d97784644c4d520874fdd687dae5726435",
+      "size": 761
+    },
+    "verification/task-25.02/full-suite-final/test_inventory_frontier.json": {
+      "mode": 384,
+      "sha256": "25d1ef305667c027ea9680dc47196e46573e3b5eaf8e9471b9dcd8ba6ba38420",
+      "size": 2194
+    },
+    "verification/task-25.02/full-suite-final/test_inventory_frontier.log": {
+      "mode": 384,
+      "sha256": "8a947b29dea577bdf61b037a2f0d622b5ae2924fefb3edffaaa9c4032d208a44",
+      "size": 1901
+    },
+    "verification/task-25.02/full-suite-final/test_journal-process.json": {
+      "mode": 384,
+      "sha256": "5f74713e79c62b48b8849aa6d0e9537320c60b34f4cf9c3a2bc0f5cab0377b2c",
+      "size": 713
+    },
+    "verification/task-25.02/full-suite-final/test_journal.json": {
+      "mode": 384,
+      "sha256": "56194e6c8adcbbade2b0d782b14a81cb6f7a57c52fb7fe8bfc6d0bec17f2d3ab",
+      "size": 2294
+    },
+    "verification/task-25.02/full-suite-final/test_journal.log": {
+      "mode": 384,
+      "sha256": "9f4db92c400506cae38ef27d06f215bed2a735dafc76d052aa22ab398a913dd1",
+      "size": 1956
+    },
+    "verification/task-25.02/full-suite-final/test_journal_index-process.json": {
+      "mode": 384,
+      "sha256": "bcbefb86da29d5c953de0dc9040986ec9647f43f5c475fb1d1c2737f724d3770",
+      "size": 737
+    },
+    "verification/task-25.02/full-suite-final/test_journal_index.json": {
+      "mode": 384,
+      "sha256": "53bd7fd178959c1c667f62c031e31bbbffc9bd5a1386ddd74d7f1fabe89e6761",
+      "size": 1888
+    },
+    "verification/task-25.02/full-suite-final/test_journal_index.log": {
+      "mode": 384,
+      "sha256": "19fc52374cfb09ab2aab0089c3d732153283e8b34a3d4f46d7afc1f36e1ebe4a",
+      "size": 1538
+    },
+    "verification/task-25.02/full-suite-final/test_json_boundary-process.json": {
+      "mode": 384,
+      "sha256": "5d2950c75770e7920bb0ba2a88ac2ee10fc7846ea00befdde9185c98430c2c76",
+      "size": 740
+    },
+    "verification/task-25.02/full-suite-final/test_json_boundary.json": {
+      "mode": 384,
+      "sha256": "2f14ab6d1f14b94512ce0b37206c72173a49955f888d25ccff5ee3f175ce609a",
+      "size": 2200
+    },
+    "verification/task-25.02/full-suite-final/test_json_boundary.log": {
+      "mode": 384,
+      "sha256": "9428877e9af8ee24c98d6425c7bda18d486a63c8febb8be786122f1ed5833ac4",
+      "size": 1887
+    },
+    "verification/task-25.02/full-suite-final/test_labels-process.json": {
+      "mode": 384,
+      "sha256": "133afeaf917993ee3a265d582d58b3a1d17087ec6a02f953a444730c50157498",
+      "size": 713
+    },
+    "verification/task-25.02/full-suite-final/test_labels.json": {
+      "mode": 384,
+      "sha256": "dabcd7fdd4c4ec736df1640f07f19dec2f8bf3901c48a10d4863a00122c848f4",
+      "size": 4258
+    },
+    "verification/task-25.02/full-suite-final/test_labels.log": {
+      "mode": 384,
+      "sha256": "b548b7560053fa6e6668ddd620bf18be30194e44a7ba97d524bc72d12662296f",
+      "size": 4342
+    },
+    "verification/task-25.02/full-suite-final/test_labels_integration-process.json": {
+      "mode": 384,
+      "sha256": "0d9b76d83dddc6eabb4e0b600d437fa7bd128f7ad41c35d80a02804129f6c3e0",
+      "size": 759
+    },
+    "verification/task-25.02/full-suite-final/test_labels_integration.json": {
+      "mode": 384,
+      "sha256": "51457b40972dfe9aebed019ce6176a92c1605236810193c3a443f42ff5be36dd",
+      "size": 1008
+    },
+    "verification/task-25.02/full-suite-final/test_labels_integration.log": {
+      "mode": 384,
+      "sha256": "3413d8bdfe1276ea608ca5e3631aa34404cc076f8aab09cbe6cb9924c7d31d30",
+      "size": 560
+    },
+    "verification/task-25.02/full-suite-final/test_lifecycle_recovery-process.json": {
+      "mode": 384,
+      "sha256": "65a191923933829e5de16826ac60670d2c057423a6bac3d558ed4bfc1bbc9c66",
+      "size": 759
+    },
+    "verification/task-25.02/full-suite-final/test_lifecycle_recovery.json": {
+      "mode": 384,
+      "sha256": "12a243460bb6e248b4d24d2690a545bbb699fdcd7f517ddb41070d69acac780f",
+      "size": 1921
+    },
+    "verification/task-25.02/full-suite-final/test_lifecycle_recovery.log": {
+      "mode": 384,
+      "sha256": "93c0020de48037c9ced21157343094e58e869b5958a7a7f29e104a685fd2cc31",
+      "size": 1651
+    },
+    "verification/task-25.02/full-suite-final/test_lock_admission-process.json": {
+      "mode": 384,
+      "sha256": "66c37516998df81c45a72840af21361019e3ae54a3e2eac0ba3904b33a447555",
+      "size": 741
+    },
+    "verification/task-25.02/full-suite-final/test_lock_admission.json": {
+      "mode": 384,
+      "sha256": "9184aeac641f953e70ac6c6d7c3e66874ee8965f736fe35ce11e182b0dcf8ff6",
+      "size": 1597
+    },
+    "verification/task-25.02/full-suite-final/test_lock_admission.log": {
+      "mode": 384,
+      "sha256": "05d37e574780e2684791c2c91949dce04f2c69050a5d64c5d497974e7bdd9329",
+      "size": 1212
+    },
+    "verification/task-25.02/full-suite-final/test_model_authoring-process.json": {
+      "mode": 384,
+      "sha256": "480afb43ebc28aa1ae81fea7fb3c7cd12f3e28aad18001a29e2ce940b6c9991b",
+      "size": 745
+    },
+    "verification/task-25.02/full-suite-final/test_model_authoring.json": {
+      "mode": 384,
+      "sha256": "dd5e536f091b1853b6b6fad4f53181e1f703c7f26976b88240c76207d19dfd45",
+      "size": 7894
+    },
+    "verification/task-25.02/full-suite-final/test_model_authoring.log": {
+      "mode": 384,
+      "sha256": "a470e77a85b2c7903c98b424d33f440b1559d7bc61edb14b6e109e8499e4586d",
+      "size": 8266
+    },
+    "verification/task-25.02/full-suite-final/test_model_authoring_integration-process.json": {
+      "mode": 384,
+      "sha256": "a31247bf924c779cae7f71c3058dce4fea1caec655b0afbc4f37bd9aff3e1cce",
+      "size": 794
+    },
+    "verification/task-25.02/full-suite-final/test_model_authoring_integration.json": {
+      "mode": 384,
+      "sha256": "9f73e6dc2baefb32996adde4f8c8c065149a281de98771b72955e83aa643441b",
+      "size": 878
+    },
+    "verification/task-25.02/full-suite-final/test_model_authoring_integration.log": {
+      "mode": 384,
+      "sha256": "8b9ec0c4df39bfcb508cd35b6da7f7c695fc38bbb63c2a6a8a5b1b2210a13a47",
+      "size": 389
+    },
+    "verification/task-25.02/full-suite-final/test_model_checks-process.json": {
+      "mode": 384,
+      "sha256": "e69424845ebb5abe356fb2e4ea3649f1eee4f9b783ca5e17b0b7312863a4a487",
+      "size": 735
+    },
+    "verification/task-25.02/full-suite-final/test_model_checks.json": {
+      "mode": 384,
+      "sha256": "52ae85a42d91ad3f8c0364f1acc8a9ea8c9fa11b0bf2cbc4a6547cb9128f0f52",
+      "size": 6118
+    },
+    "verification/task-25.02/full-suite-final/test_model_checks.log": {
+      "mode": 384,
+      "sha256": "bf223d30deebccabab12762bf8c45ce9a1b1ec8a55f227b1d66e82ead3bad1d2",
+      "size": 6303
+    },
+    "verification/task-25.02/full-suite-final/test_model_checks_integration-process.json": {
+      "mode": 384,
+      "sha256": "7ce9e32a67a6771dfe62cca5503a21d22921899e28dfe9515f28e0045139beaf",
+      "size": 784
+    },
+    "verification/task-25.02/full-suite-final/test_model_checks_integration.json": {
+      "mode": 384,
+      "sha256": "26fcd4d1337f43a7465146d5957ebcf245f9473e6cd6c41fc0b90a499ecea570",
+      "size": 853
+    },
+    "verification/task-25.02/full-suite-final/test_model_checks_integration.log": {
+      "mode": 384,
+      "sha256": "59fa97e0a1383aea534f118654d4562bc5e1f778c8db80e9266121ff68489d03",
+      "size": 359
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_contract-process.json": {
+      "mode": 384,
+      "sha256": "bd5709fa0583b19177207d1091f20de4a63289ea2a2dd28e52697b995f9c608a",
+      "size": 759
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_contract.json": {
+      "mode": 384,
+      "sha256": "ddf070f5c62ef5e39abeb948239a1c66bd4bd861571ed373cdc9d8c26804787a",
+      "size": 6822
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_contract.log": {
+      "mode": 384,
+      "sha256": "6f6a205655d3b3a0fa9e75d6696d9076afb16b2a4205208a688e54ee91ca2e05",
+      "size": 6964
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_contract_integration-process.json": {
+      "mode": 384,
+      "sha256": "311d7392bbc1e4174a680efeac2aef7069141d6a3c583d72697f723c6b0168c3",
+      "size": 809
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_contract_integration.json": {
+      "mode": 384,
+      "sha256": "553e85fb788524c36afd06b380894734d45c92103e94720fec488834926752e1",
+      "size": 890
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_contract_integration.log": {
+      "mode": 384,
+      "sha256": "1940a8da72ebcea30cfeaf6de380abae63cf6cf9c2f4ac4c03514ba76158d1b4",
+      "size": 408
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_workflow-process.json": {
+      "mode": 384,
+      "sha256": "65eb5018a7292ef6b2cb48d5f10859b5fffbe9329c22a6b61f7c94142b67a2e6",
+      "size": 760
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_workflow.json": {
+      "mode": 384,
+      "sha256": "ef619287d06df0c48f4c5b7da798df56c11ccf061c3be6d2cffc375380e1713f",
+      "size": 3206
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_workflow.log": {
+      "mode": 384,
+      "sha256": "12fb7ffdc6b78ff11eb954dedd629051e67f64f5a4b4c91f982079cd8a51fc9d",
+      "size": 3094
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_workflow_integration-process.json": {
+      "mode": 384,
+      "sha256": "2965bc4c318752d90d235dc2e58186a60db2351e1aad642d18e0fa2a9fd4d2c2",
+      "size": 804
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_workflow_integration.json": {
+      "mode": 384,
+      "sha256": "7589daf7140c1c5c851bec758851bc9d9228d61206ea7488c855f9e71c55b567",
+      "size": 3165
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_workflow_integration.log": {
+      "mode": 384,
+      "sha256": "b59cac4d83eaa91e6f45e6abb834877aeeacb63a7be96f1a2d7e5cccc7c6440f",
+      "size": 2894
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_workflow_runner-process.json": {
+      "mode": 384,
+      "sha256": "8270941b7a58297d584c4276a16384451f9565f03cbe1768a96f84d690d88cc2",
+      "size": 785
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_workflow_runner.json": {
+      "mode": 384,
+      "sha256": "0740849ea278d8467db2a9743020004237734fbdda9a8c74336d6e5491314688",
+      "size": 3196
+    },
+    "verification/task-25.02/full-suite-final/test_model_cli_workflow_runner.log": {
+      "mode": 384,
+      "sha256": "7f95c4458fb8928eeb58a122a5b648a6a39027a4b563aa26db8bf63bea11b5a0",
+      "size": 2981
+    },
+    "verification/task-25.02/full-suite-final/test_model_describe-process.json": {
+      "mode": 384,
+      "sha256": "c9f210dabd1c5464e5092db2561bb806c9d37c1f36da49756a89689349c4d060",
+      "size": 739
+    },
+    "verification/task-25.02/full-suite-final/test_model_describe.json": {
+      "mode": 384,
+      "sha256": "4efd4fafd7d4d2e881c1e3046b6c3777a663cd02d5d2ef708b49ea0b6fc386a1",
+      "size": 6483
+    },
+    "verification/task-25.02/full-suite-final/test_model_describe.log": {
+      "mode": 384,
+      "sha256": "aba0e95352f2e8d759fba3760ce1facbbcc6c114102df91ef6887023b0e02201",
+      "size": 6663
+    },
+    "verification/task-25.02/full-suite-final/test_model_describe_integration-process.json": {
+      "mode": 384,
+      "sha256": "c6d8e1570c1f213216b734d5301a71729a627dd86dce880841f41059efb69719",
+      "size": 791
+    },
+    "verification/task-25.02/full-suite-final/test_model_describe_integration.json": {
+      "mode": 384,
+      "sha256": "1cd2c63b37784fbb42513b833d8449fca112454f2fc609852b4bf9b37282000d",
+      "size": 932
+    },
+    "verification/task-25.02/full-suite-final/test_model_describe_integration.log": {
+      "mode": 384,
+      "sha256": "e1cb7fc1d2b64047c1fd9910032b7023c877452b9ea9c63da6fba06c092e0603",
+      "size": 481
+    },
+    "verification/task-25.02/full-suite-final/test_model_inspection-process.json": {
+      "mode": 384,
+      "sha256": "35e0672c911c69a270832937b0a867cf87a29f211cd63dbffcc1140ae70c7281",
+      "size": 753
+    },
+    "verification/task-25.02/full-suite-final/test_model_inspection.json": {
+      "mode": 384,
+      "sha256": "3c792548631e00ecf71edb457d37cd41068e46d22d02d1869f0d707c8cccb356",
+      "size": 6349
+    },
+    "verification/task-25.02/full-suite-final/test_model_inspection.log": {
+      "mode": 384,
+      "sha256": "998b27f7f850083f921211b2e38b6add8fca7cf1f8d917282422c543ba229af7",
+      "size": 6578
+    },
+    "verification/task-25.02/full-suite-final/test_model_inspection_integration-process.json": {
+      "mode": 384,
+      "sha256": "07a8e0361ddaf2296ead2717607bb7ebe2cf73182291d9bcb727042de99fa66b",
+      "size": 795
+    },
+    "verification/task-25.02/full-suite-final/test_model_inspection_integration.json": {
+      "mode": 384,
+      "sha256": "156d946ba1083de1eb9f5cc64e5a5fdae253af8725ea6a6dd01cf5b68751b421",
+      "size": 880
+    },
+    "verification/task-25.02/full-suite-final/test_model_inspection_integration.log": {
+      "mode": 384,
+      "sha256": "85b58f82ce4f471451a90f07b5fef1b610dc13f5d5de804b1d3088f351dd10bd",
+      "size": 387
+    },
+    "verification/task-25.02/full-suite-final/test_model_lifecycle-process.json": {
+      "mode": 384,
+      "sha256": "4f646074500c630398eac8337eae61f949f15a2d72573c5a2adffc66c5c70f50",
+      "size": 747
+    },
+    "verification/task-25.02/full-suite-final/test_model_lifecycle.json": {
+      "mode": 384,
+      "sha256": "0f1761219bc63c809dc50c4517976257f649e7e96aa8aa83a04ca24299b169e5",
+      "size": 4250
+    },
+    "verification/task-25.02/full-suite-final/test_model_lifecycle.log": {
+      "mode": 384,
+      "sha256": "c9ae107c40d823e4b587fa4b697150a1f3b901b77d4568f2b9ec9e9f72afcd92",
+      "size": 4308
+    },
+    "verification/task-25.02/full-suite-final/test_model_lifecycle_integration-process.json": {
+      "mode": 384,
+      "sha256": "565463f0551f3a30fb3718823eea9adb0256898131a7ff9f43f9d0db4b46a9c1",
+      "size": 791
+    },
+    "verification/task-25.02/full-suite-final/test_model_lifecycle_integration.json": {
+      "mode": 384,
+      "sha256": "b7f5e1ec8e40b30e1860b26854e772a3762c040e156879f70b698c3a92ef2ecf",
+      "size": 873
+    },
+    "verification/task-25.02/full-suite-final/test_model_lifecycle_integration.log": {
+      "mode": 384,
+      "sha256": "4f575da9d87e68f9df37ceaee6cae4f042a4956302e1ce205f6e012fd9500154",
+      "size": 379
+    },
+    "verification/task-25.02/full-suite-final/test_model_override_contract-process.json": {
+      "mode": 384,
+      "sha256": "d1176a43006d4a1ba027447df2450dc1e4e793bffa2064015c8cd64b13577cc3",
+      "size": 781
+    },
+    "verification/task-25.02/full-suite-final/test_model_override_contract.json": {
+      "mode": 384,
+      "sha256": "390f06f2c5a512b6cff0d241bd42928c0cda5a0966e9eceff9089190895fda91",
+      "size": 5238
+    },
+    "verification/task-25.02/full-suite-final/test_model_override_contract.log": {
+      "mode": 384,
+      "sha256": "944f6a9923c208b0ec500547bc5f14229f31cd658f4fa2ed8b0d9366a5d47b2a",
+      "size": 4942
+    },
+    "verification/task-25.02/full-suite-final/test_model_override_storage-process.json": {
+      "mode": 384,
+      "sha256": "fde0d556cafd57144329b2c131e6a7484114c95632530c8f4b934ddd53e3814c",
+      "size": 777
+    },
+    "verification/task-25.02/full-suite-final/test_model_override_storage.json": {
+      "mode": 384,
+      "sha256": "a0a3decee4a3069212064d2f4a1fc90c86203a183cce0a0cdbaa695d87153231",
+      "size": 6297
+    },
+    "verification/task-25.02/full-suite-final/test_model_override_storage.log": {
+      "mode": 384,
+      "sha256": "49b099a1e9fbaac7d8e69a1c5129cecd736bd1443d60d59a2820fb7717bc5544",
+      "size": 6359
+    },
+    "verification/task-25.02/full-suite-final/test_model_override_storage_integration-process.json": {
+      "mode": 384,
+      "sha256": "95018f1eb8e4270180d04b6e4e53395a8be9a7a6eeca8d42ed76bc38f8aadc1c",
+      "size": 825
+    },
+    "verification/task-25.02/full-suite-final/test_model_override_storage_integration.json": {
+      "mode": 384,
+      "sha256": "a8a9febeb24ee7f7b6b3fd501f45889809b4ed365dafcba51212fff350371853",
+      "size": 927
+    },
+    "verification/task-25.02/full-suite-final/test_model_override_storage_integration.log": {
+      "mode": 384,
+      "sha256": "c3b6c145cf91a5925da9a3a3877fa64764e5202b90069c23e0fd9321e2a868af",
+      "size": 447
+    },
+    "verification/task-25.02/full-suite-final/test_model_presentation_completion-process.json": {
+      "mode": 384,
+      "sha256": "3e63efd84c01f86cc679b1dbeda5214181ddc2e7f72ec3937fc9ca988ee65120",
+      "size": 800
+    },
+    "verification/task-25.02/full-suite-final/test_model_presentation_completion.json": {
+      "mode": 384,
+      "sha256": "bf2d5cd193f9769a2a755a74ff5101d8653f1959ba0547ed8e3ccfe3338e98b0",
+      "size": 5051
+    },
+    "verification/task-25.02/full-suite-final/test_model_presentation_completion.log": {
+      "mode": 384,
+      "sha256": "ecd9b0ad05bbeaa3b628ba23cb95e3bb68b64fe9f372c8d61bbd175f1f167e48",
+      "size": 5114
+    },
+    "verification/task-25.02/full-suite-final/test_model_presentation_integration-process.json": {
+      "mode": 384,
+      "sha256": "5ed5e1be5eb99917620f188cd605e1787d9ea42a0deccf368a030c7a21d314c7",
+      "size": 803
+    },
+    "verification/task-25.02/full-suite-final/test_model_presentation_integration.json": {
+      "mode": 384,
+      "sha256": "f2911932b9c00120a71a6d3d4321d51266d86fa952931833af7410aac34fcc5b",
+      "size": 913
+    },
+    "verification/task-25.02/full-suite-final/test_model_presentation_integration.log": {
+      "mode": 384,
+      "sha256": "836872068bf276f9da58f89885f94be730cf917e08269b3e20522fb6a7830d2f",
+      "size": 445
+    },
+    "verification/task-25.02/full-suite-final/test_model_publication-process.json": {
+      "mode": 384,
+      "sha256": "5db27249af8d77a052051f9d08a0b647f10dc1ebdf0b0f5905415c9541a35448",
+      "size": 752
+    },
+    "verification/task-25.02/full-suite-final/test_model_publication.json": {
+      "mode": 384,
+      "sha256": "680281ece368f9e10cb1e78308191bbd70c7d341c943e9b3d125e9ec19ea99a9",
+      "size": 6204
+    },
+    "verification/task-25.02/full-suite-final/test_model_publication.log": {
+      "mode": 384,
+      "sha256": "0ae5b6bea61cc743e2b6abca9fabd487f6b9fef4a3354508c2f96387b17bff86",
+      "size": 6344
+    },
+    "verification/task-25.02/full-suite-final/test_model_publication_integration-process.json": {
+      "mode": 384,
+      "sha256": "fab45dc65fd2380fadbd7461d65eb16a96a78cb6248686248148a7a34e348e90",
+      "size": 804
+    },
+    "verification/task-25.02/full-suite-final/test_model_publication_integration.json": {
+      "mode": 384,
+      "sha256": "c6cbe67e20ee943e4dd0a90dbcabfe457f1fd06a42c6b5422a8cdeb799be2b99",
+      "size": 886
+    },
+    "verification/task-25.02/full-suite-final/test_model_publication_integration.log": {
+      "mode": 384,
+      "sha256": "d7cc22e9a38c4b037e86a46490124b17e20dcdc8c45b58f9ee180572641f50bd",
+      "size": 395
+    },
+    "verification/task-25.02/full-suite-final/test_model_readline_completion-process.json": {
+      "mode": 384,
+      "sha256": "3b5c4f9f4dd3323923445b8e8c9c0b200f721cf5400838da0218ab5b50a2cb31",
+      "size": 783
+    },
+    "verification/task-25.02/full-suite-final/test_model_readline_completion.json": {
+      "mode": 384,
+      "sha256": "ba469f7111bc924ad53a66e56b7b345447a299c1b3c5616a3ebbb601e3730a8f",
+      "size": 2187
+    },
+    "verification/task-25.02/full-suite-final/test_model_readline_completion.log": {
+      "mode": 384,
+      "sha256": "60cd8ff0a6b3a9b4c50da70dcbca4f5219a7287ae20d6258cce26f6115686141",
+      "size": 1837
+    },
+    "verification/task-25.02/full-suite-final/test_model_resolved_inspection-process.json": {
+      "mode": 384,
+      "sha256": "bdea581f1471ec93dd025ec2133f504b25bc619c1f9c66633eaaac9320fd2195",
+      "size": 783
+    },
+    "verification/task-25.02/full-suite-final/test_model_resolved_inspection.json": {
+      "mode": 384,
+      "sha256": "f69d183cf8f4446dd53ea973b96643fba326f1b543e1180728300670e2506f60",
+      "size": 6206
+    },
+    "verification/task-25.02/full-suite-final/test_model_resolved_inspection.log": {
+      "mode": 384,
+      "sha256": "f475bc1f7543d118558cf3e6869ffc390495bd7df4b38f3ca026f9a8d7eb24bd",
+      "size": 6240
+    },
+    "verification/task-25.02/full-suite-final/test_model_resolved_inspection_integration-process.json": {
+      "mode": 384,
+      "sha256": "47861aecc94bea450ae84c4b853b3a1c2153fed7169c55be2682ae246b2fbb4b",
+      "size": 835
+    },
+    "verification/task-25.02/full-suite-final/test_model_resolved_inspection_integration.json": {
+      "mode": 384,
+      "sha256": "2e7a3ce7f3dd9752e26423f678a627110805f9896b9147d0b5c4ee307ac353dc",
+      "size": 935
+    },
+    "verification/task-25.02/full-suite-final/test_model_resolved_inspection_integration.log": {
+      "mode": 384,
+      "sha256": "cbf770442edc3a5ecfa84cb05ec49552fbf61c7b5af94b08f273528421b5b0fe",
+      "size": 447
+    },
+    "verification/task-25.02/full-suite-final/test_model_stale_publication-process.json": {
+      "mode": 384,
+      "sha256": "5c36d2bcd9970a4923d7bd9be4dd0cdc06295c43aef857613ae6aa12c4db7469",
+      "size": 780
+    },
+    "verification/task-25.02/full-suite-final/test_model_stale_publication.json": {
+      "mode": 384,
+      "sha256": "44b6b37a9197ccb14290bc5ce3552fa27a61c7c6a8f3b73114a64588b5c2b2bf",
+      "size": 6609
+    },
+    "verification/task-25.02/full-suite-final/test_model_stale_publication.log": {
+      "mode": 384,
+      "sha256": "1087fcb11189b210179c938cdd4958073e4766d7db9eda0e35445af286d114db",
+      "size": 6757
+    },
+    "verification/task-25.02/full-suite-final/test_model_stale_publication_integration-process.json": {
+      "mode": 384,
+      "sha256": "e41ced44c754b5166e5aa4ae88b5e724df7d7a7756be199e8f468abe29a1cd40",
+      "size": 823
+    },
+    "verification/task-25.02/full-suite-final/test_model_stale_publication_integration.json": {
+      "mode": 384,
+      "sha256": "431457c98d944dd32b4b969c2a4a4bee2bce9533b4b98ec0fe650b1de26c6306",
+      "size": 918
+    },
+    "verification/task-25.02/full-suite-final/test_model_stale_publication_integration.log": {
+      "mode": 384,
+      "sha256": "be36a90ab8fd89cacbaba7404efb03a213abcc6fce5bd9bd690a268548a39a43",
+      "size": 423
+    },
+    "verification/task-25.02/full-suite-final/test_model_structural_guard-process.json": {
+      "mode": 384,
+      "sha256": "ce4f0a80cc11d81d65ed35fcd8591ce9fbde32d42d2637157d375f411e048941",
+      "size": 777
+    },
+    "verification/task-25.02/full-suite-final/test_model_structural_guard.json": {
+      "mode": 384,
+      "sha256": "53748cec532b80e8f0803ea031d74984e8cf1ca13bb3bd9c286d628a9465fba2",
+      "size": 2391
+    },
+    "verification/task-25.02/full-suite-final/test_model_structural_guard.log": {
+      "mode": 384,
+      "sha256": "16072a50d40b63bc2ee956148f0eeec9ec3f0d9bc2e26d300f7363541919b815",
+      "size": 2066
+    },
+    "verification/task-25.02/full-suite-final/test_model_structural_integration-process.json": {
+      "mode": 384,
+      "sha256": "f8a7bb7f5c6445d39945684f536086f96cda4103b7315b76ccad11df0e11134b",
+      "size": 800
+    },
+    "verification/task-25.02/full-suite-final/test_model_structural_integration.json": {
+      "mode": 384,
+      "sha256": "a9d674ec6710ff383c8f75ab11a6a74fc41dd57cad236c37ff22dad2c715d954",
+      "size": 897
+    },
+    "verification/task-25.02/full-suite-final/test_model_structural_integration.log": {
+      "mode": 384,
+      "sha256": "a3700c71498409a27e6a436b171a46941c27efe614557ac3f94d71a9d27d464d",
+      "size": 424
+    },
+    "verification/task-25.02/full-suite-final/test_model_structural_ownership-process.json": {
+      "mode": 384,
+      "sha256": "a7a4bc2c4cf94aca3b7217ead254011177ce9e823887e92117a7685b183742dd",
+      "size": 794
+    },
+    "verification/task-25.02/full-suite-final/test_model_structural_ownership.json": {
+      "mode": 384,
+      "sha256": "e80a024f0244b4456db6b440bef26ff49c49d163b4257b724ff613851a2838a9",
+      "size": 1134
+    },
+    "verification/task-25.02/full-suite-final/test_model_structural_ownership.log": {
+      "mode": 384,
+      "sha256": "db5ff3dcb9ef5780a9720da535991133f971f176fac0875b8dd8c29161dcb7c6",
+      "size": 743
+    },
+    "verification/task-25.02/full-suite-final/test_model_structural_runner-process.json": {
+      "mode": 384,
+      "sha256": "905e48e22c010f926b9c34c6b5174a167e48d931622557376df6d791aad59d69",
+      "size": 780
+    },
+    "verification/task-25.02/full-suite-final/test_model_structural_runner.json": {
+      "mode": 384,
+      "sha256": "09ec72f597c71d4bf3de8a558bb9ea56cb996f2fca21b67d461ac5e7274e3268",
+      "size": 2737
+    },
+    "verification/task-25.02/full-suite-final/test_model_structural_runner.log": {
+      "mode": 384,
+      "sha256": "5fd5b20519848adff68e176c4d9e933619e8709b19ad9dad993713387634f06a",
+      "size": 2422
+    },
+    "verification/task-25.02/full-suite-final/test_model_units-process.json": {
+      "mode": 384,
+      "sha256": "fac9d2da0c2accc16c1e5994bf0368ef9a0ef3445fb5b66d5d82f0e2fbd8ce4e",
+      "size": 729
+    },
+    "verification/task-25.02/full-suite-final/test_model_units.json": {
+      "mode": 384,
+      "sha256": "1b790ab94a918c0b2ee347f702c62250f92ac1f4c32f9b7e5dd6411375551b2b",
+      "size": 5354
+    },
+    "verification/task-25.02/full-suite-final/test_model_units.log": {
+      "mode": 384,
+      "sha256": "754a3456e0baadbf09eb4a85d3426e2ba751e85202280110a313cc0ec7a3db87",
+      "size": 5441
+    },
+    "verification/task-25.02/full-suite-final/test_model_units_integration-process.json": {
+      "mode": 384,
+      "sha256": "53236971c55b9fc9cc2536ac909ade1ad866b1d4c6fbebe56ce6ece6b32ebdd0",
+      "size": 774
+    },
+    "verification/task-25.02/full-suite-final/test_model_units_integration.json": {
+      "mode": 384,
+      "sha256": "8d10240dfa154d716a51ef694f05fa13c75fd99f8f2be1058ff6d8da1010683d",
+      "size": 844
+    },
+    "verification/task-25.02/full-suite-final/test_model_units_integration.log": {
+      "mode": 384,
+      "sha256": "679b90c86b43cf0fc16631441c8892e99689222163a78c3925cfc67c8dedf3fc",
+      "size": 347
+    },
+    "verification/task-25.02/full-suite-final/test_model_validation-process.json": {
+      "mode": 384,
+      "sha256": "ecff2d2f4f9d0f3e3349ac7a0f8960743480e9496b01f8e0cba75b502a61da36",
+      "size": 751
+    },
+    "verification/task-25.02/full-suite-final/test_model_validation.json": {
+      "mode": 384,
+      "sha256": "441884cce04dc0536c2f8731a75afd7bc4ad9de4756dce9a13bbbc0352479f0f",
+      "size": 6610
+    },
+    "verification/task-25.02/full-suite-final/test_model_validation.log": {
+      "mode": 384,
+      "sha256": "197847fd9a66b7883f59ef83738da14f4a0b524f9d3a5f397dbf59735202915d",
+      "size": 6662
+    },
+    "verification/task-25.02/full-suite-final/test_model_validation_integration-process.json": {
+      "mode": 384,
+      "sha256": "b6b0fe7733c2d0223785de20c1adfffb568f80fce93b5c66ce822436b8825006",
+      "size": 800
+    },
+    "verification/task-25.02/full-suite-final/test_model_validation_integration.json": {
+      "mode": 384,
+      "sha256": "e9319a93e0d09e9ccc42de12b95fb7f6c9b25597787579987f329a88e828c377",
+      "size": 885
+    },
+    "verification/task-25.02/full-suite-final/test_model_validation_integration.log": {
+      "mode": 384,
+      "sha256": "72d48f93d6e68dc52c4857a17b7e4b7f1c1a8cb722f2d9a110b07b50219b4585",
+      "size": 397
+    },
+    "verification/task-25.02/full-suite-final/test_native_workflow-process.json": {
+      "mode": 384,
+      "sha256": "bd07d79cf97233933be4d9b0cad94fcded980f076c12183f58fade46647761fa",
+      "size": 744
+    },
+    "verification/task-25.02/full-suite-final/test_native_workflow.json": {
+      "mode": 384,
+      "sha256": "15626ce2d45628323b21fffc3aaa3ef4d53fe707553320cf49d5092e5b764603",
+      "size": 5877
+    },
+    "verification/task-25.02/full-suite-final/test_native_workflow.log": {
+      "mode": 384,
+      "sha256": "55f41a615bbf50ada5f16c07363fb39c7cbb9f21b423d31eb1d0b5621834cd18",
+      "size": 5959
+    },
+    "verification/task-25.02/full-suite-final/test_notes-process.json": {
+      "mode": 384,
+      "sha256": "c4fc2860024c60deae177c918d9a5d76f2ac584c20dd7e034a8f46ae7a4ed991",
+      "size": 708
+    },
+    "verification/task-25.02/full-suite-final/test_notes.json": {
+      "mode": 384,
+      "sha256": "d9e78fdc62b91f5fd6a76ea4e8fade688e41104620bf7256d46d975468b9f2a6",
+      "size": 5416
+    },
+    "verification/task-25.02/full-suite-final/test_notes.log": {
+      "mode": 384,
+      "sha256": "f348909a088116d77860c1851509dec339911cf4f3f8a8bca2f753baa8edb971",
+      "size": 5512
+    },
+    "verification/task-25.02/full-suite-final/test_notes_integration-process.json": {
+      "mode": 384,
+      "sha256": "94997c7bd1655ba4d7fea701ef3c72a0acf34831cfdbbc8fbcad47919b35e4c7",
+      "size": 756
+    },
+    "verification/task-25.02/full-suite-final/test_notes_integration.json": {
+      "mode": 384,
+      "sha256": "f5a765a1a3406ecf8843d55d06e05d5f3691165c646377c724c3d7b3af7f9069",
+      "size": 839
+    },
+    "verification/task-25.02/full-suite-final/test_notes_integration.log": {
+      "mode": 384,
+      "sha256": "cbedcc2d387fe13ef419cf995fed60faeb45e9e6ee1e18c193ed3195aa277a82",
+      "size": 369
+    },
+    "verification/task-25.02/full-suite-final/test_output_pipes-process.json": {
+      "mode": 384,
+      "sha256": "ecdf11424ac3f667ef3c014225ae445bbd69cfae12a9e72d9860ce3df617667a",
+      "size": 732
+    },
+    "verification/task-25.02/full-suite-final/test_output_pipes.json": {
+      "mode": 384,
+      "sha256": "acb94a15a2d15891e83de3afdebd03fe50d2299107c2ec0c9ca7d7376035ffa9",
+      "size": 1581
+    },
+    "verification/task-25.02/full-suite-final/test_output_pipes.log": {
+      "mode": 384,
+      "sha256": "ea6f265d4a70b29acf814baed7d223959cd6efb9f5a2012624080b82ecba4692",
+      "size": 1221
+    },
+    "verification/task-25.02/full-suite-final/test_parent_audit-process.json": {
+      "mode": 384,
+      "sha256": "da0de718bd74af2efe18a2d10811e32b01f5e5e98f694bb0fb052f165bd05d93",
+      "size": 733
+    },
+    "verification/task-25.02/full-suite-final/test_parent_audit.json": {
+      "mode": 384,
+      "sha256": "3dfc0cd8c8921e24086e910f20dae5a9fd6e326227a8a488eea2c46474084644",
+      "size": 4180
+    },
+    "verification/task-25.02/full-suite-final/test_parent_audit.log": {
+      "mode": 384,
+      "sha256": "ce3d93159e29f4bf7c185c4b72435d137b76bc66b55e3e28e0c0311bceafb784",
+      "size": 4132
+    },
+    "verification/task-25.02/full-suite-final/test_planner_frontier-process.json": {
+      "mode": 384,
+      "sha256": "4677d790765d35038e7a6663b76993d886d109ab5662ff5f966f52cade67981d",
+      "size": 749
+    },
+    "verification/task-25.02/full-suite-final/test_planner_frontier.json": {
+      "mode": 384,
+      "sha256": "0cad89258e0524a1ee6ea73c31576f8d10ce0542ed52750c47755c8e68f41ed7",
+      "size": 2467
+    },
+    "verification/task-25.02/full-suite-final/test_planner_frontier.log": {
+      "mode": 384,
+      "sha256": "e0253b996875c5d15a614e521d43c304697779924d29d643b165239ab0b58ea6",
+      "size": 2209
+    },
+    "verification/task-25.02/full-suite-final/test_planning_disposition_contract-process.json": {
+      "mode": 384,
+      "sha256": "74bc1838f5c94e141d7800900f9fec283458c070679b06c73e8b63a7fc0ad94a",
+      "size": 806
+    },
+    "verification/task-25.02/full-suite-final/test_planning_disposition_contract.json": {
+      "mode": 384,
+      "sha256": "a4f502fcecb5de899440a32dc2866da11a54a59a07a6cb21cae7ed4e65026d2d",
+      "size": 30864
+    },
+    "verification/task-25.02/full-suite-final/test_planning_disposition_contract.log": {
+      "mode": 384,
+      "sha256": "39672622f7a687d2f80ccc3933261c303d2805602ac359fc9c560db8ef0c8da2",
+      "size": 36821
+    },
+    "verification/task-25.02/full-suite-final/test_plymux-process.json": {
+      "mode": 384,
+      "sha256": "5cea3dd0621cbb53a051444feac1a5ec6aa2905087a65f1793b4ff5c2615fa6c",
+      "size": 708
+    },
+    "verification/task-25.02/full-suite-final/test_plymux.json": {
+      "mode": 384,
+      "sha256": "2be1ce79d30b197a5a74fc627172c1908759fc1cd4cdcc10f1e5b768a6381a3e",
+      "size": 1876
+    },
+    "verification/task-25.02/full-suite-final/test_plymux.log": {
+      "mode": 384,
+      "sha256": "726ea403657ddd4996207dd1760321687517ea666674a6df7b06cc35f678318d",
+      "size": 1666
+    },
+    "verification/task-25.02/full-suite-final/test_polish_integration-process.json": {
+      "mode": 384,
+      "sha256": "caf2ffc779bc7f49dd237ec442da86fe418ccb02e67a32d6aa484073ea3ea7b0",
+      "size": 761
+    },
+    "verification/task-25.02/full-suite-final/test_polish_integration.json": {
+      "mode": 384,
+      "sha256": "97f0550b1ecf15283dffd0b3ac981f24228d3d3e97caf0ebb55b79597fc8a421",
+      "size": 729
+    },
+    "verification/task-25.02/full-suite-final/test_polish_integration.log": {
+      "mode": 384,
+      "sha256": "ed4d310af85054bcf04150aea5628b625611f0e511ff81dedaf302ce55ea823b",
+      "size": 288
+    },
+    "verification/task-25.02/full-suite-final/test_previews-process.json": {
+      "mode": 384,
+      "sha256": "00be5c949c33120ddb6bb51d0627b9c45c657b057cc029994ca8418c6164334d",
+      "size": 719
+    },
+    "verification/task-25.02/full-suite-final/test_previews.json": {
+      "mode": 384,
+      "sha256": "66982734276200618c7969780af5ea191844b92ebbba342a69dd28ef0812d93d",
+      "size": 3298
+    },
+    "verification/task-25.02/full-suite-final/test_previews.log": {
+      "mode": 384,
+      "sha256": "e6b57f7067747f43eb149da60a70589914e599b85586b339c7e949c5ab16a38a",
+      "size": 3071
+    },
+    "verification/task-25.02/full-suite-final/test_product-process.json": {
+      "mode": 384,
+      "sha256": "c42016b24dd8120cf3cec9579ebf9612e467a9caeff2aa91833b765d50b1bb98",
+      "size": 711
+    },
+    "verification/task-25.02/full-suite-final/test_product.json": {
+      "mode": 384,
+      "sha256": "6be53c6958f02f9b8ece35fe7791c6edf9616ca56d402cc0a0b78b4060502dd3",
+      "size": 6684
+    },
+    "verification/task-25.02/full-suite-final/test_product.log": {
+      "mode": 384,
+      "sha256": "84a0f2495f49684ff7af8c0d18ee57507c44e4be9a1e67597ec7e1eb6dfa3212",
+      "size": 6857
+    },
+    "verification/task-25.02/full-suite-final/test_provider_admin-process.json": {
+      "mode": 384,
+      "sha256": "86e3b9d328f42a5c2230c25cffe44e7b8d5514d4597be7878e04d78d0c6c5674",
+      "size": 741
+    },
+    "verification/task-25.02/full-suite-final/test_provider_admin.json": {
+      "mode": 384,
+      "sha256": "7e172602ea9672fd1f8615803357f1f6645c0fd8bd1fc435c485c31191893a55",
+      "size": 7057
+    },
+    "verification/task-25.02/full-suite-final/test_provider_admin.log": {
+      "mode": 384,
+      "sha256": "8d98b5e77f5d854fe4c96234ff66c77bfaee72d431f2c2d5562b41af75f1f68e",
+      "size": 7165
+    },
+    "verification/task-25.02/full-suite-final/test_provider_admin_integration-process.json": {
+      "mode": 384,
+      "sha256": "ecd9a691516d54a6eb1e1d9c2faa3289e7fc8ddb6dc592f1db5a781cdbe4d5ef",
+      "size": 791
+    },
+    "verification/task-25.02/full-suite-final/test_provider_admin_integration.json": {
+      "mode": 384,
+      "sha256": "1041fac5eb87afab35213abbd62eab82904b6647f17051b7e18157cc278b378b",
+      "size": 928
+    },
+    "verification/task-25.02/full-suite-final/test_provider_admin_integration.log": {
+      "mode": 384,
+      "sha256": "529e38115b41e96e30f86530084985f5977f217c7628267048562ed3fafc617b",
+      "size": 507
+    },
+    "verification/task-25.02/full-suite-final/test_provider_configuration-process.json": {
+      "mode": 384,
+      "sha256": "55729ac1c76a01768b1aeaaa90e7bcd0a4f3ae851876358c6609cdad1afde444",
+      "size": 777
+    },
+    "verification/task-25.02/full-suite-final/test_provider_configuration.json": {
+      "mode": 384,
+      "sha256": "ab8518d41f0b3bfd826f9b208bd37de626263cb82f04fe3ff81c9267b200d7fe",
+      "size": 9111
+    },
+    "verification/task-25.02/full-suite-final/test_provider_configuration.log": {
+      "mode": 384,
+      "sha256": "d1efa5151bd5baf3360d9670f99addc3913cfce914ca38fa007eca320737ac04",
+      "size": 9487
+    },
+    "verification/task-25.02/full-suite-final/test_provider_configuration_integration-process.json": {
+      "mode": 384,
+      "sha256": "3086beaba89e413e91b51724089740c1c8e37b54c7f536110bff734654583b45",
+      "size": 823
+    },
+    "verification/task-25.02/full-suite-final/test_provider_configuration_integration.json": {
+      "mode": 384,
+      "sha256": "493c64010313e28ca8fbea248ac507045068eefdcd93f7a54d0435250e1b7823",
+      "size": 957
+    },
+    "verification/task-25.02/full-suite-final/test_provider_configuration_integration.log": {
+      "mode": 384,
+      "sha256": "0797d1e5c99f9ea580bff3e3bcf5f60a04e7d374ba417105a13d84e65881782e",
+      "size": 506
+    },
+    "verification/task-25.02/full-suite-final/test_provider_conformance-process.json": {
+      "mode": 384,
+      "sha256": "0915525dee901a731d22df9edb830b730e865e2d61cd28dc416c2dd073d5b0fe",
+      "size": 768
+    },
+    "verification/task-25.02/full-suite-final/test_provider_conformance.json": {
+      "mode": 384,
+      "sha256": "fc23003e843bd59bfbe1965b30172ddebeb9dece167eea5a848fb0852054d2a3",
+      "size": 6143
+    },
+    "verification/task-25.02/full-suite-final/test_provider_conformance.log": {
+      "mode": 384,
+      "sha256": "82aa7a3d01297b6c7512b81cc89ebdaed3bdfaf79adeeb9e6505de384f283884",
+      "size": 5718
+    },
+    "verification/task-25.02/full-suite-final/test_provider_conformance_integration-process.json": {
+      "mode": 384,
+      "sha256": "6f9e2f0a0992cecef30212bf9514c8a099f43a1475d2d184184bf7873a685648",
+      "size": 816
+    },
+    "verification/task-25.02/full-suite-final/test_provider_conformance_integration.json": {
+      "mode": 384,
+      "sha256": "1ff1d96b58199fbbbe2b4c46f5bebd97ff449ee7d7d8e1f8f2a3533a567452f3",
+      "size": 932
+    },
+    "verification/task-25.02/full-suite-final/test_provider_conformance_integration.log": {
+      "mode": 384,
+      "sha256": "4ff1fcae3e20d97b1c6d6c89982ad754652de9bb15f44174a86c168d787642d1",
+      "size": 468
+    },
+    "verification/task-25.02/full-suite-final/test_provider_discovery-process.json": {
+      "mode": 384,
+      "sha256": "3b6ea660c9bd6ee4160d6422b9b43e07d3008716061570d19a3d137a3e3e15e3",
+      "size": 757
+    },
+    "verification/task-25.02/full-suite-final/test_provider_discovery.json": {
+      "mode": 384,
+      "sha256": "5175853d3e5d6192360d02fbbefd58c14fa66e42c886bb31747f49ed7fd3aabb",
+      "size": 5554
+    },
+    "verification/task-25.02/full-suite-final/test_provider_discovery.log": {
+      "mode": 384,
+      "sha256": "f32279339eee51256fc5120bafb9d2f8c70294d5bd97ea0058c6a5cf034eb558",
+      "size": 5489
+    },
+    "verification/task-25.02/full-suite-final/test_provider_discovery_integration-process.json": {
+      "mode": 384,
+      "sha256": "b7ece00fe63082c9d8596c705a5af4b342e50c56b95ae81f1bc69205ecf1f514",
+      "size": 804
+    },
+    "verification/task-25.02/full-suite-final/test_provider_discovery_integration.json": {
+      "mode": 384,
+      "sha256": "adc2e734cfa43b720f0253ee5fc872a01707477e71b29e0b8bb58f55caccaac1",
+      "size": 1321
+    },
+    "verification/task-25.02/full-suite-final/test_provider_discovery_integration.log": {
+      "mode": 384,
+      "sha256": "8a155fe28fbe9b4384ee265d4d073c43ee68b7afbe9165ba58fccadecf0fbf6d",
+      "size": 919
+    },
+    "verification/task-25.02/full-suite-final/test_provider_entry_points-process.json": {
+      "mode": 384,
+      "sha256": "23d77b3789063f0f341452f5b65f6cf5142d96d590de03e7fcf5b49f72f87070",
+      "size": 769
+    },
+    "verification/task-25.02/full-suite-final/test_provider_entry_points.json": {
+      "mode": 384,
+      "sha256": "57a7a906de2e95ba0e2e06e1fce595ce0f11947ab899d49bac6bb7313260c117",
+      "size": 6929
+    },
+    "verification/task-25.02/full-suite-final/test_provider_entry_points.log": {
+      "mode": 384,
+      "sha256": "b5186d85f1c5377b140cbb5c3e4d31f58ebde2eb2df59e2854b05efa45e236b8",
+      "size": 6934
+    },
+    "verification/task-25.02/full-suite-final/test_provider_entry_points_integration-process.json": {
+      "mode": 384,
+      "sha256": "8b830f1db8bb957e4a4ddfebe054357c57006e1435a87419df5dfe0b26328e6e",
+      "size": 820
+    },
+    "verification/task-25.02/full-suite-final/test_provider_entry_points_integration.json": {
+      "mode": 384,
+      "sha256": "55d37904d2b1307c4a511f3ddbbed8463d8a90e0bb3544aad622ccc8fb250356",
+      "size": 921
+    },
+    "verification/task-25.02/full-suite-final/test_provider_entry_points_integration.log": {
+      "mode": 384,
+      "sha256": "f9728ec86c6949d54a26ee5b1ad7efab0a2e09bd712e7d15da3ae501d4f9a9ba",
+      "size": 459
+    },
+    "verification/task-25.02/full-suite-final/test_provider_file_locations-process.json": {
+      "mode": 384,
+      "sha256": "9c7e2ea3166c4edc9722bf065b9dbb046622b8f4a3568b45e0be6f9a7691764d",
+      "size": 776
+    },
+    "verification/task-25.02/full-suite-final/test_provider_file_locations.json": {
+      "mode": 384,
+      "sha256": "e58ef21621a92c0b76c64136a953c0a60d794e83c11e7e862f69b78434b0e8cd",
+      "size": 7539
+    },
+    "verification/task-25.02/full-suite-final/test_provider_file_locations.log": {
+      "mode": 384,
+      "sha256": "2fe83db1128f97110005747f8f1a0c95d50400722c1b3e6f28b57081c8828a3b",
+      "size": 7881
+    },
+    "verification/task-25.02/full-suite-final/test_provider_file_locations_integration-process.json": {
+      "mode": 384,
+      "sha256": "ceffa6c8a2b6c20d8bca8b26fdb93935d5b1131c558baddefd0754bda188d044",
+      "size": 829
+    },
+    "verification/task-25.02/full-suite-final/test_provider_file_locations_integration.json": {
+      "mode": 384,
+      "sha256": "1071aaaa232f1e40787d142b81901b7c33c902b447b263430b9ec3d1d422b598",
+      "size": 1126
+    },
+    "verification/task-25.02/full-suite-final/test_provider_file_locations_integration.log": {
+      "mode": 384,
+      "sha256": "349b6083f54b394e2aa083d2245239bfb11c266032c963cb114df677b17d13a4",
+      "size": 688
+    },
+    "verification/task-25.02/full-suite-final/test_provider_inspection-process.json": {
+      "mode": 384,
+      "sha256": "fd57d60cca3e38f485ff51c65270cdcc24ab0dc26f0a5a942331590ba03d0a49",
+      "size": 760
+    },
+    "verification/task-25.02/full-suite-final/test_provider_inspection.json": {
+      "mode": 384,
+      "sha256": "7228f658c407575a78d11679c9c915a03f980cc496e4928ec4cf9ad781ebb1b9",
+      "size": 2815
+    },
+    "verification/task-25.02/full-suite-final/test_provider_inspection.log": {
+      "mode": 384,
+      "sha256": "50df1c09aa224781cf540e52f8dd202e4d57544d7f9dd890818af44374b831ff",
+      "size": 2531
+    },
+    "verification/task-25.02/full-suite-final/test_provider_installation_integration-process.json": {
+      "mode": 384,
+      "sha256": "70644dae9bfa444a717c22375a91801fc1dba49e9a3758496c4e9ca0c92d7e58",
+      "size": 821
+    },
+    "verification/task-25.02/full-suite-final/test_provider_installation_integration.json": {
+      "mode": 384,
+      "sha256": "f8ab21cc0d2fefd8b2bd29859cfa7e7fec7217897bccf673fbb1b94aa5eb8e46",
+      "size": 1409
+    },
+    "verification/task-25.02/full-suite-final/test_provider_installation_integration.log": {
+      "mode": 384,
+      "sha256": "93417ef9961411fc30fa28e4893c7373dcfd27b6548b166c90d254c20bc7e005",
+      "size": 946
+    },
+    "verification/task-25.02/full-suite-final/test_provider_installation_qualification-process.json": {
+      "mode": 384,
+      "sha256": "e3016328bf0b8260a0712a10db2f3d9272cd9f0458f7390d228663115dc613d9",
+      "size": 829
+    },
+    "verification/task-25.02/full-suite-final/test_provider_installation_qualification.json": {
+      "mode": 384,
+      "sha256": "e8fe05aeeca94c31afe57daea508e07cf84bb45d3f2d3f3a3fc478a69af40251",
+      "size": 4805
+    },
+    "verification/task-25.02/full-suite-final/test_provider_installation_qualification.log": {
+      "mode": 384,
+      "sha256": "33ef4095d95c655c56484c2c891ff562c7a7b9a0318af7578d031d9d5d3edac1",
+      "size": 4500
+    },
+    "verification/task-25.02/full-suite-final/test_provider_invocation-process.json": {
+      "mode": 384,
+      "sha256": "117e14332832402cba93c4dac2297c4c9643ef43058ec6e5e55b475aafd85b64",
+      "size": 763
+    },
+    "verification/task-25.02/full-suite-final/test_provider_invocation.json": {
+      "mode": 384,
+      "sha256": "8a37ec8efdcf023669268459b70cc8df0e5b9684dd05d1462271937335836281",
+      "size": 7707
+    },
+    "verification/task-25.02/full-suite-final/test_provider_invocation.log": {
+      "mode": 384,
+      "sha256": "c4175b1b2b476ac1bf5395c13bd1ddb0e5c390a7a60274f3812c4ff380c3287c",
+      "size": 8024
+    },
+    "verification/task-25.02/full-suite-final/test_provider_invocation_integration-process.json": {
+      "mode": 384,
+      "sha256": "6d944f855042c1300a3a0881dbddcd144fd21ed5b519a93590702c320ddf8a1a",
+      "size": 811
+    },
+    "verification/task-25.02/full-suite-final/test_provider_invocation_integration.json": {
+      "mode": 384,
+      "sha256": "4f5a397bdbb0896f525705300d5fc49bcda8f05673bfcb8c01978a6fa6a82b89",
+      "size": 953
+    },
+    "verification/task-25.02/full-suite-final/test_provider_invocation_integration.log": {
+      "mode": 384,
+      "sha256": "2e069cf5fdc96f8d0a5ebd7797ff5522341c945833ea3637400741074984e4cd",
+      "size": 517
+    },
+    "verification/task-25.02/full-suite-final/test_provider_limits-process.json": {
+      "mode": 384,
+      "sha256": "55b426f3c79c1116a872a42255c87e2298e265d09cb52eb7e0e1e0f46025e5ee",
+      "size": 745
+    },
+    "verification/task-25.02/full-suite-final/test_provider_limits.json": {
+      "mode": 384,
+      "sha256": "72a92ce79e80238d27d812452e59a73f6bac3f0a94d96a2d89760fda8395fa1f",
+      "size": 2288
+    },
+    "verification/task-25.02/full-suite-final/test_provider_limits.log": {
+      "mode": 384,
+      "sha256": "bdd68bffb980ff650f6ad2f50a30cd8ab3d1e1680a173f2b588fa65f578f3dfd",
+      "size": 2011
+    },
+    "verification/task-25.02/full-suite-final/test_provider_registry-process.json": {
+      "mode": 384,
+      "sha256": "e62759a90cddb41da763e244e08e2f5a29b8ad54cf4124d020e0b170f5e9551a",
+      "size": 757
+    },
+    "verification/task-25.02/full-suite-final/test_provider_registry.json": {
+      "mode": 384,
+      "sha256": "63584cd26ac0a1383fa03f4549f4bd91b1c7bf50f6ce4375e7ad416444fc4fa5",
+      "size": 7318
+    },
+    "verification/task-25.02/full-suite-final/test_provider_registry.log": {
+      "mode": 384,
+      "sha256": "f590b42a70004a326d79d14891a3b2c5c54936376ac5a4badb4a42ed20cfff1a",
+      "size": 7563
+    },
+    "verification/task-25.02/full-suite-final/test_provider_registry_integration-process.json": {
+      "mode": 384,
+      "sha256": "36e82452a2dffefb6779ed4b23cf149604efc55e941c8ad7e37fcbfc78aeb533",
+      "size": 805
+    },
+    "verification/task-25.02/full-suite-final/test_provider_registry_integration.json": {
+      "mode": 384,
+      "sha256": "c4d500be8128860eeb8443dee106ace29d2747cb0486ffd1c810759f0620785f",
+      "size": 928
+    },
+    "verification/task-25.02/full-suite-final/test_provider_registry_integration.log": {
+      "mode": 384,
+      "sha256": "aab9bdec0fd47834552be2e9c552a0cd3a7304d4d1e629f46ae14a3d3486cc8d",
+      "size": 477
+    },
+    "verification/task-25.02/full-suite-final/test_provider_resolution-process.json": {
+      "mode": 384,
+      "sha256": "b0278088b3c51eb041ae78b8bddd24196d0bc3c9d1d958ace569c682f44a51ac",
+      "size": 765
+    },
+    "verification/task-25.02/full-suite-final/test_provider_resolution.json": {
+      "mode": 384,
+      "sha256": "e55ce0a7e1e5e2f4e13a5ccc743a0700695eb9c3f0ef593436fa37f7b69a2136",
+      "size": 7442
+    },
+    "verification/task-25.02/full-suite-final/test_provider_resolution.log": {
+      "mode": 384,
+      "sha256": "d9fb659ca54a2ee299870a83d17290400d0567a113271a1f65ad31075a970154",
+      "size": 7642
+    },
+    "verification/task-25.02/full-suite-final/test_provider_resolution_integration-process.json": {
+      "mode": 384,
+      "sha256": "15527b4a17f888bb761cebea6642c6ad1b234b2dc59dd3fba20796f31d1123f5",
+      "size": 812
+    },
+    "verification/task-25.02/full-suite-final/test_provider_resolution_integration.json": {
+      "mode": 384,
+      "sha256": "36e75d8a23e84688b06554433e37b8a34338aedb2857c5843f60c49168c7d8dd",
+      "size": 950
+    },
+    "verification/task-25.02/full-suite-final/test_provider_resolution_integration.log": {
+      "mode": 384,
+      "sha256": "0570877843cddbeb472f0f5a0b75f5a4d057498a244e9e21e22e7d34177958d0",
+      "size": 509
+    },
+    "verification/task-25.02/full-suite-final/test_provider_results-process.json": {
+      "mode": 384,
+      "sha256": "5c9b7a9f9855a154793249cac148b65eb8a82b53d2287ca58e57ffb1d53b29cb",
+      "size": 749
+    },
+    "verification/task-25.02/full-suite-final/test_provider_results.json": {
+      "mode": 384,
+      "sha256": "4b1cc601afe465b5ccd9cc91c485de080e8d9cb769214375ccf518b3d33cbf45",
+      "size": 6022
+    },
+    "verification/task-25.02/full-suite-final/test_provider_results.log": {
+      "mode": 384,
+      "sha256": "a48711dc0cf1241d28ca15c907af5f54e9ad729b2298c355dd815b85a3660ead",
+      "size": 6145
+    },
+    "verification/task-25.02/full-suite-final/test_provider_results_integration-process.json": {
+      "mode": 384,
+      "sha256": "ecf7b75ef5555262b9a7833e1394857b04dc4c3f948ffa66ef37e2ac2a9dcfc2",
+      "size": 800
+    },
+    "verification/task-25.02/full-suite-final/test_provider_results_integration.json": {
+      "mode": 384,
+      "sha256": "d26555c514a540eeb0c1563a65f450785a7eca195a267e035402dd75049d9554",
+      "size": 923
+    },
+    "verification/task-25.02/full-suite-final/test_provider_results_integration.log": {
+      "mode": 384,
+      "sha256": "659de7d1972beca6ccb9b052db3115ea58b92801601cbd097894f1d3cd3ae90f",
+      "size": 474
+    },
+    "verification/task-25.02/full-suite-final/test_provider_runtime_integration-process.json": {
+      "mode": 384,
+      "sha256": "7a313711bd26b4ecde68d3b91e043609215cddc834486f0584865a4beca2b907",
+      "size": 799
+    },
+    "verification/task-25.02/full-suite-final/test_provider_runtime_integration.json": {
+      "mode": 384,
+      "sha256": "4f8daa8c8998acdaf65c14797e47f46ff5ac42fa9edbc3ee54a7fade461ada29",
+      "size": 1087
+    },
+    "verification/task-25.02/full-suite-final/test_provider_runtime_integration.log": {
+      "mode": 384,
+      "sha256": "7cd3752256e64fa622b8b679e97b489b93e8faa190a3c8ae8fad33c0178cb811",
+      "size": 637
+    },
+    "verification/task-25.02/full-suite-final/test_provider_runtime_qualification-process.json": {
+      "mode": 384,
+      "sha256": "8c902da68d99b63798f1d56e41340c27ebfb6646a35c57499408cb222330636d",
+      "size": 804
+    },
+    "verification/task-25.02/full-suite-final/test_provider_runtime_qualification.json": {
+      "mode": 384,
+      "sha256": "6c2769fa1fdf4a285cb8a76e9ef65b731bfa8bccab6f70f3525702d4c7d00e04",
+      "size": 5963
+    },
+    "verification/task-25.02/full-suite-final/test_provider_runtime_qualification.log": {
+      "mode": 384,
+      "sha256": "70136e0821b2af3f6df3bf876c4fa48eec2be8c8bc9c67a2bf22fbd458aa2d3b",
+      "size": 5616
+    },
+    "verification/task-25.02/full-suite-final/test_provider_sdk-process.json": {
+      "mode": 384,
+      "sha256": "4db0e0764a5d99afce024c27ff5576c8f901f5d62eaa30d48dd9276abbd6d33d",
+      "size": 733
+    },
+    "verification/task-25.02/full-suite-final/test_provider_sdk.json": {
+      "mode": 384,
+      "sha256": "d7e13a4d8d9d92b8e7aa79707f41dc87e22bc84b6a3345416380552f4723f3a8",
+      "size": 5780
+    },
+    "verification/task-25.02/full-suite-final/test_provider_sdk.log": {
+      "mode": 384,
+      "sha256": "2ef5a773d33a25b6fbf3ee47c364a20e3647e3d3ba26c341d6d078d4fce7f4f5",
+      "size": 5799
+    },
+    "verification/task-25.02/full-suite-final/test_provider_sdk_integration-process.json": {
+      "mode": 384,
+      "sha256": "f9743820ac972b330027cdbecdf75746e075792380a04e5fd84ac62979a49119",
+      "size": 784
+    },
+    "verification/task-25.02/full-suite-final/test_provider_sdk_integration.json": {
+      "mode": 384,
+      "sha256": "11ddb68169aa4de320d5968f1655c2f50c740737d3c4200a39cc13fbb13bfc63",
+      "size": 922
+    },
+    "verification/task-25.02/full-suite-final/test_provider_sdk_integration.log": {
+      "mode": 384,
+      "sha256": "e3d6c983440c9d1582cc802b1f21bb33d9b65e0892daa92c5ee041395676f91c",
+      "size": 496
+    },
+    "verification/task-25.02/full-suite-final/test_provider_transport-process.json": {
+      "mode": 384,
+      "sha256": "98896e9cd8860ec977826e0a8c651db3f11bf241a2c9a75879b21b87eafbd2c4",
+      "size": 756
+    },
+    "verification/task-25.02/full-suite-final/test_provider_transport.json": {
+      "mode": 384,
+      "sha256": "fd6d39835722e1318d846e76ffc8645804d38ee4ddbf22711efca03d65393b5b",
+      "size": 3411
+    },
+    "verification/task-25.02/full-suite-final/test_provider_transport.log": {
+      "mode": 384,
+      "sha256": "591bfc0ebe5b131935c0f30046fdaefbe627cbe3d4fa5d68647c2bd9a67f3273",
+      "size": 3241
+    },
+    "verification/task-25.02/full-suite-final/test_provider_trust-process.json": {
+      "mode": 384,
+      "sha256": "41f3edbb4918892b21f903e25dbb89416715f9e427dd4b09b507c762cf0496ad",
+      "size": 744
+    },
+    "verification/task-25.02/full-suite-final/test_provider_trust.json": {
+      "mode": 384,
+      "sha256": "a7a3312b54a4d325fa6c4821ed0e4205dd54dd4a2a17c52f03cf9c2ec29636fd",
+      "size": 7429
+    },
+    "verification/task-25.02/full-suite-final/test_provider_trust.log": {
+      "mode": 384,
+      "sha256": "57d3e203f4fae1249ef9542fd8d1fbb591b7f02312516ff1efed52bc12adfe53",
+      "size": 7493
+    },
+    "verification/task-25.02/full-suite-final/test_provider_trust_integration-process.json": {
+      "mode": 384,
+      "sha256": "87d45d36a357481aa62eec977521be236d83a81f5e7744f92cf8b122509da562",
+      "size": 791
+    },
+    "verification/task-25.02/full-suite-final/test_provider_trust_integration.json": {
+      "mode": 384,
+      "sha256": "01fa0e0d196ad17a8ea1720566c15ee9003aa54bf68b7ae0dd13eb8d890e360d",
+      "size": 905
+    },
+    "verification/task-25.02/full-suite-final/test_provider_trust_integration.log": {
+      "mode": 384,
+      "sha256": "4bf31efb629d031fcd72dd9657d6e7e5c8ce683f9065af30cc0314a075ba7f63",
+      "size": 449
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker-process.json": {
+      "mode": 384,
+      "sha256": "49413681f0f1f947a5404eb28f7aced2c2cc4d012aba03dd19dade40fccc3dd8",
+      "size": 742
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker.json": {
+      "mode": 384,
+      "sha256": "7cdde15fcfaa8fca4faf2a418ba381da6c159da291e666c2de1d0e3c1c2519f5",
+      "size": 4479
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker.log": {
+      "mode": 384,
+      "sha256": "5af458b67aced2535bdc629757e3b66b7f39141f5753389a7f60795d5b2d2d07",
+      "size": 4300
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker_bounds-process.json": {
+      "mode": 384,
+      "sha256": "fd693ab5e716385005952ed93376fc603361072f14570a0780576f8ceadee55f",
+      "size": 776
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker_bounds.json": {
+      "mode": 384,
+      "sha256": "f827e64936b0f9b458bbae20a61695d0f72b3c1e6fb9f145486323e5af1f5e82",
+      "size": 4900
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker_bounds.log": {
+      "mode": 384,
+      "sha256": "d1cf39f605d5ab8e149f446baa9c5efa16505362cffe119c570ee855351074d5",
+      "size": 4943
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker_integration-process.json": {
+      "mode": 384,
+      "sha256": "d2c9448e350580d4737c1a7acebca1f274f6a2b39b9e7a18340f49796b90ea10",
+      "size": 790
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker_integration.json": {
+      "mode": 384,
+      "sha256": "d98df835d8204756666f1a7ce4f052579648729b2438e8441739a2580d40fd2c",
+      "size": 934
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker_integration.log": {
+      "mode": 384,
+      "sha256": "36d295cd9cbb51a5b9e85b56fbefabaceb53e1bea841d138f9dbdb53365feecd",
+      "size": 501
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker_limits_integration-process.json": {
+      "mode": 384,
+      "sha256": "471a08cf4e759acf0ec7eed40e9f7a925f5ad44e448f576c758601243ebcd52a",
+      "size": 824
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker_limits_integration.json": {
+      "mode": 384,
+      "sha256": "f17ce990bd9de497c6169f72987263cf8f908a1987332c7a3fdf3df1b0112b7f",
+      "size": 982
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker_limits_integration.log": {
+      "mode": 384,
+      "sha256": "75bf7ee45794f2c78d8756bef610ebb0b1659c48e6ff32ed3e23a15fc080778d",
+      "size": 557
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker_protocol-process.json": {
+      "mode": 384,
+      "sha256": "8f454677bfd12d534ef08cca7b92901b2d3e6bdf6d60d5f582df1cf94355c67f",
+      "size": 783
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker_protocol.json": {
+      "mode": 384,
+      "sha256": "549d1d5de754786049ef17e0c2a8d191479d97482786a940b1bb9ba3c85c7e5b",
+      "size": 3335
+    },
+    "verification/task-25.02/full-suite-final/test_provider_worker_protocol.log": {
+      "mode": 384,
+      "sha256": "ad6a3f47d4822fa4414d57169b587f7741d93660b9f45d85792fc4a87ed4a9fd",
+      "size": 3062
+    },
+    "verification/task-25.02/full-suite-final/test_release_tools-process.json": {
+      "mode": 384,
+      "sha256": "c0f9197d66be726b10933e61a5e224c10a3461caddc2086ad1f59b902b162363",
+      "size": 737
+    },
+    "verification/task-25.02/full-suite-final/test_release_tools.json": {
+      "mode": 384,
+      "sha256": "9e82c3e1e0d62613c8c7570697348afb47e9f706b971dbcd11eb1faae0d744e0",
+      "size": 3563
+    },
+    "verification/task-25.02/full-suite-final/test_release_tools.log": {
+      "mode": 384,
+      "sha256": "3027d6094c0c84e33d984fae989d44b2ebac8b39eca589502755c6c005aed19b",
+      "size": 3280
+    },
+    "verification/task-25.02/full-suite-final/test_removal-process.json": {
+      "mode": 384,
+      "sha256": "ba66658b29c4cc39f54f46b57daaea6d599739eefe3eca341de2cbfd3037a8e6",
+      "size": 715
+    },
+    "verification/task-25.02/full-suite-final/test_removal.json": {
+      "mode": 384,
+      "sha256": "b9e1ad76ba16eab1aa4886ff3a21b128e170b5c1696d79a1651ea26f39bda3cf",
+      "size": 5681
+    },
+    "verification/task-25.02/full-suite-final/test_removal.log": {
+      "mode": 384,
+      "sha256": "7ba35e08a02c17906eefb88303f8184bf7f52b3dacd7e5131c2e3bbef5e91d59",
+      "size": 5906
+    },
+    "verification/task-25.02/full-suite-final/test_reopen-process.json": {
+      "mode": 384,
+      "sha256": "f92a4129fbf7f08bb824ed61ed33087276a00b9f4045def35d0c14a5d1ea9b95",
+      "size": 708
+    },
+    "verification/task-25.02/full-suite-final/test_reopen.json": {
+      "mode": 384,
+      "sha256": "437148d808c8ec052782d2ecde25f205d0bf8508a656684fe211830c9cc657ce",
+      "size": 2442
+    },
+    "verification/task-25.02/full-suite-final/test_reopen.log": {
+      "mode": 384,
+      "sha256": "4aaf7e17e56aa0db820646a7aff43e8034219512c35233464a9d0f2397eb3700",
+      "size": 2283
+    },
+    "verification/task-25.02/full-suite-final/test_restore-process.json": {
+      "mode": 384,
+      "sha256": "d4e298df2c6b5763d6aabb98d111a995a0a607d7528e90dc0f6adca7a4ca4f95",
+      "size": 711
+    },
+    "verification/task-25.02/full-suite-final/test_restore.json": {
+      "mode": 384,
+      "sha256": "019dd0fd1b11133993bcb84648af8ae121047c3ff4f748805a9111470ed54c16",
+      "size": 3056
+    },
+    "verification/task-25.02/full-suite-final/test_restore.log": {
+      "mode": 384,
+      "sha256": "dfcb9df4ea66ff690c6cdf31becfa1a0f86020b69b08f32cca8aafcbc689e49b",
+      "size": 2977
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_barriers-process.json": {
+      "mode": 384,
+      "sha256": "f90c954c4d325015267effb8f6900df4f33ba7f7424aa3c2400af9fd62821584",
+      "size": 792
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_barriers.json": {
+      "mode": 384,
+      "sha256": "9894ecfa90eefb84a4974794f9e4af0bddfdaf9ff112bb8c9f9b500814dfe81a",
+      "size": 1265
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_barriers.log": {
+      "mode": 384,
+      "sha256": "8bece75d6295be325d39ef3197d0895e1a99e7f09eaab384155fb8b404318262",
+      "size": 852
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_contract-process.json": {
+      "mode": 384,
+      "sha256": "ac8db39535596635e980260facc86f75484597a2a627d66f4b807d49484fbb4d",
+      "size": 793
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_contract.json": {
+      "mode": 384,
+      "sha256": "29f66abdf44866f858d9413f07e3d5dfdbf5baf89dd273b0704373d2560a8874",
+      "size": 18995
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_contract.log": {
+      "mode": 384,
+      "sha256": "d5356472798b728d9984d8656b86af04ee791329d39e75f24b5b6241e524b671",
+      "size": 26442
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_engine-process.json": {
+      "mode": 384,
+      "sha256": "2c0492589b0c43a3888891292f55c5e74a7e1b6b11344055f4c8f270c2683c00",
+      "size": 784
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_engine.json": {
+      "mode": 384,
+      "sha256": "97392d2f3a0a47f32dfb18937d764cc16e6d450037808b695a7c283956c303e0",
+      "size": 5877
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_engine.log": {
+      "mode": 384,
+      "sha256": "a7a678dfdbe2d8cc543d237100b9ef3f953438b7d608fa303f05f6eae2b78bad",
+      "size": 5851
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_inputs-process.json": {
+      "mode": 384,
+      "sha256": "11e5af212d3631ab8b639e91eb88ecd8e7e65db38451b27cef217522cbd34575",
+      "size": 779
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_inputs.json": {
+      "mode": 384,
+      "sha256": "cb8617b3e35d5b3966be5b49cd394c38ddeaaafac7ff3f47d63f73c2f901043e",
+      "size": 6977
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_inputs.log": {
+      "mode": 384,
+      "sha256": "f474b0fa22040a8a65d7de71742ab938d9834918a0d4c345750523ce696e1391",
+      "size": 5586
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_integration-process.json": {
+      "mode": 384,
+      "sha256": "8c55af86fec8b9d2d73af2178a7df73d4439ffd4dd20b794834fc28a119a8388",
+      "size": 805
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_integration.json": {
+      "mode": 384,
+      "sha256": "0309f66c6aa4228aadfff9b1178d6e449d47c33ad76f1c289bfc3c802bfe8712",
+      "size": 1089
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_integration.log": {
+      "mode": 384,
+      "sha256": "66a7c7733164f3ab8f0ce0f6b66b4f8c00ab4452b8901f56de75b88fdaa1a7a7",
+      "size": 632
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_publication-process.json": {
+      "mode": 384,
+      "sha256": "454ee0d57225282e5ca35da18cb6980f6de902735276ccdc6af8e3726ad9f9a2",
+      "size": 804
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_publication.json": {
+      "mode": 384,
+      "sha256": "5d927cd981916866a16b4506fdf23d2dcc91aaa5d520cd0d76af008789d75a97",
+      "size": 5886
+    },
+    "verification/task-25.02/full-suite-final/test_sequence_transfer_publication.log": {
+      "mode": 384,
+      "sha256": "dd03a6bc07e5e24d4a6e1a733d3df0029b482e36a498371f6eb025fb72c58903",
+      "size": 5048
+    },
+    "verification/task-25.02/full-suite-final/test_sequences-process.json": {
+      "mode": 384,
+      "sha256": "cc70e37e4faa178ab9e0e5e76e0d054c86c7bfc5156d29d186598c7b847fcef7",
+      "size": 719
+    },
+    "verification/task-25.02/full-suite-final/test_sequences.json": {
+      "mode": 384,
+      "sha256": "2d8aafbb7f61d1a0d5a44329e680ace71640a74b70668af0e415872686fd9c98",
+      "size": 3847
+    },
+    "verification/task-25.02/full-suite-final/test_sequences.log": {
+      "mode": 384,
+      "sha256": "bf6e37ca498492c8fa0d2ca28d4bc6ec2f21f0a5122097c5ad63eb74ddde449c",
+      "size": 3616
+    },
+    "verification/task-25.02/full-suite-final/test_shell_completion-process.json": {
+      "mode": 384,
+      "sha256": "f65bf0e420b8a1efadee16b0fdba5ccd658bc7d72daa0c4163897f2c8ca519d9",
+      "size": 752
+    },
+    "verification/task-25.02/full-suite-final/test_shell_completion.json": {
+      "mode": 384,
+      "sha256": "00bf9d760eadbb1a113971d5747c129d86c5af9884ad218fb489d28a096e49f8",
+      "size": 3462
+    },
+    "verification/task-25.02/full-suite-final/test_shell_completion.log": {
+      "mode": 384,
+      "sha256": "1bec1033cb59201e58c744b4d1d341d8d7d893e59ce2246c2260500ee14eb645",
+      "size": 3205
+    },
+    "verification/task-25.02/full-suite-final/test_snapshots-process.json": {
+      "mode": 384,
+      "sha256": "0f44de364922b32879e0a18719bc7758d3207cc76b7359cf57953b0e0f67b5ae",
+      "size": 725
+    },
+    "verification/task-25.02/full-suite-final/test_snapshots.json": {
+      "mode": 384,
+      "sha256": "0cbe977c1278c056d172b1550dee38b62edce8fc414f4046b6ece03e6cd91fb6",
+      "size": 1809
+    },
+    "verification/task-25.02/full-suite-final/test_snapshots.log": {
+      "mode": 384,
+      "sha256": "ffe7302fd92a2e1492b6f4070bab6c79ee88c6eb499495b0773f0fff0b0c9a30",
+      "size": 1462
+    },
+    "verification/task-25.02/full-suite-final/test_task_history-process.json": {
+      "mode": 384,
+      "sha256": "073a0163b550e161bbc7f96a6e160478c030860fde2dfcbf67d89bfbbb04ec4a",
+      "size": 732
+    },
+    "verification/task-25.02/full-suite-final/test_task_history.json": {
+      "mode": 384,
+      "sha256": "4298a9993dee5e22962b82929fe8e678cc2bdb8e639bb87f67698a71025e1103",
+      "size": 2155
+    },
+    "verification/task-25.02/full-suite-final/test_task_history.log": {
+      "mode": 384,
+      "sha256": "c26b9361ad05d45c563b4bfb5bc56ac8dcd46d29809c8d51ee768b3f3e58e6d4",
+      "size": 1959
+    },
+    "verification/task-25.02/full-suite-final/test_text_input-process.json": {
+      "mode": 384,
+      "sha256": "3a6f0486cc7eff9da140b3aecbea73a6e6df9afef18a2ccd56a04c13130f2c7d",
+      "size": 725
+    },
+    "verification/task-25.02/full-suite-final/test_text_input.json": {
+      "mode": 384,
+      "sha256": "6ab51efefe58903fee0702fd1f272f160098543ade66e70992e5267036e6d72c",
+      "size": 2675
+    },
+    "verification/task-25.02/full-suite-final/test_text_input.log": {
+      "mode": 384,
+      "sha256": "85b54a85a59109558ddae7e50f6003e5e7978dc5b64c01ae2a968163ca512c70",
+      "size": 2390
+    },
+    "verification/task-25.02/full-suite-final/test_validation-process.json": {
+      "mode": 384,
+      "sha256": "ac0553ab1c786affa81b60fdc8990f442d041a9fc3bfad876dae20ee1718eeaa",
+      "size": 724
+    },
+    "verification/task-25.02/full-suite-final/test_validation.json": {
+      "mode": 384,
+      "sha256": "3a38a758bfc9d3765d3f71a4e402672eb190e0d7b067af77a73d93da502f0633",
+      "size": 1675
+    },
+    "verification/task-25.02/full-suite-final/test_validation.log": {
+      "mode": 384,
+      "sha256": "9c82b8bfe13e2fc4e3e3dedcd2f505e4325f6e46558214f28e7957db48207eea",
+      "size": 1296
+    },
+    "verification/task-25.02/full-suite-final/test_waiting_integration-process.json": {
+      "mode": 384,
+      "sha256": "74300cf6e9f3f60b7e11f05f0499762ecccb43b872d0b630b1eb914447bdc9cf",
+      "size": 763
+    },
+    "verification/task-25.02/full-suite-final/test_waiting_integration.json": {
+      "mode": 384,
+      "sha256": "a71446e50a8e8e75b01240eab38e735082d6ac32b9c97b54032e069a019a67f5",
+      "size": 722
+    },
+    "verification/task-25.02/full-suite-final/test_waiting_integration.log": {
+      "mode": 384,
+      "sha256": "e8c01334ef6c0ceaa2cb80000698058c38e3d5cd89e2ead7c849177fa545a5b4",
+      "size": 270
+    },
+    "verification/task-25.02/full-suite-final/test_workflow-process.json": {
+      "mode": 384,
+      "sha256": "def8c521561204961194e6684e6a01fe09d11d06dbff43cdaf93435c6a27bcef",
+      "size": 720
+    },
+    "verification/task-25.02/full-suite-final/test_workflow.json": {
+      "mode": 384,
+      "sha256": "e9901810c1677ffb83f848ed8bc4708b7a216338a930f8948aa3b46c0e521593",
+      "size": 7332
+    },
+    "verification/task-25.02/full-suite-final/test_workflow.log": {
+      "mode": 384,
+      "sha256": "845dc51685235ed5f1ec53aa6ab2ba0e470520cd5dee64661e9b3f1614f84a41",
+      "size": 7761
+    },
+    "verification/task-25.02/full-suite-final/test_wrapper-process.json": {
+      "mode": 384,
+      "sha256": "1e12e29a2ae5d05f8b2bd666e368ba3e4c2a2c9cc2f61ed995f2a5edc079c1cb",
+      "size": 714
+    },
+    "verification/task-25.02/full-suite-final/test_wrapper.json": {
+      "mode": 384,
+      "sha256": "9f5ba8fe0e4ca8ef838b8d02d3d6fa8b3e17d8c07c4eed2208749bc5f6c0d8a6",
+      "size": 1824
+    },
+    "verification/task-25.02/full-suite-final/test_wrapper.log": {
+      "mode": 384,
+      "sha256": "414761e00868999b9df42fc5e56e12f456e1619eb3b07f23d81d82ac4f57cd17",
+      "size": 1524
+    },
+    "verification/task-25.02/full-suite-process.json": {
+      "mode": 384,
+      "sha256": "ca10a2fc2bc75ffe8f9945fa5e6d89f99ac15e2b179abe0e87977b0676eee595",
+      "size": 1481
+    },
+    "verification/task-25.02/full-suite-process.log": {
+      "mode": 384,
+      "sha256": "ccecb734d754fdd6b9d6785b002a828c459ac620694f79a1537a7f45e81b1cd5",
+      "size": 1477
+    },
+    "verification/task-25.02/full-suite/plan.json": {
+      "mode": 384,
+      "sha256": "e8331d6b77a6891663e526a1e1352b9266ad38fa50c0dde915ab640aeabeb0e0",
+      "size": 357929
+    },
+    "verification/task-25.02/full-suite/qualified-inputs.json": {
+      "mode": 384,
+      "sha256": "d7d100de419e2dceab6bdb5c469e2810bbb6c60714b57ac544b50440da6042be",
+      "size": 79067
+    },
+    "verification/task-25.02/full-suite/report.json": {
+      "mode": 384,
+      "sha256": "6f2add05c2f5ef7439e5b68ffd24713356c5f1931cc2f95d2071c79f309bf9d2",
+      "size": 32540
+    },
+    "verification/task-25.02/full-suite/test_codex_cli-process.json": {
+      "mode": 384,
+      "sha256": "c252b8799d9eca49f690c747fdb548cebaff497306e00cd67a45271713898036",
+      "size": 703
+    },
+    "verification/task-25.02/full-suite/test_codex_cli.json": {
+      "mode": 384,
+      "sha256": "16fdeb37f98b244085c5ef38e5270a8d01692827e95809cf788583253bdb8ca2",
+      "size": 4118
+    },
+    "verification/task-25.02/full-suite/test_codex_cli.log": {
+      "mode": 384,
+      "sha256": "b154c90397900874f18dc67b726bf7e04540b2317229e5a3b496e884c39f0d89",
+      "size": 4125
+    },
+    "verification/task-25.02/full-suite/test_codex_provider_integration-process.json": {
+      "mode": 384,
+      "sha256": "32091d6ce2cee055297ff61c85789ae234d33281444dc10ec0be3bbefb870c41",
+      "size": 774
+    },
+    "verification/task-25.02/full-suite/test_codex_provider_integration.log": {
+      "mode": 384,
+      "sha256": "b9cdde09957cc9a27f9f4624f42b2ebfac06f89d2077a1c57fbf6529a423909e",
+      "size": 1191
+    },
+    "verification/task-25.02/full-suite/test_distribution-process.json": {
+      "mode": 384,
+      "sha256": "2368042c92eb25210c19ff2f49a3675cd82283a87af7856fc5af3ca1293a8c29",
+      "size": 712
+    },
+    "verification/task-25.02/full-suite/test_distribution.log": {
+      "mode": 384,
+      "sha256": "1c1a80e020f84037ebdc120988e958d80c5ce47bbf44af2a67848c348bb979d6",
+      "size": 180
+    },
+    "verification/task-25.02/full-suite/test_model_cli_workflow_integration-process.json": {
+      "mode": 384,
+      "sha256": "f621032376f163424a69dfe29cfc18d38915550a06460944f99b081f080c9b23",
+      "size": 788
+    },
+    "verification/task-25.02/full-suite/test_model_cli_workflow_integration.json": {
+      "mode": 384,
+      "sha256": "30b74bbeae266441e818a32bb196cde4b6d3e6bc7a6627bac614de507c3406a3",
+      "size": 3983
+    },
+    "verification/task-25.02/full-suite/test_model_cli_workflow_integration.log": {
+      "mode": 384,
+      "sha256": "01f3e8bd67ec4cb626943639fdc1dd4ff0e7845f17e8479015efbce1901b918d",
+      "size": 4003
+    },
+    "verification/task-25.02/full-suite/test_model_structural_integration-process.json": {
+      "mode": 384,
+      "sha256": "f65b13a13b583d6c1ff028309e081edfd18d9664c8407aacb9c5caa85e10cd81",
+      "size": 782
+    },
+    "verification/task-25.02/full-suite/test_model_structural_integration.log": {
+      "mode": 384,
+      "sha256": "7d2071cd1398ee6255f4dbd131996e2f621b4030ccae59ddb9de96d3466767e7",
+      "size": 162
+    },
+    "verification/task-25.02/full-suite/test_provider_runtime_integration-process.json": {
+      "mode": 384,
+      "sha256": "9b9f16591aaedc1829066c6d29ab428f1f97fa462dac6048891ac463a8c907f0",
+      "size": 781
+    },
+    "verification/task-25.02/full-suite/test_provider_runtime_integration.log": {
+      "mode": 384,
+      "sha256": "e4f9182d0de8b0e7e8b72d39ab6b887ae0da6fdbb5bea1b969dc953ea436cbdc",
+      "size": 160
+    },
+    "verification/task-25.02/full-suite/test_sequence_transfer_contract-process.json": {
+      "mode": 384,
+      "sha256": "08533168e5640a24be7f494f4a33fb0fd12d04cd05094567c04d9031bbdbac0a",
+      "size": 771
+    },
+    "verification/task-25.02/full-suite/test_sequence_transfer_contract.json": {
+      "mode": 384,
+      "sha256": "ddd8be251c4b3c38a1fa4865c31e075043bb729caaba65565d46a34fbe0745f1",
+      "size": 18980
+    },
+    "verification/task-25.02/full-suite/test_sequence_transfer_contract.log": {
+      "mode": 384,
+      "sha256": "517ebc9ff122a5d4cb0106eaa0772eae5c5eebbcd485aca6b7166a47c6722c70",
+      "size": 26442
+    },
+    "verification/task-25.02/full-suite/test_sequence_transfer_integration-process.json": {
+      "mode": 384,
+      "sha256": "01c28f544ee31c43374855b786e3281fc7a4b92f80dbb391157b194d53ae5bfd",
+      "size": 785
+    },
+    "verification/task-25.02/full-suite/test_sequence_transfer_integration.json": {
+      "mode": 384,
+      "sha256": "c29fde4e958d9eb95d5f76c4c224bf58db3d3b47309ee936f4900f1e594047fa",
+      "size": 1075
+    },
+    "verification/task-25.02/full-suite/test_sequence_transfer_integration.log": {
+      "mode": 384,
+      "sha256": "a4512667a0ce41d4d7f78bdb0015170e245ca8470136f658a74af3eb9fddd38e",
+      "size": 632
+    },
+    "verification/task-25.02/implementation-changes.json": {
+      "mode": 420,
+      "sha256": "c6e846bdd1460b866ae913e7a736d59a61f50f1972401409c422da7b09b0d385",
+      "size": 2075
+    },
+    "verification/task-25.02/implementation.patch": {
+      "mode": 420,
+      "sha256": "6411a439a48fafad210fdeef8cb33c6d7c9f69d16b3aa6845b8498c4ccfc8725",
+      "size": 133461
+    },
+    "verification/task-25.02/isolated-runtime-control/environment.json": {
+      "mode": 420,
+      "sha256": "ef525a0156b5cee26269f1e17c14875a109103c1db91fc84aa2a568807f89ccb",
+      "size": 464
+    },
+    "verification/task-25.02/isolated-runtime-control/setup-commands.json": {
+      "mode": 384,
+      "sha256": "467730ecb5497a3f39371a49a52cbb9e07f3f8be0fc2c32f40d3e439b7cb5cac",
+      "size": 1300
+    },
+    "verification/task-25.02/isolated-runtime-provisioning.json": {
+      "mode": 420,
+      "sha256": "dc58c11ef1f3e277528dd5c83eff142074059015dc35d6306f9f70b513d4b2ce",
+      "size": 44398
+    },
+    "verification/task-25.02/legacy-add-interruption-discovery.json": {
+      "mode": 420,
+      "sha256": "1fbd513e797dd9f6d5a64f7696f03a4db64b01042de5703ac48144faab963d2d",
+      "size": 129
+    },
+    "verification/task-25.02/native-completion-record.json": {
+      "mode": 420,
+      "sha256": "34040ac2ee519c808143d52ad23cac3477d4001abbe4ec0ef5e80dc935e90def",
+      "size": 8553
+    },
+    "verification/task-25.02/network-control-diagnostic/setup-commands.json": {
+      "mode": 384,
+      "sha256": "7036e1daa4ed0f03742b03e86314509e2a726d116973f247495cb532391a7d8b",
+      "size": 419
+    },
+    "verification/task-25.02/note-implementation.json": {
+      "mode": 420,
+      "sha256": "8904ca4ebc516a321e7491cb82bb9fa28ce6def538cb64867de63b4bfa01b146",
+      "size": 1084
+    },
+    "verification/task-25.02/note-recovery-review.json": {
+      "mode": 420,
+      "sha256": "f5b9f9fde2a751b4f46e47e390831a62e0f1afa5efb8d4639a6a7432af4a1dbc",
+      "size": 1167
+    },
+    "verification/task-25.02/note-start.json": {
+      "mode": 420,
+      "sha256": "2714e03973ec90b06272a8a7eb30fd9cc0f7d6d9a02a93156925963597193e03",
+      "size": 893
+    },
+    "verification/task-25.02/note-tests-passed-process.json": {
+      "mode": 420,
+      "sha256": "d12193d223e4ccd5dcb616e91cfc5fe70ce6d016b86fcbf4ca2a84d6c9530ad8",
+      "size": 898
+    },
+    "verification/task-25.02/note-tests-passed.json": {
+      "mode": 420,
+      "sha256": "357923b4ceebddd83b9a93cb87d767371c3e6c81024b8d13f0508204fcdbabb8",
+      "size": 983
+    },
+    "verification/task-25.02/note-tests-passed.stderr": {
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "verification/task-25.02/note-tests-passed.stdout": {
+      "mode": 420,
+      "sha256": "357923b4ceebddd83b9a93cb87d767371c3e6c81024b8d13f0508204fcdbabb8",
+      "size": 983
+    },
+    "verification/task-25.02/planning-dispositions-after-process.json": {
+      "mode": 420,
+      "sha256": "48876253669f46ffdd8b00a8275a55b17c2bf1788b39fa030653a74f6ea1c409",
+      "size": 557
+    },
+    "verification/task-25.02/planning-dispositions-after.json": {
+      "mode": 420,
+      "sha256": "951142808720b6ed4cd2da4fadf583fec22d4fbe06eee6257b4f49b6f5d8741c",
+      "size": 24175
+    },
+    "verification/task-25.02/planning-dispositions-after.stderr": {
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "verification/task-25.02/planning-dispositions-after.stdout": {
+      "mode": 420,
+      "sha256": "7df469ad2a75c7ea10f54e836bfb62d0fe4b3f0840532313fbeacdf2bef7b497",
+      "size": 24178
+    },
+    "verification/task-25.02/preflight.json": {
+      "mode": 384,
+      "sha256": "ab5f25157b3a7d377374b014552186131b08912b141d741cf88be7838524f48f",
+      "size": 533
+    },
+    "verification/task-25.02/preservation-final.json": {
+      "mode": 420,
+      "sha256": "f9df613152ad2aa9de3adda3e5b18d673f858edc611ea5a1ec850b4c91cd64ad",
+      "size": 1272
+    },
+    "verification/task-25.02/preservation-precompletion.json": {
+      "mode": 420,
+      "sha256": "d7ad9554e6bcc38f3dd54d5bd6b4130d3b2333a67d21ba0da0b007e79e0d74c4",
+      "size": 647
+    },
+    "verification/task-25.02/publication-first.json": {
+      "mode": 384,
+      "sha256": "e3905187e6ce9444659bd4729ae1084e203b9f0c86cc616778c2906e3978868c",
+      "size": 4967
+    },
+    "verification/task-25.02/publication-first.log": {
+      "mode": 420,
+      "sha256": "70a3ebbb83d17e987adcbf13f7d42e2a29fb4575492b41c6738c514ecc20d738",
+      "size": 4256
+    },
+    "verification/task-25.02/qualification.json": {
+      "mode": 420,
+      "sha256": "89cc384c9e068da0238fff9c0beb7cab9cfc04993d8590fb971e6608cc5f5ceb",
+      "size": 3198
+    },
+    "verification/task-25.02/record_completion.py": {
+      "mode": 420,
+      "sha256": "45e116a2a7ea831a9f1fcbe21af3f90e805571e261c4d4b0c60c3ba52727b93f",
+      "size": 4633
+    },
+    "verification/task-25.02/select.json": {
+      "mode": 420,
+      "sha256": "86dbe920b9d641c12069f63e437b6ee442a8457cdc80b0f4380003139bae2227",
+      "size": 566
+    },
+    "verification/task-25.02/sequence-moves-after-process.json": {
+      "mode": 420,
+      "sha256": "5969302f1dbb56b6a4197606ff3695f73dfd2f8107777a72d58a83ec91a089ed",
+      "size": 535
+    },
+    "verification/task-25.02/sequence-moves-after.json": {
+      "mode": 420,
+      "sha256": "8a957d7c7934abc47946f2dec714e130b6c8d345cbb8bbe3beae45c2435416b4",
+      "size": 24087
+    },
+    "verification/task-25.02/sequence-moves-after.stderr": {
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "verification/task-25.02/sequence-moves-after.stdout": {
+      "mode": 420,
+      "sha256": "8a957d7c7934abc47946f2dec714e130b6c8d345cbb8bbe3beae45c2435416b4",
+      "size": 24087
+    },
+    "verification/task-25.02/status-25.02-process.json": {
+      "mode": 420,
+      "sha256": "27a1197c6bfac34cd625b7f8be8ebe9ce7804307d8d8c8f6965efe2b8ddcf9f2",
+      "size": 493
+    },
+    "verification/task-25.02/status-25.02.json": {
+      "mode": 420,
+      "sha256": "55cd82fdb41fe16e84369d97ce30007ffb58a0d2f65ea0c119dbbefe10b988de",
+      "size": 2893
+    },
+    "verification/task-25.02/status-25.02.stderr": {
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "verification/task-25.02/status-25.02.stdout": {
+      "mode": 420,
+      "sha256": "55cd82fdb41fe16e84369d97ce30007ffb58a0d2f65ea0c119dbbefe10b988de",
+      "size": 2893
+    },
+    "verification/task-25.02/status-25.03-process.json": {
+      "mode": 420,
+      "sha256": "9525d3beb88845eb9743dfdeedea29ec27ff2f8f0cdcd6a228a0536e2b983dd1",
+      "size": 493
+    },
+    "verification/task-25.02/status-25.03.json": {
+      "mode": 420,
+      "sha256": "2874172b479be7195d19f14d6046ebc6aed4a6e638c0ed7d4761ad1644798e44",
+      "size": 2910
+    },
+    "verification/task-25.02/status-25.03.stderr": {
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "verification/task-25.02/status-25.03.stdout": {
+      "mode": 420,
+      "sha256": "2874172b479be7195d19f14d6046ebc6aed4a6e638c0ed7d4761ad1644798e44",
+      "size": 2910
+    },
+    "verification/task-25.02/status-G24.1-process.json": {
+      "mode": 420,
+      "sha256": "98969b3cc7cdaf27224f9370bd77646f847d0f07f9cc7e685ef6ad1e98ddc7c0",
+      "size": 493
+    },
+    "verification/task-25.02/status-G24.1.json": {
+      "mode": 420,
+      "sha256": "f0df2f1ea093120543a924dd171b2d35ebf19b309ceb6a93571e33ef012a362a",
+      "size": 3414
+    },
+    "verification/task-25.02/status-G24.1.stderr": {
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "verification/task-25.02/status-G24.1.stdout": {
+      "mode": 420,
+      "sha256": "f0df2f1ea093120543a924dd171b2d35ebf19b309ceb6a93571e33ef012a362a",
+      "size": 3414
+    },
+    "verification/task-25.02/status-G25.1-process.json": {
+      "mode": 420,
+      "sha256": "c414398fce813f23e002a04558f9be31df3d4e260d42c1f9debf379a0546f1c4",
+      "size": 492
+    },
+    "verification/task-25.02/status-G25.1.json": {
+      "mode": 420,
+      "sha256": "4967f708b513585eaefa2528a6ae3e3b869058bbb0118e7e6f7bd409e9e3a353",
+      "size": 3862
+    },
+    "verification/task-25.02/status-G25.1.stderr": {
+      "mode": 420,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "verification/task-25.02/status-G25.1.stdout": {
+      "mode": 420,
+      "sha256": "4967f708b513585eaefa2528a6ae3e3b869058bbb0118e7e6f7bd409e9e3a353",
+      "size": 3862
+    },
+    "verification/task-25.02/test-inventory.json": {
+      "mode": 420,
+      "sha256": "c3097b178fb1895880945b7c10607419fcc52f6f92321d1dbe9fe9d0d66b9c43",
+      "size": 12790
+    },
+    "verification/task-25.02/transfer-combined-final.json": {
+      "mode": 384,
+      "sha256": "cfd6fdd87a45f2b9d2099b6ec775b75371df42e868bfcbbc8295eddea4c3b210",
+      "size": 36312
+    },
+    "verification/task-25.02/transfer-combined-final.log": {
+      "mode": 420,
+      "sha256": "ae99a08f1f722c46ab42c1a88421e186e775c9ec37cfea3c2e33b83c5c13112f",
+      "size": 43123
+    },
+    "verification/task-25.02/transfer-combined-first.json": {
+      "mode": 384,
+      "sha256": "282dd4285cbdba7a4d3bc887e12acf1e5670a360957feb4580f7a7fe71d1f3a2",
+      "size": 38826
+    },
+    "verification/task-25.02/transfer-combined-first.log": {
+      "mode": 420,
+      "sha256": "3865494fccac094d3bf5a4f73293452921f3a9f70309a3f612e6b05a92d6c55d",
+      "size": 46847
+    },
+    "verification/task-25.02/transfer-qualified-process.json": {
+      "mode": 384,
+      "sha256": "89e661347c386303a29fd4ccb1097c95ed04213b9a130f041b8227e4f47a51b9",
+      "size": 1456
+    },
+    "verification/task-25.02/transfer-qualified-process.log": {
+      "mode": 384,
+      "sha256": "fd9179a1ff719e15388e74906f45280bd5f7c12d0dfef6c98c51d463e2500bbe",
+      "size": 43915
+    },
+    "verification/task-25.02/transfer-qualified.json": {
+      "mode": 384,
+      "sha256": "5a4da1978c75093abec71704568cb9e9c024392fce9eae63c78139bec8e29529",
+      "size": 37223
+    },
+    "verification/task-25.02/verify_archive.py": {
+      "mode": 420,
+      "sha256": "1ca5993036d638884f924daa1744676278074f45f26ab3af94b02b3ce19f636e",
+      "size": 14237
     },
     "verification/task-G24.1/COMPLETION.md": {
       "mode": 420,

@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 25.02 — ordinary atomic transfer engine (0.20.1 development snapshot)
+
+- Publish ordered multi-source moves, attachments, detachments and reorders in
+  one validated TASKS replacement, preserving task identities and unrelated bytes.
+- Add detached previews, affected-input revision tokens, true no-op behavior,
+  keyed retry receipts, and semantic recovery through explicit retry or sync.
+- Introduce lazy state schema 9 for transfer intents/history and local generation
+  invalidation, preserving older readers' input forms and existing history.
+- Exercise write boundaries, real cooperating reader/writer processes, CRLF,
+  Unicode, custom paths, modes, generated views and isolated installed workflows.
+- Fail closed on needed gate/lifecycle/planning companion actions. Detailed action
+  composition and public command/API adapters remain 25.03–25.05; no move CLI
+  or complete sequence-move acceptance is claimed. Version stays 0.20.1.
+
 ## Task 25.01 — atomic sequence-transfer contract (0.20.1 development snapshot)
 
 - Specify explicit source membership, destination and insertion position for

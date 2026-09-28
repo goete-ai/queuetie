@@ -38,7 +38,8 @@ def _load(root, *, read_only=False, allow_pending=False):
     tracker = Tracker(root, config=config, policy=_policy(config, files),
                       catalogue_text=text, state=state,
                       _allow_pending_completion=allow_pending, _allow_pending_lifecycle=allow_pending,
-                      _allow_pending_removal=allow_pending, _allow_pending_planning=allow_pending)
+                      _allow_pending_removal=allow_pending, _allow_pending_planning=allow_pending,
+                      _allow_pending_transfer=allow_pending)
     tracker._files = dict(files)
     return tracker, files
 
@@ -439,6 +440,9 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
         from .sequences import append_item
         text = append_item(text, in_sequence, ident)
     updated = _updated(tracker, catalogue=text)
+    if in_sequence is not None:
+        from .sequence_transfer_state import track_sequence_edit
+        updated = track_sequence_edit(tracker, updated)
     require(ident in updated.tasks and len(updated.tasks) == len(tracker.tasks) + 1,
             'new task was not parsed as a distinct canonical block')
     return updated, ident
@@ -498,6 +502,12 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         text = updated.catalogue_text
         try:
             outputs = [(updated.config.tasks, text), (updated.config.todo, updated.markdown())]
+            if updated.state != tracker.state:
+                # An appended task must exist before schema-9 epoch state may
+                # reference its identity. If publication stops here, the old
+                # counters with the new catalogue remain readable; the changed
+                # list already invalidates old transfer postconditions.
+                outputs.insert(1, (updated.config.state, _json(updated.state)))
             if dry_run:
                 from .preview import describe
                 updated.preview = describe(tracker, updated, outputs, operation='add', tasks=[ident])
@@ -559,6 +569,8 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
     with state_lock(root):
         require(count is None or type(count) is int and count > 0, 'next count must be positive')
         if operation == 'sync':
+            from .sequence_transfer_operations import recover_transfer
+            recover_transfer(root, count=count, include_optional=include_optional)
             from .disposition_operations import recover_planning
             recover_planning(root, count=count, include_optional=include_optional)
             from .lifecycle import recover_lifecycle

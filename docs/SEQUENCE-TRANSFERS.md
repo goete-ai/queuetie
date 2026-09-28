@@ -14,6 +14,11 @@ contracts remain in force. Existing `add`, `edit` and `remove --sequence`
 authoring continues to have its current meaning. Two separate sequence edits
 are not an atomic transfer. The advisory `plan` command is unchanged.
 
+**Implementation update (25.02):** the [internal ordinary membership engine](SEQUENCE-TRANSFER-ENGINE.md)
+now implements one-generation publication, bound reviews and durable retries.
+The original specification and independent fixtures below remain the complete
+future contract; associated actions and public adapters remain later work.
+
 ## One proposal, stable identities
 
 A transfer changes named sequence membership and ordering in one complete

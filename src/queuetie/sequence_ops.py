@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 from .errors import require
-from .operations import _description, _load, _publish, _require_planned, _title, _updated
+from .operations import _json, _description, _load, _publish, _require_planned, _title, _updated
 from .sequences import SEQUENCE_ID
 from .storage import state_lock
 
@@ -81,11 +81,15 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
                 {i: (t.title, t.done, t.metadata, t.description) for i, t in updated.tasks.items()} ==
                 {i: (t.title, t.done, t.metadata, t.description) for i, t in tracker.tasks.items()},
                 'sequence authoring must not alter task definitions')
+        from .sequence_transfer_state import track_sequence_edit
+        updated = track_sequence_edit(tracker, updated)
         active = updated.active()
         if active:
             require(not updated.blockers(updated.tasks[active['task']].key),
                     'sequence change would block active work; clear its selection explicitly first', code='conflict')
         outputs = [(updated.config.tasks, text), (updated.config.todo, updated.markdown())]
+        if updated.state != tracker.state:
+            outputs.insert(0, (updated.config.state, _json(updated.state)))
         if not dry_run:
             _publish(updated, files, outputs)
         report = {'operation': operation, 'result': 'ok', 'sequence': ident, 'dry_run': dry_run}

@@ -53,7 +53,7 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
         from .model_checks import validate_check_options
         validate_check_options(models=models, strict_models=strict_models,
                                model_scope=model_scope, single_model_units=single_model_units)
-    for operation in ('removal', 'completion', 'lifecycle', 'planning'):
+    for operation in ('removal', 'completion', 'lifecycle', 'planning', 'transfer'):
         require(not tracker.state.get('pending_' + operation),
                 f'interrupted {operation} is pending; run queuetie sync or retry the same command')
     journal = validate_journal(tracker, tracker.file_bytes('done'))

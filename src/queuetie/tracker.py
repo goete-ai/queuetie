@@ -21,7 +21,7 @@ def empty_state():
 
 
 class Tracker:
-    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _allow_pending_planning=False, _skip_planning_history=False, _head=_UNSET, _today=_UNSET):
+    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _allow_pending_planning=False, _allow_pending_transfer=False, _skip_planning_history=False, _head=_UNSET, _today=_UNSET):
         self.root = Path(root).resolve()
         self._files = None
         if all(value is None for value in (state, catalogue_text, config, policy)):
@@ -63,6 +63,9 @@ class Tracker:
         planning = self.state.get('pending_planning')
         require(not planning or _allow_pending_planning,
                 'interrupted planning operation is pending; run queuetie sync or retry the exact request', code='recovery_pending')
+        require(not self.state.get('pending_transfer') or _allow_pending_transfer,
+                'interrupted sequence transfer is pending; run queuetie sync or retry the exact request',
+                code='recovery_pending', details={'reason': 'recovery_pending'})
         pending = self.state.get('pending_removal')
         require(not pending or _allow_pending_removal,
                 'interrupted removal is pending; run queuetie sync or retry the same remove command', code='recovery_pending')
@@ -116,9 +119,9 @@ class Tracker:
 
     def validate_state(self):
         value = self.state
-        require(isinstance(value, dict), 'invalid task state fields (expected schema 2 through 8)')
+        require(isinstance(value, dict), 'invalid task state fields (expected schema 2 through 9)')
         schema = value.get('schema')
-        require(type(schema) is int and schema in (2, 3, 4, 5, 6, 7, 8), 'unsupported task state schema')
+        require(type(schema) is int and schema in (2, 3, 4, 5, 6, 7, 8, 9), 'unsupported task state schema')
         fields = {'schema', 'current', 'deferrals', 'selections'}
         if schema >= 3:
             fields |= {'removed', 'pending_removal'}
@@ -132,7 +135,9 @@ class Tracker:
             fields |= {'notes'}
         if schema >= 8:
             fields |= {'planning_events', 'pending_planning'}
-        require(set(value) == fields, 'invalid task state fields (expected schema 2 through 8)')
+        if schema >= 9:
+            fields |= {'sequence_transfers', 'pending_transfer', 'sequence_epochs'}
+        require(set(value) == fields, 'invalid task state fields (expected schema 2 through 9)')
         removed = value.get('removed', {})
         require(isinstance(removed, dict), 'removed must be an object')
         self._archived_tasks = {}
@@ -185,6 +190,10 @@ class Tracker:
 
         if schema >= 8:
             from .disposition_state import validate_state
+            validate_state(value, set(self.tasks) | set(removed))
+
+        if schema >= 9:
+            from .sequence_transfer_state import validate_state
             validate_state(value, set(self.tasks) | set(removed))
 
     def validate_archive(self, ident, entry):

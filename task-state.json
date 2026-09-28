@@ -514,6 +514,11 @@
       "task": "25.01",
       "reason": "Specify atomic sequence-transfer proposals, exact associated actions, stable errors and executable contract witnesses while preserving the accepted planning foundations.",
       "at_commit": null
+    },
+    {
+      "task": "25.02",
+      "reason": "User-directed implementation of task 25.02 after completed 25.01",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1426,6 +1431,14 @@
         "recorded_at": "2026-09-27T19:07:13+00:00",
         "head": null
       }
+    ],
+    "25.02": [
+      {
+        "cycle": "beaeeb36e6dd464fa7b81c6b9b72cd41",
+        "digest": "cc03e0f3fa98fe7ffcb352c93ccb10c12042f7bf3a5eac092d289ec1a714d271",
+        "recorded_at": "2026-09-28T01:50:33+00:00",
+        "head": null
+      }
     ]
   },
   "pending_completion": null,
@@ -2326,6 +2339,54 @@
       "digest": "38a0d9d3e81058519d3c9f5b021eea4b4fb7273b204334d1819179b6306ec0fc",
       "request_id": null,
       "recorded_at": "2026-09-27T18:33:00+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "7b55c738d5904f7ca00426f0c2c167dd",
+      "task": "25.02",
+      "message": "Started 25.02 from the verified 25.01 bundle. Implementing one-generation sequence membership transfers, bound previews, durable retry/recovery, and byte-preservation regression tests; public commands and lifecycle composition remain later work.\n",
+      "digest": "7ec2d5f71a551e930d79e470070094dc5377713ea33c1fe62401f50bc72dd9ad",
+      "request_id": "task-25.02-start",
+      "recorded_at": "2026-09-28T01:00:20+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "5a6cd1140c4f4824bb4710538d745a4f",
+      "task": "25.02",
+      "message": "Implemented the internal membership writer, detached review tokens, lazy schema-9 transfer receipts, exact retries and semantic sync recovery. Added ordinary engine/input tests, every publication boundary, real process barriers and source/launcher/installed-wheel scenarios. Associated gate/lifecycle actions and public move commands remain later work. Preparing the complete frozen-input regression; no completion is claimed yet.\n",
+      "digest": "55b9c8bcbbc3bbe0731be335bea130dd71ab4665bb8384c6c20bd5bdab50e956",
+      "request_id": "task-25.02-implemented",
+      "recorded_at": "2026-09-28T01:24:11+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "1a83d94607774cf49d18b3ce74327c3d",
+      "task": "25.02",
+      "message": "Review caught and reproduced an interrupted legacy append referencing an unpublished identity through schema-9 epoch state. Fixed publication order and added six before/after boundary regressions. The first full-suite attempt was stopped and retained; it also exposed container startup instrumentation shadowing offline test guards. Continuing verification in a clean local Python environment with the same installed build backend, no network provisioning, real guard positive controls, and no weakened tests.\n",
+      "digest": "8bb395a169f01799a9dab7d361bfefb50ded0890fff3ed61f6c10281363dc394",
+      "request_id": "task-25.02-recovery-review",
+      "recorded_at": "2026-09-28T01:28:34+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "03d6488f24754dc59db117627dd61a43",
+      "task": "25.02",
+      "message": "Fresh complete regression passed all 3,095 tests across 167 modules with zero failures, errors or skips and unchanged source inputs. Independent module/log/source checks and the retained foundation contract map passed; 248 focused transfer cases also passed. Completing only 25.02 through the native preview/completion workflow.\n",
+      "digest": "0cdec1ab58c716d6ac0025dbcfbeafd6e92ebc51e4079128dcf9467d5fbededc",
+      "request_id": "task-25.02-tests-passed",
+      "recorded_at": "2026-09-28T01:50:33+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

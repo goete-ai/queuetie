@@ -42,6 +42,16 @@ for add/edit/remove of sequence containers. Adjacent members contribute labeled
 edges to the same graph; task appends update definition and membership in one
 canonical publication. No sequence database or new state schema is introduced.
 
+Task 25.02 adds `sequence_transfers.py` (shared ordinary proposal),
+`sequence_transfer_operations.py` (review, writer and recovery), and
+`sequence_transfer_state.py` (lazy schema-9 receipts and local invalidation).
+All affected membership spans publish in one TASKS generation. Existing container
+writers remain available and maintain local counters only when schema 9 is
+already present. Pending intents defer derived views until finalization; explicit
+sync reproduces the exact authorized proposal. See the
+[internal engine boundary](SEQUENCE-TRANSFER-ENGINE.md), including the separate
+ownership of gate/lifecycle composition and public command adapters.
+
 `tracker.py` owns an in-memory validated task/state snapshot, dependency and
 joint-unit graphs, prerequisites, deferrals, current work, and the advisory
 forecast. `rendering.py` generates only TODO. `evidence.py` merges completion

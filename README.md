@@ -70,7 +70,7 @@ provenance are checked without optional vendor software. **G17.1** records the
 journal record completion; unexecuted platform gates and other provider sequences
 remain separate. No scheduling change or version bump is introduced.
 
-## Atomic sequence transfers: contract and executable examples
+## Atomic sequence transfers: internal engine and contract
 
 Task **25.01** specifies [atomic sequence transfers](docs/SEQUENCE-TRANSFERS.md):
 explicit source membership and insertion positions, ordered batches, previews,
@@ -80,9 +80,13 @@ move, reorder, attach and detach examples through a test-only proposal model.
 They preserve task identity, distinguish numeric groups and parents from
 sequence membership, and make invalid or incomplete proposals fail as a whole.
 
-The [25.01 verification record](verification/task-25.01/README.md) records the
-current complete regression and package checks. The runtime transfer engine,
-public commands and end-to-end transfer qualification remain **25.02–25.06**.
+Task **25.02** adds the [internal membership-transfer engine](docs/SEQUENCE-TRANSFER-ENGINE.md):
+one validated catalogue generation, bound previews, durable schema-9 receipts,
+exact retry/recovery, and preserved unrelated bytes and history. Associated
+gate/lifecycle actions, public commands and end-to-end qualification remain
+**25.03–25.06**. The [25.01 record](verification/task-25.01/README.md) retains the
+original contract qualification; current engine evidence is in
+[task 25.02](verification/task-25.02/README.md).
 Existing sequence add/edit/remove operations retain their documented behavior;
 separate membership edits are not an atomic cross-sequence transfer.
 
@@ -247,7 +251,8 @@ sequences and 26 total items** (22 implementation tasks and four gates) for shar
 planning-state foundations, atomic sequence moves, unplanned review and reversible
 rejection decisions. The shared foundations are implemented, including the Python
 transition API, planned-only delivery scope and separate review/decision views.
-Task 25.01 adds the sequence-transfer contract and executable design examples.
+Task 25.01 adds the sequence-transfer contract and executable design examples;
+25.02 implements the internal ordinary membership writer and recovery layer.
 Public sequence-move, unplan/plan and reject/reconsider workflows remain later
 work. Current progress is recorded in the live catalogue and completion journal;
 the original backlog narrative remains frozen.
