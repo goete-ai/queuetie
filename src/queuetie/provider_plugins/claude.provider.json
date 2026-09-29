@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "files": [
+    "claude_data/capabilities.json",
+    "claude_data/description-schema.json",
+    "claude_data/sources.json"
+  ]
+}

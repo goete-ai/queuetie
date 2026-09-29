@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:queuetie:claude:model:v1",
+  "title": "Queuetie Claude model description v1",
+  "description": "Request interpretation only. Raw UTF-8, exact preservation and relational constraints are specified in PROVIDER-CLAUDE-GRAMMAR.md.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "queuetie.claude.model.v1"
+    },
+    "provider": {
+      "const": "claude"
+    },
+    "raw_spec": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384
+    },
+    "form": {
+      "type": "string",
+      "enum": [
+        "bare",
+        "object"
+      ]
+    },
+    "requested": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*(?:[/:@][A-Za-z0-9][A-Za-z0-9._-]*)*(?:\\[1m\\])?)(?![\\s\\S])"
+        },
+        "effort": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "thinking": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "adaptive",
+                "enabled",
+                "disabled",
+                "between_tools"
+              ]
+            },
+            "budget_tokens": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "properties": {
+                "type": {
+                  "const": "enabled"
+                }
+              },
+              "required": [
+                "budget_tokens"
+              ]
+            },
+            {
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "adaptive",
+                    "disabled",
+                    "between_tools"
+                  ]
+                }
+              },
+              "not": {
+                "required": [
+                  "budget_tokens"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "additionalProperties": false
+    },
+    "omitted": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "effort",
+          "thinking"
+        ]
+      },
+      "uniqueItems": true,
+      "maxItems": 2
+    },
+    "documented_defaults": {
+      "type": "object",
+      "properties": {
+        "effort": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ]
+            },
+            "scope": {
+              "const": "claude-api"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "scope",
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "capability_check": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_scope": {
+          "const": "offline-grammar-and-reviewed-capabilities"
+        },
+        "model_status": {
+          "type": "string",
+          "enum": [
+            "known",
+            "unknown"
+          ]
+        },
+        "identity_kind": {
+          "type": "string",
+          "enum": [
+            "snapshot",
+            "alias",
+            "client-mode",
+            "runtime-default",
+            "unverified"
+          ]
+        },
+        "documented_options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "effort",
+              "thinking.type",
+              "thinking.budget_tokens"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 3
+        },
+        "unverified_options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "effort",
+              "thinking.type",
+              "thinking.budget_tokens"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 3
+        },
+        "service_verified": {
+          "const": false
+        },
+        "effective_defaults_resolved": {
+          "const": false
+        },
+        "alias_resolved": {
+          "const": false
+        }
+      },
+      "required": [
+        "revision",
+        "validation_scope",
+        "model_status",
+        "identity_kind",
+        "documented_options",
+        "unverified_options",
+        "service_verified",
+        "effective_defaults_resolved",
+        "alias_resolved"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "provider",
+    "raw_spec",
+    "form",
+    "requested",
+    "omitted",
+    "documented_defaults",
+    "capability_check"
+  ],
+  "additionalProperties": false
+}

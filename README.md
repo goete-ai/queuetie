@@ -70,6 +70,18 @@ provenance are checked without optional vendor software. **G17.1** records the
 journal record completion; unexecuted platform gates and other provider sequences
 remain separate. No scheduling change or version bump is introduced.
 
+## Bundled Claude provider
+
+Task **18.02** adds the [first-party offline Claude provider](docs/PROVIDER-CLAUDE.md)
+using the public plugin API, bundled discovery and revisioned captured package data.
+It implements the [18.01 grammar](docs/PROVIDER-CLAUDE-GRAMMAR.md), preserves exact
+raw requests, distinguishes effort and thinking modes, and keeps aliases/defaults
+symbolic. Typed specification/configuration errors and structured warnings express
+its limited offline validation scope; no Claude client, SDK, account or network is
+consulted. Run `python3 -B -S scripts/test.py --pattern 'test_claude*.py'` for the
+independent corpus, public conformance and real-worker tests. Task 18.03, G18.1
+and unrelated provider/platform work remain separate.
+
 ## Capture unplanned work
 
 Task **26.01** adds [native unplanned capture](docs/UNPLANNED-CAPTURE.md) through

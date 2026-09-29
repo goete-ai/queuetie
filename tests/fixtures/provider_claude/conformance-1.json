@@ -1,0 +1,1712 @@
+{
+  "schema_version": 1,
+  "provider": "claude",
+  "identity": {
+    "api_version": 1,
+    "provider_id": "claude",
+    "plugin_version": "1.0.0",
+    "description_schema": "queuetie.claude.model.v1"
+  },
+  "cases": [
+    {
+      "id": "fixture-000",
+      "spec": "claude-opus-4-6",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "claude-opus-4-6",
+          "form": "bare",
+          "requested": {
+            "model": "claude-opus-4-6"
+          },
+          "omitted": [
+            "effort",
+            "thinking"
+          ],
+          "documented_defaults": {
+            "effort": {
+              "value": "high",
+              "scope": "claude-api",
+              "source": "api-effort"
+            }
+          },
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-006",
+      "spec": "{\"model\":\"claude-opus-4-6\",\"effort\":\"max\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "{\"model\":\"claude-opus-4-6\",\"effort\":\"max\"}",
+          "form": "object",
+          "requested": {
+            "model": "claude-opus-4-6",
+            "effort": "max"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "documented_defaults": {
+            "effort": {
+              "value": "high",
+              "scope": "claude-api",
+              "source": "api-effort"
+            }
+          },
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [
+              "effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-012",
+      "spec": "{\"model\":\"claude-sonnet-4-6\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "{\"model\":\"claude-sonnet-4-6\"}",
+          "form": "object",
+          "requested": {
+            "model": "claude-sonnet-4-6"
+          },
+          "omitted": [
+            "effort",
+            "thinking"
+          ],
+          "documented_defaults": {
+            "effort": {
+              "value": "high",
+              "scope": "claude-api",
+              "source": "api-effort"
+            }
+          },
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-018",
+      "spec": "{\"model\":\"claude-sonnet-4-6\",\"thinking\":{\"type\":\"adaptive\"}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "{\"model\":\"claude-sonnet-4-6\",\"thinking\":{\"type\":\"adaptive\"}}",
+          "form": "object",
+          "requested": {
+            "model": "claude-sonnet-4-6",
+            "thinking": {
+              "type": "adaptive"
+            }
+          },
+          "omitted": [
+            "effort"
+          ],
+          "documented_defaults": {
+            "effort": {
+              "value": "high",
+              "scope": "claude-api",
+              "source": "api-effort"
+            }
+          },
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [
+              "thinking.type"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-024",
+      "spec": "{\"model\":\"claude-opus-4-7\",\"effort\":\"low\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "{\"model\":\"claude-opus-4-7\",\"effort\":\"low\"}",
+          "form": "object",
+          "requested": {
+            "model": "claude-opus-4-7",
+            "effort": "low"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "documented_defaults": {
+            "effort": {
+              "value": "high",
+              "scope": "claude-api",
+              "source": "api-effort"
+            }
+          },
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [
+              "effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-030",
+      "spec": "{\"model\":\"claude-opus-4-7\",\"thinking\":{\"type\":\"enabled\",\"budget_tokens\":2048}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Requested thinking type is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.unsupported_thinking",
+            "message": "Requested thinking type is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-036",
+      "spec": "{\"model\":\"claude-opus-5\",\"effort\":\"medium\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "{\"model\":\"claude-opus-5\",\"effort\":\"medium\"}",
+          "form": "object",
+          "requested": {
+            "model": "claude-opus-5",
+            "effort": "medium"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "documented_defaults": {
+            "effort": {
+              "value": "high",
+              "scope": "claude-api",
+              "source": "api-effort"
+            }
+          },
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [
+              "effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-042",
+      "spec": "{\"model\":\"claude-opus-5\",\"thinking\":{\"type\":\"disabled\"}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "{\"model\":\"claude-opus-5\",\"thinking\":{\"type\":\"disabled\"}}",
+          "form": "object",
+          "requested": {
+            "model": "claude-opus-5",
+            "thinking": {
+              "type": "disabled"
+            }
+          },
+          "omitted": [
+            "effort"
+          ],
+          "documented_defaults": {
+            "effort": {
+              "value": "high",
+              "scope": "claude-api",
+              "source": "api-effort"
+            }
+          },
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [
+              "thinking.type"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-048",
+      "spec": "{\"model\":\"claude-opus-5-5\",\"effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "{\"model\":\"claude-opus-5-5\",\"effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "claude-opus-5-5",
+            "effort": "high"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "documented_defaults": {
+            "effort": {
+              "value": "medium",
+              "scope": "claude-api",
+              "source": "api-opus-5-5"
+            }
+          },
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [
+              "effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-054",
+      "spec": "{\"model\":\"claude-opus-5-5\",\"thinking\":{\"type\":\"between_tools\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Requested thinking type is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.unsupported_thinking",
+            "message": "Requested thinking type is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-060",
+      "spec": "{\"model\":\"claude-sonnet-5-5\",\"effort\":\"xhigh\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "{\"model\":\"claude-sonnet-5-5\",\"effort\":\"xhigh\"}",
+          "form": "object",
+          "requested": {
+            "model": "claude-sonnet-5-5",
+            "effort": "xhigh"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "documented_defaults": {
+            "effort": {
+              "value": "high",
+              "scope": "claude-api",
+              "source": "api-sonnet-5-5"
+            }
+          },
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [
+              "effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-066",
+      "spec": "claude-haiku-4-5-20251001",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "claude-haiku-4-5-20251001",
+          "form": "bare",
+          "requested": {
+            "model": "claude-haiku-4-5-20251001"
+          },
+          "omitted": [
+            "effort",
+            "thinking"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-072",
+      "spec": "{\"model\":\"claude-haiku-4-5-20251001\",\"effort\":\"max\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.unsupported_effort",
+            "message": "Requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-078",
+      "spec": "{\"model\":\"claude-opus-5\",\"effort\":\"medium\",\"thinking\":{\"type\":\"disabled\"}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "{\"model\":\"claude-opus-5\",\"effort\":\"medium\",\"thinking\":{\"type\":\"disabled\"}}",
+          "form": "object",
+          "requested": {
+            "model": "claude-opus-5",
+            "effort": "medium",
+            "thinking": {
+              "type": "disabled"
+            }
+          },
+          "omitted": [],
+          "documented_defaults": {
+            "effort": {
+              "value": "high",
+              "scope": "claude-api",
+              "source": "api-effort"
+            }
+          },
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [
+              "effort",
+              "thinking.type"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-084",
+      "spec": "{\"model\":\"claude-sonnet-5-5\",\"effort\":\"high\",\"thinking\":{\"type\":\"between_tools\"}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "{\"model\":\"claude-sonnet-5-5\",\"effort\":\"high\",\"thinking\":{\"type\":\"between_tools\"}}",
+          "form": "object",
+          "requested": {
+            "model": "claude-sonnet-5-5",
+            "effort": "high",
+            "thinking": {
+              "type": "between_tools"
+            }
+          },
+          "omitted": [],
+          "documented_defaults": {
+            "effort": {
+              "value": "high",
+              "scope": "claude-api",
+              "source": "api-sonnet-5-5"
+            }
+          },
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [
+              "effort",
+              "thinking.type"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-090",
+      "spec": "best",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "best",
+          "form": "bare",
+          "requested": {
+            "model": "best"
+          },
+          "omitted": [
+            "effort",
+            "thinking"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "alias",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "claude.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-096",
+      "spec": "sonnet",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "sonnet",
+          "form": "bare",
+          "requested": {
+            "model": "sonnet"
+          },
+          "omitted": [
+            "effort",
+            "thinking"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "alias",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "claude.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-102",
+      "spec": "haiku",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "haiku",
+          "form": "bare",
+          "requested": {
+            "model": "haiku"
+          },
+          "omitted": [
+            "effort",
+            "thinking"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "alias",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "claude.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-108",
+      "spec": "opus[1m]",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "opus[1m]",
+          "form": "bare",
+          "requested": {
+            "model": "opus[1m]"
+          },
+          "omitted": [
+            "effort",
+            "thinking"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "alias",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "claude.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-114",
+      "spec": "default",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "default",
+          "form": "bare",
+          "requested": {
+            "model": "default"
+          },
+          "omitted": [
+            "effort",
+            "thinking"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "runtime-default",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "claude.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-120",
+      "spec": "claude-haiku-4-5",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "claude-haiku-4-5",
+          "form": "bare",
+          "requested": {
+            "model": "claude-haiku-4-5"
+          },
+          "omitted": [
+            "effort",
+            "thinking"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "alias",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "claude.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-126",
+      "spec": "claude-future-2099-12",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-132",
+      "spec": "latest",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-138",
+      "spec": "claude-haiku-4-5@20251001",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-144",
+      "spec": "unknown[1m]",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-150",
+      "spec": " claude-opus-4-6 ",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": " claude-opus-4-6 ",
+          "form": "bare",
+          "requested": {
+            "model": "claude-opus-4-6"
+          },
+          "omitted": [
+            "effort",
+            "thinking"
+          ],
+          "documented_defaults": {
+            "effort": {
+              "value": "high",
+              "scope": "claude-api",
+              "source": "api-effort"
+            }
+          },
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "snapshot",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-156",
+      "spec": "\u00a0claude-opus-4-6\u00a0",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.model_identifier",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-162",
+      "spec": "\u2028claude-opus-4-6\u2028",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.model_identifier",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-168",
+      "spec": "{\"model\":\" claude-opus-4-6\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.model_identifier",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-174",
+      "spec": "{\"model\":\"m\\u0000\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.model_identifier",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-180",
+      "spec": "{\"model\":\"/model\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.model_identifier",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-186",
+      "spec": "{\"model\":\"m[1M]\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.model_identifier",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-192",
+      "spec": "{\"model\":\"m\\nx\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.model_identifier",
+            "message": "Claude model identifier does not match the bounded token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-198",
+      "spec": "{\"model\":\"m\"} {}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.invalid_json",
+            "message": "Claude specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-204",
+      "spec": "{\"model\":Infinity}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.invalid_json",
+            "message": "Claude specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-210",
+      "spec": "[\"m\"]",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured Claude specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.object_required",
+            "message": "Structured Claude specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-216",
+      "spec": "-12",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured Claude specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.object_required",
+            "message": "Structured Claude specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-222",
+      "spec": "{\"model\":\"123\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.claude.model.v1",
+          "provider": "claude",
+          "raw_spec": "{\"model\":\"123\"}",
+          "form": "object",
+          "requested": {
+            "model": "123"
+          },
+          "omitted": [
+            "effort",
+            "thinking"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "claude-capabilities-2026-09-29.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "claude.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-228",
+      "spec": "{\"model\":\"m\",\"effort\":\"low\",\"effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-234",
+      "spec": "{\"model\":\"m\",\"thinking\":{\"type\":\"adaptive\",\"x\":{\"z\":1,\"z\":2}}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-240",
+      "spec": "{\"model\":\"claude-opus-4-6\",\"budget_tokens\":\"not-a-setting\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Claude model option.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.unknown_option",
+            "message": "Unknown or excluded Claude model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-246",
+      "spec": "{\"model\":\"claude-opus-4-6\",\"MAX_THINKING_TOKENS\":\"not-a-setting\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Claude model option.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.unknown_option",
+            "message": "Unknown or excluded Claude model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-252",
+      "spec": "{\"model\":\"claude-opus-4-6\",\"context\":\"not-a-setting\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Claude model option.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.unknown_option",
+            "message": "Unknown or excluded Claude model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-258",
+      "spec": "{\"model\": 1.5}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude model or thinking option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.option_type",
+            "message": "Claude model or thinking option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-264",
+      "spec": "{\"model\": \"claude-opus-4-6\", \"effort\": 1.5}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude model or thinking option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.option_type",
+            "message": "Claude model or thinking option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-270",
+      "spec": "{\"model\": \"claude-opus-4-6\", \"thinking\": \"enabled\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude model or thinking option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.option_type",
+            "message": "Claude model or thinking option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-276",
+      "spec": "{\"model\":\"claude-opus-4-6\",\"effort\":\"ultracode\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude effort must be low, medium, high, xhigh or max.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.effort_value",
+            "message": "Claude effort must be low, medium, high, xhigh or max.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-282",
+      "spec": "{\"model\":\"claude-opus-4-6\",\"effort\":\"\\u9ad8\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude effort must be low, medium, high, xhigh or max.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.effort_value",
+            "message": "Claude effort must be low, medium, high, xhigh or max.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-288",
+      "spec": "{\"model\":\"claude-opus-4-6\",\"thinking\":{\"type\":\"default\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude thinking type must be adaptive, enabled, disabled or between_tools.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.thinking_value",
+            "message": "Claude thinking type must be adaptive, enabled, disabled or between_tools.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-294",
+      "spec": "{\"model\":\"claude-opus-4-6\",\"thinking\":{\"budget_tokens\":1024}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude thinking requires an explicit type.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.missing_thinking_type",
+            "message": "Claude thinking requires an explicit type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-300",
+      "spec": "{\"model\":\"claude-opus-4-6\",\"thinking\":{\"type\":null}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude model or thinking option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.option_type",
+            "message": "Claude model or thinking option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-306",
+      "spec": "{\"model\":\"claude-opus-4-6\",\"thinking\":{\"type\":\"adaptive\",\"budget_tokens\":1024}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Only enabled thinking permits budget_tokens.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.unexpected_budget",
+            "message": "Only enabled thinking permits budget_tokens.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-312",
+      "spec": "{\"model\":\"claude-opus-4-6\",\"thinking\":{\"type\":\"enabled\",\"budget_tokens\":\"1024\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude model or thinking option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.option_type",
+            "message": "Claude model or thinking option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-318",
+      "spec": "{\"model\":\"claude-opus-4-6\",\"thinking\":{\"type\":\"enabled\",\"budget_tokens\":0}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Thinking budget_tokens must be between 1024 and 9007199254740991 inclusive.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.budget_range",
+            "message": "Thinking budget_tokens must be between 1024 and 9007199254740991 inclusive.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-324",
+      "spec": "{\"model\":\"m\",\"thinking\":{\"type\":\"enabled\",\"budget_tokens\":99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Thinking budget_tokens must be between 1024 and 9007199254740991 inclusive.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.budget_range",
+            "message": "Thinking budget_tokens must be between 1024 and 9007199254740991 inclusive.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-330",
+      "spec": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Claude specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.invalid_json",
+            "message": "Claude specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-336",
+      "spec": "claude-opus-4-6",
+      "config": {
+        "unknown_model_policy": 1
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.config_value",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-342",
+      "spec": "claude-opus-4-6",
+      "config": {
+        "model": "opus"
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "Unknown Claude provider configuration field.",
+            "severity": "error"
+          },
+          {
+            "code": "claude.unknown_config",
+            "message": "Unknown Claude provider configuration field.",
+            "severity": "error"
+          }
+        ]
+      }
+    }
+  ]
+}

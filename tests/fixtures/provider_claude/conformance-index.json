@@ -1,0 +1,1821 @@
+{
+  "schema_version": 1,
+  "owner_task": "18.02",
+  "source": "cases.json",
+  "mapped": [
+    {
+      "fixture_id": "claude-opus-4-6-bare",
+      "case_id": "fixture-000",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-6-object",
+      "case_id": "fixture-001",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-6-effort-low",
+      "case_id": "fixture-002",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-6-effort-medium",
+      "case_id": "fixture-003",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-6-effort-high",
+      "case_id": "fixture-004",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-6-effort-xhigh",
+      "case_id": "fixture-005",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-6-effort-max",
+      "case_id": "fixture-006",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-6-thinking-adaptive",
+      "case_id": "fixture-007",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-6-thinking-enabled",
+      "case_id": "fixture-008",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-6-thinking-disabled",
+      "case_id": "fixture-009",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-6-thinking-between_tools",
+      "case_id": "fixture-010",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-6-bare",
+      "case_id": "fixture-011",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-6-object",
+      "case_id": "fixture-012",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-6-effort-low",
+      "case_id": "fixture-013",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-6-effort-medium",
+      "case_id": "fixture-014",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-6-effort-high",
+      "case_id": "fixture-015",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-6-effort-xhigh",
+      "case_id": "fixture-016",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-6-effort-max",
+      "case_id": "fixture-017",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-6-thinking-adaptive",
+      "case_id": "fixture-018",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-6-thinking-enabled",
+      "case_id": "fixture-019",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-6-thinking-disabled",
+      "case_id": "fixture-020",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-6-thinking-between_tools",
+      "case_id": "fixture-021",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-7-bare",
+      "case_id": "fixture-022",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-7-object",
+      "case_id": "fixture-023",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-7-effort-low",
+      "case_id": "fixture-024",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-7-effort-medium",
+      "case_id": "fixture-025",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-7-effort-high",
+      "case_id": "fixture-026",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-7-effort-xhigh",
+      "case_id": "fixture-027",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-7-effort-max",
+      "case_id": "fixture-028",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-7-thinking-adaptive",
+      "case_id": "fixture-029",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-7-thinking-enabled",
+      "case_id": "fixture-030",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-7-thinking-disabled",
+      "case_id": "fixture-031",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-opus-4-7-thinking-between_tools",
+      "case_id": "fixture-032",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-bare",
+      "case_id": "fixture-033",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-object",
+      "case_id": "fixture-034",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-effort-low",
+      "case_id": "fixture-035",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-effort-medium",
+      "case_id": "fixture-036",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-effort-high",
+      "case_id": "fixture-037",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-effort-xhigh",
+      "case_id": "fixture-038",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-effort-max",
+      "case_id": "fixture-039",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-thinking-adaptive",
+      "case_id": "fixture-040",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-thinking-enabled",
+      "case_id": "fixture-041",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-thinking-disabled",
+      "case_id": "fixture-042",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-thinking-between_tools",
+      "case_id": "fixture-043",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-5-bare",
+      "case_id": "fixture-044",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-5-object",
+      "case_id": "fixture-045",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-5-effort-low",
+      "case_id": "fixture-046",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-5-effort-medium",
+      "case_id": "fixture-047",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-5-effort-high",
+      "case_id": "fixture-048",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-5-effort-xhigh",
+      "case_id": "fixture-049",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-5-effort-max",
+      "case_id": "fixture-050",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-5-thinking-adaptive",
+      "case_id": "fixture-051",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-5-thinking-enabled",
+      "case_id": "fixture-052",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-5-thinking-disabled",
+      "case_id": "fixture-053",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-5-thinking-between_tools",
+      "case_id": "fixture-054",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-bare",
+      "case_id": "fixture-055",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-object",
+      "case_id": "fixture-056",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-effort-low",
+      "case_id": "fixture-057",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-effort-medium",
+      "case_id": "fixture-058",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-effort-high",
+      "case_id": "fixture-059",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-effort-xhigh",
+      "case_id": "fixture-060",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-effort-max",
+      "case_id": "fixture-061",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-thinking-adaptive",
+      "case_id": "fixture-062",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-thinking-enabled",
+      "case_id": "fixture-063",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-thinking-disabled",
+      "case_id": "fixture-064",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-thinking-between_tools",
+      "case_id": "fixture-065",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-20251001-bare",
+      "case_id": "fixture-066",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-20251001-object",
+      "case_id": "fixture-067",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-20251001-effort-low",
+      "case_id": "fixture-068",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-20251001-effort-medium",
+      "case_id": "fixture-069",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-20251001-effort-high",
+      "case_id": "fixture-070",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-20251001-effort-xhigh",
+      "case_id": "fixture-071",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-20251001-effort-max",
+      "case_id": "fixture-072",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-20251001-thinking-adaptive",
+      "case_id": "fixture-073",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-20251001-thinking-enabled",
+      "case_id": "fixture-074",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-20251001-thinking-disabled",
+      "case_id": "fixture-075",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-20251001-thinking-between_tools",
+      "case_id": "fixture-076",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-pair-low",
+      "case_id": "fixture-077",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-pair-medium",
+      "case_id": "fixture-078",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-pair-high",
+      "case_id": "fixture-079",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-pair-xhigh",
+      "case_id": "fixture-080",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-opus-5-pair-max",
+      "case_id": "fixture-081",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-pair-low",
+      "case_id": "fixture-082",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-pair-medium",
+      "case_id": "fixture-083",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-pair-high",
+      "case_id": "fixture-084",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-pair-xhigh",
+      "case_id": "fixture-085",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-5-5-pair-max",
+      "case_id": "fixture-086",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "max-adaptive",
+      "case_id": "fixture-087",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "manual-plus-effort",
+      "case_id": "fixture-088",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "best-symbolic-warn",
+      "case_id": "fixture-089",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "best-symbolic-reject",
+      "case_id": "fixture-090",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "best-symbolic-options",
+      "case_id": "fixture-091",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "fable-symbolic-warn",
+      "case_id": "fixture-092",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "fable-symbolic-reject",
+      "case_id": "fixture-093",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "fable-symbolic-options",
+      "case_id": "fixture-094",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "sonnet-symbolic-warn",
+      "case_id": "fixture-095",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "sonnet-symbolic-reject",
+      "case_id": "fixture-096",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "sonnet-symbolic-options",
+      "case_id": "fixture-097",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "opus-symbolic-warn",
+      "case_id": "fixture-098",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "opus-symbolic-reject",
+      "case_id": "fixture-099",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "opus-symbolic-options",
+      "case_id": "fixture-100",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "haiku-symbolic-warn",
+      "case_id": "fixture-101",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "haiku-symbolic-reject",
+      "case_id": "fixture-102",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "haiku-symbolic-options",
+      "case_id": "fixture-103",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "sonnet[1m]-symbolic-warn",
+      "case_id": "fixture-104",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "sonnet[1m]-symbolic-reject",
+      "case_id": "fixture-105",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "sonnet[1m]-symbolic-options",
+      "case_id": "fixture-106",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "opus[1m]-symbolic-warn",
+      "case_id": "fixture-107",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "opus[1m]-symbolic-reject",
+      "case_id": "fixture-108",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "opus[1m]-symbolic-options",
+      "case_id": "fixture-109",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "fable[1m]-symbolic-warn",
+      "case_id": "fixture-110",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "fable[1m]-symbolic-reject",
+      "case_id": "fixture-111",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "fable[1m]-symbolic-options",
+      "case_id": "fixture-112",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "default-symbolic-warn",
+      "case_id": "fixture-113",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "default-symbolic-reject",
+      "case_id": "fixture-114",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "default-symbolic-options",
+      "case_id": "fixture-115",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "opusplan-symbolic-warn",
+      "case_id": "fixture-116",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "opusplan-symbolic-reject",
+      "case_id": "fixture-117",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "opusplan-symbolic-options",
+      "case_id": "fixture-118",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-symbolic-warn",
+      "case_id": "fixture-119",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-symbolic-reject",
+      "case_id": "fixture-120",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "claude-haiku-4-5-symbolic-options",
+      "case_id": "fixture-121",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-5-symbolic-warn",
+      "case_id": "fixture-122",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-5-symbolic-reject",
+      "case_id": "fixture-123",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "claude-sonnet-4-5-symbolic-options",
+      "case_id": "fixture-124",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "unknown-claude-future-2099-12",
+      "case_id": "fixture-125",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "reject-unknown-claude-future-2099-12",
+      "case_id": "fixture-126",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "unknown-claude-opus-4-6-next",
+      "case_id": "fixture-127",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "reject-unknown-claude-opus-4-6-next",
+      "case_id": "fixture-128",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "unknown-Claude-Opus-4-6",
+      "case_id": "fixture-129",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "reject-unknown-Claude-Opus-4-6",
+      "case_id": "fixture-130",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "unknown-latest",
+      "case_id": "fixture-131",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "reject-unknown-latest",
+      "case_id": "fixture-132",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "unknown-claude",
+      "case_id": "fixture-133",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "reject-unknown-claude",
+      "case_id": "fixture-134",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "unknown-vendor/model:rev-7",
+      "case_id": "fixture-135",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "reject-unknown-vendor/model:rev-7",
+      "case_id": "fixture-136",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "unknown-claude-haiku-4-5@20251001",
+      "case_id": "fixture-137",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "reject-unknown-claude-haiku-4-5@20251001",
+      "case_id": "fixture-138",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "unknown-anthropic.claude-opus-4-6-v1:0",
+      "case_id": "fixture-139",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "reject-unknown-anthropic.claude-opus-4-6-v1:0",
+      "case_id": "fixture-140",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "unknown-claude-opus-4-6[1m]",
+      "case_id": "fixture-141",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "reject-unknown-claude-opus-4-6[1m]",
+      "case_id": "fixture-142",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "unknown-unknown[1m]",
+      "case_id": "fixture-143",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "reject-unknown-unknown[1m]",
+      "case_id": "fixture-144",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "unknown-a",
+      "case_id": "fixture-145",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "reject-unknown-a",
+      "case_id": "fixture-146",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "unknown-X_y.7-z/a:b@c",
+      "case_id": "fixture-147",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "reject-unknown-X_y.7-z/a:b@c",
+      "case_id": "fixture-148",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "future-options",
+      "case_id": "fixture-149",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "ascii-ws-0",
+      "case_id": "fixture-150",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "ascii-ws-1",
+      "case_id": "fixture-151",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "ascii-ws-2",
+      "case_id": "fixture-152",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "ascii-ws-3",
+      "case_id": "fixture-153",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "ascii-ws-4",
+      "case_id": "fixture-154",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "json-order-escapes",
+      "case_id": "fixture-155",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "unicode-bare-ws-0",
+      "case_id": "fixture-156",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "unicode-json-ws-0",
+      "case_id": "fixture-157",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "unicode-bare-ws-1",
+      "case_id": "fixture-158",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "unicode-json-ws-1",
+      "case_id": "fixture-159",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "unicode-bare-ws-2",
+      "case_id": "fixture-160",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "unicode-json-ws-2",
+      "case_id": "fixture-161",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "unicode-bare-ws-3",
+      "case_id": "fixture-162",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "unicode-json-ws-3",
+      "case_id": "fixture-163",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "unicode-bare-ws-4",
+      "case_id": "fixture-164",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "unicode-json-ws-4",
+      "case_id": "fixture-165",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "unicode-bare-ws-5",
+      "case_id": "fixture-166",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "unicode-json-ws-5",
+      "case_id": "fixture-167",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "invalid-model-0",
+      "case_id": "fixture-168",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "invalid-model-1",
+      "case_id": "fixture-169",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "invalid-model-2",
+      "case_id": "fixture-170",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "invalid-model-3",
+      "case_id": "fixture-171",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "invalid-model-4",
+      "case_id": "fixture-172",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "invalid-model-5",
+      "case_id": "fixture-173",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "invalid-model-6",
+      "case_id": "fixture-174",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "invalid-model-7",
+      "case_id": "fixture-175",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "invalid-model-8",
+      "case_id": "fixture-176",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "invalid-model-9",
+      "case_id": "fixture-177",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "invalid-model-10",
+      "case_id": "fixture-178",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "invalid-model-11",
+      "case_id": "fixture-179",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "invalid-model-12",
+      "case_id": "fixture-180",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "invalid-model-13",
+      "case_id": "fixture-181",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "invalid-model-14",
+      "case_id": "fixture-182",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "invalid-model-15",
+      "case_id": "fixture-183",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "invalid-model-16",
+      "case_id": "fixture-184",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "invalid-model-17",
+      "case_id": "fixture-185",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "invalid-model-18",
+      "case_id": "fixture-186",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "invalid-model-19",
+      "case_id": "fixture-187",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "invalid-model-20",
+      "case_id": "fixture-188",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "invalid-model-21",
+      "case_id": "fixture-189",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "invalid-model-22",
+      "case_id": "fixture-190",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "invalid-model-23",
+      "case_id": "fixture-191",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "invalid-model-24",
+      "case_id": "fixture-192",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "missing-model-0",
+      "case_id": "fixture-193",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "missing-model-1",
+      "case_id": "fixture-194",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "missing-model-2",
+      "case_id": "fixture-195",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "invalid-json-0",
+      "case_id": "fixture-196",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "invalid-json-1",
+      "case_id": "fixture-197",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "invalid-json-2",
+      "case_id": "fixture-198",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "invalid-json-3",
+      "case_id": "fixture-199",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "invalid-json-4",
+      "case_id": "fixture-200",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "invalid-json-5",
+      "case_id": "fixture-201",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "invalid-json-6",
+      "case_id": "fixture-202",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "invalid-json-7",
+      "case_id": "fixture-203",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "invalid-json-8",
+      "case_id": "fixture-204",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "invalid-json-9",
+      "case_id": "fixture-205",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "invalid-json-10",
+      "case_id": "fixture-206",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "invalid-json-11",
+      "case_id": "fixture-207",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "invalid-json-12",
+      "case_id": "fixture-208",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "nonobject-0",
+      "case_id": "fixture-209",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "nonobject-1",
+      "case_id": "fixture-210",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "nonobject-2",
+      "case_id": "fixture-211",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "nonobject-3",
+      "case_id": "fixture-212",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "nonobject-4",
+      "case_id": "fixture-213",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "nonobject-5",
+      "case_id": "fixture-214",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "nonobject-6",
+      "case_id": "fixture-215",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "nonobject-7",
+      "case_id": "fixture-216",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "nonobject-8",
+      "case_id": "fixture-217",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "nonobject-9",
+      "case_id": "fixture-218",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "quoted-id-null",
+      "case_id": "fixture-219",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "quoted-id-true",
+      "case_id": "fixture-220",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "quoted-id-false",
+      "case_id": "fixture-221",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "quoted-id-123",
+      "case_id": "fixture-222",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "quoted-id-0.3",
+      "case_id": "fixture-223",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "quoted-id-NaN",
+      "case_id": "fixture-224",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "quoted-id-Infinity",
+      "case_id": "fixture-225",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "duplicate-0",
+      "case_id": "fixture-226",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "duplicate-1",
+      "case_id": "fixture-227",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "duplicate-2",
+      "case_id": "fixture-228",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "duplicate-3",
+      "case_id": "fixture-229",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "duplicate-4",
+      "case_id": "fixture-230",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "duplicate-5",
+      "case_id": "fixture-231",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "duplicate-6",
+      "case_id": "fixture-232",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "duplicate-7",
+      "case_id": "fixture-233",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "duplicate-8",
+      "case_id": "fixture-234",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "excluded-provider",
+      "case_id": "fixture-235",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "excluded-model_provider",
+      "case_id": "fixture-236",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "excluded-effortLevel",
+      "case_id": "fixture-237",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "excluded-output_config",
+      "case_id": "fixture-238",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "excluded-model_reasoning_effort",
+      "case_id": "fixture-239",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "excluded-budget_tokens",
+      "case_id": "fixture-240",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "excluded-max_tokens",
+      "case_id": "fixture-241",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "excluded-temperature",
+      "case_id": "fixture-242",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "excluded-profile",
+      "case_id": "fixture-243",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "excluded-modelSettings",
+      "case_id": "fixture-244",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "excluded-alwaysThinkingEnabled",
+      "case_id": "fixture-245",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "excluded-MAX_THINKING_TOKENS",
+      "case_id": "fixture-246",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "excluded-CLAUDE_CODE_EFFORT_LEVEL",
+      "case_id": "fixture-247",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "excluded-tools",
+      "case_id": "fixture-248",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "excluded-permissionMode",
+      "case_id": "fixture-249",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "excluded-api_key",
+      "case_id": "fixture-250",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "excluded-base_url",
+      "case_id": "fixture-251",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "excluded-context",
+      "case_id": "fixture-252",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "excluded-ultracode",
+      "case_id": "fixture-253",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "excluded-model\u00a0",
+      "case_id": "fixture-254",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "wrong-type-model-0",
+      "case_id": "fixture-255",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "wrong-type-model-1",
+      "case_id": "fixture-256",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "wrong-type-model-2",
+      "case_id": "fixture-257",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "wrong-type-model-3",
+      "case_id": "fixture-258",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "wrong-type-model-4",
+      "case_id": "fixture-259",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "wrong-type-model-5",
+      "case_id": "fixture-260",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "wrong-type-effort-0",
+      "case_id": "fixture-261",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "wrong-type-effort-1",
+      "case_id": "fixture-262",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "wrong-type-effort-2",
+      "case_id": "fixture-263",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "wrong-type-effort-3",
+      "case_id": "fixture-264",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "wrong-type-effort-4",
+      "case_id": "fixture-265",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "wrong-type-effort-5",
+      "case_id": "fixture-266",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "wrong-type-thinking-0",
+      "case_id": "fixture-267",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "wrong-type-thinking-1",
+      "case_id": "fixture-268",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "wrong-type-thinking-2",
+      "case_id": "fixture-269",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "wrong-type-thinking-3",
+      "case_id": "fixture-270",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "wrong-type-thinking-4",
+      "case_id": "fixture-271",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "bad-effort-272",
+      "case_id": "fixture-272",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "bad-effort-273",
+      "case_id": "fixture-273",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "bad-effort-274",
+      "case_id": "fixture-274",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "bad-effort-275",
+      "case_id": "fixture-275",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "bad-effort-276",
+      "case_id": "fixture-276",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "bad-effort-277",
+      "case_id": "fixture-277",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "bad-effort-278",
+      "case_id": "fixture-278",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "bad-effort-279",
+      "case_id": "fixture-279",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "bad-effort-280",
+      "case_id": "fixture-280",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "bad-effort-281",
+      "case_id": "fixture-281",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "bad-effort-282",
+      "case_id": "fixture-282",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "bad-thinking-283",
+      "case_id": "fixture-283",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "bad-thinking-284",
+      "case_id": "fixture-284",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "bad-thinking-285",
+      "case_id": "fixture-285",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "bad-thinking-286",
+      "case_id": "fixture-286",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "bad-thinking-287",
+      "case_id": "fixture-287",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "bad-thinking-288",
+      "case_id": "fixture-288",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "bad-thinking-289",
+      "case_id": "fixture-289",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "bad-thinking-290",
+      "case_id": "fixture-290",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "bad-thinking-291",
+      "case_id": "fixture-291",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "bad-thinking-292",
+      "case_id": "fixture-292",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "thinking-empty",
+      "case_id": "fixture-293",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "thinking-no-type",
+      "case_id": "fixture-294",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "thinking-extra-effort",
+      "case_id": "fixture-295",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "thinking-extra-display",
+      "case_id": "fixture-296",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "thinking-extra-max_tokens",
+      "case_id": "fixture-297",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "thinking-extra-interleaved",
+      "case_id": "fixture-298",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "thinking-extra-budgetTokens",
+      "case_id": "fixture-299",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "thinking-type-type-0",
+      "case_id": "fixture-300",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "thinking-type-type-1",
+      "case_id": "fixture-301",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "thinking-type-type-2",
+      "case_id": "fixture-302",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "thinking-type-type-3",
+      "case_id": "fixture-303",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "thinking-type-type-4",
+      "case_id": "fixture-304",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "budget-missing",
+      "case_id": "fixture-305",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "budget-forbidden-adaptive",
+      "case_id": "fixture-306",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "budget-forbidden-disabled",
+      "case_id": "fixture-307",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "budget-forbidden-between_tools",
+      "case_id": "fixture-308",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "budget-type-0",
+      "case_id": "fixture-309",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "budget-type-1",
+      "case_id": "fixture-310",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "budget-type-2",
+      "case_id": "fixture-311",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "budget-type-3",
+      "case_id": "fixture-312",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "budget-type-4",
+      "case_id": "fixture-313",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "budget-type-5",
+      "case_id": "fixture-314",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "budget-type-6",
+      "case_id": "fixture-315",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "budget-type-7",
+      "case_id": "fixture-316",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "budget-range--1",
+      "case_id": "fixture-317",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "budget-range-0",
+      "case_id": "fixture-318",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "budget-range-1",
+      "case_id": "fixture-319",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "budget-range-1023",
+      "case_id": "fixture-320",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "budget-range-9007199254740992",
+      "case_id": "fixture-321",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "budget-bound-1024",
+      "case_id": "fixture-322",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "budget-bound-9007199254740991",
+      "case_id": "fixture-323",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "huge-budget",
+      "case_id": "fixture-324",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "huge-model-int",
+      "case_id": "fixture-325",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "huge-scalar-int",
+      "case_id": "fixture-326",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "overflow-budget-float",
+      "case_id": "fixture-327",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "depth-16",
+      "case_id": "fixture-328",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "depth-17",
+      "case_id": "fixture-329",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "depth-1000",
+      "case_id": "fixture-330",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "max-model-length",
+      "case_id": "fixture-331",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "over-model-length",
+      "case_id": "fixture-332",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "max-raw-bytes",
+      "case_id": "fixture-333",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "config-value-0",
+      "case_id": "fixture-334",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "config-value-1",
+      "case_id": "fixture-335",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "config-value-2",
+      "case_id": "fixture-336",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "config-value-3",
+      "case_id": "fixture-337",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "config-value-4",
+      "case_id": "fixture-338",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "config-value-5",
+      "case_id": "fixture-339",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "config-value-6",
+      "case_id": "fixture-340",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "config-value-7",
+      "case_id": "fixture-341",
+      "suite": "conformance-6.json"
+    },
+    {
+      "fixture_id": "config-unknown",
+      "case_id": "fixture-342",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "syntax-before-unknown-policy",
+      "case_id": "fixture-343",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "known-effort-before-thinking",
+      "case_id": "fixture-344",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "unknown-option-before-types",
+      "case_id": "fixture-345",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "missing-model-before-extra",
+      "case_id": "fixture-346",
+      "suite": "conformance-5.json"
+    },
+    {
+      "fixture_id": "unknown-future-effort-token",
+      "case_id": "fixture-347",
+      "suite": "conformance-6.json"
+    }
+  ],
+  "direct_only": [
+    {
+      "fixture_id": "over-raw-bytes",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    },
+    {
+      "fixture_id": "multibyte-raw-limit",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    },
+    {
+      "fixture_id": "raw-type-0",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    },
+    {
+      "fixture_id": "raw-type-1",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    },
+    {
+      "fixture_id": "raw-type-2",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    },
+    {
+      "fixture_id": "raw-type-3",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    },
+    {
+      "fixture_id": "raw-type-4",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    },
+    {
+      "fixture_id": "raw-type-5",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    },
+    {
+      "fixture_id": "blank-0",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    },
+    {
+      "fixture_id": "blank-1",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    },
+    {
+      "fixture_id": "raw-unicode-0",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    },
+    {
+      "fixture_id": "raw-unicode-1",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    },
+    {
+      "fixture_id": "raw-unicode-2",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    },
+    {
+      "fixture_id": "config-type-0",
+      "reason": "The worker configuration envelope requires a JSON object; direct SDK tests cover this invalid configuration type."
+    },
+    {
+      "fixture_id": "config-type-1",
+      "reason": "The worker configuration envelope requires a JSON object; direct SDK tests cover this invalid configuration type."
+    },
+    {
+      "fixture_id": "config-type-2",
+      "reason": "The worker configuration envelope requires a JSON object; direct SDK tests cover this invalid configuration type."
+    },
+    {
+      "fixture_id": "config-type-3",
+      "reason": "The worker configuration envelope requires a JSON object; direct SDK tests cover this invalid configuration type."
+    },
+    {
+      "fixture_id": "config-before-raw",
+      "reason": "The native raw-request boundary rejects this input before invoking a plugin."
+    }
+  ]
+}

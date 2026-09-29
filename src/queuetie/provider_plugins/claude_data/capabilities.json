@@ -1,0 +1,425 @@
+{
+  "fixture_schema": 1,
+  "revision": "claude-capabilities-2026-09-29.1",
+  "retrieved_on_utc": "2026-09-29",
+  "match_policy": "exact-case-sensitive-identifier-only",
+  "alias_resolution": "none",
+  "null_semantics": "not-established; not unsupported and not a wildcard",
+  "empty_values_semantics": "reviewed unsupported control",
+  "budget_validation": "syntax/minimum/local-integer-bound only; execution limits remain unverified",
+  "models": {
+    "claude-opus-4-6": {
+      "identity_kind": "snapshot",
+      "symbolic": false,
+      "source_ids": [
+        "api-model-ids",
+        "api-effort",
+        "api-thinking-matrix"
+      ],
+      "effort_values": [
+        "low",
+        "medium",
+        "high",
+        "max"
+      ],
+      "effort_source": "api-effort",
+      "thinking_types": [
+        "adaptive",
+        "enabled",
+        "disabled"
+      ],
+      "thinking_source": "api-thinking-matrix",
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [
+        "enabled"
+      ],
+      "documented_defaults": {
+        "effort": {
+          "value": "high",
+          "scope": "claude-api",
+          "source": "api-effort"
+        }
+      },
+      "capability_scope": "documented Claude API values for this exact row; client, account and execution context unverified"
+    },
+    "claude-sonnet-4-6": {
+      "identity_kind": "snapshot",
+      "symbolic": false,
+      "source_ids": [
+        "api-model-ids",
+        "api-effort",
+        "api-thinking-matrix"
+      ],
+      "effort_values": [
+        "low",
+        "medium",
+        "high",
+        "max"
+      ],
+      "effort_source": "api-effort",
+      "thinking_types": [
+        "adaptive",
+        "enabled",
+        "disabled"
+      ],
+      "thinking_source": "api-thinking-matrix",
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [
+        "enabled"
+      ],
+      "documented_defaults": {
+        "effort": {
+          "value": "high",
+          "scope": "claude-api",
+          "source": "api-effort"
+        }
+      },
+      "capability_scope": "documented Claude API values for this exact row; client, account and execution context unverified"
+    },
+    "claude-opus-4-7": {
+      "identity_kind": "snapshot",
+      "symbolic": false,
+      "source_ids": [
+        "api-model-ids",
+        "api-effort",
+        "api-thinking-matrix"
+      ],
+      "effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "effort_source": "api-effort",
+      "thinking_types": [
+        "adaptive",
+        "disabled"
+      ],
+      "thinking_source": "api-thinking-matrix",
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {
+        "effort": {
+          "value": "high",
+          "scope": "claude-api",
+          "source": "api-effort"
+        }
+      },
+      "capability_scope": "documented Claude API values for this exact row; client, account and execution context unverified"
+    },
+    "claude-opus-5": {
+      "identity_kind": "snapshot",
+      "symbolic": false,
+      "source_ids": [
+        "api-model-ids",
+        "api-effort",
+        "api-thinking-matrix"
+      ],
+      "effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "effort_source": "api-effort",
+      "thinking_types": [
+        "adaptive",
+        "disabled"
+      ],
+      "thinking_source": "api-thinking-matrix",
+      "forbidden_combinations": [
+        {
+          "thinking_type": "disabled",
+          "effort_values": [
+            "xhigh",
+            "max"
+          ],
+          "source": "api-thinking-matrix"
+        }
+      ],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {
+        "effort": {
+          "value": "high",
+          "scope": "claude-api",
+          "source": "api-effort"
+        }
+      },
+      "capability_scope": "documented Claude API values for this exact row; client, account and execution context unverified"
+    },
+    "claude-opus-5-5": {
+      "identity_kind": "snapshot",
+      "symbolic": false,
+      "source_ids": [
+        "api-opus-5-5",
+        "api-effort",
+        "api-thinking-matrix"
+      ],
+      "effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "effort_source": "api-effort",
+      "thinking_types": [
+        "adaptive"
+      ],
+      "thinking_source": "api-thinking-matrix",
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {
+        "effort": {
+          "value": "medium",
+          "scope": "claude-api",
+          "source": "api-opus-5-5"
+        }
+      },
+      "capability_scope": "documented Claude API values for this exact row; client, account and execution context unverified"
+    },
+    "claude-sonnet-5-5": {
+      "identity_kind": "snapshot",
+      "symbolic": false,
+      "source_ids": [
+        "api-sonnet-5-5",
+        "api-effort",
+        "api-thinking-matrix"
+      ],
+      "effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "effort_source": "api-effort",
+      "thinking_types": [
+        "adaptive",
+        "between_tools"
+      ],
+      "thinking_source": "api-thinking-matrix",
+      "forbidden_combinations": [
+        {
+          "thinking_type": "between_tools",
+          "effort_values": [
+            "xhigh",
+            "max"
+          ],
+          "source": "api-thinking-matrix"
+        }
+      ],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {
+        "effort": {
+          "value": "high",
+          "scope": "claude-api",
+          "source": "api-sonnet-5-5"
+        }
+      },
+      "capability_scope": "documented Claude API values for this exact row; client, account and execution context unverified"
+    },
+    "claude-haiku-4-5-20251001": {
+      "identity_kind": "snapshot",
+      "symbolic": false,
+      "source_ids": [
+        "api-haiku-4-5",
+        "api-thinking-matrix"
+      ],
+      "effort_values": [],
+      "effort_source": "api-haiku-4-5",
+      "thinking_types": [
+        "enabled",
+        "disabled"
+      ],
+      "thinking_source": "api-thinking-matrix",
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {},
+      "capability_scope": "documented Claude API values for this exact row; client, account and execution context unverified"
+    },
+    "best": {
+      "identity_kind": "alias",
+      "symbolic": true,
+      "source_ids": [
+        "code-model-config"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "thinking_types": null,
+      "thinking_source": null,
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {},
+      "capability_scope": "symbolic request only; no target or target capabilities resolved"
+    },
+    "fable": {
+      "identity_kind": "alias",
+      "symbolic": true,
+      "source_ids": [
+        "code-model-config"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "thinking_types": null,
+      "thinking_source": null,
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {},
+      "capability_scope": "symbolic request only; no target or target capabilities resolved"
+    },
+    "sonnet": {
+      "identity_kind": "alias",
+      "symbolic": true,
+      "source_ids": [
+        "code-model-config"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "thinking_types": null,
+      "thinking_source": null,
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {},
+      "capability_scope": "symbolic request only; no target or target capabilities resolved"
+    },
+    "opus": {
+      "identity_kind": "alias",
+      "symbolic": true,
+      "source_ids": [
+        "code-model-config"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "thinking_types": null,
+      "thinking_source": null,
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {},
+      "capability_scope": "symbolic request only; no target or target capabilities resolved"
+    },
+    "haiku": {
+      "identity_kind": "alias",
+      "symbolic": true,
+      "source_ids": [
+        "code-model-config"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "thinking_types": null,
+      "thinking_source": null,
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {},
+      "capability_scope": "symbolic request only; no target or target capabilities resolved"
+    },
+    "sonnet[1m]": {
+      "identity_kind": "alias",
+      "symbolic": true,
+      "source_ids": [
+        "code-model-config"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "thinking_types": null,
+      "thinking_source": null,
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {},
+      "capability_scope": "symbolic request only; no target or target capabilities resolved"
+    },
+    "opus[1m]": {
+      "identity_kind": "alias",
+      "symbolic": true,
+      "source_ids": [
+        "code-model-config"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "thinking_types": null,
+      "thinking_source": null,
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {},
+      "capability_scope": "symbolic request only; no target or target capabilities resolved"
+    },
+    "fable[1m]": {
+      "identity_kind": "alias",
+      "symbolic": true,
+      "source_ids": [
+        "code-model-config"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "thinking_types": null,
+      "thinking_source": null,
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {},
+      "capability_scope": "symbolic request only; no target or target capabilities resolved"
+    },
+    "default": {
+      "identity_kind": "runtime-default",
+      "symbolic": true,
+      "source_ids": [
+        "code-model-config"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "thinking_types": null,
+      "thinking_source": null,
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {},
+      "capability_scope": "symbolic request only; no target or target capabilities resolved"
+    },
+    "opusplan": {
+      "identity_kind": "client-mode",
+      "symbolic": true,
+      "source_ids": [
+        "code-model-config"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "thinking_types": null,
+      "thinking_source": null,
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {},
+      "capability_scope": "symbolic request only; no target or target capabilities resolved"
+    },
+    "claude-haiku-4-5": {
+      "identity_kind": "alias",
+      "symbolic": true,
+      "source_ids": [
+        "api-haiku-4-5",
+        "api-model-ids"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "thinking_types": null,
+      "thinking_source": null,
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {},
+      "capability_scope": "symbolic request only; no target or target capabilities resolved"
+    },
+    "claude-sonnet-4-5": {
+      "identity_kind": "alias",
+      "symbolic": true,
+      "source_ids": [
+        "api-model-ids"
+      ],
+      "effort_values": null,
+      "effort_source": null,
+      "thinking_types": null,
+      "thinking_source": null,
+      "forbidden_combinations": [],
+      "deprecated_thinking_types": [],
+      "documented_defaults": {},
+      "capability_scope": "symbolic request only; no target or target capabilities resolved"
+    }
+  }
+}
