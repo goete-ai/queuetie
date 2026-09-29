@@ -564,6 +564,11 @@
       "task": "26.04",
       "reason": "Implement lifecycle preservation for unplanned work; verify edits, retirement/restore, snapshots/interchange, execution cycles and recovery before completion.",
       "at_commit": null
+    },
+    {
+      "task": "26.05",
+      "reason": "Implement connected unplanned intake, review, withdrawal and recommitment qualification with actual CLI and installation evidence.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1560,6 +1565,14 @@
         "cycle": "5f19d9c3f3a646f49aac14465df3854d",
         "digest": "57e55120b94ee2d8b4f5b744e720736baeaa2fa4df3a483190f312de0907e8e2",
         "recorded_at": "2026-09-29T03:19:30+00:00",
+        "head": null
+      }
+    ],
+    "26.05": [
+      {
+        "cycle": "4feaa9efd30b4d2cb9d9e7c8a2c1ae1c",
+        "digest": "16a1dba57c8737a6c165809c600579e08e2cd41227c575298fc3386243787bfd",
+        "recorded_at": "2026-09-29T05:25:14+00:00",
         "head": null
       }
     ]
@@ -2850,6 +2863,30 @@
       "digest": "f6ff8dfd3af8e7d7b93b0fe87e063527a0bfca7a886a3ad8329854aa93e19d32",
       "request_id": null,
       "recorded_at": "2026-09-29T02:51:29+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "a58408b8ac5a4fd48aced50c7214de43",
+      "task": "26.05",
+      "message": "Started 26.05 against immutable 26.04 snapshot 537dcf228c8c9ecdf20af455ebeba65dbb2ea80527d1f6f4782bdef40f402604. Audit implemented paths and add connected provider-free CLI, differential scheduling, hostile/recovery and fresh-installation qualification before running all regressions. G26.1 and rejection workflow remain open.\n",
+      "digest": "724d4ad8d6f5b724b06f7f1260fbc1f5cafb4e9c25bc940e3c9f061dafbcaed2",
+      "request_id": "26.05:start",
+      "recorded_at": "2026-09-29T04:41:19+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "fc6ec7691fec4eb0ab2da10caa9e629f",
+      "task": "26.05",
+      "message": "Connected source workflow and eight paired differential cases pass. The workflow preserves closed-gate evidence, explicit dependent/batch consent, stale revisions, provider-free raw operations, and exactly-once recovery from a SIGKILL after durable intent. Corrected test assumptions about deferred next, invalid partial previews, tool-owned generated views, snapshot scope/clock, joint-unit sequence constraints and affected placement. Proceeding to fresh/reused launcher, offline sdist/wheel and complete regression qualification; G26.1 remains open.\n",
+      "digest": "624960c7c6310489d914368f3f4a878545bb7d425913f6d1b9a89cca5feac6eb",
+      "request_id": "26.05:qualification-ready",
+      "recorded_at": "2026-09-29T04:56:12+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

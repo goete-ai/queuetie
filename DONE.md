@@ -2819,3 +2819,62 @@ Only 26.04 is completed. 26.05, G26.1, public rejection/reconsideration and unre
 release/platform work remain open. Package version remains 0.20.1.
 <!-- /task-completion: 26.04 cycle=5f19d9c3f3a646f49aac14465df3854d 57e55120b94ee2d8b4f5b744e720736baeaa2fa4df3a483190f312de0907e8e2 -->
 
+<a id="todo-26-05"></a>
+## 26.05 — Qualify unplanned capture review and commitment workflows
+
+### Completion recorded 2026-09-29T05:25:14+00:00
+
+Canonical task: [26.05](TASKS.md#todo-26-05). Recorded without Git history.
+
+<!-- task-completion: 26.05 cycle=4feaa9efd30b4d2cb9d9e7c8a2c1ae1c 16a1dba57c8737a6c165809c600579e08e2cd41227c575298fc3386243787bfd -->
+Qualified 26.05: connected unplanned intake, review, delivery withdrawal and recommitment.
+
+Added a reusable 122-command public CLI workflow, 8 paired differential tests,
+and 4 complete installation/provider-guard regression cases. Capture starts
+beneath closed gates with optional policy, parents, aliases and untouched raw
+model requests. Six connected phases verify review counts, empty delivery queue
+semantics, explicit commitment, atomic sequence transfer, named withdrawal and
+fresh recommitment without resurrecting selection, holds or old positions.
+
+Fifteen explicit refusal checkpoints and 18 expected nonzero process exits retain
+actual stdout/stderr. A writer really receives SIGKILL after durable intent;
+reads refuse pending publication, sync refuses changed authoritative inputs,
+then the restored accepted generation recovers exactly once. Stale previews and
+obsolete request IDs cannot overwrite newer decisions. Prior successful journal
+bytes, cycles and two closed example completion identities stay unchanged.
+
+The paired all-planned/mixed fixtures preserve recommendation order, optional
+scope, joint units, dependency/gate edges, selection, indefinite fallback and
+before/on/after UTC-date expiry. Read-only projections never promote ideas.
+Provider-import/discovery guards include positive controls; the complete source
+and installed workflows also run with those guards around every command.
+
+All 3538 tests passed across 206 modules:
+3526 inherited and 12 new cases, with no
+failures, errors, skips, expected failures or unexpected successes. One fresh
+complete run, not a merge of exploratory results. Both independent maintained
+checkers bind all cases and per-module process/log receipts to unchanged frozen
+inputs. All 383 inherited tests/helpers/fixtures retain
+original bytes and modes; all prior verification and native history are retained.
+
+Installation coverage: source, fresh/reused launchers, and isolated offline
+wheel installation from a fully verified source distribution. The standalone
+recorded workflow is bound to the same input manifest as the complete run.
+Actual environment: uid 1000, Linux x86_64, CPython 3.13.5; kernel permission
+positive controls passed. Full suite: 1014.550 seconds. No claims
+of execution on other platforms or Python versions, or against live providers.
+A clean offline-provisioned virtual environment avoids a host startup hook that
+shadowed an inherited network audit. Its positive control passes. The interrupted
+host attempt is retained separately; none of its results are reused.
+
+Evidence: verification/task-26.05/full-suite/report.json, qualified-execution.json,
+acceptance.json, environment.json, workflow-evidence/report.json and
+pre-completion-qualification.json. Development expectation corrections and
+interrupted tool sessions are retained, not merged into the passing run.
+
+Only 26.05 is completed. G26.1 remains the separate acceptance gate. Sequence 27
+rejection/reason workflows and unrelated release/platform work remain open.
+The existing runtime passed qualification without production-code changes.
+Package version remains 0.20.1.
+<!-- /task-completion: 26.05 cycle=4feaa9efd30b4d2cb9d9e7c8a2c1ae1c 16a1dba57c8737a6c165809c600579e08e2cd41227c575298fc3386243787bfd -->
+

@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 26.05 — connected unplanned qualification (0.20.1 development snapshot)
+
+* Connect capture, persistent review, explicit batch commitment, atomic transfer,
+  interrupted withdrawal and later fresh commitment in one actual CLI workflow.
+* Differentially compare all-planned and mixed inventories across scheduling,
+  joint units, optional scope, selection, planned deferrals, expiry and real gate
+  completion. Keep historical snapshots separate from current commitments.
+* Exercise the workflow through source, fresh/reused launchers and a verified
+  source-distribution-built offline wheel, including provider-import/discovery
+  positive controls around every workflow command in source and wheel modes.
+* Retain complete command output, refusals, killed-process recovery, frozen inputs
+  and a reproducible workflow recorder. No runtime verb, dependency or version
+  change; gate G26.1 and sequence-27 rejection authoring remain separate.
+
 ## Task 26.04 — unplanned lifecycle preservation (0.20.1 development snapshot)
 
 * Bind new removal receipts to retained planning/note/execution history, configured

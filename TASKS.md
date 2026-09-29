@@ -2634,7 +2634,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-26-05"></a>
 
-- [ ] **26.05 — Qualify unplanned capture review and commitment workflows**
+- [x] **26.05 — Qualify unplanned capture review and commitment workflows**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

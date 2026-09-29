@@ -215,7 +215,9 @@ the combined proposed delivery scope across supported state schemas.
 Direct unplanned capture and existing-item planned/unplanned commitment commands
 are implemented by **26.01–26.02**. Public rejection and reconsideration remain
 sequence 27. Review and lifecycle preservation are implemented by **26.03–26.04**;
-26.05 and G26.1 retain their end-to-end qualification and acceptance scope.
+**26.05** adds [connected intake and commitment qualification](docs/UNPLANNED-QUALIFICATION.md),
+including paired planned/mixed scheduling, explicit failure and recovery evidence,
+and source/launcher/offline-wheel execution. **G26.1** remains the separate acceptance gate.
 Foundation qualification is owned by **24.06** and acceptance by **G24.1**.
 Package version remains **0.20.1**.
 
