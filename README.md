@@ -1005,3 +1005,10 @@ wrapper, and an isolated wheel built from a verified source distribution. It
 retains actual outcomes, offline audit controls and unexecuted platform rows.
 See [model CLI qualification](docs/MODEL-CLI-QUALIFICATION.md); first-party provider
 semantics and live services are outside this framework qualification.
+
+### Claude provider workflow qualification
+
+The [Claude workflow guide](docs/PROVIDER-CLAUDE-WORKFLOWS.md) documents offline
+syntax, warnings and strict failures, exact task-request preservation, explicit
+provider bindings, and reproducible source/fresh-wrapper/isolated-wheel checks.
+These are local interpretation checks, not account access or model execution.

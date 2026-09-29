@@ -6,8 +6,10 @@ bundled discovery and captured workers, not a special branch in the core or an
 external dependency. The implementation version is **1.0.0**, API and grammar
 versions are **1**, and the description schema is **`queuetie.claude.model.v1`**.
 The normative [18.01 grammar](PROVIDER-CLAUDE-GRAMMAR.md) and its independent
-fixtures remain unchanged. Installation/workflow qualification belongs to 18.03;
-this implementation does not close that task, G18.1 or any platform/release gate.
+fixtures remain unchanged. Task **18.03** adds the executable
+[source, fresh-wrapper and isolated-wheel workflow](PROVIDER-CLAUDE-WORKFLOWS.md),
+including documented valid/invalid examples, authoring, inspection, bindings and
+complete corpus replay. This does not close G18.1 or any platform/release gate.
 
 ## Explicit requests, not execution settings
 
@@ -85,7 +87,11 @@ From the source root, using Python 3.11 or newer:
 ```sh
 PYTHONPATH=src python3 -B -m queuetie model describe --provider claude --spec 'default' --json
 PYTHONPATH=src python3 -B -m queuetie model describe --provider claude --spec '{"model":"claude-opus-4-6","effort":"high"}' --json
-python3 -B -S scripts/test.py --pattern 'test_claude*.py'
+python3 -B -S scripts/test.py --pattern 'test_claude_provider*.py'
+python3 -B -S scripts/test.py --pattern test_claude_grammar_contract.py
+# Qualification needs local development build tools, never a vendor SDK.
+python3 -B scripts/verify_claude_provider.py --output /tmp/queuetie-claude-evidence
+python3 -B scripts/test.py --pattern test_claude_cli.py
 ```
 
 No Claude executable, vendor SDK, account, API key or network access is needed.
