@@ -559,6 +559,11 @@
       "task": "26.03",
       "reason": "Implement the requested next unplanned-items member, 26.03, after completed 26.02.",
       "at_commit": null
+    },
+    {
+      "task": "26.04",
+      "reason": "Implement lifecycle preservation for unplanned work; verify edits, retirement/restore, snapshots/interchange, execution cycles and recovery before completion.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1547,6 +1552,14 @@
         "cycle": "03bf96ddcd4448178d62ba7f72811fd8",
         "digest": "4469c1bc80bda9f6cf232e332c8cdf0a7fd63168ab7bacd08c7db7504b711ecf",
         "recorded_at": "2026-09-29T00:12:27+00:00",
+        "head": null
+      }
+    ],
+    "26.04": [
+      {
+        "cycle": "5f19d9c3f3a646f49aac14465df3854d",
+        "digest": "57e55120b94ee2d8b4f5b744e720736baeaa2fa4df3a483190f312de0907e8e2",
+        "recorded_at": "2026-09-29T03:19:30+00:00",
         "head": null
       }
     ]
@@ -2813,6 +2826,30 @@
       "digest": "67267223a7fbac1305be62f1fae61e2ff99c79cb957ad21455e7a7f3508af41b",
       "request_id": "task-26.03-shell-compatibility",
       "recorded_at": "2026-09-28T23:55:36+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "9549ceaa853a4711aec9e0163b7308d7",
+      "task": "26.04",
+      "message": "Audited existing native edit/lifecycle/interchange paths. Reproduced a gap: a structurally valid rewrite of planning reason plus its retained request was accepted by sync after interrupted removal because only catalogue hashes were bound. Implementing a sealed removal receipt covering retained state/history and unchanged configured inputs, while preserving legacy receipt recovery and exact archived definitions. Add targeted lifecycle/interchange/recovery/installation tests; completion awaits the full suite.\n",
+      "digest": "b86432e56db06d603ad519d1f15b52114548f2454031852ea1c06c6bef230a16",
+      "request_id": null,
+      "recorded_at": "2026-09-29T02:33:56+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "67957bdc52a54687843fac079bd42521",
+      "task": "26.04",
+      "message": "Implemented sealed removal recovery for retained history and managed inputs; 47 new lifecycle tests pass, including source, fresh/reused launcher and offline sdist-built wheel. Preserve all inherited tests. Freeze current inputs for the complete regression before native task completion.\n",
+      "digest": "f6ff8dfd3af8e7d7b93b0fe87e063527a0bfca7a886a3ad8329854aa93e19d32",
+      "request_id": null,
+      "recorded_at": "2026-09-29T02:51:29+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

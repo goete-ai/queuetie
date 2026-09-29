@@ -158,3 +158,21 @@ catalogue. An altered request conflicts without writes. Journal notes and cycle
 identities are retained; no model is claimed to have run because a pair was stored.
 See [native model lifecycle and recovery](MODEL-LIFECYCLE.md) for the qualified
 snapshot carriers, byte-preservation guarantees and tests.
+
+
+## Unplanned definitions and sealed removal inputs (26.04)
+
+[Unplanned lifecycle preservation](UNPLANNED-LIFECYCLE.md) qualifies ordinary
+editing, notes, execution-history correction, retirement/restoration, snapshots,
+clones and adoption without changing disposition or inventing historical facts.
+Unplanned restoration under a closed group gate creates no delivery obligation;
+explicit planning still requires a fresh destination and any necessary consent.
+
+New removal receipts additionally bind all retained state (including planning
+reasons and notes), configured paths and unchanged managed inputs, including
+optional views. Recovery first reconstructs the exact archived catalogue, then
+checks those bindings before any write. Valid but changed provenance conflicts
+instead of being adopted by recovery. An intent digest binds the receipt itself.
+Legacy exact three-field removal receipts remain readable with their original
+before/after and archive guarantees; missing identities cannot be inferred.
+These digests are consistency guards, not authenticity signatures.

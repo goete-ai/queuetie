@@ -144,16 +144,9 @@ class Tracker:
         for ident, entry in removed.items():
             self._archived_tasks[ident] = self.validate_archive(ident, entry)
         pending = value.get('pending_removal')
-        require(pending is None or isinstance(pending, dict) and set(pending) ==
-                {'tasks', 'before_sha256', 'after_sha256'}, 'invalid pending removal receipt')
         if pending is not None:
-            ids = pending['tasks']
-            require(isinstance(ids, list) and bool(ids) and
-                    all(isinstance(i, str) and i in removed for i in ids) and len(set(ids)) == len(ids),
-                    'invalid pending removal tasks')
-            for field in ('before_sha256', 'after_sha256'):
-                require(isinstance(pending[field], str) and re.fullmatch(r'[0-9a-f]{64}', pending[field]),
-                        'invalid pending removal catalogue hash')
+            from .removal_state import validate_receipt
+            validate_receipt(pending, removed)
         require(isinstance(value['deferrals'], dict), 'deferrals must be an object')
         for ident, entry in value['deferrals'].items():
             require(ident in self.tasks, f'deferral references unknown task {ident}', code='unknown_identity')

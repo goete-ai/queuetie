@@ -130,6 +130,8 @@ def recover_removal(root, *, requested=None, count=None, include_optional=False)
         require(_digest(''.join(pieces)) == before,
                 'removal archive changed; cannot reconstruct the recorded pre-removal catalogue '
                 '(no files overwritten)', code='conflict')
+    from .removal_state import validate_recovery
+    validate_recovery(state, config, files)
     final = deepcopy(state)
     final['pending_removal'] = None
     updated = _updated(tracker, state=final, catalogue=text)
@@ -244,8 +246,9 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
                           operation='remove', tasks=ids))
             return updated, report
         pending = deepcopy(state)
-        pending['pending_removal'] = {'tasks': live, 'before_sha256': _digest(tracker.catalogue_text),
-                                     'after_sha256': _digest(catalogue)}
+        from .removal_state import seal
+        pending['pending_removal'] = seal(state, tracker.config, files, tasks=live,
+                                          before=_digest(tracker.catalogue_text), after=_digest(catalogue))
         _publish(updated, files, [(updated.config.state, _json(pending)),
                                  (updated.config.tasks, catalogue), (updated.config.state, _json(state)),
                                  (updated.config.todo, rendered)])

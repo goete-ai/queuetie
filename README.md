@@ -78,8 +78,8 @@ Captured work keeps its identity, descriptive metadata and review visibility
 without delivery/gate obligations or implementation recommendations. Ordinary
 creation remains planned. A recoverable native creation decision preserves prior
 history; explicit model authoring retains its existing validation policy.
-Existing-item commitments and live review are documented below; public rejection
-and later lifecycle qualification keep their separate ownership.
+Existing-item commitments, live review and lifecycle preservation are documented
+below; public rejection and the remaining acceptance work retain separate ownership.
 
 ## Explicit commitment changes
 
@@ -114,6 +114,16 @@ Configure `[views] review = "REVIEW.md"` for a full reading document grouped by
 organization rather than implementation sequence. Overview, TODO and pending views
 continue to surface review when the planned queue is empty. Reads and notes do not
 plan tasks or load providers; explicit planning or rejection changes membership.
+
+## Unplanned lifecycle preservation
+
+Task **26.04** qualifies [editing, retirement, interchange and recovery](docs/UNPLANNED-LIFECYCLE.md).
+Unplanned definitions, literal IDs, aliases, notes, planning decisions and earlier
+successful cycles survive ordinary authoring and remove/restore without becoming
+delivery work. Full clones retain history; catalogue-only adoption does not invent
+it. New removal receipts bind retained state and configured managed inputs, so a
+validly rewritten rationale or note conflicts during recovery rather than being
+silently adopted. Legacy receipts retain their original guarantees.
 
 ## Atomic sequence transfers: public move commands
 
@@ -204,7 +214,8 @@ the combined proposed delivery scope across supported state schemas.
 
 Direct unplanned capture and existing-item planned/unplanned commitment commands
 are implemented by **26.01–26.02**. Public rejection and reconsideration remain
-sequence 27; later review and lifecycle qualification remain with sequence 26.
+sequence 27. Review and lifecycle preservation are implemented by **26.03–26.04**;
+26.05 and G26.1 retain their end-to-end qualification and acceptance scope.
 Foundation qualification is owned by **24.06** and acceptance by **G24.1**.
 Package version remains **0.20.1**.
 

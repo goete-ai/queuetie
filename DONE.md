@@ -2768,3 +2768,54 @@ Only task 26.03 is completed. 26.04–26.05, G26.1, public rejection authoring a
 unrelated release/platform gates remain open. Package version remains 0.20.1.
 <!-- /task-completion: 26.03 cycle=03bf96ddcd4448178d62ba7f72811fd8 4469c1bc80bda9f6cf232e332c8cdf0a7fd63168ab7bacd08c7db7504b711ecf -->
 
+<a id="todo-26-04"></a>
+## 26.04 — Preserve unplanned state across editing retirement import and recovery
+
+### Completion recorded 2026-09-29T03:19:30+00:00
+
+Canonical task: [26.04](TASKS.md#todo-26-04). Recorded without Git history.
+
+<!-- task-completion: 26.04 cycle=5f19d9c3f3a646f49aac14465df3854d 57e55120b94ee2d8b4f5b744e720736baeaa2fa4df3a483190f312de0907e8e2 -->
+Implemented 26.04: preserve unplanned lifecycle and interchange provenance.
+
+New removal receipts bind retained state and decision/note/execution history,
+configured paths and unchanged managed inputs in addition to exact archived
+catalogue reconstruction. Recovery refuses changed valid provenance or inputs
+without overwriting them. Legacy three-field receipts retain their original
+compatibility and guarantees; missing historical hashes are not invented.
+
+Qualified ordinary edits and model changes, stale drafts and revision races,
+notes, dormant selections/waits, completion/reopen separation, repeated
+retirement/restoration, closed gates, aliases, literal IDs, CRLFs/modes, custom
+paths, captured snapshots, catalogue-only adoption and complete clones. Added
+real killed/competing-writer and every-boundary recovery coverage. Successful
+history and planning decisions stay distinct; restoration does not plan.
+
+All 3526 tests passed across 204 modules:
+3479 preexisting and 47 new tests, with
+zero failures, errors, skips, expected failures or unexpected successes. This is
+one fresh complete run, not a merge or resumption of exploratory executions.
+Both independent maintained evidence checkers bind the complete inventory and
+per-module process receipts to unchanged frozen source, tests and documentation.
+All 375 inherited test/helper/fixture files retain
+original bytes and modes, along with all earlier verification and native history.
+
+The new installation tests cover source, fresh/reused launchers and an isolated
+offline wheel built from a verified source distribution. A separately recorded
+35-command lifecycle workflow verifies refused off-plan execution, a valid but
+changed recovery note, successful recovery and clone/adoption behavior. Provider
+exclusion includes an executed positive control. Qualification-tool controls
+reject skips, expected failures, failed subtests, killed workers and changed inputs.
+
+Actual platform: unprivileged uid 1000, Linux x86_64, CPython 3.13.5. Full-run wall
+time: 1562.530 seconds. Kernel permission controls passed. This is
+not an unexecuted claim about other operating systems or Python versions.
+
+Evidence: verification/task-26.04/full-suite/report.json,
+qualified-execution.json, acceptance.json, environment.json,
+lifecycle-workflow.json and pre-completion-qualification.json.
+Development failures remain recorded and are excluded from the qualifying run.
+Only 26.04 is completed. 26.05, G26.1, public rejection/reconsideration and unrelated
+release/platform work remain open. Package version remains 0.20.1.
+<!-- /task-completion: 26.04 cycle=5f19d9c3f3a646f49aac14465df3854d 57e55120b94ee2d8b4f5b744e720736baeaa2fa4df3a483190f312de0907e8e2 -->
+

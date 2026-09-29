@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 26.04 — unplanned lifecycle preservation (0.20.1 development snapshot)
+
+* Bind new removal receipts to retained planning/note/execution history, configured
+  paths and unchanged managed inputs, in addition to exact archived definitions.
+  Refuse changed recovery inputs without overwriting them; retain exact legacy
+  receipt compatibility without claiming missing provenance can be verified.
+* Qualify authoring and stale drafts, dormant selections/waits, completion/reopen,
+  repeated retirement/restoration, aliases, closed gates, native raw models,
+  CRLFs, file modes and custom paths without implicit delivery commitment.
+* Verify coherent complete-project clones and catalogue-only adoption, captured
+  historical snapshots and read-only comparisons without invented evidence.
+* Add real killed/competing-writer and publication-boundary coverage plus connected
+  source, fresh/reused launcher and offline-sdist-built-wheel lifecycle workflows.
+  Keep inherited tests intact, version 0.20.1 and later acceptance scope open.
+
 ## Task 26.03 — live unplanned review (0.20.1 development snapshot)
 
 * Add `status --review` and `Tracker.review()` for a bounded, filterable live

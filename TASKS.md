@@ -2618,7 +2618,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-26-04"></a>
 
-- [ ] **26.04 — Preserve unplanned state across editing retirement import and recovery**
+- [x] **26.04 — Preserve unplanned state across editing retirement import and recovery**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 
