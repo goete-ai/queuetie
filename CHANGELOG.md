@@ -1,5 +1,18 @@
 # Changelog
 
+## Gate G26.1 — unplanned intake acceptance (0.20.1 development snapshot)
+
+* Accept 26.01–26.05 with exact per-area runtime ownership, native fixture files,
+  contract headings and all member source/fresh-reused-launcher/offline-wheel cases.
+* Add a maintained acceptance checker that binds the entire recorded regression
+  to its frozen inputs, module outcomes and logs; static map validation is not
+  execution evidence and checker/contract witnesses cannot substitute for runtime.
+* Add negative evidence and coverage controls; preserve inherited runtime code,
+  tests, fixtures, task identities, journal and prior decision/completion history.
+* Update current delivery documentation without rewriting historical gate scope.
+  Only G26.1 closes here; sequence-27 rejection and unrelated platform/release
+  gates remain separate. No dependency, public verb or package version changes.
+
 ## Task 26.05 — connected unplanned qualification (0.20.1 development snapshot)
 
 * Connect capture, persistent review, explicit batch commitment, atomic transfer,

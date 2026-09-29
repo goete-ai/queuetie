@@ -217,7 +217,10 @@ are implemented by **26.01–26.02**. Public rejection and reconsideration remai
 sequence 27. Review and lifecycle preservation are implemented by **26.03–26.04**;
 **26.05** adds [connected intake and commitment qualification](docs/UNPLANNED-QUALIFICATION.md),
 including paired planned/mixed scheduling, explicit failure and recovery evidence,
-and source/launcher/offline-wheel execution. **G26.1** remains the separate acceptance gate.
+and source/launcher/offline-wheel execution. [**G26.1**](docs/UNPLANNED-ACCEPTANCE.md)
+accepts these five members with a maintained per-requirement runtime map and a
+complete recorded regression run. Only the native gate completion closes
+`unplanned-items`; sequence-27 public rejection/reconsideration remains separate.
 Foundation qualification is owned by **24.06** and acceptance by **G24.1**.
 Package version remains **0.20.1**.
 

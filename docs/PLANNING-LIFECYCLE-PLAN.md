@@ -6,8 +6,9 @@ are accepted through G24.1 and [G25.1](SEQUENCE-MOVE-ACCEPTANCE.md).
 [26.02](UNPLANNED-COMMITMENTS.md) exposes reversible existing-item commitments;
 [26.03](UNPLANNED-REVIEW.md) implements live review and generated review documents;
 [26.04](UNPLANNED-LIFECYCLE.md) preserves lifecycle and interchange provenance.
-Remaining end-to-end qualification, unplanned acceptance and public rejection
-workflows retain their sequence-26/27 ownership. The initial planning narrative below is retained as historical scope.
+[26.05](UNPLANNED-QUALIFICATION.md) connects the end-to-end qualification, and
+[G26.1](UNPLANNED-ACCEPTANCE.md) accepts the unplanned workflow. Public rejection
+and reconsideration retain their sequence-27 ownership. The initial planning narrative below is retained as historical scope.
 
 This is **planned work**, not a claim that the runtime already supports sequence
 transfer, unplanned or rejected commands. The work is tracked through queuetie's

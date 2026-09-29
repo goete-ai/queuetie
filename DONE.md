@@ -2878,3 +2878,68 @@ The existing runtime passed qualification without production-code changes.
 Package version remains 0.20.1.
 <!-- /task-completion: 26.05 cycle=4feaa9efd30b4d2cb9d9e7c8a2c1ae1c 16a1dba57c8737a6c165809c600579e08e2cd41227c575298fc3386243787bfd -->
 
+<a id="todo-g26-1"></a>
+## G26.1 — Accept unplanned intake and explicit delivery commitments
+
+### Completion recorded 2026-09-29T06:11:34+00:00
+
+Canonical task: [G26.1](TASKS.md#todo-g26-1). Recorded without Git history.
+
+<!-- task-completion: G26.1 cycle=d11b4729af2a4b3c824f2189de02293d d20432c2b2cda60380d4fb939b754c4a447a8751d6f8978c9bb1220db5e0a2e8 -->
+Accepted G26.1: unplanned intake and explicit delivery commitments.
+
+Reviewed completed members 26.01–26.05 against their canonical requirements,
+contracts, native fixture/scenario files and retained execution evidence. Added
+an exact per-area acceptance map for all 176 member runtime cases. Every member
+retains source, fresh/reused launcher and verified-source-distribution-built
+offline wheel execution. Contract or checker witnesses cannot replace runtime.
+The maintained checker binds complete actual cases, module processes, logs and
+frozen inputs; static reference validity is not a passing execution claim.
+
+All 3554 tests passed across 207 modules:
+3538 inherited cases and 16 new acceptance
+checker cases. Zero failures, errors, skips, expected failures or unexpected
+successes. One fresh uninterrupted full run, not merged or resumed evidence.
+All 628 frozen input files remained unchanged during execution.
+The three maintained map checkers share the strict independent complete-suite
+validator and agree on the same passing evidence. The new negative controls
+refuse omitted members/areas/cases/installations, unrelated witnesses, false
+future scope, malformed references, overwritten output and incomplete/stale or
+inconsistent execution. The premature-completion control was refused before any
+native mutation while the full run was still incomplete.
+
+The full run re-executes all 176 runtime cases: capture without delivery/gate
+obligations; deliberate withdrawal and fresh placements; named dependency/unit,
+closed-gate, selection/wait and completion reconciliation; persistent paged raw
+review and truthful empty-queue semantics; lifecycle/editing/import/snapshot
+preservation; real concurrent/killed writers and recovery; differential planned
+scheduling and expiry; and provider-free task operation under positive guards.
+The retained historical 26.05 source trace has 122 actual process results,
+fifteen named refusals and one SIGKILL after durable intent. Its runtime and
+native scenario inputs are unchanged. It remains labeled with its real earlier
+generation, not relabeled as a new gate execution.
+
+All 386 inherited test/helper/fixture files and
+103 runtime files retain their original bytes
+and modes. No old file or native completion/decision history was removed or
+rewritten. Earlier DONE journal bytes are preserved; no example idea or rejected
+feature is claimed implemented. Updated current-status documentation, leaving
+old gate scope and the initial backlog seed intact. Runtime, dependencies,
+public verbs and package version 0.20.1 are unchanged.
+
+Actual environment: unprivileged uid 1000,
+Linux x86_64, CPython 3.13.5, clean offline-provisioned
+virtual environment. Permission and network-denial positive controls pass.
+Complete suite duration: 1182.902 seconds. No other runtime/OS or
+live provider/model-service qualification is asserted.
+
+Evidence: verification/gate-G26.1/full-suite/report.json, qualified-execution.json,
+member-audit.json, environment.json, pre-completion-qualification.json, and the
+maintained docs/UNPLANNED-ACCEPTANCE.md plus tests/fixtures/unplanned_intake map.
+Native completion and exact final archive checks have separate retained reports.
+
+Only G26.1 is completed. Public rejection/reason/reconsideration authoring remains
+sequence 27 and G27.1; unrelated platform/release gates remain open as before.
+Planning disposition remains separate from execution, deferral and retirement.
+<!-- /task-completion: G26.1 cycle=d11b4729af2a4b3c824f2189de02293d d20432c2b2cda60380d4fb939b754c4a447a8751d6f8978c9bb1220db5e0a2e8 -->
+

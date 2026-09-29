@@ -2650,7 +2650,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-g26-1"></a>
 
-- [ ] **G26.1 — Accept unplanned intake and explicit delivery commitments**
+- [x] **G26.1 — Accept unplanned intake and explicit delivery commitments**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

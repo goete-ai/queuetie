@@ -1,0 +1,626 @@
+{
+  "schema_version": 1,
+  "task": "G26.1",
+  "implemented_tasks": [
+    "26.01",
+    "26.02",
+    "26.03",
+    "26.04",
+    "26.05"
+  ],
+  "boundaries": {
+    "deferred_gates": [
+      "G27.1"
+    ],
+    "deferred_workflows": [
+      "public-rejection-and-reconsideration"
+    ],
+    "platform_limits": [
+      "Only the operating system, interpreter and installation modes actually recorded are qualified. Grammar parsing is not another runtime; provider-denial guards are not live model/service execution.",
+      "This gate closes only unplanned-items. Public rejection/reason/reconsideration authoring and unrelated platform/release gates remain separate. Planning, execution, deferral and retirement remain distinct; no example idea or rejected feature is certified as implemented."
+    ]
+  },
+  "requirements": [
+    {
+      "id": "26.01",
+      "claim": "Explicit native unplanned capture retains identity, raw metadata and creation provenance without delivery or gate obligations. Planned remains the default; contradictory options and bounded inputs fail safely, and model policy is not weakened.",
+      "clauses": [
+        {
+          "path": "docs/UNPLANNED-CAPTURE.md",
+          "heading": "## Creation and scope"
+        },
+        {
+          "path": "docs/UNPLANNED-CAPTURE.md",
+          "heading": "## Reasons, descriptions and input boundaries"
+        },
+        {
+          "path": "docs/UNPLANNED-CAPTURE.md",
+          "heading": "## Raw model requests and provider policy"
+        },
+        {
+          "path": "docs/UNPLANNED-CAPTURE.md",
+          "heading": "## Python API and previews"
+        },
+        {
+          "path": "docs/UNPLANNED-CAPTURE.md",
+          "heading": "## Native event and recovery"
+        },
+        {
+          "path": "docs/UNPLANNED-CAPTURE.md",
+          "heading": "## Adoption and later workflows"
+        }
+      ],
+      "fixture_files": [
+        "tests/unplanned_capture_scenario.py",
+        "tests/disposition_storage_support.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_unplanned_capture.UnplannedCaptureTests.test_all_unplanned_queue_and_optional_overrides_never_authorize_execution",
+        "test_unplanned_capture.UnplannedCaptureTests.test_capture_rejects_delivery_placement_gate_objects_and_mixed_joint_units_atomically",
+        "test_unplanned_capture.UnplannedCaptureTests.test_captured_priority_cannot_displace_a_real_planned_deferred_fallback",
+        "test_unplanned_capture.UnplannedCaptureTests.test_description_model_labels_alias_parent_and_note_edits_retain_capture_provenance",
+        "test_unplanned_capture.UnplannedCaptureTests.test_empty_gate_scope_does_not_fabricate_gate_or_feature_completion",
+        "test_unplanned_capture.UnplannedCaptureTests.test_explicit_auto_group_and_parent_alias_capture_preserve_closed_numeric_gate",
+        "test_unplanned_capture.UnplannedCaptureTests.test_explicit_capture_records_real_creation_and_exact_identity_without_providers",
+        "test_unplanned_capture.UnplannedCaptureTests.test_init_adopts_complete_capture_and_notes_without_rewriting_native_provenance",
+        "test_unplanned_capture.UnplannedCaptureTests.test_legacy_import_defaults_planned_and_retains_unknown_unplanned_provenance_honestly",
+        "test_unplanned_capture.UnplannedCaptureTests.test_ordinary_creation_stays_planned_and_invalid_dispositions_fail_without_writes",
+        "test_unplanned_capture.UnplannedCaptureTests.test_schema_eight_orphaned_unplanned_import_is_refused_without_inventing_a_decision",
+        "test_unplanned_capture.UnplannedCaptureTests.test_unrelated_selected_planned_work_and_history_survive_capture",
+        "test_unplanned_capture.UnplannedCaptureTests.test_whole_unplanned_unit_remains_review_only_with_independent_creation_history",
+        "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_alias_edit_and_notes_retain_capture_provenance_and_raw_model",
+        "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_argument_contradictions_refuse_before_input_editor_or_provider_work",
+        "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_default_model_policy_remains_project_controlled",
+        "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_description_limit_is_in_utf8_bytes_for_inline_file_and_stdin",
+        "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_every_pair_of_stdin_consumers_refuses_before_reading",
+        "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_explicit_model_policies_preserve_auto_required_and_skip",
+        "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_human_preview_shows_rationale_without_terminal_controls_or_publication",
+        "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_optional_rationale_and_single_stdin_sources_preserve_authored_text",
+        "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_planned_defaults_and_explicit_unplanned_keep_distinct_commitments",
+        "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_preview_is_unplanned_without_reserving_an_id_or_creating_history",
+        "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_reason_limit_covers_unicode_inline_file_and_stdin_without_partial_capture",
+        "test_unplanned_capture_cli.UnplannedCaptureCompletionTests.test_bash_completes_reason_file_paths_with_spaces_and_equals_without_writes",
+        "test_unplanned_capture_cli.UnplannedCaptureCompletionTests.test_task_capture_help_and_static_completion_do_not_load_a_project_or_provider",
+        "test_unplanned_capture_cli.UnplannedCaptureEditorTests.test_edit_bound_is_derived_from_unplanned_alias_and_retains_decision",
+        "test_unplanned_capture_cli.UnplannedCaptureEditorTests.test_planned_description_and_unplanned_note_editors_keep_existing_size_scope",
+        "test_unplanned_capture_cli.UnplannedCaptureEditorTests.test_unplanned_editor_accepts_exact_utf8_limit_and_keeps_private_oversize_draft",
+        "test_unplanned_capture_cli.UnplannedCaptureEditorTests.test_unplanned_editor_rejects_nonregular_and_invalid_utf8_without_publication",
+        "test_unplanned_capture_integration.UnplannedCaptureInstallationTests.test_connected_capture_from_fresh_and_reused_launcher",
+        "test_unplanned_capture_integration.UnplannedCaptureInstallationTests.test_connected_capture_from_offline_sdist_built_wheel",
+        "test_unplanned_capture_integration.UnplannedCaptureInstallationTests.test_connected_capture_from_source",
+        "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_before_and_after_each_publication_boundary_sync_preserves_old_history",
+        "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_changed_captured_input_paths_and_state_are_preserved_for_repair",
+        "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_changed_recipe_with_resigned_hashes_cannot_authorize_other_definition",
+        "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_creation_refuses_to_invent_history_for_other_legacy_off_plan_input",
+        "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_empty_list_parent_and_model_are_invalid_in_retained_and_pending_creation",
+        "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_native_creation_rejects_fabricated_prior_cycle_and_downgraded_receipt",
+        "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_native_creation_text_limits_are_enforced_in_retained_and_pending_records",
+        "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_pending_creation_blocks_other_add_preview_note_and_existing_transition",
+        "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_previews_have_no_clock_uuid_lock_or_schema_write",
+        "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_recomputed_receipt_hashes_cannot_edit_existing_prose",
+        "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_views_finish_after_retained_event_without_repeating_creation"
+      ],
+      "coverage": {
+        "identity-and-raw-metadata": [
+          "test_unplanned_capture.UnplannedCaptureTests.test_description_model_labels_alias_parent_and_note_edits_retain_capture_provenance",
+          "test_unplanned_capture.UnplannedCaptureTests.test_explicit_capture_records_real_creation_and_exact_identity_without_providers",
+          "test_unplanned_capture.UnplannedCaptureTests.test_unrelated_selected_planned_work_and_history_survive_capture"
+        ],
+        "no-delivery-or-gate-obligation": [
+          "test_unplanned_capture.UnplannedCaptureTests.test_all_unplanned_queue_and_optional_overrides_never_authorize_execution",
+          "test_unplanned_capture.UnplannedCaptureTests.test_captured_priority_cannot_displace_a_real_planned_deferred_fallback",
+          "test_unplanned_capture.UnplannedCaptureTests.test_empty_gate_scope_does_not_fabricate_gate_or_feature_completion",
+          "test_unplanned_capture.UnplannedCaptureTests.test_explicit_auto_group_and_parent_alias_capture_preserve_closed_numeric_gate",
+          "test_unplanned_capture.UnplannedCaptureTests.test_whole_unplanned_unit_remains_review_only_with_independent_creation_history"
+        ],
+        "planned-default-and-contradictions": [
+          "test_unplanned_capture.UnplannedCaptureTests.test_capture_rejects_delivery_placement_gate_objects_and_mixed_joint_units_atomically",
+          "test_unplanned_capture.UnplannedCaptureTests.test_ordinary_creation_stays_planned_and_invalid_dispositions_fail_without_writes"
+        ],
+        "bounded-input-and-provider-policy": [
+          "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_alias_edit_and_notes_retain_capture_provenance_and_raw_model",
+          "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_argument_contradictions_refuse_before_input_editor_or_provider_work",
+          "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_default_model_policy_remains_project_controlled",
+          "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_description_limit_is_in_utf8_bytes_for_inline_file_and_stdin",
+          "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_every_pair_of_stdin_consumers_refuses_before_reading",
+          "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_explicit_model_policies_preserve_auto_required_and_skip",
+          "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_human_preview_shows_rationale_without_terminal_controls_or_publication",
+          "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_optional_rationale_and_single_stdin_sources_preserve_authored_text",
+          "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_planned_defaults_and_explicit_unplanned_keep_distinct_commitments",
+          "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_preview_is_unplanned_without_reserving_an_id_or_creating_history",
+          "test_unplanned_capture_cli.UnplannedCaptureCliTests.test_reason_limit_covers_unicode_inline_file_and_stdin_without_partial_capture",
+          "test_unplanned_capture_cli.UnplannedCaptureCompletionTests.test_bash_completes_reason_file_paths_with_spaces_and_equals_without_writes",
+          "test_unplanned_capture_cli.UnplannedCaptureCompletionTests.test_task_capture_help_and_static_completion_do_not_load_a_project_or_provider",
+          "test_unplanned_capture_cli.UnplannedCaptureEditorTests.test_edit_bound_is_derived_from_unplanned_alias_and_retains_decision",
+          "test_unplanned_capture_cli.UnplannedCaptureEditorTests.test_planned_description_and_unplanned_note_editors_keep_existing_size_scope",
+          "test_unplanned_capture_cli.UnplannedCaptureEditorTests.test_unplanned_editor_accepts_exact_utf8_limit_and_keeps_private_oversize_draft",
+          "test_unplanned_capture_cli.UnplannedCaptureEditorTests.test_unplanned_editor_rejects_nonregular_and_invalid_utf8_without_publication"
+        ],
+        "creation-provenance-and-recovery": [
+          "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_before_and_after_each_publication_boundary_sync_preserves_old_history",
+          "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_changed_captured_input_paths_and_state_are_preserved_for_repair",
+          "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_changed_recipe_with_resigned_hashes_cannot_authorize_other_definition",
+          "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_creation_refuses_to_invent_history_for_other_legacy_off_plan_input",
+          "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_empty_list_parent_and_model_are_invalid_in_retained_and_pending_creation",
+          "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_native_creation_rejects_fabricated_prior_cycle_and_downgraded_receipt",
+          "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_native_creation_text_limits_are_enforced_in_retained_and_pending_records",
+          "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_pending_creation_blocks_other_add_preview_note_and_existing_transition",
+          "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_previews_have_no_clock_uuid_lock_or_schema_write",
+          "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_recomputed_receipt_hashes_cannot_edit_existing_prose",
+          "test_unplanned_creation_recovery.UnplannedCreationRecoveryTests.test_views_finish_after_retained_event_without_repeating_creation"
+        ],
+        "adoption-and-legacy-provenance": [
+          "test_unplanned_capture.UnplannedCaptureTests.test_init_adopts_complete_capture_and_notes_without_rewriting_native_provenance",
+          "test_unplanned_capture.UnplannedCaptureTests.test_legacy_import_defaults_planned_and_retains_unknown_unplanned_provenance_honestly",
+          "test_unplanned_capture.UnplannedCaptureTests.test_schema_eight_orphaned_unplanned_import_is_refused_without_inventing_a_decision"
+        ],
+        "installation-modes": [
+          "test_unplanned_capture_integration.UnplannedCaptureInstallationTests.test_connected_capture_from_fresh_and_reused_launcher",
+          "test_unplanned_capture_integration.UnplannedCaptureInstallationTests.test_connected_capture_from_offline_sdist_built_wheel",
+          "test_unplanned_capture_integration.UnplannedCaptureInstallationTests.test_connected_capture_from_source"
+        ]
+      }
+    },
+    {
+      "id": "26.02",
+      "claim": "Public disposition changes use one reversible proposal: exact consent, whole dependencies and units, fresh placement, explicit completion/selection/wait reconciliation, bounded inputs, revision checks, retry identity and recoverable publication. plan remains a forecast.",
+      "clauses": [
+        {
+          "path": "docs/UNPLANNED-COMMITMENTS.md",
+          "heading": "## Withdrawal and fresh commitment"
+        },
+        {
+          "path": "docs/UNPLANNED-COMMITMENTS.md",
+          "heading": "## Review and exact consent"
+        },
+        {
+          "path": "docs/UNPLANNED-COMMITMENTS.md",
+          "heading": "## Reasons, no-ops and retries"
+        },
+        {
+          "path": "docs/UNPLANNED-COMMITMENTS.md",
+          "heading": "## Publication and recovery"
+        },
+        {
+          "path": "docs/UNPLANNED-COMMITMENTS.md",
+          "heading": "## Python API and qualification"
+        }
+      ],
+      "fixture_files": [
+        "tests/unplanned_commitment_scenario.py",
+        "tests/unplanned_commitment_support.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_completed_withdrawal_reopens_exact_scope_without_rewriting_success",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_duplicate_aliases_gate_targets_retired_and_unknown_targets_publish_nothing",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_expired_deferral_stays_planned_until_explicitly_withdrawn",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_explicit_incoming_requires_and_after_need_the_whole_withdrawal_set",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_fresh_group_commitment_never_restores_old_sequence_selection_or_deferral",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_fresh_sequence_batch_preserves_explicit_order_and_keyed_retry",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_joining_a_closed_gate_requires_explicit_reopen_and_gate_scope_consent",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_joint_unit_requires_whole_batch_and_group_only_reentry",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_mixed_batch_keeps_unchanged_companion_reason_and_retry_placement",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_optional_fresh_commitment_needs_inclusion_but_withdrawal_does_not",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_plan_remains_a_read_only_forecast_and_human_output_escapes_controls",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_public_preview_is_the_native_proposal_and_preserves_every_input",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_reason_noops_amendments_and_unused_keys_do_not_duplicate_decisions",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_rejected_prerequisite_is_not_satisfied_or_silently_reconsidered",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_rejection_workflows_are_not_implicitly_exposed_by_unplanned_commands",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_same_state_cannot_smuggle_placement_actions_or_reopen",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_selected_sequence_member_requires_exact_named_selection_detach_and_gate_consent",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_start_end_before_and_after_are_explicit_fresh_positions",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_withdrawal_keeps_identity_prose_models_notes_and_review_visibility",
+        "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_changed_target_and_changed_request_refuse_a_reviewed_token_without_writes",
+        "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_destination_anchor_change_refuses_old_fresh_placement_review",
+        "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_independent_prose_and_notes_survive_review_application",
+        "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_later_decision_or_completion_cycle_invalidates_an_earlier_key",
+        "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_missing_consent_preview_cannot_authorize_different_approved_actions",
+        "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_real_prelock_writer_preserves_independent_edits_and_notes",
+        "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_real_prelock_writer_refuses_affected_edit_without_clobbering_it",
+        "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_reason_key_conflicts_and_changed_placement_do_not_publish",
+        "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_two_competing_identical_cli_requests_record_exactly_one_decision",
+        "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_bash_reason_file_completion_handles_spaces_and_equals_without_publication",
+        "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_changed_configuration_during_input_is_refused_without_overwriting_it",
+        "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_completion_vocabulary_is_static_and_dynamic_candidates_never_grant_consent",
+        "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_contradictory_syntax_refuses_before_any_reason_input_editor_or_provider",
+        "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_input_rebound_to_output_between_capture_and_writer_is_refused",
+        "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_literal_dash_path_and_stdin_have_distinct_meanings",
+        "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_missing_blank_nul_and_surrogate_reasons_never_publish",
+        "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_preview_without_lockfile_and_noop_never_create_a_writer_lock",
+        "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_readme_public_vocabulary_and_count_match_the_actual_parser",
+        "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_reason_files_refuse_output_aliases_invalid_utf8_devices_and_missing_paths",
+        "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_short_read_stdin_is_captured_through_eof_without_closing_or_reopening",
+        "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_utf8_reason_limit_applies_to_inline_file_and_stdin",
+        "test_unplanned_commitment_integration.UnplannedCommitmentInstallationTests.test_connected_commitment_from_fresh_and_reused_launcher",
+        "test_unplanned_commitment_integration.UnplannedCommitmentInstallationTests.test_connected_commitment_from_offline_sdist_built_wheel",
+        "test_unplanned_commitment_integration.UnplannedCommitmentInstallationTests.test_connected_commitment_from_source",
+        "test_unplanned_commitment_recovery.UnplannedCommitmentRecoveryTests.test_both_directions_before_and_after_every_write_with_exact_retry_and_sync",
+        "test_unplanned_commitment_recovery.UnplannedCommitmentRecoveryTests.test_changed_recovery_inputs_are_never_overwritten_by_retry_or_sync",
+        "test_unplanned_commitment_recovery.UnplannedCommitmentRecoveryTests.test_pending_blocks_read_preview_and_different_public_commands",
+        "test_unplanned_commitment_recovery.UnplannedCommitmentRecoveryTests.test_real_abruptly_killed_cli_writers_recover_both_directions_without_false_completion",
+        "test_unplanned_commitment_recovery.UnplannedCommitmentRecoveryTests.test_unkeyed_pending_sequence_reentry_recovers_before_and_after_catalogue_write"
+      ],
+      "coverage": {
+        "explicit-withdrawal-and-consent": [
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_duplicate_aliases_gate_targets_retired_and_unknown_targets_publish_nothing",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_expired_deferral_stays_planned_until_explicitly_withdrawn",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_public_preview_is_the_native_proposal_and_preserves_every_input",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_rejection_workflows_are_not_implicitly_exposed_by_unplanned_commands",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_same_state_cannot_smuggle_placement_actions_or_reopen",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_selected_sequence_member_requires_exact_named_selection_detach_and_gate_consent",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_withdrawal_keeps_identity_prose_models_notes_and_review_visibility"
+        ],
+        "fresh-placement-and-retries": [
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_fresh_group_commitment_never_restores_old_sequence_selection_or_deferral",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_fresh_sequence_batch_preserves_explicit_order_and_keyed_retry",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_mixed_batch_keeps_unchanged_companion_reason_and_retry_placement",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_optional_fresh_commitment_needs_inclusion_but_withdrawal_does_not",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_reason_noops_amendments_and_unused_keys_do_not_duplicate_decisions",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_start_end_before_and_after_are_explicit_fresh_positions"
+        ],
+        "dependencies-units-and-completed-scope": [
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_completed_withdrawal_reopens_exact_scope_without_rewriting_success",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_explicit_incoming_requires_and_after_need_the_whole_withdrawal_set",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_joining_a_closed_gate_requires_explicit_reopen_and_gate_scope_consent",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_joint_unit_requires_whole_batch_and_group_only_reentry",
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_rejected_prerequisite_is_not_satisfied_or_silently_reconsidered"
+        ],
+        "bounded-public-input-and-forecast": [
+          "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_plan_remains_a_read_only_forecast_and_human_output_escapes_controls",
+          "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_bash_reason_file_completion_handles_spaces_and_equals_without_publication",
+          "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_changed_configuration_during_input_is_refused_without_overwriting_it",
+          "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_completion_vocabulary_is_static_and_dynamic_candidates_never_grant_consent",
+          "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_contradictory_syntax_refuses_before_any_reason_input_editor_or_provider",
+          "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_input_rebound_to_output_between_capture_and_writer_is_refused",
+          "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_literal_dash_path_and_stdin_have_distinct_meanings",
+          "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_missing_blank_nul_and_surrogate_reasons_never_publish",
+          "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_preview_without_lockfile_and_noop_never_create_a_writer_lock",
+          "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_readme_public_vocabulary_and_count_match_the_actual_parser",
+          "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_reason_files_refuse_output_aliases_invalid_utf8_devices_and_missing_paths",
+          "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_short_read_stdin_is_captured_through_eof_without_closing_or_reopening",
+          "test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_utf8_reason_limit_applies_to_inline_file_and_stdin"
+        ],
+        "freshness-and-concurrency": [
+          "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_changed_target_and_changed_request_refuse_a_reviewed_token_without_writes",
+          "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_destination_anchor_change_refuses_old_fresh_placement_review",
+          "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_independent_prose_and_notes_survive_review_application",
+          "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_later_decision_or_completion_cycle_invalidates_an_earlier_key",
+          "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_missing_consent_preview_cannot_authorize_different_approved_actions",
+          "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_real_prelock_writer_preserves_independent_edits_and_notes",
+          "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_real_prelock_writer_refuses_affected_edit_without_clobbering_it",
+          "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_reason_key_conflicts_and_changed_placement_do_not_publish",
+          "test_unplanned_commitment_freshness.UnplannedCommitmentFreshnessTests.test_two_competing_identical_cli_requests_record_exactly_one_decision"
+        ],
+        "interruption-and-recovery": [
+          "test_unplanned_commitment_recovery.UnplannedCommitmentRecoveryTests.test_both_directions_before_and_after_every_write_with_exact_retry_and_sync",
+          "test_unplanned_commitment_recovery.UnplannedCommitmentRecoveryTests.test_changed_recovery_inputs_are_never_overwritten_by_retry_or_sync",
+          "test_unplanned_commitment_recovery.UnplannedCommitmentRecoveryTests.test_pending_blocks_read_preview_and_different_public_commands",
+          "test_unplanned_commitment_recovery.UnplannedCommitmentRecoveryTests.test_real_abruptly_killed_cli_writers_recover_both_directions_without_false_completion",
+          "test_unplanned_commitment_recovery.UnplannedCommitmentRecoveryTests.test_unkeyed_pending_sequence_reentry_recovers_before_and_after_catalogue_write"
+        ],
+        "installation-modes": [
+          "test_unplanned_commitment_integration.UnplannedCommitmentInstallationTests.test_connected_commitment_from_fresh_and_reused_launcher",
+          "test_unplanned_commitment_integration.UnplannedCommitmentInstallationTests.test_connected_commitment_from_offline_sdist_built_wheel",
+          "test_unplanned_commitment_integration.UnplannedCommitmentInstallationTests.test_connected_commitment_from_source"
+        ]
+      }
+    },
+    {
+      "id": "26.03",
+      "claim": "Live review exposes raw searchable and paged records and truthful counts without delivery recommendations or gate membership. Generated review, detached snapshots, exact ID streams and explicit exits preserve the separation; ordinary edits and expiry never promote work.",
+      "clauses": [
+        {
+          "path": "docs/UNPLANNED-REVIEW.md",
+          "heading": "## Open a bounded review page"
+        },
+        {
+          "path": "docs/UNPLANNED-REVIEW.md",
+          "heading": "## Explicit review identities and delivery identities"
+        },
+        {
+          "path": "docs/UNPLANNED-REVIEW.md",
+          "heading": "## Inspect and annotate without changing commitment"
+        },
+        {
+          "path": "docs/UNPLANNED-REVIEW.md",
+          "heading": "## Generate a full review document"
+        },
+        {
+          "path": "docs/UNPLANNED-REVIEW.md",
+          "heading": "## Python API and verification"
+        }
+      ],
+      "fixture_files": [
+        "tests/unplanned_review_scenario.py",
+        "tests/test_unplanned_review.py",
+        "tests/disposition_storage_support.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_unplanned_review.UnplannedReviewTests.test_elapsed_wait_does_not_create_or_resolve_review",
+        "test_unplanned_review.UnplannedReviewTests.test_explicit_planning_rejection_and_restoration_observe_live_scope",
+        "test_unplanned_review.UnplannedReviewTests.test_filters_use_raw_metadata_and_complete_counts_before_pagination",
+        "test_unplanned_review.UnplannedReviewTests.test_large_pages_have_no_overlap_and_end_page_retains_match_counts",
+        "test_unplanned_review.UnplannedReviewTests.test_large_review_defaults_to_fifty_and_only_materializes_requested_page",
+        "test_unplanned_review.UnplannedReviewTests.test_live_captured_completed_review_remains_review_not_ready_work",
+        "test_unplanned_review.UnplannedReviewTests.test_live_scope_excludes_removed_rejected_and_planned_but_includes_optional",
+        "test_unplanned_review.UnplannedReviewTests.test_notes_and_all_raw_details_are_retained_but_review_is_not_a_completion",
+        "test_unplanned_review.UnplannedReviewTests.test_priority_parent_and_dependency_edits_cannot_promote_review",
+        "test_unplanned_review.UnplannedReviewTests.test_review_rejects_archive_widening_and_invalid_filters_without_writes",
+        "test_unplanned_review_cli.UnplannedReviewCLITests.test_all_unplanned_overview_is_visible_and_never_reports_implemented",
+        "test_unplanned_review_cli.UnplannedReviewCLITests.test_beyond_end_page_explains_matches_without_claiming_no_records",
+        "test_unplanned_review_cli.UnplannedReviewCLITests.test_broken_stdout_and_stderr_use_existing_quiet_pipe_exit",
+        "test_unplanned_review_cli.UnplannedReviewCLITests.test_completion_only_suggests_compatible_review_modes_and_static_values",
+        "test_unplanned_review_cli.UnplannedReviewCLITests.test_empty_removed_only_completed_and_rejected_only_overviews_are_distinct",
+        "test_unplanned_review_cli.UnplannedReviewCLITests.test_filters_and_no_provider_reads_leave_files_and_plan_identical",
+        "test_unplanned_review_cli.UnplannedReviewCLITests.test_invalid_review_combinations_are_refused_before_discovery",
+        "test_unplanned_review_cli.UnplannedReviewCLITests.test_optional_planned_work_is_not_an_empty_project_or_review_member",
+        "test_unplanned_review_cli.UnplannedReviewCLITests.test_review_ids_are_an_explicit_page_not_implementation_candidates",
+        "test_unplanned_review_integration.UnplannedReviewInstallationTests.test_connected_review_from_fresh_and_reused_launcher",
+        "test_unplanned_review_integration.UnplannedReviewInstallationTests.test_connected_review_from_offline_sdist_built_wheel",
+        "test_unplanned_review_integration.UnplannedReviewInstallationTests.test_connected_review_from_source",
+        "test_unplanned_review_views.UnplannedReviewViewsTests.test_captured_review_reads_old_definitions_and_decisions_without_live_io",
+        "test_unplanned_review_views.UnplannedReviewViewsTests.test_full_review_includes_raw_metadata_and_links_without_delivery_structure",
+        "test_unplanned_review_views.UnplannedReviewViewsTests.test_generated_todo_and_pending_link_review_without_recommending_it",
+        "test_unplanned_review_views.UnplannedReviewViewsTests.test_legacy_completed_review_explains_capture_without_fabricating_success",
+        "test_unplanned_review_views.UnplannedReviewViewsTests.test_mutations_update_review_but_only_explicit_disposition_or_retirement_leaves_it",
+        "test_unplanned_review_views.UnplannedReviewViewsTests.test_review_configuration_rejects_collisions_and_invalid_presentation",
+        "test_unplanned_review_views.UnplannedReviewViewsTests.test_review_intro_file_custom_path_modes_and_generated_staleness",
+        "test_unplanned_review_views.UnplannedReviewViewsTests.test_review_output_ownership_and_intro_capture_use_normal_publication_guards"
+      ],
+      "coverage": {
+        "persistent-review-and-raw-filters": [
+          "test_unplanned_review.UnplannedReviewTests.test_filters_use_raw_metadata_and_complete_counts_before_pagination",
+          "test_unplanned_review.UnplannedReviewTests.test_live_captured_completed_review_remains_review_not_ready_work",
+          "test_unplanned_review.UnplannedReviewTests.test_live_scope_excludes_removed_rejected_and_planned_but_includes_optional",
+          "test_unplanned_review.UnplannedReviewTests.test_notes_and_all_raw_details_are_retained_but_review_is_not_a_completion",
+          "test_unplanned_review.UnplannedReviewTests.test_review_rejects_archive_widening_and_invalid_filters_without_writes"
+        ],
+        "bounded-pagination": [
+          "test_unplanned_review.UnplannedReviewTests.test_large_pages_have_no_overlap_and_end_page_retains_match_counts",
+          "test_unplanned_review.UnplannedReviewTests.test_large_review_defaults_to_fifty_and_only_materializes_requested_page"
+        ],
+        "truthful-overview-and-id-streams": [
+          "test_unplanned_review_cli.UnplannedReviewCLITests.test_all_unplanned_overview_is_visible_and_never_reports_implemented",
+          "test_unplanned_review_cli.UnplannedReviewCLITests.test_beyond_end_page_explains_matches_without_claiming_no_records",
+          "test_unplanned_review_cli.UnplannedReviewCLITests.test_broken_stdout_and_stderr_use_existing_quiet_pipe_exit",
+          "test_unplanned_review_cli.UnplannedReviewCLITests.test_completion_only_suggests_compatible_review_modes_and_static_values",
+          "test_unplanned_review_cli.UnplannedReviewCLITests.test_empty_removed_only_completed_and_rejected_only_overviews_are_distinct",
+          "test_unplanned_review_cli.UnplannedReviewCLITests.test_filters_and_no_provider_reads_leave_files_and_plan_identical",
+          "test_unplanned_review_cli.UnplannedReviewCLITests.test_invalid_review_combinations_are_refused_before_discovery",
+          "test_unplanned_review_cli.UnplannedReviewCLITests.test_optional_planned_work_is_not_an_empty_project_or_review_member",
+          "test_unplanned_review_cli.UnplannedReviewCLITests.test_review_ids_are_an_explicit_page_not_implementation_candidates"
+        ],
+        "generated-views-and-snapshots": [
+          "test_unplanned_review_views.UnplannedReviewViewsTests.test_captured_review_reads_old_definitions_and_decisions_without_live_io",
+          "test_unplanned_review_views.UnplannedReviewViewsTests.test_full_review_includes_raw_metadata_and_links_without_delivery_structure",
+          "test_unplanned_review_views.UnplannedReviewViewsTests.test_generated_todo_and_pending_link_review_without_recommending_it",
+          "test_unplanned_review_views.UnplannedReviewViewsTests.test_legacy_completed_review_explains_capture_without_fabricating_success",
+          "test_unplanned_review_views.UnplannedReviewViewsTests.test_mutations_update_review_but_only_explicit_disposition_or_retirement_leaves_it",
+          "test_unplanned_review_views.UnplannedReviewViewsTests.test_review_configuration_rejects_collisions_and_invalid_presentation",
+          "test_unplanned_review_views.UnplannedReviewViewsTests.test_review_intro_file_custom_path_modes_and_generated_staleness",
+          "test_unplanned_review_views.UnplannedReviewViewsTests.test_review_output_ownership_and_intro_capture_use_normal_publication_guards"
+        ],
+        "explicit-exit-and-no-promotion": [
+          "test_unplanned_review.UnplannedReviewTests.test_elapsed_wait_does_not_create_or_resolve_review",
+          "test_unplanned_review.UnplannedReviewTests.test_explicit_planning_rejection_and_restoration_observe_live_scope",
+          "test_unplanned_review.UnplannedReviewTests.test_priority_parent_and_dependency_edits_cannot_promote_review"
+        ],
+        "installation-modes": [
+          "test_unplanned_review_integration.UnplannedReviewInstallationTests.test_connected_review_from_fresh_and_reused_launcher",
+          "test_unplanned_review_integration.UnplannedReviewInstallationTests.test_connected_review_from_offline_sdist_built_wheel",
+          "test_unplanned_review_integration.UnplannedReviewInstallationTests.test_connected_review_from_source"
+        ]
+      }
+    },
+    {
+      "id": "26.04",
+      "claim": "Editing, notes, retirement/restoration, interchange and snapshots preserve stored current and historical disposition independently of execution. Custom paths, literal IDs, CRLFs, modes, old records, concurrency and interrupted publication retain exact provenance.",
+      "clauses": [
+        {
+          "path": "docs/UNPLANNED-LIFECYCLE.md",
+          "heading": "## Authoring does not commit work"
+        },
+        {
+          "path": "docs/UNPLANNED-LIFECYCLE.md",
+          "heading": "## Retirement is not withdrawal; restoration is not planning"
+        },
+        {
+          "path": "docs/UNPLANNED-LIFECYCLE.md",
+          "heading": "## Dormant execution state and successful history"
+        },
+        {
+          "path": "docs/UNPLANNED-LIFECYCLE.md",
+          "heading": "## Interchange and snapshots"
+        },
+        {
+          "path": "docs/UNPLANNED-LIFECYCLE.md",
+          "heading": "## Removal recovery now binds retained provenance"
+        },
+        {
+          "path": "docs/UNPLANNED-LIFECYCLE.md",
+          "heading": "## Reproduce qualification"
+        }
+      ],
+      "fixture_files": [
+        "tests/unplanned_lifecycle_scenario.py",
+        "tests/unplanned_lifecycle_support.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_unplanned_lifecycle.UnplannedLifecycleTests.test_description_model_label_parent_and_priority_edits_keep_exact_decisions",
+        "test_unplanned_lifecycle.UnplannedLifecycleTests.test_done_reconciliation_and_new_cycle_are_distinct_from_review_decision",
+        "test_unplanned_lifecycle.UnplannedLifecycleTests.test_dormant_selection_and_expired_wait_survive_reads_but_not_restore",
+        "test_unplanned_lifecycle.UnplannedLifecycleTests.test_each_removal_keeps_its_own_decision_reason_not_the_latest_amendment",
+        "test_unplanned_lifecycle.UnplannedLifecycleTests.test_imported_completed_unplanned_record_reopens_without_becoming_planned",
+        "test_unplanned_lifecycle.UnplannedLifecycleTests.test_independent_active_selection_and_hold_are_never_cleared_by_retirement",
+        "test_unplanned_lifecycle.UnplannedLifecycleTests.test_mixed_batch_edit_preserves_each_disposition_and_rejects_hidden_transition",
+        "test_unplanned_lifecycle.UnplannedLifecycleTests.test_note_file_preview_and_exact_retry_never_change_commitment_or_success",
+        "test_unplanned_lifecycle.UnplannedLifecycleTests.test_parent_retirement_requires_explicit_whole_set_and_ordered_restoration",
+        "test_unplanned_lifecycle.UnplannedLifecycleTests.test_restore_under_explicitly_closed_gate_stays_outside_its_obligations",
+        "test_unplanned_lifecycle.UnplannedLifecycleTests.test_retire_restore_repeated_cycles_preserve_source_modes_and_provenance",
+        "test_unplanned_lifecycle.UnplannedLifecycleTests.test_retired_aliases_remain_reserved_and_restore_retry_cannot_overwrite_edits",
+        "test_unplanned_lifecycle_freshness.UnplannedLifecycleFreshnessTests.test_editor_cannot_cross_planning_roundtrip_or_reason_amendment",
+        "test_unplanned_lifecycle_freshness.UnplannedLifecycleFreshnessTests.test_editor_cannot_cross_retire_restore_even_when_definition_bytes_match",
+        "test_unplanned_lifecycle_freshness.UnplannedLifecycleFreshnessTests.test_editor_on_exact_alias_accepts_independent_notes_and_task_edits",
+        "test_unplanned_lifecycle_freshness.UnplannedLifecycleFreshnessTests.test_killed_writer_and_competing_recoverers_publish_one_native_removal",
+        "test_unplanned_lifecycle_freshness.UnplannedLifecycleFreshnessTests.test_model_prepublication_rejects_independent_planning_change_without_losing_it",
+        "test_unplanned_lifecycle_freshness.UnplannedLifecycleFreshnessTests.test_real_independent_writers_preserve_both_changes_and_retained_planning_history",
+        "test_unplanned_lifecycle_integration.UnplannedLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher",
+        "test_unplanned_lifecycle_integration.UnplannedLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel",
+        "test_unplanned_lifecycle_integration.UnplannedLifecycleInstallationTests.test_connected_lifecycle_from_source",
+        "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_catalogue_only_adoption_keeps_disposition_but_has_unknown_history",
+        "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_compare_reports_definition_disposition_changes_not_execution_or_incoming_history",
+        "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_complete_custom_path_clone_preserves_exact_state_journal_and_retired_alias",
+        "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_held_snapshot_retains_live_history_and_rendering_after_later_changes",
+        "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_invalid_imported_disposition_or_contradictory_state_publishes_nothing",
+        "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_legacy_missing_field_defaults_planned_in_live_archive_and_each_capture",
+        "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_oldest_schema_two_adoption_preserves_bytes_and_absent_planned_metadata",
+        "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_retired_snapshot_does_not_project_restored_or_replanned_present",
+        "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_changed_config_policy_journal_todo_and_review_inputs_are_not_overwritten",
+        "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_changed_valid_note_and_selection_history_cannot_be_adopted_by_recovery",
+        "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_changed_valid_planning_reason_is_refused_from_both_catalogue_generations",
+        "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_configured_task_and_journal_rebinding_during_pending_removal_is_refused",
+        "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_every_remove_restore_boundary_recovers_same_decision_and_success_history",
+        "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_failed_derived_view_after_settlement_does_not_replay_over_new_edits",
+        "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_interrupted_edit_sync_preserves_newer_definition_and_original_decisions",
+        "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_interrupted_note_exact_key_retry_appends_once_without_a_planning_decision",
+        "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_legacy_three_field_receipts_recover_without_fabricating_new_provenance",
+        "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_malformed_sealed_receipt_fields_and_partial_downgrades_are_refused",
+        "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_pending_operations_refuse_read_preview_and_unrelated_authoring_without_writes",
+        "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_repeated_interruption_retains_one_removal_and_one_original_decision",
+        "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_sealed_removal_receipt_binds_history_and_all_configured_managed_inputs"
+      ],
+      "coverage": {
+        "edits-notes-and-exact-identities": [
+          "test_unplanned_lifecycle.UnplannedLifecycleTests.test_description_model_label_parent_and_priority_edits_keep_exact_decisions",
+          "test_unplanned_lifecycle.UnplannedLifecycleTests.test_mixed_batch_edit_preserves_each_disposition_and_rejects_hidden_transition",
+          "test_unplanned_lifecycle.UnplannedLifecycleTests.test_note_file_preview_and_exact_retry_never_change_commitment_or_success"
+        ],
+        "retirement-restoration-and-execution": [
+          "test_unplanned_lifecycle.UnplannedLifecycleTests.test_done_reconciliation_and_new_cycle_are_distinct_from_review_decision",
+          "test_unplanned_lifecycle.UnplannedLifecycleTests.test_dormant_selection_and_expired_wait_survive_reads_but_not_restore",
+          "test_unplanned_lifecycle.UnplannedLifecycleTests.test_each_removal_keeps_its_own_decision_reason_not_the_latest_amendment",
+          "test_unplanned_lifecycle.UnplannedLifecycleTests.test_imported_completed_unplanned_record_reopens_without_becoming_planned",
+          "test_unplanned_lifecycle.UnplannedLifecycleTests.test_independent_active_selection_and_hold_are_never_cleared_by_retirement",
+          "test_unplanned_lifecycle.UnplannedLifecycleTests.test_parent_retirement_requires_explicit_whole_set_and_ordered_restoration",
+          "test_unplanned_lifecycle.UnplannedLifecycleTests.test_restore_under_explicitly_closed_gate_stays_outside_its_obligations",
+          "test_unplanned_lifecycle.UnplannedLifecycleTests.test_retire_restore_repeated_cycles_preserve_source_modes_and_provenance",
+          "test_unplanned_lifecycle.UnplannedLifecycleTests.test_retired_aliases_remain_reserved_and_restore_retry_cannot_overwrite_edits"
+        ],
+        "interchange-and-legacy-snapshots": [
+          "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_catalogue_only_adoption_keeps_disposition_but_has_unknown_history",
+          "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_compare_reports_definition_disposition_changes_not_execution_or_incoming_history",
+          "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_complete_custom_path_clone_preserves_exact_state_journal_and_retired_alias",
+          "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_held_snapshot_retains_live_history_and_rendering_after_later_changes",
+          "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_invalid_imported_disposition_or_contradictory_state_publishes_nothing",
+          "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_legacy_missing_field_defaults_planned_in_live_archive_and_each_capture",
+          "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_oldest_schema_two_adoption_preserves_bytes_and_absent_planned_metadata",
+          "test_unplanned_lifecycle_interchange.UnplannedInterchangeTests.test_retired_snapshot_does_not_project_restored_or_replanned_present"
+        ],
+        "concurrent-editing": [
+          "test_unplanned_lifecycle_freshness.UnplannedLifecycleFreshnessTests.test_editor_cannot_cross_planning_roundtrip_or_reason_amendment",
+          "test_unplanned_lifecycle_freshness.UnplannedLifecycleFreshnessTests.test_editor_cannot_cross_retire_restore_even_when_definition_bytes_match",
+          "test_unplanned_lifecycle_freshness.UnplannedLifecycleFreshnessTests.test_editor_on_exact_alias_accepts_independent_notes_and_task_edits",
+          "test_unplanned_lifecycle_freshness.UnplannedLifecycleFreshnessTests.test_killed_writer_and_competing_recoverers_publish_one_native_removal",
+          "test_unplanned_lifecycle_freshness.UnplannedLifecycleFreshnessTests.test_model_prepublication_rejects_independent_planning_change_without_losing_it",
+          "test_unplanned_lifecycle_freshness.UnplannedLifecycleFreshnessTests.test_real_independent_writers_preserve_both_changes_and_retained_planning_history"
+        ],
+        "provenance-and-interrupted-recovery": [
+          "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_changed_config_policy_journal_todo_and_review_inputs_are_not_overwritten",
+          "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_changed_valid_note_and_selection_history_cannot_be_adopted_by_recovery",
+          "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_changed_valid_planning_reason_is_refused_from_both_catalogue_generations",
+          "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_configured_task_and_journal_rebinding_during_pending_removal_is_refused",
+          "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_every_remove_restore_boundary_recovers_same_decision_and_success_history",
+          "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_failed_derived_view_after_settlement_does_not_replay_over_new_edits",
+          "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_interrupted_edit_sync_preserves_newer_definition_and_original_decisions",
+          "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_interrupted_note_exact_key_retry_appends_once_without_a_planning_decision",
+          "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_legacy_three_field_receipts_recover_without_fabricating_new_provenance",
+          "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_malformed_sealed_receipt_fields_and_partial_downgrades_are_refused",
+          "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_pending_operations_refuse_read_preview_and_unrelated_authoring_without_writes",
+          "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_repeated_interruption_retains_one_removal_and_one_original_decision",
+          "test_unplanned_lifecycle_recovery.UnplannedLifecycleRecoveryTests.test_sealed_removal_receipt_binds_history_and_all_configured_managed_inputs"
+        ],
+        "installation-modes": [
+          "test_unplanned_lifecycle_integration.UnplannedLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher",
+          "test_unplanned_lifecycle_integration.UnplannedLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel",
+          "test_unplanned_lifecycle_integration.UnplannedLifecycleInstallationTests.test_connected_lifecycle_from_source"
+        ]
+      }
+    },
+    {
+      "id": "26.05",
+      "claim": "One connected actual CLI workflow covers capture, persistent review, atomic commitment/transfer, interrupted withdrawal and fresh recommitment across source, fresh/reused launchers and verified offline wheels. Paired all-planned scheduling and expiry plus positive provider guards retain real refusal and process-death evidence.",
+      "clauses": [
+        {
+          "path": "docs/UNPLANNED-QUALIFICATION.md",
+          "heading": "## One connected workflow"
+        },
+        {
+          "path": "docs/UNPLANNED-QUALIFICATION.md",
+          "heading": "## Differential regression ownership"
+        },
+        {
+          "path": "docs/UNPLANNED-QUALIFICATION.md",
+          "heading": "## Installation and provider boundaries"
+        },
+        {
+          "path": "docs/UNPLANNED-QUALIFICATION.md",
+          "heading": "## Recovery limits"
+        },
+        {
+          "path": "docs/UNPLANNED-QUALIFICATION.md",
+          "heading": "## Reproduce and inspect evidence"
+        }
+      ],
+      "fixture_files": [
+        "tests/unplanned_qualification_scenario.py",
+        "tests/test_unplanned_qualification_differential.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_active_selection_and_priority_do_not_promote_review_or_change_forecast",
+        "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_before_at_and_after_utc_expiry_preserve_native_waits_and_review",
+        "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_default_planned_sequences_units_optional_scope_and_graph_are_identical",
+        "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_dependency_edit_cannot_promote_an_unplanned_prerequisite",
+        "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_historical_tracker_snapshot_never_takes_on_later_commitment",
+        "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_indefinite_wait_fallback_keeps_planned_semantics_and_excludes_intake",
+        "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_real_completion_and_closed_gate_exclude_review_from_acceptance",
+        "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_stale_destination_snapshot_refuses_without_promoting_or_overwriting",
+        "test_unplanned_qualification_integration.UnplannedQualificationInstallationTests.test_complete_connected_workflow_from_fresh_and_reused_launcher",
+        "test_unplanned_qualification_integration.UnplannedQualificationInstallationTests.test_complete_connected_workflow_from_source",
+        "test_unplanned_qualification_integration.UnplannedQualificationInstallationTests.test_complete_connected_workflow_from_verified_sdist_offline_wheel",
+        "test_unplanned_qualification_integration.UnplannedQualificationInstallationTests.test_every_workflow_command_under_positive_provider_guards"
+      ],
+      "coverage": {
+        "connected-workflow-and-real-refusals": [
+          "test_unplanned_qualification_integration.UnplannedQualificationInstallationTests.test_complete_connected_workflow_from_fresh_and_reused_launcher",
+          "test_unplanned_qualification_integration.UnplannedQualificationInstallationTests.test_complete_connected_workflow_from_source",
+          "test_unplanned_qualification_integration.UnplannedQualificationInstallationTests.test_complete_connected_workflow_from_verified_sdist_offline_wheel"
+        ],
+        "all-planned-differential-and-expiry": [
+          "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_active_selection_and_priority_do_not_promote_review_or_change_forecast",
+          "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_before_at_and_after_utc_expiry_preserve_native_waits_and_review",
+          "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_default_planned_sequences_units_optional_scope_and_graph_are_identical",
+          "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_indefinite_wait_fallback_keeps_planned_semantics_and_excludes_intake"
+        ],
+        "history-and-no-hidden-promotion": [
+          "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_dependency_edit_cannot_promote_an_unplanned_prerequisite",
+          "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_historical_tracker_snapshot_never_takes_on_later_commitment",
+          "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_real_completion_and_closed_gate_exclude_review_from_acceptance",
+          "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_stale_destination_snapshot_refuses_without_promoting_or_overwriting"
+        ],
+        "provider-free-positive-controls": [
+          "test_unplanned_qualification_integration.UnplannedQualificationInstallationTests.test_every_workflow_command_under_positive_provider_guards"
+        ],
+        "installation-modes": [
+          "test_unplanned_qualification_integration.UnplannedQualificationInstallationTests.test_complete_connected_workflow_from_fresh_and_reused_launcher",
+          "test_unplanned_qualification_integration.UnplannedQualificationInstallationTests.test_complete_connected_workflow_from_source",
+          "test_unplanned_qualification_integration.UnplannedQualificationInstallationTests.test_complete_connected_workflow_from_verified_sdist_offline_wheel"
+        ]
+      }
+    }
+  ]
+}

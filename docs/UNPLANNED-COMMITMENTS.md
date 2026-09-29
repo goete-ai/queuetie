@@ -165,5 +165,7 @@ python3 -B scripts/test.py --pattern 'test_unplanned_commitment*.py'
 ```
 
 Then run the entire maintained suite. Native completion and actual execution
-receipts live under `verification/task-26.02/`. These records do not complete
-26.03–26.05/G26.1, rejection/reconsideration, or unexecuted platform gates.
+receipts live under `verification/task-26.02/`. Those historical records qualify
+26.02 only. Later review, lifecycle and connected qualification are implemented by
+26.03–26.05; [G26.1](UNPLANNED-ACCEPTANCE.md) binds acceptance of the entire sequence.
+Public rejection/reconsideration and unexecuted platform gates remain separate.

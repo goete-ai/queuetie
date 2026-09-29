@@ -164,9 +164,10 @@ to bless a hand-edited disposition. This task adds no general merge/import verb.
 
 Public planned/unplanned transitions for existing items are implemented by
 [26.02](UNPLANNED-COMMITMENTS.md). Live review is implemented by
-[26.03](UNPLANNED-REVIEW.md). Lifecycle and integrated qualification remain
-26.04–26.05/G26.1, and direct rejected creation and
-public rejection/reconsideration remain sequence 27. The existing advisory
+[26.03](UNPLANNED-REVIEW.md). Lifecycle preservation and integrated qualification
+are implemented by [26.04](UNPLANNED-LIFECYCLE.md) and
+[26.05](UNPLANNED-QUALIFICATION.md), with [G26.1 acceptance](UNPLANNED-ACCEPTANCE.md).
+Direct rejected creation and public rejection/reconsideration remain sequence 27. The existing advisory
 `plan` command keeps its forecasting meaning.
 
 The task's complete regression, source/fresh-reused-launcher/offline-wheel

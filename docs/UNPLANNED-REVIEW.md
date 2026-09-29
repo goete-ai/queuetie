@@ -159,5 +159,7 @@ from the verified source distribution. It checks review entry/exit, mixed states
 read-only files, blocked providers, canonical ID streams, historical evidence and
 strict generated views. The task's actual full-suite and archive qualification
 records are retained under `verification/task-26.03/`. Platform claims remain
-limited to the recorded environment; this task does not close later lifecycle,
-unplanned acceptance, rejection or cross-platform gates.
+limited to the recorded environment. Those historical records qualify review only;
+lifecycle preservation is implemented by [26.04](UNPLANNED-LIFECYCLE.md), and
+[G26.1](UNPLANNED-ACCEPTANCE.md) binds the full unplanned acceptance. Rejection and
+cross-platform gates remain separate.

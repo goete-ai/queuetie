@@ -2,8 +2,9 @@
 
 Task **26.05** connects the implemented behavior of 26.01–26.04. It qualifies
 unplanned intake and reversible delivery commitment; it does **not** accept
-G26.1 or the later rejection/reason/reconsideration authoring workflow in sequence
-27. An example retained for review is never represented as implemented work.
+G26.1 by itself or the later rejection/reason/reconsideration authoring workflow in
+sequence 27. [G26.1 acceptance](UNPLANNED-ACCEPTANCE.md) binds this retained runtime
+qualification and all four implemented members to the complete gate regression. An example retained for review is never represented as implemented work.
 The package version remains 0.20.1.
 
 ## One connected workflow
