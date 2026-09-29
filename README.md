@@ -78,8 +78,8 @@ Captured work keeps its identity, descriptive metadata and review visibility
 without delivery/gate obligations or implementation recommendations. Ordinary
 creation remains planned. A recoverable native creation decision preserves prior
 history; explicit model authoring retains its existing validation policy.
-Public commitment transitions and later review/rejection workflow tasks keep
-their separate ownership.
+Existing-item commitments and live review are documented below; public rejection
+and later lifecycle qualification keep their separate ownership.
 
 ## Explicit commitment changes
 
@@ -96,6 +96,24 @@ are restored. Ordered batches, revision-bound previews and keyed retries use the
 shared recoverable planning writer. No planning decision fabricates completion
 or invokes a model provider. `plan` remains a read-only forecast, and public
 rejection/reconsideration remain separate sequence-27 work.
+
+## Live unplanned review
+
+Task **26.03** adds [bounded live review and generated review documents](docs/UNPLANNED-REVIEW.md):
+
+```sh
+./queuetie status --review --limit 25 --offset 0
+./queuetie status --review --label research --id
+./queuetie status idea-alias --history --json
+```
+
+Review contains live unplanned identities, not archives or delivery recommendations.
+It supports the existing raw metadata filters, defaults to 50 rows, and distinguishes
+review-page IDs from the unchanged delivery-only `next --id` and `plan --id` streams.
+Configure `[views] review = "REVIEW.md"` for a full reading document grouped by
+organization rather than implementation sequence. Overview, TODO and pending views
+continue to surface review when the planned queue is empty. Reads and notes do not
+plan tasks or load providers; explicit planning or rejection changes membership.
 
 ## Atomic sequence transfers: public move commands
 

@@ -554,6 +554,11 @@
       "task": "26.02",
       "reason": "Implement task 26.02 as requested: reversible explicit commitment changes, full regression qualification.",
       "at_commit": null
+    },
+    {
+      "task": "26.03",
+      "reason": "Implement the requested next unplanned-items member, 26.03, after completed 26.02.",
+      "at_commit": null
     }
   ],
   "removed": {},
@@ -1534,6 +1539,14 @@
         "cycle": "cfd6ca4eb79f43ef9f7a481ecac5a1eb",
         "digest": "cd70c6e17ddb13a36320c4d06d43f4afac634dc918b90d9e2ef8e8363011b4e5",
         "recorded_at": "2026-09-28T22:54:46+00:00",
+        "head": null
+      }
+    ],
+    "26.03": [
+      {
+        "cycle": "03bf96ddcd4448178d62ba7f72811fd8",
+        "digest": "4469c1bc80bda9f6cf232e332c8cdf0a7fd63168ab7bacd08c7db7504b711ecf",
+        "recorded_at": "2026-09-29T00:12:27+00:00",
         "head": null
       }
     ]
@@ -2752,6 +2765,54 @@
       "digest": "82d92b782ba37c1641e2604b98584e5623632288957e12a66389542cb37acf4d",
       "request_id": "26.02-release-walkthrough",
       "recorded_at": "2026-09-28T22:37:14+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "96966c26d2cd4ef588b162a568f95703",
+      "task": "26.03",
+      "message": "Started task 26.03: inspect and extend persistent unplanned review inventory, overview/empty-queue semantics, filters, generated TODO/roadmap and historical/raw/provider-free views; retain delivery exclusion. Validate targeted regressions then run the complete inherited and new suite before completion.\n",
+      "digest": "5200abeda82dc513487703f747618509cb8a8db7ca1d23a6e6ad4f4fc2545c2b",
+      "request_id": null,
+      "recorded_at": "2026-09-28T23:04:09+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "9dc5d723bc8c4423b64283e1d3283360",
+      "task": "26.03",
+      "message": "Implemented bounded live review (status --review, explicit review ID pages, Tracker.review), truthful overview/empty-page wording, and an optional full organizational review view using native captured publication safeguards. All 30 new API/CLI/view/source/fresh-reused-launcher/offline-wheel tests pass under clean CPython 3.13.5 as uid 1000; network and read-only permission controls pass. Exploratory guard and scenario-assertion failures are retained and excluded from qualification. Freezing source and running every inherited and new test before completion.\n",
+      "digest": "2df9651165c75325d9c5f78d1ffe98d26a7abe80ac506f1d1e300a600dfcd5b7",
+      "request_id": "task-26.03-implementation",
+      "recorded_at": "2026-09-28T23:22:21+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "90e34e41a4f94f8eb80d5a5f26eef548",
+      "task": "26.03",
+      "message": "The first full-suite attempt caught an inherited general-inventory empty-page wording contract. Restricted the new beyond-end explanation to explicit --review and strengthened the new review test to assert unchanged general-inventory wording. All 15 inherited discovery tests and all 30 new review tests now pass. No inherited test changed. Preserved the interrupted run intact under verification/task-26.03/pre-compatibility-run; starting a fresh complete suite with no reused results.\n",
+      "digest": "78f1012ed48519f3af476d603b740b3d5c556505e833e4356aab1dc69644b2fb",
+      "request_id": "task-26.03-compatibility",
+      "recorded_at": "2026-09-28T23:37:10+00:00",
+      "head": null,
+      "completion_count": 0,
+      "lifecycle_count": 0,
+      "complete": false
+    },
+    {
+      "operation_id": "431fe25bb7534f899c9cf215cf38f192",
+      "task": "26.03",
+      "message": "The next complete run executed all 3,479 cases and found one inherited bare-command shell-completion contract failure. Restored full parser flag discovery for conditional status --id while preserving the --review parser requirement and contextual incompatibility guards; extended the new completion test accordingly. All 19 inherited shell-completion tests and all 30 new review tests pass. No inherited tests were edited. Preserved the complete unsuccessful run and its source-bound walkthrough under verification/task-26.03/pre-shell-completion-run. Starting another fresh complete qualification with no reused module results.\n",
+      "digest": "67267223a7fbac1305be62f1fae61e2ff99c79cb957ad21455e7a7f3508af41b",
+      "request_id": "task-26.03-shell-compatibility",
+      "recorded_at": "2026-09-28T23:55:36+00:00",
       "head": null,
       "completion_count": 0,
       "lifecycle_count": 0,

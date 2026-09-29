@@ -124,6 +124,8 @@ def render_todo(self, count=None):
             tasks = [task for task in self.tasks.values() if task.disposition == disposition]
             lines += ['', '## ' + title, '', f'Retained items: {len(tasks)}. ' + description,
                       f'Inventory: `queuetie status --disposition {disposition} --state pending --state done`.', '']
+            if disposition == 'unplanned':
+                lines += ['Review page: `queuetie status --review --limit 50 --offset 0`. Inventory order, not delivery.', '']
             for task in tasks:
                 lines.append(f'- [{task.id}]({catalogue_link}#{task.anchor}) — ' + markdown_code(diagnostic_text(task.title)) + indicator(task))
                 lines.append('  ' + planning_reason_line(self, task.id))

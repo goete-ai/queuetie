@@ -94,7 +94,7 @@ def suggest(words):
         names = list(options)
         if values.get('sequence'):
             forbidden = {'priority','requires','after','unit','clear_unit','clear_parent','tree','in_sequence','group','parent',
-                         'include_optional','context','history','impact','dependencies','all','search','state','disposition',
+                         'include_optional','context','history','impact','dependencies','all','review','id','search','state','disposition',
                          'model_provider','model_spec','model_spec_file','model_validation','clear_model','has_model',
                          'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label','aliases'}
             if command == 'add':
@@ -146,6 +146,16 @@ def suggest(words):
             elif values.get('to') is not None or values.get('position') is not None:
                 names = [n for n in names if options[n].dest != 'detach']
         if command == 'status':
+            # Bare-command discovery reflects the actual parser, including
+            # conditional flags. Once review or review IDs are requested, hide
+            # incompatible views but keep --review discoverable after --id.
+            if values.get('review') or values.get('id'):
+                names = [n for n in names if options[n].dest not in
+                         {'all', 'tree', 'context', 'history', 'impact', 'dependencies', 'sequence'}]
+            if positional or any(values.get(k) for k in ('all', 'tree', 'context', 'history', 'impact', 'dependencies')):
+                names = [n for n in names if options[n].dest not in {'review', 'id'}]
+            if any(v != 'unplanned' for v in values.get('disposition', ())) or 'removed' in values.get('state', ()):
+                names = [n for n in names if options[n].dest not in {'review', 'id'}]
             if values.get('has_model') is False:
                 names = [n for n in names if n not in {'--has-model', '--model-provider'}]
             elif values.get('has_model') is True or values.get('model_provider'):
@@ -191,6 +201,11 @@ def suggest(words):
         return []
     if expected is not None and expected.choices:
         candidates = list(expected.choices)
+        if command == 'status' and values.get('review'):
+            if expected.dest == 'disposition':
+                candidates = ['unplanned']
+            elif expected.dest == 'state':
+                candidates = ['pending', 'done']
         if command == 'add' and expected.dest == 'disposition':
             if values.get('in_sequence') is not None or positional and positional[0].startswith('G'):
                 candidates = ['planned']
@@ -206,7 +221,7 @@ def suggest(words):
         if dest == 'task' and command in {'init','plan','next','sync','check','compare'}: return []
         if dest == 'task' and positional and (command != 'remove' or values.get('sequence')): return []
         if dest == 'task' and command == 'status' and any(k in values for k in
-                ('all','search','state','disposition','parent','group','label','model_provider','has_model','min_priority','max_priority','sort','limit','offset')): return []
+                ('all','review','search','state','disposition','parent','group','label','model_provider','has_model','min_priority','max_priority','sort','limit','offset')): return []
         root = Path(values['root']) if values.get('root') is not None else discover_root()
         tracker = Tracker(root, include_optional=bool(values.get('include_optional')))
         if dest == 'in_sequence' or dest == 'task' and values.get('sequence'):

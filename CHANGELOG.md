@@ -1,5 +1,21 @@
 # Changelog
 
+## Task 26.03 — live unplanned review (0.20.1 development snapshot)
+
+* Add `status --review` and `Tracker.review()` for a bounded, filterable live
+  unplanned inventory, excluding archives and retaining raw metadata, independent
+  completion state and captured history without provider execution.
+* Add explicit paged review `--id` output while preserving delivery-only `next`
+  and `plan` streams; distinguish empty pages, empty projects, archive-only state,
+  completed planned work and retained off-plan work in human output.
+* Add an optional full `review` reading view with native output ownership,
+  snapshot, mode and publication safeguards. Group review by organization, never
+  implementation sequence, and expose it from TODO and pending reading views.
+* Cover large inventories, filters, notes, explicit entry/exit, stale captured
+  snapshots, dormant waits, read-only files, no-provider controls, quiet pipes,
+  static completion, source/fresh-reused-launcher/offline-wheel workflows.
+
+
 ## Task 26.02 — explicit planned/unplanned commitments (0.20.1 development snapshot)
 
 - Expose canonical `disposition` and Python `disposition_tasks` over the common

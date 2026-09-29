@@ -499,6 +499,17 @@ class Tracker:
         from .hierarchy import tree_status
         return tree_status(self, root)
 
+    def review(self, *, search=None, states=(), parents=(), groups=(), labels=(),
+               providers=(), has_model=None, min_priority=None, max_priority=None,
+               sort='catalogue', limit=50, offset=0):
+        """Page through live unplanned work without creating delivery obligations."""
+        from .review import review_inventory
+        return review_inventory(self, search=search, states=states, parents=parents,
+                                groups=groups, labels=labels, providers=providers,
+                                has_model=has_model, min_priority=min_priority,
+                                max_priority=max_priority, sort=sort, limit=limit,
+                                offset=offset)
+
     def inventory(self, *, search=None, states=(), dispositions=(), parents=(), groups=(), labels=(), providers=(), has_model=None, min_priority=None,
                   max_priority=None, sort='catalogue', limit=None, offset=0):
         """Inspect every live and archived identity without changing the forecast."""

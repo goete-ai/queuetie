@@ -2602,7 +2602,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-26-03"></a>
 
-- [ ] **26.03 — Keep unplanned review visible without polluting delivery recommendations**
+- [x] **26.03 — Keep unplanned review visible without polluting delivery recommendations**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

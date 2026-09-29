@@ -279,6 +279,10 @@ def build_parser(*, json_mode=False):
             view = sub.add_mutually_exclusive_group()
             view.add_argument('--tree', action='store_true', help='show the organizational forest, or subtree of a task; not dependency order')
             view.add_argument('--all', action='store_true', help='show a task inventory including done, removed, and optional items')
+            view.add_argument('--review', action='store_true',
+                              help='page through live unplanned items awaiting review; not delivery order (default page: 50)')
+            sub.add_argument('--id', action='store_true',
+                             help='with --review, print only the displayed review IDs, one per line; empty page prints nothing; JSON retains the inventory')
             view.add_argument('--dependencies', action='store_true', help='explain prerequisites, dependants, sequence position and hypothetical completion')
             view.add_argument('--history', action='store_true', help='show retained completion messages and correction history')
             view.add_argument('--impact', action='store_true', help='explain the completed claims affected by reopening this task')
@@ -411,6 +415,9 @@ def _human_off_plan(result):
 
 
 def _human_inventory(result):
+    if result.get('inventory_scope') == 'live-unplanned':
+        print(f'Unplanned review: {result["review_count"]} live items; not delivery or execution order.')
+        print('Inspect raw definitions with status ID; append notes with note ID; read notes and decisions with status ID --history.')
     print(f'{result["displayed"]} displayed / {result["matched"]} matched / {result["total"]} total tasks.')
     _human_disposition_counts(result)
     for row in result['items']:
@@ -427,7 +434,10 @@ def _human_inventory(result):
         if row.get('planning_decision') is not None or row['disposition'] != 'planned':
             _human_planning_decision(row, indent='  ')
     if not result['items']:
-        print('No matching tasks.')
+        if result.get('inventory_scope') == 'live-unplanned' and result['matched']:
+            print('No rows on this page; matching records still exist. Use an earlier --offset.')
+        else:
+            print('No matching tasks.')
     if result['next_offset'] is not None:
         print(f'More matches: repeat with --offset {result["next_offset"]}.')
 
@@ -496,6 +506,16 @@ def _human_status(result):
         print(f'{result["tasks"]} tasks: {result["done"]} done, {result["pending"]} pending '
               f'({result["optional_excluded_pending"]} optional excluded).')
         print('Queue:', result['queue_status'])
+        if not result['tasks']:
+            noun = 'record remains' if result['removed'] == 1 else 'records remain'
+            print(f'No live task records; {result["removed"]} archived {noun} inspectable.'
+                  if result['removed'] else 'No live or archived task records.')
+        elif result['review_count'] or result['rejected_count']:
+            print('An empty delivery queue does not mean all retained features were implemented.')
+        elif not result['planned_pending_tasks']:
+            print('All live planned tasks are complete; archived records are separate history.')
+        if result['optional_excluded_pending']:
+            print('Optional planned work remains outside the current recommendation scope.')
         _human_disposition_counts(result)
         if 'review_count' in result:
             print('Planned pending:', result['planned_pending_tasks'])
@@ -507,6 +527,7 @@ def _human_status(result):
                     print(f"  {row['task']} — {diagnostic_text(row['title'])}")
                 if not result[key]:
                     print('  None.')
+            print('Review page: `queuetie status --review --limit 50 --offset 0` (inventory order, not delivery).')
             print('Review inventory: `queuetie status --disposition unplanned --state pending --state done`.')
             print('Decision register: `queuetie status --disposition rejected --state pending --state done`.')
             print('Inspect each retained identity with `queuetie status ID --history`.')
@@ -802,11 +823,17 @@ def _run(argv=None, *, parser=None):
         parser.error('explicit ID cannot be combined with --group')
     if sequence and command == 'remove' and (len(args.tasks) != 1 or args.allow_done):
         parser.error('remove --sequence takes one sequence ID and does not accept --allow-done')
-    inventory_view = command == 'status' and (args.all or any(
+    inventory_view = command == 'status' and (args.all or args.review or any(
         getattr(args, name) is not None for name in
         ('search', 'state', 'disposition', 'parent', 'group', 'label', 'model_provider', 'has_model', 'min_priority', 'max_priority', 'sort', 'limit', 'offset')))
     if inventory_view and (args.task or sequence or args.context or args.history or args.impact or args.dependencies or args.tree):
         parser.error('inventory filters/--all cannot be combined with a task ID, --sequence, or an item view')
+    if command == 'status':
+        if args.id and not args.review:
+            parser.error('status --id requires --review; use next --id or plan --id for implementation recommendations')
+        if args.review and (any(value != 'unplanned' for value in args.disposition or ()) or
+                            'removed' in (args.state or ())):
+            parser.error('--review is live unplanned work only; use --disposition for other dispositions or archives')
     if command == 'status' and args.history and (not args.task or sequence):
         parser.error('status --history requires a task ID and cannot address a sequence')
     if command == 'status' and args.dependencies and (not args.task or sequence):
@@ -945,6 +972,12 @@ def _run(argv=None, *, parser=None):
             tracker = Tracker(root, include_optional=args.include_optional)
             if command == 'status':
                 result = (tracker.sequence_status(args.task) if sequence else
+                          tracker.review(search=args.search, states=args.state or [], parents=args.parent or [],
+                                         groups=args.group or [], labels=args.label or [],
+                                         providers=args.model_provider or [], has_model=args.has_model,
+                                         min_priority=args.min_priority, max_priority=args.max_priority,
+                                         sort=args.sort or 'catalogue', limit=50 if args.limit is None else args.limit,
+                                         offset=0 if args.offset is None else args.offset) if args.review else
                           tracker.inventory(search=args.search, states=args.state or [], groups=args.group or [], labels=args.label or [],
                                             dispositions=args.disposition or [], parents=args.parent or [],
                                             providers=args.model_provider or [], has_model=args.has_model,
@@ -1014,7 +1047,12 @@ def _run(argv=None, *, parser=None):
         elif sequence:
             _human_sequence(result)
         elif command == 'status':
-            if inventory_view:
+            if args.id:
+                # This is an explicitly addressed review page, not a candidate
+                # stream. Do not print no_task for a filter/page with no rows.
+                for row in result['items']:
+                    print(row['task'])
+            elif inventory_view:
                 _human_inventory(result)
             elif args.dependencies:
                 _human_dependencies(result)

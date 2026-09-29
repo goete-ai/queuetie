@@ -98,6 +98,7 @@ These details are diagnostics, not authorization or transactional rollback.
 | Sequence operations | Object with sequence identity, title, description, ordered members and progress; removal preserves members. |
 | `status --sequence` | Object with `sequences` array in catalogue order. |
 | Task `status` | Live eligibility/definition object or explicitly archived `status: removed` object. |
+| `status --review` | Live unplanned inventory, with `inventory_scope`, full `review_count`, existing filters and a default 50-row page. See [live review](UNPLANNED-REVIEW.md). |
 | Inventory `status` | Object with `items`, total/matched/displayed counts, filters, sort and pagination. See DISCOVERY.md. |
 | `status ID --context` | Object with full joint definitions, group prose, document links, prerequisites, selection and nullable `sequence_context`. |
 | `status ID --history` | Object with retained event/message history, provenance and separately ordered deferral history. |
@@ -236,6 +237,24 @@ disposition count maps remain complete before filtering/page slicing, with
 separate matched maps. All additions use the existing version-1 envelope.
 See [planning inspections](PLANNING-INSPECTIONS.md) for exact fields, scopes,
 comparison semantics and safe reason rendering.
+
+## Live unplanned review (26.03)
+
+`status --review` narrows inventory to live unplanned records, excluding archives;
+its default `limit` is 50. The data adds `inventory_scope: "live-unplanned"` and
+`review_count` (all live unplanned records before filters or pagination). Existing
+`total`, `matched`, `displayed`, count maps, filters, sort and pagination retain
+their definitions. Removed-state and other-disposition filters are incompatible;
+pending/done states may narrow the page. Explicit model resolution retains its
+existing opt-in policy and cannot be combined with `--id`.
+
+Human `status --review --id` emits canonical review IDs only, one per line;
+a successful empty page emits zero stdout bytes, not `no_task`. JSON mode retains
+the complete inventory. `status --id` without `--review` is invalid. No review IDs
+or explanation text are added to `next --id` or `plan --id`; their delivery-only
+contracts are unchanged. The ordinary overview distinguishes an empty project,
+archive-only records, complete live planned work and an empty delivery queue with
+retained review/decision records. See [live review](UNPLANNED-REVIEW.md).
 
 ## Atomic model authoring (13.03)
 

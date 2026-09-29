@@ -90,6 +90,7 @@ policy = "task-policy.json"
 pending = "TODO.md"
 completed = "DONE.md"
 deferred = "DEFERRED.md"
+review = "REVIEW.md"
 pending_title = "Pending roadmap work"
 completed_title = "Completed roadmap work"
 deferred_title = "Separately authorized work"
@@ -98,7 +99,7 @@ preamble = "These are generated reading views; use queuetie to change the tracke
 deferred_intro = "Optional work requires separate authorization."
 ```
 
-Any subset of `pending`, `completed`, `deferred` can be configured. Each accepts
+Any subset of `pending`, `completed`, `deferred`, `review` can be configured. Each accepts
 `_title` plus either inline `_intro` or `_intro_file`, never both. `preamble`
 appears in every configured view. Paths must be distinct ordinary files inside
 the project, without symlinks, hard-link aliases, ancestor collisions or `.git`
@@ -113,6 +114,11 @@ implementation view even when blocked. The pending document separately retains
 **Unplanned review**, rejected decisions and all three live disposition counts.
 Raw model requests and organizational links remain inspectable without creating
 delivery obligations. See [planning inspections](PLANNING-INSPECTIONS.md).
+The optional `review` document contains only live unplanned items, including
+independently labeled historical completion states, grouped by numeric organization
+rather than sequence. It retains full descriptions and raw metadata plus canonical
+history links, without delivery checkboxes or gate claims. Archives and rejected
+records are excluded. See [live unplanned review](UNPLANNED-REVIEW.md).
 Temporary `--include-optional` cannot relabel a generated file.
 Expiry follows the captured date/HEAD just like the native queue, so regenerate
 after advancing time/HEAD. Group headings follow sequence declaration order;

@@ -2728,3 +2728,43 @@ The first ambient-interpreter attempt was stopped after an inherited guard contr
 Selected and tracked 26.02 through Queuetie. After full qualification and strict checks, previewed this completion without modifying source/tracker inputs, then applied only 26.02. Task 26.03 remains next; G26.1, public rejection/reconsideration and other project gates are not declared complete. Package version remains 0.20.1. Exact final archive verification follows packaging and is retained in the delivered external report.
 <!-- /task-completion: 26.02 cycle=cfd6ca4eb79f43ef9f7a481ecac5a1eb cd70c6e17ddb13a36320c4d06d43f4afac634dc918b90d9e2ef8e8363011b4e5 -->
 
+<a id="todo-26-03"></a>
+## 26.03 — Keep unplanned review visible without polluting delivery recommendations
+
+### Completion recorded 2026-09-29T00:12:27+00:00
+
+Canonical task: [26.03](TASKS.md#todo-26-03). Recorded without Git history.
+
+<!-- task-completion: 26.03 cycle=03bf96ddcd4448178d62ba7f72811fd8 4469c1bc80bda9f6cf232e332c8cdf0a7fd63168ab7bacd08c7db7504b711ecf -->
+Implemented 26.03: live unplanned review without delivery recommendations.
+
+Added status --review and Tracker.review() with a default 50-row live inventory,
+composed raw filters, complete counts and explicit paged review IDs. Preserved
+next/plan delivery-only streams. Added an optional full organizational review
+view and discoverable TODO/pending entry points, truthful empty-state wording,
+static completion and user documentation. Review remains nonexecuting and does
+not change commitments, sequences, gates, waits or completion evidence.
+
+All 3479 tests passed across 198 modules:
+3449 inherited and 30 new cases, with
+zero failures, errors, skips, expected failures or unexpected successes. This is
+one fresh complete run, not a merge of exploratory executions. Both maintained
+independent checkers bind the complete run to the frozen implementation.
+The new tests cover source, fresh/reused launchers and an offline installed wheel
+from a verified source distribution; read-only files, positively blocked providers,
+quiet pipes, large pages, raw metadata, history, explicit review entry/exit,
+generated document protections and no automatic promotion are exercised.
+
+Qualification ran as unprivileged uid 1000 on Linux x86_64, CPython 3.13.5.
+All 370 inherited test/helper/fixture files retain
+original bytes and modes. Prior verification, journal and native history are
+preserved. Environment/scenario/compatibility development failures remain recorded and are
+excluded from qualifying results. Actual full-run duration: 990.157 seconds.
+
+Evidence: verification/task-26.03/full-suite/report.json,
+qualified-execution.json, acceptance.json, environment.json,
+pre-completion-qualification.json and review-workflow.json.
+Only task 26.03 is completed. 26.04–26.05, G26.1, public rejection authoring and
+unrelated release/platform gates remain open. Package version remains 0.20.1.
+<!-- /task-completion: 26.03 cycle=03bf96ddcd4448178d62ba7f72811fd8 4469c1bc80bda9f6cf232e332c8cdf0a7fd63168ab7bacd08c7db7504b711ecf -->
+

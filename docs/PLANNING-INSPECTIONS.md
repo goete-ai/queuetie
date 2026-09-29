@@ -7,7 +7,10 @@ plan an item nor authorize implementation or provider execution.
 
 The [transition API](PLANNING-TRANSITIONS.md) owns deliberate planning changes.
 The [scheduling guide](PLANNING-SCHEDULING.md) owns implementation eligibility.
-Public disposition commands and direct off-plan creation remain sequences 26/27.
+[26.01](UNPLANNED-CAPTURE.md) implements direct unplanned capture and
+[26.02](UNPLANNED-COMMITMENTS.md) exposes planned/unplanned transitions.
+[26.03](UNPLANNED-REVIEW.md) adds a paged live-only review entry point and full
+review reading view. Public rejection remains sequence 27.
 Task 24.06 supplies [integrated foundation qualification](PLANNING-FOUNDATIONS-QUALIFICATION.md);
 the [G24.1 acceptance guide](PLANNING-FOUNDATIONS-ACCEPTANCE.md) records acceptance
 of all six foundation members and their regression ownership.
@@ -58,6 +61,14 @@ reports use the effective graph: dormant off-plan references do not become
 implementation obligations or hypothetical successful completion.
 
 ## Review and rejection inventories
+
+For the current review backlog use `status --review`, with a default 50-row page.
+It contains only live unplanned records, including captured completed records with
+that disposition; it excludes archives. `--review --id` is an explicitly requested
+review stream, not a delivery recommendation. See [live review](UNPLANNED-REVIEW.md)
+for filters, counts, detail/history and optional generated reading documents.
+The complete disposition inventories below retain their established archive scope
+and pagination defaults.
 
 ```sh
 # Complete inventories, including captured removed definitions by existing policy.

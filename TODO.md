@@ -9,10 +9,10 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 41.
+**Remaining required tasks:** 40.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 159 planned; 0 unplanned; 0 rejected.
-**Planned pending tasks:** 41.
+**Planned pending tasks:** 40.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
@@ -220,9 +220,8 @@ No remaining items.
 
 ### unplanned-items — Unplanned intake and explicit delivery commitments
 
-2/6 complete.
+3/6 complete.
 
-- [26.03](TASKS.md#todo-26-03) — Keep unplanned review visible without polluting delivery recommendations
 - [26.04](TASKS.md#todo-26-04) — Preserve unplanned state across editing retirement import and recovery
 - [26.05](TASKS.md#todo-26-05) — Qualify unplanned capture review and commitment workflows
 - [G26.1](TASKS.md#todo-g26-1) — Accept unplanned intake and explicit delivery commitments

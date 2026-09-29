@@ -163,8 +163,9 @@ without matching planning history is refused; adoption cannot invent an event
 to bless a hand-edited disposition. This task adds no general merge/import verb.
 
 Public planned/unplanned transitions for existing items are implemented by
-[26.02](UNPLANNED-COMMITMENTS.md). Broader review and
-lifecycle qualification remain 26.03–26.05/G26.1, and direct rejected creation and
+[26.02](UNPLANNED-COMMITMENTS.md). Live review is implemented by
+[26.03](UNPLANNED-REVIEW.md). Lifecycle and integrated qualification remain
+26.04–26.05/G26.1, and direct rejected creation and
 public rejection/reconsideration remain sequence 27. The existing advisory
 `plan` command keeps its forecasting meaning.
 
