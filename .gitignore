@@ -18,3 +18,4 @@ dist/
 
 # Generated release verification evidence
 /verification/
+/.projector/runs/

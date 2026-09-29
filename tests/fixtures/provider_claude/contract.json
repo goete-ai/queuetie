@@ -1,0 +1,93 @@
+{
+  "fixture_schema": 1,
+  "owner_task": "18.01",
+  "provider_id": "claude",
+  "provider_api_version": 1,
+  "grammar_version": 1,
+  "description_schema": "queuetie.claude.model.v1",
+  "capability_revision": "claude-capabilities-2026-09-29.1",
+  "raw_max_utf8_bytes": 16384,
+  "json_max_depth": 16,
+  "model_max_ascii_bytes": 256,
+  "model_pattern": "[A-Za-z0-9][A-Za-z0-9._-]*(?:[/:@][A-Za-z0-9][A-Za-z0-9._-]*)*(?:\\[1m\\])?",
+  "outer_whitespace": " \t\r\n",
+  "forms": [
+    "bare",
+    "object"
+  ],
+  "required_keys": [
+    "model"
+  ],
+  "optional_keys": [
+    "effort",
+    "thinking"
+  ],
+  "option_paths": [
+    "effort",
+    "thinking.type",
+    "thinking.budget_tokens"
+  ],
+  "effort_values": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "thinking_values": [
+    "adaptive",
+    "enabled",
+    "disabled",
+    "between_tools"
+  ],
+  "budget_minimum": 1024,
+  "budget_maximum": 9007199254740991,
+  "config": {
+    "unknown_model_policy": {
+      "type": "string",
+      "enum": [
+        "warn",
+        "reject"
+      ],
+      "default": "warn"
+    }
+  },
+  "warning_codes": [
+    "claude.symbolic_model",
+    "claude.unknown_model",
+    "claude.unverified_capabilities",
+    "claude.deprecated_thinking"
+  ],
+  "model_error_codes": [
+    "claude.spec_type",
+    "claude.spec_unicode",
+    "claude.spec_size",
+    "claude.spec_blank",
+    "claude.invalid_json",
+    "claude.duplicate_option",
+    "claude.object_required",
+    "claude.missing_model",
+    "claude.unknown_option",
+    "claude.option_type",
+    "claude.model_identifier",
+    "claude.effort_value",
+    "claude.missing_thinking_type",
+    "claude.thinking_value",
+    "claude.missing_budget",
+    "claude.unexpected_budget",
+    "claude.budget_range",
+    "claude.unknown_model",
+    "claude.unsupported_effort",
+    "claude.unsupported_thinking",
+    "claude.unsupported_combination"
+  ],
+  "config_error_codes": [
+    "claude.config_type",
+    "claude.unknown_config",
+    "claude.config_value"
+  ],
+  "implicit_alias_resolution": false,
+  "effective_defaults_resolved": false,
+  "runtime_provider_implemented_by": "18.02",
+  "installed_workflows_owned_by": "18.03"
+}

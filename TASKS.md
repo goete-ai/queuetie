@@ -1842,7 +1842,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-18-01"></a>
 
-- [ ] **18.01 — Specify Claude grammar capability scope and fixtures**
+- [x] **18.01 — Specify Claude grammar capability scope and fixtures**
 
 <!-- task: {"requires": ["13.01", "14.01"], "after": [], "priority": 100, "unit": null} -->
 

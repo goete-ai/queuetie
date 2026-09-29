@@ -1,0 +1,139 @@
+{
+  "fixture_schema": 1,
+  "review_revision": "claude-capabilities-2026-09-29.1",
+  "sources": [
+    {
+      "id": "code-model-config",
+      "requested_url": "https://code.claude.com/docs/en/model-config",
+      "resolved_url": "https://code.claude.com/docs/en/model-config",
+      "retrieved_on_utc": "2026-09-29",
+      "section": "Model aliases; Adjust effort level; Extended thinking; Version history",
+      "facts": [
+        "Family/context aliases, best and opusplan are symbolic; default is a runtime-default reset, not a model alias.",
+        "Alias targets and controls depend on client version, provider and settings. Sonnet 5.5 requires Claude Code v2.1.284; Opus 5.5 requires v2.1.280.",
+        "Client substitution and effort clamping exist but are deliberately NOT reproduced by this contract.",
+        "Claude Code defaults differ from API defaults: Opus 4.7 uses xhigh and Sonnet 5.5 uses medium in the reviewed client documentation."
+      ],
+      "source_revision": null,
+      "revision_status": "No immutable source revision was exposed by the reviewed page; local review revision only.",
+      "observation_scope": "Primary documentation review; no service, account, CLI or SDK execution."
+    },
+    {
+      "id": "api-model-ids",
+      "requested_url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "resolved_url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "retrieved_on_utc": "2026-09-29",
+      "section": "Model ID format; Dateless IDs are pinned snapshots",
+      "facts": [
+        "The listed 4.6-and-later dateless model IDs denote fixed snapshots, unlike earlier convenience aliases.",
+        "Listed dated IDs and cloud spellings are identifiers; serving infrastructure can still change."
+      ],
+      "source_revision": null,
+      "revision_status": "No immutable source revision was exposed by the reviewed page; local review revision only.",
+      "observation_scope": "Primary documentation review; no service, account, CLI or SDK execution."
+    },
+    {
+      "id": "api-effort",
+      "requested_url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "resolved_url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "retrieved_on_utc": "2026-09-29",
+      "section": "Effort levels; per-model recommendations; Effort with thinking; Compatibility",
+      "facts": [
+        "Effort is a separate output_config.effort control, not a thinking mode or fixed token budget.",
+        "Opus/Sonnet 4.6 support low, medium, high and max, not xhigh. Reviewed newer rows support all five levels.",
+        "Per-model API effort defaults and explicit effort/thinking restrictions are separately documented."
+      ],
+      "source_revision": null,
+      "revision_status": "No immutable source revision was exposed by the reviewed page; local review revision only.",
+      "observation_scope": "Primary documentation review; no service, account, CLI or SDK execution."
+    },
+    {
+      "id": "api-thinking-matrix",
+      "requested_url": "https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting",
+      "resolved_url": "https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting",
+      "retrieved_on_utc": "2026-09-29",
+      "section": "Thinking support, defaults, and rejected configurations by model; footnotes 1-3",
+      "facts": [
+        "The matrix distinguishes adaptive, manual enabled, disabled and Sonnet 5.5 between_tools.",
+        "Opus 5 disabled and Sonnet 5.5 between_tools reject explicit xhigh/max combinations; these are not equivalent modes.",
+        "Manual thinking is deprecated on 4.6; Haiku 4.5 is manual-only; reviewed newer Opus rows reject manual enabled."
+      ],
+      "source_revision": null,
+      "revision_status": "No immutable source revision was exposed by the reviewed page; local review revision only.",
+      "observation_scope": "Primary documentation review; no service, account, CLI or SDK execution."
+    },
+    {
+      "id": "api-extended-thinking",
+      "requested_url": "https://platform.claude.com/docs/en/build-with-claude/extended-thinking",
+      "resolved_url": "https://platform.claude.com/docs/en/build-with-claude/extended-thinking",
+      "retrieved_on_utc": "2026-09-29",
+      "section": "How to use extended thinking; Budget rules and tuning; Interleaved thinking in manual mode",
+      "facts": [
+        "Manual enabled requires budget_tokens of at least 1024. The budget normally must be below max_tokens, with an interleaved-thinking exception.",
+        "Budget is a target, not a guaranteed spend or universal hard cap. Transport, max_tokens and interleaving are outside this grammar."
+      ],
+      "source_revision": null,
+      "revision_status": "No immutable source revision was exposed by the reviewed page; local review revision only.",
+      "observation_scope": "Primary documentation review; no service, account, CLI or SDK execution."
+    },
+    {
+      "id": "api-thinking-steering",
+      "requested_url": "https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking",
+      "resolved_url": "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost",
+      "retrieved_on_utc": "2026-09-29",
+      "section": "Thinking and effort; Effort levels",
+      "facts": [
+        "Adaptive thinking chooses whether and how much to think per request; effort does not guarantee a thinking block."
+      ],
+      "source_revision": null,
+      "revision_status": "No immutable source revision was exposed by the reviewed page; local review revision only.",
+      "observation_scope": "Primary documentation review; no service, account, CLI or SDK execution."
+    },
+    {
+      "id": "api-haiku-4-5",
+      "requested_url": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+      "resolved_url": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+      "retrieved_on_utc": "2026-09-29",
+      "section": "Model IDs; Capabilities; Good to know",
+      "facts": [
+        "The dated Claude API ID is claude-haiku-4-5-20251001; claude-haiku-4-5 is a convenience alias.",
+        "Manual extended thinking is supported; effort is not supported."
+      ],
+      "source_revision": null,
+      "revision_status": "No immutable source revision was exposed by the reviewed page; local review revision only.",
+      "observation_scope": "Primary documentation review; no service, account, CLI or SDK execution."
+    },
+    {
+      "id": "api-opus-5-5",
+      "requested_url": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+      "resolved_url": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+      "retrieved_on_utc": "2026-09-29",
+      "section": "Model IDs; Capabilities; Good to know",
+      "facts": [
+        "claude-opus-5-5 has always-on adaptive thinking and an API effort default of medium."
+      ],
+      "source_revision": null,
+      "revision_status": "No immutable source revision was exposed by the reviewed page; local review revision only.",
+      "observation_scope": "Primary documentation review; no service, account, CLI or SDK execution."
+    },
+    {
+      "id": "api-sonnet-5-5",
+      "requested_url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+      "resolved_url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+      "retrieved_on_utc": "2026-09-29",
+      "section": "Model IDs; Capabilities",
+      "facts": [
+        "claude-sonnet-5-5 is the model ID; the reviewed API default effort is high."
+      ],
+      "source_revision": null,
+      "revision_status": "No immutable source revision was exposed by the reviewed page; local review revision only.",
+      "observation_scope": "Primary documentation review; no service, account, CLI or SDK execution."
+    }
+  ],
+  "limitations": [
+    "Mutable primary pages were observed on the recorded date, not pinned to an upstream commit or a service version.",
+    "This is a deliberately bounded table, not a complete catalogue. Similar names, aliases and cloud IDs never inherit a row.",
+    "No credentials, account settings, environment-model defaults, service facts or actual execution are established.",
+    "API model facts and Claude Code behavior have distinct scopes; neither supplies effective request defaults."
+  ]
+}

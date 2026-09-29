@@ -574,6 +574,11 @@
       "task": "G26.1",
       "reason": "Audit completed 26.01–26.05 contracts and runtime evidence; add precise acceptance checks; qualify all tests before closing only G26.1.",
       "at_commit": null
+    },
+    {
+      "task": "18.01",
+      "reason": "",
+      "at_commit": "5dda8ff40173efb5c94e5f6c22d60c5a021ace0b"
     }
   ],
   "removed": {},
@@ -1587,6 +1592,14 @@
         "digest": "d20432c2b2cda60380d4fb939b754c4a447a8751d6f8978c9bb1220db5e0a2e8",
         "recorded_at": "2026-09-29T06:11:34+00:00",
         "head": null
+      }
+    ],
+    "18.01": [
+      {
+        "cycle": "d8207bb2a9f84064a2a5377faadfdc39",
+        "digest": "2c23ca20a7cf7ca3c06e89d86c7a6363bae6005e4c3ecd36bc734f76fe326fe8",
+        "recorded_at": "2026-09-29T18:20:55+00:00",
+        "head": "410674ed8f4a263aa585479c5604b48f3dabecea"
       }
     ]
   },
