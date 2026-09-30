@@ -9,7 +9,9 @@ The normative [18.01 grammar](PROVIDER-CLAUDE-GRAMMAR.md) and its independent
 fixtures remain unchanged. Task **18.03** adds the executable
 [source, fresh-wrapper and isolated-wheel workflow](PROVIDER-CLAUDE-WORKFLOWS.md),
 including documented valid/invalid examples, authoring, inspection, bindings and
-complete corpus replay. This does not close G18.1 or any platform/release gate.
+complete corpus replay. The [G18.1 acceptance review](PROVIDER-CLAUDE-ACCEPTANCE.md)
+collects these member requirements and their independent generated-view check;
+this implementation guide does not transition gate or platform/release status.
 
 ## Explicit requests, not execution settings
 

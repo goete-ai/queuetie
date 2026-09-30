@@ -4,8 +4,10 @@ Task **18.03** supplies executable source, fresh-wrapper and isolated-wheel
 qualification for the real bundled Claude plugin. The [grammar](PROVIDER-CLAUDE-GRAMMAR.md),
 [plugin](PROVIDER-CLAUDE.md), independent fixtures, description schema and captured
 capability revision are unchanged. The review is frozen local evidence, not a
-claim about the latest model catalogue. G18.1, other providers and platform/release
-gates remain separate work; this guide does not transition any tracker state.
+claim about the latest model catalogue. The [G18.1 acceptance review](PROVIDER-CLAUDE-ACCEPTANCE.md)
+uses this focused workflow without importing other provider or platform/release
+gates. Neither this guide nor a passing workflow transitions tracker state; the
+current-root generated-view check is a separate gate requirement.
 
 ## Supported syntax and expected outcomes
 

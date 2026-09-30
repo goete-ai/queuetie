@@ -1890,7 +1890,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-g18-1"></a>
 
-- [ ] **G18.1 — Accept first-party Claude provider**
+- [x] **G18.1 — Accept first-party Claude provider**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

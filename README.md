@@ -78,9 +78,16 @@ It implements the [18.01 grammar](docs/PROVIDER-CLAUDE-GRAMMAR.md), preserves ex
 raw requests, distinguishes effort and thinking modes, and keeps aliases/defaults
 symbolic. Typed specification/configuration errors and structured warnings express
 its limited offline validation scope; no Claude client, SDK, account or network is
-consulted. Run `python3 -B -S scripts/test.py --pattern 'test_claude*.py'` for the
-independent corpus, public conformance and real-worker tests. Task 18.03, G18.1
-and unrelated provider/platform work remain separate.
+consulted. Run `python3 -B -S scripts/test.py --pattern 'test_claude_provider*.py'`
+for the independent plugin corpus, public conformance and real-worker tests.
+Task **18.03** supplies [documented workflows](docs/PROVIDER-CLAUDE-WORKFLOWS.md)
+through source, a fresh/reused wrapper and an isolated sdist-built wheel. Run
+`python3 -B scripts/test.py --pattern 'test_claude*.py'` for all Claude tests;
+this broader command needs the local `requirements-dev.txt` build tools and must
+not use `-S`, which hides those tools. The [G18.1 acceptance review](docs/PROVIDER-CLAUDE-ACCEPTANCE.md)
+maps all three members to their checks, including the separate current-root
+`check --generated` requirement. The catalogue and managing daemon own gate
+status; other provider sequences and platform/release gates remain separate.
 
 ## Capture unplanned work
 
