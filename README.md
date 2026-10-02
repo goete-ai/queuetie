@@ -89,6 +89,25 @@ maps all three members to their checks, including the separate current-root
 `check --generated` requirement. The catalogue and managing daemon own gate
 status; other provider sequences and platform/release gates remain separate.
 
+## Reject features with explicit reasons
+
+Task **27.01** adds [public rejection authoring](docs/REJECTED-AUTHORING.md):
+
+```sh
+./queuetie disposition idea-alias --to rejected --reason "Not part of this product" --dry-run
+./queuetie add --title "Declined proposal" --disposition rejected --reason "No implementation commitment"
+./queuetie status --disposition rejected --state pending --state done
+```
+
+Rejection preserves the feature and prior history without implementation/gate
+obligations or false completion. The preview requires explicitly named selection,
+hold, sequence, dependent-commitment and completed-claim reconciliation. Reasons
+support bounded UTF-8 inline/file/stdin input and an explicit `--reason-editor`;
+failed or stale editor drafts are retained. Exact repeats are read-only and
+`--amend-reason` appends history. Native creation/transition recovery keeps one
+accepted decision. Public reconsideration remains **27.02** and gate **G27.1**
+remains separate. See [recorded qualification](verification/task-27.01/README.md).
+
 ## Capture unplanned work
 
 Task **26.01** adds [native unplanned capture](docs/UNPLANNED-CAPTURE.md) through
@@ -98,7 +117,7 @@ without delivery/gate obligations or implementation recommendations. Ordinary
 creation remains planned. A recoverable native creation decision preserves prior
 history; explicit model authoring retains its existing validation policy.
 Existing-item commitments, live review and lifecycle preservation are documented
-below; public rejection and the remaining acceptance work retain separate ownership.
+below; rejection authoring is supplied separately by 27.01 above.
 
 ## Explicit commitment changes
 
@@ -114,7 +133,7 @@ Fresh planning requires explicit placement; neither old waits nor old positions
 are restored. Ordered batches, revision-bound previews and keyed retries use the
 shared recoverable planning writer. No planning decision fabricates completion
 or invokes a model provider. `plan` remains a read-only forecast, and public
-rejection/reconsideration remain separate sequence-27 work.
+rejection is supplied by 27.01 above; public reconsideration remains separate 27.02 work.
 
 ## Live unplanned review
 
@@ -232,14 +251,14 @@ metadata. Effective graph validation keeps dormant relationships and validates
 the combined proposed delivery scope across supported state schemas.
 
 Direct unplanned capture and existing-item planned/unplanned commitment commands
-are implemented by **26.01–26.02**. Public rejection and reconsideration remain
+are implemented by **26.01–26.02**. Public rejection is supplied by 27.01 above; reconsideration remains
 sequence 27. Review and lifecycle preservation are implemented by **26.03–26.04**;
 **26.05** adds [connected intake and commitment qualification](docs/UNPLANNED-QUALIFICATION.md),
 including paired planned/mixed scheduling, explicit failure and recovery evidence,
 and source/launcher/offline-wheel execution. [**G26.1**](docs/UNPLANNED-ACCEPTANCE.md)
 accepts these five members with a maintained per-requirement runtime map and a
 complete recorded regression run. Only the native gate completion closes
-`unplanned-items`; sequence-27 public rejection/reconsideration remains separate.
+`unplanned-items`; 27.01 rejection authoring and later reconsideration retain separate ownership.
 Foundation qualification is owned by **24.06** and acceptance by **G24.1**.
 Package version remains **0.20.1**.
 
@@ -537,7 +556,7 @@ No PyPI publication is implied by this source release.
 | `add [ID] --title TEXT` | Create a pending item; allocate its stable ID when omitted. |
 | `remove ID [ID ...]` | Remove explicitly named definitions, retaining history and retired IDs. |
 | `move ID ...` | Atomically transfer explicit ordered items between sequence positions or detach them. |
-| `disposition ID --to planned\|unplanned` | Withdraw planned work into review or explicitly make a fresh commitment. |
+| `disposition ID --to planned\|unplanned\|rejected` | Make an explicit commitment, withdraw work into review, or reject it with a reason. |
 | `edit ID ...` | Change title, description, priority, dependency/unit metadata, or organizational parent. |
 | `note ID -m TEXT` | Append a progress observation; leave definitions, completion and scheduling unchanged. |
 | `done ID -m TEXT` | Record completion and its message, retaining the definition in TASKS. |

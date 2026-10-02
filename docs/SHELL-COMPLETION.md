@@ -94,3 +94,15 @@ equals form; its contents are not opened. File and inline modes suppress
 incompatible suggestions. Static flags and help remain project/provider-free;
 dynamic native-identity lookup is read-only and cannot initialize, recover or
 create a missing lock. See [the public command contract](SEQUENCE-MOVE-CLI.md).
+
+## Explicit rejection (27.01)
+
+`add --disposition` and `disposition --to` include `rejected` in parser-declared
+choice order. A rejected destination offers live planned/unplanned targets and
+rejected targets for exact repeats/amendments, never approval of effects. Public
+planned/unplanned destinations still exclude rejected sources. Rejection offers
+no placement. `--reason-editor` is offered only as an exclusive rejected-reason
+source; sequences, previews, other reason sources and simultaneous description
+editors suppress it. These static choices do not load a project or a provider;
+dynamic identity suggestions remain read-only, advisory, and never implicit
+reconciliation. See [rejection authoring](REJECTED-AUTHORING.md).

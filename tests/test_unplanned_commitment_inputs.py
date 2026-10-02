@@ -44,7 +44,7 @@ class UnplannedCommitmentInputTests(CommitmentCase):
                  ['idea','--to','unplanned','--expected-revision','bad'],
                  ['idea','--to','unplanned','--reason','Two sources'],
                  ['idea','--to','unplanned','--editor'],
-                 ['idea','--to','rejected'],
+                 ['idea','--to','rejected','--group-only'],
                  ['idea','--to','planned','--in-sequence','Bad Name','--at-start']]
         before = managed(self.root)
         for words in cases:
@@ -155,7 +155,7 @@ class UnplannedCommitmentInputTests(CommitmentCase):
 
     def test_completion_vocabulary_is_static_and_dynamic_candidates_never_grant_consent(self):
         with forbid_providers(), mock.patch('queuetie.shell_completion.Tracker',side_effect=AssertionError('project read')):
-            self.assertEqual(suggest(['disposition','idea','--to','']),['planned','unplanned'])
+            self.assertEqual(suggest(['disposition','idea','--to','']),['planned','unplanned','rejected'])
             self.assertEqual(suggest(['disposition','idea','--to=u']),['--to=unplanned'])
             self.assertEqual(suggest(['disposition','idea','--to','unplanned','--in-s']),[])
             self.assertEqual(suggest(['disposition','idea','--group-only','--at-']),[])

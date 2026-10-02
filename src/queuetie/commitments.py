@@ -1,4 +1,4 @@
-"""Public, provider-free planned/unplanned authoring over the native writer.
+"""Public, provider-free commitment and rejection authoring over the native writer.
 
 The adapter supplies explicit intent, never inferred consent. Relative placement
 is canonicalized again under the common planning writer's lock, and retained
@@ -26,18 +26,21 @@ def add_arguments(parser, *, once):
         'Fresh planning requires --group-only or --in-sequence with exactly one position. '
         'Review required actions with --dry-run, name the approved effects, then capture '
         'that complete request again and apply with --expected-revision. '
-        'Use --request-id to retry the same request safely. No editor or provider runs. '
-        'The plan command remains an advisory forecast; rejection is a separate workflow.')
+        'Use --request-id to retry the same request safely. Providers never run. '
+        'Rejection requires a nonblank reason; --reason-editor explicitly edits it. '
+        'The plan command remains an advisory forecast; reconsideration is a separate workflow.')
     parser.add_argument('task', metavar='ID', help='existing task ID or exact alias')
     parser.add_argument('--also', action='extend', nargs='+', default=[], metavar='ID',
                         help='additional explicit task IDs or aliases, in batch order (repeatable)')
-    parser.add_argument('--to', action=once, required=True, choices=('planned', 'unplanned'),
+    parser.add_argument('--to', action=once, required=True, choices=('planned', 'unplanned', 'rejected'),
                         help='explicit destination commitment; never inferred from placement or a timer')
     reason = parser.add_mutually_exclusive_group()
     reason.add_argument('--reason', action=once, metavar='TEXT',
                         help='nonblank decision rationale; at most 16384 UTF-8 bytes')
     reason.add_argument('--reason-file', action=once, metavar='FILE',
                         help='UTF-8 rationale file, or - for stdin; at most 16384 bytes, read once before locking')
+    reason.add_argument('--reason-editor', action=once, nargs=0, const=True, default=False,
+                        help='explicitly edit a rejection reason with VISUAL/EDITOR; not allowed with --dry-run')
     location = parser.add_mutually_exclusive_group()
     location.add_argument('--group-only', action=once, nargs=0, const=True, default=False,
                           help='fresh commitment to the unchanged numeric group, with no sequence membership')
@@ -63,7 +66,7 @@ def add_arguments(parser, *, once):
 def placement_intent(disposition, *, group_only=False, in_sequence=None, at_start=False,
                      at_end=False, before_item=None, after_item=None):
     """Reject contradictory syntax without reading project files or stdin."""
-    require(disposition in ('planned', 'unplanned'), 'destination must be planned or unplanned', code='invalid_arguments')
+    require(isinstance(disposition, str) and disposition in ('planned', 'unplanned', 'rejected'), 'destination must be planned, unplanned or rejected', code='invalid_arguments')
     require(all(type(v) is bool for v in (group_only, at_start, at_end)),
             'placement switches must be booleans', code='invalid_arguments')
     require(all(v is None or isinstance(v, str) and bool(v) for v in (in_sequence, before_item, after_item)),
@@ -75,7 +78,7 @@ def placement_intent(disposition, *, group_only=False, in_sequence=None, at_star
     require(bool(selected) == (in_sequence is not None),
             '--in-sequence requires exactly one position; positions require --in-sequence', code='invalid_arguments')
     require(disposition == 'planned' or not group_only and in_sequence is None,
-            'unplanned work cannot have delivery placement', code='invalid_arguments')
+            'off-plan work cannot have delivery placement', code='invalid_arguments')
     if group_only:
         return {'kind': 'group-only'}
     if in_sequence is not None:
@@ -90,6 +93,11 @@ def arguments(args):
     fields = {key: getattr(args, key) for key in PLACEMENT_FIELDS}
     placement_intent(args.to, **fields)
     validate_revision(args.expected_revision)
+    require(not args.reason_editor or args.to == 'rejected' and not args.dry_run,
+            '--reason-editor requires --to rejected and cannot be used with --dry-run', code='invalid_arguments')
+    if args.to == 'rejected' and args.reason_file is None and not args.reason_editor:
+        from .disposition_transitions import normalize_reason
+        normalize_reason(args.reason, required=True)
     return dict(**fields, reason=args.reason, reason_file=args.reason_file,
                 actions={key: list(getattr(args, key) or ()) for key in FLAGS},
                 amend_reason=args.amend_reason, request_id=args.request_id,
@@ -148,12 +156,13 @@ def resolve_placement(tracker, targets, intent, request_id):
 def disposition_tasks(root: str | Path, targets, disposition, *, reason=None, reason_file=None,
                       actions=None, group_only=False, in_sequence=None, at_start=False, at_end=False,
                       before_item=None, after_item=None, amend_reason=False, request_id=None,
-                      expected_revision=None, dry_run=False, include_optional=False):
-    """Preview or publish one planned/unplanned batch via the native planning API.
+                      expected_revision=None, dry_run=False, include_optional=False, _editor_revision=None):
+    """Preview or publish one commitment/rejection batch via the native planning API.
 
     File/stdin input is bounded, captured once before any writer lock and checked
     against managed output aliases and configuration again before publication.
-    Rejected identities remain owned by the separate reconsideration workflow.
+    Rejected identities support exact rejection repeats and explicit rationale
+    amendments here. Leaving rejection remains the separate reconsideration workflow.
     """
     intent = placement_intent(disposition, group_only=group_only, in_sequence=in_sequence,
                               at_start=at_start, at_end=at_end, before_item=before_item, after_item=after_item)
@@ -166,11 +175,14 @@ def disposition_tasks(root: str | Path, targets, disposition, *, reason=None, re
         reason = text.text
     if reason is not None:
         bounded_text(reason, CAPTURE_REASON_MAX_BYTES, 'planning reason')
+    from .disposition_transitions import normalize_reason
+    reason = normalize_reason(reason, required=disposition == 'rejected')
     from .disposition_operations import transition_tasks
     tracker, report = transition_tasks(root, targets, disposition, reason=reason, actions=actions,
         amend_reason=amend_reason, request_id=request_id, expected_revision=expected_revision,
         dry_run=dry_run, include_optional=include_optional, _placement_intent=intent,
-        _allowed_sources=('planned', 'unplanned'), _text_input=text)
+        _allowed_sources=('planned', 'unplanned', 'rejected') if disposition == 'rejected' else ('planned', 'unplanned'),
+        _text_input=text, _editor_revision=_editor_revision)
     report = deepcopy(report)
     report.update(current=deepcopy(tracker.state['current']), head=tracker.head,
                   effects_basis='retained_receipt' if report['already_applied'] else 'current_proposal')

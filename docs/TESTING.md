@@ -1036,3 +1036,23 @@ canonical-vocabulary, batch-edit vocabulary and all-command envelope tests are
 extended for the new verb. The ordinary release walkthrough retains all earlier
 commands/assertions and adds withdrawal, revision-bound preview, exact retry and
 fresh group-only commitment, exercising all 21 canonical verbs in 45 commands.
+
+## Explicit rejected authoring (27.01)
+
+The new `test_rejected_authoring`, `test_rejected_inputs`, `test_rejected_recovery`
+and `test_rejected_integration` modules qualify public rejection of both source
+states, complete explicit dependent/unit batches, mandatory bounded reasons,
+file/stdin/private editor acquisition, amendments/retries, no false DONE entries,
+and rejected creation under closed gates. Real subprocess editors admit another
+writer and refuse stale drafts; real competing and killed CLI writers plus every
+creation/transition publication boundary verify exactly-once recovery without
+clobbering changed inputs. Hostile recomputed receipts cannot change disposition
+semantics or erase required rationale.
+
+`rejected_authoring_scenario.py` connects the complete workflow through source,
+fresh/reused launchers and a verified offline-sdist-built wheel. Provider guards
+have positive controls; a source variant guards every command. The reproducible
+`scripts/verify_rejected_authoring.py` records actual subprocess outcomes and
+frozen inputs but does not replace full-suite or G27.1 acceptance. The three
+inherited authoring/completion expectations updated for the new public destination
+retain every previous test identity and all prior behavioral assertions.

@@ -1,5 +1,18 @@
 # Changelog
 
+## Task 27.01 — explicit rejection authoring (0.20.1 development snapshot)
+
+* Expose planned/unplanned rejection through `disposition --to rejected`, with
+  mandatory reasons, named delivery reconciliation, exact retries and amendments.
+* Add native rejected creation through `add --disposition rejected`, preserving
+  definition/history and reusing validated recoverable off-plan creation recipes.
+* Add explicitly requested bounded reason editors with private retained drafts,
+  unlocked editing and whole-managed-generation freshness checks; keep reason
+  files/inline text bounded and providers outside rejection transitions.
+* Extend help/completion and document the unchanged completion/forecast boundary.
+  Qualify real publication loss/concurrency and source/launcher/offline-wheel CLI
+  workflows. Public reconsideration, G27.1 and platform/release gates remain open.
+
 ## Gate G26.1 — unplanned intake acceptance (0.20.1 development snapshot)
 
 * Accept 26.01–26.05 with exact per-area runtime ownership, native fixture files,

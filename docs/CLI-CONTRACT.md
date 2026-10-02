@@ -597,3 +597,23 @@ runs. Success, incomplete decision previews, true no-ops and exact retries use
 the same envelope. Retried reports distinguish retained receipt contexts from
 live graph analysis. See [the full move contract](SEQUENCE-MOVE-CLI.md) for
 input bounds, companion consent, revision/editor interactions and recovery.
+
+## Explicit rejection (27.01)
+
+`disposition --to rejected` accepts live planned/unplanned targets and exact
+rejection repeats/amendments. Every request requires nonblank bounded rationale.
+The common proposal/effect, revision, retry, consent, error and history shapes
+remain unchanged. `add --disposition rejected` records native creation with
+`before: null`, `after: "rejected"` and `completion_evidence: false`; absent or
+invalid reasons create neither a task nor partial evidence.
+
+`--reason-editor` is an explicit alternative to inline/file reasons for these
+rejection operations only. It cannot combine with previews or description-editor
+input. Failed/cancelled/stale drafts retain `details.draft_path`; concurrent managed
+changes report `conflict` with `details.reason: "stale_reason_draft"` and
+`publication: "not-started"`. No default editor or provider is executed.
+
+Rejection never completes a task or gate and cannot assign sequence placement.
+Public reconsideration remains a later workflow; `plan` remains a forecast.
+See [explicit rejection](REJECTED-AUTHORING.md) for bounds, complete effects,
+creation schema compatibility, input/editor freshness and recovery guarantees.

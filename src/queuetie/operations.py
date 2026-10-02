@@ -406,13 +406,13 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
     if source is not None:
         source.validate(tracker.config)
         description = source.text
-    if disposition == 'unplanned':
+    if disposition in ('unplanned', 'rejected'):
         from .text_input import bounded_text, CAPTURE_DESCRIPTION_MAX_BYTES
-        bounded_text(description, CAPTURE_DESCRIPTION_MAX_BYTES, 'unplanned description')
+        bounded_text(description, CAPTURE_DESCRIPTION_MAX_BYTES, 'off-plan description')
     description = _description(description)
     priority = tracker.config.defaults['priority'] if priority is None else priority
     metadata = {'requires': list(requires), 'after': list(after), 'priority': priority, 'unit': unit}
-    if disposition == 'unplanned':
+    if disposition in ('unplanned', 'rejected'):
         metadata['disposition'] = disposition
     if model_override is not None:
         metadata['model_override'] = model_override
@@ -454,9 +454,9 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
     if in_sequence is not None:
         from .sequences import append_item
         text = append_item(text, in_sequence, ident)
-    if disposition == 'unplanned':
+    if disposition in ('unplanned', 'rejected'):
         from .unplanned_creation import candidate_creation
-        updated = candidate_creation(tracker, text, ident)
+        updated = candidate_creation(tracker, text, ident, disposition=disposition)
         updated.creation_arguments = dict(title=title, description=description, priority=priority,
             requires=list(requires), after=list(after), unit=unit, labels=list(labels), aliases=list(aliases),
             parent=parent, model_override=deepcopy(model_override), disposition=disposition)
@@ -473,19 +473,21 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
 def add_task(root, ident=None, *, title, description='', description_file=None, priority=None,
              requires=(), after=(), unit=None, labels=(), aliases=(), in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False, model_override=None, _model_input=None, _model_validator=None,
              disposition='planned', reason=None, reason_file=None):
-    """Create planned work by default, or capture a native unplanned identity.
+    """Create planned work by default, or capture a native off-plan identity.
 
-    Unplanned creation publishes a common planning intent and creation decision;
+    Off-plan creation publishes a common planning intent and creation decision;
     it never creates a temporary delivery commitment or a completion record.
     """
-    require(isinstance(disposition, str) and disposition in {'planned', 'unplanned'},
-            'add disposition must be planned or unplanned', code='invalid_arguments',
+    require(isinstance(disposition, str) and disposition in {'planned', 'unplanned', 'rejected'},
+            'add disposition must be planned, unplanned or rejected', code='invalid_arguments',
             details={'reason': 'unsupported_disposition'})
-    require(disposition == 'unplanned' or reason is None and reason_file is None,
-            'a capture reason requires --disposition unplanned', code='invalid_arguments')
+    require(disposition != 'planned' or reason is None and reason_file is None,
+            'a capture reason requires --disposition unplanned or rejected', code='invalid_arguments')
     require(reason is None or reason_file is None, 'choose a reason or reason file, not both', code='invalid_arguments')
+    require(disposition != 'rejected' or reason is not None or reason_file is not None,
+            'rejected creation requires a nonblank reason', code='invalid_arguments')
     require(disposition == 'planned' or in_sequence is None,
-            'unplanned capture cannot have delivery sequence placement', code='invalid_arguments',
+            'off-plan capture cannot have delivery sequence placement', code='invalid_arguments',
             details={'reason': 'incompatible_placement'})
     require(disposition == 'planned' or not isinstance(ident, str) or not ident.startswith('G'),
             'gate objects must remain planned', code='conflict', details={'reason': 'gate_target'})
@@ -516,7 +518,7 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
     source = None
     if description_file is not None:
         source = (acquire_text(root, description_file, 'description', max_utf8_bytes=CAPTURE_DESCRIPTION_MAX_BYTES)
-                  if disposition == 'unplanned' else acquire_text(root, description_file, 'description'))
+                  if disposition in ('unplanned', 'rejected') else acquire_text(root, description_file, 'description'))
     reason_source = (acquire_text(root, reason_file, 'planning reason', max_utf8_bytes=CAPTURE_REASON_MAX_BYTES)
                      if reason_file is not None else None)
     if reason_source is not None:
@@ -524,7 +526,7 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
     if reason is not None:
         bounded_text(reason, CAPTURE_REASON_MAX_BYTES, 'planning reason')
     from .disposition_transitions import normalize_reason
-    reason = normalize_reason(reason)
+    reason = normalize_reason(reason, required=disposition == 'rejected')
     require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
     arguments = dict(title=title, description=description, source=source, priority=priority,
                      requires=tuple(requires), after=tuple(after), unit=unit, labels=labels, aliases=aliases,
@@ -560,7 +562,7 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
                     'prepared add candidate changed before publication; review and retry', code='conflict')
         text = updated.catalogue_text
         try:
-            if disposition == 'unplanned':
+            if disposition in ('unplanned', 'rejected'):
                 from .unplanned_creation import describe_creation, publish_creation
                 if dry_run:
                     updated.preview = describe_creation(tracker, files, updated, ident, reason=reason)

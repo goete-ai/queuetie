@@ -112,7 +112,8 @@ ident = created.added_task
 edit_task(root, ident, changes={"description": "Updated research notes."})
 ```
 
-The API accepts `disposition='planned'|'unplanned'`, optional `reason` or
+For this intake workflow the API accepts `disposition='planned'|'unplanned'`
+(and [27.01](REJECTED-AUTHORING.md) adds `'rejected'`), optional `reason` or
 `reason_file`, and the existing creation options. The model pair is structurally
 checked; interpretation requires the existing explicit validator hook. Results
 are normal task snapshots with `added_task`; successful capture exposes its real
@@ -167,7 +168,8 @@ Public planned/unplanned transitions for existing items are implemented by
 [26.03](UNPLANNED-REVIEW.md). Lifecycle preservation and integrated qualification
 are implemented by [26.04](UNPLANNED-LIFECYCLE.md) and
 [26.05](UNPLANNED-QUALIFICATION.md), with [G26.1 acceptance](UNPLANNED-ACCEPTANCE.md).
-Direct rejected creation and public rejection/reconsideration remain sequence 27. The existing advisory
+Direct rejected creation and rejection are supplied by [27.01](REJECTED-AUTHORING.md);
+public reconsideration remains 27.02. The existing advisory
 `plan` command keeps its forecasting meaning.
 
 The task's complete regression, source/fresh-reused-launcher/offline-wheel

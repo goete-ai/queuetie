@@ -15,6 +15,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from typing import Protocol
 from .catalogue import ID
 from .errors import TaskError, require
 from .tracker import Tracker
@@ -80,10 +81,15 @@ class EditorRevision:
                                               'expected_parent': expected, 'actual_parent': actual})
 
 
+class DraftRevision(Protocol):
+    """The captured target or managed generation accepted by a draft's publisher."""
+    def validate(self, tracker, *, operation, ident, sequence=False) -> None: ...
+
+
 @dataclass
 class EditorDraft:
     path: Path
-    revision: EditorRevision
+    revision: DraftRevision
     text: str = ''
     editor_output: Path | None = None
 
@@ -104,7 +110,7 @@ class EditorDraft:
                                   **({'editor_output_path': str(self.editor_output)} if self.editor_output else {})})
 
 
-def _read_draft(path: Path, *, max_utf8_bytes=None) -> str:
+def _read_draft(path: Path, *, max_utf8_bytes=None, kind='editor description') -> str:
     # Editors often save by rename. Accept a new regular inode, but not a symlink
     # or a FIFO that would make reading hang or silently read a managed output.
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
@@ -115,10 +121,22 @@ def _read_draft(path: Path, *, max_utf8_bytes=None) -> str:
                 raw = stream.read()
             else:
                 from .text_input import _bounded_read
-                raw = _bounded_read(stream, max_utf8_bytes, 'editor description')
+                raw = _bounded_read(stream, max_utf8_bytes, kind)
             return raw.decode('utf-8')
     finally:
         os.close(fd)
+
+
+def _editor_argv():
+    """Resolve only the explicitly configured editor, without a shell."""
+    command = os.environ.get('VISUAL', '').strip() or os.environ.get('EDITOR', '').strip()
+    require(bool(command), 'set VISUAL or EDITOR before using --editor or --reason-editor; no editor is launched by default')
+    try:
+        argv = shlex.split(command)
+    except ValueError as error:
+        raise TaskError(f'invalid editor command: {error}') from error
+    require(bool(argv) and bool(argv[0]) and all('\0' not in a for a in argv), 'invalid editor command')
+    return argv
 
 
 def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
@@ -132,13 +150,7 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
     require(not sequence or operation != 'note', 'sequence notes are not editor operations; address the gate task')
     require(max_utf8_bytes is None or type(max_utf8_bytes) is int and max_utf8_bytes > 0,
             'editor input byte limit must be a positive integer', code='invalid_arguments')
-    command = os.environ.get('VISUAL', '').strip() or os.environ.get('EDITOR', '').strip()
-    require(bool(command), 'set VISUAL or EDITOR before using --editor; no editor is launched by default')
-    try:
-        argv = shlex.split(command)
-    except ValueError as error:
-        raise TaskError(f'invalid editor command: {error}') from error
-    require(bool(argv) and bool(argv[0]) and all('\0' not in a for a in argv), 'invalid editor command')
+    argv = _editor_argv()
     tracker = Tracker(root, include_optional=include_optional)  # shared lock ends before launching
     requested_ident = ident
     if not sequence and operation != 'add':
@@ -187,6 +199,12 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
     revision = EditorRevision(tracker.root, operation, requested_ident, sequence, tracker.config.raw,
                               tracker.policy_bytes, _signature(tracker, requested_ident, sequence),
                               (requested_parent, parent) if parent is not None else None)
+    return _edit_snapshot(argv, revision, seed, operation=operation, json_mode=json_mode,
+                          max_utf8_bytes=max_utf8_bytes)
+
+
+def _edit_snapshot(argv, revision, seed, *, operation, json_mode=False, max_utf8_bytes=None):
+    """Run one private draft session after the caller captures its revision."""
     directory = Path(tempfile.mkdtemp(prefix=f'queuetie-{operation}-'))
     draft = EditorDraft(directory / 'draft.md', revision)
     try:
@@ -211,7 +229,8 @@ def prepare_editor(root, operation, ident=None, *, sequence=False, group=None,
         else:
             completed = subprocess.run([*argv, str(draft.path)], stdout=sys.stderr, check=False)
         require(completed.returncode == 0, f'editor exited with status {completed.returncode}; no publication attempted')
-        draft.text = _read_draft(draft.path, max_utf8_bytes=max_utf8_bytes)
+        draft.text = _read_draft(draft.path, max_utf8_bytes=max_utf8_bytes,
+                                 kind='editor reason' if operation == 'reason' else 'editor description')
         return draft
     except KeyboardInterrupt as error:
         raise draft.retained_error(TaskError('editor cancelled; no publication attempted', code='interrupted')) from error

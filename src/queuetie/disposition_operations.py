@@ -344,7 +344,7 @@ def recover_planning(root, *, requested=None, count=None, include_optional=False
 
 def transition_tasks(root, targets, disposition, *, reason=None, actions=None, placement=None,
                      amend_reason=False, request_id=None, expected_revision=None, dry_run=False,
-                     include_optional=False, _placement_intent=None, _allowed_sources=None, _text_input=None):
+                     include_optional=False, _placement_intent=None, _allowed_sources=None, _text_input=None, _editor_revision=None):
     """Propose/publish a complete explicit existing-item planning decision.
 
     The public commitment adapter and direct off-plan creation share this
@@ -372,6 +372,8 @@ def transition_tasks(root, targets, disposition, *, reason=None, actions=None, p
         if error.code != 'recovery_pending' or dry_run:
             raise
     if captured is not None:
+        if _editor_revision is not None:
+            _editor_revision.validate(captured, operation='disposition', ident=tuple(targets))
         if _text_input is not None:
             _text_input.validate(captured.config)
         validate_current(captured, strict=True)
@@ -409,6 +411,8 @@ def transition_tasks(root, targets, disposition, *, reason=None, actions=None, p
     with state_lock(root):
         if captured is None:
             pending, _ = _load(root, allow_pending=True)
+            if _editor_revision is not None:
+                _editor_revision.validate(pending, operation='disposition', ident=tuple(targets))
             if _text_input is not None:
                 _text_input.validate(pending.config)
             request = _canonical(pending, targets, disposition, **arguments)
@@ -416,6 +420,8 @@ def transition_tasks(root, targets, disposition, *, reason=None, actions=None, p
             require(recovered is not None, 'another operation is pending; run sync or its exact request', code='recovery_pending')
             return recovered
         tracker, files = _load(root)
+        if _editor_revision is not None:
+            _editor_revision.validate(tracker, operation='disposition', ident=tuple(targets))
         if _text_input is not None:
             _text_input.validate(tracker.config)
         validate_current(tracker, strict=True)

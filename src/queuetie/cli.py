@@ -245,13 +245,15 @@ def build_parser(*, json_mode=False):
             location.add_argument('--group', metavar='NN', help='allocate in this two-digit group (project default, otherwise 01)')
             location.add_argument('--parent', metavar='ID', help='set organizational parent; omitted ID allocates a child of a non-gate parent; no dependency')
             sub.add_argument('--in-sequence', metavar='NAME', help='append the new task to this sequence atomically')
-            sub.add_argument('--disposition', action=_Once, choices=('planned', 'unplanned'),
-                             help='create a task with this planning disposition (default: planned); unplanned work has no delivery obligation')
+            sub.add_argument('--disposition', action=_Once, choices=('planned', 'unplanned', 'rejected'),
+                             help='create a task with this planning disposition (default: planned); off-plan work has no delivery obligation')
             reason = sub.add_mutually_exclusive_group()
             reason.add_argument('--reason', action=_Once,
-                                help='optional rationale for unplanned capture (16384 UTF-8 bytes maximum)')
+                                help='rationale for unplanned capture; required for rejection (16384 UTF-8 bytes maximum)')
             reason.add_argument('--reason-file', action=_Once, metavar='FILE',
-                                help='UTF-8 unplanned capture rationale file, or - for stdin (16384 bytes maximum)')
+                                help='UTF-8 capture rationale file, or - for stdin (16384 bytes maximum)')
+            reason.add_argument('--reason-editor', action=_Once, nargs=0, const=True, default=False,
+                                help='explicitly edit a rejected creation reason with VISUAL/EDITOR; no --dry-run')
         if name in {'plan', 'sync', 'check'}:
             sub.add_argument('--next', type=int, default=None,
                              help='forecast length in work units (project default, otherwise 10)')
@@ -786,18 +788,26 @@ def _run(argv=None, *, parser=None):
         if sequence:
             if not args.task:
                 parser.error('add --sequence requires a sequence name')
-            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file', 'model_validation', 'disposition', 'reason', 'reason_file')) or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
+            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file', 'model_validation', 'disposition', 'reason', 'reason_file')) or getattr(args, 'reason_editor', False) or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
                 parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), and --items')
         elif args.items is not None:
             parser.error('--items requires --sequence')
         if command == 'add':
-            unplanned = args.disposition == 'unplanned'
-            if not unplanned and (args.reason is not None or args.reason_file is not None):
-                parser.error('--reason and --reason-file require add --disposition unplanned')
-            if unplanned and args.in_sequence is not None:
-                parser.error('unplanned capture cannot use --in-sequence; delivery placement requires planned work')
-            if unplanned and args.task is not None and args.task.startswith('G'):
-                parser.error('gates must be planned; unplanned capture requires a non-gate task ID')
+            off_plan = args.disposition in ('unplanned', 'rejected')
+            if not off_plan and (args.reason is not None or args.reason_file is not None or args.reason_editor):
+                parser.error('capture reasons require add --disposition unplanned or rejected')
+            if args.reason_editor and (args.disposition != 'rejected' or args.dry_run or args.editor):
+                parser.error('--reason-editor requires rejected creation; no --dry-run or simultaneous --editor')
+            if args.disposition == 'rejected' and args.reason_file is None and not args.reason_editor:
+                from .disposition_transitions import normalize_reason
+                try:
+                    normalize_reason(args.reason, required=True)
+                except TaskError as error:
+                    parser.error(str(error))
+            if off_plan and args.in_sequence is not None:
+                parser.error('off-plan capture cannot use --in-sequence; delivery placement requires planned work')
+            if off_plan and args.task is not None and args.task.startswith('G'):
+                parser.error('gates must be planned; off-plan capture requires a non-gate task ID')
             if sum(value == '-' for value in (args.description_file, args.model_spec_file, args.reason_file)) > 1:
                 parser.error('description, model specification, and capture reason cannot share stdin')
         from .model_authoring import check_model_options
@@ -880,6 +890,15 @@ def _run(argv=None, *, parser=None):
         if model_input is not None and model_input.value is not None:
             from .model_validation import ModelAuthoringValidation
             model_validator = ModelAuthoringValidation(args.model_validation)
+        if getattr(args, 'reason_editor', False):
+            from .planning_reason import prepare_reason_editor
+            targets = tuple([args.task, *args.also]) if command == 'disposition' else args.task
+            draft = prepare_reason_editor(root, command, targets,
+                group=getattr(args, 'group', None), parent=getattr(args, 'parent', None),
+                include_optional=args.include_optional, json_mode=args.json)
+            args.reason = draft.text
+            if command == 'disposition':
+                commitment_arguments.update(reason=draft.text, _editor_revision=draft.revision)
         if getattr(args, 'editor', False):
             from .authoring import prepare_editor
             from .text_input import CAPTURE_DESCRIPTION_MAX_BYTES
@@ -887,7 +906,7 @@ def _run(argv=None, *, parser=None):
                                    group=getattr(args, 'group', None), parent=getattr(args, 'parent', None),
                                    include_optional=args.include_optional, json_mode=args.json,
                                    max_utf8_bytes=(CAPTURE_DESCRIPTION_MAX_BYTES
-                                       if command == 'add' and args.disposition == 'unplanned' else None))
+                                       if command == 'add' and args.disposition in ('unplanned', 'rejected') else None))
             if command in {'done', 'note'}:
                 args.message = draft.text
             else:

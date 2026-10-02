@@ -171,17 +171,18 @@ def validate_creation(value):
     from .operations import _description, _title
     from .text_input import CAPTURE_DESCRIPTION_MAX_BYTES
     require(isinstance(value, dict) and set(value) == CREATION_FIELDS,
-            'invalid unplanned creation fields')
+            'invalid off-plan creation fields')
     _text(value['title'], 'creation title')
     _text(value['description'], 'creation description')
     require(len(value['description'].encode('utf-8')) <= CAPTURE_DESCRIPTION_MAX_BYTES,
             'native creation description exceeds its UTF-8 byte limit')
-    require(_title(value['title']) == value['title'], 'noncanonical unplanned creation title')
+    require(_title(value['title']) == value['title'], 'noncanonical off-plan creation title')
     _description(value['description'])
-    require(value['disposition'] == 'unplanned', 'native capture requires unplanned disposition')
+    require(isinstance(value['disposition'], str) and value['disposition'] in ('unplanned', 'rejected'),
+            'native capture requires unplanned or rejected disposition')
     require(isinstance(value['requires'], list) and isinstance(value['after'], list) and
             isinstance(value['labels'], list) and isinstance(value['aliases'], list),
-            'invalid unplanned creation collection')
+            'invalid off-plan creation collection')
     metadata = {key: deepcopy(value[key]) for key in ('requires', 'after', 'priority', 'unit', 'disposition')}
     for key in ('labels', 'aliases'):
         if value[key]:
@@ -189,7 +190,7 @@ def validate_creation(value):
     for key in ('parent', 'model_override'):
         if value[key] is not None:
             metadata[key] = deepcopy(value[key])
-    require(validate_metadata(metadata) == metadata, 'noncanonical unplanned creation metadata')
+    require(validate_metadata(metadata) == metadata, 'noncanonical off-plan creation metadata')
 
 
 def _effects(actions, known):
@@ -397,7 +398,7 @@ def validate_event(event, known):
         require(event['kind'] == 'creation' and len(targets) == 1 and
                 event['request_id'] is None and not any(event['actions']['requested'].values()) and
                 not event['placement'] and source['correction_id'] is None and
-                all(change == {'before': None, 'after': 'unplanned', 'changed': True}
+                all(change == {'before': None, 'after': source['creation']['disposition'], 'changed': True}
                     for change in changes.values()),
                 'native creation cannot transition existing work or perform delivery actions')
     if 'composition' in source:
@@ -446,7 +447,7 @@ def validate_event(event, known):
                      selection_count=0, deferral_count=0, lifecycle_count=0, completion_cycles=[]),
                 'native creation cannot fabricate earlier eligibility or completion history')
         require(not any(source['impact'][key] for key in ('gates', 'sequences', 'reopen', 'dependency_changes')),
-                'native unplanned creation cannot change delivery obligations')
+                'native off-plan creation cannot change delivery obligations')
         context = source['impact']['targets'][ident]['after']
         require(all(context[key] == source['creation'][key] for key in ('requires', 'after')) and
                 context['effective_dependencies'] == [],

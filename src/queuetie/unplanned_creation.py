@@ -1,4 +1,4 @@
-"""Native unplanned capture using the common planning publication protocol.
+"""Native off-plan capture using the common planning publication protocol.
 
 The new identity first appears as one typed pending creation, then in TASKS, then
 as a retained planning event. Recovery rebuilds the ordinary add proposal; a
@@ -19,29 +19,29 @@ from .tracker import Tracker
 from .validation import validate_journal
 
 
-def candidate_creation(tracker, catalogue_text, ident):
+def candidate_creation(tracker, catalogue_text, ident, *, disposition='unplanned'):
     """Validate a new off-plan definition without a clock, identity or write."""
     require(type(tracker.include_optional) is bool, 'include_optional must be a boolean',
             code='invalid_arguments')
     validate_current(tracker, strict=True)
     require(ident not in tracker.tasks and ident not in tracker.state.get('removed', {}),
-            f'{ident}: unplanned capture requires a new identity', code='conflict')
+            f'{ident}: off-plan capture requires a new identity', code='conflict')
     candidate = Tracker(tracker.root, config=tracker.config,
                         policy=(tracker.optional_policy, tracker.policy_bytes),
                         state=deepcopy(tracker.state), catalogue_text=catalogue_text,
                         include_optional=tracker.include_optional, _head=tracker.head,
                         _today=tracker.today, _skip_planning_history=True)
     require(set(candidate.tasks) == set(tracker.tasks) | {ident} and
-            not candidate.tasks[ident].gate and candidate.tasks[ident].disposition == 'unplanned',
-            'unplanned capture must add exactly one non-gate definition')
+            not candidate.tasks[ident].gate and disposition in ('unplanned', 'rejected') and candidate.tasks[ident].disposition == disposition,
+            'off-plan capture must add exactly one non-gate definition')
     from .disposition_transitions import _execution_invariants
     _execution_invariants(candidate)
     return candidate
 
 
-def _request(ident, reason, include_optional):
+def _request(ident, reason, include_optional, disposition='unplanned'):
     from .disposition_transitions import ACTIONS, normalize_reason
-    return dict(targets=[ident], disposition='unplanned', reason=normalize_reason(reason),
+    return dict(targets=[ident], disposition=disposition, reason=normalize_reason(reason, required=disposition == 'rejected'),
                 actions={key: [] for key in ACTIONS}, placement={}, amend_reason=False,
                 request_id=None, include_optional=include_optional)
 
@@ -54,7 +54,7 @@ def _rebuild_candidate(tracker, ident, creation, reason):
         tracker, ident, **deepcopy(creation), source=None, in_sequence=None, group=None,
         expected_revision=None, _model_input=None, reason=reason)
     require(actual == ident and candidate.creation_arguments == creation,
-            'unplanned creation differs from canonical add semantics')
+            'off-plan creation differs from canonical add semantics')
     return candidate
 
 
@@ -68,7 +68,7 @@ def _edits(before, after):
         end += 1
     old = before[start:len(before) - end] if end else before[start:]
     new = after[start:len(after) - end] if end else after[start:]
-    require(old != new, 'unplanned creation must change the catalogue')
+    require(old != new, 'off-plan creation must change the catalogue')
     return [dict(start=start, before=old, after=new)]
 
 
@@ -77,7 +77,7 @@ def _build(tracker, files, candidate, ident, creation, reason, *, identity=None)
     from .disposition_transitions import ACTIONS, _task_context
     journal = validate_journal(tracker, files[tracker.config.done])
     state = upgrade(tracker, journal)
-    request = _request(ident, reason, tracker.include_optional)
+    request = _request(ident, reason, tracker.include_optional, creation['disposition'])
     identity = identity or dict(operation_id=uuid.uuid4().hex,
                                 recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),
                                 head=tracker.head)
@@ -89,7 +89,7 @@ def _build(tracker, files, candidate, ident, creation, reason, *, identity=None)
                          if tracker.config.raw is not None else None,
                          policy=tracker.optional_policy))
     event = dict(operation='planning', kind='creation', **identity, request_id=None,
-                 targets=[ident], changes={ident: dict(before=None, after='unplanned', changed=True)},
+                 targets=[ident], changes={ident: dict(before=None, after=creation['disposition'], changed=True)},
                  reason=request['reason'], actions=dict(requested=deepcopy(request['actions']),
                      effects={key: {} for key in ACTIONS}), placement={},
                  cycle_context={ident: dict(completion_count=0, cycles=[], lifecycle_count=0, complete=False)},
@@ -117,7 +117,7 @@ def describe_creation(tracker, files, candidate, ident, *, reason=None):
     creation = candidate.creation_arguments
     rebuilt = _rebuild_candidate(tracker, ident, creation, reason)
     require(rebuilt.catalogue_text == candidate.catalogue_text and candidate.state == tracker.state,
-            'unplanned creation proposal changed before preview', code='conflict')
+            'off-plan creation proposal changed before preview', code='conflict')
     result = describe(tracker, candidate,
                       [(candidate.config.tasks, candidate.catalogue_text),
                        (candidate.config.todo, candidate.markdown())], operation='add', tasks=[ident])
@@ -125,7 +125,7 @@ def describe_creation(tracker, files, candidate, ident, *, reason=None):
     if not any(row['path'] == state_path for row in result['files']):
         result['files'].insert(1, dict(path=state_path, changed=True))
     result.update(candidate_id=ident, completion_evidence=False,
-                  planning=dict(kind='creation', before=None, after='unplanned',
+                  planning=dict(kind='creation', before=None, after=creation['disposition'],
                                 reason=normalize_reason(reason), operation_id=None,
                                 recorded_at=None, head=None, completion_evidence=False))
     return result
@@ -137,7 +137,7 @@ def publish_creation(tracker, files, candidate, ident, *, reason=None, _model_re
     creation = deepcopy(candidate.creation_arguments)
     rebuilt = _rebuild_candidate(tracker, ident, creation, reason)
     require(rebuilt.catalogue_text == candidate.catalogue_text and candidate.state == tracker.state,
-            'unplanned creation proposal changed before publication', code='conflict',
+            'off-plan creation proposal changed before publication', code='conflict',
             details={'publication': 'not-started'})
     updated, event = _build(tracker, files, candidate, ident, creation, reason)
     state = upgrade(tracker, validate_journal(tracker, files[tracker.config.done]))
@@ -179,7 +179,7 @@ def recover_creation(root, *, requested=None, count=None, include_optional=False
                         include_optional=include_optional, _allow_pending_planning=True)
     receipt = state.get('pending_planning')
     require(receipt is not None and receipt['schema'] == 2,
-            'no pending native unplanned creation', code='recovery_pending')
+            'no pending native off-plan creation', code='recovery_pending')
     request, event = receipt['request'], receipt['event']
     require(requested is None or requested == request,
             'another planning request is pending; run sync', code='recovery_pending')
@@ -193,7 +193,7 @@ def recover_creation(root, *, requested=None, count=None, include_optional=False
     before_text = (_apply(published.catalogue_text, receipt['edits'], reverse=True)
                    if actual == receipt['after_tasks'] else published.catalogue_text)
     require(digest(before_text.encode('utf-8')) == receipt['before']['tasks'],
-            'cannot reconstruct unplanned creation input')
+            'cannot reconstruct off-plan creation input')
     plain = deepcopy(state)
     plain['pending_planning'] = None
     require(state_digest(plain) == receipt['state_sha256'], 'creation state input changed', code='conflict')

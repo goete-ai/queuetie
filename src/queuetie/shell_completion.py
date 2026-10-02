@@ -98,7 +98,7 @@ def suggest(words):
                          'model_provider','model_spec','model_spec_file','model_validation','clear_model','has_model',
                          'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label','aliases'}
             if command == 'add':
-                forbidden.update({'reason', 'reason_file'})
+                forbidden.update({'reason', 'reason_file', 'reason_editor'})
             if command == 'done':
                 forbidden.discard('include_optional')
             names = [n for n in names if options[n].dest not in forbidden]
@@ -109,16 +109,16 @@ def suggest(words):
         if values.get('resolve_model'):
             names = [n for n in names if options[n].dest not in {'id', 'clear', 'resolve_model'}]
         if command == 'add':
-            if values.get('disposition') == 'unplanned':
+            if values.get('disposition') in ('unplanned', 'rejected'):
                 names = [n for n in names if options[n].dest != 'in_sequence']
             elif values.get('disposition') == 'planned':
-                names = [n for n in names if options[n].dest not in {'reason', 'reason_file'}]
+                names = [n for n in names if options[n].dest not in {'reason', 'reason_file', 'reason_editor'}]
             if values.get('reason') is not None:
-                names = [n for n in names if options[n].dest != 'reason_file']
+                names = [n for n in names if options[n].dest not in {'reason_file', 'reason_editor'}]
             if values.get('reason_file') is not None:
-                names = [n for n in names if options[n].dest != 'reason']
+                names = [n for n in names if options[n].dest not in {'reason', 'reason_editor'}]
         if command == 'disposition':
-            if values.get('to') == 'unplanned':
+            if values.get('to') in ('unplanned', 'rejected'):
                 names = [n for n in names if options[n].dest not in
                          {'group_only', 'in_sequence', 'at_start', 'at_end', 'before_item', 'after_item'}]
             if values.get('group_only'):
@@ -131,9 +131,15 @@ def suggest(words):
                 names = [n for n in names if options[n].dest not in
                          {'at_start', 'at_end', 'before_item', 'after_item'} - chosen]
             if values.get('reason') is not None:
-                names = [n for n in names if options[n].dest != 'reason_file']
+                names = [n for n in names if options[n].dest not in {'reason_file', 'reason_editor'}]
             if values.get('reason_file') is not None:
-                names = [n for n in names if options[n].dest != 'reason']
+                names = [n for n in names if options[n].dest not in {'reason', 'reason_editor'}]
+        if command in {'add', 'disposition'}:
+            destination = values.get('disposition' if command == 'add' else 'to')
+            if destination in ('planned', 'unplanned') or values.get('dry_run') or values.get('editor'):
+                names = [n for n in names if options[n].dest != 'reason_editor']
+            if values.get('reason_editor'):
+                names = [n for n in names if options[n].dest not in {'reason', 'reason_file', 'editor', 'dry_run'}]
         if command == 'move':
             if values.get('request_file') is not None:
                 names = [n for n in names if options[n].dest in {'help', 'root', 'json', 'dry_run', 'expected_revision'}]
@@ -197,7 +203,7 @@ def suggest(words):
         return [prefix+c for c in candidates if c.startswith(current)]
     if command == 'add' and expected is not None and expected.dest in {'disposition', 'reason', 'reason_file'} and values.get('sequence'):
         return []
-    if command == 'add' and expected is not None and expected.dest == 'in_sequence' and values.get('disposition') == 'unplanned':
+    if command == 'add' and expected is not None and expected.dest == 'in_sequence' and values.get('disposition') in ('unplanned', 'rejected'):
         return []
     if expected is not None and expected.choices:
         candidates = list(expected.choices)
@@ -210,7 +216,9 @@ def suggest(words):
             if values.get('in_sequence') is not None or positional and positional[0].startswith('G'):
                 candidates = ['planned']
             if values.get('reason') is not None or values.get('reason_file') is not None:
-                candidates = [c for c in candidates if c == 'unplanned']
+                candidates = [c for c in candidates if c in ('unplanned', 'rejected')]
+            if values.get('reason_editor'):
+                candidates = [c for c in candidates if c == 'rejected']
     elif command is None and expected is None:
         candidates = list(COMMANDS)
     else:
@@ -286,7 +294,7 @@ def _commitment_candidates(values, positional, expected):
                   'clear_selection', 'cancel_deferrals', 'detach', 'acknowledge_gates', 'reopen'}
     if dest not in identities or dest == 'task' and positional:
         return []
-    if values.get('to') == 'unplanned' and dest in {'in_sequence', 'before_item', 'after_item'}:
+    if values.get('to') in ('unplanned', 'rejected') and dest in {'in_sequence', 'before_item', 'after_item'}:
         return []
     root = Path(values['root']) if values.get('root') is not None else discover_root()
     tracker = Tracker(root)
@@ -297,7 +305,7 @@ def _commitment_candidates(values, positional, expected):
     if dest == 'in_sequence':
         return list(tracker.sequences)
     if dest in {'task', 'also'}:
-        candidates = [i for i, task in tracker.tasks.items() if not task.gate and task.disposition != 'rejected' and i not in excluded]
+        candidates = [i for i, task in tracker.tasks.items() if not task.gate and (task.disposition != 'rejected' or values.get('to') in (None, 'rejected')) and i not in excluded]
     elif dest in {'before_item', 'after_item'}:
         seq = tracker.sequences.get(values.get('in_sequence'))
         candidates = [i for i in seq.items if i not in excluded] if seq else []

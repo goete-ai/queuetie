@@ -248,7 +248,8 @@ class UnplannedCommitmentCLITests(CommitmentCase):
             extra = ['--group-only'] if target == 'planned' else []
             error = self.refused('idea','--to',target,'--reason','Would reconsider',*extra)
             self.assertEqual(error['details']['reason'],'reconsideration_required')
-        self.refused('idea','--to','rejected','--reason','Separate workflow',code='invalid_arguments')
+        # 27.01 exposes rejection, but a changed reason still requires named consent.
+        self.refused('idea','--to','rejected','--reason','Separate workflow',code='conflict')
         self.strict()
 
     def test_rejected_prerequisite_is_not_satisfied_or_silently_reconsidered(self):

@@ -2668,7 +2668,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-27-01"></a>
 
-- [ ] **27.01 — Reject features with explicit reasons and no implementation commitment**
+- [x] **27.01 — Reject features with explicit reasons and no implementation commitment**
 
 <!-- task: {"requires": ["G26.1"], "after": [], "priority": 100, "unit": null} -->
 

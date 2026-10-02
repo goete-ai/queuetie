@@ -9,10 +9,10 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 33.
+**Remaining required tasks:** 32.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 159 planned; 0 unplanned; 0 rejected.
-**Planned pending tasks:** 33.
+**Planned pending tasks:** 32.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
@@ -223,9 +223,8 @@ No remaining items.
 
 ### rejected-items — Rejection decisions and reversible reconsideration
 
-0/6 complete.
+1/6 complete.
 
-- [27.01](TASKS.md#todo-27-01) — Reject features with explicit reasons and no implementation commitment
 - [27.02](TASKS.md#todo-27-02) — Reconsider rejected items into unplanned or explicitly planned work
 - [27.03](TASKS.md#todo-27-03) — Expose rejected decisions and reasons as a separate searchable register
 - [27.04](TASKS.md#todo-27-04) — Integrate rejected decisions with archives comparisons edits and recovery

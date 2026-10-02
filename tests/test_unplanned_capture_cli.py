@@ -316,7 +316,7 @@ class UnplannedCaptureEditorTests(CaptureCase):
 class UnplannedCaptureCompletionTests(CaptureCase):
     def test_task_capture_help_and_static_completion_do_not_load_a_project_or_provider(self):
         with forbid_providers(), mock.patch('queuetie.shell_completion.Tracker', side_effect=AssertionError('project read')):
-            self.assertEqual(suggest(['add', '--disposition', '']), ['planned', 'unplanned'])
+            self.assertEqual(suggest(['add', '--disposition', '']), ['planned', 'unplanned', 'rejected'])
             self.assertEqual(suggest(['add', '--disposition=u']), ['--disposition=unplanned'])
             self.assertEqual(suggest(['status', '--disposition', 'r']), ['rejected'])
             self.assertEqual(suggest(['edit', '--dispo']), [])
@@ -327,8 +327,8 @@ class UnplannedCaptureCompletionTests(CaptureCase):
             self.assertEqual(suggest(['add', '--disposition', 'unplanned', '--in-sequence', '']), [])
             self.assertEqual(suggest(['add', '--in-sequence', 'delivery', '--disposition', '']), ['planned'])
             self.assertEqual(suggest(['add', 'G01.1', '--disposition', '']), ['planned'])
-            self.assertEqual(suggest(['add', '--reason', 'Review', '--disposition', '']), ['unplanned'])
-            self.assertEqual(suggest(['add', '--reason-file', '-', '--disposition', '']), ['unplanned'])
+            self.assertEqual(suggest(['add', '--reason', 'Review', '--disposition', '']), ['unplanned', 'rejected'])
+            self.assertEqual(suggest(['add', '--reason-file', '-', '--disposition', '']), ['unplanned', 'rejected'])
             self.assertEqual(suggest(['add', '--disposition', 'planned', '--rea']), [])
             self.assertEqual(suggest(['add', '--reason', 'Captured', '--reason-f']), [])
             self.assertEqual(suggest(['add', '--reason-file', 'capture.md', '--reason']), ['--reason-file'])

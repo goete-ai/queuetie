@@ -113,3 +113,6 @@ controls for provider-free task operations, not provider compatibility results.
 Digests bind recorded generations, not cryptographic authorship; a party able to
 rewrite both source and all evidence is outside this integrity model. Publication
 is recoverable multi-file publication, not filesystem-wide atomic rollback.
+
+Later [27.01 rejection authoring](REJECTED-AUTHORING.md) does not broaden this
+historical gate: its source changes and qualification have separate ownership.

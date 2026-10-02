@@ -4,8 +4,8 @@
 result. It exposes the shared planning proposal and recoverable writer; there
 is no second state machine, direct metadata patch, or synthetic DONE entry.
 `plan` remains a read-only forecast. Direct capture belongs to
-[26.01](UNPLANNED-CAPTURE.md); public rejection and reconsideration of rejected
-identities remain sequence 27. The package version remains 0.20.1.
+[26.01](UNPLANNED-CAPTURE.md); [27.01](REJECTED-AUTHORING.md) adds public
+rejection, while reconsideration of rejected identities remains 27.02. The package version remains 0.20.1.
 
 ## Withdrawal and fresh commitment
 
@@ -168,4 +168,5 @@ Then run the entire maintained suite. Native completion and actual execution
 receipts live under `verification/task-26.02/`. Those historical records qualify
 26.02 only. Later review, lifecycle and connected qualification are implemented by
 26.03–26.05; [G26.1](UNPLANNED-ACCEPTANCE.md) binds acceptance of the entire sequence.
-Public rejection/reconsideration and unexecuted platform gates remain separate.
+Rejection is qualified separately by [27.01](REJECTED-AUTHORING.md); public
+reconsideration and unexecuted platform gates remain separate.
