@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "review_revision": "grok-capabilities-2026-10-04.1",
+  "sources": [
+    {
+      "id": "xai-reasoning",
+      "requested_url": "https://docs.x.ai/developers/model-capabilities/text/reasoning",
+      "resolved_url": "https://docs.x.ai/developers/model-capabilities/text/reasoning",
+      "retrieved_on_utc": "2026-10-04",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; this is a dated local review, not a vendor release.",
+      "page_last_updated": "2026-09-29",
+      "section": "The reasoning_effort parameter; Effort levels; Setting reasoning effort; Summary table",
+      "facts": [
+        "Grok 4.7 and 4.6 document low, medium, high and xhigh; Grok 4.5 documents low, medium and high. Their documented omission default is high; reasoning cannot be disabled.",
+        "The guide says Grok 4.5 coerces xhigh to high. This contract rejects that request rather than presenting changed effort as satisfied.",
+        "Examples distinguish xAI SDK reasoning_effort from Responses API reasoning.effort. The multi-agent row assigns a different meaning to effort.",
+        "The guide excludes presencePenalty, frequencyPenalty and stop for reasoning models."
+      ],
+      "uncertainties": [
+        "These mutable statements are model-level knowledge, not a promise for every transport, alias target or account.",
+        "No historical Grok 3 Mini effort table is inferred from current documentation."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, model listing or authenticated request."
+    },
+    {
+      "id": "xai-models",
+      "requested_url": "https://docs.x.ai/developers/models",
+      "resolved_url": "https://docs.x.ai/developers/models",
+      "retrieved_on_utc": "2026-10-04",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; this is a dated local review, not a vendor release.",
+      "page_last_updated": "2026-09-21",
+      "section": "Additional Information Regarding Models; Model Aliases",
+      "facts": [
+        "The overview distinguishes moving undated/latest aliases from dated releases; an offline name is not an immutable service identity.",
+        "It says logprobs and top_logprobs are unsupported and silently ignored on Grok 4.20 and newer. This grammar excludes them instead of accepting an ignored request."
+      ],
+      "uncertainties": [
+        "Generic naming conventions do not establish every constructed alias as a currently available identifier.",
+        "Exact matching is a local policy; capabilities are never inherited through prefixes or date-like suffixes."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, model listing or authenticated request."
+    },
+    {
+      "id": "xai-grok-4-7",
+      "requested_url": "https://docs.x.ai/developers/models/grok-4.7",
+      "resolved_url": "https://docs.x.ai/developers/models/grok-4.7",
+      "retrieved_on_utc": "2026-10-04",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; this is a dated local review, not a vendor release.",
+      "page_last_updated": null,
+      "section": "Details / Reasoning efforts",
+      "facts": [
+        "The model detail page lists grok-4.7 with low, medium, high and xhigh effort, default high."
+      ],
+      "uncertainties": [
+        "The page does not pin an immutable deployment revision or prove account access."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, model listing or authenticated request."
+    },
+    {
+      "id": "xai-multi-agent",
+      "requested_url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+      "resolved_url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+      "retrieved_on_utc": "2026-10-04",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; this is a dated local review, not a vendor release.",
+      "page_last_updated": "2026-09-29",
+      "section": "Getting Started; Configuration; Limitations",
+      "facts": [
+        "The documented identifier is grok-4.20-multi-agent. Responses reasoning.effort low/medium corresponds to four agents and high/xhigh to sixteen.",
+        "The xAI SDK uses agent_count for this choice; this is not single-model reasoning depth.",
+        "The limitations exclude Chat Completions and max_tokens."
+      ],
+      "uncertainties": [
+        "The feature is beta. No omission default is pinned here.",
+        "The max_tokens exclusion does not establish the differently named max_output_tokens control. Its per-model semantics remain unverified."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, model listing or authenticated request."
+    },
+    {
+      "id": "xai-comparison",
+      "requested_url": "https://docs.x.ai/developers/model-capabilities/text/comparison",
+      "resolved_url": "https://docs.x.ai/developers/model-capabilities/text/comparison",
+      "retrieved_on_utc": "2026-10-04",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; this is a dated local review, not a vendor release.",
+      "page_last_updated": "2026-09-29",
+      "section": "Comparison; Key API Changes / Parameter Mapping",
+      "facts": [
+        "Responses and legacy Chat Completions are different surfaces, including input/messages and max_output_tokens/max_tokens spellings.",
+        "Responses supports encrypted reasoning and server-side tools; Chat Completions has different response and conversation handling."
+      ],
+      "uncertainties": [
+        "A generic migration table does not prove that a particular model implements every field or token limit.",
+        "The optional effort fields in the retrieved Chat Completions reference were not exposed; this review does not assert per-model Chat effort support."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, model listing or authenticated request."
+    },
+    {
+      "id": "xai-retirement",
+      "requested_url": "https://docs.x.ai/developers/migration/may-15-retirement",
+      "resolved_url": "https://docs.x.ai/developers/migration/may-15-retirement",
+      "retrieved_on_utc": "2026-10-04",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; this is a dated local review, not a vendor release.",
+      "page_last_updated": "2026-09-02",
+      "section": "Retirement list; How the redirects work; Recommended Replacements; Code workloads",
+      "facts": [
+        "The retirement guide includes grok-3, grok-4-0709 and grok-code-fast-1 among slugs subject to redirects.",
+        "The introduction broadly describes grok-4.3 redirects, whereas the code-workload section and table name grok-build-0.1 for grok-code-fast-1."
+      ],
+      "uncertainties": [
+        "The conflicting blanket and code-specific redirect descriptions are retained as uncertainty, not resolved into a fixture target.",
+        "No alias is expanded, and neither historical restrictions nor replacement controls are assigned to these symbolic requests."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, model listing or authenticated request."
+    },
+    {
+      "id": "xai-responses-reference",
+      "requested_url": "https://docs.x.ai/developers/rest-api-reference/inference/responses",
+      "resolved_url": "https://docs.x.ai/developers/rest-api-reference/inference/responses",
+      "retrieved_on_utc": "2026-10-04",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; this is a dated local review, not a vendor release.",
+      "page_last_updated": "2026-09-14",
+      "section": "Create new response; response-field descriptions",
+      "facts": [
+        "The reference explicitly labels presence_penalty and frequency_penalty unsupported in Responses even though compatibility fields appear in response objects."
+      ],
+      "uncertainties": [
+        "Response examples and compatibility fields are not evidence that the same request controls work.",
+        "Optional request fields were collapsed in the retrieved representation. Numeric model limits are therefore not pinned."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, model listing or authenticated request."
+    },
+    {
+      "id": "xai-chat-reference",
+      "requested_url": "https://docs.x.ai/developers/rest-api-reference/inference/chat-completions",
+      "resolved_url": "https://docs.x.ai/developers/rest-api-reference/inference/chat-completions",
+      "retrieved_on_utc": "2026-10-04",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; this is a dated local review, not a vendor release.",
+      "page_last_updated": "2026-09-14",
+      "section": "Create a chat completion",
+      "facts": [
+        "The REST reference describes the separate Chat Completions endpoint."
+      ],
+      "uncertainties": [
+        "The retrieved text did not expose a reasoning_effort entry. Absence from this representation is not evidence of universal service rejection."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, model listing or authenticated request."
+    }
+  ],
+  "limitations": [
+    "Knowledge is bounded, exact-name and offline; no current availability, alias target, account access or execution is established.",
+    "Source pages are mutable. Updating this review requires a new capability revision and deliberate fixture review.",
+    "Token ranges in the grammar are local integer bounds, not service/model limits.",
+    "Malformed grammar and configuration expectations are project-owned policy, not claims about xAI error behavior."
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "owner_task": "19.01",
+  "provider_id": "grok",
+  "provider_api_version": 1,
+  "grammar_version": 1,
+  "fixture_schema": "queuetie.grok.fixtures.v1",
+  "description_schema": "queuetie.grok.model.v1",
+  "capability_revision": "grok-capabilities-2026-10-04.1",
+  "runtime_provider_implemented_by": "19.02",
+  "installed_workflows_owned_by": "19.03",
+  "raw_max_utf8_bytes": 16384,
+  "model_max_ascii_bytes": 256,
+  "model_pattern": "[A-Za-z0-9][A-Za-z0-9._-]*",
+  "outer_whitespace": " \t\r\n",
+  "json_max_depth": 16,
+  "optional_keys": [
+    "surface",
+    "reasoning_effort",
+    "max_output_tokens",
+    "max_tokens"
+  ],
+  "surfaces": [
+    "responses",
+    "chat-completions"
+  ],
+  "effort_values": [
+    "none",
+    "low",
+    "medium",
+    "high",
+    "xhigh"
+  ],
+  "token_minimum": 1,
+  "token_maximum": 2147483647,
+  "unknown_model_policy_default": "warn",
+  "model_error_codes": [
+    "grok.spec_type",
+    "grok.spec_unicode",
+    "grok.spec_too_large",
+    "grok.spec_blank",
+    "grok.invalid_json",
+    "grok.object_required",
+    "grok.duplicate_option",
+    "grok.missing_model",
+    "grok.unknown_option",
+    "grok.option_type",
+    "grok.model_identifier",
+    "grok.surface_value",
+    "grok.effort_value",
+    "grok.token_range",
+    "grok.surface_required",
+    "grok.wrong_surface_option",
+    "grok.unknown_model",
+    "grok.unsupported_surface",
+    "grok.unsupported_effort"
+  ],
+  "config_error_codes": [
+    "grok.config_type",
+    "grok.unknown_config",
+    "grok.config_value"
+  ],
+  "warning_codes": [
+    "grok.symbolic_model",
+    "grok.unknown_model",
+    "grok.unverified_capabilities"
+  ]
+}

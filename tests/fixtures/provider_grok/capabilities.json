@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "revision": "grok-capabilities-2026-10-04.1",
+  "match_policy": "exact-case-sensitive-identifier-only",
+  "alias_resolution": "none",
+  "model_pin_scope": "reviewed-name-not-immutable-service-target",
+  "models": {
+    "grok-4.7": {
+      "identity_kind": "documented-name",
+      "symbolic": false,
+      "surfaces": {
+        "responses": true,
+        "chat-completions": null
+      },
+      "surface_source": "xai-reasoning",
+      "effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "effort_source": "xai-reasoning",
+      "effort_semantics": "reasoning-depth",
+      "documented_defaults": {
+        "reasoning_effort": {
+          "value": "high",
+          "scope": "xai-reasoning-guide",
+          "source": "xai-reasoning"
+        }
+      },
+      "source_ids": [
+        "xai-reasoning",
+        "xai-models",
+        "xai-grok-4-7"
+      ]
+    },
+    "grok-4.6": {
+      "identity_kind": "documented-name",
+      "symbolic": false,
+      "surfaces": {
+        "responses": true,
+        "chat-completions": null
+      },
+      "surface_source": "xai-reasoning",
+      "effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "effort_source": "xai-reasoning",
+      "effort_semantics": "reasoning-depth",
+      "documented_defaults": {
+        "reasoning_effort": {
+          "value": "high",
+          "scope": "xai-reasoning-guide",
+          "source": "xai-reasoning"
+        }
+      },
+      "source_ids": [
+        "xai-reasoning",
+        "xai-models"
+      ]
+    },
+    "grok-4.5": {
+      "identity_kind": "documented-name",
+      "symbolic": false,
+      "surfaces": {
+        "responses": true,
+        "chat-completions": null
+      },
+      "surface_source": "xai-reasoning",
+      "effort_values": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "effort_source": "xai-reasoning",
+      "effort_semantics": "reasoning-depth",
+      "documented_defaults": {
+        "reasoning_effort": {
+          "value": "high",
+          "scope": "xai-reasoning-guide",
+          "source": "xai-reasoning"
+        }
+      },
+      "source_ids": [
+        "xai-reasoning",
+        "xai-models"
+      ]
+    },
+    "grok-4.20-multi-agent": {
+      "identity_kind": "documented-name",
+      "symbolic": false,
+      "surfaces": {
+        "responses": true,
+        "chat-completions": false
+      },
+      "surface_source": "xai-multi-agent",
+      "effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "effort_source": "xai-multi-agent",
+      "effort_semantics": "agent-count",
+      "documented_defaults": {},
+      "source_ids": [
+        "xai-reasoning",
+        "xai-multi-agent",
+        "xai-models"
+      ]
+    },
+    "grok-3": {
+      "identity_kind": "redirect-alias",
+      "symbolic": true,
+      "surfaces": {
+        "responses": null,
+        "chat-completions": null
+      },
+      "surface_source": null,
+      "effort_values": null,
+      "effort_source": null,
+      "effort_semantics": "unverified",
+      "documented_defaults": {},
+      "source_ids": [
+        "xai-retirement"
+      ]
+    },
+    "grok-4-0709": {
+      "identity_kind": "redirect-alias",
+      "symbolic": true,
+      "surfaces": {
+        "responses": null,
+        "chat-completions": null
+      },
+      "surface_source": null,
+      "effort_values": null,
+      "effort_source": null,
+      "effort_semantics": "unverified",
+      "documented_defaults": {},
+      "source_ids": [
+        "xai-retirement"
+      ]
+    },
+    "grok-code-fast-1": {
+      "identity_kind": "redirect-alias",
+      "symbolic": true,
+      "surfaces": {
+        "responses": null,
+        "chat-completions": null
+      },
+      "surface_source": null,
+      "effort_values": null,
+      "effort_source": null,
+      "effort_semantics": "unverified",
+      "documented_defaults": {},
+      "source_ids": [
+        "xai-retirement"
+      ]
+    }
+  },
+  "excluded_controls": [
+    {
+      "keys": [
+        "presence_penalty",
+        "frequency_penalty",
+        "stop",
+        "presencePenalty",
+        "frequencyPenalty"
+      ],
+      "source_ids": [
+        "xai-reasoning",
+        "xai-responses-reference"
+      ],
+      "rule": "Excluded from v1 for every model; never silently dropped. This uniform grammar restriction is not a claim of uniform service rejection."
+    },
+    {
+      "keys": [
+        "logprobs",
+        "top_logprobs"
+      ],
+      "source_ids": [
+        "xai-models"
+      ],
+      "rule": "Excluded from v1 for every model, including false/zero requests; never accepted just because a service may ignore them."
+    },
+    {
+      "keys": [
+        "reasoning",
+        "effort",
+        "reasoningEffort",
+        "agent_count",
+        "thinking",
+        "temperature",
+        "top_p",
+        "max_completion_tokens",
+        "tools",
+        "messages",
+        "input",
+        "api_key",
+        "base_url"
+      ],
+      "source_ids": [],
+      "rule": "Not part of this bounded plugin-owned request grammar; no claim of universal vendor rejection."
+    }
+  ]
+}

@@ -572,7 +572,7 @@
     },
     {
       "task": "G26.1",
-      "reason": "Audit completed 26.01\u201326.05 contracts and runtime evidence; add precise acceptance checks; qualify all tests before closing only G26.1.",
+      "reason": "Audit completed 26.01–26.05 contracts and runtime evidence; add precise acceptance checks; qualify all tests before closing only G26.1.",
       "at_commit": null
     },
     {
@@ -594,6 +594,11 @@
       "task": "G18.1",
       "reason": "",
       "at_commit": "ae6e96b0847fae570e5f267cdb5473cde08fd42e"
+    },
+    {
+      "task": "19.01",
+      "reason": "",
+      "at_commit": "8b5a9e135b33108284995c2081ffe81e4e239053"
     },
     {
       "task": "27.01",
@@ -1653,6 +1658,14 @@
         "recorded_at": "2026-09-29T07:48:39+00:00",
         "head": null
       }
+    ],
+    "19.01": [
+      {
+        "cycle": "a932535781b34c178a865fdfc02b85a7",
+        "digest": "349f7c5f1624731ca1482d079bffeb603684c0a7df2b4890d50f30cc5553aa4b",
+        "recorded_at": "2026-10-04T04:06:43+00:00",
+        "head": "5278e1fb84ec6f31aa4f097f80f41207eea4adea"
+      }
     ]
   },
   "pending_completion": null,
@@ -2541,7 +2554,7 @@
     {
       "operation_id": "07d5678274354c99a06f7c969b28c857",
       "task": "24.06",
-      "message": "Started 24.06 from the checksum-verified 24.05 ZIP. Qualifying the 24.01\u201324.05 contracts against real fixtures and passing cases, one integrated mixed-disposition scenario, source/wrapper/installed workflows, full regression and fresh-extraction checks. G24.1 and later public authoring remain separately tracked.\n",
+      "message": "Started 24.06 from the checksum-verified 24.05 ZIP. Qualifying the 24.01–24.05 contracts against real fixtures and passing cases, one integrated mixed-disposition scenario, source/wrapper/installed workflows, full regression and fresh-extraction checks. G24.1 and later public authoring remain separately tracked.\n",
       "digest": "19d3bf940b9b7103122c7223a7973c8f4b615ca34cfc4ffb112e27a8af4fdfea",
       "request_id": null,
       "recorded_at": "2026-09-27T09:08:30+00:00",
@@ -2553,7 +2566,7 @@
     {
       "operation_id": "e7c9c83bb2ed4ad2b5c8ae8a89a0d618",
       "task": "G24.1",
-      "message": "Started G24.1 from the checksum-verified 24.06 ZIP. Reviewing acceptance and regression ownership for 24.01\u201324.06, running every runnable regression and the integrated source/wrapper/installed checks, then verifying native gate closure and exact ZIP extraction. Later public planning workflows and unavailable platform gates remain separately tracked.\n",
+      "message": "Started G24.1 from the checksum-verified 24.06 ZIP. Reviewing acceptance and regression ownership for 24.01–24.06, running every runnable regression and the integrated source/wrapper/installed checks, then verifying native gate closure and exact ZIP extraction. Later public planning workflows and unavailable platform gates remain separately tracked.\n",
       "digest": "f95b1c96bbeabdaca6096fc7d4d09141416146080778144902d950eae8107944",
       "request_id": null,
       "recorded_at": "2026-09-27T17:41:50+00:00",
@@ -2565,7 +2578,7 @@
     {
       "operation_id": "e4d1efa3e440401fb1127cd39d779358",
       "task": "25.01",
-      "message": "Started 25.01 from the checksum-verified G24.1 bundle. Defining explicit transfer source, destination and position, ordered batches, no-ops/retries/revisions, gate obligations and associated lifecycle actions with independent executable contract fixtures. Later runtime/public transfer work remains25.02\u201325.06; all existing tests and history are retained.\n",
+      "message": "Started 25.01 from the checksum-verified G24.1 bundle. Defining explicit transfer source, destination and position, ordered batches, no-ops/retries/revisions, gate obligations and associated lifecycle actions with independent executable contract fixtures. Later runtime/public transfer work remains25.02–25.06; all existing tests and history are retained.\n",
       "digest": "38a0d9d3e81058519d3c9f5b021eea4b4fb7273b204334d1819179b6306ec0fc",
       "request_id": null,
       "recorded_at": "2026-09-27T18:33:00+00:00",
@@ -2745,7 +2758,7 @@
     {
       "operation_id": "012a7a3614f04f4db9b6f41a61d3e3b8",
       "task": "25.06",
-      "message": "Qualification in progress. Auditing the 25.01\u201325.05 contracts and preserving prior completion evidence. Adding a connected mixed-state real CLI workflow for source/wrapper/installed distribution and independently reviewing fault/concurrency coverage. The complete inherited-plus-new test inventory and exact outcomes will be retained before this task is marked done again.\n",
+      "message": "Qualification in progress. Auditing the 25.01–25.05 contracts and preserving prior completion evidence. Adding a connected mixed-state real CLI workflow for source/wrapper/installed distribution and independently reviewing fault/concurrency coverage. The complete inherited-plus-new test inventory and exact outcomes will be retained before this task is marked done again.\n",
       "digest": "480b234ef6c415896718cc387ecde2987f1d873d0d6d5b9def68855891ae975e",
       "request_id": null,
       "recorded_at": "2026-09-28T15:30:44+00:00",
