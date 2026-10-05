@@ -7,7 +7,9 @@ schema, a dated capability review, literal positive/negative fixtures and a
 **test-only executable specification**. It does not install a provider or claim
 that a Kimi request has executed. The public provider implementation and worker
 qualification belong to **20.02**; source/wrapper/installed workflows belong to
-**20.03**. G20.1 and unrelated provider/platform/release gates remain separate.
+**20.03**; see the [bundled runtime](PROVIDER-KIMI.md) and
+[installation workflow guide](PROVIDER-KIMI-WORKFLOWS.md) for those layers.
+G20.1 and unrelated provider/platform/release gates remain separate.
 
 The design follows [native model overrides and provider plugins](MODEL-OVERRIDES-PLAN.md).
 Core storage still treats `{provider, spec}` as opaque native input. The exact
@@ -19,8 +21,8 @@ Contract resources live in [`tests/fixtures/provider_kimi`](../tests/fixtures/pr
 and `cases.json`. The interpreter is
 [`tests/kimi_grammar_contract.py`](../tests/kimi_grammar_contract.py), not
 `src/queuetie/provider_plugins/kimi.py`. It has no plugin export. The literal
-corpus must later be replayed independently against the actual public plugin;
-the reference is not a substitute for that implementation.
+corpus is independently replayed against the actual public plugin by the runtime
+and workflow suites; the reference is not a substitute for that implementation.
 
 ## Versions and evidence boundaries
 
@@ -303,8 +305,9 @@ URL or any other endpoint.
 The reference raises `ContractViolation` with `kind` `model_spec` or
 `provider_config` and a stable `kimi.*` code. It does not return a partial success
 description on rejection. These kinds map to the public SDK's
-`InvalidModelSpecError` and `InvalidProviderConfigError` in the later runtime
-implementation; malformed configuration must not be reported as an invalid model.
+`InvalidModelSpecError` and `InvalidProviderConfigError` in the
+[runtime implementation](PROVIDER-KIMI.md); malformed configuration must not be
+reported as an invalid model.
 
 Error precedence is deterministic: configuration; raw type/Unicode/size/blank;
 JSON selection/depth/parsing (including duplicates); required model then unknown
@@ -371,9 +374,13 @@ storage, SDK success/error envelopes, table provenance, parser limits and
 no-ambient-I/O behavior. File/environment/credential/network/subprocess access is
 denied during full corpus interpretation after fixture loading. These checks
 are runnable offline. SDK boundary exercise is not a discovery or worker test.
-The selected task does not require service inference, account authorization,
-installed Kimi runtime qualification or the later sequence gate's integrated
-checks. No such evidence is claimed.
+This section records the **20.01 grammar verification scope**. Those checks do
+not supply service inference, account authorization, installed Kimi runtime
+qualification or the later sequence gate's integrated evidence. The
+[20.02 runtime guide](PROVIDER-KIMI.md) and
+[20.03 workflow guide](PROVIDER-KIMI-WORKFLOWS.md) document the separate public
+plugin and source/wrapper/installed checks. All three layers retain the offline
+boundary; G20.1 has its own acceptance scope.
 
 A future knowledge update must re-review primary sources, preserve unresolved
 conflicts honestly, bump the capability revision and deliberately review changed

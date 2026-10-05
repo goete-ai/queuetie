@@ -127,7 +127,7 @@ historical-thinking retention are distinct; conflicting documentation, unknown
 models and symbolic Code selectors retain visible offline uncertainty. Raw values,
 omissions and explicit defaults are never silently rewritten or resolved. The
 executable specification is test-only: bundled runtime implementation belongs to
-**20.02**, installed workflows to **20.03**, and sequence acceptance to **G20.1**.
+**20.02**, installation workflows to **20.03**, and sequence acceptance to **G20.1**.
 No live service, model execution or completed project is claimed.
 
 Task **20.02** supplies the [first-party offline Kimi provider](docs/PROVIDER-KIMI.md)
@@ -137,7 +137,16 @@ reports unresolved aliases, documentation conflicts and combinations without
 coercion. Run `python3 -B -S scripts/test.py --pattern 'test_kimi_provider*.py'`
 for runtime unit/corpus and public conformance coverage. All interpretation is
 standard-library-only and requires no Kimi client, SDK, credentials or network.
-Task 20.03 and G20.1 remain separate workflow/acceptance work.
+Task **20.03** adds [documented examples and installation workflows](docs/PROVIDER-KIMI-WORKFLOWS.md)
+through copied source, a fresh/reused wrapper and an isolated sdist-built wheel.
+Run `python3 -B scripts/verify_kimi_provider.py --output /tmp/qt-kimi-evidence`
+for the same strict/non-strict description, task authoring/inspection, configuration,
+binding and complete-corpus scenario in all three modes, with exact raw values and
+selected/bundled/external provenance checked. Run
+`python3 -B scripts/test.py --pattern 'test_kimi*.py'` for the focused Kimi suite;
+installation checks need the local build tools and must not use `-S`, which hides
+those tools. **G20.1**, other provider sequences and platform/release acceptance
+remain separate. The catalogue and managing daemon own tracker transitions.
 
 ## Reject features with explicit reasons
 

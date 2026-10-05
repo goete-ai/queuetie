@@ -9,9 +9,11 @@ required or consulted.
 
 The [20.01 grammar and capability review](PROVIDER-KIMI-GRAMMAR.md) remains
 normative. Its literal cases and test-only interpreter remain independent of the
-runtime plugin. The source/wrapper/installed authoring and inspection workflow
-qualification in **20.03**, **G20.1**, other providers and platform/release gates
-remain separate work; this document does not transition the tracker.
+runtime plugin. The [20.03 workflow guide](PROVIDER-KIMI-WORKFLOWS.md) supplies
+documented valid/invalid examples and reproducible source/fresh-wrapper/installed
+authoring and inspection qualification. **G20.1**, other providers and
+platform/release gates remain separate work; this document does not transition
+the tracker.
 
 ## Identity and explicit configuration
 
@@ -44,6 +46,34 @@ assert result.description["capability_check"]["service_verified"] is False
 
 Direct import is for already-trusted application/author code. Ordinary CLI
 resolution uses the normal captured worker, not a core Kimi-specific branch.
+
+## Supported syntax
+
+Use a bare case-sensitive model token or a strict JSON object with required
+`model`. Tokens match `[A-Za-z0-9][A-Za-z0-9._-]*`, with a 256-ASCII-byte maximum.
+The grammar accepts these optional fields:
+
+| Field | Exact values | Presence and capability rules |
+| --- | --- | --- |
+| `surface` | `chat-completions`, `responses`, `messages`, `code-chat-completions`, `code-messages` | Required when effort or thinking is supplied; never inferred from the model name. |
+| `reasoning_effort` | `low`, `high`, `max` | Local lexical vocabulary; the exact model and explicit surface determine reviewed support. |
+| `thinking.type` | `enabled`, `disabled` | Optional member of a nonempty `thinking` object; distinct from reasoning effort and retained history. |
+| `thinking.keep` | JSON null or `"all"` | Optional member of the same object; null is an explicit value, not omission or the string `"null"`. |
+
+Unknown fields, duplicate decoded keys at any depth and incorrect exact JSON
+types reject the whole specification. The grammar deliberately excludes API
+bodies, sampling/token budgets, credentials, endpoints, shell expressions and
+vendor-client configuration. Platform and Code surfaces remain distinct. The
+[reviewed capability matrix](PROVIDER-KIMI-GRAMMAR.md#reviewed-capability-matrix)
+records the exact K3, K2.6 and K2.7 restrictions and unresolved protocol mappings;
+the [workflow examples](PROVIDER-KIMI-WORKFLOWS.md#documented-examples) exercise
+both accepted intent and strict rejection.
+
+`unknown_model_policy="warn"` preserves a well-formed unreviewed name with
+warnings, including under CLI `--strict`. `"reject"` turns that unknown exact
+name into a specification error; it does not reject every uncertain capability
+or resolve a known symbolic Code selector. Known incompatibilities reject under
+both policies.
 
 ## Interpretation and failure boundaries
 
@@ -116,11 +146,21 @@ PYTHONPATH=src python3 -B -S -m queuetie model describe --provider kimi --spec '
 ## Maintained checks
 
 ```sh
+python3 -B scripts/verify_kimi_provider.py --output /tmp/qt-kimi-evidence
+python3 -B scripts/test.py --pattern 'test_kimi*.py'
+# Focused parser and captured-worker checks need only the standard library.
 python3 -B -S scripts/test.py --pattern test_kimi_provider.py
 python3 -B -S scripts/test.py --pattern test_kimi_provider_integration.py
 python3 -B -S scripts/test.py --pattern test_kimi_grammar_contract.py
 python3 -B -S scripts/test.py --pattern test_provider_conformance.py
 ```
+
+The verifier and the full `test_kimi*.py` pattern include real distribution
+build/install work and need the locally available tools in `requirements-dev.txt`.
+Do not add `-S` to those two commands. The verifier uses a new evidence directory
+and defaults to all three launch modes; see the
+[reproduction instructions](PROVIDER-KIMI-WORKFLOWS.md#reproduce-the-qualification)
+for mode boundaries, receipts and environment preparation.
 
 The runtime unit suite independently replays all **378 literal cases** (115
 accepted, 263 rejected), verifies the closed JSON schema plus raw/presence/evidence
