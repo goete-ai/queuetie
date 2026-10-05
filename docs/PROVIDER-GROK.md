@@ -9,8 +9,9 @@ and the description identity is **`queuetie.grok.model.v1`**.
 
 The [19.01 grammar](PROVIDER-GROK-GRAMMAR.md), its independently authored corpus,
 and the reviewed capability data define the contract. This implementation guide
-covers offline parsing, descriptions, packaging and worker checks. **19.03**
-retains source/wrapper/installed authoring and inspection workflow qualification;
+covers offline parsing, descriptions, packaging and worker checks. **19.03** adds
+[documented examples and source/wrapper/installed workflows](PROVIDER-GROK-WORKFLOWS.md)
+with a [selected-task acceptance crosswalk](PROVIDER-GROK-ACCEPTANCE.md).
 **G19.1** retains group acceptance. No task ledger or project gate is changed here.
 
 ## Requests and exact preservation
@@ -112,6 +113,19 @@ PYTHONPATH=src python3 -B -S -m queuetie model describe --provider grok --spec '
 python3 -B -S scripts/test.py --pattern test_grok_grammar_contract.py
 python3 -B -S scripts/test.py --pattern 'test_grok_provider*.py'
 ```
+
+For the complete describe/author/inspect scenario, including a fresh wrapper
+and an isolated wheel built from a verified sdist, use a new output directory:
+
+```sh
+python3 -B scripts/verify_grok_provider.py --output /tmp/queuetie-grok-evidence
+python3 -B scripts/test.py --pattern 'test_grok*.py' --json-report /tmp/queuetie-grok-tests.json
+```
+
+These installation checks need the local development build tools and must not
+use `-S`, which hides those tools. The [workflow guide](PROVIDER-GROK-WORKFLOWS.md)
+documents exact valid/invalid examples, strict versus unknown-name policy,
+source/installed commands, external selection and evidence requirements.
 
 The direct suite replays all **276** independent fixtures: 70 positive and 206
 negative. Four data-only [public conformance](PROVIDER-CONFORMANCE.md) suites
