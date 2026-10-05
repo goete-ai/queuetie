@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "files": [
+    "kimi_data/capabilities.json",
+    "kimi_data/description-schema.json",
+    "kimi_data/sources.json"
+  ]
+}

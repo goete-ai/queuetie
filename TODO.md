@@ -9,26 +9,26 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 27.
+**Remaining required tasks:** 26.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 159 planned; 0 unplanned; 0 rejected.
-**Planned pending tasks:** 27.
+**Planned pending tasks:** 26.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [20.02](TASKS.md#todo-20-02) — Implement bundled Kimi validation and description (ready now).
-2. [20.03](TASKS.md#todo-20-03) — Qualify Kimi plugin errors examples and installed use (after earlier forecast work).
-3. [G20.1](TASKS.md#todo-g20-1) — Accept first-party Kimi provider (after earlier forecast work).
-4. [21.01](TASKS.md#todo-21-01) — Specify DeepSeek grammar capability scope and fixtures (ready now).
-5. [21.02](TASKS.md#todo-21-02) — Implement bundled DeepSeek validation and description (after earlier forecast work).
-6. [21.03](TASKS.md#todo-21-03) — Qualify DeepSeek plugin errors examples and installed use (after earlier forecast work).
-7. [G21.1](TASKS.md#todo-g21-1) — Accept first-party DeepSeek provider (after earlier forecast work).
-8. [22.01](TASKS.md#todo-22-01) — Ship all five providers and resources in every distribution (after earlier forecast work).
-9. [22.02](TASKS.md#todo-22-02) — Cross-check provider schemas corpora and interpretation boundaries (after earlier forecast work).
-10. [22.03](TASKS.md#todo-22-03) — Qualify lifecycle concurrency and failure behavior with all providers (after earlier forecast work).
+1. [20.03](TASKS.md#todo-20-03) — Qualify Kimi plugin errors examples and installed use (ready now).
+2. [G20.1](TASKS.md#todo-g20-1) — Accept first-party Kimi provider (after earlier forecast work).
+3. [21.01](TASKS.md#todo-21-01) — Specify DeepSeek grammar capability scope and fixtures (ready now).
+4. [21.02](TASKS.md#todo-21-02) — Implement bundled DeepSeek validation and description (after earlier forecast work).
+5. [21.03](TASKS.md#todo-21-03) — Qualify DeepSeek plugin errors examples and installed use (after earlier forecast work).
+6. [G21.1](TASKS.md#todo-g21-1) — Accept first-party DeepSeek provider (after earlier forecast work).
+7. [22.01](TASKS.md#todo-22-01) — Ship all five providers and resources in every distribution (after earlier forecast work).
+8. [22.02](TASKS.md#todo-22-02) — Cross-check provider schemas corpora and interpretation boundaries (after earlier forecast work).
+9. [22.03](TASKS.md#todo-22-03) — Qualify lifecycle concurrency and failure behavior with all providers (after earlier forecast work).
+10. [22.04](TASKS.md#todo-22-04) — Verify no-network no-vendor-dependency installs and discovery (after earlier forecast work).
 
 ## Deferrals
 
@@ -161,9 +161,8 @@ No remaining items.
 
 ### provider-kimi — First-party Kimi provider
 
-1/4 complete.
+2/4 complete.
 
-- [20.02](TASKS.md#todo-20-02) — Implement bundled Kimi validation and description
 - [20.03](TASKS.md#todo-20-03) — Qualify Kimi plugin errors examples and installed use
 - [G20.1](TASKS.md#todo-g20-1) — Accept first-party Kimi provider
 

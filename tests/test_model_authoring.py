@@ -564,7 +564,7 @@ class ModelCompletionTests(ProductCase):
                 self.assertEqual(suggest([command,'--clear-m']),['--clear-model'])
                 self.assertEqual(suggest([command,'--sequence','work','--model-']),[])
                 self.assertEqual(suggest([command,'--sequence','work','--clear-m']),[])
-                self.assertEqual(suggest([command,'--model-provider','']),['claude','codex','grok'])
+                self.assertEqual(suggest([command,'--model-provider','']),['claude','codex','grok','kimi'])
 
     def test_bash_model_file_completion_with_spaces_and_equals_is_read_only(self):
         path=self.root/'model spec.txt';path.write_text('opaque')

@@ -1,0 +1,1919 @@
+{
+  "schema_version": 1,
+  "provider": "kimi",
+  "identity": {
+    "api_version": 1,
+    "provider_id": "kimi",
+    "plugin_version": "1.0.0",
+    "description_schema": "queuetie.kimi.model.v1"
+  },
+  "cases": [
+    {
+      "id": "case-0005",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"responses\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k3\",\"surface\":\"responses\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k3",
+            "surface": "responses"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0011",
+      "spec": "{\"model\":\"kimi-k2.6\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k2.6\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k2.6"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0017",
+      "spec": "kimi-k2.7-code",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "kimi-k2.7-code",
+          "form": "bare",
+          "requested": {
+            "model": "kimi-k2.7-code"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0023",
+      "spec": "{\"model\":\"kimi-k2.7-code\",\"surface\":\"code-chat-completions\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k2.7-code\",\"surface\":\"code-chat-completions\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k2.7-code",
+            "surface": "code-chat-completions"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0029",
+      "spec": "{\"model\":\"kimi-k2.7-code-highspeed\",\"surface\":\"responses\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested surface is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unsupported_surface",
+            "message": "The requested surface is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0035",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"messages\",\"reasoning_effort\":\"low\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k3\",\"surface\":\"messages\",\"reasoning_effort\":\"low\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k3",
+            "surface": "messages",
+            "reasoning_effort": "low"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [
+              "reasoning_effort"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0041",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"messages\",\"reasoning_effort\":\"max\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k3\",\"surface\":\"messages\",\"reasoning_effort\":\"max\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k3",
+            "surface": "messages",
+            "reasoning_effort": "max"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [
+              "reasoning_effort"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0047",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":\"enabled\",\"keep\":\"all\"}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":\"enabled\",\"keep\":\"all\"}}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k2.6",
+            "surface": "chat-completions",
+            "thinking": {
+              "type": "enabled",
+              "keep": "all"
+            }
+          },
+          "omitted": [
+            "reasoning_effort"
+          ],
+          "omitted_paths": [
+            "reasoning_effort"
+          ],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "scope": "chat-completions",
+              "source": "kimi-thinking"
+            },
+            "thinking.keep": {
+              "value": null,
+              "scope": "chat-completions",
+              "source": "kimi-thinking"
+            }
+          },
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface",
+              "thinking.type",
+              "thinking.keep"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0053",
+      "spec": "{\"model\":\"kimi-k2.7-code\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":\"disabled\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested thinking control is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unsupported_thinking",
+            "message": "The requested thinking control is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0059",
+      "spec": "{\"model\":\"kimi-k2.7-code-highspeed\",\"surface\":\"chat-completions\",\"thinking\":{\"keep\":\"all\"}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k2.7-code-highspeed\",\"surface\":\"chat-completions\",\"thinking\":{\"keep\":\"all\"}}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k2.7-code-highspeed",
+            "surface": "chat-completions",
+            "thinking": {
+              "keep": "all"
+            }
+          },
+          "omitted": [
+            "reasoning_effort"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.type"
+          ],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "scope": "chat-completions",
+              "source": "kimi-thinking"
+            },
+            "thinking.keep": {
+              "value": "all",
+              "scope": "chat-completions",
+              "source": "kimi-thinking"
+            }
+          },
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [
+              "thinking.keep"
+            ],
+            "uncertainties": [
+              "partial-k27-thinking-documentation-conflict"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.conflicting_documentation",
+            "message": "The packaged documentation review contains conflicting evidence for the requested options.",
+            "severity": "warning"
+          },
+          {
+            "code": "kimi.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0065",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":\"disabled\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested thinking control is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unsupported_thinking",
+            "message": "The requested thinking control is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0071",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested effort is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unsupported_effort",
+            "message": "The requested effort is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0077",
+      "spec": "{\"model\":\"kimi-k2.7-code\",\"surface\":\"messages\",\"reasoning_effort\":\"max\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k2.7-code\",\"surface\":\"messages\",\"reasoning_effort\":\"max\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k2.7-code",
+            "surface": "messages",
+            "reasoning_effort": "max"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "uncertainties": [
+              "messages-model-list-and-integration-differ"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.conflicting_documentation",
+            "message": "The packaged documentation review contains conflicting evidence for the requested options.",
+            "severity": "warning"
+          },
+          {
+            "code": "kimi.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0083",
+      "spec": "k3",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "k3",
+          "form": "bare",
+          "requested": {
+            "model": "k3"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "symbolic-code",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0089",
+      "spec": "{\"model\":\"k3\",\"surface\":\"code-messages\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"k3\",\"surface\":\"code-messages\"}",
+          "form": "object",
+          "requested": {
+            "model": "k3",
+            "surface": "code-messages"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "symbolic-code",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0095",
+      "spec": "{\"model\":\"k3-256k\",\"surface\":\"responses\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"k3-256k\",\"surface\":\"responses\"}",
+          "form": "object",
+          "requested": {
+            "model": "k3-256k",
+            "surface": "responses"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "symbolic-code",
+            "surface_status": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          },
+          {
+            "code": "kimi.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0101",
+      "spec": "kimi-for-coding",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "kimi-for-coding",
+          "form": "bare",
+          "requested": {
+            "model": "kimi-for-coding"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "symbolic-code",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0107",
+      "spec": "{\"model\":\"kimi-for-coding\",\"surface\":\"code-messages\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-for-coding\",\"surface\":\"code-messages\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-for-coding",
+            "surface": "code-messages"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "symbolic-code",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0113",
+      "spec": "{\"model\":\"kimi-for-coding-highspeed\",\"surface\":\"responses\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-for-coding-highspeed\",\"surface\":\"responses\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-for-coding-highspeed",
+            "surface": "responses"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "symbolic-code",
+            "surface_status": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          },
+          {
+            "code": "kimi.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0119",
+      "spec": "kimi-future-2099",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "kimi-future-2099",
+          "form": "bare",
+          "requested": {
+            "model": "kimi-future-2099"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0125",
+      "spec": "kimi-k2.5",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "kimi-k2.5",
+          "form": "bare",
+          "requested": {
+            "model": "kimi-k2.5"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0131",
+      "spec": "default",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "default",
+          "form": "bare",
+          "requested": {
+            "model": "default"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0137",
+      "spec": "kimi-k2.7-code-future",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "kimi-k2.7-code-future",
+          "form": "bare",
+          "requested": {
+            "model": "kimi-k2.7-code-future"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0143",
+      "spec": "01",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "01",
+          "form": "bare",
+          "requested": {
+            "model": "01"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0149",
+      "spec": "{",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.invalid_json",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0155",
+      "spec": "{\"model\":\"kimi-k3\"} {}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.invalid_json",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0161",
+      "spec": "{\"model\":\"bad\\q\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.invalid_json",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0167",
+      "spec": "{\"model\":\"kimi-k3\",\"unknown\":01}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.invalid_json",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0173",
+      "spec": "1.0",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured Kimi specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.object_required",
+            "message": "Structured Kimi specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0179",
+      "spec": "Infinity",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.invalid_json",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0185",
+      "spec": "{\"model\":\"kimi-k3\",\"mo\\u0064el\":\"kimi-k2.6\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0191",
+      "spec": "{\"unknown\":{\"a\":1,\"a\":2}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0197",
+      "spec": "{\"model\":\"kimi-k3\",\"budget_tokens\":1000}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_option",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0203",
+      "spec": "{\"model\":\"kimi-k3\",\"extra_body\":{\"thinking\":{\"type\":\"enabled\"}}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_option",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0209",
+      "spec": "{\"model\":\"kimi-k3\",\"api_key\":\"fixture-not-a-credential\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_option",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0215",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"Type\":\"enabled\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_option",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0221",
+      "spec": "{\"model\":1.25,\"surface\":\"chat-completions\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.option_type",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0227",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":1.25}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.option_type",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0233",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"chat-completions\",\"reasoning_effort\":1.25}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.option_type",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0239",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"chat-completions\",\"thinking\":1}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.option_type",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0245",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":false}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.option_type",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0251",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"keep\":false}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.option_type",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0257",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"medium\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi reasoning_effort must be low, high or max.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.effort_value",
+            "message": "Kimi reasoning_effort must be low, high or max.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0263",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"light\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi reasoning_effort must be low, high or max.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.effort_value",
+            "message": "Kimi reasoning_effort must be low, high or max.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0269",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":\"on\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi thinking.type must be enabled or disabled.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.thinking_value",
+            "message": "Kimi thinking.type must be enabled or disabled.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0275",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":\" enabled \"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi thinking.type must be enabled or disabled.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.thinking_value",
+            "message": "Kimi thinking.type must be enabled or disabled.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0281",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"keep\":\" all \"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi thinking.keep must be JSON null or all.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.keep_value",
+            "message": "Kimi thinking.keep must be JSON null or all.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0287",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"moonshot\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi surface must be chat-completions, responses, messages, code-chat-completions or code-messages.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.surface_value",
+            "message": "Kimi surface must be chat-completions, responses, messages, code-chat-completions or code-messages.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0293",
+      "spec": "{\"model\":\"kimi-k2.6\",\"thinking\":{\"keep\":null}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi controls require an explicit surface.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.surface_required",
+            "message": "Kimi controls require an explicit surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0299",
+      "spec": "{\"model\":\".kimi\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.model_identifier",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0305",
+      "spec": "{\"model\":\"kimi-k3;echo\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.model_identifier",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0311",
+      "spec": "{\"model\":\"\\uff2bimi-k3\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.model_identifier",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0317",
+      "spec": "kimi-k3\u00a0",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.model_identifier",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0323",
+      "spec": "{\"model\":\"kimi-k3\"}\u00a0",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.invalid_json",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0329",
+      "spec": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.model_identifier",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0335",
+      "spec": "{\"model\":\"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.model_identifier",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0341",
+      "spec": "kimi-k3",
+      "config": {
+        "unknown_model_policy": true
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.config_value",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0347",
+      "spec": "kimi-k3",
+      "config": {
+        "unknown_model_policy": " reject "
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.config_value",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0353",
+      "spec": "{\"model\":\"new-model\",\"reasoning_effort\":\"max\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi controls require an explicit surface.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.surface_required",
+            "message": "Kimi controls require an explicit surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    }
+  ]
+}

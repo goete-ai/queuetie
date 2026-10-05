@@ -1,0 +1,1818 @@
+{
+  "schema_version": 1,
+  "provider": "kimi",
+  "identity": {
+    "api_version": 1,
+    "provider_id": "kimi",
+    "plugin_version": "1.0.0",
+    "description_schema": "queuetie.kimi.model.v1"
+  },
+  "cases": [
+    {
+      "id": "case-0006",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"messages\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k3\",\"surface\":\"messages\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k3",
+            "surface": "messages"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0012",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k2.6",
+            "surface": "chat-completions"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "scope": "chat-completions",
+              "source": "kimi-thinking"
+            },
+            "thinking.keep": {
+              "value": null,
+              "scope": "chat-completions",
+              "source": "kimi-thinking"
+            }
+          },
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0018",
+      "spec": "{\"model\":\"kimi-k2.7-code\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k2.7-code\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k2.7-code"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0024",
+      "spec": "{\"model\":\"kimi-k2.7-code\",\"surface\":\"code-messages\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k2.7-code\",\"surface\":\"code-messages\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k2.7-code",
+            "surface": "code-messages"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0030",
+      "spec": "{\"model\":\"kimi-k2.7-code-highspeed\",\"surface\":\"messages\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k2.7-code-highspeed\",\"surface\":\"messages\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k2.7-code-highspeed",
+            "surface": "messages"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface"
+            ],
+            "uncertainties": [
+              "messages-model-list-and-integration-differ"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.conflicting_documentation",
+            "message": "The packaged documentation review contains conflicting evidence for the requested options.",
+            "severity": "warning"
+          },
+          {
+            "code": "kimi.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0036",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k3\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k3",
+            "surface": "chat-completions",
+            "reasoning_effort": "high"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "max",
+              "scope": "chat-completions",
+              "source": "kimi-effort"
+            }
+          },
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0042",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":\"enabled\"}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":\"enabled\"}}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k2.6",
+            "surface": "chat-completions",
+            "thinking": {
+              "type": "enabled"
+            }
+          },
+          "omitted": [
+            "reasoning_effort"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.keep"
+          ],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "scope": "chat-completions",
+              "source": "kimi-thinking"
+            },
+            "thinking.keep": {
+              "value": null,
+              "scope": "chat-completions",
+              "source": "kimi-thinking"
+            }
+          },
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface",
+              "thinking.type"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0048",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":\"disabled\",\"keep\":null}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":\"disabled\",\"keep\":null}}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-k2.6",
+            "surface": "chat-completions",
+            "thinking": {
+              "type": "disabled",
+              "keep": null
+            }
+          },
+          "omitted": [
+            "reasoning_effort"
+          ],
+          "omitted_paths": [
+            "reasoning_effort"
+          ],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "scope": "chat-completions",
+              "source": "kimi-thinking"
+            },
+            "thinking.keep": {
+              "value": null,
+              "scope": "chat-completions",
+              "source": "kimi-thinking"
+            }
+          },
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface",
+              "thinking.type",
+              "thinking.keep"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0054",
+      "spec": "{\"model\":\"kimi-k2.7-code\",\"surface\":\"chat-completions\",\"thinking\":{\"keep\":null}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested thinking.keep is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unsupported_keep",
+            "message": "The requested thinking.keep is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0060",
+      "spec": "{\"model\":\"kimi-k2.7-code-highspeed\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":\"disabled\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested thinking control is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unsupported_thinking",
+            "message": "The requested thinking control is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0066",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"chat-completions\",\"thinking\":{\"keep\":null}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested thinking control is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unsupported_thinking",
+            "message": "The requested thinking control is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0072",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"max\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested effort is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unsupported_effort",
+            "message": "The requested effort is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0078",
+      "spec": "{\"model\":\"kimi-k2.7-code-highspeed\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"low\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested effort is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unsupported_effort",
+            "message": "The requested effort is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0084",
+      "spec": "{\"model\":\"k3\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"k3\"}",
+          "form": "object",
+          "requested": {
+            "model": "k3"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "symbolic-code",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0090",
+      "spec": "{\"model\":\"k3\",\"surface\":\"code-chat-completions\",\"reasoning_effort\":\"max\",\"thinking\":{\"type\":\"disabled\",\"keep\":null}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"k3\",\"surface\":\"code-chat-completions\",\"reasoning_effort\":\"max\",\"thinking\":{\"type\":\"disabled\",\"keep\":null}}",
+          "form": "object",
+          "requested": {
+            "model": "k3",
+            "surface": "code-chat-completions",
+            "reasoning_effort": "max",
+            "thinking": {
+              "type": "disabled",
+              "keep": null
+            }
+          },
+          "omitted": [],
+          "omitted_paths": [],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "symbolic-code",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [
+              "reasoning_effort",
+              "thinking.type",
+              "thinking.keep"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          },
+          {
+            "code": "kimi.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0096",
+      "spec": "{\"model\":\"k3-256k\",\"surface\":\"messages\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"k3-256k\",\"surface\":\"messages\"}",
+          "form": "object",
+          "requested": {
+            "model": "k3-256k",
+            "surface": "messages"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "symbolic-code",
+            "surface_status": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          },
+          {
+            "code": "kimi.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0102",
+      "spec": "{\"model\":\"kimi-for-coding\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-for-coding\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-for-coding"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "symbolic-code",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0108",
+      "spec": "{\"model\":\"kimi-for-coding\",\"surface\":\"code-chat-completions\",\"reasoning_effort\":\"max\",\"thinking\":{\"type\":\"disabled\",\"keep\":null}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-for-coding\",\"surface\":\"code-chat-completions\",\"reasoning_effort\":\"max\",\"thinking\":{\"type\":\"disabled\",\"keep\":null}}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-for-coding",
+            "surface": "code-chat-completions",
+            "reasoning_effort": "max",
+            "thinking": {
+              "type": "disabled",
+              "keep": null
+            }
+          },
+          "omitted": [],
+          "omitted_paths": [],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "symbolic-code",
+            "surface_status": "documented",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [
+              "reasoning_effort",
+              "thinking.type",
+              "thinking.keep"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          },
+          {
+            "code": "kimi.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0114",
+      "spec": "{\"model\":\"kimi-for-coding-highspeed\",\"surface\":\"messages\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "{\"model\":\"kimi-for-coding-highspeed\",\"surface\":\"messages\"}",
+          "form": "object",
+          "requested": {
+            "model": "kimi-for-coding-highspeed",
+            "surface": "messages"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "symbolic-code",
+            "surface_status": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "kimi.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          },
+          {
+            "code": "kimi.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0120",
+      "spec": "kimi-future-2099",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0126",
+      "spec": "kimi-k2.5",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0132",
+      "spec": "default",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0138",
+      "spec": "kimi-k2.7-code-future",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0144",
+      "spec": "01",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0150",
+      "spec": "{\"model\":}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.invalid_json",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0156",
+      "spec": "{\"model\":\"kimi-k3\"} junk",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.invalid_json",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0162",
+      "spec": "{\"model\":\"line\nbreak\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.invalid_json",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0168",
+      "spec": "null",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured Kimi specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.object_required",
+            "message": "Structured Kimi specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0174",
+      "spec": "1e0",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured Kimi specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.object_required",
+            "message": "Structured Kimi specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0180",
+      "spec": "-Infinity",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.invalid_json",
+            "message": "Kimi specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0186",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"responses\",\"surface\":\"messages\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0192",
+      "spec": "{\"model\":\"kimi-k3\",\"unknown\":[{\"a\":{},\"a\":false}]}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0198",
+      "spec": "{\"model\":\"kimi-k3\",\"n\":1}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_option",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0204",
+      "spec": "{\"model\":\"kimi-k3\",\"reasoning_content\":\"text\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_option",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0210",
+      "spec": "{\"model\":\"kimi-k3\",\"model_name\":\"kimi-k3\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_option",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0216",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"keep_all\":true}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_option",
+            "message": "Unknown or excluded Kimi model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0222",
+      "spec": "{\"model\":[],\"surface\":\"chat-completions\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.option_type",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0228",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":[]}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.option_type",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0234",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"chat-completions\",\"reasoning_effort\":[]}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.option_type",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0240",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"chat-completions\",\"thinking\":1.25}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.option_type",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0246",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":1}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.option_type",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0252",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"keep\":0}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.option_type",
+            "message": "Kimi model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0258",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi reasoning_effort must be low, high or max.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.effort_value",
+            "message": "Kimi reasoning_effort must be low, high or max.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0264",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"MAX\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi reasoning_effort must be low, high or max.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.effort_value",
+            "message": "Kimi reasoning_effort must be low, high or max.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0270",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":\"off\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi thinking.type must be enabled or disabled.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.thinking_value",
+            "message": "Kimi thinking.type must be enabled or disabled.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0276",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"type\":\"\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi thinking.type must be enabled or disabled.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.thinking_value",
+            "message": "Kimi thinking.type must be enabled or disabled.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0282",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"thinking\":{\"keep\":\"\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi thinking.keep must be JSON null or all.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.keep_value",
+            "message": "Kimi thinking.keep must be JSON null or all.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0288",
+      "spec": "{\"model\":\"kimi-k3\",\"surface\":\"responses \"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi surface must be chat-completions, responses, messages, code-chat-completions or code-messages.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.surface_value",
+            "message": "Kimi surface must be chat-completions, responses, messages, code-chat-completions or code-messages.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0294",
+      "spec": "{\"model\":\"kimi-future-2099\",\"reasoning_effort\":\"max\",\"thinking\":{\"type\":\"enabled\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi controls require an explicit surface.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.surface_required",
+            "message": "Kimi controls require an explicit surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0300",
+      "spec": "{\"model\":\"-kimi\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.model_identifier",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0306",
+      "spec": "{\"model\":\"kimi-k3=high\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.model_identifier",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0312",
+      "spec": "{\"model\":\"kimi-k3\\u200b\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.model_identifier",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0318",
+      "spec": "\ufeffkimi-k3",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.model_identifier",
+            "message": "Kimi model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0324",
+      "spec": " \t\nkimi-k3\r ",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": " \t\nkimi-k3\r ",
+          "form": "bare",
+          "requested": {
+            "model": "kimi-k3"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0330",
+      "spec": "kimi-k3                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.kimi.model.v1",
+          "provider": "kimi",
+          "raw_spec": "kimi-k3                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ",
+          "form": "bare",
+          "requested": {
+            "model": "kimi-k3"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "thinking"
+          ],
+          "omitted_paths": [
+            "surface",
+            "reasoning_effort",
+            "thinking.type",
+            "thinking.keep"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "kimi-capabilities-2026-10-05.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unspecified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0336",
+      "spec": "kimi-k3",
+      "config": {
+        "policy": "fixture"
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "Unknown Kimi provider configuration field.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unknown_config",
+            "message": "Unknown Kimi provider configuration field.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0342",
+      "spec": "kimi-k3",
+      "config": {
+        "unknown_model_policy": 1
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.config_value",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0348",
+      "spec": "kimi-k3",
+      "config": {
+        "unknown_model_policy": ""
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.config_value",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0354",
+      "spec": "{\"model\":\"kimi-k2.6\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"max\"}",
+      "config": {
+        "unknown_model_policy": "warn"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested effort is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          },
+          {
+            "code": "kimi.unsupported_effort",
+            "message": "The requested effort is unsupported by the reviewed model and surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    }
+  ]
+}

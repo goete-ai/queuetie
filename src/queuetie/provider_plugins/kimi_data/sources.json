@@ -1,0 +1,197 @@
+{
+  "review_revision": "kimi-capabilities-2026-10-05.1",
+  "sources": [
+    {
+      "id": "kimi-thinking",
+      "requested_url": "https://platform.kimi.ai/docs/guide/use-thinking-models",
+      "resolved_url": "https://platform.kimi.ai/docs/guide/use-thinking-models",
+      "retrieved_on_utc": "2026-10-05",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; the versioned local review is not a vendor release or immutable service pin.",
+      "page_last_updated": null,
+      "section": "Choose the right thinking model; Control thinking behavior; Preserve thinking across turns",
+      "facts": [
+        "Chat K3 uses effort, not a thinking switch. Chat K2.6 supports enabled/disabled generation and null/all historical retention as separate controls.",
+        "Chat K2.7 Code and its named highspeed variant require enabled thinking and all retention; the guide allows omission of keep.",
+        "K2.6 defaults are enabled and null. Keeping history is recommended with enabled generation, not specified as a proven prohibition with disabled generation."
+      ],
+      "uncertainties": [
+        "The partial K2.7 thinking-object rule conflicts with the stricter parameter-reference wording.",
+        "No cross-surface inheritance or compatibility for unreviewed model names is established."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, authenticated request or live model-catalogue query."
+    },
+    {
+      "id": "kimi-effort",
+      "requested_url": "https://platform.kimi.ai/docs/guide/use-reasoning-effort",
+      "resolved_url": "https://platform.kimi.ai/docs/guide/use-reasoning-effort",
+      "retrieved_on_utc": "2026-10-05",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; the versioned local review is not a vendor release or immutable service pin.",
+      "page_last_updated": null,
+      "section": "Request parameter; Supported values; Migrating from K2.x",
+      "facts": [
+        "Platform Chat K3 accepts low, high and max effort; the documented default is max.",
+        "K3 replaces the K2.x thinking parameter with top-level reasoning_effort on Chat Completions."
+      ],
+      "uncertainties": [
+        "This guide does not prove the same wire shape, default or effort vocabulary on other products and protocols."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, authenticated request or live model-catalogue query."
+    },
+    {
+      "id": "kimi-parameters",
+      "requested_url": "https://platform.kimi.ai/docs/api/models-overview",
+      "resolved_url": "https://platform.kimi.ai/docs/api/models-overview",
+      "retrieved_on_utc": "2026-10-05",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; the versioned local review is not a vendor release or immutable service pin.",
+      "page_last_updated": null,
+      "section": "Model parameter table; thinking and reasoning_effort",
+      "facts": [
+        "The table marks effort unsupported on K2.6 and K2.7 Code, and thinking unsupported on K3.",
+        "For explicit K2.7 thinking it lists only the complete enabled/all object; omitting thinking is allowed.",
+        "Sampling and output settings are model-dependent, not general guarantees attached to an OpenAI-compatible endpoint."
+      ],
+      "uncertainties": [
+        "The explicit K2.7 full-object requirement conflicts with the thinking guide allowing subfield omission.",
+        "This grammar excludes sampling and token controls as local scope policy, not as universal vendor rejection."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, authenticated request or live model-catalogue query."
+    },
+    {
+      "id": "kimi-chat",
+      "requested_url": "https://platform.kimi.ai/docs/api/chat",
+      "resolved_url": "https://platform.kimi.ai/docs/api/chat",
+      "retrieved_on_utc": "2026-10-05",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; the versioned local review is not a vendor release or immutable service pin.",
+      "page_last_updated": null,
+      "section": "Create chat completion; request body",
+      "facts": [
+        "Chat Completions uses messages and top-level reasoning_effort for K3; K2.x has the distinct thinking object.",
+        "Response reasoning_content is not itself a model-selector request option."
+      ],
+      "uncertainties": [
+        "An SDK extra_body wrapper is not an extra level of this plugin grammar."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, authenticated request or live model-catalogue query."
+    },
+    {
+      "id": "kimi-responses",
+      "requested_url": "https://platform.kimi.ai/docs/api/responses",
+      "resolved_url": "https://platform.kimi.ai/docs/api/responses",
+      "retrieved_on_utc": "2026-10-05",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; the versioned local review is not a vendor release or immutable service pin.",
+      "page_last_updated": null,
+      "section": "Create response; model and reasoning request fields",
+      "facts": [
+        "The reviewed Responses reference supports kimi-k3 and has a nested reasoning request object, rather than the Chat request layout."
+      ],
+      "uncertainties": [
+        "The retrieved child attributes did not establish an effort enum or mapping; effort intent remains unverified for this surface.",
+        "Its current model restriction is dated documentation evidence, not a live rejection test or future availability claim."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, authenticated request or live model-catalogue query."
+    },
+    {
+      "id": "kimi-messages",
+      "requested_url": "https://platform.kimi.ai/docs/api/messages",
+      "resolved_url": "https://platform.kimi.ai/docs/api/messages",
+      "retrieved_on_utc": "2026-10-05",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; the versioned local review is not a vendor release or immutable service pin.",
+      "page_last_updated": null,
+      "section": "Create message; model and output_config request fields",
+      "facts": [
+        "The reviewed platform Messages reference enumerates kimi-k3 and describes output_config for effort and structured output."
+      ],
+      "uncertainties": [
+        "Child attributes did not establish all option mappings or effort levels.",
+        "The model enum differs from the Claude Code integration page listing K2.x; K2.x Messages requests stay unverified, not declared invalid."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, authenticated request or live model-catalogue query."
+    },
+    {
+      "id": "kimi-claude-code",
+      "requested_url": "https://platform.kimi.ai/docs/guide/claude-code-kimi",
+      "resolved_url": "https://platform.kimi.ai/docs/guide/claude-code-kimi",
+      "retrieved_on_utc": "2026-10-05",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; the versioned local review is not a vendor release or immutable service pin.",
+      "page_last_updated": null,
+      "section": "Model selection and thinking behavior",
+      "facts": [
+        "The integration table lists K3, K2.7 Code and K2.6, with client-side thinking behavior that is not the same as the platform Chat table."
+      ],
+      "uncertainties": [
+        "Client toggles or routing are not proof of an identical Chat thinking request field.",
+        "This integration listing and the platform Messages model enum differ; no undocumented reconciliation is assumed."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, authenticated request or live model-catalogue query."
+    },
+    {
+      "id": "kimi-models",
+      "requested_url": "https://platform.kimi.ai/docs/models",
+      "resolved_url": "https://platform.kimi.ai/docs/models",
+      "retrieved_on_utc": "2026-10-05",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; the versioned local review is not a vendor release or immutable service pin.",
+      "page_last_updated": null,
+      "section": "Model list and deprecated models",
+      "facts": [
+        "The documentation lists kimi-k3, kimi-k2.7-code, kimi-k2.7-code-highspeed and kimi-k2.6.",
+        "Kimi K2.5 appears as discontinued, not as a currently guaranteed target."
+      ],
+      "uncertainties": [
+        "This is a reviewed documentation page, not the live authenticated model catalogue.",
+        "The bounded exact-name table is intentionally not a complete historical model registry."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, authenticated request or live model-catalogue query."
+    },
+    {
+      "id": "kimi-code-api",
+      "requested_url": "https://www.kimi.com/code/docs/en/",
+      "resolved_url": "https://www.kimi.com/code/docs/en/",
+      "retrieved_on_utc": "2026-10-05",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; the versioned local review is not a vendor release or immutable service pin.",
+      "page_last_updated": null,
+      "section": "API access; Supported protocols; Supported models",
+      "facts": [
+        "Kimi Code is a separate subscription API product with coding Chat Completions and Messages endpoints.",
+        "Its documented identifiers include k3, k3-256k, kimi-for-coding and kimi-for-coding-highspeed."
+      ],
+      "uncertainties": [
+        "A Code identifier is not automatically a platform identifier. Authentication and endpoint selection are outside this grammar."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, authenticated request or live model-catalogue query."
+    },
+    {
+      "id": "kimi-code-models",
+      "requested_url": "https://www.kimi.com/code/docs/en/kimi-code/models.html",
+      "resolved_url": "https://www.kimi.com/code/docs/en/kimi-code/models.html",
+      "retrieved_on_utc": "2026-10-05",
+      "source_revision": null,
+      "revision_status": "No immutable source revision supplied; the versioned local review is not a vendor release or immutable service pin.",
+      "page_last_updated": null,
+      "section": "Model overview; Reasoning effort; Thinking; Compatibility",
+      "facts": [
+        "Code model selection can change the served target without renaming the configured identifier.",
+        "The page describes high as the K3 Code default versus max for kimi-for-coding, along with client effort mappings and thinking-off routing."
+      ],
+      "uncertainties": [
+        "These mutable routing rules are not resolved, emulated or silently applied by the offline contract.",
+        "An alias or a product/client default is not an immutable model capability; Code controls remain unverified here."
+      ],
+      "observation_scope": "Public documentation review only; no service, account, authenticated request or live model-catalogue query."
+    }
+  ],
+  "limitations": [
+    "A local capability revision pins these captured observations and deliberate uncertainties, not an immutable upstream page or model target.",
+    "Unknown names remain syntactically usable by default; exact reviewed negatives are not inferred from prefixes, dates, aliases or other surfaces.",
+    "Parsing, type rules, size bounds, option exclusions and strict-mode policy are project-owned decisions, not vendor service behavior.",
+    "No API access, live model catalogue, account availability or successful inference is claimed."
+  ]
+}

@@ -1990,7 +1990,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-20-02"></a>
 
-- [ ] **20.02 — Implement bundled Kimi validation and description**
+- [x] **20.02 — Implement bundled Kimi validation and description**
 
 <!-- task: {"requires": ["20.01", "14.05", "14.07", "15.01", "15.06"], "after": [], "priority": 100, "unit": null} -->
 

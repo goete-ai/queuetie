@@ -118,7 +118,7 @@ three members to their checks, including the separate supplied-root
 `check --generated`. The catalogue and managing daemon own gate status; other
 provider sequences and platform/release gates remain separate.
 
-## Kimi grammar and capability specification
+## Bundled Kimi provider
 
 Task **20.01** adds the source-reviewed [Kimi grammar contract](docs/PROVIDER-KIMI-GRAMMAR.md),
 closed versioned description schema, exact-name/product/surface capability table
@@ -129,6 +129,15 @@ omissions and explicit defaults are never silently rewritten or resolved. The
 executable specification is test-only: bundled runtime implementation belongs to
 **20.02**, installed workflows to **20.03**, and sequence acceptance to **G20.1**.
 No live service, model execution or completed project is claimed.
+
+Task **20.02** supplies the [first-party offline Kimi provider](docs/PROVIDER-KIMI.md)
+using the public API, bundled discovery and captured workers. It preserves raw
+requests and nested omissions, applies exact model/surface capabilities, and
+reports unresolved aliases, documentation conflicts and combinations without
+coercion. Run `python3 -B -S scripts/test.py --pattern 'test_kimi_provider*.py'`
+for runtime unit/corpus and public conformance coverage. All interpretation is
+standard-library-only and requires no Kimi client, SDK, credentials or network.
+Task 20.03 and G20.1 remain separate workflow/acceptance work.
 
 ## Reject features with explicit reasons
 

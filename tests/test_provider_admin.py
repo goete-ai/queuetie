@@ -351,7 +351,7 @@ main(['providers','show','--help'])
         config=self.home/'config.toml'
         config.write_text('schema=1\n[providers.discovery]\ninclude_user=false\ninclude_entry_points=false\ndirectories=['+json.dumps(str(self.plugins))+']\n')
         data=self.call('list','--no-project','--user-config',config,root=False,user=False)
-        self.assertEqual({row['candidate']['provider_id'] for row in data['candidates']},{'claude','codex','demo_admin','grok'});self.assertIsNone(data['project_root'])
+        self.assertEqual({row['candidate']['provider_id'] for row in data['candidates']},{'claude','codex','demo_admin','grok','kimi'});self.assertIsNone(data['project_root'])
         config.write_text('schema=1\n[providers]\ntrust_store="/bad"\n')
         self.call('list','--no-project','--user-config',config,root=False,user=False,code=2)
 
@@ -399,7 +399,7 @@ main(['providers','show','--help'])
         cfg=capture_provider_configuration(project=Config.load(self.project),load_user=False)
         admin=ProviderAdministration(cfg,UserTrustStore(self.trust,self.project))
         data=admin.metadata();data['candidates'].clear()
-        self.assertEqual({row['candidate']['provider_id'] for row in admin.metadata()['candidates']},{'claude','codex','demo_admin','grok'})
+        self.assertEqual({row['candidate']['provider_id'] for row in admin.metadata()['candidates']},{'claude','codex','demo_admin','grok','kimi'})
         with patch('queuetie.provider_admin.ADMIN_MAX_BYTES',10):
             error=self.call('list',code=2)
         self.assertEqual(error['details']['reason'],'json_too_large')
@@ -422,7 +422,7 @@ main(['providers','show','--help'])
         # Clear project locations so both candidates must come from CLI options.
         self.write_config(discovery={'directories':[], 'include_user':False, 'include_entry_points':False})
         report=self.call('--provider-directory',self.plugins,'list','--provider-directory',other)
-        self.assertEqual({row['candidate']['provider_id'] for row in report['candidates']},{'claude','codex','demo_admin','grok','other'})
+        self.assertEqual({row['candidate']['provider_id'] for row in report['candidates']},{'claude','codex','demo_admin','grok','kimi','other'})
         self.assertFalse(self.trust.exists())
 
     def test_repeated_authority_selectors_are_rejected_across_action_boundary(self):

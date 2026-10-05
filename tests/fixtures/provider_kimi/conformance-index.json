@@ -1,0 +1,1899 @@
+{
+  "schema_version": 1,
+  "provider": "kimi",
+  "source_corpus": "cases.json",
+  "mapped": [
+    {
+      "case_id": "case-0001",
+      "fixture_id": "kimi-k3-bare",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0007",
+      "fixture_id": "kimi-k3-code-chat-completions",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0013",
+      "fixture_id": "kimi-k2.6-responses",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0019",
+      "fixture_id": "kimi-k2.7-code-strict-known",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0025",
+      "fixture_id": "kimi-k2.7-code-highspeed-bare",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0031",
+      "fixture_id": "kimi-k2.7-code-highspeed-code-chat-completions",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0037",
+      "fixture_id": "k3-responses-effort-high",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0043",
+      "fixture_id": "k26-type-disabled",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0049",
+      "fixture_id": "k26-type-disabled-keep-all",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0055",
+      "fixture_id": "kimi-k2.7-code-enabled-null",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0061",
+      "fixture_id": "kimi-k2.7-code-highspeed-null",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0067",
+      "fixture_id": "k3-thinking-3",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0073",
+      "fixture_id": "kimi-k2.6-messages-effort",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0079",
+      "fixture_id": "kimi-k2.7-code-highspeed-effort-high",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0085",
+      "fixture_id": "k3-chat-completions",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0091",
+      "fixture_id": "k3-code-messages-controls",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0097",
+      "fixture_id": "k3-256k-code-chat-completions",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0103",
+      "fixture_id": "kimi-for-coding-chat-completions",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0109",
+      "fixture_id": "kimi-for-coding-code-messages-controls",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0115",
+      "fixture_id": "kimi-for-coding-highspeed-code-chat-completions",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0121",
+      "fixture_id": "moonshot-v1-8k-future",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0127",
+      "fixture_id": "kimi-latest-future",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0133",
+      "fixture_id": "KIMI-K3-future",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0139",
+      "fixture_id": "kimi-k3-20990101-future",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0145",
+      "fixture_id": "future-all-controls",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0151",
+      "fixture_id": "json-malformed-2",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0157",
+      "fixture_id": "json-malformed-8",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0163",
+      "fixture_id": "json-malformed-14",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0169",
+      "fixture_id": "json-nonobject-1",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0175",
+      "fixture_id": "json-nonobject-7",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0181",
+      "fixture_id": "missing-model-0",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0187",
+      "fixture_id": "duplicate-3",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0193",
+      "fixture_id": "excluded-temperature",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0199",
+      "fixture_id": "excluded-presence_penalty",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0205",
+      "fixture_id": "excluded-input",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0211",
+      "fixture_id": "excluded-Surface",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0217",
+      "fixture_id": "wrong-model-0",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0223",
+      "fixture_id": "wrong-model-6",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0229",
+      "fixture_id": "wrong-surface-5",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0235",
+      "fixture_id": "wrong-reasoning_effort-5",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0241",
+      "fixture_id": "wrong-thinking-5",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0247",
+      "fixture_id": "wrong-thinking-type-4",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0253",
+      "fixture_id": "wrong-thinking-keep-3",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0259",
+      "fixture_id": "effort-value-2",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0265",
+      "fixture_id": "effort-value-8",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0271",
+      "fixture_id": "thinking-value-2",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0277",
+      "fixture_id": "keep-value-0",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0283",
+      "fixture_id": "surface-value-0",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0289",
+      "fixture_id": "surface-value-6",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0295",
+      "fixture_id": "model-identifier-0",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0301",
+      "fixture_id": "model-identifier-6",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0307",
+      "fixture_id": "model-identifier-12",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0313",
+      "fixture_id": "model-identifier-18",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0319",
+      "fixture_id": "bare-unicode-3",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0325",
+      "fixture_id": "object-outer-padding",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0331",
+      "fixture_id": "depth-17",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0337",
+      "fixture_id": "config-key-unknown_models",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0343",
+      "fixture_id": "config-value-3",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0349",
+      "fixture_id": "config-before-parser",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0355",
+      "fixture_id": "known-still-incompatible-under-reject",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0002",
+      "fixture_id": "kimi-k3-object",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0008",
+      "fixture_id": "kimi-k3-code-messages",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0014",
+      "fixture_id": "kimi-k2.6-messages",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0020",
+      "fixture_id": "kimi-k2.7-code-omitted-controls",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0026",
+      "fixture_id": "kimi-k2.7-code-highspeed-object",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0032",
+      "fixture_id": "kimi-k2.7-code-highspeed-code-messages",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0038",
+      "fixture_id": "k3-messages-effort-high",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0044",
+      "fixture_id": "k26-keep-none",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0050",
+      "fixture_id": "kimi-k2.7-code-full",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0056",
+      "fixture_id": "kimi-k2.7-code-disabled-all",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0062",
+      "fixture_id": "kimi-k2.7-code-highspeed-enabled-null",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0068",
+      "fixture_id": "k3-thinking-4",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0074",
+      "fixture_id": "kimi-k2.7-code-effort-low",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0080",
+      "fixture_id": "kimi-k2.7-code-highspeed-effort-max",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0086",
+      "fixture_id": "k3-responses",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0092",
+      "fixture_id": "k3-256k-alias",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0098",
+      "fixture_id": "k3-256k-code-messages",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0104",
+      "fixture_id": "kimi-for-coding-responses",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0110",
+      "fixture_id": "kimi-for-coding-highspeed-alias",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0116",
+      "fixture_id": "kimi-for-coding-highspeed-code-messages",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0122",
+      "fixture_id": "moonshot-v1-8k-strict",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0128",
+      "fixture_id": "kimi-latest-strict",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0134",
+      "fixture_id": "KIMI-K3-strict",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0140",
+      "fixture_id": "kimi-k3-20990101-strict",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0146",
+      "fixture_id": "numeric-structured-name",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0152",
+      "fixture_id": "json-malformed-3",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0158",
+      "fixture_id": "json-malformed-9",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0164",
+      "fixture_id": "json-malformed-15",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0170",
+      "fixture_id": "json-nonobject-2",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0176",
+      "fixture_id": "json-nonobject-8",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0182",
+      "fixture_id": "missing-model-1",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0188",
+      "fixture_id": "duplicate-4",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0194",
+      "fixture_id": "excluded-top_p",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0200",
+      "fixture_id": "excluded-frequency_penalty",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0206",
+      "fixture_id": "excluded-messages",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0212",
+      "fixture_id": "thinking-excluded-budget_tokens",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0218",
+      "fixture_id": "wrong-model-1",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0224",
+      "fixture_id": "wrong-surface-0",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0230",
+      "fixture_id": "wrong-reasoning_effort-0",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0236",
+      "fixture_id": "wrong-thinking-0",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0242",
+      "fixture_id": "wrong-thinking-6",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0248",
+      "fixture_id": "wrong-thinking-type-5",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0254",
+      "fixture_id": "wrong-thinking-keep-4",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0260",
+      "fixture_id": "effort-value-3",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0266",
+      "fixture_id": "effort-value-9",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0272",
+      "fixture_id": "thinking-value-3",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0278",
+      "fixture_id": "keep-value-1",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0284",
+      "fixture_id": "surface-value-1",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0290",
+      "fixture_id": "surface-value-7",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0296",
+      "fixture_id": "model-identifier-1",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0302",
+      "fixture_id": "model-identifier-7",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0308",
+      "fixture_id": "model-identifier-13",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0314",
+      "fixture_id": "model-identifier-19",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0320",
+      "fixture_id": "bare-unicode-4",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0326",
+      "fixture_id": "decoded-model-escape",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0332",
+      "fixture_id": "depth-16-nonobject",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0338",
+      "fixture_id": "config-key-api_key",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0344",
+      "fixture_id": "config-value-4",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0350",
+      "fixture_id": "missing-before-unknown",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0003",
+      "fixture_id": "kimi-k3-strict-known",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0009",
+      "fixture_id": "kimi-k2.6-bare",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0015",
+      "fixture_id": "kimi-k2.6-code-chat-completions",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0021",
+      "fixture_id": "kimi-k2.7-code-responses",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0027",
+      "fixture_id": "kimi-k2.7-code-highspeed-strict-known",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0033",
+      "fixture_id": "k3-chat-effort-low",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0039",
+      "fixture_id": "k3-chat-effort-max",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0045",
+      "fixture_id": "k26-keep-all",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0051",
+      "fixture_id": "kimi-k2.7-code-type-only",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0057",
+      "fixture_id": "kimi-k2.7-code-highspeed-full",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0063",
+      "fixture_id": "kimi-k2.7-code-highspeed-disabled-all",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0069",
+      "fixture_id": "k3-effort-with-thinking",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0075",
+      "fixture_id": "kimi-k2.7-code-effort-high",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0081",
+      "fixture_id": "kimi-k2.7-code-highspeed-messages-effort",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0087",
+      "fixture_id": "k3-messages",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0093",
+      "fixture_id": "k3-256k-alias-strict",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0099",
+      "fixture_id": "k3-256k-code-chat-completions-controls",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0105",
+      "fixture_id": "kimi-for-coding-messages",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0111",
+      "fixture_id": "kimi-for-coding-highspeed-alias-strict",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0117",
+      "fixture_id": "kimi-for-coding-highspeed-code-chat-completions-controls",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0123",
+      "fixture_id": "kimi-k2-thinking-future",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0129",
+      "fixture_id": "latest-future",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0135",
+      "fixture_id": "kimi-k3-highspeed-future",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0141",
+      "fixture_id": "future.foo_2-rc.1-future",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0147",
+      "fixture_id": "boolean-word-structured-name",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0153",
+      "fixture_id": "json-malformed-4",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0159",
+      "fixture_id": "json-malformed-10",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0165",
+      "fixture_id": "json-malformed-16",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0171",
+      "fixture_id": "json-nonobject-3",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0177",
+      "fixture_id": "json-nonobject-9",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0183",
+      "fixture_id": "missing-model-2",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0189",
+      "fixture_id": "duplicate-5",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0195",
+      "fixture_id": "excluded-max_tokens",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0201",
+      "fixture_id": "excluded-reasoning",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0207",
+      "fixture_id": "excluded-tools",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0213",
+      "fixture_id": "thinking-excluded-enabled",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0219",
+      "fixture_id": "wrong-model-2",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0225",
+      "fixture_id": "wrong-surface-1",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0231",
+      "fixture_id": "wrong-reasoning_effort-1",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0237",
+      "fixture_id": "wrong-thinking-1",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0243",
+      "fixture_id": "wrong-thinking-type-0",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0249",
+      "fixture_id": "wrong-thinking-type-6",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0255",
+      "fixture_id": "wrong-thinking-keep-5",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0261",
+      "fixture_id": "effort-value-4",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0267",
+      "fixture_id": "effort-value-10",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0273",
+      "fixture_id": "thinking-value-4",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0279",
+      "fixture_id": "keep-value-2",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0285",
+      "fixture_id": "surface-value-2",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0291",
+      "fixture_id": "surface-value-8",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0297",
+      "fixture_id": "model-identifier-2",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0303",
+      "fixture_id": "model-identifier-8",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0309",
+      "fixture_id": "model-identifier-14",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0315",
+      "fixture_id": "model-identifier-20",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0321",
+      "fixture_id": "bare-unicode-5",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0327",
+      "fixture_id": "decoded-options-and-order",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0333",
+      "fixture_id": "giant-json-integer",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0339",
+      "fixture_id": "config-key-base_url",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0345",
+      "fixture_id": "config-value-5",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0351",
+      "fixture_id": "unknown-before-capability",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0004",
+      "fixture_id": "kimi-k3-omitted-controls",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0010",
+      "fixture_id": "kimi-k2.6-object",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0016",
+      "fixture_id": "kimi-k2.6-code-messages",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0022",
+      "fixture_id": "kimi-k2.7-code-messages",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0028",
+      "fixture_id": "kimi-k2.7-code-highspeed-omitted-controls",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0034",
+      "fixture_id": "k3-responses-effort-low",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0040",
+      "fixture_id": "k3-responses-effort-max",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0046",
+      "fixture_id": "k26-type-enabled-keep-none",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0052",
+      "fixture_id": "kimi-k2.7-code-keep-only",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0058",
+      "fixture_id": "kimi-k2.7-code-highspeed-type-only",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0064",
+      "fixture_id": "k3-thinking-0",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0070",
+      "fixture_id": "kimi-k2.6-effort-low",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0076",
+      "fixture_id": "kimi-k2.7-code-effort-max",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0082",
+      "fixture_id": "k3-messages-disabled",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0088",
+      "fixture_id": "k3-code-chat-completions",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0094",
+      "fixture_id": "k3-256k-chat-completions",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0100",
+      "fixture_id": "k3-256k-code-messages-controls",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0106",
+      "fixture_id": "kimi-for-coding-code-chat-completions",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0112",
+      "fixture_id": "kimi-for-coding-highspeed-chat-completions",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0118",
+      "fixture_id": "kimi-for-coding-highspeed-code-messages-controls",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0124",
+      "fixture_id": "kimi-k2-thinking-strict",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0130",
+      "fixture_id": "latest-strict",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0136",
+      "fixture_id": "kimi-k3-highspeed-strict",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0142",
+      "fixture_id": "future.foo_2-rc.1-strict",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0148",
+      "fixture_id": "explicit-warn-default-config",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0154",
+      "fixture_id": "json-malformed-5",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0160",
+      "fixture_id": "json-malformed-11",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0166",
+      "fixture_id": "json-malformed-17",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0172",
+      "fixture_id": "json-nonobject-4",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0178",
+      "fixture_id": "json-nonfinite-0",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0184",
+      "fixture_id": "duplicate-0",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0190",
+      "fixture_id": "duplicate-6",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0196",
+      "fixture_id": "excluded-max_output_tokens",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0202",
+      "fixture_id": "excluded-output_config",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0208",
+      "fixture_id": "excluded-base_url",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0214",
+      "fixture_id": "thinking-excluded-effort",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0220",
+      "fixture_id": "wrong-model-3",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0226",
+      "fixture_id": "wrong-surface-2",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0232",
+      "fixture_id": "wrong-reasoning_effort-2",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0238",
+      "fixture_id": "wrong-thinking-2",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0244",
+      "fixture_id": "wrong-thinking-type-1",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0250",
+      "fixture_id": "wrong-thinking-keep-0",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0256",
+      "fixture_id": "empty-thinking",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0262",
+      "fixture_id": "effort-value-5",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0268",
+      "fixture_id": "code-effort-not-normalized",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0274",
+      "fixture_id": "thinking-value-5",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0280",
+      "fixture_id": "keep-value-3",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0286",
+      "fixture_id": "surface-value-3",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0292",
+      "fixture_id": "surface-required-0",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0298",
+      "fixture_id": "model-identifier-3",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0304",
+      "fixture_id": "model-identifier-9",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0310",
+      "fixture_id": "model-identifier-15",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0316",
+      "fixture_id": "bare-unicode-0",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0322",
+      "fixture_id": "bare-unicode-6",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0328",
+      "fixture_id": "model-length-256",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0334",
+      "fixture_id": "huge-finite-float",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0340",
+      "fixture_id": "config-value-0",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0346",
+      "fixture_id": "config-value-6",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0352",
+      "fixture_id": "syntax-before-strict",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0005",
+      "fixture_id": "kimi-k3-responses",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0011",
+      "fixture_id": "kimi-k2.6-strict-known",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0017",
+      "fixture_id": "kimi-k2.7-code-bare",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0023",
+      "fixture_id": "kimi-k2.7-code-code-chat-completions",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0029",
+      "fixture_id": "kimi-k2.7-code-highspeed-responses",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0035",
+      "fixture_id": "k3-messages-effort-low",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0041",
+      "fixture_id": "k3-messages-effort-max",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0047",
+      "fixture_id": "k26-type-enabled-keep-all",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0053",
+      "fixture_id": "kimi-k2.7-code-disabled",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0059",
+      "fixture_id": "kimi-k2.7-code-highspeed-keep-only",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0065",
+      "fixture_id": "k3-thinking-1",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0071",
+      "fixture_id": "kimi-k2.6-effort-high",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0077",
+      "fixture_id": "kimi-k2.7-code-messages-effort",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0083",
+      "fixture_id": "k3-alias",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0089",
+      "fixture_id": "k3-code-messages",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0095",
+      "fixture_id": "k3-256k-responses",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0101",
+      "fixture_id": "kimi-for-coding-alias",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0107",
+      "fixture_id": "kimi-for-coding-code-messages",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0113",
+      "fixture_id": "kimi-for-coding-highspeed-responses",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0119",
+      "fixture_id": "kimi-future-2099-future",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0125",
+      "fixture_id": "kimi-k2.5-future",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0131",
+      "fixture_id": "default-future",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0137",
+      "fixture_id": "kimi-k2.7-code-future-future",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0143",
+      "fixture_id": "01-future",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0149",
+      "fixture_id": "json-malformed-0",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0155",
+      "fixture_id": "json-malformed-6",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0161",
+      "fixture_id": "json-malformed-12",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0167",
+      "fixture_id": "json-malformed-18",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0173",
+      "fixture_id": "json-nonobject-5",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0179",
+      "fixture_id": "json-nonfinite-1",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0185",
+      "fixture_id": "duplicate-1",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0191",
+      "fixture_id": "duplicate-7",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0197",
+      "fixture_id": "excluded-budget_tokens",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0203",
+      "fixture_id": "excluded-extra_body",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0209",
+      "fixture_id": "excluded-api_key",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0215",
+      "fixture_id": "thinking-excluded-Type",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0221",
+      "fixture_id": "wrong-model-4",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0227",
+      "fixture_id": "wrong-surface-3",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0233",
+      "fixture_id": "wrong-reasoning_effort-3",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0239",
+      "fixture_id": "wrong-thinking-3",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0245",
+      "fixture_id": "wrong-thinking-type-2",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0251",
+      "fixture_id": "wrong-thinking-keep-1",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0257",
+      "fixture_id": "effort-value-0",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0263",
+      "fixture_id": "effort-value-6",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0269",
+      "fixture_id": "thinking-value-0",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0275",
+      "fixture_id": "thinking-value-6",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0281",
+      "fixture_id": "keep-value-4",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0287",
+      "fixture_id": "surface-value-4",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0293",
+      "fixture_id": "surface-required-1",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0299",
+      "fixture_id": "model-identifier-4",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0305",
+      "fixture_id": "model-identifier-10",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0311",
+      "fixture_id": "model-identifier-16",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0317",
+      "fixture_id": "bare-unicode-1",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0323",
+      "fixture_id": "json-trailing-nbsp",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0329",
+      "fixture_id": "model-length-257",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0335",
+      "fixture_id": "quoted-braces-not-depth",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0341",
+      "fixture_id": "config-value-1",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0347",
+      "fixture_id": "config-value-7",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0353",
+      "fixture_id": "surface-before-strict",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0006",
+      "fixture_id": "kimi-k3-messages",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0012",
+      "fixture_id": "kimi-k2.6-omitted-controls",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0018",
+      "fixture_id": "kimi-k2.7-code-object",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0024",
+      "fixture_id": "kimi-k2.7-code-code-messages",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0030",
+      "fixture_id": "kimi-k2.7-code-highspeed-messages",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0036",
+      "fixture_id": "k3-chat-effort-high",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0042",
+      "fixture_id": "k26-type-enabled",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0048",
+      "fixture_id": "k26-type-disabled-keep-none",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0054",
+      "fixture_id": "kimi-k2.7-code-null",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0060",
+      "fixture_id": "kimi-k2.7-code-highspeed-disabled",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0066",
+      "fixture_id": "k3-thinking-2",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0072",
+      "fixture_id": "kimi-k2.6-effort-max",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0078",
+      "fixture_id": "kimi-k2.7-code-highspeed-effort-low",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0084",
+      "fixture_id": "k3-alias-strict",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0090",
+      "fixture_id": "k3-code-chat-completions-controls",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0096",
+      "fixture_id": "k3-256k-messages",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0102",
+      "fixture_id": "kimi-for-coding-alias-strict",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0108",
+      "fixture_id": "kimi-for-coding-code-chat-completions-controls",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0114",
+      "fixture_id": "kimi-for-coding-highspeed-messages",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0120",
+      "fixture_id": "kimi-future-2099-strict",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0126",
+      "fixture_id": "kimi-k2.5-strict",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0132",
+      "fixture_id": "default-strict",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0138",
+      "fixture_id": "kimi-k2.7-code-future-strict",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0144",
+      "fixture_id": "01-strict",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0150",
+      "fixture_id": "json-malformed-1",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0156",
+      "fixture_id": "json-malformed-7",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0162",
+      "fixture_id": "json-malformed-13",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0168",
+      "fixture_id": "json-nonobject-0",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0174",
+      "fixture_id": "json-nonobject-6",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0180",
+      "fixture_id": "json-nonfinite-2",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0186",
+      "fixture_id": "duplicate-2",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0192",
+      "fixture_id": "duplicate-8",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0198",
+      "fixture_id": "excluded-n",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0204",
+      "fixture_id": "excluded-reasoning_content",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0210",
+      "fixture_id": "excluded-model_name",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0216",
+      "fixture_id": "thinking-excluded-keep_all",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0222",
+      "fixture_id": "wrong-model-5",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0228",
+      "fixture_id": "wrong-surface-4",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0234",
+      "fixture_id": "wrong-reasoning_effort-4",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0240",
+      "fixture_id": "wrong-thinking-4",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0246",
+      "fixture_id": "wrong-thinking-type-3",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0252",
+      "fixture_id": "wrong-thinking-keep-2",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0258",
+      "fixture_id": "effort-value-1",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0264",
+      "fixture_id": "effort-value-7",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0270",
+      "fixture_id": "thinking-value-1",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0276",
+      "fixture_id": "thinking-value-7",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0282",
+      "fixture_id": "keep-value-5",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0288",
+      "fixture_id": "surface-value-5",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0294",
+      "fixture_id": "surface-required-2",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0300",
+      "fixture_id": "model-identifier-5",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0306",
+      "fixture_id": "model-identifier-11",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0312",
+      "fixture_id": "model-identifier-17",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0318",
+      "fixture_id": "bare-unicode-2",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0324",
+      "fixture_id": "ascii-outer-padding",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0330",
+      "fixture_id": "raw-length-16384",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0336",
+      "fixture_id": "config-key-policy",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0342",
+      "fixture_id": "config-value-2",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0348",
+      "fixture_id": "config-value-8",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0354",
+      "fixture_id": "known-still-incompatible-under-warn",
+      "suite": "conformance-6.json"
+    }
+  ],
+  "direct_only": [
+    {
+      "id": "blank-0",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "blank-1",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "blank-2",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "native-unicode-blank-0",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "native-unicode-blank-1",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "native-unicode-blank-2",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "raw-forbidden-0",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "raw-forbidden-1",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "raw-forbidden-2",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "raw-length-16385",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "raw-utf8-limit",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "raw-type-0",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "raw-type-1",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "raw-type-2",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "raw-type-3",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "raw-type-4",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "raw-type-5",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "raw-type-6",
+      "reason": "Raw input is rejected by native override transport before provider invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "config-type-0",
+      "reason": "Configuration is not a JSON object, so worker configuration transport rejects it before invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "config-type-1",
+      "reason": "Configuration is not a JSON object, so worker configuration transport rejects it before invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "config-type-2",
+      "reason": "Configuration is not a JSON object, so worker configuration transport rejects it before invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "config-type-3",
+      "reason": "Configuration is not a JSON object, so worker configuration transport rejects it before invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    },
+    {
+      "id": "config-type-4",
+      "reason": "Configuration is not a JSON object, so worker configuration transport rejects it before invocation.",
+      "coverage": "test_kimi_provider.KimiProviderTests.test_every_negative_corpus_exact_error_kind_code_and_diagnostic"
+    }
+  ]
+}
