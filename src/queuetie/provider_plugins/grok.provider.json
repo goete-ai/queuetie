@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "files": [
+    "grok_data/capabilities.json",
+    "grok_data/description-schema.json",
+    "grok_data/sources.json"
+  ]
+}

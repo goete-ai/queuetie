@@ -1,0 +1,1389 @@
+{
+  "schema_version": 1,
+  "owner_task": "19.02",
+  "source": "cases.json",
+  "mapped": [
+    {
+      "fixture_id": "grok-4.7-bare",
+      "case_id": "fixture-000",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "grok-4.7-object",
+      "case_id": "fixture-001",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "grok-4.7-surface-only",
+      "case_id": "fixture-002",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "grok-4.7-responses-none",
+      "case_id": "fixture-003",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "grok-4.7-responses-low",
+      "case_id": "fixture-004",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "grok-4.7-responses-medium",
+      "case_id": "fixture-005",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "grok-4.7-responses-high",
+      "case_id": "fixture-006",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "grok-4.7-responses-xhigh",
+      "case_id": "fixture-007",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "grok-4.7-chat-completions-none",
+      "case_id": "fixture-008",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "grok-4.7-chat-completions-low",
+      "case_id": "fixture-009",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "grok-4.7-chat-completions-medium",
+      "case_id": "fixture-010",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "grok-4.7-chat-completions-high",
+      "case_id": "fixture-011",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "grok-4.7-chat-completions-xhigh",
+      "case_id": "fixture-012",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "grok-4.6-bare",
+      "case_id": "fixture-013",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "grok-4.6-object",
+      "case_id": "fixture-014",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "grok-4.6-surface-only",
+      "case_id": "fixture-015",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "grok-4.6-responses-none",
+      "case_id": "fixture-016",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "grok-4.6-responses-low",
+      "case_id": "fixture-017",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "grok-4.6-responses-medium",
+      "case_id": "fixture-018",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "grok-4.6-responses-high",
+      "case_id": "fixture-019",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "grok-4.6-responses-xhigh",
+      "case_id": "fixture-020",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "grok-4.6-chat-completions-none",
+      "case_id": "fixture-021",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "grok-4.6-chat-completions-low",
+      "case_id": "fixture-022",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "grok-4.6-chat-completions-medium",
+      "case_id": "fixture-023",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "grok-4.6-chat-completions-high",
+      "case_id": "fixture-024",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "grok-4.6-chat-completions-xhigh",
+      "case_id": "fixture-025",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "grok-4.5-bare",
+      "case_id": "fixture-026",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "grok-4.5-object",
+      "case_id": "fixture-027",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "grok-4.5-surface-only",
+      "case_id": "fixture-028",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "grok-4.5-responses-none",
+      "case_id": "fixture-029",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "grok-4.5-responses-low",
+      "case_id": "fixture-030",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "grok-4.5-responses-medium",
+      "case_id": "fixture-031",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "grok-4.5-responses-high",
+      "case_id": "fixture-032",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "grok-4.5-responses-xhigh",
+      "case_id": "fixture-033",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "grok-4.5-chat-completions-none",
+      "case_id": "fixture-034",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "grok-4.5-chat-completions-low",
+      "case_id": "fixture-035",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "grok-4.5-chat-completions-medium",
+      "case_id": "fixture-036",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "grok-4.5-chat-completions-high",
+      "case_id": "fixture-037",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "grok-4.5-chat-completions-xhigh",
+      "case_id": "fixture-038",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "multi-bare",
+      "case_id": "fixture-039",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "multi-none",
+      "case_id": "fixture-040",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "multi-low",
+      "case_id": "fixture-041",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "multi-medium",
+      "case_id": "fixture-042",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "multi-high",
+      "case_id": "fixture-043",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "multi-xhigh",
+      "case_id": "fixture-044",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "multi-chat-45",
+      "case_id": "fixture-045",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "multi-chat-46",
+      "case_id": "fixture-046",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "multi-chat-47",
+      "case_id": "fixture-047",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "multi-max-output-not-max-tokens",
+      "case_id": "fixture-048",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "alias-grok-3-49",
+      "case_id": "fixture-049",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "alias-grok-3-50",
+      "case_id": "fixture-050",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "alias-controls-grok-3",
+      "case_id": "fixture-051",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "alias-grok-4-0709-52",
+      "case_id": "fixture-052",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "alias-grok-4-0709-53",
+      "case_id": "fixture-053",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "alias-controls-grok-4-0709",
+      "case_id": "fixture-054",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "alias-grok-code-fast-1-55",
+      "case_id": "fixture-055",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "alias-grok-code-fast-1-56",
+      "case_id": "fixture-056",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "alias-controls-grok-code-fast-1",
+      "case_id": "fixture-057",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "unknown-grok-future-2099",
+      "case_id": "fixture-058",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "strict-grok-future-2099",
+      "case_id": "fixture-059",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "unknown-grok-4.7-latest",
+      "case_id": "fixture-060",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "strict-grok-4.7-latest",
+      "case_id": "fixture-061",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "unknown-GROK-4.7",
+      "case_id": "fixture-062",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "strict-GROK-4.7",
+      "case_id": "fixture-063",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "unknown-grok-4.7-20990101",
+      "case_id": "fixture-064",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "strict-grok-4.7-20990101",
+      "case_id": "fixture-065",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "unknown-grok-3-mini",
+      "case_id": "fixture-066",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "strict-grok-3-mini",
+      "case_id": "fixture-067",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "unknown-grok-4.20-multi-agent-2099",
+      "case_id": "fixture-068",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "strict-grok-4.20-multi-agent-2099",
+      "case_id": "fixture-069",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "unknown-not-a-real-model",
+      "case_id": "fixture-070",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "strict-not-a-real-model",
+      "case_id": "fixture-071",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "unknown-grok-4.7-extra",
+      "case_id": "fixture-072",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "strict-grok-4.7-extra",
+      "case_id": "fixture-073",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "unknown-latest",
+      "case_id": "fixture-074",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "strict-latest",
+      "case_id": "fixture-075",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "unknown-default",
+      "case_id": "fixture-076",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "strict-default",
+      "case_id": "fixture-077",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-1",
+      "case_id": "fixture-078",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-1024",
+      "case_id": "fixture-079",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-2147483647",
+      "case_id": "fixture-080",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-range--1",
+      "case_id": "fixture-081",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-range-0",
+      "case_id": "fixture-082",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-range-2147483648",
+      "case_id": "fixture-083",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-type-84",
+      "case_id": "fixture-084",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-type-85",
+      "case_id": "fixture-085",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-type-86",
+      "case_id": "fixture-086",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-type-87",
+      "case_id": "fixture-087",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-type-88",
+      "case_id": "fixture-088",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-type-89",
+      "case_id": "fixture-089",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-type-90",
+      "case_id": "fixture-090",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "max_output_tokens-huge",
+      "case_id": "fixture-091",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "max_tokens-1",
+      "case_id": "fixture-092",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "max_tokens-1024",
+      "case_id": "fixture-093",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "max_tokens-2147483647",
+      "case_id": "fixture-094",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "max_tokens-range--1",
+      "case_id": "fixture-095",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "max_tokens-range-0",
+      "case_id": "fixture-096",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "max_tokens-range-2147483648",
+      "case_id": "fixture-097",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "max_tokens-type-98",
+      "case_id": "fixture-098",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "max_tokens-type-99",
+      "case_id": "fixture-099",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "max_tokens-type-100",
+      "case_id": "fixture-100",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "max_tokens-type-101",
+      "case_id": "fixture-101",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "max_tokens-type-102",
+      "case_id": "fixture-102",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "max_tokens-type-103",
+      "case_id": "fixture-103",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "max_tokens-type-104",
+      "case_id": "fixture-104",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "max_tokens-huge",
+      "case_id": "fixture-105",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "surface-required-106",
+      "case_id": "fixture-106",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "surface-required-107",
+      "case_id": "fixture-107",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "surface-required-108",
+      "case_id": "fixture-108",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "wrong-surface-109",
+      "case_id": "fixture-109",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "wrong-surface-110",
+      "case_id": "fixture-110",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "wrong-surface-111",
+      "case_id": "fixture-111",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "surface-value-112",
+      "case_id": "fixture-112",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "surface-value-113",
+      "case_id": "fixture-113",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "surface-value-114",
+      "case_id": "fixture-114",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "surface-value-115",
+      "case_id": "fixture-115",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "surface-value-116",
+      "case_id": "fixture-116",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "surface-value-117",
+      "case_id": "fixture-117",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "effort-value-118",
+      "case_id": "fixture-118",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "effort-value-119",
+      "case_id": "fixture-119",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "effort-value-120",
+      "case_id": "fixture-120",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "effort-value-121",
+      "case_id": "fixture-121",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "effort-value-122",
+      "case_id": "fixture-122",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "effort-value-123",
+      "case_id": "fixture-123",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "effort-value-124",
+      "case_id": "fixture-124",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "effort-value-125",
+      "case_id": "fixture-125",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "effort-value-126",
+      "case_id": "fixture-126",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "type-model-127",
+      "case_id": "fixture-127",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "type-model-128",
+      "case_id": "fixture-128",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "type-model-129",
+      "case_id": "fixture-129",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "type-model-130",
+      "case_id": "fixture-130",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "type-model-131",
+      "case_id": "fixture-131",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "type-model-132",
+      "case_id": "fixture-132",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "type-model-133",
+      "case_id": "fixture-133",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "type-surface-134",
+      "case_id": "fixture-134",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "type-surface-135",
+      "case_id": "fixture-135",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "type-surface-136",
+      "case_id": "fixture-136",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "type-surface-137",
+      "case_id": "fixture-137",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "type-surface-138",
+      "case_id": "fixture-138",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "type-surface-139",
+      "case_id": "fixture-139",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "type-surface-140",
+      "case_id": "fixture-140",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "type-reasoning_effort-141",
+      "case_id": "fixture-141",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "type-reasoning_effort-142",
+      "case_id": "fixture-142",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "type-reasoning_effort-143",
+      "case_id": "fixture-143",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "type-reasoning_effort-144",
+      "case_id": "fixture-144",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "type-reasoning_effort-145",
+      "case_id": "fixture-145",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "type-reasoning_effort-146",
+      "case_id": "fixture-146",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "type-reasoning_effort-147",
+      "case_id": "fixture-147",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "token-unicode-161",
+      "case_id": "fixture-148",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "token-unicode-162",
+      "case_id": "fixture-149",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "token-unicode-163",
+      "case_id": "fixture-150",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "token-unicode-166",
+      "case_id": "fixture-151",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "token-unicode-167",
+      "case_id": "fixture-152",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "token-unicode-168",
+      "case_id": "fixture-153",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "token-unicode-169",
+      "case_id": "fixture-154",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "token-unicode-170",
+      "case_id": "fixture-155",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "token-unicode-171",
+      "case_id": "fixture-156",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "token-malformed-172",
+      "case_id": "fixture-157",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "token-malformed-173",
+      "case_id": "fixture-158",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "token-malformed-174",
+      "case_id": "fixture-159",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "token-malformed-175",
+      "case_id": "fixture-160",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "token-malformed-176",
+      "case_id": "fixture-161",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "token-malformed-177",
+      "case_id": "fixture-162",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "token-malformed-178",
+      "case_id": "fixture-163",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "token-malformed-179",
+      "case_id": "fixture-164",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "token-malformed-180",
+      "case_id": "fixture-165",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "token-malformed-181",
+      "case_id": "fixture-166",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "json-root-182",
+      "case_id": "fixture-167",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "json-root-183",
+      "case_id": "fixture-168",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "json-root-184",
+      "case_id": "fixture-169",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "json-root-185",
+      "case_id": "fixture-170",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "json-root-186",
+      "case_id": "fixture-171",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "json-root-187",
+      "case_id": "fixture-172",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "json-root-188",
+      "case_id": "fixture-173",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "json-root-189",
+      "case_id": "fixture-174",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "json-root-190",
+      "case_id": "fixture-175",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "json-malformed-191",
+      "case_id": "fixture-176",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "json-malformed-192",
+      "case_id": "fixture-177",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "json-malformed-193",
+      "case_id": "fixture-178",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "json-malformed-194",
+      "case_id": "fixture-179",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "json-malformed-195",
+      "case_id": "fixture-180",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "json-malformed-196",
+      "case_id": "fixture-181",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "json-malformed-197",
+      "case_id": "fixture-182",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "json-malformed-198",
+      "case_id": "fixture-183",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "json-malformed-199",
+      "case_id": "fixture-184",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "json-malformed-200",
+      "case_id": "fixture-185",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "json-malformed-201",
+      "case_id": "fixture-186",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "json-malformed-202",
+      "case_id": "fixture-187",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "json-malformed-203",
+      "case_id": "fixture-188",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "json-malformed-204",
+      "case_id": "fixture-189",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "json-malformed-205",
+      "case_id": "fixture-190",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "missing-model-206",
+      "case_id": "fixture-191",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "missing-model-207",
+      "case_id": "fixture-192",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "duplicate-208",
+      "case_id": "fixture-193",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "duplicate-209",
+      "case_id": "fixture-194",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "duplicate-210",
+      "case_id": "fixture-195",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "duplicate-211",
+      "case_id": "fixture-196",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "duplicate-212",
+      "case_id": "fixture-197",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "duplicate-213",
+      "case_id": "fixture-198",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "duplicate-214",
+      "case_id": "fixture-199",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "depth-215",
+      "case_id": "fixture-200",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "depth-216",
+      "case_id": "fixture-201",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "depth-217",
+      "case_id": "fixture-202",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "brackets-inside-string",
+      "case_id": "fixture-203",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "excluded-presence_penalty-219",
+      "case_id": "fixture-204",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "excluded-frequency_penalty-220",
+      "case_id": "fixture-205",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "excluded-stop-221",
+      "case_id": "fixture-206",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "excluded-stop-222",
+      "case_id": "fixture-207",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "excluded-stop-223",
+      "case_id": "fixture-208",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "excluded-presencePenalty-224",
+      "case_id": "fixture-209",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "excluded-frequencyPenalty-225",
+      "case_id": "fixture-210",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "excluded-logprobs-226",
+      "case_id": "fixture-211",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "excluded-top_logprobs-227",
+      "case_id": "fixture-212",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "excluded-temperature-228",
+      "case_id": "fixture-213",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "excluded-top_p-229",
+      "case_id": "fixture-214",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "excluded-reasoning-230",
+      "case_id": "fixture-215",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "excluded-effort-231",
+      "case_id": "fixture-216",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "excluded-reasoningEffort-232",
+      "case_id": "fixture-217",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "excluded-agent_count-233",
+      "case_id": "fixture-218",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "excluded-thinking-234",
+      "case_id": "fixture-219",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "excluded-max_completion_tokens-235",
+      "case_id": "fixture-220",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "excluded-tools-236",
+      "case_id": "fixture-221",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "excluded-input-237",
+      "case_id": "fixture-222",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "excluded-messages-238",
+      "case_id": "fixture-223",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "excluded-api_key-239",
+      "case_id": "fixture-224",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "excluded-base_url-240",
+      "case_id": "fixture-225",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "excluded-MODEL-241",
+      "case_id": "fixture-226",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "json-model-242",
+      "case_id": "fixture-227",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "json-model-243",
+      "case_id": "fixture-228",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "json-model-244",
+      "case_id": "fixture-229",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "json-model-245",
+      "case_id": "fixture-230",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "json-model-246",
+      "case_id": "fixture-231",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "json-model-247",
+      "case_id": "fixture-232",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "json-model-248",
+      "case_id": "fixture-233",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "json-model-249",
+      "case_id": "fixture-234",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "json-model-250",
+      "case_id": "fixture-235",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "json-model-251",
+      "case_id": "fixture-236",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "outer-space-252",
+      "case_id": "fixture-237",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "outer-space-253",
+      "case_id": "fixture-238",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "escaped-ascii",
+      "case_id": "fixture-239",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "model-boundary-257",
+      "case_id": "fixture-240",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "model-boundary-258",
+      "case_id": "fixture-241",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "model-boundary-259",
+      "case_id": "fixture-242",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "model-boundary-260",
+      "case_id": "fixture-243",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "model-boundary-261",
+      "case_id": "fixture-244",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "config-value-267",
+      "case_id": "fixture-245",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "config-value-268",
+      "case_id": "fixture-246",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "config-value-269",
+      "case_id": "fixture-247",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "config-value-270",
+      "case_id": "fixture-248",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "unknown-key-before-type",
+      "case_id": "fixture-249",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "surface-before-unknown-model",
+      "case_id": "fixture-250",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "strict-known-never-relaxed-grok-4.5",
+      "case_id": "fixture-251",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "strict-known-never-relaxed-grok-4.7",
+      "case_id": "fixture-252",
+      "suite": "conformance-1.json"
+    }
+  ],
+  "direct_only": [
+    {
+      "id": "raw-type-148",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "raw-type-149",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "raw-type-150",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "raw-type-151",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "raw-type-152",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "raw-type-153",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "raw-type-154",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "blank-155",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "blank-156",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "blank-157",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "raw-unicode-158",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "raw-unicode-159",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "raw-unicode-160",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "token-unicode-164",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "token-unicode-165",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "raw-bytes-254",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "raw-bytes-255",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "config-type-262",
+      "reason": "The public worker/conformance transport requires an explicit JSON configuration object.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "config-type-263",
+      "reason": "The public worker/conformance transport requires an explicit JSON configuration object.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "config-type-264",
+      "reason": "The public worker/conformance transport requires an explicit JSON configuration object.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "config-type-265",
+      "reason": "The public worker/conformance transport requires an explicit JSON configuration object.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "config-null",
+      "reason": "The public worker/conformance transport requires an explicit JSON configuration object.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    },
+    {
+      "id": "config-before-raw",
+      "reason": "The native raw-request boundary rejects this input before provider invocation.",
+      "coverage": "tests/test_grok_provider.py full direct corpus replay"
+    }
+  ]
+}

@@ -274,7 +274,7 @@ class CodexProviderTests(unittest.TestCase):
         project = tomllib.loads((ROOT/'pyproject.toml').read_text())
         self.assertEqual(project['project']['dependencies'], [])
         self.assertEqual(project['tool']['setuptools']['package-data']['queuetie.provider_plugins'],
-                         ['*.provider.json','codex_data/*.json','claude_data/*.json'])
+                         ['*.provider.json','codex_data/*.json','claude_data/*.json','grok_data/*.json'])
 
     def test_public_conformance_suites_cover_exactly_every_worker_eligible_fixture(self):
         index = json.loads((FIXTURES/'conformance-index.json').read_text())

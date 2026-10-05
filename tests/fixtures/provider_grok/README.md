@@ -29,11 +29,32 @@ python3 -B -S scripts/test.py --pattern test_grok_grammar_contract.py
 The test-only interpreter in `tests/grok_grammar_contract.py` is neither a
 bundled plugin nor a runtime dependency. The tests replay all raw cases, check
 complete expected descriptions, validate the schema and relational invariants,
-probe the public SDK boundary and deny ambient I/O. Task 19.02 must independently
-implement the real plugin and replay this corpus against that implementation.
-Task 19.03 owns installation workflows. Neither task nor the group gate is
-completed by these fixtures. No vendor libraries, credentials or online tests
-are prerequisites for this contract suite.
+probe the public SDK boundary and deny ambient I/O. Task 19.02 supplies an
+independent [runtime implementation](../../../docs/PROVIDER-GROK.md); its direct
+provider tests replay every original case, including host-ineligible raw/config
+types. Task 19.03 owns installation workflows. Fixtures alone do not complete a
+task or group gate. No vendor libraries, credentials or online tests are
+prerequisites for this contract suite.
+
+## Public runtime conformance (19.02)
+
+`diagnostics-v1.json` freezes the implementation's static message text separately
+from the grammar's established codes. Four `conformance-*.json` suites adapt the
+original literal expectations to the public conformance envelope. They contain
+253 cases (64/63/63/63), each run twice in distinct real workers. No production
+parser was used to generate expected descriptions, request fields or codes.
+
+`conformance-index.json` maps every public case to its original fixture and
+documents the 23 direct-only cases. The public transport requires a native-valid
+raw request and a strict JSON configuration object; deliberately invalid inputs
+at those boundaries cannot be sent to a worker. They are still tested directly,
+not skipped. Integration tests verify complete, duplicate-free mapping and exact
+expectations, then replay all four suites through bundled discovery, captured
+artifact authorization and the public `check_provider` API.
+
+```sh
+python3 -B -S scripts/test.py --pattern 'test_grok_provider*.py'
+```
 
 When primary evidence changes, review contradictory/partial facts explicitly,
 bump the capability revision, and update relevant expectations with rationale.

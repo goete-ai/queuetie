@@ -89,16 +89,25 @@ maps all three members to their checks, including the separate current-root
 `check --generated` requirement. The catalogue and managing daemon own gate
 status; other provider sequences and platform/release gates remain separate.
 
-## Grok grammar specification
+## Bundled Grok provider
 
 Task **19.01** provides the [Grok grammar contract](docs/PROVIDER-GROK-GRAMMAR.md),
 versioned JSON description schema, dated xAI capability review and 276 executable
 positive/negative fixtures. It distinguishes Responses from Chat Completions,
 reasoning depth from multi-agent effort, and omitted fields from documented
 defaults. Unknown names and unresolved aliases remain explicit uncertainty.
-Run `python3 -B -S scripts/test.py --pattern test_grok_grammar_contract.py`.
-This is the testable specification, not a registered Grok plugin: implementation
-and installation workflows remain owned by **19.02** and **19.03** respectively.
+Task **19.02** supplies the [first-party offline Grok provider](docs/PROVIDER-GROK.md)
+through the public API, bundled discovery and captured revisioned package data.
+It preserves exact raw requests, rejects unsupported known surface/effort
+combinations, and returns typed errors or deterministic JSON with structured
+warnings. No Grok client, vendor SDK, API key, local client settings or network
+is used. Run `python3 -B -S scripts/test.py --pattern 'test_grok_provider*.py'`
+for direct corpus, public conformance and real-worker checks, and
+`python3 -B -S scripts/test.py --pattern test_grok_grammar_contract.py` for the
+independent grammar contract. Package-resource checks use
+`python3 -B scripts/test.py --pattern test_grok_packaging.py` with the local
+development build tools. Source/wrapper/installed workflow qualification remains
+owned by **19.03**; the group and platform/release gates remain separate.
 
 ## Reject features with explicit reasons
 

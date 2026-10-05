@@ -1,0 +1,1807 @@
+{
+  "schema_version": 1,
+  "provider": "grok",
+  "identity": {
+    "api_version": 1,
+    "provider_id": "grok",
+    "plugin_version": "1.0.0",
+    "description_schema": "queuetie.grok.model.v1"
+  },
+  "cases": [
+    {
+      "id": "fixture-003",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unsupported_effort",
+            "message": "The requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-007",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":\"xhigh\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":\"xhigh\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.7",
+            "surface": "responses",
+            "reasoning_effort": "xhigh"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-011",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.7\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.7",
+            "surface": "chat-completions",
+            "reasoning_effort": "high"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unverified",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-015",
+      "spec": "{\"model\":\"grok-4.6\",\"surface\":\"responses\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.6\",\"surface\":\"responses\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.6",
+            "surface": "responses"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-019",
+      "spec": "{\"model\":\"grok-4.6\",\"surface\":\"responses\",\"reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.6\",\"surface\":\"responses\",\"reasoning_effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.6",
+            "surface": "responses",
+            "reasoning_effort": "high"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-023",
+      "spec": "{\"model\":\"grok-4.6\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"medium\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.6\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"medium\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.6",
+            "surface": "chat-completions",
+            "reasoning_effort": "medium"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unverified",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-027",
+      "spec": "{\"model\":\"grok-4.5\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.5\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.5"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unspecified",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-031",
+      "spec": "{\"model\":\"grok-4.5\",\"surface\":\"responses\",\"reasoning_effort\":\"medium\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.5\",\"surface\":\"responses\",\"reasoning_effort\":\"medium\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.5",
+            "surface": "responses",
+            "reasoning_effort": "medium"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-035",
+      "spec": "{\"model\":\"grok-4.5\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"low\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.5\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"low\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.5",
+            "surface": "chat-completions",
+            "reasoning_effort": "low"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unverified",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-039",
+      "spec": "grok-4.20-multi-agent",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "grok-4.20-multi-agent",
+          "form": "bare",
+          "requested": {
+            "model": "grok-4.20-multi-agent"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unspecified",
+            "effort_semantics": "agent-count",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-043",
+      "spec": "{\"model\":\"grok-4.20-multi-agent\",\"surface\":\"responses\",\"reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.20-multi-agent\",\"surface\":\"responses\",\"reasoning_effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.20-multi-agent",
+            "surface": "responses",
+            "reasoning_effort": "high"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "effort_semantics": "agent-count",
+            "documented_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-047",
+      "spec": "{\"model\":\"grok-4.20-multi-agent\",\"surface\":\"chat-completions\",\"max_tokens\":1}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested surface is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unsupported_surface",
+            "message": "The requested surface is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-051",
+      "spec": "{\"model\":\"grok-3\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-3\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-3",
+            "surface": "responses",
+            "reasoning_effort": "none"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "redirect-alias",
+            "surface_status": "unverified",
+            "effort_semantics": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          },
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-055",
+      "spec": "grok-code-fast-1",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "grok-code-fast-1",
+          "form": "bare",
+          "requested": {
+            "model": "grok-code-fast-1"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "redirect-alias",
+            "surface_status": "unspecified",
+            "effort_semantics": "unverified",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-059",
+      "spec": "{\"model\":\"grok-future-2099\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-063",
+      "spec": "{\"model\":\"GROK-4.7\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-067",
+      "spec": "{\"model\":\"grok-3-mini\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-071",
+      "spec": "{\"model\":\"not-a-real-model\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-075",
+      "spec": "{\"model\":\"latest\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-079",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"max_output_tokens\":1024}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"max_output_tokens\":1024}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.7",
+            "surface": "responses",
+            "max_output_tokens": 1024
+          },
+          "omitted": [
+            "reasoning_effort",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [
+              "max_output_tokens"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-083",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"max_output_tokens\":2147483648}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Token counts must be between 1 and 2147483647 inclusive.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.token_range",
+            "message": "Token counts must be between 1 and 2147483647 inclusive.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-087",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"max_output_tokens\":\"1024\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-091",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"max_output_tokens\":99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Token counts must be between 1 and 2147483647 inclusive.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.token_range",
+            "message": "Token counts must be between 1 and 2147483647 inclusive.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-095",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"chat-completions\",\"max_tokens\":-1}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Token counts must be between 1 and 2147483647 inclusive.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.token_range",
+            "message": "Token counts must be between 1 and 2147483647 inclusive.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-099",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"chat-completions\",\"max_tokens\":false}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-103",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"chat-completions\",\"max_tokens\":[]}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-107",
+      "spec": "{\"model\":\"grok-4.7\",\"max_tokens\":1}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok controls require an explicit surface.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.surface_required",
+            "message": "Grok controls require an explicit surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-111",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"max_tokens\":1,\"max_output_tokens\":2}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested token option does not match the explicit surface.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.wrong_surface_option",
+            "message": "The requested token option does not match the explicit surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-115",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok surface must be responses or chat-completions.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.surface_value",
+            "message": "Grok surface must be responses or chat-completions.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-119",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":\"max\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok reasoning_effort must be none, low, medium, high or xhigh.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.effort_value",
+            "message": "Grok reasoning_effort must be none, low, medium, high or xhigh.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-123",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":\"\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok reasoning_effort must be none, low, medium, high or xhigh.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.effort_value",
+            "message": "Grok reasoning_effort must be none, low, medium, high or xhigh.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-127",
+      "spec": "{\"model\":true,\"surface\":\"responses\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-131",
+      "spec": "{\"model\":null,\"surface\":\"responses\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-135",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":false}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-139",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":[]}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-143",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":0}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-147",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":{}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-151",
+      "spec": "\u200b",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-155",
+      "spec": "\uff47rok-4.7",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-159",
+      "spec": "grok-4.7:high",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-163",
+      "spec": "$(echo grok-4.7)",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-167",
+      "spec": "null",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured Grok specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.object_required",
+            "message": "Structured Grok specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-171",
+      "spec": "1.2",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured Grok specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.object_required",
+            "message": "Structured Grok specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-175",
+      "spec": "\"grok-4.7\"",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured Grok specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.object_required",
+            "message": "Structured Grok specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-179",
+      "spec": "{\"model\":\"grok-4.7\"}//comment",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.invalid_json",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-183",
+      "spec": "{\"model\":1e9999}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.invalid_json",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-187",
+      "spec": "{\"model\":\"grok\n4.7\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.invalid_json",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-191",
+      "spec": "{}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok specification requires an explicit model.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.missing_model",
+            "message": "Grok specification requires an explicit model.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-195",
+      "spec": "{\"model\":\"m\",\"surface\":\"responses\",\"surface\":\"responses\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-199",
+      "spec": "{\"model\":{\"a\":1,\"a\":2}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-203",
+      "spec": "{\"model\":\"grok-4.7\",\"unknown\":\"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_option",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-207",
+      "spec": "{\"model\":\"grok-4.7\",\"stop\":null}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_option",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-211",
+      "spec": "{\"model\":\"grok-4.7\",\"logprobs\":false}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_option",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-215",
+      "spec": "{\"model\":\"grok-4.7\",\"reasoning\":{\"effort\":\"high\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_option",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-219",
+      "spec": "{\"model\":\"grok-4.7\",\"thinking\":{\"type\":\"adaptive\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_option",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-223",
+      "spec": "{\"model\":\"grok-4.7\",\"messages\":[]}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_option",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-227",
+      "spec": "{\"model\":\"\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-231",
+      "spec": "{\"model\":\"grok-\\ud800\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-235",
+      "spec": "{\"model\":\"a/b\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-239",
+      "spec": "{ \"model\" : \"grok-4.\\u0037\", \"surface\" : \"responses\", \"reasoning_\\u0065ffort\" : \"high\" }",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{ \"model\" : \"grok-4.\\u0037\", \"surface\" : \"responses\", \"reasoning_\\u0065ffort\" : \"high\" }",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.7",
+            "surface": "responses",
+            "reasoning_effort": "high"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-243",
+      "spec": "{\"model\":\"1.2\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"1.2\"}",
+          "form": "object",
+          "requested": {
+            "model": "1.2"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "surface_status": "unspecified",
+            "effort_semantics": "unverified",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-247",
+      "spec": "grok-4.7",
+      "config": {
+        "unknown_model_policy": true
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.config_value",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-251",
+      "spec": "{\"model\":\"grok-4.5\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unsupported_effort",
+            "message": "The requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    }
+  ]
+}

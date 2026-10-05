@@ -1,0 +1,1957 @@
+{
+  "schema_version": 1,
+  "provider": "grok",
+  "identity": {
+    "api_version": 1,
+    "provider_id": "grok",
+    "plugin_version": "1.0.0",
+    "description_schema": "queuetie.grok.model.v1"
+  },
+  "cases": [
+    {
+      "id": "fixture-002",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.7",
+            "surface": "responses"
+          },
+          "omitted": [
+            "reasoning_effort",
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-006",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.7",
+            "surface": "responses",
+            "reasoning_effort": "high"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-010",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"medium\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.7\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"medium\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.7",
+            "surface": "chat-completions",
+            "reasoning_effort": "medium"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unverified",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-014",
+      "spec": "{\"model\":\"grok-4.6\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.6\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.6"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unspecified",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-018",
+      "spec": "{\"model\":\"grok-4.6\",\"surface\":\"responses\",\"reasoning_effort\":\"medium\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.6\",\"surface\":\"responses\",\"reasoning_effort\":\"medium\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.6",
+            "surface": "responses",
+            "reasoning_effort": "medium"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-022",
+      "spec": "{\"model\":\"grok-4.6\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"low\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.6\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"low\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.6",
+            "surface": "chat-completions",
+            "reasoning_effort": "low"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unverified",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-026",
+      "spec": "grok-4.5",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "grok-4.5",
+          "form": "bare",
+          "requested": {
+            "model": "grok-4.5"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unspecified",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-030",
+      "spec": "{\"model\":\"grok-4.5\",\"surface\":\"responses\",\"reasoning_effort\":\"low\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.5\",\"surface\":\"responses\",\"reasoning_effort\":\"low\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.5",
+            "surface": "responses",
+            "reasoning_effort": "low"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-034",
+      "spec": "{\"model\":\"grok-4.5\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unsupported_effort",
+            "message": "The requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-038",
+      "spec": "{\"model\":\"grok-4.5\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"xhigh\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unsupported_effort",
+            "message": "The requested effort is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-042",
+      "spec": "{\"model\":\"grok-4.20-multi-agent\",\"surface\":\"responses\",\"reasoning_effort\":\"medium\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.20-multi-agent\",\"surface\":\"responses\",\"reasoning_effort\":\"medium\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.20-multi-agent",
+            "surface": "responses",
+            "reasoning_effort": "medium"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "effort_semantics": "agent-count",
+            "documented_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-046",
+      "spec": "{\"model\":\"grok-4.20-multi-agent\",\"surface\":\"chat-completions\",\"reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested surface is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unsupported_surface",
+            "message": "The requested surface is unsupported by the reviewed exact model identity.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-050",
+      "spec": "grok-3",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "grok-3",
+          "form": "bare",
+          "requested": {
+            "model": "grok-3"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "redirect-alias",
+            "surface_status": "unspecified",
+            "effort_semantics": "unverified",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-054",
+      "spec": "{\"model\":\"grok-4-0709\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4-0709\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4-0709",
+            "surface": "responses",
+            "reasoning_effort": "none"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "redirect-alias",
+            "surface_status": "unverified",
+            "effort_semantics": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.symbolic_model",
+            "message": "The symbolic model request is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          },
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-058",
+      "spec": "{\"model\":\"grok-future-2099\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-future-2099\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-future-2099",
+            "surface": "responses",
+            "reasoning_effort": "none"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "surface_status": "unverified",
+            "effort_semantics": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          },
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-062",
+      "spec": "{\"model\":\"GROK-4.7\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"GROK-4.7\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+          "form": "object",
+          "requested": {
+            "model": "GROK-4.7",
+            "surface": "responses",
+            "reasoning_effort": "none"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "surface_status": "unverified",
+            "effort_semantics": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          },
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-066",
+      "spec": "{\"model\":\"grok-3-mini\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-3-mini\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+          "form": "object",
+          "requested": {
+            "model": "grok-3-mini",
+            "surface": "responses",
+            "reasoning_effort": "none"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "surface_status": "unverified",
+            "effort_semantics": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          },
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-070",
+      "spec": "{\"model\":\"not-a-real-model\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"not-a-real-model\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+          "form": "object",
+          "requested": {
+            "model": "not-a-real-model",
+            "surface": "responses",
+            "reasoning_effort": "none"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "surface_status": "unverified",
+            "effort_semantics": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          },
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-074",
+      "spec": "{\"model\":\"latest\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"latest\",\"surface\":\"responses\",\"reasoning_effort\":\"none\"}",
+          "form": "object",
+          "requested": {
+            "model": "latest",
+            "surface": "responses",
+            "reasoning_effort": "none"
+          },
+          "omitted": [
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "surface_status": "unverified",
+            "effort_semantics": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          },
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-078",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"max_output_tokens\":1}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"max_output_tokens\":1}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.7",
+            "surface": "responses",
+            "max_output_tokens": 1
+          },
+          "omitted": [
+            "reasoning_effort",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "documented",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [
+              "surface"
+            ],
+            "unverified_options": [
+              "max_output_tokens"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-082",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"max_output_tokens\":0}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Token counts must be between 1 and 2147483647 inclusive.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.token_range",
+            "message": "Token counts must be between 1 and 2147483647 inclusive.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-086",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"max_output_tokens\":null}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-090",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"max_output_tokens\":{}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-094",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"chat-completions\",\"max_tokens\":2147483647}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"grok-4.7\",\"surface\":\"chat-completions\",\"max_tokens\":2147483647}",
+          "form": "object",
+          "requested": {
+            "model": "grok-4.7",
+            "surface": "chat-completions",
+            "max_tokens": 2147483647
+          },
+          "omitted": [
+            "reasoning_effort",
+            "max_output_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unverified",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [],
+            "unverified_options": [
+              "surface",
+              "max_tokens"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-098",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"chat-completions\",\"max_tokens\":true}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-102",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"chat-completions\",\"max_tokens\":1024.0}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-106",
+      "spec": "{\"model\":\"grok-4.7\",\"reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok controls require an explicit surface.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.surface_required",
+            "message": "Grok controls require an explicit surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-110",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"chat-completions\",\"max_output_tokens\":1}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The requested token option does not match the explicit surface.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.wrong_surface_option",
+            "message": "The requested token option does not match the explicit surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-114",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"chat_completions\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok surface must be responses or chat-completions.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.surface_value",
+            "message": "Grok surface must be responses or chat-completions.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-118",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":\"minimal\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok reasoning_effort must be none, low, medium, high or xhigh.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.effort_value",
+            "message": "Grok reasoning_effort must be none, low, medium, high or xhigh.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-122",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":\"HIGH\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok reasoning_effort must be none, low, medium, high or xhigh.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.effort_value",
+            "message": "Grok reasoning_effort must be none, low, medium, high or xhigh.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-126",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":\"\\uff48igh\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok reasoning_effort must be none, low, medium, high or xhigh.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.effort_value",
+            "message": "Grok reasoning_effort must be none, low, medium, high or xhigh.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-130",
+      "spec": "{\"model\":1.5,\"surface\":\"responses\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-134",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":true}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-138",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":null}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-142",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":false}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-146",
+      "spec": "{\"model\":\"grok-4.7\",\"surface\":\"responses\",\"reasoning_effort\":[]}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.option_type",
+            "message": "Grok model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-150",
+      "spec": "grok-4.7\u00a0",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-154",
+      "spec": "gr\u043ek-4.7",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-158",
+      "spec": "grok-4.7@high",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-162",
+      "spec": "${MODEL}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-166",
+      "spec": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-170",
+      "spec": "123",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured Grok specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.object_required",
+            "message": "Structured Grok specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-174",
+      "spec": "[\"grok-4.7\"]",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured Grok specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.object_required",
+            "message": "Structured Grok specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-178",
+      "spec": "{\"model\":\"grok-4.7\"}{}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.invalid_json",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-182",
+      "spec": "{\"model\":-Infinity}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.invalid_json",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-186",
+      "spec": "-Infinity",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.invalid_json",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-190",
+      "spec": "{\"model\":\"\\q\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.invalid_json",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-194",
+      "spec": "{\"model\":\"m\",\"m\\u006fdel\":\"n\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-198",
+      "spec": "{\"model\":\"m\",\"unknown\":[{\"a\":1,\"a\":2}]}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-202",
+      "spec": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.invalid_json",
+            "message": "Grok specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-206",
+      "spec": "{\"model\":\"grok-4.7\",\"stop\":[]}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_option",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-210",
+      "spec": "{\"model\":\"grok-4.7\",\"frequencyPenalty\":0}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_option",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-214",
+      "spec": "{\"model\":\"grok-4.7\",\"top_p\":1}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_option",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-218",
+      "spec": "{\"model\":\"grok-4.7\",\"agent_count\":4}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_option",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-222",
+      "spec": "{\"model\":\"grok-4.7\",\"input\":\"x\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_option",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-226",
+      "spec": "{\"model\":\"grok-4.7\",\"MODEL\":\"m\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.unknown_option",
+            "message": "Unknown or excluded Grok model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-230",
+      "spec": "{\"model\":\"grok-4.7\\u0000\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-234",
+      "spec": "{\"model\":\"e\\u0301\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.model_identifier",
+            "message": "Grok model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-238",
+      "spec": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        grok-4.7",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        grok-4.7",
+          "form": "bare",
+          "requested": {
+            "model": "grok-4.7"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {
+            "reasoning_effort": {
+              "value": "high",
+              "scope": "xai-reasoning-guide",
+              "source": "xai-reasoning"
+            }
+          },
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "surface_status": "unspecified",
+            "effort_semantics": "reasoning-depth",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-242",
+      "spec": "{\"model\":\"123\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.grok.model.v1",
+          "provider": "grok",
+          "raw_spec": "{\"model\":\"123\"}",
+          "form": "object",
+          "requested": {
+            "model": "123"
+          },
+          "omitted": [
+            "surface",
+            "reasoning_effort",
+            "max_output_tokens",
+            "max_tokens"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "grok-capabilities-2026-10-04.1",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "surface_status": "unspecified",
+            "effort_semantics": "unverified",
+            "documented_options": [],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "grok.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-246",
+      "spec": "grok-4.7",
+      "config": {
+        "unknown_model_policy": "WARN"
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.config_value",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-250",
+      "spec": "{\"model\":\"grok-future-2099\",\"reasoning_effort\":\"high\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Grok controls require an explicit surface.",
+            "severity": "error"
+          },
+          {
+            "code": "grok.surface_required",
+            "message": "Grok controls require an explicit surface.",
+            "severity": "error"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,11 +1,12 @@
 # Grok grammar and offline capability contract (19.01)
 
-This is the **version 1 specification and executable fixture contract**, not a
-registered provider, xAI client, model executor or availability check. It fulfills
-the grammar/fixture member of [the native override design](MODEL-OVERRIDES-PLAN.md).
-The real public-API plugin in `src/queuetie/provider_plugins/grok.py` belongs to
-**19.02**; source/wrapper/installed qualification belongs to **19.03**. Neither is
-claimed here. The managing daemon alone changes task state.
+This is the **version 1 specification and executable fixture contract** for the
+grammar/fixture member of [the native override design](MODEL-OVERRIDES-PLAN.md).
+The [bundled public-API implementation](PROVIDER-GROK.md) in
+`src/queuetie/provider_plugins/grok.py` consumes this contract in **19.02**.
+Source/wrapper/installed workflow qualification remains with **19.03**. These
+offline descriptions do not execute models or verify availability. The managing
+daemon alone changes task state.
 
 The host retains `{provider: "grok", spec: <exact string>}`. Native validation
 checks only that record's structure. Grok owns interpretation of the string;
@@ -311,8 +312,8 @@ Additional tests cover schema tampering, documented/unverified partitions,
 no request/default rewriting, no environment/file/process/network I/O during
 interpretation, detached results and the real public SDK result boundary.
 
-19.02 must implement its own public provider and replay these raw fixtures
-against it; importing a test oracle into production is not implementation.
+The 19.02 [public provider](PROVIDER-GROK.md) has its own implementation and
+replays these raw fixtures against it; the test oracle is not a runtime dependency.
 19.03 and G19.1 retain their source/wrapper/installed and integrated gate scope.
 No live xAI check, current model listing, macOS qualification, future group gate
 or entire-project completion is asserted by this task. These exclusions are

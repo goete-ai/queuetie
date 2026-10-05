@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:queuetie:grok:model:v1",
+  "title": "Queuetie Grok model description v1",
+  "description": "Closed structural schema. UTF-8, lexical integer, exact raw and cross-field invariants also require PROVIDER-GROK-GRAMMAR.md and the reference validator.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "queuetie.grok.model.v1"
+    },
+    "provider": {
+      "const": "grok"
+    },
+    "raw_spec": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384
+    },
+    "form": {
+      "type": "string",
+      "enum": [
+        "bare",
+        "object"
+      ]
+    },
+    "requested": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*)(?![\\s\\S])"
+        },
+        "surface": {
+          "type": "string",
+          "enum": [
+            "responses",
+            "chat-completions"
+          ]
+        },
+        "reasoning_effort": {
+          "type": "string",
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ]
+        },
+        "max_output_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "additionalProperties": false
+    },
+    "omitted": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "surface",
+          "reasoning_effort",
+          "max_output_tokens",
+          "max_tokens"
+        ]
+      },
+      "uniqueItems": true,
+      "maxItems": 4
+    },
+    "documented_defaults": {
+      "type": "object",
+      "properties": {
+        "reasoning_effort": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "enum": [
+                "none",
+                "low",
+                "medium",
+                "high",
+                "xhigh"
+              ]
+            },
+            "scope": {
+              "const": "xai-reasoning-guide"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "scope",
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "capability_check": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_scope": {
+          "const": "offline-grammar-and-reviewed-capabilities"
+        },
+        "model_status": {
+          "type": "string",
+          "enum": [
+            "known",
+            "unknown"
+          ]
+        },
+        "identity_kind": {
+          "type": "string",
+          "enum": [
+            "documented-name",
+            "redirect-alias",
+            "unverified"
+          ]
+        },
+        "surface_status": {
+          "type": "string",
+          "enum": [
+            "unspecified",
+            "documented",
+            "unverified"
+          ]
+        },
+        "effort_semantics": {
+          "type": "string",
+          "enum": [
+            "reasoning-depth",
+            "agent-count",
+            "unverified"
+          ]
+        },
+        "documented_options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "surface",
+              "reasoning_effort",
+              "max_output_tokens",
+              "max_tokens"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 4
+        },
+        "unverified_options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "surface",
+              "reasoning_effort",
+              "max_output_tokens",
+              "max_tokens"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 4
+        },
+        "service_verified": {
+          "const": false
+        },
+        "effective_defaults_resolved": {
+          "const": false
+        },
+        "alias_resolved": {
+          "const": false
+        }
+      },
+      "required": [
+        "revision",
+        "validation_scope",
+        "model_status",
+        "identity_kind",
+        "surface_status",
+        "effort_semantics",
+        "documented_options",
+        "unverified_options",
+        "service_verified",
+        "effective_defaults_resolved",
+        "alias_resolved"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "provider",
+    "raw_spec",
+    "form",
+    "requested",
+    "omitted",
+    "documented_defaults",
+    "capability_check"
+  ],
+  "additionalProperties": false
+}

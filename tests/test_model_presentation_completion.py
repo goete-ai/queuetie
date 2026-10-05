@@ -87,7 +87,7 @@ class ProviderCompletionTests(PresentationCase):
                      ('providers','revoke',''),('providers','list','--provider',''),
                      ('model','describe','--provider',''),('add','--model-provider',''),
                      ('edit','01.01','--model-provider','')]:
-            with self.subTest(args=args): self.assertEqual(self.words(*args),['alpha','claude','codex','disabled','zeta'])
+            with self.subTest(args=args): self.assertEqual(self.words(*args),['alpha','claude','codex','disabled','grok','zeta'])
 
     def test_disabled_untrusted_conflicting_names_are_advisory_and_deduplicated(self):
         from queuetie.provider_configuration import capture_provider_configuration
@@ -97,7 +97,7 @@ class ProviderCompletionTests(PresentationCase):
         self.config.write_text(self.config.read_text().replace('[providers]','[providers]\ndisabled_candidates=["'+disabled+'"]'))
         second=self.root/'second';second.mkdir();(second/'alpha.py').write_text('BROKEN')
         self.config.write_text(self.config.read_text().replace('["plugins"]','["plugins","second"]'))
-        self.assertEqual(self.words('providers','show',''),['alpha','claude','codex','disabled','zeta'])
+        self.assertEqual(self.words('providers','show',''),['alpha','claude','codex','disabled','grok','zeta'])
         self.assertFalse((self.home/'state').exists())
 
     def test_candidate_ids_are_exact_metadata_only_names_for_requested_provider(self):
@@ -122,18 +122,18 @@ class ProviderCompletionTests(PresentationCase):
             path=self.base/f'additional {index}';path.mkdir();(path/f'extra{index}.py').write_text(self.plugin_source);paths.append(str(path))
         names=self.words('providers','--provider-directory',paths[0],'--provider-directory='+paths[1],
             'show','--provider-directory',paths[2],'--provider-directory='+paths[3],'')
-        self.assertEqual(names,['alpha','claude','codex','disabled','extra0','extra1','extra2','extra3','zeta'])
+        self.assertEqual(names,['alpha','claude','codex','disabled','extra0','extra1','extra2','extra3','grok','zeta'])
 
     def test_standalone_describe_ignores_ambient_project_but_honors_explicit_root(self):
         before=self.snapshot()
         with patch('queuetie.provider_completion.discover_root',side_effect=AssertionError('ambient project discovery')):
-            self.assertEqual(suggest(['model','describe','--no-user-config','--no-user-directory','--no-entry-points','--provider','']),['claude','codex'])
+            self.assertEqual(suggest(['model','describe','--no-user-config','--no-user-directory','--no-entry-points','--provider','']),['claude','codex','grok'])
             self.assertEqual(self.words('model','describe','--provider','a'),['alpha'])
         self.assertEqual(self.snapshot(),before)
 
     def test_no_project_omits_project_configuration_without_creating_tracker(self):
         with patch('queuetie.provider_completion.discover_root',side_effect=AssertionError('project discovery')):
-            self.assertEqual(suggest(['providers','--no-project','--no-user-config','--no-user-directory','--no-entry-points','show','']),['claude','codex'])
+            self.assertEqual(suggest(['providers','--no-project','--no-user-config','--no-user-directory','--no-entry-points','show','']),['claude','codex','grok'])
         self.assertFalse(self.sentinel.exists())
 
     def test_user_config_and_directory_are_native_metadata_not_credentials(self):
@@ -141,8 +141,8 @@ class ProviderCompletionTests(PresentationCase):
         plugins=path/'providers';plugins.mkdir();(plugins/'user_provider.py').write_text(self.plugin_source)
         cfg=path/'queuetie.toml';cfg.write_text('schema=1\n[providers.discovery]\ninclude_entry_points=false\n')
         with patch('queuetie.provider_completion.discover_root',side_effect=AssertionError('project discovery')):
-            self.assertEqual(suggest(['model','--user-config',str(cfg),'describe','--provider','']),['claude','codex','user_provider'])
-            self.assertEqual(suggest(['model','describe','--user-config='+str(cfg),'--provider','']),['claude','codex','user_provider'])
+            self.assertEqual(suggest(['model','--user-config',str(cfg),'describe','--provider','']),['claude','codex','grok','user_provider'])
+            self.assertEqual(suggest(['model','describe','--user-config='+str(cfg),'--provider','']),['claude','codex','grok','user_provider'])
         self.assertFalse(self.sentinel.exists())
 
     def test_help_flags_choices_and_version_do_not_even_discover_metadata(self):
@@ -182,7 +182,7 @@ class ProviderCompletionTests(PresentationCase):
     def test_invalid_metadata_names_are_never_sent_to_shell(self):
         for name in ['BAD.py','a;touch x.py','evil\u202e.py','evil\nname.py']:
             (self.plugins/name).write_text(self.plugin_source)
-        self.assertEqual(self.words('providers','show',''),['alpha','claude','codex','disabled','zeta'])
+        self.assertEqual(self.words('providers','show',''),['alpha','claude','codex','disabled','grok','zeta'])
 
     def test_corrupt_config_and_invalid_modes_fail_quietly_without_writes(self):
         variants=[['--root',str(self.root),'model','describe','--no-project','--provider',''],
@@ -247,7 +247,7 @@ class ModelPresentationTests(PresentationCase):
 
     def test_status_completion_includes_uninstalled_archived_stored_providers(self):
         self.fixture()
-        self.assertEqual(self.words('status','--model-provider',''),['alpha','claude','codex','disabled','missing','zeta'])
+        self.assertEqual(self.words('status','--model-provider',''),['alpha','claude','codex','disabled','grok','missing','zeta'])
         self.assertEqual(self.words('status','--model-provider','alpha','--model-provider=m'),['--model-provider=missing'])
         self.assertNotIn('alpha',self.words('status','--model-provider','alpha','--model-provider',''))
         self.assertEqual(self.words('status','--no-model','--model-provider',''),[])
