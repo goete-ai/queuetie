@@ -46,6 +46,54 @@ def command_plan():
     return dict(zip(PHASES,(standalone,authoring,configuration,bindings,[p.stem for p in SUITES],ordinary)))
 
 
+def command_expectations():
+    """Require the planned public command and exit, not self-reported success.
+
+    Example outcomes come from the independent frozen grammar. The fixed
+    configuration and binding failures are host/CLI contracts, including the
+    distinction between descriptive outcomes and required authoring rejection.
+    Keep this table complete so adding a scenario step requires an expectation.
+    """
+    expected = {}
+
+    def add(command, code, *labels):
+        for label in labels:
+            require(label not in expected, 'duplicate command expectation: '+label)
+            expected[label] = (command, code)
+
+    for name, raw in EXAMPLES:
+        code = expected_exit(raw)
+        add('model', code, 'standalone-'+name)
+        add('model', 0, 'repeat-'+name)
+        add('add', code, 'author-'+name)
+        if code:
+            add('add', 0, 'skip-'+name)
+        add('status', 0, 'raw-'+name, 'resolved-'+name)
+    add('model', 0, 'inline-exact', 'file-exact', 'stdin-exact')
+    add('init', 0, 'init')
+    add('model', 2, 'unknown-reject', 'unsupported-under-reject', 'malformed-toml')
+    add('model', 0, 'known-under-reject', 'redirect-under-reject',
+        'unverified-under-reject', 'standalone-ignores-project')
+    add('edit', 2, 'unknown-edit-rejected')
+    for name in ('wrong-policy', 'wrong-type', 'unknown-setting'):
+        add('model', 2, 'config-'+name)
+        add('edit', 2, 'config-edit-'+name)
+    add('providers', 0, 'bundled-inventory', 'duplicate-inventory', 'external-review',
+        'external-approve', 'disabled-inventory', 'external-revoke')
+    add('model', 0, 'untrusted-copy-not-selected', 'bundled-binding', 'external-untrusted',
+        'approved-ambiguous', 'external-approved', 'invocation-bundled', 'disabled-bundled',
+        'external-stale', 'external-restored', 'external-revoked')
+    add('edit', 2, 'external-required-untrusted', 'disabled-required', 'external-stale-required')
+    add('providers', 0, *(path.stem for path in SUITES))
+    add('status', 0, 'ordinary-status', 'ordinary-list')
+    add('edit', 0, 'ordinary-edit')
+    add('done', 0, 'ordinary-done')
+    add('check', 0, 'ordinary-check')
+    require(set(expected)=={label for labels in command_plan().values() for label in labels},
+            'command expectations do not cover exactly the scenario plan')
+    return expected
+
+
 def semantic_document(label, value, guard=None):
     """Recheck recorded values independently of the scenario's success flags."""
     configurations={'wrong-policy':{'unknown_model_policy':'bad'},'wrong-type':{'unknown_model_policy':1},
@@ -443,7 +491,7 @@ def scenario_passed(report):
         if report['phases']!=list(PHASES) or Counter(report['checks'])!=Counter(CHECKS):return False
         if report['example_ids']!=[name for name,_ in EXAMPLES] or report['guard_removed'] is not True:return False
         commands=report['commands'];labels=[r['label'] for r in commands]
-        plan=command_plan()
+        plan=command_plan();expectations=command_expectations()
         if labels!=[label for phase in PHASES for label in plan[phase]]:return False
         if [r['phase'] for r in commands]!=[phase for phase in PHASES for _ in plan[phase]]:return False
         if len(labels)!=len(set(labels)):return False
@@ -460,8 +508,10 @@ def scenario_passed(report):
             if g['ordinary'] is not row['ordinary'] or g['metadata_only'] is not row['metadata_only']:return False
             if g['package']!=report['package'] or row['exit_code']!=row['expected']:return False
             if row.get('control'):
+                if row['command'] is not None or row['expected']!=1:return False
                 if not any(a['kind']==row['control'] and a['pid']==row['pid'] and a['token']==g['token'] for a in row['attempts']):return False
                 continue
+            if (row['command'],row['expected'])!=expectations[row['label']]:return False
             if row['attempts'] or row['phase'] not in PHASES:return False
             if row.get('readonly') and row.get('readonly_preserved') is not True:return False
             if (row['ordinary'] or row['metadata_only']) and (row.get('provider_free_verified') is not True or row['grok_workers']):return False

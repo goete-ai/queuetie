@@ -5,9 +5,10 @@ qualification for the bundled Grok plugin. The [grammar](PROVIDER-GROK-GRAMMAR.m
 [implementation](PROVIDER-GROK.md), independently authored fixtures and closed
 description schema remain the contract. Capability revision
 **`grok-capabilities-2026-10-04.1`** is a dated local review, not a live catalogue.
-The [selected-task acceptance crosswalk](PROVIDER-GROK-ACCEPTANCE.md) maps these
-checks to 19.03. **G19.1** remains a separate gate; this guide does not transition
-tracker state or qualify the whole project.
+The [G19.1 group acceptance crosswalk](PROVIDER-GROK-ACCEPTANCE.md) reuses these
+19.03 workflows alongside the grammar/runtime checks and the separate current-root
+`check --generated`. This guide supplies the workflow portion of that evidence;
+the managing daemon owns tracker transitions and whole-project status.
 
 ## Supported syntax
 
@@ -246,7 +247,10 @@ The verifier refuses to overwrite an existing evidence directory. For diagnosis,
 `--mode source`, `--mode wrapper` or `--mode wheel` selects one mode. The default
 is `all`; one selected mode is not evidence for the other two. Do not use `-S`
 for the full `test_grok*.py` pattern or installation verifier because it hides
-the local build backend needed by the distribution tests.
+the local build backend needed by the distribution tests. For **G19.1**, also
+run the supplied-root generated-view check in the
+[group crosswalk](PROVIDER-GROK-ACCEPTANCE.md); disposable scenario trackers do
+not supply that receipt.
 
 | Mode | Real launch and installation boundary |
 | --- | --- |
@@ -274,11 +278,14 @@ all three package-data files.
 Evidence records exact setup and CLI argv, CWDs, exits, stdout/stderr, source
 fingerprints, package/build origins, per-process guards and all corpus outcomes.
 Failure reports retain partial observations; acceptance requires every planned
-command and case. The evidence reviewer rejects missing or duplicate receipts,
-altered full JSON, wrong artifact identities, absent positive controls and
-incomplete launch coverage. Tests mutate detached reports from real execution
-to exercise those rejection paths. Source inputs and installed package bytes
-must remain unchanged during qualification.
+command and case. The reviewer derives required exit statuses from scenario
+labels and independent expectations, then checks both the recorded expectations
+and actual exits. Matching forged values cannot replace the strict/non-strict
+exit contract. The reviewer also rejects missing or duplicate receipts, altered
+full JSON, wrong artifact identities, absent positive controls and incomplete
+launch coverage. Tests mutate detached reports from real execution to exercise
+those rejection paths. Source inputs and installed package bytes must remain
+unchanged during qualification.
 
 ## Offline and verification scope
 
@@ -294,6 +301,8 @@ vendor SDK, including `xai_sdk`; the provider needs no Grok client executable.
 These are finite local syntax, reviewed-capability and packaging checks. They
 are not an operating-system sandbox, live account/service verification, model
 execution, alias/default resolution or cross-platform certification. Record
-only the actually exercised environment. Other platform rows, provider
-sequences, **G19.1**, **07.01/G07.1** and later integration/release gates retain
-their own scope and remain outside this selected task's completion claim.
+only the actually exercised environment. **G19.1** combines these workflow
+receipts with the other member checks and the supplied-root generated-view
+check; it does not broaden the offline contract. Other platform rows, provider
+sequences, **07.01/G07.1** and later integration/release gates retain their own
+scope. No workflow report changes tracker state or completes downstream work.

@@ -342,6 +342,42 @@ class GrokCLIQualificationTests(unittest.TestCase):
         self.change_document(value, 'standalone-duplicate', lambda doc: doc['error'].update(code='wrong'))
         self.assertFalse(scenario_passed(value))
 
+    def test_strict_rejections_cannot_be_rewritten_as_successful_receipts(self):
+        # Mutate real failed CLI invocations into internally consistent success
+        # envelopes. Their invalid resolutions and actual workers are retained;
+        # the scenario plan must still require the observed rejection contract.
+        labels = [row['label'] for row in self.observed['commands'] if row['exit_code']==2]
+        self.assertTrue(labels)
+        for label in labels:
+            with self.subTest(label=label):
+                value = self.altered()
+                row = self.row(value, label)
+                document = json.loads(row['stderr'])
+                self.assertEqual(row['expected'], 2)
+                self.assertFalse(document['ok'])
+                rewritten = dict(schema_version=1, command=document['command'], ok=True,
+                    exit_code=0, data=document['error'].get('details', {}))
+                row.update(expected=0, exit_code=0, stderr='',
+                    stdout=json.dumps(rewritten, ensure_ascii=True, indent=2)+'\n')
+                self.assertFalse(scenario_passed(value))
+
+    def test_recorded_command_cannot_be_relabelled_with_its_envelope(self):
+        for label in ('standalone-bare', 'author-bare', 'raw-bare', 'unknown-edit-rejected',
+                      'external-review', 'conformance-1', 'ordinary-check'):
+            with self.subTest(label=label):
+                value = self.altered()
+                row = self.row(value, label)
+                row['command'] = 'status' if row['command']!='status' else 'model'
+                self.change_document(value, label, lambda doc: doc.update(command=row['command']))
+                self.assertFalse(scenario_passed(value))
+
+    def test_guard_control_exit_cannot_be_relabelled_as_success_or_another_failure(self):
+        for code in (0, 2):
+            with self.subTest(exit_code=code):
+                value = self.altered()
+                value['controls'][0].update(expected=code, exit_code=code)
+                self.assertFalse(scenario_passed(value))
+
     def test_full_description_and_raw_pair_values_are_checked(self):
         for change in (lambda doc: doc['data']['model_override'].update(spec='grok-4.6'),
                        lambda doc: doc['data']['model_resolution']['description']['requested'].update(model='wrong')):

@@ -10,9 +10,10 @@ and the description identity is **`queuetie.grok.model.v1`**.
 The [19.01 grammar](PROVIDER-GROK-GRAMMAR.md), its independently authored corpus,
 and the reviewed capability data define the contract. This implementation guide
 covers offline parsing, descriptions, packaging and worker checks. **19.03** adds
-[documented examples and source/wrapper/installed workflows](PROVIDER-GROK-WORKFLOWS.md)
-with a [selected-task acceptance crosswalk](PROVIDER-GROK-ACCEPTANCE.md).
-**G19.1** retains group acceptance. No task ledger or project gate is changed here.
+[documented examples and source/wrapper/installed workflows](PROVIDER-GROK-WORKFLOWS.md).
+The [G19.1 group acceptance crosswalk](PROVIDER-GROK-ACCEPTANCE.md) maps all three
+members to their checks and the separate supplied-root `check --generated`.
+The managing daemon owns task and gate state; this guide is not a completion ledger.
 
 ## Requests and exact preservation
 

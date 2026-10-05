@@ -108,12 +108,15 @@ independent grammar contract. Package-resource checks use
 `python3 -B scripts/test.py --pattern test_grok_packaging.py` with the local
 development build tools. **19.03** adds [documented examples and installation
 workflows](docs/PROVIDER-GROK-WORKFLOWS.md) for source, a fresh/reused wrapper and
-an isolated sdist-built wheel, with a [selected-task acceptance crosswalk](docs/PROVIDER-GROK-ACCEPTANCE.md).
+an isolated sdist-built wheel.
 Run `python3 -B scripts/verify_grok_provider.py --output /tmp/qt-grok-evidence`
 for complete command/corpus/provenance receipts, or
 `python3 -B scripts/test.py --pattern 'test_grok*.py'` for the focused Grok suite.
 These installation checks need the local build tools and must not use `-S`.
-**G19.1** and platform/release gates remain separate.
+The [G19.1 group acceptance crosswalk](docs/PROVIDER-GROK-ACCEPTANCE.md) maps all
+three members to their checks, including the separate supplied-root
+`check --generated`. The catalogue and managing daemon own gate status; other
+provider sequences and platform/release gates remain separate.
 
 ## Reject features with explicit reasons
 
