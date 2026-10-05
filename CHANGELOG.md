@@ -1,5 +1,18 @@
 # Changelog
 
+## Task 20.01 — Kimi grammar and capability fixtures (0.20.1 development snapshot)
+
+* Specify strict bare/object model requests, explicit product/API surfaces,
+  model-dependent effort/thinking/history controls and omission-versus-default
+  behavior, with no alias expansion or silent compatibility repair.
+* Pin an October 5, 2026 primary-source review, preserving contradictory partial
+  K2.7 guidance, incomplete surface knowledge and symbolic Code routing as
+  diagnostic uncertainty rather than service facts.
+* Add a closed v1 JSON description schema, a test-only offline interpreter and
+  378 literal cases with provenance, positive descriptions and typed refusals.
+  Runtime provider work (20.02), installed workflows (20.03), G20.1 and unrelated
+  gates remain separate; no package version or dependency change.
+
 ## Task 27.01 — explicit rejection authoring (0.20.1 development snapshot)
 
 * Expose planned/unplanned rejection through `disposition --to rejected`, with

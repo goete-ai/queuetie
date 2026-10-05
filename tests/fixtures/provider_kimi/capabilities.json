@@ -1,0 +1,313 @@
+{
+  "revision": "kimi-capabilities-2026-10-05.1",
+  "match_policy": "exact-case-sensitive-identifier-only",
+  "alias_resolution": "none",
+  "model_pin_scope": "reviewed-name-not-immutable-service-target",
+  "surface_profiles_semantics": "null: not established; false: explicitly excluded by reviewed documentation; string: documented surface with named control profile",
+  "surface_sources": {
+    "chat-completions": [
+      "kimi-chat",
+      "kimi-thinking",
+      "kimi-parameters"
+    ],
+    "responses": [
+      "kimi-responses"
+    ],
+    "messages": [
+      "kimi-messages",
+      "kimi-claude-code"
+    ],
+    "code-chat-completions": [
+      "kimi-code-api",
+      "kimi-code-models"
+    ],
+    "code-messages": [
+      "kimi-code-api",
+      "kimi-code-models"
+    ]
+  },
+  "profiles": {
+    "unverified": {
+      "effort_values": null,
+      "thinking_types": null,
+      "keep_values": null,
+      "thinking_shape": "unverified",
+      "documented_defaults": {},
+      "source_ids": []
+    },
+    "k3-chat": {
+      "effort_values": [
+        "low",
+        "high",
+        "max"
+      ],
+      "thinking_types": [],
+      "keep_values": [],
+      "thinking_shape": "unsupported",
+      "documented_defaults": {
+        "reasoning_effort": {
+          "value": "max",
+          "scope": "chat-completions",
+          "source": "kimi-effort"
+        }
+      },
+      "source_ids": [
+        "kimi-thinking",
+        "kimi-effort",
+        "kimi-parameters",
+        "kimi-chat"
+      ]
+    },
+    "k26-chat": {
+      "effort_values": [],
+      "thinking_types": [
+        "enabled",
+        "disabled"
+      ],
+      "keep_values": [
+        null,
+        "all"
+      ],
+      "thinking_shape": "optional-fields",
+      "documented_defaults": {
+        "thinking.type": {
+          "value": "enabled",
+          "scope": "chat-completions",
+          "source": "kimi-thinking"
+        },
+        "thinking.keep": {
+          "value": null,
+          "scope": "chat-completions",
+          "source": "kimi-thinking"
+        }
+      },
+      "source_ids": [
+        "kimi-thinking",
+        "kimi-parameters",
+        "kimi-chat"
+      ]
+    },
+    "k27-chat": {
+      "effort_values": [],
+      "thinking_types": [
+        "enabled"
+      ],
+      "keep_values": [
+        "all"
+      ],
+      "thinking_shape": "full-or-conflict",
+      "documented_defaults": {
+        "thinking.type": {
+          "value": "enabled",
+          "scope": "chat-completions",
+          "source": "kimi-thinking"
+        },
+        "thinking.keep": {
+          "value": "all",
+          "scope": "chat-completions",
+          "source": "kimi-thinking"
+        }
+      },
+      "source_ids": [
+        "kimi-thinking",
+        "kimi-parameters",
+        "kimi-chat"
+      ]
+    }
+  },
+  "models": {
+    "kimi-k3": {
+      "identity_kind": "documented-name",
+      "symbolic": false,
+      "surface_profiles": {
+        "chat-completions": "k3-chat",
+        "responses": "unverified",
+        "messages": "unverified",
+        "code-chat-completions": null,
+        "code-messages": null
+      },
+      "surface_conflicts": [],
+      "source_ids": [
+        "kimi-models",
+        "kimi-thinking",
+        "kimi-parameters",
+        "kimi-chat",
+        "kimi-responses",
+        "kimi-messages",
+        "kimi-claude-code",
+        "kimi-effort"
+      ]
+    },
+    "kimi-k2.6": {
+      "identity_kind": "documented-name",
+      "symbolic": false,
+      "surface_profiles": {
+        "chat-completions": "k26-chat",
+        "responses": false,
+        "messages": null,
+        "code-chat-completions": null,
+        "code-messages": null
+      },
+      "surface_conflicts": [
+        "messages"
+      ],
+      "source_ids": [
+        "kimi-models",
+        "kimi-thinking",
+        "kimi-parameters",
+        "kimi-chat",
+        "kimi-responses",
+        "kimi-messages",
+        "kimi-claude-code"
+      ]
+    },
+    "kimi-k2.7-code": {
+      "identity_kind": "documented-name",
+      "symbolic": false,
+      "surface_profiles": {
+        "chat-completions": "k27-chat",
+        "responses": false,
+        "messages": null,
+        "code-chat-completions": null,
+        "code-messages": null
+      },
+      "surface_conflicts": [
+        "messages"
+      ],
+      "source_ids": [
+        "kimi-models",
+        "kimi-thinking",
+        "kimi-parameters",
+        "kimi-chat",
+        "kimi-responses",
+        "kimi-messages",
+        "kimi-claude-code"
+      ]
+    },
+    "kimi-k2.7-code-highspeed": {
+      "identity_kind": "documented-name",
+      "symbolic": false,
+      "surface_profiles": {
+        "chat-completions": "k27-chat",
+        "responses": false,
+        "messages": null,
+        "code-chat-completions": null,
+        "code-messages": null
+      },
+      "surface_conflicts": [
+        "messages"
+      ],
+      "source_ids": [
+        "kimi-models",
+        "kimi-thinking",
+        "kimi-parameters",
+        "kimi-chat",
+        "kimi-responses",
+        "kimi-messages",
+        "kimi-claude-code"
+      ]
+    },
+    "k3": {
+      "identity_kind": "symbolic-code",
+      "symbolic": true,
+      "surface_profiles": {
+        "chat-completions": null,
+        "responses": null,
+        "messages": null,
+        "code-chat-completions": "unverified",
+        "code-messages": "unverified"
+      },
+      "surface_conflicts": [],
+      "source_ids": [
+        "kimi-code-api",
+        "kimi-code-models"
+      ]
+    },
+    "k3-256k": {
+      "identity_kind": "symbolic-code",
+      "symbolic": true,
+      "surface_profiles": {
+        "chat-completions": null,
+        "responses": null,
+        "messages": null,
+        "code-chat-completions": "unverified",
+        "code-messages": "unverified"
+      },
+      "surface_conflicts": [],
+      "source_ids": [
+        "kimi-code-api",
+        "kimi-code-models"
+      ]
+    },
+    "kimi-for-coding": {
+      "identity_kind": "symbolic-code",
+      "symbolic": true,
+      "surface_profiles": {
+        "chat-completions": null,
+        "responses": null,
+        "messages": null,
+        "code-chat-completions": "unverified",
+        "code-messages": "unverified"
+      },
+      "surface_conflicts": [],
+      "source_ids": [
+        "kimi-code-api",
+        "kimi-code-models"
+      ]
+    },
+    "kimi-for-coding-highspeed": {
+      "identity_kind": "symbolic-code",
+      "symbolic": true,
+      "surface_profiles": {
+        "chat-completions": null,
+        "responses": null,
+        "messages": null,
+        "code-chat-completions": "unverified",
+        "code-messages": "unverified"
+      },
+      "surface_conflicts": [],
+      "source_ids": [
+        "kimi-code-api",
+        "kimi-code-models"
+      ]
+    }
+  },
+  "excluded_controls": [
+    {
+      "names": [
+        "temperature",
+        "top_p",
+        "n",
+        "presence_penalty",
+        "frequency_penalty",
+        "max_tokens",
+        "max_output_tokens",
+        "budget_tokens"
+      ],
+      "rule": "Outside this v1 model-selector scope; reject as unknown_option, not as universal service-invalid parameters.",
+      "source_ids": [
+        "kimi-parameters",
+        "kimi-thinking"
+      ]
+    },
+    {
+      "names": [
+        "reasoning",
+        "output_config",
+        "extra_body",
+        "reasoning_content",
+        "messages",
+        "input",
+        "tools",
+        "base_url",
+        "api_key"
+      ],
+      "rule": "This is plugin-owned intent, not an API request body, SDK adapter or credential/endpoint configuration. No conversion is promised.",
+      "source_ids": [
+        "kimi-chat",
+        "kimi-responses",
+        "kimi-messages"
+      ]
+    }
+  ]
+}

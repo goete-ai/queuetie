@@ -118,6 +118,18 @@ three members to their checks, including the separate supplied-root
 `check --generated`. The catalogue and managing daemon own gate status; other
 provider sequences and platform/release gates remain separate.
 
+## Kimi grammar and capability specification
+
+Task **20.01** adds the source-reviewed [Kimi grammar contract](docs/PROVIDER-KIMI-GRAMMAR.md),
+closed versioned description schema, exact-name/product/surface capability table
+and 378 literal positive/negative fixtures. Generation, reasoning effort and
+historical-thinking retention are distinct; conflicting documentation, unknown
+models and symbolic Code selectors retain visible offline uncertainty. Raw values,
+omissions and explicit defaults are never silently rewritten or resolved. The
+executable specification is test-only: bundled runtime implementation belongs to
+**20.02**, installed workflows to **20.03**, and sequence acceptance to **G20.1**.
+No live service, model execution or completed project is claimed.
+
 ## Reject features with explicit reasons
 
 Task **27.01** adds [public rejection authoring](docs/REJECTED-AUTHORING.md):

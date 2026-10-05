@@ -1,0 +1,89 @@
+{
+  "owner_task": "20.01",
+  "provider_id": "kimi",
+  "provider_api_version": 1,
+  "grammar_version": 1,
+  "fixture_schema": "queuetie.kimi.fixtures.v1",
+  "description_schema": "queuetie.kimi.model.v1",
+  "capability_revision": "kimi-capabilities-2026-10-05.1",
+  "runtime_provider_implemented_by": "20.02",
+  "installed_workflows_owned_by": "20.03",
+  "raw_max_utf8_bytes": 16384,
+  "model_max_ascii_bytes": 256,
+  "model_pattern": "[A-Za-z0-9][A-Za-z0-9._-]*",
+  "outer_whitespace": " \t\r\n",
+  "json_max_depth": 16,
+  "optional_keys": [
+    "surface",
+    "reasoning_effort",
+    "thinking"
+  ],
+  "control_paths": [
+    "surface",
+    "reasoning_effort",
+    "thinking.type",
+    "thinking.keep"
+  ],
+  "surfaces": [
+    "chat-completions",
+    "responses",
+    "messages",
+    "code-chat-completions",
+    "code-messages"
+  ],
+  "effort_values": [
+    "low",
+    "high",
+    "max"
+  ],
+  "thinking_types": [
+    "enabled",
+    "disabled"
+  ],
+  "keep_values": [
+    null,
+    "all"
+  ],
+  "unknown_model_policy_default": "warn",
+  "model_error_codes": [
+    "kimi.spec_type",
+    "kimi.spec_unicode",
+    "kimi.spec_too_large",
+    "kimi.spec_blank",
+    "kimi.invalid_json",
+    "kimi.object_required",
+    "kimi.duplicate_option",
+    "kimi.missing_model",
+    "kimi.unknown_option",
+    "kimi.option_type",
+    "kimi.empty_thinking",
+    "kimi.model_identifier",
+    "kimi.surface_value",
+    "kimi.effort_value",
+    "kimi.thinking_value",
+    "kimi.keep_value",
+    "kimi.surface_required",
+    "kimi.unknown_model",
+    "kimi.unsupported_surface",
+    "kimi.unsupported_effort",
+    "kimi.unsupported_thinking",
+    "kimi.unsupported_keep"
+  ],
+  "config_error_codes": [
+    "kimi.config_type",
+    "kimi.unknown_config",
+    "kimi.config_value"
+  ],
+  "warning_codes": [
+    "kimi.symbolic_model",
+    "kimi.unknown_model",
+    "kimi.conflicting_documentation",
+    "kimi.unverified_combination",
+    "kimi.unverified_capabilities"
+  ],
+  "uncertainty_ids": [
+    "partial-k27-thinking-documentation-conflict",
+    "k26-disabled-with-preserved-history-unverified",
+    "messages-model-list-and-integration-differ"
+  ]
+}

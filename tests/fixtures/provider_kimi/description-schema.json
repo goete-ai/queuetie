@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:queuetie:kimi:model:v1",
+  "title": "Queuetie Kimi model description v1",
+  "description": "Closed structural schema. Exact raw spelling, UTF-8 byte limits, presence and reviewed-capability relationships also require the specification validator.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "queuetie.kimi.model.v1"
+    },
+    "provider": {
+      "const": "kimi"
+    },
+    "raw_spec": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384
+    },
+    "form": {
+      "type": "string",
+      "enum": [
+        "bare",
+        "object"
+      ]
+    },
+    "requested": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*)(?![\\s\\S])"
+        },
+        "surface": {
+          "type": "string",
+          "enum": [
+            "chat-completions",
+            "responses",
+            "messages",
+            "code-chat-completions",
+            "code-messages"
+          ]
+        },
+        "reasoning_effort": {
+          "type": "string",
+          "enum": [
+            "low",
+            "high",
+            "max"
+          ]
+        },
+        "thinking": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "enabled",
+                "disabled"
+              ]
+            },
+            "keep": {
+              "enum": [
+                null,
+                "all"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "additionalProperties": false
+    },
+    "omitted": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "surface",
+          "reasoning_effort",
+          "thinking"
+        ]
+      },
+      "uniqueItems": true,
+      "maxItems": 3
+    },
+    "omitted_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "surface",
+          "reasoning_effort",
+          "thinking.type",
+          "thinking.keep"
+        ]
+      },
+      "uniqueItems": true,
+      "maxItems": 4
+    },
+    "documented_defaults": {
+      "type": "object",
+      "properties": {
+        "reasoning_effort": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "low",
+                "high",
+                "max"
+              ]
+            },
+            "scope": {
+              "const": "chat-completions"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "scope",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "thinking.type": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "enabled",
+                "disabled"
+              ]
+            },
+            "scope": {
+              "const": "chat-completions"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "scope",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "thinking.keep": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                null,
+                "all"
+              ]
+            },
+            "scope": {
+              "const": "chat-completions"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "scope",
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "capability_check": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_scope": {
+          "const": "offline-grammar-and-reviewed-capabilities"
+        },
+        "model_status": {
+          "type": "string",
+          "enum": [
+            "known",
+            "unknown"
+          ]
+        },
+        "identity_kind": {
+          "type": "string",
+          "enum": [
+            "documented-name",
+            "symbolic-code",
+            "unverified"
+          ]
+        },
+        "surface_status": {
+          "type": "string",
+          "enum": [
+            "unspecified",
+            "documented",
+            "unverified"
+          ]
+        },
+        "documented_options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "surface",
+              "reasoning_effort",
+              "thinking.type",
+              "thinking.keep"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 4
+        },
+        "unverified_options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "surface",
+              "reasoning_effort",
+              "thinking.type",
+              "thinking.keep"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 4
+        },
+        "uncertainties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "partial-k27-thinking-documentation-conflict",
+              "k26-disabled-with-preserved-history-unverified",
+              "messages-model-list-and-integration-differ"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 3
+        },
+        "service_verified": {
+          "const": false
+        },
+        "effective_defaults_resolved": {
+          "const": false
+        },
+        "alias_resolved": {
+          "const": false
+        }
+      },
+      "required": [
+        "revision",
+        "validation_scope",
+        "model_status",
+        "identity_kind",
+        "surface_status",
+        "documented_options",
+        "unverified_options",
+        "uncertainties",
+        "service_verified",
+        "effective_defaults_resolved",
+        "alias_resolved"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "provider",
+    "raw_spec",
+    "form",
+    "requested",
+    "omitted",
+    "omitted_paths",
+    "documented_defaults",
+    "capability_check"
+  ],
+  "additionalProperties": false
+}

@@ -1974,7 +1974,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-20-01"></a>
 
-- [ ] **20.01 — Specify Kimi grammar capability scope and fixtures**
+- [x] **20.01 — Specify Kimi grammar capability scope and fixtures**
 
 <!-- task: {"requires": ["13.01", "14.01"], "after": [], "priority": 100, "unit": null} -->
 
