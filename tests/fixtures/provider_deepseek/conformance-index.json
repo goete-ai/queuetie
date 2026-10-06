@@ -1,0 +1,1989 @@
+{
+  "schema_version": 1,
+  "provider": "deepseek",
+  "source_corpus": "cases.json",
+  "mapped": [
+    {
+      "case_id": "case-0001",
+      "fixture_id": "bare-flash",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0002",
+      "fixture_id": "object-flash",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0003",
+      "fixture_id": "flash-thinking-enabled",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0004",
+      "fixture_id": "flash-thinking-disabled",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0005",
+      "fixture_id": "flash-effort-none",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0006",
+      "fixture_id": "flash-aligned-none",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0007",
+      "fixture_id": "flash-conflict-none",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0008",
+      "fixture_id": "flash-effort-low",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0009",
+      "fixture_id": "flash-aligned-low",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0010",
+      "fixture_id": "flash-conflict-low",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0011",
+      "fixture_id": "flash-effort-high",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0012",
+      "fixture_id": "flash-aligned-high",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0013",
+      "fixture_id": "flash-conflict-high",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0014",
+      "fixture_id": "flash-effort-max",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0015",
+      "fixture_id": "flash-aligned-max",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0016",
+      "fixture_id": "flash-conflict-max",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0017",
+      "fixture_id": "flash-effort-minimal",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0018",
+      "fixture_id": "flash-aligned-minimal",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0019",
+      "fixture_id": "flash-conflict-minimal",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0020",
+      "fixture_id": "flash-effort-medium",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0021",
+      "fixture_id": "flash-aligned-medium",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0022",
+      "fixture_id": "flash-conflict-medium",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0023",
+      "fixture_id": "flash-effort-xhigh",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0024",
+      "fixture_id": "flash-aligned-xhigh",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0025",
+      "fixture_id": "flash-conflict-xhigh",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0026",
+      "fixture_id": "flash-effort-ultra",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0027",
+      "fixture_id": "flash-aligned-ultra",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0028",
+      "fixture_id": "flash-conflict-ultra",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0029",
+      "fixture_id": "bare-v4-pro",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0030",
+      "fixture_id": "object-v4-pro",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0031",
+      "fixture_id": "v4-pro-thinking-enabled",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0032",
+      "fixture_id": "v4-pro-thinking-disabled",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0033",
+      "fixture_id": "v4-pro-effort-none",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0034",
+      "fixture_id": "v4-pro-aligned-none",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0035",
+      "fixture_id": "v4-pro-conflict-none",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0036",
+      "fixture_id": "v4-pro-effort-low",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0037",
+      "fixture_id": "v4-pro-aligned-low",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0038",
+      "fixture_id": "v4-pro-conflict-low",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0039",
+      "fixture_id": "v4-pro-effort-high",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0040",
+      "fixture_id": "v4-pro-aligned-high",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0041",
+      "fixture_id": "v4-pro-conflict-high",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0042",
+      "fixture_id": "v4-pro-effort-max",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0043",
+      "fixture_id": "v4-pro-aligned-max",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0044",
+      "fixture_id": "v4-pro-conflict-max",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0045",
+      "fixture_id": "v4-pro-effort-minimal",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0046",
+      "fixture_id": "v4-pro-aligned-minimal",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0047",
+      "fixture_id": "v4-pro-conflict-minimal",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0048",
+      "fixture_id": "v4-pro-effort-medium",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0049",
+      "fixture_id": "v4-pro-aligned-medium",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0050",
+      "fixture_id": "v4-pro-conflict-medium",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0051",
+      "fixture_id": "v4-pro-effort-xhigh",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0052",
+      "fixture_id": "v4-pro-aligned-xhigh",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0053",
+      "fixture_id": "v4-pro-conflict-xhigh",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0054",
+      "fixture_id": "v4-pro-effort-ultra",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0055",
+      "fixture_id": "v4-pro-aligned-ultra",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0056",
+      "fixture_id": "v4-pro-conflict-ultra",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0057",
+      "fixture_id": "bare-v4-flash",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0058",
+      "fixture_id": "object-v4-flash",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0059",
+      "fixture_id": "v4-flash-thinking-enabled",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0060",
+      "fixture_id": "v4-flash-thinking-disabled",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0061",
+      "fixture_id": "v4-flash-effort-none",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0062",
+      "fixture_id": "v4-flash-aligned-none",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0063",
+      "fixture_id": "v4-flash-conflict-none",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0064",
+      "fixture_id": "v4-flash-effort-low",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0065",
+      "fixture_id": "v4-flash-aligned-low",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0066",
+      "fixture_id": "v4-flash-conflict-low",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0067",
+      "fixture_id": "v4-flash-effort-high",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0068",
+      "fixture_id": "v4-flash-aligned-high",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0069",
+      "fixture_id": "v4-flash-conflict-high",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0070",
+      "fixture_id": "v4-flash-effort-max",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0071",
+      "fixture_id": "v4-flash-aligned-max",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0072",
+      "fixture_id": "v4-flash-conflict-max",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0073",
+      "fixture_id": "v4-flash-effort-minimal",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0074",
+      "fixture_id": "v4-flash-aligned-minimal",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0075",
+      "fixture_id": "v4-flash-conflict-minimal",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0076",
+      "fixture_id": "v4-flash-effort-medium",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0077",
+      "fixture_id": "v4-flash-aligned-medium",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0078",
+      "fixture_id": "v4-flash-conflict-medium",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0079",
+      "fixture_id": "v4-flash-effort-xhigh",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0080",
+      "fixture_id": "v4-flash-aligned-xhigh",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0081",
+      "fixture_id": "v4-flash-conflict-xhigh",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0082",
+      "fixture_id": "v4-flash-effort-ultra",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0083",
+      "fixture_id": "v4-flash-aligned-ultra",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0084",
+      "fixture_id": "v4-flash-conflict-ultra",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0085",
+      "fixture_id": "bare-v4-flash-vision-exp",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0086",
+      "fixture_id": "object-v4-flash-vision-exp",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0087",
+      "fixture_id": "v4-flash-vision-exp-thinking-enabled",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0088",
+      "fixture_id": "v4-flash-vision-exp-thinking-disabled",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0089",
+      "fixture_id": "v4-flash-vision-exp-effort-none",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0090",
+      "fixture_id": "v4-flash-vision-exp-aligned-none",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0091",
+      "fixture_id": "v4-flash-vision-exp-conflict-none",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0092",
+      "fixture_id": "v4-flash-vision-exp-effort-low",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0093",
+      "fixture_id": "v4-flash-vision-exp-aligned-low",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0094",
+      "fixture_id": "v4-flash-vision-exp-conflict-low",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0095",
+      "fixture_id": "v4-flash-vision-exp-effort-high",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0096",
+      "fixture_id": "v4-flash-vision-exp-aligned-high",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0097",
+      "fixture_id": "v4-flash-vision-exp-conflict-high",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0098",
+      "fixture_id": "v4-flash-vision-exp-effort-max",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0099",
+      "fixture_id": "v4-flash-vision-exp-aligned-max",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0100",
+      "fixture_id": "v4-flash-vision-exp-conflict-max",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0101",
+      "fixture_id": "v4-flash-vision-exp-effort-minimal",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0102",
+      "fixture_id": "v4-flash-vision-exp-aligned-minimal",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0103",
+      "fixture_id": "v4-flash-vision-exp-conflict-minimal",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0104",
+      "fixture_id": "v4-flash-vision-exp-effort-medium",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0105",
+      "fixture_id": "v4-flash-vision-exp-aligned-medium",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0106",
+      "fixture_id": "v4-flash-vision-exp-conflict-medium",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0107",
+      "fixture_id": "v4-flash-vision-exp-effort-xhigh",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0108",
+      "fixture_id": "v4-flash-vision-exp-aligned-xhigh",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0109",
+      "fixture_id": "v4-flash-vision-exp-conflict-xhigh",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0110",
+      "fixture_id": "v4-flash-vision-exp-effort-ultra",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0111",
+      "fixture_id": "v4-flash-vision-exp-aligned-ultra",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0112",
+      "fixture_id": "v4-flash-vision-exp-conflict-ultra",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0113",
+      "fixture_id": "unknown-deepseek-v9-2099-bare-options",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0114",
+      "fixture_id": "unknown-deepseek-v9-2099-high",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0115",
+      "fixture_id": "unknown-deepseek-v9-2099-thinking",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0116",
+      "fixture_id": "unknown-deepseek-v9-2099-ultra",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0117",
+      "fixture_id": "strict-deepseek-v9-2099",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0118",
+      "fixture_id": "unknown-deepseek-flash-20990101-bare-options",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0119",
+      "fixture_id": "unknown-deepseek-flash-20990101-high",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0120",
+      "fixture_id": "unknown-deepseek-flash-20990101-thinking",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0121",
+      "fixture_id": "unknown-deepseek-flash-20990101-ultra",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0122",
+      "fixture_id": "strict-deepseek-flash-20990101",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0123",
+      "fixture_id": "unknown-deepseek-v4-pro-extra-bare-options",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0124",
+      "fixture_id": "unknown-deepseek-v4-pro-extra-high",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0125",
+      "fixture_id": "unknown-deepseek-v4-pro-extra-thinking",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0126",
+      "fixture_id": "unknown-deepseek-v4-pro-extra-ultra",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0127",
+      "fixture_id": "strict-deepseek-v4-pro-extra",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0128",
+      "fixture_id": "unknown-DeepSeek-V4.1-Flash-bare-options",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0129",
+      "fixture_id": "unknown-DeepSeek-V4.1-Flash-high",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0130",
+      "fixture_id": "unknown-DeepSeek-V4.1-Flash-thinking",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0131",
+      "fixture_id": "unknown-DeepSeek-V4.1-Flash-ultra",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0132",
+      "fixture_id": "strict-DeepSeek-V4.1-Flash",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0133",
+      "fixture_id": "unknown-deepseek-v4-pro-0813-bare-options",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0134",
+      "fixture_id": "unknown-deepseek-v4-pro-0813-high",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0135",
+      "fixture_id": "unknown-deepseek-v4-pro-0813-thinking",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0136",
+      "fixture_id": "unknown-deepseek-v4-pro-0813-ultra",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0137",
+      "fixture_id": "strict-deepseek-v4-pro-0813",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0138",
+      "fixture_id": "unknown-latest-bare-options",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0139",
+      "fixture_id": "unknown-latest-high",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0140",
+      "fixture_id": "unknown-latest-thinking",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0141",
+      "fixture_id": "unknown-latest-ultra",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0142",
+      "fixture_id": "strict-latest",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0143",
+      "fixture_id": "unknown-default-bare-options",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0144",
+      "fixture_id": "unknown-default-high",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0145",
+      "fixture_id": "unknown-default-thinking",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0146",
+      "fixture_id": "unknown-default-ultra",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0147",
+      "fixture_id": "strict-default",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0148",
+      "fixture_id": "unknown-DEEPSEEK-FLASH-bare-options",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0149",
+      "fixture_id": "unknown-DEEPSEEK-FLASH-high",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0150",
+      "fixture_id": "unknown-DEEPSEEK-FLASH-thinking",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0151",
+      "fixture_id": "unknown-DEEPSEEK-FLASH-ultra",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0152",
+      "fixture_id": "strict-DEEPSEEK-FLASH",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0153",
+      "fixture_id": "unknown-0-bare-options",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0154",
+      "fixture_id": "unknown-0-high",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0155",
+      "fixture_id": "unknown-0-thinking",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0156",
+      "fixture_id": "unknown-0-ultra",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0157",
+      "fixture_id": "strict-0",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0158",
+      "fixture_id": "unknown-null-bare-options",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0159",
+      "fixture_id": "unknown-null-high",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0160",
+      "fixture_id": "unknown-null-thinking",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0161",
+      "fixture_id": "unknown-null-ultra",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0162",
+      "fixture_id": "strict-null",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0163",
+      "fixture_id": "unknown-01-bare-options",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0164",
+      "fixture_id": "unknown-01-high",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0165",
+      "fixture_id": "unknown-01-thinking",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0166",
+      "fixture_id": "unknown-01-ultra",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0167",
+      "fixture_id": "strict-01",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0168",
+      "fixture_id": "unknown-deepseek-chat-bare-options",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0169",
+      "fixture_id": "unknown-deepseek-chat-high",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0170",
+      "fixture_id": "unknown-deepseek-chat-thinking",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0171",
+      "fixture_id": "unknown-deepseek-chat-ultra",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0172",
+      "fixture_id": "strict-deepseek-chat",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0173",
+      "fixture_id": "unknown-deepseek-reasoner-bare-options",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0174",
+      "fixture_id": "unknown-deepseek-reasoner-high",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0175",
+      "fixture_id": "unknown-deepseek-reasoner-thinking",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0176",
+      "fixture_id": "unknown-deepseek-reasoner-ultra",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0177",
+      "fixture_id": "strict-deepseek-reasoner",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0178",
+      "fixture_id": "explicit-both-defaults",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0179",
+      "fixture_id": "both-omitted",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0180",
+      "fixture_id": "strict-known",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0181",
+      "fixture_id": "strict-alias",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0182",
+      "fixture_id": "ascii-outer",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0183",
+      "fixture_id": "pretty-object",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0184",
+      "fixture_id": "escaped-model",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0185",
+      "fixture_id": "escaped-key",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0186",
+      "fixture_id": "escaped-effort",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0187",
+      "fixture_id": "model-256",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0188",
+      "fixture_id": "raw-16384",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0202",
+      "fixture_id": "decoded-forbidden-0",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0203",
+      "fixture_id": "decoded-forbidden-1",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0204",
+      "fixture_id": "decoded-forbidden-2",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0205",
+      "fixture_id": "decoded-forbidden-3",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0208",
+      "fixture_id": "model-syntax-0",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0209",
+      "fixture_id": "model-syntax-1",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0210",
+      "fixture_id": "model-syntax-2",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0211",
+      "fixture_id": "model-syntax-3",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0212",
+      "fixture_id": "model-syntax-4",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0213",
+      "fixture_id": "model-syntax-5",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0214",
+      "fixture_id": "model-syntax-6",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0215",
+      "fixture_id": "model-syntax-7",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0216",
+      "fixture_id": "model-syntax-8",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0217",
+      "fixture_id": "model-syntax-9",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0218",
+      "fixture_id": "model-syntax-10",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0219",
+      "fixture_id": "model-syntax-11",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0220",
+      "fixture_id": "model-syntax-12",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0221",
+      "fixture_id": "model-syntax-13",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0222",
+      "fixture_id": "model-syntax-14",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0223",
+      "fixture_id": "model-syntax-15",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0224",
+      "fixture_id": "model-syntax-16",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0225",
+      "fixture_id": "model-syntax-17",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0226",
+      "fixture_id": "model-syntax-18",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0227",
+      "fixture_id": "model-syntax-19",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0228",
+      "fixture_id": "model-syntax-20",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0229",
+      "fixture_id": "model-syntax-21",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0230",
+      "fixture_id": "model-syntax-22",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0237",
+      "fixture_id": "json-malformed-0",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0238",
+      "fixture_id": "json-malformed-1",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0239",
+      "fixture_id": "json-malformed-2",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0240",
+      "fixture_id": "json-malformed-3",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0241",
+      "fixture_id": "json-malformed-4",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0242",
+      "fixture_id": "json-malformed-5",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0243",
+      "fixture_id": "json-malformed-6",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0244",
+      "fixture_id": "json-malformed-7",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0245",
+      "fixture_id": "json-malformed-8",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0246",
+      "fixture_id": "json-malformed-9",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0247",
+      "fixture_id": "json-malformed-10",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0248",
+      "fixture_id": "json-malformed-11",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0249",
+      "fixture_id": "json-malformed-12",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0250",
+      "fixture_id": "json-non-object-0",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0251",
+      "fixture_id": "json-non-object-1",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0252",
+      "fixture_id": "json-non-object-2",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0253",
+      "fixture_id": "json-non-object-3",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0254",
+      "fixture_id": "json-non-object-4",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0255",
+      "fixture_id": "json-non-object-5",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0256",
+      "fixture_id": "json-non-object-6",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0257",
+      "fixture_id": "json-non-object-7",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0258",
+      "fixture_id": "json-non-object-8",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0259",
+      "fixture_id": "json-non-object-9",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0260",
+      "fixture_id": "nonfinite-0",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0261",
+      "fixture_id": "nonfinite-1",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0262",
+      "fixture_id": "nonfinite-2",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0263",
+      "fixture_id": "missing-model-0",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0264",
+      "fixture_id": "missing-model-1",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0265",
+      "fixture_id": "duplicate-0",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0266",
+      "fixture_id": "duplicate-1",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0267",
+      "fixture_id": "duplicate-2",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0268",
+      "fixture_id": "duplicate-3",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0269",
+      "fixture_id": "duplicate-4",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0270",
+      "fixture_id": "duplicate-5",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0271",
+      "fixture_id": "duplicate-6",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0272",
+      "fixture_id": "duplicate-7",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0273",
+      "fixture_id": "wrong-model-0",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0274",
+      "fixture_id": "wrong-model-1",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0275",
+      "fixture_id": "wrong-model-2",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0276",
+      "fixture_id": "wrong-model-3",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0277",
+      "fixture_id": "wrong-model-4",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0278",
+      "fixture_id": "wrong-model-5",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0279",
+      "fixture_id": "wrong-model-6",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0280",
+      "fixture_id": "wrong-model-7",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0281",
+      "fixture_id": "wrong-thinking-0",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0282",
+      "fixture_id": "wrong-thinking-1",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0283",
+      "fixture_id": "wrong-thinking-2",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0284",
+      "fixture_id": "wrong-thinking-3",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0285",
+      "fixture_id": "wrong-thinking-4",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0286",
+      "fixture_id": "wrong-thinking-5",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0287",
+      "fixture_id": "wrong-thinking-7",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0288",
+      "fixture_id": "wrong-reasoning_effort-0",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0289",
+      "fixture_id": "wrong-reasoning_effort-1",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0290",
+      "fixture_id": "wrong-reasoning_effort-2",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0291",
+      "fixture_id": "wrong-reasoning_effort-3",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0292",
+      "fixture_id": "wrong-reasoning_effort-4",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0293",
+      "fixture_id": "wrong-reasoning_effort-5",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0294",
+      "fixture_id": "wrong-reasoning_effort-6",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0295",
+      "fixture_id": "wrong-reasoning_effort-7",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0296",
+      "fixture_id": "wrong-type-nested-0",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0297",
+      "fixture_id": "wrong-type-nested-1",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0298",
+      "fixture_id": "wrong-type-nested-2",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0299",
+      "fixture_id": "wrong-type-nested-3",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0300",
+      "fixture_id": "wrong-type-nested-4",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0301",
+      "fixture_id": "wrong-type-nested-5",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0302",
+      "fixture_id": "wrong-type-nested-6",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0303",
+      "fixture_id": "wrong-type-nested-7",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0304",
+      "fixture_id": "thinking-empty",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0305",
+      "fixture_id": "enum-thinking-0",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0306",
+      "fixture_id": "enum-thinking-1",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0307",
+      "fixture_id": "enum-thinking-2",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0308",
+      "fixture_id": "enum-thinking-3",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0309",
+      "fixture_id": "enum-thinking-4",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0310",
+      "fixture_id": "enum-thinking-5",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0311",
+      "fixture_id": "enum-thinking-6",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0312",
+      "fixture_id": "enum-thinking-7",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0313",
+      "fixture_id": "enum-reasoning_effort-0",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0314",
+      "fixture_id": "enum-reasoning_effort-1",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0315",
+      "fixture_id": "enum-reasoning_effort-2",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0316",
+      "fixture_id": "enum-reasoning_effort-3",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0317",
+      "fixture_id": "enum-reasoning_effort-4",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0318",
+      "fixture_id": "enum-reasoning_effort-5",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0319",
+      "fixture_id": "enum-reasoning_effort-6",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0320",
+      "fixture_id": "enum-reasoning_effort-7",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0321",
+      "fixture_id": "object-model-syntax-0",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0322",
+      "fixture_id": "object-model-syntax-1",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0323",
+      "fixture_id": "object-model-syntax-2",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0324",
+      "fixture_id": "object-model-syntax-3",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0325",
+      "fixture_id": "object-model-syntax-4",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0326",
+      "fixture_id": "object-model-syntax-5",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0327",
+      "fixture_id": "object-model-syntax-6",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0328",
+      "fixture_id": "object-model-syntax-7",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0329",
+      "fixture_id": "unknown-0",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0330",
+      "fixture_id": "unknown-1",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0331",
+      "fixture_id": "unknown-2",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0332",
+      "fixture_id": "unknown-3",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0333",
+      "fixture_id": "unknown-4",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0334",
+      "fixture_id": "unknown-5",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0335",
+      "fixture_id": "unknown-6",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0336",
+      "fixture_id": "unknown-7",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0337",
+      "fixture_id": "unknown-8",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0338",
+      "fixture_id": "unknown-9",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0339",
+      "fixture_id": "unknown-10",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0340",
+      "fixture_id": "excluded-max_tokens",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0341",
+      "fixture_id": "excluded-temperature",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0342",
+      "fixture_id": "excluded-top_p",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0343",
+      "fixture_id": "excluded-frequency_penalty",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0344",
+      "fixture_id": "excluded-presence_penalty",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0345",
+      "fixture_id": "excluded-messages",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0346",
+      "fixture_id": "excluded-tools",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0347",
+      "fixture_id": "excluded-tool_choice",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0348",
+      "fixture_id": "excluded-logprobs",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0349",
+      "fixture_id": "excluded-top_logprobs",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0350",
+      "fixture_id": "excluded-response_format",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0351",
+      "fixture_id": "excluded-stop",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0352",
+      "fixture_id": "excluded-stream",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0353",
+      "fixture_id": "excluded-stream_options",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0354",
+      "fixture_id": "excluded-user_id",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0355",
+      "fixture_id": "excluded-reasoning_content",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0356",
+      "fixture_id": "excluded-reasoning_tokens",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0357",
+      "fixture_id": "excluded-content",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0358",
+      "fixture_id": "excluded-reasoning",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0359",
+      "fixture_id": "excluded-output_config",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0360",
+      "fixture_id": "excluded-extra_body",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0361",
+      "fixture_id": "excluded-surface",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0362",
+      "fixture_id": "excluded-base_url",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0363",
+      "fixture_id": "excluded-api_key",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0364",
+      "fixture_id": "nested-unknown-0",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0365",
+      "fixture_id": "nested-unknown-1",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0366",
+      "fixture_id": "nested-unknown-2",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0367",
+      "fixture_id": "nested-unknown-3",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0368",
+      "fixture_id": "nested-unknown-4",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0369",
+      "fixture_id": "nested-unknown-5",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0370",
+      "fixture_id": "nested-unknown-6",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0371",
+      "fixture_id": "unknown-before-excluded",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0372",
+      "fixture_id": "duplicate-before-unknown",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0373",
+      "fixture_id": "shape-before-strict-name",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0374",
+      "fixture_id": "conflict-before-strict-name",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0375",
+      "fixture_id": "unknown-conflicting-controls",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0376",
+      "fixture_id": "large-integer-wrong-type",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0377",
+      "fixture_id": "depth-16-is-shape-error",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0378",
+      "fixture_id": "depth-17-bounded",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0384",
+      "fixture_id": "config-unknown-0",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0385",
+      "fixture_id": "config-unknown-1",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0386",
+      "fixture_id": "config-unknown-2",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0387",
+      "fixture_id": "config-unknown-3",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0388",
+      "fixture_id": "config-value-0",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0389",
+      "fixture_id": "config-value-1",
+      "suite": "conformance-3.json"
+    },
+    {
+      "case_id": "case-0390",
+      "fixture_id": "config-value-2",
+      "suite": "conformance-4.json"
+    },
+    {
+      "case_id": "case-0391",
+      "fixture_id": "config-value-3",
+      "suite": "conformance-5.json"
+    },
+    {
+      "case_id": "case-0392",
+      "fixture_id": "config-value-4",
+      "suite": "conformance-6.json"
+    },
+    {
+      "case_id": "case-0393",
+      "fixture_id": "config-value-5",
+      "suite": "conformance-1.json"
+    },
+    {
+      "case_id": "case-0394",
+      "fixture_id": "config-value-6",
+      "suite": "conformance-2.json"
+    },
+    {
+      "case_id": "case-0395",
+      "fixture_id": "config-value-7",
+      "suite": "conformance-3.json"
+    }
+  ],
+  "direct_only": [
+    {
+      "id": "raw-type-0",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "raw-type-1",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "raw-type-2",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "raw-type-3",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "raw-type-4",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "raw-type-5",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "raw-type-6",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "blank-0",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "blank-1",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "blank-2",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "raw-forbidden-0",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "raw-forbidden-1",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "raw-forbidden-2",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "raw-too-large-0",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "raw-too-large-1",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "non-ascii-blank-0",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "non-ascii-blank-1",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "non-ascii-blank-2",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "non-ascii-blank-3",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "non-ascii-blank-4",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "non-ascii-blank-5",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "config-type-0",
+      "reason": "The worker configuration transport requires a JSON object, so this configuration root must be checked directly.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "config-type-1",
+      "reason": "The worker configuration transport requires a JSON object, so this configuration root must be checked directly.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "config-type-2",
+      "reason": "The worker configuration transport requires a JSON object, so this configuration root must be checked directly.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "config-type-3",
+      "reason": "The worker configuration transport requires a JSON object, so this configuration root must be checked directly.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "config-null",
+      "reason": "The worker configuration transport requires a JSON object, so this configuration root must be checked directly.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    },
+    {
+      "id": "config-before-raw",
+      "reason": "The native model override boundary rejects this raw specification before provider invocation.",
+      "coverage": "tests/test_deepseek_provider.py: direct public-plugin replay of all 396 literal cases"
+    }
+  ]
+}

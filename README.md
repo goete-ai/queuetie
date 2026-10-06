@@ -150,6 +150,24 @@ maps all three members to their maintained checks and the separate supplied-root
 `check --generated`. The catalogue and managing daemon own tracker transitions;
 other provider sequences and platform/release acceptance remain separate.
 
+## Bundled DeepSeek provider
+
+Task **21.02** supplies the [first-party offline DeepSeek provider](docs/PROVIDER-DEEPSEEK.md)
+through the public API, bundled discovery and captured workers. It implements the
+[21.01 grammar](docs/PROVIDER-DEEPSEEK-GRAMMAR.md) using the frozen capability
+revision, preserves raw specifications and omitted controls, and rejects typos,
+duplicate keys and contradictory thinking/effort intent. Historical model names
+and the `ultra` spelling retain their documented uncertainty; interpretation never
+resolves live model identity, account access or effective defaults.
+
+Run `python3 -B -S scripts/test.py --pattern 'test_deepseek_provider*.py'` for
+the independent 396-case runtime corpus and public worker conformance. The
+focused package-data smoke is
+`python3 -B scripts/test.py --pattern test_deepseek_packaging.py`; it needs the
+local build tools and runs without `-S`. The runtime requires only the standard
+library, with no DeepSeek CLI, SDK, credentials or network. Complete workflow
+qualification remains **21.03**, and sequence acceptance remains **G21.1**.
+
 ## Reject features with explicit reasons
 
 Task **27.01** adds [public rejection authoring](docs/REJECTED-AUTHORING.md):

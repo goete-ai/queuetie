@@ -114,10 +114,10 @@ def run_scenario(command, root, *, completion_asset, python, env=None):
         assert run(*args,expected=2)['code']=='invalid_arguments'
     run('status','--bad=\x1b[31m\u202e\rforged',expected=2,human=True)
     for words in [('providers','show',''),('providers','list','--provider',''),('model','describe','--provider',''),('add','--model-provider','')]:
-        assert complete(*words)==['claude','codex','display','grok','kimi','sentinel']
-    assert complete('status','--model-provider','')==['claude','codex','display','grok','kimi','sentinel','uninstalled']
-    assert complete('status','--model-provider','display','--model-provider','')==['claude','codex','grok','kimi','sentinel','uninstalled']
-    assert complete('model','describe','--provider=d')==['--provider=display']
+        assert complete(*words)==['claude','codex','deepseek','display','grok','kimi','sentinel']
+    assert complete('status','--model-provider','')==['claude','codex','deepseek','display','grok','kimi','sentinel','uninstalled']
+    assert complete('status','--model-provider','display','--model-provider','')==['claude','codex','deepseek','grok','kimi','sentinel','uninstalled']
+    assert complete('model','describe','--provider=d')==['--provider=deepseek','--provider=display']
     metadata_candidate=complete('model','describe','--provider','display','--candidate','')[0]
     assert metadata_candidate.startswith('file:')
     assert '--spec-file' in complete('model','describe','--s')

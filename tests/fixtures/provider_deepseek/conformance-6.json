@@ -1,0 +1,2222 @@
+{
+  "schema_version": 1,
+  "provider": "deepseek",
+  "identity": {
+    "api_version": 1,
+    "provider_id": "deepseek",
+    "plugin_version": "1.0.0",
+    "description_schema": "queuetie.deepseek.model.v1"
+  },
+  "cases": [
+    {
+      "id": "case-0006",
+      "spec": "{\"model\":\"deepseek-flash\",\"thinking\":{\"type\":\"disabled\"},\"reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-flash\",\"thinking\":{\"type\":\"disabled\"},\"reasoning_effort\":\"none\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-flash",
+            "thinking": {
+              "type": "disabled"
+            },
+            "reasoning_effort": "none"
+          },
+          "omitted": [],
+          "omitted_paths": [],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "documented_options": [
+              "thinking.type",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0012",
+      "spec": "{\"model\":\"deepseek-flash\",\"thinking\":{\"type\":\"enabled\"},\"reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-flash\",\"thinking\":{\"type\":\"enabled\"},\"reasoning_effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-flash",
+            "thinking": {
+              "type": "enabled"
+            },
+            "reasoning_effort": "high"
+          },
+          "omitted": [],
+          "omitted_paths": [],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "documented_options": [
+              "thinking.type",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0018",
+      "spec": "{\"model\":\"deepseek-flash\",\"thinking\":{\"type\":\"enabled\"},\"reasoning_effort\":\"minimal\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-flash\",\"thinking\":{\"type\":\"enabled\"},\"reasoning_effort\":\"minimal\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-flash",
+            "thinking": {
+              "type": "enabled"
+            },
+            "reasoning_effort": "minimal"
+          },
+          "omitted": [],
+          "omitted_paths": [],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "documented_options": [
+              "thinking.type",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.effort_alias",
+            "message": "The requested compatibility effort spelling is preserved without rewriting it.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0024",
+      "spec": "{\"model\":\"deepseek-flash\",\"thinking\":{\"type\":\"enabled\"},\"reasoning_effort\":\"xhigh\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-flash\",\"thinking\":{\"type\":\"enabled\"},\"reasoning_effort\":\"xhigh\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-flash",
+            "thinking": {
+              "type": "enabled"
+            },
+            "reasoning_effort": "xhigh"
+          },
+          "omitted": [],
+          "omitted_paths": [],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "documented_options": [
+              "thinking.type",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.effort_alias",
+            "message": "The requested compatibility effort spelling is preserved without rewriting it.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0030",
+      "spec": "{\"model\":\"deepseek-v4-pro\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-v4-pro\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-v4-pro"
+          },
+          "omitted": [
+            "thinking",
+            "reasoning_effort"
+          ],
+          "omitted_paths": [
+            "thinking.type",
+            "reasoning_effort"
+          ],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0036",
+      "spec": "{\"model\":\"deepseek-v4-pro\",\"reasoning_effort\":\"low\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-v4-pro\",\"reasoning_effort\":\"low\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-v4-pro",
+            "reasoning_effort": "low"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type"
+          ],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "documented_options": [
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0042",
+      "spec": "{\"model\":\"deepseek-v4-pro\",\"reasoning_effort\":\"max\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-v4-pro\",\"reasoning_effort\":\"max\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-v4-pro",
+            "reasoning_effort": "max"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type"
+          ],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "documented_options": [
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0048",
+      "spec": "{\"model\":\"deepseek-v4-pro\",\"reasoning_effort\":\"medium\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-v4-pro\",\"reasoning_effort\":\"medium\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-v4-pro",
+            "reasoning_effort": "medium"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type"
+          ],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "documented_options": [
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.effort_alias",
+            "message": "The requested compatibility effort spelling is preserved without rewriting it.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0054",
+      "spec": "{\"model\":\"deepseek-v4-pro\",\"reasoning_effort\":\"ultra\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-v4-pro\",\"reasoning_effort\":\"ultra\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-v4-pro",
+            "reasoning_effort": "ultra"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type"
+          ],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "documented_options": [],
+            "unverified_options": [
+              "reasoning_effort"
+            ],
+            "uncertainties": [
+              "ultra-absent-from-chat-reference"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.effort_alias",
+            "message": "The requested compatibility effort spelling is preserved without rewriting it.",
+            "severity": "warning"
+          },
+          {
+            "code": "deepseek.documentation_gap",
+            "message": "The ultra effort spelling is absent from the reviewed Chat reference; its mapping and endpoint support are unverified.",
+            "severity": "warning"
+          },
+          {
+            "code": "deepseek.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0060",
+      "spec": "{\"model\":\"deepseek-v4-flash\",\"thinking\":{\"type\":\"disabled\"}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-v4-flash\",\"thinking\":{\"type\":\"disabled\"}}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-v4-flash",
+            "thinking": {
+              "type": "disabled"
+            }
+          },
+          "omitted": [
+            "reasoning_effort"
+          ],
+          "omitted_paths": [
+            "reasoning_effort"
+          ],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "compatibility-alias",
+            "documented_options": [
+              "thinking.type"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.model_alias",
+            "message": "The compatibility model alias is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0066",
+      "spec": "{\"model\":\"deepseek-v4-flash\",\"thinking\":{\"type\":\"disabled\"},\"reasoning_effort\":\"low\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Explicit DeepSeek thinking and reasoning_effort controls request contradictory modes.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.conflicting_controls",
+            "message": "Explicit DeepSeek thinking and reasoning_effort controls request contradictory modes.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0072",
+      "spec": "{\"model\":\"deepseek-v4-flash\",\"thinking\":{\"type\":\"disabled\"},\"reasoning_effort\":\"max\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Explicit DeepSeek thinking and reasoning_effort controls request contradictory modes.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.conflicting_controls",
+            "message": "Explicit DeepSeek thinking and reasoning_effort controls request contradictory modes.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0078",
+      "spec": "{\"model\":\"deepseek-v4-flash\",\"thinking\":{\"type\":\"disabled\"},\"reasoning_effort\":\"medium\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Explicit DeepSeek thinking and reasoning_effort controls request contradictory modes.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.conflicting_controls",
+            "message": "Explicit DeepSeek thinking and reasoning_effort controls request contradictory modes.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0084",
+      "spec": "{\"model\":\"deepseek-v4-flash\",\"thinking\":{\"type\":\"disabled\"},\"reasoning_effort\":\"ultra\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Explicit DeepSeek thinking and reasoning_effort controls request contradictory modes.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.conflicting_controls",
+            "message": "Explicit DeepSeek thinking and reasoning_effort controls request contradictory modes.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0090",
+      "spec": "{\"model\":\"deepseek-v4-flash-vision-exp\",\"thinking\":{\"type\":\"disabled\"},\"reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-v4-flash-vision-exp\",\"thinking\":{\"type\":\"disabled\"},\"reasoning_effort\":\"none\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-v4-flash-vision-exp",
+            "thinking": {
+              "type": "disabled"
+            },
+            "reasoning_effort": "none"
+          },
+          "omitted": [],
+          "omitted_paths": [],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "compatibility-alias",
+            "documented_options": [
+              "thinking.type",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.model_alias",
+            "message": "The compatibility model alias is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0096",
+      "spec": "{\"model\":\"deepseek-v4-flash-vision-exp\",\"thinking\":{\"type\":\"enabled\"},\"reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-v4-flash-vision-exp\",\"thinking\":{\"type\":\"enabled\"},\"reasoning_effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-v4-flash-vision-exp",
+            "thinking": {
+              "type": "enabled"
+            },
+            "reasoning_effort": "high"
+          },
+          "omitted": [],
+          "omitted_paths": [],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "compatibility-alias",
+            "documented_options": [
+              "thinking.type",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.model_alias",
+            "message": "The compatibility model alias is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0102",
+      "spec": "{\"model\":\"deepseek-v4-flash-vision-exp\",\"thinking\":{\"type\":\"enabled\"},\"reasoning_effort\":\"minimal\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-v4-flash-vision-exp\",\"thinking\":{\"type\":\"enabled\"},\"reasoning_effort\":\"minimal\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-v4-flash-vision-exp",
+            "thinking": {
+              "type": "enabled"
+            },
+            "reasoning_effort": "minimal"
+          },
+          "omitted": [],
+          "omitted_paths": [],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "compatibility-alias",
+            "documented_options": [
+              "thinking.type",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.model_alias",
+            "message": "The compatibility model alias is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          },
+          {
+            "code": "deepseek.effort_alias",
+            "message": "The requested compatibility effort spelling is preserved without rewriting it.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0108",
+      "spec": "{\"model\":\"deepseek-v4-flash-vision-exp\",\"thinking\":{\"type\":\"enabled\"},\"reasoning_effort\":\"xhigh\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-v4-flash-vision-exp\",\"thinking\":{\"type\":\"enabled\"},\"reasoning_effort\":\"xhigh\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-v4-flash-vision-exp",
+            "thinking": {
+              "type": "enabled"
+            },
+            "reasoning_effort": "xhigh"
+          },
+          "omitted": [],
+          "omitted_paths": [],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "compatibility-alias",
+            "documented_options": [
+              "thinking.type",
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.model_alias",
+            "message": "The compatibility model alias is preserved; its effective target is not resolved offline.",
+            "severity": "warning"
+          },
+          {
+            "code": "deepseek.effort_alias",
+            "message": "The requested compatibility effort spelling is preserved without rewriting it.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0114",
+      "spec": "{\"model\":\"deepseek-v9-2099\",\"reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-v9-2099\",\"reasoning_effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-v9-2099",
+            "reasoning_effort": "high"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "reasoning_effort"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          },
+          {
+            "code": "deepseek.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0120",
+      "spec": "{\"model\":\"deepseek-flash-20990101\",\"thinking\":{\"type\":\"disabled\"}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-flash-20990101\",\"thinking\":{\"type\":\"disabled\"}}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-flash-20990101",
+            "thinking": {
+              "type": "disabled"
+            }
+          },
+          "omitted": [
+            "reasoning_effort"
+          ],
+          "omitted_paths": [
+            "reasoning_effort"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "thinking.type"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          },
+          {
+            "code": "deepseek.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0126",
+      "spec": "{\"model\":\"deepseek-v4-pro-extra\",\"reasoning_effort\":\"ultra\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-v4-pro-extra\",\"reasoning_effort\":\"ultra\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-v4-pro-extra",
+            "reasoning_effort": "ultra"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "reasoning_effort"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          },
+          {
+            "code": "deepseek.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0132",
+      "spec": "{\"model\":\"DeepSeek-V4.1-Flash\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0138",
+      "spec": "{\"model\":\"latest\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"latest\"}",
+          "form": "object",
+          "requested": {
+            "model": "latest"
+          },
+          "omitted": [
+            "thinking",
+            "reasoning_effort"
+          ],
+          "omitted_paths": [
+            "thinking.type",
+            "reasoning_effort"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0144",
+      "spec": "{\"model\":\"default\",\"reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"default\",\"reasoning_effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "default",
+            "reasoning_effort": "high"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "reasoning_effort"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          },
+          {
+            "code": "deepseek.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0150",
+      "spec": "{\"model\":\"DEEPSEEK-FLASH\",\"thinking\":{\"type\":\"disabled\"}}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"DEEPSEEK-FLASH\",\"thinking\":{\"type\":\"disabled\"}}",
+          "form": "object",
+          "requested": {
+            "model": "DEEPSEEK-FLASH",
+            "thinking": {
+              "type": "disabled"
+            }
+          },
+          "omitted": [
+            "reasoning_effort"
+          ],
+          "omitted_paths": [
+            "reasoning_effort"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "thinking.type"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          },
+          {
+            "code": "deepseek.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0156",
+      "spec": "{\"model\":\"0\",\"reasoning_effort\":\"ultra\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"0\",\"reasoning_effort\":\"ultra\"}",
+          "form": "object",
+          "requested": {
+            "model": "0",
+            "reasoning_effort": "ultra"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "unknown",
+            "identity_kind": "unverified",
+            "documented_options": [],
+            "unverified_options": [
+              "reasoning_effort"
+            ],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          },
+          {
+            "code": "deepseek.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0162",
+      "spec": "{\"model\":\"null\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0168",
+      "spec": "{\"model\":\"deepseek-chat\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-chat\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-chat"
+          },
+          "omitted": [
+            "thinking",
+            "reasoning_effort"
+          ],
+          "omitted_paths": [
+            "thinking.type",
+            "reasoning_effort"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "unknown",
+            "identity_kind": "historical-alias",
+            "documented_options": [],
+            "unverified_options": [],
+            "uncertainties": [
+              "historical-alias-current-routing-unverified"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.historical_alias",
+            "message": "The historical model alias is preserved; its current availability and routing are unverified.",
+            "severity": "warning"
+          },
+          {
+            "code": "deepseek.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0174",
+      "spec": "{\"model\":\"deepseek-reasoner\",\"reasoning_effort\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-reasoner\",\"reasoning_effort\":\"high\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-reasoner",
+            "reasoning_effort": "high"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "unknown",
+            "identity_kind": "historical-alias",
+            "documented_options": [],
+            "unverified_options": [
+              "reasoning_effort"
+            ],
+            "uncertainties": [
+              "historical-alias-current-routing-unverified"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "deepseek.historical_alias",
+            "message": "The historical model alias is preserved; its current availability and routing are unverified.",
+            "severity": "warning"
+          },
+          {
+            "code": "deepseek.unknown_model",
+            "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          },
+          {
+            "code": "deepseek.unverified_capabilities",
+            "message": "Support for some requested options is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0180",
+      "spec": "{\"model\":\"deepseek-flash\",\"reasoning_effort\":\"max\"}",
+      "config": {
+        "unknown_model_policy": "reject"
+      },
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-flash\",\"reasoning_effort\":\"max\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-flash",
+            "reasoning_effort": "max"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type"
+          ],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "documented_options": [
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0186",
+      "spec": "{\"model\":\"deepseek-flash\",\"reasoning_effort\":\"\\u0068igh\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.deepseek.model.v1",
+          "provider": "deepseek",
+          "raw_spec": "{\"model\":\"deepseek-flash\",\"reasoning_effort\":\"\\u0068igh\"}",
+          "form": "object",
+          "requested": {
+            "model": "deepseek-flash",
+            "reasoning_effort": "high"
+          },
+          "omitted": [
+            "thinking"
+          ],
+          "omitted_paths": [
+            "thinking.type"
+          ],
+          "documented_defaults": {
+            "thinking.type": {
+              "value": "enabled",
+              "condition": "when-both-mode-controls-omitted",
+              "source": "deepseek-chat"
+            },
+            "reasoning_effort": {
+              "value": "high",
+              "condition": "when-thinking-enabled-and-effort-omitted",
+              "source": "deepseek-chat"
+            }
+          },
+          "capability_check": {
+            "revision": "deepseek-capabilities-2026-10-06.3",
+            "validation_scope": "offline-grammar-and-reviewed-capabilities",
+            "surface": "chat-completions",
+            "model_status": "known",
+            "identity_kind": "documented-name",
+            "documented_options": [
+              "reasoning_effort"
+            ],
+            "unverified_options": [],
+            "uncertainties": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false,
+            "alias_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "case-0205",
+      "spec": "{\"model\":\"deepseek-flash\",\"\\u0000\":1}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek specification contains prohibited Unicode characters.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.spec_unicode",
+            "message": "DeepSeek specification contains prohibited Unicode characters.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0213",
+      "spec": "deepseek/flash",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.model_identifier",
+            "message": "DeepSeek model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0219",
+      "spec": "\u00a0deepseek-flash",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.model_identifier",
+            "message": "DeepSeek model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0225",
+      "spec": "deepseek-flash\nextra",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.model_identifier",
+            "message": "DeepSeek model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0237",
+      "spec": "{",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.invalid_json",
+            "message": "DeepSeek specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0243",
+      "spec": "{\"model\":\"deepseek-flash\"}\nno",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.invalid_json",
+            "message": "DeepSeek specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0249",
+      "spec": "{\"model\":\"bad\\x20\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.invalid_json",
+            "message": "DeepSeek specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0255",
+      "spec": "1e2",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Structured DeepSeek specifications must be JSON objects.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.object_required",
+            "message": "Structured DeepSeek specifications must be JSON objects.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0261",
+      "spec": "Infinity",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek specification is not valid bounded strict JSON.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.invalid_json",
+            "message": "DeepSeek specification is not valid bounded strict JSON.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0267",
+      "spec": "{\"model\":\"deepseek-flash\",\"\\u006dodel\":\"deepseek-flash\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.duplicate_option",
+            "message": "Duplicate decoded JSON fields are not allowed.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0273",
+      "spec": "{\"model\":null}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.option_type",
+            "message": "DeepSeek model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0279",
+      "spec": "{\"model\":{}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.option_type",
+            "message": "DeepSeek model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0285",
+      "spec": "{\"model\":\"deepseek-flash\",\"thinking\":1.0}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.option_type",
+            "message": "DeepSeek model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0291",
+      "spec": "{\"model\":\"deepseek-flash\",\"reasoning_effort\":0}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.option_type",
+            "message": "DeepSeek model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0297",
+      "spec": "{\"model\":\"deepseek-flash\",\"thinking\":{\"type\":true}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.option_type",
+            "message": "DeepSeek model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0303",
+      "spec": "{\"model\":\"deepseek-flash\",\"thinking\":{\"type\":[\"high\"]}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek model option has the wrong JSON type.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.option_type",
+            "message": "DeepSeek model option has the wrong JSON type.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0309",
+      "spec": "{\"model\":\"deepseek-flash\",\"thinking\":{\"type\":\"off\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek thinking.type must be enabled or disabled.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.thinking_value",
+            "message": "DeepSeek thinking.type must be enabled or disabled.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0315",
+      "spec": "{\"model\":\"deepseek-flash\",\"reasoning_effort\":\" high \"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek reasoning_effort must be none, low, high, max, minimal, medium, xhigh or ultra.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.effort_value",
+            "message": "DeepSeek reasoning_effort must be none, low, high, max, minimal, medium, xhigh or ultra.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0321",
+      "spec": "{\"model\":\"\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.model_identifier",
+            "message": "DeepSeek model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0327",
+      "spec": "{\"model\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "DeepSeek model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.model_identifier",
+            "message": "DeepSeek model identifier does not match the bounded ASCII token grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0333",
+      "spec": "{\"model\":\"deepseek-flash\",\"model_id\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown DeepSeek model option.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.unknown_option",
+            "message": "Unknown DeepSeek model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0339",
+      "spec": "{\"model\":\"deepseek-flash\",\"\\u601d\\u8003\":\"high\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown DeepSeek model option.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.unknown_option",
+            "message": "Unknown DeepSeek model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0345",
+      "spec": "{\"model\":\"deepseek-flash\",\"messages\":true}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The DeepSeek model option is outside this selector grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.unsupported_option",
+            "message": "The DeepSeek model option is outside this selector grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0351",
+      "spec": "{\"model\":\"deepseek-flash\",\"stop\":true}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The DeepSeek model option is outside this selector grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.unsupported_option",
+            "message": "The DeepSeek model option is outside this selector grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0357",
+      "spec": "{\"model\":\"deepseek-flash\",\"content\":true}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The DeepSeek model option is outside this selector grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.unsupported_option",
+            "message": "The DeepSeek model option is outside this selector grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0363",
+      "spec": "{\"model\":\"deepseek-flash\",\"api_key\":true}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "The DeepSeek model option is outside this selector grammar.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.unsupported_option",
+            "message": "The DeepSeek model option is outside this selector grammar.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0369",
+      "spec": "{\"model\":\"deepseek-flash\",\"thinking\":{\"type\":\"enabled\",\"type \":\"high\"}}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Unknown DeepSeek model option.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.unknown_option",
+            "message": "Unknown DeepSeek model option.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0375",
+      "spec": "{\"model\":\"future-2099\",\"thinking\":{\"type\":\"enabled\"},\"reasoning_effort\":\"none\"}",
+      "config": {},
+      "expect": {
+        "status": "invalid",
+        "reason": "invalid_model_spec",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_model_spec",
+            "message": "Explicit DeepSeek thinking and reasoning_effort controls request contradictory modes.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.conflicting_controls",
+            "message": "Explicit DeepSeek thinking and reasoning_effort controls request contradictory modes.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0386",
+      "spec": "deepseek-flash",
+      "config": {
+        "api_key": "not-a-credential"
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "Unknown DeepSeek provider configuration field.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.unknown_config",
+            "message": "Unknown DeepSeek provider configuration field.",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-0392",
+      "spec": "deepseek-flash",
+      "config": {
+        "unknown_model_policy": {}
+      },
+      "expect": {
+        "status": "plugin_error",
+        "reason": "invalid_provider_config",
+        "description": null,
+        "diagnostics": [
+          {
+            "code": "invalid_provider_config",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          },
+          {
+            "code": "deepseek.config_value",
+            "message": "unknown_model_policy must be warn or reject.",
+            "severity": "error"
+          }
+        ]
+      }
+    }
+  ]
+}

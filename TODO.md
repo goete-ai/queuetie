@@ -9,26 +9,26 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 23.
+**Remaining required tasks:** 22.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 159 planned; 0 unplanned; 0 rejected.
-**Planned pending tasks:** 23.
+**Planned pending tasks:** 22.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [21.02](TASKS.md#todo-21-02) — Implement bundled DeepSeek validation and description (ready now).
-2. [21.03](TASKS.md#todo-21-03) — Qualify DeepSeek plugin errors examples and installed use (after earlier forecast work).
-3. [G21.1](TASKS.md#todo-g21-1) — Accept first-party DeepSeek provider (after earlier forecast work).
-4. [22.01](TASKS.md#todo-22-01) — Ship all five providers and resources in every distribution (after earlier forecast work).
-5. [22.02](TASKS.md#todo-22-02) — Cross-check provider schemas corpora and interpretation boundaries (after earlier forecast work).
-6. [22.03](TASKS.md#todo-22-03) — Qualify lifecycle concurrency and failure behavior with all providers (after earlier forecast work).
-7. [22.04](TASKS.md#todo-22-04) — Verify no-network no-vendor-dependency installs and discovery (after earlier forecast work).
-8. [22.05](TASKS.md#todo-22-05) — Measure bounded lookup validation and reporting work (after earlier forecast work).
-9. [22.06](TASKS.md#todo-22-06) — Document native models provider authoring and executor consumption (after earlier forecast work).
-10. [G22.1](TASKS.md#todo-g22-1) — Accept integrated native models and five bundled providers (after earlier forecast work).
+1. [21.03](TASKS.md#todo-21-03) — Qualify DeepSeek plugin errors examples and installed use (ready now).
+2. [G21.1](TASKS.md#todo-g21-1) — Accept first-party DeepSeek provider (after earlier forecast work).
+3. [22.01](TASKS.md#todo-22-01) — Ship all five providers and resources in every distribution (ready now).
+4. [22.02](TASKS.md#todo-22-02) — Cross-check provider schemas corpora and interpretation boundaries (after earlier forecast work).
+5. [22.03](TASKS.md#todo-22-03) — Qualify lifecycle concurrency and failure behavior with all providers (after earlier forecast work).
+6. [22.04](TASKS.md#todo-22-04) — Verify no-network no-vendor-dependency installs and discovery (after earlier forecast work).
+7. [22.05](TASKS.md#todo-22-05) — Measure bounded lookup validation and reporting work (after earlier forecast work).
+8. [22.06](TASKS.md#todo-22-06) — Document native models provider authoring and executor consumption (after earlier forecast work).
+9. [G22.1](TASKS.md#todo-g22-1) — Accept integrated native models and five bundled providers (after earlier forecast work).
+10. [23.01](TASKS.md#todo-23-01) — Freeze the model-provider release acceptance matrix (after earlier forecast work).
 
 ## Deferrals
 
@@ -167,9 +167,8 @@ No remaining items.
 
 ### provider-deepseek — First-party DeepSeek provider
 
-1/4 complete.
+2/4 complete.
 
-- [21.02](TASKS.md#todo-21-02) — Implement bundled DeepSeek validation and description
 - [21.03](TASKS.md#todo-21-03) — Qualify DeepSeek plugin errors examples and installed use
 - [G21.1](TASKS.md#todo-g21-1) — Accept first-party DeepSeek provider
 

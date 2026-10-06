@@ -30,4 +30,4 @@ pythonpath = ["src", "tests"]
 
 [tool.setuptools.package-data]
 queuetie = ["shell/*.bash", "py.typed"]
-"queuetie.provider_plugins" = ["*.provider.json", "codex_data/*.json", "claude_data/*.json", "grok_data/*.json", "kimi_data/*.json"]
+"queuetie.provider_plugins" = ["*.provider.json", "codex_data/*.json", "claude_data/*.json", "grok_data/*.json", "kimi_data/*.json", "deepseek_data/*.json"]

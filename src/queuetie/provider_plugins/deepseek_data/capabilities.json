@@ -1,0 +1,114 @@
+{
+  "revision": "deepseek-capabilities-2026-10-06.3",
+  "surface": "chat-completions",
+  "models": {
+    "deepseek-flash": {
+      "identity_kind": "documented-name",
+      "profile": "reviewed-chat",
+      "source_ids": [
+        "deepseek-first-call",
+        "deepseek-chat",
+        "deepseek-models-zh"
+      ]
+    },
+    "deepseek-v4-pro": {
+      "identity_kind": "documented-name",
+      "profile": "reviewed-chat",
+      "source_ids": [
+        "deepseek-first-call",
+        "deepseek-chat",
+        "deepseek-models-zh"
+      ]
+    },
+    "deepseek-v4-flash": {
+      "identity_kind": "compatibility-alias",
+      "profile": "reviewed-chat",
+      "source_ids": [
+        "deepseek-first-call",
+        "deepseek-chat",
+        "deepseek-models-zh"
+      ],
+      "observed_routing_label": "DeepSeek-V4.1-Flash"
+    },
+    "deepseek-v4-flash-vision-exp": {
+      "identity_kind": "compatibility-alias",
+      "profile": "reviewed-chat",
+      "source_ids": [
+        "deepseek-first-call",
+        "deepseek-chat",
+        "deepseek-models-zh"
+      ],
+      "observed_routing_label": "DeepSeek-V4.1-Flash"
+    }
+  },
+  "historical_aliases": {
+    "deepseek-chat": {
+      "source_ids": [
+        "deepseek-changelog"
+      ],
+      "announced_discontinuation_date": "2026-07-24",
+      "current_routing": "unverified",
+      "historical_evidence_status": "verified-announcement-only"
+    },
+    "deepseek-reasoner": {
+      "source_ids": [
+        "deepseek-changelog"
+      ],
+      "announced_discontinuation_date": "2026-07-24",
+      "current_routing": "unverified",
+      "historical_evidence_status": "verified-announcement-only"
+    }
+  },
+  "profiles": {
+    "reviewed-chat": {
+      "thinking_types": [
+        "enabled",
+        "disabled"
+      ],
+      "effort_values": [
+        "none",
+        "low",
+        "high",
+        "max"
+      ],
+      "effort_aliases": {
+        "minimal": "low",
+        "medium": "high",
+        "xhigh": "high"
+      },
+      "guide_only_effort_aliases": {
+        "ultra": "max"
+      },
+      "documented_defaults": {
+        "thinking.type": {
+          "value": "enabled",
+          "condition": "when-both-mode-controls-omitted",
+          "source": "deepseek-chat"
+        },
+        "reasoning_effort": {
+          "value": "high",
+          "condition": "when-thinking-enabled-and-effort-omitted",
+          "source": "deepseek-chat"
+        }
+      },
+      "source_ids": [
+        "deepseek-chat"
+      ],
+      "guide_only_effort_aliases_evidence": {
+        "status": "retained-unverified",
+        "source_ids": [
+          "deepseek-thinking-zh",
+          "deepseek-thinking-en"
+        ],
+        "scope": "The retained ultra-to-max mapping is context only, never a verified endpoint value or resolved effective setting."
+      }
+    }
+  },
+  "local_cross_field_policy": {
+    "rule": "Reject enabled + none, or disabled + any effort except none, for every syntactically valid model.",
+    "code": "deepseek.conflicting_controls",
+    "basis": "Plugin-owned contradictory-intent refusal, not a service error assertion.",
+    "unverified_service_question": "Precedence when two explicit mode controls disagree."
+  },
+  "alias_policy": "Keep the exact requested name/value. Observed mapping labels never replace native requests or resolve effective model identity."
+}

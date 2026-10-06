@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "files": [
+    "deepseek_data/capabilities.json",
+    "deepseek_data/description-schema.json",
+    "deepseek_data/sources.json"
+  ]
+}
