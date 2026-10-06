@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:queuetie:deepseek:model:v1",
+  "title": "Queuetie DeepSeek model description v1",
+  "description": "Closed structural schema. Exact raw/presence, byte-size and dated capability relationships also require the specification validator.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "queuetie.deepseek.model.v1"
+    },
+    "provider": {
+      "const": "deepseek"
+    },
+    "raw_spec": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384
+    },
+    "form": {
+      "type": "string",
+      "enum": [
+        "bare",
+        "object"
+      ]
+    },
+    "requested": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*)(?![\\s\\S])"
+        },
+        "thinking": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "enabled",
+                "disabled"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        "reasoning_effort": {
+          "type": "string",
+          "enum": [
+            "none",
+            "low",
+            "high",
+            "max",
+            "minimal",
+            "medium",
+            "xhigh",
+            "ultra"
+          ]
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "additionalProperties": false
+    },
+    "omitted": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "thinking",
+          "reasoning_effort"
+        ]
+      },
+      "uniqueItems": true,
+      "maxItems": 2
+    },
+    "omitted_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "thinking.type",
+          "reasoning_effort"
+        ]
+      },
+      "uniqueItems": true,
+      "maxItems": 2
+    },
+    "documented_defaults": {
+      "type": "object",
+      "properties": {
+        "thinking.type": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "const": "enabled"
+            },
+            "condition": {
+              "const": "when-both-mode-controls-omitted"
+            },
+            "source": {
+              "const": "deepseek-chat"
+            }
+          },
+          "required": [
+            "value",
+            "condition",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "reasoning_effort": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "const": "high"
+            },
+            "condition": {
+              "const": "when-thinking-enabled-and-effort-omitted"
+            },
+            "source": {
+              "const": "deepseek-chat"
+            }
+          },
+          "required": [
+            "value",
+            "condition",
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "capability_check": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_scope": {
+          "const": "offline-grammar-and-reviewed-capabilities"
+        },
+        "surface": {
+          "const": "chat-completions"
+        },
+        "model_status": {
+          "type": "string",
+          "enum": [
+            "known",
+            "unknown"
+          ]
+        },
+        "identity_kind": {
+          "type": "string",
+          "enum": [
+            "documented-name",
+            "compatibility-alias",
+            "historical-alias",
+            "unverified"
+          ]
+        },
+        "documented_options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "thinking.type",
+              "reasoning_effort"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 2
+        },
+        "unverified_options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "thinking.type",
+              "reasoning_effort"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 2
+        },
+        "uncertainties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ultra-absent-from-chat-reference",
+              "historical-alias-current-routing-unverified"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 2
+        },
+        "service_verified": {
+          "const": false
+        },
+        "effective_defaults_resolved": {
+          "const": false
+        },
+        "alias_resolved": {
+          "const": false
+        }
+      },
+      "required": [
+        "revision",
+        "validation_scope",
+        "surface",
+        "model_status",
+        "identity_kind",
+        "documented_options",
+        "unverified_options",
+        "uncertainties",
+        "service_verified",
+        "effective_defaults_resolved",
+        "alias_resolved"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "provider",
+    "raw_spec",
+    "form",
+    "requested",
+    "omitted",
+    "omitted_paths",
+    "documented_defaults",
+    "capability_check"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,102 @@
+{
+  "owner_task": "21.01",
+  "provider_id": "deepseek",
+  "provider_api_version": 1,
+  "grammar_version": 1,
+  "fixture_schema": "queuetie.deepseek.fixtures.v1",
+  "description_schema": "queuetie.deepseek.model.v1",
+  "capability_revision": "deepseek-capabilities-2026-10-06.3",
+  "runtime_provider_implemented_by": "21.02",
+  "installed_workflows_owned_by": "21.03",
+  "raw_max_utf8_bytes": 16384,
+  "model_max_ascii_bytes": 256,
+  "model_pattern": "[A-Za-z0-9][A-Za-z0-9._-]*",
+  "outer_whitespace": " \t\r\n",
+  "json_max_depth": 16,
+  "surface": "chat-completions",
+  "optional_keys": [
+    "thinking",
+    "reasoning_effort"
+  ],
+  "control_paths": [
+    "thinking.type",
+    "reasoning_effort"
+  ],
+  "thinking_types": [
+    "enabled",
+    "disabled"
+  ],
+  "effort_values": [
+    "none",
+    "low",
+    "high",
+    "max",
+    "minimal",
+    "medium",
+    "xhigh",
+    "ultra"
+  ],
+  "excluded_options": [
+    "max_tokens",
+    "temperature",
+    "top_p",
+    "frequency_penalty",
+    "presence_penalty",
+    "messages",
+    "tools",
+    "tool_choice",
+    "logprobs",
+    "top_logprobs",
+    "response_format",
+    "stop",
+    "stream",
+    "stream_options",
+    "user_id",
+    "reasoning_content",
+    "reasoning_tokens",
+    "content",
+    "reasoning",
+    "output_config",
+    "extra_body",
+    "surface",
+    "base_url",
+    "api_key"
+  ],
+  "unknown_model_policy_default": "warn",
+  "model_error_codes": [
+    "deepseek.spec_type",
+    "deepseek.spec_unicode",
+    "deepseek.spec_too_large",
+    "deepseek.spec_blank",
+    "deepseek.invalid_json",
+    "deepseek.object_required",
+    "deepseek.duplicate_option",
+    "deepseek.missing_model",
+    "deepseek.unknown_option",
+    "deepseek.unsupported_option",
+    "deepseek.option_type",
+    "deepseek.missing_thinking_type",
+    "deepseek.model_identifier",
+    "deepseek.thinking_value",
+    "deepseek.effort_value",
+    "deepseek.conflicting_controls",
+    "deepseek.unknown_model"
+  ],
+  "config_error_codes": [
+    "deepseek.config_type",
+    "deepseek.unknown_config",
+    "deepseek.config_value"
+  ],
+  "warning_codes": [
+    "deepseek.model_alias",
+    "deepseek.historical_alias",
+    "deepseek.unknown_model",
+    "deepseek.effort_alias",
+    "deepseek.documentation_gap",
+    "deepseek.unverified_capabilities"
+  ],
+  "uncertainty_ids": [
+    "ultra-absent-from-chat-reference",
+    "historical-alias-current-routing-unverified"
+  ]
+}

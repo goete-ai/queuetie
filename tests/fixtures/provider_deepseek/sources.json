@@ -1,0 +1,245 @@
+{
+  "review_revision": "deepseek-capabilities-2026-10-06.3",
+  "sources": [
+    {
+      "id": "deepseek-first-call",
+      "requested_url": "https://api-docs.deepseek.com/guides/reasoning_model",
+      "resolved_url": "https://api-docs.deepseek.com/guides/reasoning_model",
+      "retrieved_on_utc": "2026-10-06",
+      "retrieval_method": "web.open",
+      "language": "en",
+      "source_revision": null,
+      "page_last_updated": null,
+      "revision_status": "No immutable source revision supplied; this is a dated local observation, not a vendor release pin.",
+      "section": "Model table, footnote 1; Invoke the Chat API",
+      "facts": [
+        "The current request names are deepseek-flash and deepseek-v4-pro.",
+        "deepseek-v4-flash and deepseek-v4-flash-vision-exp remain compatibility names; the page describes routing to DeepSeek-V4.1-Flash.",
+        "The Chat example combines thinking.type enabled with reasoning_effort high."
+      ],
+      "uncertainties": [
+        "Documented routing is not an immutable model identity or a live access check."
+      ],
+      "observation_scope": "Public documentation only; no service, account, credentials or live model-catalogue request.",
+      "verification_status": "verified",
+      "retrieval_note": "The canonical root timed out. This legacy guide URL returned the English Your First API Call page, not a reasoning guide; only the rendered landing-page content is used.",
+      "review_receipt": {
+        "request_id": "626ac547-dae4-4b6a-8a9d-8134befd5049",
+        "tool": "web.open",
+        "response_ref": "turn619846view0",
+        "relevant_lines": [
+          21,
+          60
+        ]
+      }
+    },
+    {
+      "id": "deepseek-chat",
+      "requested_url": "https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/",
+      "resolved_url": "https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/",
+      "retrieved_on_utc": "2026-10-06",
+      "retrieval_method": "web.open",
+      "language": "zh-CN",
+      "source_revision": null,
+      "page_last_updated": null,
+      "revision_status": "No immutable source revision supplied; this is a dated local observation, not a vendor release pin.",
+      "section": "Request: model, thinking, reasoning_effort; Assistant message; Responses",
+      "facts": [
+        "Chat model enum lists deepseek-flash and deepseek-v4-pro. thinking.type is enabled or disabled, default enabled.",
+        "reasoning_effort none disables thinking; low/high/max enable it; default effort high. minimal maps to low; medium and xhigh map to high.",
+        "reasoning_content is assistant message/response data, including beta prefix input, not a top-level thinking configuration field."
+      ],
+      "uncertainties": [
+        "The reference does not establish precedence for contradictory thinking.type and reasoning_effort.",
+        "The retrieved Chinese endpoint does not mention ultra; the rejected guide mapping claim remains unverified because both thinking guides timed out.",
+        "Nullable thinking and other API fields are deliberately outside this narrower selector grammar."
+      ],
+      "observation_scope": "Public documentation only; no service, account, credentials or live model-catalogue request.",
+      "verification_status": "verified",
+      "retrieval_note": "Fresh Chinese endpoint reference; English endpoint retrieval timed out. The source ID stays document-level; this revision records the actual locale and URL.",
+      "review_receipt": {
+        "request_id": "626ac547-dae4-4b6a-8a9d-8134befd5049",
+        "tool": "web.open",
+        "response_ref": "turn513998view0",
+        "relevant_lines": [
+          158,
+          166,
+          250,
+          275,
+          335,
+          349,
+          397,
+          412,
+          456,
+          462,
+          525,
+          527
+        ]
+      }
+    },
+    {
+      "id": "deepseek-thinking-zh",
+      "requested_url": "https://api-docs.deepseek.com/zh-cn/guides/thinking_mode/",
+      "resolved_url": "https://api-docs.deepseek.com/zh-cn/guides/thinking_mode/",
+      "retrieved_on_utc": null,
+      "retrieval_method": "retained-rejected-context",
+      "language": "zh-CN",
+      "source_revision": null,
+      "page_last_updated": null,
+      "revision_status": "No immutable source revision supplied; rejected-draft claims are retained as unverified context, not vendor facts.",
+      "section": "Retained rejected thinking-guide context; no freshly retrieved text.",
+      "uncertainties": [
+        "Neither the retained ultra-to-max guide claim nor other guide-only statements are freshly verified in this request.",
+        "The grammar retains ultra as an explicitly unverified compatibility spelling; the current endpoint supplies no confirmed support or mapping for it.",
+        "No contradictory-control precedence is inferred."
+      ],
+      "observation_scope": "Public documentation only; no service, account, credentials or live model-catalogue request.",
+      "verification_status": "unverified",
+      "retained_claims": [
+        "The guide defaults thinking to enabled and effort to high. The mapping includes minimal to low, medium/xhigh to high, and ultra to max.",
+        "Temperature and penalty settings are ignored in thinking mode; top_p has mode-specific effects.",
+        "reasoning_content is returned as message data and may need replay with tools. It is not a model-selection control."
+      ],
+      "facts": [],
+      "retained_observation_date_claim": "2026-10-06",
+      "attempted_on_utc": "2026-10-06",
+      "retrieval_failure": "Repeated canonical and localized web.open attempts timed out; direct public-document curl on the same host failed with exit 6 (DNS). No connected interactive browser was available; TinyFish authorization was offered but not granted during execution."
+    },
+    {
+      "id": "deepseek-models-zh",
+      "requested_url": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+      "resolved_url": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+      "retrieved_on_utc": "2026-10-06",
+      "retrieval_method": "web.open",
+      "language": "zh-CN",
+      "source_revision": null,
+      "page_last_updated": null,
+      "revision_status": "No immutable source revision supplied; this is a dated local observation, not a vendor release pin.",
+      "section": "Model details and footnote 1",
+      "facts": [
+        "The table lists deepseek-flash and deepseek-v4-pro with both thinking and non-thinking modes, thinking the default.",
+        "Displayed versions are DeepSeek-V4.1-Flash and DeepSeek-V4-Pro-0813. Legacy Flash names are documented as routed to V4.1 Flash."
+      ],
+      "uncertainties": [
+        "Display versions are not extra accepted API identifiers or immutable pins.",
+        "Pricing, context limits and live availability are outside the selector contract."
+      ],
+      "observation_scope": "Public documentation only; no service, account, credentials or live model-catalogue request.",
+      "verification_status": "verified",
+      "review_receipt": {
+        "request_id": "626ac547-dae4-4b6a-8a9d-8134befd5049",
+        "tool": "web.open",
+        "response_ref": "turn600372view4",
+        "relevant_lines": [
+          27,
+          52
+        ]
+      }
+    },
+    {
+      "id": "deepseek-changelog",
+      "requested_url": "https://api-docs.deepseek.com/zh-cn/updates/",
+      "resolved_url": "https://api-docs.deepseek.com/zh-cn/updates/",
+      "retrieved_on_utc": "2026-10-06",
+      "retrieval_method": "web.open",
+      "language": "zh-CN",
+      "source_revision": null,
+      "page_last_updated": null,
+      "revision_status": "No immutable source revision supplied; this is a dated local observation, not a vendor release pin.",
+      "section": "Dated entries 2026-09-10, 2026-08-13 and 2026-04-24; API changes only",
+      "uncertainties": [
+        "An announced discontinuation date is historical documentation, not proof that removal happened or that either old name is accepted or rejected now.",
+        "The English edition remains unavailable; the retrieved Chinese chronology is not an inferred English-page observation."
+      ],
+      "observation_scope": "Public documentation only; no service, account, credentials or live model-catalogue request.",
+      "verification_status": "verified",
+      "facts": [
+        "The September 10 entry introduces deepseek-flash and temporary routing of both legacy Flash names; it announces continued V4 Pro service after September 14.",
+        "The August 13 entry documents low/high/max thinking effort for V4 Pro and V4 Flash.",
+        "The April 24 entry announces planned discontinuation of deepseek-chat and deepseek-reasoner on July 24, 2026, and gives their transitional non-thinking/thinking V4 Flash mapping."
+      ],
+      "retrieval_note": "The English changelog timed out and curl could not resolve the public host; the Chinese edition was successfully read with web.open.",
+      "review_receipt": {
+        "request_id": "626ac547-dae4-4b6a-8a9d-8134befd5049",
+        "tool": "web.open",
+        "response_ref": "turn813486view3",
+        "relevant_lines": [
+          10,
+          39,
+          71,
+          95,
+          129,
+          135
+        ]
+      }
+    },
+    {
+      "id": "deepseek-thinking-en",
+      "requested_url": "https://api-docs.deepseek.com/guides/thinking_mode/",
+      "resolved_url": "https://api-docs.deepseek.com/guides/thinking_mode/",
+      "retrieved_on_utc": null,
+      "retrieval_method": "retained-rejected-context",
+      "language": "en",
+      "source_revision": null,
+      "page_last_updated": null,
+      "revision_status": "No immutable source revision supplied; rejected-draft claims are retained as unverified context, not vendor facts.",
+      "section": "Retained rejected thinking-guide context; no freshly retrieved text.",
+      "uncertainties": [
+        "Neither the retained ultra-to-max guide claim nor other guide-only statements are freshly verified in this request.",
+        "The grammar retains ultra as an explicitly unverified compatibility spelling; the current endpoint supplies no confirmed support or mapping for it.",
+        "No contradictory-control precedence is inferred."
+      ],
+      "observation_scope": "Public documentation only; no service, account, credentials or live model-catalogue request.",
+      "verification_status": "unverified",
+      "retained_claims": [
+        "The guide defaults thinking to enabled and effort to high. The mapping includes minimal to low, medium/xhigh to high, and ultra to max.",
+        "Temperature and penalty settings are ignored in thinking mode; top_p has mode-specific effects.",
+        "reasoning_content is returned as message data and may need replay with tools. It is not a model-selection control."
+      ],
+      "facts": [],
+      "retained_observation_date_claim": "2026-10-06",
+      "attempted_on_utc": "2026-10-06",
+      "retrieval_failure": "Repeated canonical and localized web.open attempts timed out; direct public-document curl on the same host failed with exit 6 (DNS). No connected interactive browser was available; TinyFish authorization was offered but not granted during execution."
+    },
+    {
+      "id": "deepseek-models-en",
+      "requested_url": "https://api-docs.deepseek.com/quick_start/pricing",
+      "resolved_url": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "retrieved_on_utc": "2026-10-06",
+      "retrieval_method": "web.open",
+      "language": "en",
+      "source_revision": null,
+      "page_last_updated": null,
+      "revision_status": "No immutable source revision supplied; this is a dated local observation, not a vendor release pin.",
+      "section": "Model details and footnote 1",
+      "facts": [
+        "The table lists deepseek-flash and deepseek-v4-pro with both thinking and non-thinking modes, thinking the default.",
+        "Displayed versions are DeepSeek-V4.1-Flash and DeepSeek-V4-Pro-0813. Legacy Flash names are documented as routed to V4.1 Flash."
+      ],
+      "uncertainties": [
+        "Display versions are not extra accepted API identifiers or immutable pins.",
+        "Pricing, context limits and live availability are outside the selector contract."
+      ],
+      "observation_scope": "Public documentation only; no service, account, credentials or live model-catalogue request.",
+      "verification_status": "verified",
+      "review_receipt": {
+        "request_id": "626ac547-dae4-4b6a-8a9d-8134befd5049",
+        "tool": "web.open",
+        "response_ref": "turn391187view1",
+        "relevant_lines": [
+          26,
+          51
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "Five official rendered pages were read on 2026-10-06 UTC: the English landing page via a legacy URL, the Chinese Chat reference, English and Chinese model tables, and the Chinese changelog.",
+    "The canonical landing URL, English Chat reference, both thinking guides and English changelog repeatedly timed out. The guide claims are retained as unverified context with empty authoritative facts, not as fresh observations.",
+    "A credential-free curl diagnostic exited 6: Could not resolve host: api-docs.deepseek.com. Browser alternatives supplied the five successful documents; the unconnected TinyFish browser capability was offered for authorization, not used.",
+    "Current model/alias/control/default facts use the verified documents. ultra remains an explicitly unverified spelling whose alleged guide mapping is not used as an endpoint capability.",
+    "The historical announcement date is verified from the Chinese changelog, but no current profile, effective default or actual service-routing fact is assigned to deepseek-chat or deepseek-reasoner.",
+    "Search snippets served only as navigation leads. No inference call, API key lookup, account inspection, vendor SDK installation or live model-list request was made.",
+    "Contradictory explicit controls are refused as local policy, not guessed API precedence or a claim of server rejection."
+  ]
+}
