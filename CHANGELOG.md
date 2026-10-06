@@ -1,5 +1,17 @@
 # Changelog
 
+## Gate G20.1 — Kimi provider acceptance (0.20.1 development snapshot)
+
+* Add a member-by-member acceptance crosswalk for the frozen grammar, functional
+  bundled plugin and source/fresh-reused-wrapper/installed-wheel workflows,
+  including the separate supplied-root generated-view requirement.
+* Bind integrated launch receipts to the requested mode, observed interpreter
+  and prefix, and mode-specific wrapper/source-isolation flags. Add negative
+  controls using altered records from real execution.
+* Preserve the captured capability revision, literal corpus, runtime plugin,
+  dependency versions and protected tracker state. Local offline qualification
+  does not establish live service access or complete other provider/platform gates.
+
 ## Task 20.01 — Kimi grammar and capability fixtures (0.20.1 development snapshot)
 
 * Specify strict bare/object model requests, explicit product/API surfaces,

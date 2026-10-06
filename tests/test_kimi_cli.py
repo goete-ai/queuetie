@@ -279,6 +279,40 @@ class KimiCLIQualificationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'disagrees with launch result: scenario_sha256'):
                 runner.read_qualified_scenario(path,launch)
 
+    def test_launch_receipts_bind_requested_mode_and_observed_interpreter(self):
+        path = self.output / 'source/scenario.json'
+        launch = self.result['runs']['source']
+        self.assertEqual(runner.read_qualified_scenario(path, launch, mode='source'), self.observed)
+        for field, bad in (
+            ('mode', 'wrapper'), ('mode', 'wheel'), ('mode', None),
+            ('python', '/foreign/python'), ('prefix', '/foreign'),
+            ('source_imports_absent', True), ('source_imports_absent', 0),
+            ('wrapper_reused', True), ('wrapper_reused', False),
+        ):
+            with self.subTest(field=field, value=bad):
+                changed = copy.deepcopy(launch)
+                changed[field] = bad
+                with self.assertRaisesRegex(ValueError, 'disagrees with launch result: ' + field):
+                    runner.read_qualified_scenario(path, changed, mode='source')
+        for field in ('mode', 'python', 'prefix', 'source_imports_absent', 'wrapper_reused'):
+            with self.subTest(missing=field):
+                changed = copy.deepcopy(launch)
+                del changed[field]
+                with self.assertRaisesRegex(ValueError, 'disagrees with launch result: ' + field):
+                    runner.read_qualified_scenario(path, changed, mode='source')
+        for mode in ('wrapper', 'wheel'):
+            with self.subTest(requested=mode):
+                with self.assertRaisesRegex(ValueError, 'disagrees with launch result: mode'):
+                    runner.read_qualified_scenario(path, launch, mode=mode)
+        for mode in ('invented', 1, False):
+            with self.subTest(unknown=mode):
+                with self.assertRaisesRegex(ValueError, 'unknown Kimi launch mode'):
+                    runner.read_qualified_scenario(path, launch, mode=mode)
+        changed = copy.deepcopy(launch)
+        del changed['mode']
+        with self.assertRaisesRegex(ValueError, 'unknown Kimi launch mode'):
+            runner.read_qualified_scenario(path, changed)
+
     def test_missing_command_fails_even_with_complete_phase_labels(self):
         value = self.altered(); value['commands'].pop(1)
         self.assertFalse(scenario_passed(value))

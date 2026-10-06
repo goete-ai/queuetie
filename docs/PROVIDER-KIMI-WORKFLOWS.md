@@ -11,8 +11,10 @@ catalogue, loading vendor software or contacting a model service.
 
 This guide describes maintained checks and how to reproduce their evidence.
 Actual execution commands, outcomes and tested source identities belong in the
-delivery report. **G20.1**, other provider sequences and platform/release gates
-remain separate; the managing daemon owns tracker transitions.
+delivery report. The [G20.1 acceptance crosswalk](PROVIDER-KIMI-ACCEPTANCE.md)
+combines the member requirements with the separate supplied-root generated-view
+check. The managing daemon owns tracker transitions; other provider sequences
+and platform/release gates remain separate.
 
 ## Supported syntax
 

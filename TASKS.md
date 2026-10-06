@@ -2022,7 +2022,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-g20-1"></a>
 
-- [ ] **G20.1 — Accept first-party Kimi provider**
+- [x] **G20.1 — Accept first-party Kimi provider**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

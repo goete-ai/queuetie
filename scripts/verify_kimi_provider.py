@@ -26,14 +26,27 @@ from kimi_cli_scenario import run_scenario, scenario_passed, PHASES, CHECKS
 from kimi_cli_support import same_json, strict_json_loads
 
 
-def read_qualified_scenario(path: Path, launch_result: dict) -> dict:
-    """Bind launch success to complete persisted receipts and their exact bytes."""
+def read_qualified_scenario(path: Path, launch_result: dict, *, mode: str | None = None) -> dict:
+    """Bind launch identity and success to complete, exact persisted receipts.
+
+    The caller supplies the requested mode during qualification. A source run
+    cannot stand in for wrapper/wheel coverage merely by relabelling its result.
+    The optional default keeps detached single-mode receipt review convenient.
+    """
+    if mode is None:
+        mode = launch_result.get('mode')
+    if type(mode) is not str or mode not in MODES:
+        raise ValueError('unknown Kimi launch mode')
     raw = Path(path).read_bytes()
     scenario = strict_json_loads(raw)
     if not scenario_passed(scenario):
         raise ValueError('incomplete persisted Kimi scenario receipts')
+    probe = scenario['probes'][0]['result']
     expected = dict(
         schema_version=1, passed=True, source_inputs_unchanged=True,
+        mode=mode, python=probe['executable'], prefix=probe['prefix'],
+        source_imports_absent=mode == 'wheel',
+        wrapper_reused=True if mode == 'wrapper' else None,
         package=scenario['package'], commands=len(scenario['commands']),
         checks=len(scenario['checks']), barriers=len(scenario['barriers']),
         controls=len(scenario['controls']), scenario_sha256=hashlib.sha256(raw).hexdigest(),
@@ -83,7 +96,7 @@ def verify(output: Path, *, mode: str = 'all', root: Path = ROOT) -> dict:
                     before=before, scenario_runner=run_scenario, scenario_validator=scenario_passed,
                 )
                 try:
-                    scenario = read_qualified_scenario(output / selected / 'scenario.json', result)
+                    scenario = read_qualified_scenario(output / selected / 'scenario.json', result, mode=selected)
                     probe = scenario['probes'][0]['result']
                     if selected in ('wrapper', 'wheel') and any(probe['vendor_sdk_present'].values()):
                         raise ValueError('isolated environment unexpectedly contains a vendor SDK')

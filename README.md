@@ -145,8 +145,10 @@ binding and complete-corpus scenario in all three modes, with exact raw values a
 selected/bundled/external provenance checked. Run
 `python3 -B scripts/test.py --pattern 'test_kimi*.py'` for the focused Kimi suite;
 installation checks need the local build tools and must not use `-S`, which hides
-those tools. **G20.1**, other provider sequences and platform/release acceptance
-remain separate. The catalogue and managing daemon own tracker transitions.
+those tools. The [G20.1 group acceptance crosswalk](docs/PROVIDER-KIMI-ACCEPTANCE.md)
+maps all three members to their maintained checks and the separate supplied-root
+`check --generated`. The catalogue and managing daemon own tracker transitions;
+other provider sequences and platform/release acceptance remain separate.
 
 ## Reject features with explicit reasons
 

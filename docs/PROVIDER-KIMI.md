@@ -189,3 +189,10 @@ parsing. This instrumentation is evidence about this provider, not a claim that
 arbitrary trusted Python is sandboxed. Actual attempt commands, outcomes and
 source identities are recorded in the delivery report, not inferred from this
 reproduction guide.
+
+## Group acceptance (G20.1)
+
+The [group acceptance crosswalk](PROVIDER-KIMI-ACCEPTANCE.md) maps 20.01–20.03
+to their maintained checks, all three launch modes and the separate supplied-root
+`check --generated` requirement. Actual outcomes belong in the delivery evidence,
+not in a static success claim. The daemon alone performs ledger transitions.
