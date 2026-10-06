@@ -21,8 +21,14 @@ classifiers = [
 [project.scripts]
 queuetie = "queuetie.cli:main"
 
+[tool.setuptools]
+include-package-data = true
+
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["queuetie", "queuetie.*"]
+# Resource directories are data owned by provider_plugins, not namespace packages.
+namespaces = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -30,4 +36,5 @@ pythonpath = ["src", "tests"]
 
 [tool.setuptools.package-data]
 queuetie = ["shell/*.bash", "py.typed"]
+# Keep the complete first-party set in wheels and editable installations.
 "queuetie.provider_plugins" = ["*.provider.json", "codex_data/*.json", "claude_data/*.json", "grok_data/*.json", "kimi_data/*.json", "deepseek_data/*.json"]

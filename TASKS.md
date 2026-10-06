@@ -2106,7 +2106,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-22-01"></a>
 
-- [ ] **22.01 — Ship all five providers and resources in every distribution**
+- [x] **22.01 — Ship all five providers and resources in every distribution**
 
 <!-- task: {"requires": ["15.08", "17.02", "18.02", "19.02", "20.02", "21.02"], "after": [], "priority": 100, "unit": null} -->
 

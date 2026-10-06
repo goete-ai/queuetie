@@ -29,6 +29,10 @@ class BundleTests(unittest.TestCase):
         self.root.mkdir()
         for name in build_bundle.REQUIRED:
             path=self.root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text('fixture\n')
+        # A source release requires the complete five-provider package. Use its
+        # real declarations/data without importing providers or pinning hashes.
+        for name in build_bundle.PROVIDER_REQUIRED:
+            (self.root/name).write_bytes((ROOT/name).read_bytes())
         (self.root/'pyproject.toml').write_text('[project]\nversion="1.2.3"\n')
         (self.root/'src/queuetie/__init__.py').write_text('__version__="1.2.3"\n')
         (self.root/'queuetie').chmod(0o755)
@@ -80,6 +84,145 @@ class BundleTests(unittest.TestCase):
         self.archive.unlink();self.archive.with_suffix('.zip.sha256').write_text('keep')
         with self.assertRaises(FileExistsError):build_bundle.build(self.root,self.archive)
         self.assertFalse(self.archive.exists())
+
+    def assert_unpublished(self):
+        self.assertFalse(self.archive.exists())
+        self.assertFalse(self.archive.with_suffix('.zip.sha256').exists())
+        self.assertFalse(list(self.base.glob('.fixture.zip-*')))
+
+    def test_every_first_party_module_marker_declaration_and_resource_is_required(self):
+        self.assertEqual(set(build_bundle.BUNDLED_PROVIDERS),
+                         {'codex', 'claude', 'grok', 'kimi', 'deepseek'})
+        self.assertIn('src/queuetie/provider_plugins/__init__.py', build_bundle.PROVIDER_REQUIRED)
+        for relative in sorted(build_bundle.PROVIDER_REQUIRED):
+            path=self.root/relative;original=path.read_bytes()
+            with self.subTest(path=relative):
+                try:
+                    path.unlink()
+                    with self.assertRaisesRegex(ValueError, 'missing') as caught:
+                        build_bundle.build(self.root,self.archive)
+                    self.assertIn(relative,str(caught.exception))
+                    self.assert_unpublished()
+                finally:
+                    path.write_bytes(original)
+
+    def test_invalid_provider_declaration_is_rejected_before_publication(self):
+        path=self.root/'src/queuetie/provider_plugins/codex.provider.json'
+        valid=json.loads(path.read_text())
+        invalid=[
+            '{', '[]', '{"schema_version":1,"schema_version":1,"files":[]}',
+            json.dumps(dict(valid,schema_version=True)),
+            json.dumps(dict(valid,schema_version=2)),
+            json.dumps(dict(valid,files='codex_data/capabilities.json')),
+            json.dumps(dict(valid,files=[])),
+            json.dumps(dict(valid,unexpected=True)),
+            json.dumps({'files':valid['files']}),
+            '{"schema_version":NaN,"files":[]}',
+        ]
+        for document in invalid:
+            with self.subTest(document=document):
+                path.write_text(document)
+                with self.assertRaisesRegex(ValueError,'provider (metadata|declaration)'):
+                    build_bundle.build(self.root,self.archive)
+                self.assert_unpublished()
+
+    def test_unsafe_provider_declaration_paths_are_rejected_before_publication(self):
+        path=self.root/'src/queuetie/provider_plugins/codex.provider.json'
+        valid=json.loads(path.read_text())
+        unsafe=['', '.', '..', '../outside.json', '/absolute.json', 'nested/../outside.json',
+                './data.json', 'nested//data.json', 'nested\\data.json', 'C:/data.json',
+                'nested/data.json/', '.git/config', '__pycache__/data.pyc', 'library.so',
+                'line\nname.json', 'null\0name.json', '\ud800', 1, None, {}, []]
+        for name in unsafe:
+            with self.subTest(path=name):
+                path.write_text(json.dumps(dict(valid,files=[*valid['files'],name])))
+                with self.assertRaisesRegex(ValueError,'unsafe declared provider file'):
+                    build_bundle.build(self.root,self.archive)
+                self.assert_unpublished()
+
+    def test_provider_declaration_must_include_every_required_resource_once(self):
+        for provider in build_bundle.BUNDLED_PROVIDERS:
+            path=self.root/build_bundle.PROVIDER_DIRECTORY/(provider+'.provider.json')
+            original=path.read_bytes();valid=json.loads(original)
+            for resource in valid['files']:
+                with self.subTest(provider=provider,resource=resource):
+                    try:
+                        path.write_text(json.dumps(dict(valid,files=[name for name in valid['files']
+                                                                    if name != resource])))
+                        with self.assertRaisesRegex(ValueError,'omits revisioned resources'):
+                            build_bundle.build(self.root,self.archive)
+                        self.assert_unpublished()
+                    finally:
+                        path.write_bytes(original)
+            path.write_text(json.dumps(dict(valid,files=[*valid['files'],valid['files'][0]])))
+            with self.subTest(provider=provider,duplicate=True):
+                try:
+                    with self.assertRaisesRegex(ValueError,'duplicate declared provider files'):
+                        build_bundle.build(self.root,self.archive)
+                    self.assert_unpublished()
+                finally:
+                    path.write_bytes(original)
+
+    def test_additional_declared_provider_inputs_must_be_selected_source_leaves(self):
+        path=self.root/'src/queuetie/provider_plugins/codex.provider.json'
+        valid=json.loads(path.read_text())
+        extra='codex_data/future-review.json'
+        path.write_text(json.dumps(dict(valid,files=[*valid['files'],extra])))
+        with self.assertRaisesRegex(ValueError,'declares missing source inputs') as caught:
+            build_bundle.build(self.root,self.archive)
+        self.assertIn(extra,str(caught.exception));self.assert_unpublished()
+        resource=self.root/build_bundle.PROVIDER_DIRECTORY/extra
+        resource.write_text('{"revision":"future-reviewed-resource"}\n')
+        build_bundle.build(self.root,self.archive)
+        with zipfile.ZipFile(self.archive) as archive:
+            self.assertEqual(archive.read('queuetie-1.2.3/'+build_bundle.PROVIDER_DIRECTORY+extra),
+                             resource.read_bytes())
+
+    def test_provider_resources_require_matching_revisions_and_schema_identity(self):
+        data=self.root/'src/queuetie/provider_plugins/codex_data'
+        cases=[('capabilities.json','[]','provider metadata'),
+               ('capabilities.json','{"revision":""}','review revisions'),
+               ('capabilities.json','{"revision":true}','review revisions'),
+               ('sources.json','{"review_revision":"different"}','review revisions'),
+               ('description-schema.json','{}','schema needs'),
+               ('description-schema.json','{"$id":false}','schema needs')]
+        for name,document,message in cases:
+            path=data/name;original=path.read_bytes()
+            with self.subTest(name=name,document=document):
+                try:
+                    path.write_text(document)
+                    with self.assertRaisesRegex(ValueError,message):
+                        build_bundle.build(self.root,self.archive)
+                    self.assert_unpublished()
+                finally:
+                    path.write_bytes(original)
+
+    def test_provider_completeness_does_not_import_their_modules_or_package(self):
+        poisoned=[build_bundle.PROVIDER_DIRECTORY+'__init__.py',
+                  *(build_bundle.PROVIDER_DIRECTORY+provider+'.py'
+                    for provider in build_bundle.BUNDLED_PROVIDERS)]
+        for relative in poisoned:
+            (self.root/relative).write_text('raise AssertionError("provider imported during packaging")\n')
+        build_bundle.build(self.root,self.archive)
+        with zipfile.ZipFile(self.archive) as archive:
+            for relative in poisoned:
+                self.assertEqual(archive.read('queuetie-1.2.3/'+relative),(self.root/relative).read_bytes())
+
+    def test_self_consistent_bundle_cannot_omit_a_required_provider_resource(self):
+        build_bundle.build(self.root,self.archive)
+        omitted='src/queuetie/provider_plugins/deepseek_data/sources.json'
+        def alter(info,data):
+            if info.filename=='queuetie-1.2.3/'+omitted:
+                return None
+            if info.filename.endswith('/'+build_bundle.MANIFEST_NAME):
+                index=json.loads(data);del index['files'][omitted]
+                data=json.dumps(index).encode('utf-8')
+            return info,data
+        altered=self.mutate_zip(alter)
+        destination=self.base/'incomplete-extraction'
+        with self.assertRaisesRegex(ValueError,'missing required'):
+            verify_bundle.extract_verified(altered,destination)
+        self.assertFalse(destination.exists())
 
     def test_refuses_version_mismatch(self):
         (self.root/'src/queuetie/__init__.py').write_text('__version__="1.2.4"')

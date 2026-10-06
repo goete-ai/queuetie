@@ -16,5 +16,6 @@ include src/queuetie/py.typed
 # Task 14.07: runnable file/packaged examples and versioned conformance corpora.
 recursive-include docs/examples *.py *.json *.toml *.in
 
-# Tasks 17.02/18.02/19.02/20.02/21.02: first-party declarations and captured interpretation data.
-recursive-include src/queuetie/provider_plugins *.json
+# Task 22.01: every first-party module, package marker, declaration and revisioned
+# resource is an explicit sdist input, including when built without Git metadata.
+recursive-include src/queuetie/provider_plugins *.py *.json

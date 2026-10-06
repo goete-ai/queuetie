@@ -7,6 +7,8 @@ Run [explicit catalogue model checks](docs/MODEL-CHECKS.md) with `check --models
 `--strict-models`, or the independent `--single-model-units` policy.
 See [model presentation and safe completion](docs/MODEL-PRESENTATION.md) for inventory filters,
 raw/resolved status meanings, escaped details and metadata-only provider suggestions.
+All five first-party providers ship together; see [provider distributions](docs/PROVIDER-DISTRIBUTIONS.md)
+for the source ZIP, sdist, wheel, editable and relocated-wrapper checks.
 
 A small, local task tracker built around files you can read, review, and commit.
 `TASKS.md` is the authoritative catalogue. `TODO.md` is a generated pending-work
