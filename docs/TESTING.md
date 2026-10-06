@@ -1092,3 +1092,26 @@ The scenario checks generated views only in its disposable tracker. The separate
 supplied-root generated-view check belongs to G21.1; task 21.03 does not close that
 gate or other provider, platform and release work. No live service/account access
 or model execution is claimed, and no workflow changes the delivered tracker.
+
+## DeepSeek provider group acceptance (G21.1)
+
+The [group acceptance crosswalk](PROVIDER-DEEPSEEK-ACCEPTANCE.md) maps
+21.01–21.03 to the focused group checks and retained source/wrapper/wheel
+qualification above. Launch validation compares the saved setup commands with
+their summary, checks the actual launcher and package/interpreter origins, and
+requires each mode's installation evidence. The CLI regression suite exercises
+real source, fresh/reused wrapper and isolated-wheel scenarios, then rejects
+incomplete or relabelled receipts.
+
+The gate additionally requires a separate read-only check of the actual supplied
+tracker:
+
+```sh
+PYTHONPATH=src python3 -B -S -m queuetie check --generated --json
+```
+
+The disposable scenario's generated-view check does not replace this receipt.
+Record the actual source identity, commands, outcomes and limitations without
+changing protected tracker files or completing unrelated gates. The frozen
+documentation review remains attributed to its original observations; local
+qualification does not claim a new documentation retrieval or live service test.

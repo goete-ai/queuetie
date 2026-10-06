@@ -1,13 +1,14 @@
-"""21.03: real source CLI qualification and integrity of its reported evidence.
+"""21.03/G21.1: real CLI qualification and integrity of its reported evidence.
 
 One source scenario executes the documented examples and complete provider
 corpus. The negative tests edit copies of that observed report, checking that a
 missing command, changed meaning or unearned success cannot pass qualification.
-The standalone verifier repeats the scenario through the wrapper and wheel.
+Launcher tests repeat the scenario through the wrapper and isolated wheel.
 """
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -320,6 +321,136 @@ class DeepSeekCLIQualificationTests(unittest.TestCase):
             stale_path.write_text(json.dumps(stale, ensure_ascii=True) + '\n')
             with self.assertRaisesRegex(ValueError, 'incomplete persisted DeepSeek scenario'):
                 runner.read_qualified_scenario(stale_path, launch)
+
+
+    def test_source_receipts_cannot_be_relabelled_as_wrapper_or_wheel(self):
+        path = self.output / 'source/scenario.json'
+        for mode in ('wrapper', 'wheel'):
+            with self.subTest(requested=mode):
+                launch = copy.deepcopy(self.result['runs']['source'])
+                # Keep every existing mode/summary comparison coherent. The
+                # original source setup receipts still cannot establish an
+                # actual wrapper bootstrap or isolated wheel installation.
+                launch.update(mode=mode, source_imports_absent=mode == 'wheel',
+                              wrapper_reused=True if mode == 'wrapper' else None)
+                with self.assertRaisesRegex(ValueError, 'setup steps do not establish requested ' + mode):
+                    runner.read_qualified_scenario(path, launch, mode=mode)
+
+    def test_launch_setup_requires_persisted_commands_and_exercised_controls(self):
+        source = self.output / 'source'
+        launch = copy.deepcopy(self.result['runs']['source'])
+        launch['setup_commands'][0]['exit_code'] = 0
+        with self.assertRaisesRegex(ValueError, 'persisted setup commands disagree'):
+            runner.read_qualified_scenario(source / 'scenario.json', launch, mode='source')
+        changes = (
+            ('required outcome', lambda r: r.update(exit_code=0, expected=0)),
+            ('setup guard', lambda r: r['guard'].update(active=False)),
+            ('control was not exercised', lambda r: r.update(attempts=[])),
+            ('source runtime', lambda r: r['argv'].__setitem__(0, '/foreign/python')),
+            ('malformed setup', lambda r: r.pop('pid')),
+            ('malformed setup', lambda r: r['attempts'].__setitem__(0, None)),
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'scenario.json'
+            path.write_bytes((source / 'scenario.json').read_bytes())
+            for message, change in changes:
+                with self.subTest(message=message):
+                    launch = copy.deepcopy(self.result['runs']['source'])
+                    change(launch['setup_commands'][0])
+                    path.with_name('setup-commands.json').write_text(json.dumps(launch['setup_commands']))
+                    with self.assertRaisesRegex(ValueError, message):
+                        runner.read_qualified_scenario(path, launch, mode='source')
+
+    def test_launch_reader_checks_the_actual_command_control_and_probe_argv(self):
+        source = self.output / 'source'
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'scenario.json'
+            path.with_name('setup-commands.json').write_bytes((source / 'setup-commands.json').read_bytes())
+            for collection in ('commands', 'controls', 'probes'):
+                with self.subTest(collection=collection):
+                    report = self.altered()
+                    report[collection][0]['argv'][0] = '/foreign/python'
+                    # All returned semantic values and worker observations are
+                    # still valid; only the recorded launcher has changed.
+                    self.assertTrue(scenario_passed(report))
+                    path.write_text(json.dumps(report, ensure_ascii=True) + '\n')
+                    launch = copy.deepcopy(self.result['runs']['source'])
+                    launch['scenario_sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+                    with self.assertRaisesRegex(ValueError, 'argv does not use the requested launcher'):
+                        runner.read_qualified_scenario(path, launch, mode='source')
+
+
+class DeepSeekCLILauncherTests(unittest.TestCase):
+    def test_fresh_and_reused_wrapper_run_complete_corpus_without_vendor_sdks(self):
+        with tempfile.TemporaryDirectory(prefix='qt DeepSeek wrapper evidence ') as folder:
+            output = Path(folder) / 'evidence'
+            result = runner.verify(output, mode='wrapper', root=SOURCE)
+            self.assertTrue(result['passed'], result.get('traceback', result))
+            run = result['runs']['wrapper']
+            self.assertTrue(run['wrapper_reused'])
+            self.assertEqual((run['direct_cases'], run['worker_cases'], run['worker_attempts']),
+                             (396, 369, 738))
+            self.assertFalse(any(run['vendor_sdk_present'].values()))
+            self.assertEqual([row['label'] for row in run['setup_commands']],
+                             ['network-control', 'fresh-wrapper', 'reused-wrapper'])
+            # verify() has removed its temporary source/environment. Receipt
+            # review must still work using the delivered observations alone.
+            scenario = runner.read_qualified_scenario(output / 'wrapper/scenario.json', run, mode='wrapper')
+            self.assertTrue(all(row['guard']['prefix'] == run['prefix'] for row in scenario['commands']))
+            self.assertEqual(Path(run['prefix']).name, '.venv')
+
+    def test_isolated_sdist_built_wheel_runs_complete_corpus_without_source_imports(self):
+        with tempfile.TemporaryDirectory(prefix='qt DeepSeek wheel evidence ') as folder:
+            output = Path(folder) / 'evidence'
+            result = runner.verify(output, mode='wheel', root=SOURCE)
+            self.assertTrue(result['passed'], result.get('traceback', result))
+            run = result['runs']['wheel']
+            self.assertEqual((run['direct_cases'], run['worker_cases'], run['worker_attempts']),
+                             (396, 369, 738))
+            self.assertTrue(run['artifacts']['built_from_verified_sdist'])
+            self.assertTrue(run['source_imports_absent'])
+            self.assertFalse(any(run['vendor_sdk_present'].values()))
+            path = output / 'wheel/scenario.json'
+            scenario = runner.read_qualified_scenario(path, run, mode='wheel')
+            self.assertTrue(Path(run['package']).is_relative_to(run['prefix']))
+            self.assertTrue(all(row['argv'][0] == str(Path(run['prefix']) / 'bin/queuetie')
+                                for row in scenario['commands']))
+            # A direct corpus may import its external test oracle, but it must
+            # never gain a path from which source queuetie can be imported.
+            probe = scenario['probes'][0]
+            probe['result']['sys_path'].append(str(SOURCE / 'src'))
+            probe['stdout'] = json.dumps(probe['result'], ensure_ascii=True) + '\n'
+            self.assertTrue(scenario_passed(scenario))
+            path.write_text(json.dumps(scenario, ensure_ascii=True) + '\n')
+            launch = copy.deepcopy(run)
+            launch['scenario_sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+            with self.assertRaisesRegex(ValueError, 'source-package import path'):
+                runner.read_qualified_scenario(path, launch, mode='wheel')
+
+    def test_existing_evidence_is_not_overwritten(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / 'evidence'
+            output.mkdir()
+            sentinel = output / 'original'
+            sentinel.write_text('unchanged')
+            with self.assertRaises(FileExistsError):
+                runner.verify(output, mode='source', root=SOURCE)
+            self.assertEqual(sentinel.read_text(), 'unchanged')
+            self.assertEqual(list(output.iterdir()), [sentinel])
+
+    def test_unknown_mode_is_rejected_without_creating_evidence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / 'evidence'
+            with self.assertRaises(ValueError):
+                runner.verify(output, mode='invented', root=SOURCE)
+            self.assertFalse(output.exists())
+
+    def test_output_cannot_overwrite_source_inputs(self):
+        with self.assertRaises(ValueError):
+            runner.verify(SOURCE, mode='source', root=SOURCE)
+        with self.assertRaises(ValueError):
+            runner.verify(SOURCE / 'tests' / 'unsafe-evidence', mode='source', root=SOURCE)
+        self.assertFalse((SOURCE / 'tests' / 'unsafe-evidence').exists())
 
 
 if __name__ == '__main__':

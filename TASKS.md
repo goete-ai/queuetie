@@ -2088,7 +2088,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-g21-1"></a>
 
-- [ ] **G21.1 — Accept first-party DeepSeek provider**
+- [x] **G21.1 — Accept first-party DeepSeek provider**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

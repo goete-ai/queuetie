@@ -16,8 +16,10 @@ review define the semantics. The test-only reference interpreter remains
 independent of this public runtime. Task **21.03** supplies the documented
 examples and source, fresh-wrapper and installed-wheel authoring/inspection
 qualification described below.
-**G21.1**, five-provider integration and platform/release work retain their
-separate acceptance criteria; this guide does not transition task state.
+The [G21.1 group acceptance crosswalk](PROVIDER-DEEPSEEK-ACCEPTANCE.md) maps
+these members to maintained checks, launch evidence and the separate supplied-root
+generated-view check. Five-provider integration and platform/release work retain
+their separate acceptance criteria; this guide does not transition task state.
 
 ## Identity and explicit configuration
 
@@ -498,6 +500,8 @@ platform behavior. The captured `ultra` and historical-routing uncertainties
 remain visible interpretation results, not omitted local tests.
 
 Task **21.03** does not close **G21.1** or impose its separate supplied-root
-generated-view gate. Other provider sequences, **07.01/G07.1**, integration and
+generated-view gate; the [acceptance crosswalk](PROVIDER-DEEPSEEK-ACCEPTANCE.md)
+documents that gate's evidence and reproduction. Other provider sequences,
+**07.01/G07.1**, integration and
 platform/release work retain their own requirements. The managing daemon owns
 tracker transitions; the qualification script does not complete tasks.

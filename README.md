@@ -176,9 +176,13 @@ configuration failures, selected/bundled/external provenance and the complete
 direct/worker corpus in all three modes. Run
 `python3 -B scripts/test.py --pattern 'test_deepseek*.py'` for the focused suite;
 keep `-S` off installation checks so the local build tools remain available.
-These are local syntax/capability and packaging checks. Sequence acceptance
-remains **G21.1**; other provider, platform and release gates retain their own
-scope, and the managing daemon owns tracker transitions.
+The [G21.1 group acceptance crosswalk](docs/PROVIDER-DEEPSEEK-ACCEPTANCE.md)
+maps the three members to their maintained checks and the separate supplied-root
+`check --generated`. Persisted launch evidence binds source, wrapper and wheel
+results to their setup receipts and observed package/interpreter origins.
+These are local syntax/capability and packaging checks. Other provider, platform
+and release gates retain their own scope, and the managing daemon owns tracker
+transitions.
 
 ## Reject features with explicit reasons
 
