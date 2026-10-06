@@ -1056,3 +1056,39 @@ have positive controls; a source variant guards every command. The reproducible
 frozen inputs but does not replace full-suite or G27.1 acceptance. The three
 inherited authoring/completion expectations updated for the new public destination
 retain every previous test identity and all prior behavioral assertions.
+
+## DeepSeek examples and installation qualification (21.03)
+
+The [DeepSeek guide](PROVIDER-DEEPSEEK.md#documented-examples) documents 35 exact
+valid/invalid examples shared by the maintained CLI scenario. The scenario runs
+strict and non-strict standalone description, required task authoring, raw and
+resolved inspection, exact inline/file/stdin preservation, unknown-model policy,
+malformed configuration and selected/bundled/external authorization transitions.
+All outcomes are checked against the frozen grammar, complete descriptions,
+ordered diagnostics and selected artifact provenance.
+
+```sh
+python3 -B scripts/test.py --pattern 'test_deepseek*.py' --json-report /tmp/qt-deepseek-tests.json
+python3 -B scripts/verify_deepseek_provider.py --output /tmp/qt-deepseek-evidence
+```
+
+The verifier independently prepares copied source, a fresh/reused wrapper and
+an isolated wheel built from an sdist. Every mode replays all 396 direct corpus
+cases and all 369 transport-eligible cases twice through the six public
+conformance suites. The other 27 cases exercise invalid native raw/configuration
+shapes directly. The package checks compare the module, declaration and three
+data resources with the source inventory and require the installed package's
+origin without a source `PYTHONPATH`.
+
+Use Python 3.11+, POSIX process support, Bash, Git, locally available development
+build tools, and safe private HOME/XDG/TMPDIR state. Keep `-S` off wrapper/wheel
+qualification because it hides the local build backend. For focused
+standard-library-only checks, use `python3 -B -S scripts/test.py --pattern
+'test_deepseek_provider*.py'` and `--pattern test_deepseek_grammar_contract.py`.
+See [reproduction and evidence](PROVIDER-DEEPSEEK.md#reproduce-the-qualification)
+for mode selection, exact receipts, offline guards and verification scope.
+
+The scenario checks generated views only in its disposable tracker. The separate
+supplied-root generated-view check belongs to G21.1; task 21.03 does not close that
+gate or other provider, platform and release work. No live service/account access
+or model execution is claimed, and no workflow changes the delivered tracker.

@@ -6,8 +6,9 @@ Task **21.01** owns this specification, a closed JSON description schema, dated
 primary-source observations, literal fixtures and a **test-only executable
 specification**. It does not supply a discoverable provider, execute models, or
 qualify installed runtime behavior. Task **21.02** owns the public implementation
-at `src/queuetie/provider_plugins/deepseek.py`; **21.03** owns source/wrapper/
-installed workflows. G21.1 and other provider, platform and release gates remain
+at `src/queuetie/provider_plugins/deepseek.py`; **21.03** supplies
+[documented examples and source/wrapper/installed workflows](PROVIDER-DEEPSEEK.md#documented-examples).
+G21.1 and other provider, platform and release gates remain
 separate. Live task state belongs to the tracker, not this document.
 
 The contract follows [the design plan](MODEL-OVERRIDES-PLAN.md),
@@ -19,9 +20,10 @@ command, complete API body, saved effective setting or authorization to run.
 The resources are in
 [`tests/fixtures/provider_deepseek`](../tests/fixtures/provider_deepseek/README.md).
 [`tests/deepseek_grammar_contract.py`](../tests/deepseek_grammar_contract.py) is a
-reference interpreter with no plugin export. Its recovered literal corpus is retained, not regenerated from that interpreter. Later runtime tests must replay
-the same independent expectations rather than treating this reference as the
-implementation under test.
+reference interpreter with no plugin export. Its recovered literal corpus is
+retained without regeneration. Runtime and installation checks replay the same
+independent expectations against the public plugin; the reference interpreter
+does not replace that implementation under test.
 
 ## Versions and evidence
 
@@ -309,5 +311,12 @@ python3 -B -S scripts/test.py --pattern test_deepseek_grammar_contract.py
 The contract tests replay every literal case, check source/revision coverage,
 validate all accepted descriptions through the public result boundary, exercise
 schema mutations, and rerun interpretation with file/environment/network/process
-access forbidden after fixed resources are loaded. These are real local checks,
-not live model tests and not the later provider-discovery/installed workflows.
+access forbidden after fixed resources are loaded. These are local contract
+checks. The [public provider qualification guide](PROVIDER-DEEPSEEK.md#reproduce-the-qualification)
+documents complete runtime-corpus, real-worker, source, fresh-wrapper and
+installed-wheel execution. That workflow additionally runs the documented
+valid/invalid examples through standalone description and task
+authoring/inspection, compares every returned JSON value and selected provenance,
+and tests configuration and binding failures. Actual commands and outcomes belong
+in the delivery report. Neither the contract checks nor these workflows verify
+live account or service access.

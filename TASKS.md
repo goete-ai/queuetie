@@ -2072,7 +2072,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-21-03"></a>
 
-- [ ] **21.03 — Qualify DeepSeek plugin errors examples and installed use**
+- [x] **21.03 — Qualify DeepSeek plugin errors examples and installed use**
 
 <!-- task: {"requires": ["21.02", "16.03", "15.07"], "after": [], "priority": 100, "unit": null} -->
 

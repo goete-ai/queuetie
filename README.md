@@ -165,8 +165,20 @@ the independent 396-case runtime corpus and public worker conformance. The
 focused package-data smoke is
 `python3 -B scripts/test.py --pattern test_deepseek_packaging.py`; it needs the
 local build tools and runs without `-S`. The runtime requires only the standard
-library, with no DeepSeek CLI, SDK, credentials or network. Complete workflow
-qualification remains **21.03**, and sequence acceptance remains **G21.1**.
+library, with no DeepSeek CLI, SDK, credentials or network.
+
+Task **21.03** adds [35 documented examples](docs/PROVIDER-DEEPSEEK.md#documented-examples)
+and [installation qualification](docs/PROVIDER-DEEPSEEK.md#reproduce-the-qualification)
+through source, a fresh/reused wrapper and an isolated sdist-built wheel. Run
+`python3 -B scripts/verify_deepseek_provider.py --output /tmp/qt-deepseek-evidence`
+for strict/non-strict description, task authoring/inspection, exact raw values,
+configuration failures, selected/bundled/external provenance and the complete
+direct/worker corpus in all three modes. Run
+`python3 -B scripts/test.py --pattern 'test_deepseek*.py'` for the focused suite;
+keep `-S` off installation checks so the local build tools remain available.
+These are local syntax/capability and packaging checks. Sequence acceptance
+remains **G21.1**; other provider, platform and release gates retain their own
+scope, and the managing daemon owns tracker transitions.
 
 ## Reject features with explicit reasons
 
