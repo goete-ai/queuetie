@@ -9,26 +9,26 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 19.
+**Remaining required tasks:** 18.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 159 planned; 0 unplanned; 0 rejected.
-**Planned pending tasks:** 19.
+**Planned pending tasks:** 18.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [22.02](TASKS.md#todo-22-02) — Cross-check provider schemas corpora and interpretation boundaries (ready now).
-2. [22.03](TASKS.md#todo-22-03) — Qualify lifecycle concurrency and failure behavior with all providers (after earlier forecast work).
-3. [22.04](TASKS.md#todo-22-04) — Verify no-network no-vendor-dependency installs and discovery (after earlier forecast work).
-4. [22.05](TASKS.md#todo-22-05) — Measure bounded lookup validation and reporting work (after earlier forecast work).
-5. [22.06](TASKS.md#todo-22-06) — Document native models provider authoring and executor consumption (after earlier forecast work).
-6. [G22.1](TASKS.md#todo-g22-1) — Accept integrated native models and five bundled providers (after earlier forecast work).
-7. [23.01](TASKS.md#todo-23-01) — Freeze the model-provider release acceptance matrix (after earlier forecast work).
-8. [23.02](TASKS.md#todo-23-02) — Run all inherited and new runnable regressions and acceptance scenarios (after earlier forecast work).
-9. [23.03](TASKS.md#todo-23-03) — Qualify actual available platform rows and preserve external gaps (after earlier forecast work).
-10. [23.04](TASKS.md#todo-23-04) — Build and verify the exact complete model-provider release bundle (after earlier forecast work).
+1. [22.03](TASKS.md#todo-22-03) — Qualify lifecycle concurrency and failure behavior with all providers (ready now).
+2. [22.04](TASKS.md#todo-22-04) — Verify no-network no-vendor-dependency installs and discovery (after earlier forecast work).
+3. [22.05](TASKS.md#todo-22-05) — Measure bounded lookup validation and reporting work (after earlier forecast work).
+4. [22.06](TASKS.md#todo-22-06) — Document native models provider authoring and executor consumption (after earlier forecast work).
+5. [G22.1](TASKS.md#todo-g22-1) — Accept integrated native models and five bundled providers (after earlier forecast work).
+6. [23.01](TASKS.md#todo-23-01) — Freeze the model-provider release acceptance matrix (after earlier forecast work).
+7. [23.02](TASKS.md#todo-23-02) — Run all inherited and new runnable regressions and acceptance scenarios (after earlier forecast work).
+8. [23.03](TASKS.md#todo-23-03) — Qualify actual available platform rows and preserve external gaps (after earlier forecast work).
+9. [23.04](TASKS.md#todo-23-04) — Build and verify the exact complete model-provider release bundle (after earlier forecast work).
+10. [23.05](TASKS.md#todo-23-05) — Reconcile final evidence documentation and task closure (after earlier forecast work).
 
 ## Deferrals
 
@@ -173,9 +173,8 @@ No remaining items.
 
 ### model-integration — Five-provider packaging and integrated product acceptance
 
-1/7 complete.
+2/7 complete.
 
-- [22.02](TASKS.md#todo-22-02) — Cross-check provider schemas corpora and interpretation boundaries
 - [22.03](TASKS.md#todo-22-03) — Qualify lifecycle concurrency and failure behavior with all providers
 - [22.04](TASKS.md#todo-22-04) — Verify no-network no-vendor-dependency installs and discovery
 - [22.05](TASKS.md#todo-22-05) — Measure bounded lookup validation and reporting work

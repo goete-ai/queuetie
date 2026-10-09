@@ -1,5 +1,9 @@
 # Provider author conformance — 14.07
 
+The [cross-provider acceptance corpus](PROVIDER-CROSS-ACCEPTANCE.md) combines
+all five first-party suites and both teaching grammars, preserving each
+provider's versioned description and offline interpretation boundaries.
+
 This is an explicit author-tool API and module command. It is not an automatic
 tracker check. The [public administration family](PROVIDER-ADMINISTRATION.md) now
 reuses this engine through explicit `queuetie providers check --suite` calls. It never approves code, installs packages, invokes a model, selects work or

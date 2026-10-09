@@ -2122,7 +2122,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-22-02"></a>
 
-- [ ] **22.02 — Cross-check provider schemas corpora and interpretation boundaries**
+- [x] **22.02 — Cross-check provider schemas corpora and interpretation boundaries**
 
 <!-- task: {"requires": ["17.03", "18.03", "19.03", "20.03", "21.03", "14.08"], "after": [], "priority": 100, "unit": null} -->
 

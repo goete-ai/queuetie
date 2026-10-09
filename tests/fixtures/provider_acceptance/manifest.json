@@ -1,0 +1,539 @@
+{
+  "schema_version": 1,
+  "scope": "frozen-offline-provider-interpretation",
+  "providers": [
+    {
+      "id": "codex",
+      "kind": "first_party",
+      "grammar": "codex-bare-or-json-v1",
+      "identity": {
+        "api_version": 1,
+        "provider_id": "codex",
+        "plugin_version": "1.0.0",
+        "description_schema": "queuetie.codex.model.v1"
+      },
+      "direct_corpus": "tests/fixtures/provider_codex/cases.json",
+      "conformance_index": "tests/fixtures/provider_codex/conformance-index.json",
+      "description_schema": "tests/fixtures/provider_codex/description-schema.json",
+      "suites": [
+        "tests/fixtures/provider_codex/conformance-1.json",
+        "tests/fixtures/provider_codex/conformance-2.json",
+        "tests/fixtures/provider_codex/conformance-3.json",
+        "tests/fixtures/provider_codex/conformance-4.json"
+      ],
+      "counts": {
+        "direct": 238,
+        "worker": 223,
+        "direct_only": 15
+      },
+      "coverage": {
+        "versioned_descriptions": {
+          "case_ids": [
+            "bare-gpt-5.2"
+          ],
+          "interpretation": "The exact provider-owned description schema/version and JSON shape survive the common host envelope."
+        },
+        "known_models": {
+          "case_ids": [
+            "known-strict",
+            "partial-strict"
+          ],
+          "interpretation": "Exact reviewed identities can have full or partial local evidence; strict policy checks membership, not account availability."
+        },
+        "unknown_models": {
+          "case_ids": [
+            "unknown-future-codex-2099",
+            "strict-future-codex-2099"
+          ],
+          "interpretation": "Well-formed unknown names warn under the default policy and fail under explicit reject; neither outcome verifies a service."
+        },
+        "aliases": {
+          "case_ids": [
+            "bare-gpt-5.2",
+            "bare-gpt-5.2-2025-12-11"
+          ],
+          "interpretation": "An alias and a dated snapshot retain their exact requested spelling; no current target is invented."
+        },
+        "omitted_and_default_controls": {
+          "case_ids": [
+            "bare-gpt-5.2",
+            "explicit-api-default",
+            "explicit-auto-not-omitted"
+          ],
+          "interpretation": "API model defaults remain annotations; explicit none/auto controls are not replaced by omission."
+        },
+        "invalid_combinations": {
+          "case_ids": [
+            "gpt-5.2-reject-minimal",
+            "unsupported-before-unverified"
+          ],
+          "interpretation": "Codex owns its model_reasoning_* fields and per-model accepted efforts, including rejection precedence."
+        },
+        "diagnostics": {
+          "case_ids": [
+            "unknown-future-codex-2099",
+            "gpt-5.2-reject-minimal",
+            "config-unknown-model"
+          ],
+          "interpretation": "Ordered warning/error diagnostics, messages and separate invalid-spec/config-error outcomes are preserved exactly."
+        }
+      }
+    },
+    {
+      "id": "claude",
+      "kind": "first_party",
+      "grammar": "claude-bare-or-json-v1",
+      "identity": {
+        "api_version": 1,
+        "provider_id": "claude",
+        "plugin_version": "1.0.0",
+        "description_schema": "queuetie.claude.model.v1"
+      },
+      "direct_corpus": "tests/fixtures/provider_claude/cases.json",
+      "conformance_index": "tests/fixtures/provider_claude/conformance-index.json",
+      "description_schema": "tests/fixtures/provider_claude/description-schema.json",
+      "suites": [
+        "tests/fixtures/provider_claude/conformance-1.json",
+        "tests/fixtures/provider_claude/conformance-2.json",
+        "tests/fixtures/provider_claude/conformance-3.json",
+        "tests/fixtures/provider_claude/conformance-4.json",
+        "tests/fixtures/provider_claude/conformance-5.json",
+        "tests/fixtures/provider_claude/conformance-6.json"
+      ],
+      "counts": {
+        "direct": 366,
+        "worker": 348,
+        "direct_only": 18
+      },
+      "coverage": {
+        "versioned_descriptions": {
+          "case_ids": [
+            "claude-opus-4-6-bare"
+          ],
+          "interpretation": "The exact provider-owned description schema/version and JSON shape survive the common host envelope."
+        },
+        "known_models": {
+          "case_ids": [
+            "claude-opus-4-6-bare",
+            "default-symbolic-reject"
+          ],
+          "interpretation": "Reviewed concrete identities and recognized symbolic names differ in locally known control support."
+        },
+        "unknown_models": {
+          "case_ids": [
+            "unknown-claude-future-2099-12",
+            "reject-unknown-claude-future-2099-12"
+          ],
+          "interpretation": "Well-formed unknown names warn under the default policy and fail under explicit reject; neither outcome verifies a service."
+        },
+        "aliases": {
+          "case_ids": [
+            "default-symbolic-warn",
+            "default-symbolic-reject",
+            "default-symbolic-options"
+          ],
+          "interpretation": "default stays symbolic even under reject-unknown policy and never expands using account settings."
+        },
+        "omitted_and_default_controls": {
+          "case_ids": [
+            "claude-opus-4-6-bare",
+            "claude-opus-4-6-effort-high"
+          ],
+          "interpretation": "The documented high default remains separate from requested effort; thinking has its own typed controls."
+        },
+        "invalid_combinations": {
+          "case_ids": [
+            "claude-opus-4-6-effort-xhigh",
+            "claude-opus-4-6-thinking-enabled"
+          ],
+          "interpretation": "Claude effort and thinking modes/budgets are checked under the selected model profile."
+        },
+        "diagnostics": {
+          "case_ids": [
+            "unknown-claude-future-2099-12",
+            "claude-opus-4-6-effort-xhigh",
+            "config-value-0"
+          ],
+          "interpretation": "Ordered warning/error diagnostics, messages and separate invalid-spec/config-error outcomes are preserved exactly."
+        }
+      }
+    },
+    {
+      "id": "grok",
+      "kind": "first_party",
+      "grammar": "grok-bare-or-json-v1",
+      "identity": {
+        "api_version": 1,
+        "provider_id": "grok",
+        "plugin_version": "1.0.0",
+        "description_schema": "queuetie.grok.model.v1"
+      },
+      "direct_corpus": "tests/fixtures/provider_grok/cases.json",
+      "conformance_index": "tests/fixtures/provider_grok/conformance-index.json",
+      "description_schema": "tests/fixtures/provider_grok/description-schema.json",
+      "suites": [
+        "tests/fixtures/provider_grok/conformance-1.json",
+        "tests/fixtures/provider_grok/conformance-2.json",
+        "tests/fixtures/provider_grok/conformance-3.json",
+        "tests/fixtures/provider_grok/conformance-4.json"
+      ],
+      "counts": {
+        "direct": 276,
+        "worker": 253,
+        "direct_only": 23
+      },
+      "coverage": {
+        "versioned_descriptions": {
+          "case_ids": [
+            "grok-4.7-bare"
+          ],
+          "interpretation": "The exact provider-owned description schema/version and JSON shape survive the common host envelope."
+        },
+        "known_models": {
+          "case_ids": [
+            "grok-4.7-bare",
+            "alias-grok-3-50"
+          ],
+          "interpretation": "Known names and symbolic aliases do not establish a requested API surface or every control."
+        },
+        "unknown_models": {
+          "case_ids": [
+            "unknown-grok-future-2099",
+            "strict-grok-future-2099"
+          ],
+          "interpretation": "Well-formed unknown names warn under the default policy and fail under explicit reject; neither outcome verifies a service."
+        },
+        "aliases": {
+          "case_ids": [
+            "alias-grok-3-50",
+            "alias-controls-grok-3"
+          ],
+          "interpretation": "Grok aliases are retained and explicitly unresolved; recognized names may carry unverified capabilities."
+        },
+        "omitted_and_default_controls": {
+          "case_ids": [
+            "grok-4.7-bare",
+            "grok-4.7-responses-high",
+            "grok-4.7-chat-completions-high"
+          ],
+          "interpretation": "Omitted surface is not silently responses; default effort and supplied high remain distinguishable."
+        },
+        "invalid_combinations": {
+          "case_ids": [
+            "grok-4.7-responses-none",
+            "strict-known-never-relaxed-grok-4.5"
+          ],
+          "interpretation": "Surface/model restrictions and native reasoning_effort values are not borrowed from another provider."
+        },
+        "diagnostics": {
+          "case_ids": [
+            "unknown-grok-future-2099",
+            "grok-4.7-responses-none",
+            "config-value-267"
+          ],
+          "interpretation": "Ordered warning/error diagnostics, messages and separate invalid-spec/config-error outcomes are preserved exactly."
+        }
+      }
+    },
+    {
+      "id": "kimi",
+      "kind": "first_party",
+      "grammar": "kimi-bare-or-json-v1",
+      "identity": {
+        "api_version": 1,
+        "provider_id": "kimi",
+        "plugin_version": "1.0.0",
+        "description_schema": "queuetie.kimi.model.v1"
+      },
+      "direct_corpus": "tests/fixtures/provider_kimi/cases.json",
+      "conformance_index": "tests/fixtures/provider_kimi/conformance-index.json",
+      "description_schema": "tests/fixtures/provider_kimi/description-schema.json",
+      "suites": [
+        "tests/fixtures/provider_kimi/conformance-1.json",
+        "tests/fixtures/provider_kimi/conformance-2.json",
+        "tests/fixtures/provider_kimi/conformance-3.json",
+        "tests/fixtures/provider_kimi/conformance-4.json",
+        "tests/fixtures/provider_kimi/conformance-5.json",
+        "tests/fixtures/provider_kimi/conformance-6.json"
+      ],
+      "counts": {
+        "direct": 378,
+        "worker": 355,
+        "direct_only": 23
+      },
+      "coverage": {
+        "versioned_descriptions": {
+          "case_ids": [
+            "kimi-k3-bare"
+          ],
+          "interpretation": "The exact provider-owned description schema/version and JSON shape survive the common host envelope."
+        },
+        "known_models": {
+          "case_ids": [
+            "kimi-k3-strict-known",
+            "k3-alias-strict"
+          ],
+          "interpretation": "Known Kimi names and coding aliases are local facts; option support remains surface and family specific."
+        },
+        "unknown_models": {
+          "case_ids": [
+            "default-future",
+            "default-strict"
+          ],
+          "interpretation": "Well-formed unknown names warn under the default policy and fail under explicit reject; neither outcome verifies a service."
+        },
+        "aliases": {
+          "case_ids": [
+            "k3-alias",
+            "k3-alias-strict"
+          ],
+          "interpretation": "Coding and short aliases remain unresolved and may carry capability warnings under strict known-model policy."
+        },
+        "omitted_and_default_controls": {
+          "case_ids": [
+            "kimi-k3-bare",
+            "kimi-k3-omitted-controls",
+            "k26-keep-none"
+          ],
+          "interpretation": "Omitted nested thinking paths, thinking.keep=null and family defaults remain distinct from explicit requests."
+        },
+        "invalid_combinations": {
+          "case_ids": [
+            "kimi-k2.6-responses",
+            "known-still-incompatible-under-warn"
+          ],
+          "interpretation": "Kimi surfaces, thinking.keep/type and reasoning_effort have family-specific incompatible combinations."
+        },
+        "diagnostics": {
+          "case_ids": [
+            "default-future",
+            "kimi-k2.6-responses",
+            "config-key-policy"
+          ],
+          "interpretation": "Ordered warning/error diagnostics, messages and separate invalid-spec/config-error outcomes are preserved exactly."
+        }
+      }
+    },
+    {
+      "id": "deepseek",
+      "kind": "first_party",
+      "grammar": "deepseek-bare-or-json-v1",
+      "identity": {
+        "api_version": 1,
+        "provider_id": "deepseek",
+        "plugin_version": "1.0.0",
+        "description_schema": "queuetie.deepseek.model.v1"
+      },
+      "direct_corpus": "tests/fixtures/provider_deepseek/cases.json",
+      "conformance_index": "tests/fixtures/provider_deepseek/conformance-index.json",
+      "description_schema": "tests/fixtures/provider_deepseek/description-schema.json",
+      "suites": [
+        "tests/fixtures/provider_deepseek/conformance-1.json",
+        "tests/fixtures/provider_deepseek/conformance-2.json",
+        "tests/fixtures/provider_deepseek/conformance-3.json",
+        "tests/fixtures/provider_deepseek/conformance-4.json",
+        "tests/fixtures/provider_deepseek/conformance-5.json",
+        "tests/fixtures/provider_deepseek/conformance-6.json"
+      ],
+      "counts": {
+        "direct": 396,
+        "worker": 369,
+        "direct_only": 27
+      },
+      "coverage": {
+        "versioned_descriptions": {
+          "case_ids": [
+            "bare-flash"
+          ],
+          "interpretation": "The exact provider-owned description schema/version and JSON shape survive the common host envelope."
+        },
+        "known_models": {
+          "case_ids": [
+            "strict-known",
+            "strict-alias"
+          ],
+          "interpretation": "Only names in this captured review pass strict membership; this is not a live catalogue."
+        },
+        "unknown_models": {
+          "case_ids": [
+            "unknown-deepseek-chat-high",
+            "strict-deepseek-chat"
+          ],
+          "interpretation": "Well-formed unknown names warn under the default policy and fail under explicit reject; neither outcome verifies a service."
+        },
+        "aliases": {
+          "case_ids": [
+            "strict-alias",
+            "unknown-deepseek-chat-high",
+            "strict-deepseek-chat"
+          ],
+          "interpretation": "Current reviewed aliases are kept literal; historical deepseek-chat is syntax-only and fails strict known-model policy."
+        },
+        "omitted_and_default_controls": {
+          "case_ids": [
+            "bare-flash",
+            "explicit-both-defaults"
+          ],
+          "interpretation": "Conditional thinking/effort defaults are annotations; supplying both defaults remains explicit raw data."
+        },
+        "invalid_combinations": {
+          "case_ids": [
+            "flash-conflict-none",
+            "flash-conflict-high"
+          ],
+          "interpretation": "Contradictory explicit thinking and reasoning_effort controls are rejected without clamping or universal mappings."
+        },
+        "diagnostics": {
+          "case_ids": [
+            "unknown-deepseek-chat-high",
+            "flash-conflict-none",
+            "config-unknown-0"
+          ],
+          "interpretation": "Ordered warning/error diagnostics, messages and separate invalid-spec/config-error outcomes are preserved exactly."
+        }
+      }
+    },
+    {
+      "id": "demo_tokens",
+      "kind": "third_party",
+      "grammar": "model-at-effort-v1",
+      "identity": {
+        "api_version": 1,
+        "provider_id": "demo_tokens",
+        "plugin_version": "1.0.0",
+        "description_schema": "demo_tokens.model.v1"
+      },
+      "direct_corpus": null,
+      "conformance_index": null,
+      "description_schema": null,
+      "suites": [
+        "docs/examples/providers/file/corpus.json"
+      ],
+      "counts": {
+        "direct": 14,
+        "worker": 14,
+        "direct_only": 0
+      },
+      "coverage": {
+        "versioned_descriptions": {
+          "case_ids": [
+            "default"
+          ],
+          "interpretation": "The plugin identity versions the minimal description; first-party schema/capability fields are not required."
+        },
+        "diagnostics": {
+          "case_ids": [
+            "warning",
+            "typed-config"
+          ],
+          "interpretation": "Example-specific diagnostics and SDK configuration failures pass through the same typed host envelope."
+        },
+        "known_models": {
+          "case_ids": [
+            "default"
+          ],
+          "interpretation": "This teaching grammar has no known-model catalogue. A successful name is syntax-only, not membership or service evidence."
+        },
+        "unknown_models": {
+          "case_ids": [
+            "warning"
+          ],
+          "interpretation": "There is no unknown-model policy: syntactically valid names are accepted without a capability catalogue."
+        },
+        "aliases": {
+          "case_ids": [
+            "warning"
+          ],
+          "interpretation": "No alias lookup exists. The requested name is retained literally; a legacy warning or Unicode name is not alias resolution."
+        },
+        "omitted_and_default_controls": {
+          "case_ids": [
+            "default",
+            "configuration",
+            "explicit-beats-default"
+          ],
+          "interpretation": "Unlike first-party evidence annotations, this teaching grammar explicitly computes local configured defaults in its derived description."
+        },
+        "invalid_combinations": {
+          "case_ids": [
+            "json-language",
+            "effort"
+          ],
+          "interpretation": "The other example language and this grammar's invalid controls/types are rejected by the plugin, not a common grammar."
+        }
+      }
+    },
+    {
+      "id": "demo_json",
+      "kind": "third_party",
+      "grammar": "nested-model-profile-options-json-v1",
+      "identity": {
+        "api_version": 1,
+        "provider_id": "demo_json",
+        "plugin_version": "1.0.0",
+        "description_schema": "demo_json.model.v1"
+      },
+      "direct_corpus": null,
+      "conformance_index": null,
+      "description_schema": null,
+      "suites": [
+        "docs/examples/providers/entry-point/corpus.json"
+      ],
+      "counts": {
+        "direct": 19,
+        "worker": 19,
+        "direct_only": 0
+      },
+      "coverage": {
+        "versioned_descriptions": {
+          "case_ids": [
+            "default"
+          ],
+          "interpretation": "The plugin identity versions the minimal description; first-party schema/capability fields are not required."
+        },
+        "diagnostics": {
+          "case_ids": [
+            "nested-duplicate",
+            "typed-config"
+          ],
+          "interpretation": "Example-specific diagnostics and SDK configuration failures pass through the same typed host envelope."
+        },
+        "known_models": {
+          "case_ids": [
+            "default"
+          ],
+          "interpretation": "This teaching grammar has no known-model catalogue. A successful name is syntax-only, not membership or service evidence."
+        },
+        "unknown_models": {
+          "case_ids": [
+            "unicode"
+          ],
+          "interpretation": "There is no unknown-model policy: syntactically valid names are accepted without a capability catalogue."
+        },
+        "aliases": {
+          "case_ids": [
+            "unicode"
+          ],
+          "interpretation": "No alias lookup exists. The requested name is retained literally; a legacy warning or Unicode name is not alias resolution."
+        },
+        "omitted_and_default_controls": {
+          "case_ids": [
+            "default",
+            "configuration",
+            "options"
+          ],
+          "interpretation": "Unlike first-party evidence annotations, this teaching grammar explicitly computes local configured defaults in its derived description."
+        },
+        "invalid_combinations": {
+          "case_ids": [
+            "token-language",
+            "nested-duplicate",
+            "bool",
+            "unknown-profile"
+          ],
+          "interpretation": "The other example language and this grammar's invalid controls/types are rejected by the plugin, not a common grammar."
+        }
+      }
+    }
+  ]
+}
