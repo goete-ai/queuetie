@@ -2202,7 +2202,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-g22-1"></a>
 
-- [ ] **G22.1 — Accept integrated native models and five bundled providers**
+- [x] **G22.1 — Accept integrated native models and five bundled providers**
 
 <!-- task: {"requires": ["G17.1", "G18.1", "G19.1", "G20.1", "G21.1"], "after": [], "priority": 100, "unit": null} -->
 

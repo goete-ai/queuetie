@@ -1,5 +1,20 @@
 # Changelog
 
+## Gate G22.1 — integrated native-model and five-provider verification
+
+* Add a [focused gate runner](docs/MODEL-INTEGRATION-ACCEPTANCE.md) connecting
+  all six integration members to real distribution, corpus, lifecycle, offline,
+  bounded-work and documented-command owners, without repeated shared suites.
+* Preserve exact test inventories, per-case/member outcomes, installation receipts,
+  source identities and the supplied-root generated-view check. Reject missing,
+  duplicate, skipped or inconsistent evidence; retain failures and interruptions.
+* Probe real interpreter startup before qualification and diagnose shadowed test
+  hooks with a clean-environment remedy, without removing host hooks or weakening
+  the lifecycle, concurrency or bounded-work guards.
+* Keep frozen provider resources, runtime/dependency versions and protected tracker
+  state unchanged. No live service, other platform or later release acceptance
+  is inferred from this local gate.
+
 ## Task 22.06 — native model user, author and executor documentation
 
 Start with the [user/executor guide](docs/NATIVE-MODELS.md),

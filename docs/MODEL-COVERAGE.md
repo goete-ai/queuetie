@@ -76,3 +76,10 @@ For a documentation-only change, audit this entire map and run the maintained
 examples and relevant focused regressions. Do not import every mapped suite or
 future release/platform gate as a new blocker. Record commands, failures, reruns
 and actual unavailable-environment limits in the selected task's delivery report.
+
+## Integrated acceptance execution
+
+The [G22.1 execution crosswalk](MODEL-INTEGRATION-ACCEPTANCE.md) binds the six
+integration members to one focused command, with shared owners executed once,
+real source/wrapper/installed evidence, exact case accounting and a separate
+supplied-root generated-view check. The map alone is not execution evidence.

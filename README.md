@@ -106,3 +106,6 @@ This is a development snapshot whose package version still reports **0.20.1**;
 it includes features beyond the original 0.20.1 release. Platform and final
 release acceptance remain open; the live catalogue owns their status. No license
 has been selected. See [source provenance](docs/PROVENANCE.md).
+
+The [integrated native-model acceptance guide](docs/MODEL-INTEGRATION-ACCEPTANCE.md)
+provides the focused five-provider verification command and its evidence boundaries.
