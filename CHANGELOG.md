@@ -1,5 +1,15 @@
 # Changelog
 
+## Task 23.01 — frozen model-provider release acceptance matrix
+
+Add a [requirement-to-check release plan](docs/MODEL-RELEASE-MATRIX.md), exact
+provider knowledge/artifact/configuration pins and read-only preceding-gate
+receipt validation. The auditor rejects omissions, stale identities, empty or
+substituted owners and passing claims embedded in a plan. Negative controls and
+maintained source/installed documentation checks remain executable. No runtime,
+provider grammar, dependency/version, protected tracker or later platform/release
+status is changed.
+
 ## Gate G22.1 — integrated native-model and five-provider verification
 
 * Add a [focused gate runner](docs/MODEL-INTEGRATION-ACCEPTANCE.md) connecting

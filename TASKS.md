@@ -2220,7 +2220,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-23-01"></a>
 
-- [ ] **23.01 — Freeze the model-provider release acceptance matrix**
+- [x] **23.01 — Freeze the model-provider release acceptance matrix**
 
 <!-- task: {"requires": ["G22.1"], "after": [], "priority": 100, "unit": null} -->
 

@@ -83,3 +83,10 @@ The [G22.1 execution crosswalk](MODEL-INTEGRATION-ACCEPTANCE.md) binds the six
 integration members to one focused command, with shared owners executed once,
 real source/wrapper/installed evidence, exact case accounting and a separate
 supplied-root generated-view check. The map alone is not execution evidence.
+
+## Frozen release acceptance plan
+
+The [23.01 release matrix](MODEL-RELEASE-MATRIX.md) pins every accepted design
+paragraph and feature task contract to executable owners, provider/artifact/configuration
+identities and read-only prerequisite receipts. Its audit checks the plan; it does
+not execute the mapped release/platform checks or close their gates.

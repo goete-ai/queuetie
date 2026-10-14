@@ -1131,3 +1131,13 @@ scope. Static links/symbol checks establish map integrity, not execution evidenc
 for every linked suite. Full release/platform qualification remains separate;
 record actual commands/outcomes for the selected change without silently importing
 later gate requirements or marking unavailable environments as tested.
+
+## Frozen model-provider release matrix (23.01)
+
+See the [release acceptance matrix](MODEL-RELEASE-MATRIX.md) for the complete
+requirement-to-command plan, frozen knowledge/content/configuration identities and
+preceding-gate receipt checks. `python3 -B scripts/check_model_release_matrix.py`
+is a read-only plan audit, not execution of the mapped tests. Run its negative
+controls with `python3 -B scripts/test.py --pattern test_model_release_matrix.py`.
+Full discovery, real platform rows and exact final artifacts retain their separate
+23.02–23.05 owners; neither this audit nor static test enumeration qualifies them.

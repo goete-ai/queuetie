@@ -23,3 +23,6 @@ recursive-include src/queuetie/provider_plugins *.py *.json
 
 # Task 22.05: retained bounded-work observations accompany the runnable probes.
 recursive-include docs/measurements *.json
+
+# Task 23.01: the frozen release plan is a source/developer input, not wheel data.
+include docs/model-release-matrix.json
