@@ -82,7 +82,7 @@ class KimiCLIQualificationTests(unittest.TestCase):
         for name, raw in EXAMPLES:
             self.assertIn('| '+name+' | `'+raw+'` |', text)
         self.assertIn(f'**{len(self.observed["commands"])} CLI commands**', text)
-        self.assertIn('docs/PROVIDER-KIMI-WORKFLOWS.md', (SOURCE/'README.md').read_text())
+        self.assertIn('PROVIDER-KIMI-WORKFLOWS.md', (SOURCE/'docs/README.md').read_text())
         self.assertIn('PROVIDER-KIMI-WORKFLOWS.md', (SOURCE/'docs/PROVIDER-KIMI.md').read_text())
         self.assertEqual(self.observed['probes'][0]['result']['examples'], list(PLUGIN_EXAMPLES))
 

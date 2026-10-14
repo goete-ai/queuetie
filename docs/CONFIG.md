@@ -1,7 +1,8 @@
 # Configuration: tracker data, provider settings and authority
 
-Start with [project defaults](DEFAULTS.md) and [discovery](DISCOVERY.md) for tracker
-paths and ordinary commands. [Native models](NATIVE-MODELS.md) adds one narrow
+Start with [project files](INSTALLATION.md#files-and-configuration),
+[project defaults](DEFAULTS.md), and the [command guide](USAGE.md) for ordinary
+tracker setup and use. [Native models](NATIVE-MODELS.md) adds one narrow
 optional configuration area: local specification validation. There is no project
 default model, inherited task override or workflow-script configuration.
 

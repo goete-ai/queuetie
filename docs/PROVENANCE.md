@@ -35,3 +35,14 @@ active checkpoint nonadoption, unknown checkpoint nonadoption, arbitrary
 checkpoint contents, completion independence, and the checkpoint branch of
 first-sync validation. Other dependency, planning, deferral, evidence, concurrent
 writer, byte-preservation, and interruption assertions are retained.
+
+## Project icon
+
+The project owner supplied the [original queuetie icon](assets/queuetie.icns).
+The [PNG version](assets/queuetie.png) displays the same artwork in the README.
+Both assets accompany the source distribution. To regenerate the PNG on macOS,
+run this from the repository root:
+
+```bash
+sips -s format png docs/assets/queuetie.icns --out docs/assets/queuetie.png
+```

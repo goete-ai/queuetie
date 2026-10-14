@@ -596,7 +596,7 @@ class GrokGrammarContractTests(unittest.TestCase):
                 validate_description(description(block))
         for source in SOURCES.values():
             self.assertIn(source['resolved_url'], document)
-        self.assertIn('docs/PROVIDER-GROK-GRAMMAR.md', (ROOT / 'README.md').read_text(encoding='utf-8'))
+        self.assertIn('PROVIDER-GROK-GRAMMAR.md', (ROOT / 'docs/README.md').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

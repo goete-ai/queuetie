@@ -545,7 +545,7 @@ class KimiGrammarContractTests(unittest.TestCase):
         for literal in ('20.01', '20.02', '20.03', PROFILE['description_schema'], PROFILE['capability_revision'],
                         'thinking.keep', 'unknown_model_policy', 'unverified_capabilities', 'code-messages'):
             self.assertIn(literal, doc)
-        self.assertIn('PROVIDER-KIMI-GRAMMAR.md', (ROOT / 'README.md').read_text(encoding='utf-8'))
+        self.assertIn('PROVIDER-KIMI-GRAMMAR.md', (ROOT / 'docs/README.md').read_text(encoding='utf-8'))
         self.assertIn('sources.json', (FIXTURES / 'README.md').read_text(encoding='utf-8'))
 
 

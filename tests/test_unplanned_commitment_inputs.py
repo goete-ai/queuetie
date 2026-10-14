@@ -24,7 +24,9 @@ class UnplannedCommitmentInputTests(CommitmentCase):
     def test_readme_public_vocabulary_and_count_match_the_actual_parser(self):
         import re
         from queuetie.cli import COMMANDS
-        text = (Path(__file__).resolve().parents[1] / 'README.md').read_text(encoding='utf-8')
+        root = Path(__file__).resolve().parents[1]
+        self.assertIn('(docs/USAGE.md)', (root / 'README.md').read_text(encoding='utf-8'))
+        text = (root / 'docs/USAGE.md').read_text(encoding='utf-8')
         section = text.split('## One canonical verb per responsibility\n', 1)[1].split('### ', 1)[0]
         verbs = re.findall(r'^\| `([a-z]+)(?:[^`]*?)` \|', section, re.MULTILINE)
         self.assertCountEqual(verbs, list(COMMANDS))

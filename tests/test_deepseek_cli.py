@@ -77,7 +77,7 @@ class DeepSeekCLIQualificationTests(unittest.TestCase):
             with self.subTest(example=name):
                 self.assertIn('| ' + name + ' | `' + raw + '` |', text)
         self.assertEqual(self.observed['probes'][0]['result']['examples'], list(PLUGIN_EXAMPLES))
-        self.assertIn('docs/PROVIDER-DEEPSEEK.md#documented-examples', (SOURCE / 'README.md').read_text())
+        self.assertIn('PROVIDER-DEEPSEEK.md#documented-examples', (SOURCE / 'docs/README.md').read_text())
         self.assertIn('PROVIDER-DEEPSEEK.md#reproduce-the-qualification',
                       (SOURCE / 'docs/PROVIDER-DEEPSEEK-GRAMMAR.md').read_text())
 
