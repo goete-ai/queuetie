@@ -1,5 +1,18 @@
 # Native model overrides and provider plugins — implementation plan
 
+## Current implementation navigation
+
+The [native-model user/executor guide](NATIVE-MODELS.md),
+[configuration guide](CONFIG.md), [provider author workflow](PROVIDER-AUTHORING.md)
+and [capability-to-task/test crosswalk](MODEL-COVERAGE.md) describe the delivered
+interfaces, including all five bundled providers. The staged notes below retain
+their task-time scope; statements about what a particular task did not implement
+are not claims that the current product lacks subsequent implementations.
+Live task/gate status remains exclusively in the configured tracker. This
+documentation does not close G22.1, group 23 or platform gates.
+
+## Staged implementation notes
+
 Task **22.05** adds [bounded model-work guards and measurements](MODEL-WORK-BOUNDS.md):
 indexed invocation lookup, lazy report traversal and bounded compact previews,
 with large catalogue/member fixtures and retained before/after observations.
@@ -255,7 +268,7 @@ Owners: 14.02, 14.05–14.06, 16.02–16.04.
 
 ## 5. Always-present first-party source/package directory
 
-The chosen future source layout is:
+The implemented source layout is:
 
 ```text
 src/queuetie/provider_plugins/

@@ -617,3 +617,28 @@ Rejection never completes a task or gate and cannot assign sequence placement.
 Public reconsideration remains a later workflow; `plan` remains a forecast.
 See [explicit rejection](REJECTED-AUTHORING.md) for bounds, complete effects,
 creation schema compatibility, input/editor freshness and recovery guarantees.
+
+## Native models: command selection and consumer navigation
+
+The [maintained user/executor examples](NATIVE-MODELS.md) exercise actual command
+blocks against source and installed CLI, including expected errors on the correct
+stream. [Provider authoring](PROVIDER-AUTHORING.md) separately tests review,
+approval, interface-only checks, fresh conformance and revocation for file and
+installed entry-point examples. [Configuration](CONFIG.md) and
+[the capability crosswalk](MODEL-COVERAGE.md) supply the scope and regression map.
+
+`model describe` is standalone by default; use `--root` to capture a project's
+provider layer. `providers` may discover a nearby project; `--no-project` opts
+out. Neither changes the mandatory running-package bundled root. Ordinary raw
+tracker commands stay provider-free. Use the same interpreter, project scope and
+user trust/configuration locations when comparing discovery with resolution.
+
+Consumers must preserve the exact `model_override` separately from the typed
+`model_resolution`. Accept a complete expected envelope, not exit 0 alone or
+English diagnostic text; non-strict inspection reports failures as data and closed
+pipes can discard results. The five description schemas are provider-owned, not
+an executable command or authenticated vendor request. Unknown schema/status
+values must not silently become fallback model choices. The
+[executor contract](MODEL-EXECUTOR-CONTRACT.md) separates local validity, unit
+policy, revision freshness and actual execution evidence. No 0.20.1-reader
+compatibility mode or extra envelope is introduced.

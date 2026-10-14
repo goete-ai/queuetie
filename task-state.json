@@ -684,6 +684,11 @@
       "task": "22.05",
       "reason": "",
       "at_commit": "93d1d798e91eefe5038f7d43802e752605a21847"
+    },
+    {
+      "task": "22.06",
+      "reason": "",
+      "at_commit": "3c837edb6ded6bfb8ca306aea580f450fc13ac13"
     }
   ],
   "removed": {},
@@ -1873,6 +1878,14 @@
         "digest": "bdb197a1954a3c5ae8b9491f0076c051b36331931c27211fa1b3023645d56308",
         "recorded_at": "2026-10-14T16:48:32+00:00",
         "head": "21fb4dc2a783ccfdc75f958e0e7b4ea2e73fd958"
+      }
+    ],
+    "22.06": [
+      {
+        "cycle": "495e63297d024484b23a13a89ba6af9e",
+        "digest": "d6e211e1fa086e4cbe4a176f49c5b8014bacf8b601f1e5838d69e2da08501b03",
+        "recorded_at": "2026-10-14T17:49:49+00:00",
+        "head": "e1ffe998df0920388b853a92651a35b79a41e05d"
       }
     ]
   },

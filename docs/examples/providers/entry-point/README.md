@@ -22,3 +22,14 @@ installation, discovery, approval and explicit checks. Installation alone does n
 grant trust. The plugin makes no network calls and does not resolve credentials,
 expand variables, write task files, choose a model default for a task, or invoke a
 model. Its descriptions are not executable requests.
+
+## Executable installation and approval workflow
+
+The [provider-author guide](../../../PROVIDER-AUTHORING.md) builds a copy of this
+package offline, installs it into the actual CLI interpreter and exercises the
+exact review/approval/interface/conformance/revocation commands alongside the
+file-token example. Its tests run through both source and installed queuetie.
+See [the SDK](../../../PROVIDER-API.md) and
+[the conformance format](../../../PROVIDER-CONFORMANCE.md) before authoring a new
+provider. No factory, implicit trust, automatic model invocation or dependency
+fetch is part of this example.

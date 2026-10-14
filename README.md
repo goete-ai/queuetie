@@ -1,5 +1,12 @@
 # queuetie
 
+[Native models: user and executor guide](docs/NATIVE-MODELS.md) covers the five
+bundled grammars, exact raw storage, offline validation and failure handling.
+Provider authors can run the [SDK/example workflow](docs/PROVIDER-AUTHORING.md);
+operators can start with [configuration and trust](docs/CONFIG.md). The
+[model capability-to-task/test crosswalk](docs/MODEL-COVERAGE.md) maps the delivered
+contracts to executable coverage without closing unrelated release/platform gates.
+
 Explicit model authoring supports [auto, required and skip validation](docs/MODEL-VALIDATION.md).
 Task reports support [opt-in `--resolve-model` interpretation](docs/MODEL-RESOLVED-INSPECTION.md).
 Use [standalone `model describe`](docs/MODEL-DESCRIBE.md) to interpret a specification without a tracker.
@@ -363,8 +370,10 @@ Package version remains **0.20.1**.
 
 The accepted backlog contains **11 sequences and 69 items** (58 implementation
 items and 11 acceptance gates) for native model overrides, provider validation,
-and bundled **codex, claude, grok, kimi and deepseek** plugins. The planned
-always-searched source/package directory is `src/queuetie/provider_plugins/`.
+and bundled **codex, claude, grok, kimi and deepseek** plugins. All five are present
+in `src/queuetie/provider_plugins/`, with declared, revisioned resources. Every
+actual provider discovery includes that directory in the running package, not
+CWD or a project substitute; ordinary raw tracking does not perform discovery.
 Task 13.01 delivers the normative [format contract](docs/MODEL-OVERRIDES.md),
 [executor boundary](docs/MODEL-EXECUTOR-CONTRACT.md), and reusable executable
 contract fixtures. See the [implementation plan](docs/MODEL-OVERRIDES-PLAN.md)
@@ -421,7 +430,7 @@ grants trust, reads provider source or starts workers. The
 provider administration adapters are implemented by 15.07. Native configuration is now
 implemented by 15.06; persisted trust is implemented by 15.05.
 
-This G15.1 / planning-backlog development snapshot supports strict native `model_override`
+This development snapshot supports strict native `model_override`
 storage and [whole-pair authoring](docs/MODEL-AUTHORING.md) through add/edit,
 explicit batch sets, description-editor composition and no-write previews.
 Use `--model-provider` with `--model-spec` or `--model-spec-file` (stdin `-`), or
@@ -445,7 +454,8 @@ sdist-built wheel, with preserved regression ownership and recorded commands.
 **G13.1** accepts this native scope with an explicit
 [acceptance crosswalk](docs/MODEL-ACCEPTANCE.md), fresh three-mode qualification
 and whole-suite evidence. Provider validation and strict executor checks were outside that gate
-and are accepted separately under G16.1; first-party plugins remain pending. The package version
+and have their own G16.1 evidence. All five first-party implementations now ship;
+their grammar, workflow and cross-provider tests have separate ownership. The package version
 stays **0.20.1** pending release qualification; the original 0.20.1 release does
 not support these fields or flags. See [gate qualification](verification/gate-G13.1/README.md)
 for delivered scope and actual results; prior evidence retains its original scope.
@@ -454,8 +464,8 @@ for delivered scope and actual results; prior evidence retains its original scop
 through an explicit [acceptance crosswalk](docs/PROVIDER-RUNTIME-ACCEPTANCE.md).
 The gate records full-suite results, actual source/wrapper/installed fault checks,
 regression ownership and containment/platform limitations. Automatic task-model
-validation is accepted separately under G16.1; production first-party plugins
-remain separate work.
+validation has separate G16.1 evidence; first-party implementations and workflows
+retain their own coverage in the model crosswalk rather than inheriting this gate.
 See [gate evidence](verification/gate-G14.1/README.md).
 
 **G15.1** accepts the implemented discovery, bindings, trust, native configuration
@@ -492,10 +502,12 @@ Task **14.03** supplies [selected provider workers](docs/PROVIDER-WORKERS.md):
 explicit caller approval, isolated file/entry-point loading, versioned hello and
 identity acknowledgement, separate binary stdout/stderr capture, strict bound
 replies and typed import/interface/configuration/parse/termination failures.
-No ordinary tracker command loads providers. Task 14.04 extends the initial fixed
+Raw inspection and lifecycle commands do not load providers; explicit model-pair
+submission uses the selected authoring policy. Task 14.04 extends the initial fixed
 guards with configurable containment and cleanup qualification. Registry, stored
 trust and complete provenance are now supplied by groups 14 and 15; automatic
-task-model policy integration remains pending.
+task-model authoring policies are implemented by 16.01, with explicit read/check
+resolution in 16.02–16.04.
 
 Task **15.02** adds [captured user/project file locations](docs/PROVIDER-FILE-LOCATIONS.md):
 XDG/HOME defaults, explicit project-relative and absolute directories, canonical
@@ -513,7 +525,7 @@ an explicit, import-free service always includes the running package's
 `provider_plugins/` directory, even when candidates are disabled or the directory
 is missing. Project lookalikes never receive bundled classification. Source,
 wrapper, editable and sdist-built-wheel workflows are covered. The package is
-present but the five first-party implementations remain pending; no new provider
+present with all five first-party implementations and captured resources; no new provider
 CLI/configuration or automatic discovery in ordinary tracker commands is added.
 
 Task **14.04** adds [user-bounded limits and cancellation](docs/PROVIDER-LIMITS.md):
@@ -1115,7 +1127,7 @@ The [conformance guide](docs/PROVIDER-CONFORMANCE.md) includes a reusable strict
 corpus checker and two runnable examples: a standalone token-grammar file and a
 separately installed JSON-grammar entry point. Independent artifact approval is
 required; every repeat uses a fresh bounded worker. Metadata-only listing executes
-neither example. These are teaching plugins, not the five planned production
+neither example. These are teaching plugins, not the five bundled production
 providers. Task 16.01 now validates explicit model submissions according to policy;
 model-free and explicit-skip operations do not execute providers.
 

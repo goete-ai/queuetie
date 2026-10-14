@@ -290,8 +290,16 @@ class ModelExecutorContractTests(unittest.TestCase):
                         'unchecked', 'unvalidated', 'invalid', 'plugin_error', 'MODEL-OVERRIDES.md'):
             self.assertIn(literal, executor)
         self.assertIn('test-only', spec)
-        self.assertIn('not yet implemented', spec)
-        self.assertIn('not yet implemented', executor)
+        # 22.06 reconciles the pre-provider stage with delivered integration.
+        # Preserve the normative storage/executor assertions above and require
+        # current contracts without reviving an old-reader or execution promise.
+        for document in (spec, executor):
+            self.assertIn('NATIVE-MODELS.md', document)
+            self.assertIn('unmodified', document)
+            self.assertIn('0.20.1', document)
+            self.assertNotIn('not yet implemented', document)
+        self.assertIn('strict model/unit checks', spec)
+        self.assertIn('none is a model executor', executor)
 
 
 if __name__ == '__main__':

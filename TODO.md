@@ -9,26 +9,26 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 15.
+**Remaining required tasks:** 14.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 159 planned; 0 unplanned; 0 rejected.
-**Planned pending tasks:** 15.
+**Planned pending tasks:** 14.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [22.06](TASKS.md#todo-22-06) — Document native models provider authoring and executor consumption (ready now).
-2. [G22.1](TASKS.md#todo-g22-1) — Accept integrated native models and five bundled providers (after earlier forecast work).
-3. [23.01](TASKS.md#todo-23-01) — Freeze the model-provider release acceptance matrix (after earlier forecast work).
-4. [23.02](TASKS.md#todo-23-02) — Run all inherited and new runnable regressions and acceptance scenarios (after earlier forecast work).
-5. [23.03](TASKS.md#todo-23-03) — Qualify actual available platform rows and preserve external gaps (after earlier forecast work).
-6. [23.04](TASKS.md#todo-23-04) — Build and verify the exact complete model-provider release bundle (after earlier forecast work).
-7. [23.05](TASKS.md#todo-23-05) — Reconcile final evidence documentation and task closure (after earlier forecast work).
-8. [G23.1](TASKS.md#todo-g23-1) — Accept the native model/provider feature release (after earlier forecast work).
-9. [27.02](TASKS.md#todo-27-02) — Reconsider rejected items into unplanned or explicitly planned work (ready now).
-10. [27.03](TASKS.md#todo-27-03) — Expose rejected decisions and reasons as a separate searchable register (after earlier forecast work).
+1. [G22.1](TASKS.md#todo-g22-1) — Accept integrated native models and five bundled providers (ready now).
+2. [23.01](TASKS.md#todo-23-01) — Freeze the model-provider release acceptance matrix (after earlier forecast work).
+3. [23.02](TASKS.md#todo-23-02) — Run all inherited and new runnable regressions and acceptance scenarios (after earlier forecast work).
+4. [23.03](TASKS.md#todo-23-03) — Qualify actual available platform rows and preserve external gaps (after earlier forecast work).
+5. [23.04](TASKS.md#todo-23-04) — Build and verify the exact complete model-provider release bundle (after earlier forecast work).
+6. [23.05](TASKS.md#todo-23-05) — Reconcile final evidence documentation and task closure (after earlier forecast work).
+7. [G23.1](TASKS.md#todo-g23-1) — Accept the native model/provider feature release (after earlier forecast work).
+8. [27.02](TASKS.md#todo-27-02) — Reconsider rejected items into unplanned or explicitly planned work (ready now).
+9. [27.03](TASKS.md#todo-27-03) — Expose rejected decisions and reasons as a separate searchable register (after earlier forecast work).
+10. [27.04](TASKS.md#todo-27-04) — Integrate rejected decisions with archives comparisons edits and recovery (after earlier forecast work).
 
 ## Deferrals
 
@@ -173,9 +173,8 @@ No remaining items.
 
 ### model-integration — Five-provider packaging and integrated product acceptance
 
-5/7 complete.
+6/7 complete.
 
-- [22.06](TASKS.md#todo-22-06) — Document native models provider authoring and executor consumption
 - [G22.1](TASKS.md#todo-g22-1) — Accept integrated native models and five bundled providers
 
 ### model-release — Evidence-backed model/provider release qualification

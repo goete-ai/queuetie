@@ -223,3 +223,15 @@ No first-party plugin is substituted by these examples. Evidence belongs in
 
 Python references for authors: the [entry-point specification](https://packaging.python.org/en/latest/specifications/entry-points/)
 and [JSON decoder options](https://docs.python.org/3/library/json.html).
+
+## Maintained end-to-end author example
+
+The [provider-author guide](PROVIDER-AUTHORING.md) executes the exact build,
+installation, metadata review, explicit approval, interface-only and positive/
+negative corpus commands against source and installed CLI. It retains both teaching
+grammars as separate examples, never a replacement first-party provider. The
+[documentation coverage map](MODEL-COVERAGE.md) also checks SDK/worker/trust and
+five-provider schema owners. Public `providers check --suite` uses exit 2 on failed
+conformance; the standalone module's exit-1 completed-failure convention above is
+unchanged. Neither a passing corpus nor an interface check proves safety, live
+service access or execution of a model.

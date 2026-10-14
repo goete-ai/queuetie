@@ -1,5 +1,24 @@
 # Changelog
 
+## Task 22.06 — native model user, author and executor documentation
+
+Start with the [user/executor guide](docs/NATIVE-MODELS.md),
+[provider-author workflow](docs/PROVIDER-AUTHORING.md) and
+[capability/test crosswalk](docs/MODEL-COVERAGE.md).
+
+* Reconcile stale pre-integration claims across the README, format, CLI, product,
+  lifecycle, discovery, configuration, trust and SDK guides. Document all five
+  frozen grammars/schemas, offline scope, exact requests, typed outcomes, policies,
+  provenance, bounds and wrong-environment diagnosis without extending vendor facts.
+* Add verbatim executable user and provider-author workflows, a non-executing
+  fail-closed executor hand-off example and a maintained capability-to-task/test
+  crosswalk. Exercise source and isolated sdist-built installed CLI paths, including
+  the two independently approved teaching grammars and expected policy failures.
+* Retain the narrow local-validation plugin exception only: no workflow scripting,
+  model execution, credential handling, old-0.20.1-reader promise, dependency or
+  package-version change. G22.1, group 23 and unrelated platform work retain their
+  separate acceptance; task ledgers and configuration are not changed here.
+
 ## Gate G20.1 — Kimi provider acceptance (0.20.1 development snapshot)
 
 * Add a member-by-member acceptance crosswalk for the frozen grammar, functional

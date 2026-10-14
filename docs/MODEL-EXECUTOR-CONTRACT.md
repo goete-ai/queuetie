@@ -4,13 +4,18 @@
 meaning and ownership rules for the feature. Native storage is implemented by
 13.02, structural authoring by 13.03, and lifecycle/snapshot preservation by
 13.04, [raw inspection](MODEL-INSPECTION.md) by 13.05, and
-[joint-unit aggregation](MODEL-UNITS.md) by 13.06. Provider resolution and strict
-executor checking are **not yet implemented**.
-This contract does not introduce an executor, provider runtime, model CLI commands
-or model invocation in this development snapshot.
+[joint-unit aggregation](MODEL-UNITS.md) by 13.06.
+[Provider resolution](PROVIDER-RESOLUTION.md), [authoring policies](MODEL-VALIDATION.md),
+[explicit report resolution](MODEL-RESOLVED-INSPECTION.md) and
+[strict model/unit checks](MODEL-CHECKS.md) are implemented. The five bundled
+providers interpret local requests; none is a model executor.
+The [runnable consumer example](examples/model_executor.py) and
+[user guide](NATIVE-MODELS.md) demonstrate the hand-off without launching models.
 
 The [storage/inspection contract](MODEL-OVERRIDES.md) defines the raw pair and
-limits. The [implementation plan](MODEL-OVERRIDES-PLAN.md) assigns later work.
+limits. The [coverage crosswalk](MODEL-COVERAGE.md) records implementation/test
+ownership. The package still reports 0.20.1; unmodified 0.20.1 readers/writers do
+not support this field. This contract does not promise old-reader compatibility.
 
 ## 1. Requested choice is not actual execution
 
@@ -76,7 +81,7 @@ owns runtime aggregation and 16.04 owns the strict checking interface.
 ## 4. Structural validity versus provider resolution
 
 The core validates the [storage contract](MODEL-OVERRIDES.md), entirely without
-plugins. A provider validator later locally interprets a raw specification and
+plugins. A selected authorized provider validator locally interprets a raw specification and
 may reject its grammar, parameters or combinations. These are separate checks.
 A well-formed identifier without an installed plugin is structurally valid.
 
@@ -96,7 +101,7 @@ validation. Failed/non-applicable/unchecked interpretation has null description,
 not `{}` or a fabricated default. Reason codes and diagnostics are machine
 readable; English messages are not categories. The SDK (14.01), strict response fields, reason registry and reply codec
 (14.02) are now implemented; see [strict results](PROVIDER-RESULTS.md). Worker
-execution and CLI policy remain owned by their later group 14 and 16 tasks. An ordinary inspection can report an outcome as data; a separately
+execution and CLI policy have their own group 14 and 16 implementations. An ordinary inspection can report an outcome as data; a separately
 requested strict check can fail because that outcome violates its policy.
 
 Validation is local/offline. It does not establish credentials, account access,
@@ -126,7 +131,9 @@ JSON value is an instruction to concatenate a shell command. Credentials remain
 outside task definitions and validator inputs. Trusted plugin imports execute
 code; separate discovery/trust/worker tasks own that boundary. Structural parsing
 and inspection do not grant trust or execute source-tree plugins merely because
-the planned bundled discovery directory exists.
+a file has the same name as an installation-owned bundled provider. Discovery
+always includes the running package directory, not a project substitute;
+external replacement requires an explicit binding and independent approval.
 
 ## 6. Lifecycle, freshness and truthful history
 
@@ -137,8 +144,8 @@ pair still delegate. Snapshots, revision identities, previews and comparisons
 must carry the field when they carry the task definition. Task 13.04 implements
 [lifecycle and snapshot qualification](MODEL-LIFECYCLE.md), including binding
 post-removal archives to the original catalogue identity. Task 13.05 implements
-exact comparison/preview deltas and detached raw reports. Further publication
-qualification remains with 13.07.
+exact comparison/preview deltas and detached raw reports. [Publication guards](MODEL-PUBLICATION.md) and
+[final model freshness checks](MODEL-STALE-PUBLICATION.md) have separate coverage.
 
 Archived requests say what the definition requested, not what executed. Resolving
 an archive now yields today's interpretation with today's captured provenance,
@@ -149,7 +156,7 @@ The executor owns recording actual execution evidence (actual provider/model,
 relevant settings, intentional substitutions and results). Queuetie must not
 fabricate this evidence from the override. A trustworthy hand-off binds a request
 to the inspected task/definition revision; stale validation must not be used to
-claim acceptance of a different request. Later integration uses captured inputs,
+claim acceptance of a different request. The implemented authoring integration uses captured inputs,
 revalidation/conflict handling, and the existing publication protocol, without
 running plugin work under the writer lock or promising database transactions.
 
@@ -166,4 +173,9 @@ The [contract tests](../tests/test_model_override_contract.py) exercise exact
 request/delegation and four aggregate outcomes using an independent test-only
 reference. Task 13.06 now compares production aggregation and scheduling against
 these independent references; see [unit qualification](MODEL-UNITS.md). Provider
-resolution and strict executor integration remain with their later owners.
+resolution and strict model/unit checks retain their separate runtime/CLI tests.
+Executors must inspect complete status/reason/schema/provenance data, handle
+unknown versions explicitly, and bind any later execution to their own captured
+definition revision. A report hash identifies an observation, not a live revision
+token or a reservation. Only explicit requested fields may be mapped by a safe
+executor integration; documented defaults and aliases are not effective settings.

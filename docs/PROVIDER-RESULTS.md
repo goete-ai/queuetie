@@ -43,12 +43,23 @@ outcomes cannot claim a loaded plugin identity. Nonfailure outcomes cannot carry
 error diagnostics. The immutable `OUTCOME_REASONS` registry and `ResolutionStatus`
 and `ResolutionReason` typing aliases describe the version-one vocabulary.
 
-The `plugin_error` reasons are `provider_ambiguous`, `invalid_provider_config`,
-`import_failed`, `missing_dependency`, `invalid_plugin_interface`,
-`unsupported_api_version`, `provider_identity_mismatch`, `plugin_exception`,
-`worker_timeout`, `worker_terminated`, `worker_output_limit`,
-`worker_protocol_error`, and `invalid_plugin_result`. Reserving reasons for later
-registry/worker failures does not implement those features.
+The complete `plugin_error` reason registry is maintained here in the same
+vocabulary as `OUTCOME_REASONS` (including resolver and invocation failures):
+
+<!-- plugin-error-reasons:start -->
+`provider_ambiguous`, `invalid_provider_config`, `import_failed`,
+`missing_dependency`, `invalid_plugin_interface`, `unsupported_api_version`,
+`provider_identity_mismatch`, `plugin_exception`, `worker_timeout`,
+`worker_terminated`, `worker_cancelled`, `worker_input_limit`,
+`worker_output_limit`, `worker_protocol_error`, `invalid_plugin_result`,
+`provider_selection_failed`, `provider_discovery_failed`, `provider_artifact_error`,
+`provider_trust_error`, `provider_execution_error`, `configuration_changed`,
+`resolution_output_limit`, `invocation_changed`, `invocation_limit`.
+<!-- plugin-error-reasons:end -->
+
+These are not model rejections. Fine-grained selection/trust observations remain
+in host provenance. Retry only after addressing the recorded cause; never convert
+a stale binding, changed invocation or exhausted budget into successful fallback.
 
 When present, `plugin` contains `provider`, `api_version`, and `version`.
 `description_schema` is separate. Bound identities must be exact SDK
@@ -154,7 +165,7 @@ valid. Configuration diagnostics cannot have raw-spec offsets.
 `render_resolution(result)` is a reversible one-line ASCII JSON display primitive.
 It escapes controls, bidi marks and non-ASCII characters without changing the raw
 or structured machine result. It does not print, select streams, interpolate
-markup, or concatenate a shell command. Future human CLI integration must preserve
+markup, or concatenate a shell command. The [human/JSON CLI contract](MODEL-PRESENTATION.md) preserves
 this display/data distinction. Boundary error summaries themselves are fixed ASCII
 text and never interpolate unknown keys, invalid values or exception strings.
 
@@ -224,8 +235,9 @@ schema/correlation/request/identity failures and a deterministic malformed-node
 corpus. The [shared scenario](../tests/provider_results_scenario.py) runs from
 source, a fresh wrapper interpreter and an isolated wheel built from a verified
 source distribution. It verifies module origins and all six outcomes without
-executing a provider or inventing model CLI commands. Task 14.03 now supplies [selected workers](PROVIDER-WORKERS.md); 14.04 supplies [bounded cancellation/cleanup](PROVIDER-LIMITS.md). Discovery, full provenance
-and first-party providers remain pending.
+executing a provider or inventing model CLI commands. Task 14.03 now supplies [selected workers](PROVIDER-WORKERS.md); 14.04 supplies [bounded cancellation/cleanup](PROVIDER-LIMITS.md). Discovery, full provenance and all five first-party providers are supplied by
+the [current integration](NATIVE-MODELS.md); the wire boundary described here
+remains separate from host-only provenance.
 
 Python's [JSON documentation](https://docs.python.org/3.13/library/json.html)
 describes permissive defaults for repeated names and non-finite numbers; this

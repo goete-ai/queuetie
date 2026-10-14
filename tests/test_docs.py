@@ -43,7 +43,7 @@ def prose(text):
 
 class DocumentationTests(unittest.TestCase):
     def test_maintained_local_documentation_links_resolve(self):
-        paths=[ROOT/'README.md',*sorted((ROOT/'docs').glob('*.md'))]
+        paths=[ROOT/'README.md',ROOT/'CHANGELOG.md',*sorted((ROOT/'docs').rglob('*.md'))]
         count=0
         for path in paths:
             for target in re.findall(r'(?<!!)\[[^\]\n]+\]\(([^)\n]+)\)',prose(path.read_text(encoding='utf-8'))):

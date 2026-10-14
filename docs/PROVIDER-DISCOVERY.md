@@ -6,12 +6,19 @@ metadata-only discovery service and a conventional first-party package:
 ```text
 src/queuetie/provider_plugins/
     __init__.py
+    codex.py
+    claude.py
+    grok.py
+    kimi.py
+    deepseek.py
+    # Each provider also has a .provider.json and *_data/ resources.
 ```
 
 The installed equivalent is `queuetie/provider_plugins/` next to the running
-`provider_discovery.py` module. Task 17.02 adds the real [Codex implementation](PROVIDER-CODEX.md)
-to this package. Claude, Grok, Kimi and DeepSeek remain separate Groups 18–21;
-there are no placeholder plugins. Codex data lives in a non-candidate subdirectory.
+`provider_discovery.py` module. All five [first-party implementations](NATIVE-MODELS.md#five-grammars-not-a-universal-model-language)
+ship together; there are no placeholder providers. Their declared data lives in
+non-candidate subdirectories. [Configuration](CONFIG.md) cannot hide the bundled
+root, and [authoring guidance](PROVIDER-AUTHORING.md) explains additional plugins.
 
 ## Mandatory installation root
 
@@ -29,8 +36,9 @@ is not empty success: `complete` is false and the root reports `missing` with
 should be inspected through a new invocation, not a stale long-lived process.
 
 Importing this service performs no candidate enumeration. Ordinary status,
-planning, authoring, completion, restoration, comparison, help and completion
-commands neither invoke it nor load provider plugins. Raw overrides still work
+planning, completion, restoration, comparison, help and static completion
+commands neither invoke it nor load provider plugins. Explicit pair authoring
+under auto/required and opt-in resolved reads/checks do use it. Raw overrides still work
 without a provider candidate or validator. The native configuration adapter and
 [public provider CLI](PROVIDER-ADMINISTRATION.md) are implemented by 15.06–15.07.
 

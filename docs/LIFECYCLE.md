@@ -176,3 +176,25 @@ instead of being adopted by recovery. An intent digest binds the receipt itself.
 Legacy exact three-field removal receipts remain readable with their original
 before/after and archive guarantees; missing identities cannot be inferred.
 These digests are consistency guards, not authenticity signatures.
+
+## Native model requests are definitions, not execution evidence
+
+Completion/reopening, removal and unchanged restoration retain the exact native
+`{provider, spec}` pair, including Unicode, CRLF and trailing whitespace. They do
+not validate that pair against a present-day provider. An unavailable, disabled,
+untrusted or now-rejecting plugin cannot prevent a structurally valid historical
+request from being restored. Malformed native metadata remains an error.
+
+Derived descriptions, status and host provenance are transient. Explicit archive
+resolution/checking describes today's local interpretation of the archived raw
+request, not the validator or model used for past work. DONE and completion
+records cannot be populated with invented execution evidence from a valid result.
+The executor owns actual provider/model/settings/results and explicit substitutions.
+
+[Lifecycle qualification](MODEL-LIFECYCLE.md) covers snapshots, previews,
+comparisons, coherent publication and recovery; [stale-publication checks](MODEL-STALE-PUBLICATION.md)
+bind explicit authoring validation to the accepted generation without workers
+under writer locks. [The user example](NATIVE-MODELS.md#lifecycle-and-executor-hand-off)
+runs a real lifecycle round trip, and [the crosswalk](MODEL-COVERAGE.md) names the
+continued regression owners. This does not add task execution or relax existing
+completion, joint-unit or correction requirements.

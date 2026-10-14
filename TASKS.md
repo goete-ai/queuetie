@@ -2186,7 +2186,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-22-06"></a>
 
-- [ ] **22.06 — Document native models provider authoring and executor consumption**
+- [x] **22.06 — Document native models provider authoring and executor consumption**
 
 <!-- task: {"requires": ["22.05"], "after": [], "priority": 100, "unit": null} -->
 

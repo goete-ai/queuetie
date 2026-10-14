@@ -279,3 +279,14 @@ python3 -B scripts/test.py
 
 Successful Linux execution does not establish Python 3.11 runtime or macOS
 qualification; those existing platform tasks remain open.
+
+## Current operator and example entry points
+
+[CONFIG](CONFIG.md) provides a minimal, executable first-party-only configuration
+and explains the separation between tracker defaults, provider settings and user
+approval. [Native models](NATIVE-MODELS.md) runs all five grammars, policy failures
+and an exact raw lifecycle round trip. [Provider authoring](PROVIDER-AUTHORING.md)
+tests file and actual installed entry-point discovery/review/conformance.
+These examples preserve the mandatory bundled root with optional sources disabled
+and diagnose wrong-interpreter or wrong-project-scope failures without broadening
+trust. Their source/installed checks are mapped in [coverage](MODEL-COVERAGE.md).

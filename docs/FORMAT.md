@@ -62,8 +62,15 @@ truncated JSON as prose. Unicode separators inside JSON strings are data, not
 physical Markdown fence lines. Existing catalogues without overrides remain
 valid. [Atomic authoring](MODEL-AUTHORING.md), [lifecycle preservation](MODEL-LIFECYCLE.md),
 and [raw inspection, filtering and comparisons](MODEL-INSPECTION.md) are implemented
-in this development snapshot. Provider validation/resolution and joint-unit model
-aggregation remain later work; see the [executor boundary](MODEL-EXECUTOR-CONTRACT.md).
+in this development snapshot. [Exact joint-unit aggregation](MODEL-UNITS.md),
+[authoring policies](MODEL-VALIDATION.md), [explicit resolution](MODEL-RESOLVED-INSPECTION.md)
+and [model checks](MODEL-CHECKS.md) are implemented separately from structural
+parsing. All five [provider grammars and schemas](NATIVE-MODELS.md#five-grammars-not-a-universal-model-language)
+interpret only the opaque `spec` string. Descriptions, validation statuses and host
+provenance are transient reports, never additional authoritative metadata.
+The package version remains 0.20.1; unmodified 0.20.1 readers do not support this
+field. See the [executor boundary](MODEL-EXECUTOR-CONTRACT.md) and
+[coverage map](MODEL-COVERAGE.md); no compatibility writer or model runner is added.
 
 ## Native planning-disposition storage (24.02)
 

@@ -1115,3 +1115,19 @@ Record the actual source identity, commands, outcomes and limitations without
 changing protected tracker files or completing unrelated gates. The frozen
 documentation review remains attributed to its original observations; local
 qualification does not claim a new documentation retrieval or live service test.
+
+## Native-model documentation verification (22.06)
+
+Run `python3 -B scripts/test.py --pattern test_docs.py` for maintained local links
+and the original executable source workflows. Run
+`python3 -B scripts/test.py --pattern test_model_documentation.py` for the model
+coverage audit, verbatim user/author examples in source and isolated sdist-built
+installed CLI, the exact CONFIG example, and executor refusal tests. The latter
+requires the available setuptools/wheel build tools from requirements-dev.txt;
+it does not fetch dependencies or require model SDKs, vendor executables or keys.
+
+[The model crosswalk](MODEL-COVERAGE.md) records focused regression ownership and
+scope. Static links/symbol checks establish map integrity, not execution evidence
+for every linked suite. Full release/platform qualification remains separate;
+record actual commands/outcomes for the selected change without silently importing
+later gate requirements or marking unavailable environments as tested.

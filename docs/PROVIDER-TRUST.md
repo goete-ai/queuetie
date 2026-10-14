@@ -212,3 +212,16 @@ as execution, but sends a separate no-model request. Authorization is checked
 before staging/launch and before returning the result. A parser is never called.
 See [provider administration](PROVIDER-ADMINISTRATION.md) for CLI receipts, recorded
 trust previews and the distinction between pin and directory authority.
+
+## User-facing review and executor boundary
+
+Use the [executable author workflow](PROVIDER-AUTHORING.md) for separately built
+file/entry-point teaching examples and explicit reviewed-fingerprint approval.
+[CONFIG](CONFIG.md) distinguishes user authority from project selection/settings;
+[native models](NATIVE-MODELS.md) explains same-interpreter/scope diagnosis.
+Bundled origin belongs only to the running installation. Optional roots, CWD and
+project `--root` cannot replace that origin, and metadata-only listing never
+establishes fresh execution authorization. Changing helpers/data/configuration or
+revoking a grant invalidates later use rather than triggering fallback. A returned
+host provenance object records the observation; it is not an authorization token
+or evidence that an executor ran the model.

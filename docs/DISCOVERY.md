@@ -167,3 +167,24 @@ A valid provider with no matching definitions returns empty success; no registry
 or plugin is loaded. Provider-plus-no-model is an argument error. Literal search
 remains title/description-only. See [raw model inspection](MODEL-INSPECTION.md)
 for the complete report, comparison, escaping and generated-view contract.
+
+## Tracker inspection versus provider discovery
+
+The inventory above reads task data, not provider code. Native model pairs remain
+exact raw metadata unless a supported report explicitly uses `--resolve-model`.
+A missing validator does not change readiness, filtering or lifecycle state.
+[Native models](NATIVE-MODELS.md) explains raw versus resolved reports and checks.
+
+`providers list/show` uses metadata-only [provider discovery](PROVIDER-DISCOVERY.md):
+all five bundled implementations are found relative to the running package, never
+CWD or a sibling project. Extra user/project roots and installed entry points
+cannot remove the bundled root; disabled candidates remain visible. Listing,
+installation and bindings are not approval. `show --review` captures bytes;
+`show --load` and `check` deliberately execute independently authorized code.
+
+For a missing plugin, compare the reported interpreter, installed distribution,
+bundled location, captured `--root`, optional-source switches and disabled/binding
+settings in that same CLI environment. A source launcher's private venv is not
+another shell's installed interpreter. [Configuration](CONFIG.md) and
+[the author workflow](PROVIDER-AUTHORING.md) show safe diagnosis and approval;
+do not broaden trust or execute candidate imports just to discover metadata.

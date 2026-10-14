@@ -6,18 +6,18 @@ checks are in [provider_contract.py](../src/queuetie/provider_contract.py).
 Both use only the standard library and Python 3.11-compatible syntax. The wheel
 ships a `py.typed` marker so installed consumers can use the inline annotations.
 
-This task does **not** implement provider discovery, approvals, subprocess workers,
-model-resolution CLI commands or the five
-production provider plugins. Task 14.02 provides [strict results and diagnostics](PROVIDER-RESULTS.md), and
-14.03 provides [isolated selected workers](PROVIDER-WORKERS.md).
-The interface checker is executable now; a checked
-interface is not a successful model validation. See the
+The SDK module does not discover or approve code. The product separately provides
+[discovery](PROVIDER-DISCOVERY.md), [approval](PROVIDER-TRUST.md),
+[isolated workers](PROVIDER-WORKERS.md), [strict results](PROVIDER-RESULTS.md) and
+[model CLI integration](NATIVE-MODELS.md), with all five bundled providers.
+A checked interface is not a successful model validation. Start with the
+[executable provider-author guide](PROVIDER-AUTHORING.md), or see the
 [implementation plan](MODEL-OVERRIDES-PLAN.md) and [executor boundary](MODEL-EXECUTOR-CONTRACT.md).
 
 ## Export and structural typing
 
 A file plugin exports an already-constructed object named `plugin`. A packaged
-entry point in the planned `queuetie.providers` group resolves to the same kind
+entry point in the `queuetie.providers` group resolves to the same kind
 of object, conventionally `package.module:plugin`. Neither route exports a factory
 or a class to instantiate. Optional extra object attributes are allowed but are
 not inspected by this API. There are no mandatory base classes, decorators,
@@ -142,7 +142,7 @@ worker execution and lifecycle handling remain in 14.03–14.04.
 ```python
 from queuetie.provider_contract import validate_plugin, validate_plugin_module
 
-# In the future worker, after explicit trust/selection/loading:
+# Inside the worker, after explicit trust/selection/loading:
 checked_file = validate_plugin_module(loaded_module, provider_id="example")
 checked_entry_point = validate_plugin(loaded_object, provider_id="example")
 ```
@@ -173,7 +173,8 @@ trust store, artifact pinning, deep-copy transport or output-capture mechanism.
 Plugin defects raise `PluginContractError`, with stable SDK fields `code` and
 `member`. `str(error)` is a diagnostic summary, not a category. Invalid caller
 identifiers raise `ValueError`; omitted required Python arguments raise
-`TypeError`. SDK interface codes are not yet CLI/model-resolution reason codes.
+`TypeError`. SDK interface codes are distinct from the outer CLI/model-resolution reason
+codes; the host maps typed boundary failures without classifying English text.
 
 | Code | Meaning |
 | --- | --- |

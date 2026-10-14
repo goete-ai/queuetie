@@ -37,8 +37,8 @@ executable coverage; [DONE.md](../DONE.md) retains the actual recorded evidence.
 
 The syntax slashes in this table separate choices, not combined flag spellings.
 `status` describes what exists. `plan` recommends pending work. `edit` changes
-fields; it does not complete, remove, restore, or rename identities. There are
-20 canonical verbs and no command aliases; see the [command contract](CLI-CONTRACT.md).
+fields; it does not complete, remove, restore, or rename identities. Use the canonical verbs, with no command aliases; see the
+[command contract](CLI-CONTRACT.md).
 
 ## Executable newcomer workflow
 
@@ -107,13 +107,16 @@ test execution, AI agents, issue-service synchronization, general-purpose
 plugins, or arbitrary workflow scripting. The developer test/release scripts test queuetie itself; they
 are not task-runner features.
 
-The [accepted model/provider plan](MODEL-OVERRIDES-PLAN.md) introduces one narrow,
-still-pending exception: plugins locally validate and interpret native per-task
-model specifications. The planned first-party set is codex, claude, grok, kimi
-and deepseek, always discoverable inside the running queuetie package. This does
-not introduce model/task execution, credentials, live availability checks or
-arbitrary workflow scripting. Groups 13–23 track delivery; the current 0.20.1
-runtime does not yet provide those capabilities.
+The implemented [native-model feature](NATIVE-MODELS.md) is the single narrow
+plugin exception: independently authorized code locally validates and interprets
+per-task specifications. The bundled set is codex, claude, grok, kimi and deepseek,
+always included in discovery inside the running package. Raw tracking remains
+provider-free. This does not add model/task execution, credential management,
+live service checks, automatic provider installation/update or arbitrary workflow
+scripting. The [model coverage crosswalk](MODEL-COVERAGE.md) names implementation
+and test owners; it is not a ledger transition or closure of G22.1/group 23.
+The development package still reports 0.20.1; the unmodified old release is not
+a supported reader/writer for native model fields.
 
 Group 90 remains explicitly optional. Date-based deferral is delivered in 0.12.0;
 progress notes are delivered in 0.13.0 and explicit shared-field edits in 0.14.0.
@@ -137,3 +140,13 @@ is no batch DSL or search-driven mutation. [Contract](BATCHES.md); executable
 evidence: `tests/test_batch_edits.py`, `tests/test_batch_integration.py`, and
 `tests/batch_scenario.py` reused by the isolated distribution test. This optional
 feature does not satisfy the outstanding platform rows or final core gate.
+
+## Native-model capability coverage
+
+[The model crosswalk](MODEL-COVERAGE.md) extends this product table with native
+storage, lifecycle, SDK/results, discovery/trust/configuration, authoring policies,
+resolved inspection/checks, five grammars/schemas, offline packaging, work bounds
+and executor hand-off. The [executable user guide](NATIVE-MODELS.md) and
+[author workflow](PROVIDER-AUTHORING.md) run against source and installed CLI.
+Coverage links are regression ownership, not a claim that every historical gate
+or platform suite was rerun for a documentation change.

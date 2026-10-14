@@ -8,7 +8,9 @@ file/stdin capture and existing batch/preview/editor paths. Task **13.04** quali
 [lifecycle, definition snapshots and recovery](MODEL-LIFECYCLE.md). Task **13.05**
 implements [raw inspection, filters, comparisons and views](MODEL-INSPECTION.md).
 Task **13.06** implements [exact joint-unit summaries](MODEL-UNITS.md).
-Provider resolution and strict executor checking are not yet implemented. The package version
+Provider resolution, explicit CLI authoring policies and strict model/unit checks
+are implemented; see the [current user guide](NATIVE-MODELS.md) and
+[executor contract](MODEL-EXECUTOR-CONTRACT.md). The package version
 remains 0.20.1 pending release qualification; the unmodified 0.20.1 release does
 not accept this field. JSON examples below require safe comment encoding when
 embedded in Markdown, not literal pasting of delimiter-containing raw strings.
@@ -17,7 +19,7 @@ This document fixes the data contract, not a provider's specification grammar.
 See the [executor contract](MODEL-EXECUTOR-CONTRACT.md) for meaning and the
 [implementation plan](MODEL-OVERRIDES-PLAN.md) for task ownership. MUST, MUST NOT
 and SHOULD describe required behavior and recommendations. The status paragraph
-above distinguishes delivered structural support from later integration.
+above distinguishes structural storage from explicit provider interpretation.
 
 ## 1. Authority and storage schema
 
@@ -90,7 +92,7 @@ The identifier is a registry key, not an import expression, path, URL, executabl
 name, shell command or package-install instruction. Syntax validity MUST NOT
 require a matching provider plugin. The identifiers `codex`, `claude`, `grok`,
 `kimi` and `deepseek` meet this structural grammar; that says nothing about their
-future model grammars or current service access. Other well-formed identifiers
+provider-specific grammars or current service access. Other well-formed identifiers
 remain allowed. There is no provider-name whitelist in catalogue parsing.
 
 ## 3. Exact specification string
