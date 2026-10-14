@@ -7,15 +7,20 @@ from pathlib import Path
 import subprocess
 
 
-def run_scenario(command, root, *, env=None):
+def run_scenario(command, root, *, env=None, cwd=None, runner=None):
     root = Path(root)
     root.mkdir(parents=True, exist_ok=False)
     environment = dict(os.environ if env is None else env)
     records = []
     def run(*args, expected=0, input=None):
         argv = [*map(str, command), '--root', str(root), *map(str, args), '--json']
-        p = subprocess.run(argv, cwd=root, env=environment, text=True, encoding='utf-8',
-                           input=input, capture_output=True, timeout=90)
+        if runner is None:
+            p = subprocess.run(argv, cwd=root if cwd is None else cwd, env=environment,
+                               text=True, encoding='utf-8', input=input,
+                               capture_output=True, timeout=90)
+        else:
+            p = runner(argv, cwd=root if cwd is None else cwd, env=environment,
+                       expected=expected, input=input)
         records.append(dict(argv=argv, exit_code=p.returncode, expected=expected,
                             stdout=p.stdout, stderr=p.stderr))
         assert p.returncode == expected, (argv, p.stdout, p.stderr)

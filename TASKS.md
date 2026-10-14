@@ -2154,7 +2154,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-22-04"></a>
 
-- [ ] **22.04 — Verify no-network no-vendor-dependency installs and discovery**
+- [x] **22.04 — Verify no-network no-vendor-dependency installs and discovery**
 
 <!-- task: {"requires": ["22.01", "22.03"], "after": [], "priority": 100, "unit": null} -->
 

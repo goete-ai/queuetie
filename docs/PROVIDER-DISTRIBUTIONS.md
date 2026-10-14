@@ -90,3 +90,16 @@ This is the distribution scope of task 22.01. Provider-specific corpus
 qualification, whole-product integration, performance, and platform/release
 gates retain their own acceptance scope. Offline interpretation is not evidence
 that a model was invoked or that a live service is available.
+
+## Offline installation qualification (22.04)
+
+The same matrix now also runs with dependency-free application interpreters,
+empty default user provider configuration, unrelated CWD and alternate project
+roots. Active parent/worker network sentinels, import-free metadata checks,
+complete wheel RECORD/application inventories and the inherited tracker smoke
+workflow are described in [offline installation qualification](FIRST-PARTY-OFFLINE.md).
+The additional guard/content regression command is:
+
+```bash
+python3 -B scripts/test.py --pattern test_first_party_offline.py
+```

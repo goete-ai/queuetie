@@ -1,4 +1,4 @@
-"""22.01: one five-provider identity/resource check across actual distributions.
+"""22.01/22.04: real distribution identities and offline installation workflows.
 
 Build a source ZIP from a clean copy, a source distribution from that ZIP, and a
 wheel from the delivered sdist. Run the public CLI outside every source tree;
@@ -27,6 +27,8 @@ from build_bundle import build as build_bundle
 from release_support import copy_sources, digest, manifest, save_json
 from verify_bundle import extract_verified
 from verify_model_metadata import extract_sdist
+from first_party_offline_support import OfflineAudit, guarded_probe, validate_audit, verify_wheel
+from release_scenario import run_scenario as release_scenario
 
 
 PROVIDERS = ('claude', 'codex', 'deepseek', 'grok', 'kimi')
@@ -46,7 +48,7 @@ FILES = tuple(sorted(['__init__.py', *(
                  *(provider + '_data/' + data for data in DATA_NAMES))
 )]))
 MODES = ('source', 'source_zip', 'sdist', 'wheel', 'editable', 'relocated', 'wrapper')
-PROBE = (ROOT / 'tests/first_party_packaging_probe.py').read_text(encoding='utf-8')
+PROBE = guarded_probe((ROOT / 'tests/first_party_packaging_probe.py').read_text(encoding='utf-8'))
 
 
 def portable_digest(value):
@@ -60,7 +62,8 @@ class FirstPartyPackagingTests(unittest.TestCase):
     def test_all_five_providers_are_identical_and_resolvable_in_every_distribution(self):
         evidence = os.environ.get('QUEUETIE_PACKAGING_EVIDENCE')
         self.evidence = Path(evidence).resolve() if evidence else None
-        self.report = {'schema_version': 1, 'task': '22.01', 'passed': False,
+        self.audit = None
+        self.report = {'schema_version': 1, 'task': '22.04', 'passed': False,
                        'commands': [], 'artifacts': {}, 'modes': {}}
         if self.evidence is not None:
             self.assertFalse(self.evidence == ROOT or ROOT in self.evidence.parents,
@@ -88,7 +91,7 @@ class FirstPartyPackagingTests(unittest.TestCase):
         self.results = {}
         original_inputs = manifest(ROOT)
 
-        with tempfile.TemporaryDirectory(prefix='qt five-provider packaging ') as temporary:
+        with tempfile.TemporaryDirectory(prefix='qt five-provider packaging Ω ') as temporary:
             base = Path(temporary)
             self.outside = base / 'outside every checkout'
             self.outside.mkdir(mode=0o700)
@@ -127,11 +130,14 @@ class FirstPartyPackagingTests(unittest.TestCase):
             )
             self.user_config.chmod(0o600)
 
+            source_python = self.make_environment(base / 'source interpreter Ω', 'source')
+            self.env['QUEUETIE_PYTHON'] = str(source_python)
+            self.report['environment_keys'] = sorted(self.env)
             source = base / 'clean source'
             before = copy_sources(ROOT, source)
             self.assertEqual(before, original_inputs)
             self.source_roots = [ROOT, source]
-            self.qualify('source', python=sys.executable, source=source)
+            self.qualify('source', python=source_python, source=source)
 
             archive = base / 'queuetie-source.zip'
             info = build_bundle(source, archive)
@@ -139,7 +145,7 @@ class FirstPartyPackagingTests(unittest.TestCase):
             delivered_zip, index = extract_verified(archive, base / 'extracted source ZIP')
             self.assertEqual(index['files'], before)
             self.source_roots.append(delivered_zip)
-            self.qualify('source_zip', python=sys.executable, source=delivered_zip)
+            self.qualify('source_zip', python=source_python, source=delivered_zip)
 
             distributions = base / 'distributions'
             distributions.mkdir()
@@ -153,7 +159,7 @@ class FirstPartyPackagingTests(unittest.TestCase):
                 'verified_source_files': len(before), 'built_from_source_zip': True,
             }
             self.source_roots.append(delivered_sdist)
-            self.qualify('sdist', python=sys.executable, source=delivered_sdist)
+            self.qualify('sdist', python=source_python, source=delivered_sdist)
             self.run_command('build-wheel-from-sdist', [sys.executable, '-I', '-B', '-c',
                 'from setuptools.build_meta import build_wheel; '
                 'import sys; build_wheel(sys.argv[1])', distributions], cwd=delivered_sdist)
@@ -176,6 +182,7 @@ class FirstPartyPackagingTests(unittest.TestCase):
             self.report['artifacts']['wheel'] = {
                 'path': str(wheel), 'sha256': digest(wheel.read_bytes()),
                 'built_from_verified_sdist': True, 'verified_provider_files': len(FILES),
+                **verify_wheel(wheel, before),
             }
             wheel_python = self.install(wheel, base / 'wheel installation', 'wheel')
             self.qualify('wheel', python=wheel_python, installation=base / 'wheel installation')
@@ -203,7 +210,7 @@ class FirstPartyPackagingTests(unittest.TestCase):
             old.rename(relocated)
             self.assertFalse(old.exists())
             self.source_roots.extend((old, relocated))
-            self.qualify('relocated', python=sys.executable, source=relocated)
+            self.qualify('relocated', python=source_python, source=relocated)
             self.report['modes']['relocated']['old_source_absent'] = not old.exists()
 
             wrapper = relocated / 'queuetie'
@@ -228,7 +235,7 @@ class FirstPartyPackagingTests(unittest.TestCase):
                            expected_results=self.results)
         self.save_evidence()
         print(json.dumps({
-            'task': '22.01', 'passed': True, 'modes': list(self.report['modes']),
+            'task': '22.04', 'passed': True, 'modes': list(self.report['modes']),
             'providers': list(PROVIDERS), 'provider_files': len(FILES),
             'package_content_sha256': self.report['package_content_sha256'],
             'capability_revisions': self.revisions, 'commands': len(self.report['commands']),
@@ -239,40 +246,84 @@ class FirstPartyPackagingTests(unittest.TestCase):
         if self.evidence is not None:
             save_json(self.evidence, self.report)
 
-    def run_command(self, label, argv, *, cwd=None, env=None, timeout=90):
+    def run_command(self, label, argv, *, cwd=None, env=None, timeout=90,
+                    level='runtime', expected=0, input=None):
         argv = list(map(str, argv))
         cwd = self.outside if cwd is None else Path(cwd)
-        row = {'label': label, 'argv': argv, 'cwd': str(cwd)}
+        row = {'label': label, 'argv': argv, 'cwd': str(cwd), 'expected_exit_status': expected}
+        environment = self.env if env is None else env
+        policy = None
+        if self.audit is not None:
+            environment, policy = self.audit.prepare(environment, level=level)
         try:
-            result = subprocess.run(argv, cwd=cwd, env=self.env if env is None else env,
-                                    capture_output=True, text=True, encoding='utf-8', timeout=timeout)
+            with subprocess.Popen(argv, cwd=cwd, env=environment,
+                    stdin=subprocess.PIPE if input is not None else None,
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    text=True, encoding='utf-8', start_new_session=True) as process:
+                row['pid'] = process.pid
+                try:
+                    stdout, stderr = process.communicate(input, timeout=timeout)
+                except BaseException:
+                    import signal
+                    os.killpg(process.pid, signal.SIGKILL)
+                    process.wait()
+                    raise
+                result = subprocess.CompletedProcess(argv, process.returncode, stdout, stderr)
         except (OSError, subprocess.TimeoutExpired) as error:
             row.update(outcome='error', exit_status=None, detail=str(error))
             self.report['commands'].append(row)
             self.save_evidence()
             raise
-        row.update(outcome='passed' if result.returncode == 0 else 'failed', exit_status=result.returncode)
+        row.update(outcome='passed' if result.returncode == expected else 'failed', exit_status=result.returncode)
         for stream in ('stdout', 'stderr'):
             content = getattr(result, stream).encode('utf-8')
             row[stream + '_sha256'] = digest(content)
             row[stream + '_bytes'] = len(content)
-            if result.returncode:
+            if result.returncode != expected:
                 row[stream] = content.decode('utf-8')[-16000:]
         self.report['commands'].append(row)
         self.save_evidence()
-        self.assertEqual(result.returncode, 0,
+        self.assertEqual(result.returncode, expected,
                          label + '\n' + repr(argv) + '\n' + result.stdout + result.stderr)
+        if policy is not None:
+            row['audit'] = self.audit.collect(policy, row['pid'], verify=False)
+            self.save_evidence()
+            try:
+                validate_audit(row['audit'])
+            except AssertionError as error:
+                row.update(audit_passed=False, audit_error=str(error))
+                self.save_evidence()
+                raise
+            row['audit_passed'] = True
+            self.save_evidence()
         return result
 
-    def install(self, wheel, environment, label):
+    def make_environment(self, environment, label):
         self.run_command('create-' + label + '-environment',
                          [sys.executable, '-I', '-B', '-m', 'venv', environment])
-        python = environment / 'bin/python'
+        return environment / 'bin/python'
+
+    def install(self, wheel, environment, label):
+        python = self.make_environment(environment, label)
         self.run_command('install-' + label, [python, '-I', '-B', '-m', 'pip', 'install',
                          '--no-index', '--no-deps', '--disable-pip-version-check', wheel])
         return python
 
     def qualify(self, mode, *, python, source=None, installation=None, wrapper=None):
+        startup = (source / 'src' if mode not in ('wheel', 'editable')
+                   else self.outside.parent / (mode + ' audit startup'))
+        audit = OfflineAudit(self.outside.parent / (mode + ' audit'), startup)
+        with audit.installed():
+            self.audit = audit
+            try:
+                self.qualify_guarded(mode, python=python, source=source,
+                                     installation=installation, wrapper=wrapper)
+            finally:
+                self.audit = None
+        self.report['modes'][mode]['guard_removed'] = not audit.hook.exists()
+        self.save_evidence()
+
+    def qualify_guarded(self, mode, *, python, source=None, installation=None, wrapper=None):
         environment = dict(self.env)
         injected_source = source is not None and mode != 'editable'
         if injected_source and wrapper is None:
@@ -296,6 +347,15 @@ class FirstPartyPackagingTests(unittest.TestCase):
         self.assertEqual(set(observed['providers']), set(PROVIDERS))
         self.assertEqual(observed['test_modules'], [])
         self.assertEqual(observed['vendor_modules'], [])
+        self.assertFalse(any(observed['vendor_sdk_present'].values()), observed)
+        self.assertFalse(any(observed['vendor_commands'].values()), observed)
+        self.assertEqual(observed['provider_entry_points'], [])
+        self.assertLessEqual({row['name'].lower() for row in observed['packages']},
+                             {'pip', 'setuptools', 'queuetie'})
+        expected_application = [dict(path=name.removeprefix('src/queuetie/'),
+                                    size=entry['size'], sha256=entry['sha256'])
+            for name, entry in manifest(ROOT).items() if name.startswith('src/queuetie/')]
+        self.assertEqual(observed['application_files'], expected_application)
         if installation is not None:
             self.assertEqual(Path(observed['prefix']), installation)
         self.assertFalse(any(self.outside == root or root in self.outside.parents
@@ -303,7 +363,7 @@ class FirstPartyPackagingTests(unittest.TestCase):
 
         base_options = ['--no-project', '--no-user-directory', '--no-entry-points']
         baseline = self.cli(mode + '-bundled-list', command, environment,
-                            'providers', *base_options, '--no-user-config', 'list')
+                            'providers', *base_options, '--no-user-config', 'list', level='metadata')
         roots = baseline['discovery']['roots']
         self.assertEqual([(root['source'], root['required'], root['path'], root['status'])
                           for root in roots], [('bundled', True, str(package / 'provider_plugins'), 'ok')])
@@ -311,7 +371,7 @@ class FirstPartyPackagingTests(unittest.TestCase):
         options = [*base_options, '--user-config', self.user_config,
                    '--provider-directory', self.empty_extra]
         expanded = self.cli(mode + '-configured-list', command, environment,
-                            'providers', *options, 'list')
+                            'providers', *options, 'list', level='metadata')
         self.assertEqual(self.assert_candidates(expanded, package, include_external=True), baseline_ids)
         self.assertEqual({root['path'] for root in expanded['discovery']['roots']},
                          {str(package / 'provider_plugins'), str(self.extra), str(self.empty_extra)})
@@ -319,6 +379,12 @@ class FirstPartyPackagingTests(unittest.TestCase):
         row = {
             'package': str(package), 'executable': observed['executable'], 'prefix': observed['prefix'],
             'cwd': str(self.outside), 'sys_path': observed['sys_path'],
+            'packages': observed['packages'], 'python_version': observed['python_version'],
+            'package_directories': observed['package_directories'],
+            'vendor_sdk_present': observed['vendor_sdk_present'],
+            'vendor_commands': observed['vendor_commands'],
+            'provider_entry_points': observed['provider_entry_points'],
+            'application_files_verified': len(observed['application_files']),
             'source_imports_absent': mode == 'wheel',
             'package_content_sha256': portable_digest(observed['files']),
             'resource_access': 'importlib.resources-and-module-loader',
@@ -363,6 +429,12 @@ class FirstPartyPackagingTests(unittest.TestCase):
                               or entry['path'].startswith(provider + '_data/')]
             self.assertEqual(provenance['artifact']['files'], artifact_files)
             worker = provenance['worker']
+            workers = [receipt for receipt in self.report['commands'][-1]['audit']['receipts']
+                       if receipt['role'] == 'worker']
+            self.assertEqual([receipt['pid'] for receipt in workers], [worker['pid']])
+            self.assertEqual(workers[0]['package'], str(package))
+            self.assertLessEqual(set(workers[0]['environment_keys']),
+                                 {'HOME', 'TMPDIR', 'PATH', 'LANG', 'LC_CTYPE'})
             self.assertGreater(worker['pid'], 0)
             self.assertEqual((worker['phase'], worker['returncode']), ('parse', 0))
             self.assertTrue(worker['cleanup']['leader_reaped'])
@@ -386,8 +458,59 @@ class FirstPartyPackagingTests(unittest.TestCase):
                 row['providers'][provider]['installed_interface_loaded'] = True
             self.save_evidence()
 
-    def cli(self, label, command, environment, *args):
-        process = self.run_command(label, [*command, *args, '--json'], env=environment, timeout=30)
+        self.offline_workflow(mode, command, environment, package)
+
+    def offline_workflow(self, mode, command, environment, package):
+        conventional = Path(environment['XDG_CONFIG_HOME']) / 'queuetie/queuetie.toml'
+        self.assertFalse(conventional.exists(), 'user provider configuration must be absent')
+        # Defaults, rather than --no-user-* flags, must work without optional plugins.
+        inventory = self.cli(mode + '-empty-defaults', command, environment,
+                             'providers', 'list', level='metadata')
+        ids = self.assert_candidates(inventory, package, include_external=False)
+        self.assertEqual(ids, self.report['modes'][mode]['bundled_candidates'])
+        for provider in PROVIDERS:
+            shown = self.cli(mode + '-metadata-' + provider, command, environment,
+                             'providers', 'show', provider, level='metadata')
+            self.assertTrue(shown['metadata_only'])
+        alternate = self.outside.parent / (mode + ' alternate project café Ω')
+        self.cli(mode + '-alternate-init', command, environment,
+                 '--root', alternate, 'init', level='ordinary')
+        rooted = [*command, '--root', alternate]
+        listed = self.cli(mode + '-alternate-list', rooted, environment,
+                          'providers', 'list', level='metadata')
+        self.assertEqual(self.assert_candidates(listed, package, include_external=False), ids)
+        for provider in PROVIDERS:
+            result = self.cli(mode + '-empty-resolve-' + provider, rooted, environment,
+                              'model', 'describe', '--provider', provider,
+                              '--spec', SPECS[provider], '--strict')
+            provenance = result['model_resolution'].pop('provenance')
+            self.assertEqual(result, self.results[provider])
+            workers = [row for row in self.report['commands'][-1]['audit']['receipts']
+                       if row['role'] == 'worker']
+            self.assertEqual([row['pid'] for row in workers], [provenance['worker']['pid']])
+            self.assertEqual(provenance['selection']['selected']['candidate']['root'],
+                             str(package / 'provider_plugins'))
+        # The inherited all-verb newcomer/maintainer scenario retains all of its
+        # assertions. Only its subprocess adapter and CWD change for this matrix.
+        def smoke_run(argv, *, cwd, env, expected, input):
+            level = 'runtime' if 'model' in argv else 'metadata'
+            return self.run_command(mode + '-inherited-smoke', argv, cwd=cwd,
+                                    env=env, expected=expected, input=input, level=level)
+        smoke = release_scenario(command, self.outside.parent / (mode + ' smoke café Ω'),
+            env=environment, cwd=self.outside, runner=smoke_run)
+        self.assertTrue(smoke['passed'])
+        self.assertTrue(smoke['all_canonical_verbs_exercised'])
+        self.assertTrue(smoke['no_unresolved_receipts'])
+        self.assertFalse(conventional.exists())
+        self.report['modes'][mode]['offline'] = dict(
+            empty_user_configuration=True, default_discovery=True, alternate_root=str(alternate),
+            metadata_import_free=True, all_five_resolved=True, inherited_smoke_commands=smoke['commands'],
+            optional_plugins_absent=True, network_sentinels=True)
+        self.save_evidence()
+
+    def cli(self, label, command, environment, *args, level='runtime'):
+        process = self.run_command(label, [*command, *args, '--json'], env=environment,
+                                   timeout=30, level=level)
         self.assertEqual(process.stderr, '', label)
         envelope = json.loads(process.stdout)
         self.assertIs(envelope['ok'], True)
