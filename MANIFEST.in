@@ -19,3 +19,6 @@ recursive-include docs/examples *.py *.json *.toml *.in
 # Task 22.01: every first-party module, package marker, declaration and revisioned
 # resource is an explicit sdist input, including when built without Git metadata.
 recursive-include src/queuetie/provider_plugins *.py *.json
+
+# Task 22.05: retained bounded-work observations accompany the runnable probes.
+recursive-include docs/measurements *.json

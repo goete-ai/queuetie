@@ -103,7 +103,7 @@ class ProviderInvocation:
     releases result bytes without relaxing those pins. No plugins are retained.
     """
     __slots__ = ('_resolver', '_limits', '_id', '_lock', '_closed', '_invalidated',
-                 '_observed', '_snapshot', '_pins', '_entries', '_bytes', '_hits',
+                 '_observed', '_snapshot', '_pins', '_entries', '_seeds', '_bytes', '_hits',
                  '_misses', '_evictions', '_bypasses')
 
     def __init__(self, resolver: ProviderResolver, *, limits: InvocationLimits | None = None):
@@ -119,6 +119,9 @@ class ProviderInvocation:
         self._snapshot = None
         self._pins: dict[str, str] = {}
         self._entries: OrderedDict[str, _Entry] = OrderedDict()
+        # Index the pre-load identity without changing the final loaded-identity
+        # keys or duplicating payloads. It has exactly one reference per entry.
+        self._seeds: dict[str, str] = {}
         self._bytes = self._hits = self._misses = self._evictions = self._bypasses = 0
 
     @property
@@ -182,6 +185,7 @@ class ProviderInvocation:
 
     def _drop_entries(self):
         self._entries.clear()
+        self._seeds.clear()
         self._bytes = 0
 
     def _invalidate(self):
@@ -225,13 +229,15 @@ class ProviderInvocation:
                             snapshot=self._snapshot))
 
     def _lookup(self, seed):
-        # Bounded linear lookup permits the final key to include loaded plugin
-        # identity, which is learned only after the first approved worker call.
-        for key, entry in self._entries.items():
-            if entry.seed == seed:
-                self._entries.move_to_end(key)
-                self._hits += 1
-                return key, entry.restore()
+        # A digest-indexed lookup is independent of cache occupancy. The final
+        # key still includes the loaded plugin identity learned by the worker;
+        # this index never bypasses the resolver's freshness/authority checks.
+        key = self._seeds.get(seed)
+        if key is not None:
+            entry = self._entries[key]
+            self._entries.move_to_end(key)
+            self._hits += 1
+            return key, entry.restore()
         self._misses += 1
         return None
 
@@ -261,9 +267,11 @@ class ProviderInvocation:
                 while (len(self._entries) >= self._limits.max_entries
                        or self._bytes + entry.size > self._limits.max_bytes):
                     _, evicted = self._entries.popitem(last=False)
+                    del self._seeds[evicted.seed]
                     self._bytes -= evicted.size
                     self._evictions += 1
                 self._entries[key] = entry
+                self._seeds[seed] = key
                 self._bytes += entry.size
         return report
 

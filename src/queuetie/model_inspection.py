@@ -23,27 +23,50 @@ if TYPE_CHECKING:
 _UNIT_STATES = frozenset({'delegate', 'uniform', 'mixed', 'conflict'})
 
 
-def _request_rows(report: dict | list) -> Iterator[tuple[dict, str, bool]]:
-    """Walk only the original report structure, never a provider's result data.
+def _request_path(path) -> str:
+    """Materialize a linked path only for a displayed request row."""
+    parts = []
+    while path is not None:
+        path, component = path
+        parts.append(component)
+    return 'data' + ''.join(reversed(parts))
 
-    Retain traversal order and paths for human output. Native metadata copies
-    remain exact, unadorned data rather than a second inspection target. A unit's
-    absent aggregate request is not a delegating task: mixed/conflicting units have no selected
-    aggregate to interpret, while their complete member rows still do.
+
+def _request_rows(report: dict | list, *, paths: bool = True) -> Iterator[tuple[dict, str, bool]]:
+    """Walk original report containers in order, never provider result data.
+
+    An iterator frontier retains O(depth) state, not every sibling/path in a
+    large inventory. Linked path components avoid copying every ancestor prefix;
+    decoration disables paths entirely, while human output pays for the paths it
+    actually emits. Native metadata is not a second inspection target. A unit's
+    absent aggregate request is not a delegating task: mixed/conflicting units
+    have no selected aggregate, but their complete member rows still do.
     """
-    stack = [(report, 'data')]
+    stack = [(iter(((None, report),)), None)]
     while stack:
-        node, path = stack.pop()
+        children, parent = stack[-1]
+        try:
+            component, node = next(children)
+        except StopIteration:
+            stack.pop()
+            continue
+        path = (parent, component) if paths and component is not None else None
         if type(node) is dict:
             if 'model_override' in node:
                 aggregate = (type(node.get('status')) is str and node['status'] in _UNIT_STATES
                              and type(node.get('members')) is list)
-                yield node, path, aggregate
-            stack.extend((value, path + '.' + key) for key, value in reversed(list(node.items()))
-                         if key not in {'model_override', 'model_resolution', 'metadata'})
+                yield node, _request_path(path) if paths else '', aggregate
+            # Build the iterator after yielding: the consumer may add this
+            # row's model_resolution, which must remain outside the traversal.
+            children = ((('.' + key) if paths else None, value) for key, value in node.items()
+                        if key not in {'model_override', 'model_resolution', 'metadata'}
+                        and type(value) in (dict, list))
         elif type(node) is list:
-            stack.extend((node[index], path + '[' + str(index) + ']')
-                         for index in range(len(node) - 1, -1, -1))
+            children = ((('[' + str(index) + ']') if paths else None, value)
+                        for index, value in enumerate(node) if type(value) in (dict, list))
+        else:
+            continue
+        stack.append((children, path))
 
 
 def _absent() -> dict:
@@ -92,7 +115,7 @@ def resolve_model_report(tracker: Tracker, report: dict | list) -> dict | list:
     require(type(report) in (dict, list), 'model inspection requires a task report', code='invalid_arguments')
     result = deepcopy(report)
     requests = []
-    for row, _, aggregate in _request_rows(result):
+    for row, _, aggregate in _request_rows(result, paths=False):
         raw = row['model_override']
         if aggregate and row['status'] != 'uniform':
             row['model_resolution'] = None

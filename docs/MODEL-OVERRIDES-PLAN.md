@@ -1,5 +1,10 @@
 # Native model overrides and provider plugins — implementation plan
 
+Task **22.05** adds [bounded model-work guards and measurements](MODEL-WORK-BOUNDS.md):
+indexed invocation lookup, lazy report traversal and bounded compact previews,
+with large catalogue/member fixtures and retained before/after observations.
+Freshness, authorization, exact request data and complete report scope are unchanged.
+
 Task **16.02** adds [explicit task-report resolution](MODEL-RESOLVED-INSPECTION.md).
 `--resolve-model` decorates displayed raw requests with typed interpretations and
 host provenance after filtering/planning/selection, never changing scheduling.

@@ -182,3 +182,13 @@ placeholder providers are shipped.
 Evidence is under `verification/task-14.06/`; final-archive results are recorded
 in the adjacent verification report. Linux execution does not qualify the pending
 macOS or minimum-supported-Python tasks.
+
+## Bounded lookup and reporting measurements (22.05)
+
+The result LRU now has a bounded seed-to-final-key index: hits and misses do not
+scan retained entries. The loaded-identity key, freshness/authorization checks
+and payload-byte accounting are unchanged. Eviction, clear, invalidation and
+close remove index references with their entries. See the maintained
+[model-work guards and measurements](MODEL-WORK-BOUNDS.md) for maximum-capacity
+lookup assertions, large unit/member reports, selected-load counts, hostile
+worker cleanup and same-script before/after observations.

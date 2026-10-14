@@ -2170,7 +2170,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-22-05"></a>
 
-- [ ] **22.05 — Measure bounded lookup validation and reporting work**
+- [x] **22.05 — Measure bounded lookup validation and reporting work**
 
 <!-- task: {"requires": ["22.04", "14.06"], "after": [], "priority": 100, "unit": null} -->
 

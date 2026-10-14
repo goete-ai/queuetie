@@ -18,7 +18,11 @@ def model_text(value: dict | None, *, compact: bool = False) -> str:
     """Return a display-only string; compact output explicitly labels truncation."""
     if value is None:
         return 'none (executor chooses)'
-    encoded = json.dumps(value['spec'], ensure_ascii=True)
+    # Each scalar requires at least one encoded character. A prefix of the
+    # display budget is sufficient to decide clipping, without first encoding
+    # every byte of a maximum-size raw request for every compact unit summary.
+    preview = value['spec'][:COMPACT_SPEC_LIMIT] if compact else value['spec']
+    encoded = json.dumps(preview, ensure_ascii=True)
     if compact and len(encoded) > COMPACT_SPEC_LIMIT:
         # Stop at an entire escape/scalar so a clipped \u escape or dangling quote
         # cannot be mistaken for the exact specification. Bound preview work.
