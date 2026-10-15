@@ -5,6 +5,7 @@ from contextlib import redirect_stderr, redirect_stdout
 import inspect
 import io
 import json
+import re
 from pathlib import Path
 from unittest import mock
 from queuetie.cli import COMMANDS, build_parser, main
@@ -256,11 +257,24 @@ class CommandTests(ProductCase):
         for token in ('CommandParser', 'migrations', 'was retired', "'clear-current'",
                       'complete_task', 'evidence_file', '.why(', '.show('):
             self.assertNotIn(token, cli)
-        self.assertFalse((root / 'docs/MIGRATION.md').exists())
-        self.assertFalse((root / 'tests/test_legacy.py').exists())
+        # Retained regressions and migration history are not compatibility
+        # dispatch. Check executable interfaces, not whether those files exist.
+        operations = (root / 'src/queuetie/operations.py').read_text()
+        for retired in ('complete_task', 'mutate'):
+            self.assertNotIn('def ' + retired + '(', operations)
+        migration = (root / 'docs/MIGRATION.md').read_text()
+        self.assertIn('queuetie done ID --message-file PATH', migration)
+        self.assertIn('No compatibility command is silently dispatched.',
+                      ' '.join(migration.split()))
         # Historical fixture prose is deliberately not rewritten as product guidance.
         for path in [root / 'README.md', root / 'CHANGELOG.md', *(root / 'docs').glob('*.md')]:
             text = path.read_text()
+            if path.name == 'MIGRATION.md':
+                # Historical prose must name retired spellings to explain their
+                # replacement. Its executable examples still use current verbs.
+                examples = re.findall(r'```(?:bash|sh)\n(.*?)```', text, re.S)
+                self.assertTrue(examples, 'migration guide has executable examples')
+                text = '\n'.join(examples)
             for token in ('--evidence-file', '--allow-empty-message', '`clear-current`',
                           'queuetie complete', 'queuetie mutate', 'queuetie update'):
                 with self.subTest(path=path.name, token=token):

@@ -2426,8 +2426,8 @@
       },
       {
         "path": "tests/test_commands.py",
-        "sha256": "81f6ca63f1e5bfb07536b1621c24b263e904308f70dfff186368c1ffed3cf0e2",
-        "size": 14517,
+        "sha256": "6eb2ceefa6265a1af567deef601c60d127ddcd92d9f06a8f354ca5110fa7ed7c",
+        "size": 15409,
         "mode": "100644"
       },
       {
@@ -2852,8 +2852,8 @@
       },
       {
         "path": "tests/test_legacy.py",
-        "sha256": "ebd5b89f407034272147a83ad69b6cdc25880aadb5811b235564c910c24a7494",
-        "size": 51269,
+        "sha256": "e537acceeadf146f34a34f5856b812abc1dc94c2f135d0f9639a99a38052ebfa",
+        "size": 54156,
         "mode": "100644"
       },
       {
@@ -3530,8 +3530,8 @@
       },
       {
         "path": "tests/test_sequence_transfer_composition_compatibility.py",
-        "sha256": "e88c08892f6d52d1e4c1f5e15333967e620d22ced94101a2a93015eaccf19de0",
-        "size": 3816,
+        "sha256": "0e07c94a23718a61f35a24def2697d37a93e5d1a5802442bc3572ffe28e6770c",
+        "size": 4223,
         "mode": "100644"
       },
       {
@@ -3829,7 +3829,7 @@
         "mode": "100644"
       }
     ],
-    "sha256": "f5c7094a57e68ab9ccd1f0df9015fe0cff3877f44291e405c642212949d522af",
+    "sha256": "fb58b63ffcba55d9c025b6190afaee8b793c9fb7534be380216ee6513c2d9c2e",
     "scope": "maintained Python checks/helpers and data-only fixtures/example configurations; no execution claim"
   },
   "requirements": [

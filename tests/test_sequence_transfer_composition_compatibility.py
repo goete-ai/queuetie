@@ -22,10 +22,16 @@ class TransferCompositionCompatibilityTests(ProductCase):
         for relative, recorded in ORIGIN['snapshots'][name].items():
             path = LEGACY / name / relative
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), recorded['sha256'])
-            self.assertEqual(path.stat().st_mode & 0o777, recorded['mode'])
             target = self.root / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, target)
+            # Git/source archives preserve the executable bit, not the original
+            # 0640 data-file permissions. Restore the recorded snapshot on the
+            # disposable fixture, without changing its pinned source bytes.
+            target.chmod(recorded['mode'])
+            self.assertEqual(target.stat().st_mode & 0o777, recorded['mode'])
+            self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(),
+                             recorded['sha256'])
         return deepcopy(ORIGIN['request'])
 
     def test_25_03_settled_receipt_remains_an_exact_write_free_retry(self):

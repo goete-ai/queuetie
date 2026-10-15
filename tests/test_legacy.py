@@ -20,7 +20,7 @@ from unittest import mock
 from queuetie.errors import TaskError
 from queuetie.tracker import Tracker, empty_state
 from queuetie.storage import atomic_write
-from queuetie.operations import complete_task, mutate
+from queuetie.operations import done_task, change_state
 from queuetie.catalogue import read_tasks
 
 CLI = ['-m', 'queuetie']
@@ -63,7 +63,9 @@ class CatalogueCase(unittest.TestCase):
         self.write_catalogue()
         if initialize:
             tasks = read_tasks(self.root / 'TASKS.md')
-            self.write_state(empty_state(tasks))
+            self.write_state(empty_state())
+            # State mutations validate the journal even before the first completion.
+            (self.root / 'DONE.md').write_text('# Completed work\n', encoding='utf-8')
         return self.root
 
     def write_catalogue(self):
@@ -161,7 +163,7 @@ class DependencyTests(CatalogueCase):
 
     def test_malformed_commit_state_fails_without_mutation(self):
         self.catalogue(task('06.01'))
-        mutate(self.root, 'defer', ident='06.01', reason='Waiting for independent work')
+        change_state(self.root, 'defer', ident='06.01', reason='Waiting for independent work', interval=5)
         original = self.state()
         for field, value in [('at_commit', 'HEAD'), ('at_commit', ['bad']),
                              ('for_commits', True), ('for_commits', 0),
@@ -194,7 +196,7 @@ class DependencyTests(CatalogueCase):
                          [['06.03'], ['06.01'], ['06.02'], ['06.04'], ['06.05']])
         self.assertEqual([r['ready_now'] for r in plan['forecast']], [True, False, True, True, False])
         self.assertEqual(self.assert_cli_ok('plan', '--id').stdout.strip(), '06.03')
-        why = self.tracker().why('06.05')
+        why = self.tracker().status('06.05')
         self.assertEqual(why['blockers'], [{'task': '06.04', 'kinds': ['after']}])
 
     def test_joint_unit_merges_external_dependencies_and_internal_requires(self):
@@ -202,12 +204,12 @@ class DependencyTests(CatalogueCase):
                        task('06.02', requires=['06.01', '06.04'], unit='draft-input'),
                        task('06.03'), task('06.04'))
         tracker = self.tracker()
-        self.assertEqual([x['task'] for x in tracker.why('06.01')['blockers']], ['06.03', '06.04'])
+        self.assertEqual([x['task'] for x in tracker.status('06.01')['blockers']], ['06.03', '06.04'])
         plan = tracker.plan()
         self.assertEqual([r['tasks'] for r in plan['forecast']],
                          [['06.03'], ['06.04'], ['06.01', '06.02']])
         self.complete('06.03', '06.04')
-        mutate(self.root, 'select', ident='06.02')
+        change_state(self.root, 'select', ident='06.02')
         self.assertEqual(self.tracker().active()['task'], '06.02')
 
     def test_joint_unit_cannot_hide_order_or_cross_group_conflicts(self):
@@ -229,12 +231,12 @@ class DependencyTests(CatalogueCase):
         self.write_catalogue()
         tracker = self.tracker()
         self.assertIn({'task': '06.01.1', 'kinds': ['group implementation']},
-                      tracker.why('G06.1')['blockers'])
+                      tracker.status('G06.1')['blockers'])
         self.assertIn({'task': 'G06.1', 'kinds': ['final group gate']},
-                      tracker.why('G06.2')['blockers'])
+                      tracker.status('G06.2')['blockers'])
         self.assertEqual([r['tasks'] for r in tracker.plan()['forecast']],
                          [['06.01.1'], ['G06.1'], ['G06.2'], ['07.01']])
-        self.assertEqual({x['task'] for x in tracker.why('07.01')['dependencies']}, {'G06.1', 'G06.2'})
+        self.assertEqual({x['task'] for x in tracker.status('07.01')['dependencies']}, {'G06.1', 'G06.2'})
 
     def test_completed_gate_rejects_explicit_unmet_prerequisite(self):
         self.catalogue(task('05.01', done=True),
@@ -245,7 +247,7 @@ class DependencyTests(CatalogueCase):
         self.assertIn('06.01', result.stderr)
         self.reopen('G05.1')
         self.assert_cli_ok('check')
-        self.assertEqual(self.tracker().why('G05.1')['blockers'],
+        self.assertEqual(self.tracker().status('G05.1')['blockers'],
                          [{'task': '06.01', 'kinds': ['requires']}])
 
     def test_optional_work_is_explicit_and_never_blocks_required_work(self):
@@ -263,18 +265,25 @@ class DependencyTests(CatalogueCase):
 
 
 class WorkflowTests(CatalogueCase):
-    def test_defaults_are_ten_forecast_units_and_five_commits(self):
+    def test_default_forecast_indefinite_wait_and_explicit_five_commits(self):
         self.catalogue(*(task(f'06.{i:02}') for i in range(1, 13)))
         result = self.assert_cli_ok('plan', '--json')
-        self.assertEqual(len(json.loads(result.stdout)['forecast']), 10)
+        self.assertEqual(len(json.loads(result.stdout)['data']['forecast']), 10)
         self.assert_cli_ok('defer', '06.01', '--reason', 'Waiting for related work to settle')
+        default = self.state()['deferrals']['06.01']
+        self.assertEqual(default['mode'], 'indefinite')
+        self.assertNotIn('for_commits', default)
+        self.assert_cli_ok('undefer', '06.01')
+        self.assert_cli_ok('defer', '06.01', '--reason', 'Wait for five actual commits',
+                           '--for-commits', '5')
         record = self.state()['deferrals']['06.01']
+        self.assertEqual(record['mode'], 'commits')
         self.assertEqual(record['for_commits'], 5)
         self.assertEqual(record['at_commit'], self.git('rev-parse', 'HEAD'))
 
     def test_commits_expire_without_sync_and_reads_preserve_record(self):
         self.catalogue(task('06.01'), task('06.02'))
-        mutate(self.root, 'defer', ident='06.01', reason='Finish the provider branch')
+        change_state(self.root, 'defer', ident='06.01', reason='Finish the provider branch', interval=5)
         record = self.state()['deferrals']['06.01'].copy()
         for number in range(4):
             self.commit(f'Unrelated change {number}')
@@ -293,16 +302,16 @@ class WorkflowTests(CatalogueCase):
 
     def test_completions_and_sync_do_not_age_deferrals_without_commits(self):
         self.catalogue(task('06.01'), *(task(f'05.{i:02}') for i in range(1, 5)), task('G05.1'))
-        mutate(self.root, 'defer', ident='06.01', reason='Finish the provider branch')
+        change_state(self.root, 'defer', ident='06.01', reason='Finish the provider branch', interval=5)
         head = self.git('rev-parse', 'HEAD')
         for ident in ['05.01', '05.02', '05.03', '05.04', 'G05.1']:
             self.complete(ident)
-            mutate(self.root, 'sync')
+            change_state(self.root, 'sync')
         self.reopen('05.01')
         self.reopen('G05.1')
-        mutate(self.root, 'sync')
+        change_state(self.root, 'sync')
         self.complete('05.01', 'G05.1')
-        mutate(self.root, 'sync')
+        change_state(self.root, 'sync')
         self.assertEqual(self.git('rev-parse', 'HEAD'), head)
         self.assertEqual(self.tracker().deferral('06.01')['remaining_commits'], 5)
         self.assertNotIn('completed_ids', self.state())
@@ -310,7 +319,7 @@ class WorkflowTests(CatalogueCase):
 
     def test_one_plan_uses_its_captured_commit_identity(self):
         self.catalogue(task('06.01'), task('06.02'))
-        mutate(self.root, 'defer', ident='06.01', reason='Wait for the next integration', interval=1)
+        change_state(self.root, 'defer', ident='06.01', reason='Wait for the next integration', interval=1)
         tracker = self.tracker()
         original_head = tracker.head
         self.commit('Commit while an earlier view exists')
@@ -323,15 +332,15 @@ class WorkflowTests(CatalogueCase):
     def test_expired_deferral_renews_only_explicitly_with_history(self):
         self.catalogue(task('06.01'), task('05.01'))
         first_head = self.git('rev-parse', 'HEAD')
-        mutate(self.root, 'defer', ident='06.01', reason='First rationale', interval=1)
+        change_state(self.root, 'defer', ident='06.01', reason='First rationale', interval=1)
         later_head = self.commit('Finish other work')
         before = self.state()['deferrals']['06.01'].copy()
         self.assertEqual(self.tracker().deferral('06.01')['state'], 'reconsider now')
         self.assertEqual(self.state()['deferrals']['06.01'], before)
-        mutate(self.root, 'defer', ident='06.01', reason='Updated reason after review', interval=3)
+        change_state(self.root, 'defer', ident='06.01', reason='Updated reason after review', interval=3)
         record = self.state()['deferrals']['06.01']
         self.assertEqual(record['at_commit'], later_head)
-        self.assertEqual(record['history'], [{'reason': 'First rationale', 'at_commit': first_head, 'for_commits': 1}])
+        self.assertEqual(record['history'], [{'mode': 'commits', 'reason': 'First rationale', 'at_commit': first_head, 'for_commits': 1}])
         self.assertEqual(self.tracker().deferral('06.01')['remaining_commits'], 3)
 
     def test_longer_interval_cli_and_explicit_undefer(self):
@@ -353,10 +362,10 @@ class WorkflowTests(CatalogueCase):
     def test_explicit_undefer_can_clean_completed_and_disabled_optional_records(self):
         self.optional_policy("13")
         self.catalogue(task('06.01'), task('13.01'))
-        mutate(self.root, 'defer', ident='06.01', reason='Reconsider after other work')
-        mutate(self.root, 'defer', ident='13.01', reason='Optional follow-up later', include_optional=True)
+        change_state(self.root, 'defer', ident='06.01', reason='Reconsider after other work', interval=5)
+        change_state(self.root, 'defer', ident='13.01', reason='Optional follow-up later', include_optional=True, interval=5)
         self.complete('06.01')
-        mutate(self.root, 'sync')
+        change_state(self.root, 'sync')
         self.assertEqual(set(self.state()['deferrals']), {'06.01', '13.01'})
         self.assert_cli_ok('undefer', '06.01')
         self.assert_cli_ok('undefer', '13.01')
@@ -364,7 +373,7 @@ class WorkflowTests(CatalogueCase):
 
     def test_forecast_never_assumes_task_completions_are_commits(self):
         self.catalogue(task('06.01', priority=0), task('05.01'), task('G05.1'))
-        mutate(self.root, 'defer', ident='06.01', reason='Let the provider gate finish', interval=2)
+        change_state(self.root, 'defer', ident='06.01', reason='Let the provider gate finish', interval=2)
         before = self.snapshot()
         plan = self.tracker().plan()
         self.assertEqual([r['tasks'] for r in plan['forecast']], [['05.01'], ['G05.1'], ['06.01']])
@@ -380,9 +389,9 @@ class WorkflowTests(CatalogueCase):
         self.catalogue(task('06.01', priority=0, requires=['06.04']), task('06.02', priority=1),
                        task('06.03', priority=2), task('06.04', priority=3),
                        task('06.05', requires=['06.01']))
-        mutate(self.root, 'defer', ident='06.01', reason='Reconsider earliest', interval=2)
-        mutate(self.root, 'defer', ident='06.02', reason='Reconsider later', interval=8)
-        mutate(self.root, 'defer', ident='06.04', reason='Dependency needs more time', interval=5)
+        change_state(self.root, 'defer', ident='06.01', reason='Reconsider earliest', interval=2)
+        change_state(self.root, 'defer', ident='06.02', reason='Reconsider later', interval=8)
+        change_state(self.root, 'defer', ident='06.04', reason='Dependency needs more time', interval=5)
         plan = self.tracker().plan(4)
         self.assertEqual([r['tasks'] for r in plan['forecast']],
                          [['06.03'], ['06.01'], ['06.04'], ['06.02']])
@@ -394,13 +403,13 @@ class WorkflowTests(CatalogueCase):
         self.assertEqual(plan['forecast'][2]['blockers'], [])
         self.assertNotIn(['06.05'], [r['tasks'] for r in self.tracker().plan(10)['forecast']])
         with self.assertRaisesRegex(TaskError, 'unmet prerequisites'):
-            mutate(self.root, 'select', ident='06.01', reason='Visibility does not bypass dependency')
+            change_state(self.root, 'select', ident='06.01', reason='Visibility does not bypass dependency')
         with self.assertRaisesRegex(TaskError, 'deferral'):
-            mutate(self.root, 'select', ident='06.04', reason='Visibility does not clear deferral')
+            change_state(self.root, 'select', ident='06.04', reason='Visibility does not clear deferral')
 
     def test_full_non_deferred_forecast_does_not_include_deferred_filler(self):
         self.catalogue(task('06.01'), task('06.02'), task('06.03'), task('06.04'))
-        mutate(self.root, 'defer', ident='06.01', reason='Other work is more important', interval=1)
+        change_state(self.root, 'defer', ident='06.01', reason='Other work is more important', interval=1)
         plan = self.tracker().plan(2)
         self.assertEqual([r['tasks'] for r in plan['forecast']], [['06.02'], ['06.03']])
         self.assertFalse(any(row['fallback'] for row in plan['forecast']))
@@ -409,16 +418,16 @@ class WorkflowTests(CatalogueCase):
     def test_joint_unit_filler_uses_latest_member_expiry(self):
         self.catalogue(task('06.01', unit='joint'), task('06.02', unit='joint'),
                        task('06.03'), task('06.04'))
-        mutate(self.root, 'defer', ident='06.01', reason='First member needs time', interval=1)
-        mutate(self.root, 'defer', ident='06.02', reason='Second member needs longer', interval=8)
-        mutate(self.root, 'defer', ident='06.03', reason='Independent work can resurface sooner', interval=5)
+        change_state(self.root, 'defer', ident='06.01', reason='First member needs time', interval=1)
+        change_state(self.root, 'defer', ident='06.02', reason='Second member needs longer', interval=8)
+        change_state(self.root, 'defer', ident='06.03', reason='Independent work can resurface sooner', interval=5)
         plan = self.tracker().plan()
         self.assertEqual([r['tasks'] for r in plan['forecast']], [['06.04'], ['06.03'], ['06.01', '06.02']])
         self.assertTrue(plan['forecast'][-1]['fallback'])
 
     def test_first_parent_merge_counts_once_and_amended_anchor_resurfaces(self):
         self.catalogue(task('06.01'), task('06.02'))
-        mutate(self.root, 'defer', ident='06.01', reason='Wait for more integrated work', interval=4)
+        change_state(self.root, 'defer', ident='06.01', reason='Wait for more integrated work', interval=4)
         self.git('checkout', '-q', '-b', 'side')
         for number in range(3):
             self.commit(f'Side branch change {number}')
@@ -427,7 +436,7 @@ class WorkflowTests(CatalogueCase):
         deferral = self.tracker().deferral('06.01')
         self.assertEqual(deferral['elapsed_commits'], 1)
         self.assertEqual(deferral['remaining_commits'], 3)
-        mutate(self.root, 'defer', ident='06.01', reason='Reconsidered after merge', interval=4)
+        change_state(self.root, 'defer', ident='06.01', reason='Reconsidered after merge', interval=4)
         record = self.state()['deferrals']['06.01'].copy()
         amended = self.commit('Rewrite merge message', amend=True)
         self.assertNotEqual(amended, record['at_commit'])
@@ -441,7 +450,7 @@ class WorkflowTests(CatalogueCase):
 
     def test_plan_next_ready_why_and_check_are_read_only(self):
         self.catalogue(task('06.01'), task('06.02'))
-        mutate(self.root, 'defer', ident='06.01', reason='Related change pending')
+        change_state(self.root, 'defer', ident='06.01', reason='Related change pending', interval=5)
         before = self.snapshot()
         for args in [('plan', '--json'), ('plan', '--id'), ('plan', '--ready'), ('status', '06.01'), ('check',)]:
             with self.subTest(args=args):
@@ -450,7 +459,7 @@ class WorkflowTests(CatalogueCase):
 
     def test_all_ready_deferred_is_reconsideration_not_completion(self):
         self.catalogue(task('06.01'), task('06.02', requires=['06.01']))
-        mutate(self.root, 'defer', ident='06.01', reason='Need to reassess priority')
+        change_state(self.root, 'defer', ident='06.01', reason='Need to reassess priority', interval=5)
         result = self.cli('plan', '--id')
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout.strip(), '06.01')
@@ -458,34 +467,34 @@ class WorkflowTests(CatalogueCase):
         self.assertTrue(result.stderr.strip())
         machine_result = self.cli('plan', '--id', '--json')
         self.assertEqual(machine_result.returncode, 0)
-        machine_plan = json.loads(machine_result.stdout)
+        machine_plan = json.loads(machine_result.stdout)['data']
         self.assertEqual([row['tasks'] for row in machine_plan['forecast']], [['06.01']])
         self.assertTrue(machine_plan['forecast'][0]['fallback'])
         self.assertEqual(machine_plan['pending_tasks'], 2)
-        plan = json.loads(self.assert_cli_ok('plan', '--json').stdout)
+        plan = json.loads(self.assert_cli_ok('plan', '--json').stdout)['data']
         self.assertEqual([row['tasks'] for row in plan['forecast']], [['06.01']])
         self.assertTrue(plan['forecast'][0]['fallback'])
         self.assertFalse(plan['forecast'][0]['ready_now'])
         self.assertEqual(plan['pending_tasks'], 2)
         with self.assertRaisesRegex(TaskError, 'deferral'):
-            mutate(self.root, 'select', ident='06.01')
-        mutate(self.root, 'undefer', ident='06.01')
+            change_state(self.root, 'select', ident='06.01')
+        change_state(self.root, 'undefer', ident='06.01')
         self.assertEqual(self.assert_cli_ok('plan', '--id').stdout.strip(), '06.01')
 
     def test_selection_override_reason_dependencies_and_retry_history(self):
         self.catalogue(task('06.01'), task('06.02'), task('06.03', after=['06.01']))
         with self.assertRaisesRegex(TaskError, 'requires a brief reason'):
-            mutate(self.root, 'select', ident='06.02')
+            change_state(self.root, 'select', ident='06.02')
         with self.assertRaisesRegex(TaskError, 'unmet prerequisites'):
-            mutate(self.root, 'select', ident='06.03', reason='Preference cannot override a dependency')
-        mutate(self.root, 'select', ident='06.02', reason='Shares the active implementation interface')
+            change_state(self.root, 'select', ident='06.03', reason='Preference cannot override a dependency')
+        change_state(self.root, 'select', ident='06.02', reason='Shares the active implementation interface')
         self.assertEqual(self.tracker().plan()['current']['task'], '06.02')
         self.assertEqual(self.state()['current']['at_commit'], self.git('rev-parse', 'HEAD'))
         self.assertEqual(self.tracker().plan()['forecast'][0]['tasks'], ['06.02'])
-        mutate(self.root, 'select', ident='06.02', reason='Shares the active implementation interface')
+        change_state(self.root, 'select', ident='06.02', reason='Shares the active implementation interface')
         self.assertEqual(len(self.state()['selections']), 1)
         self.complete('06.02')
-        mutate(self.root, 'sync')
+        change_state(self.root, 'sync')
         self.assertIsNone(self.state()['current'])
         self.assertEqual(self.assert_cli_ok('plan', '--id').stdout.strip(), '06.01')
 
@@ -497,11 +506,11 @@ class WorkflowTests(CatalogueCase):
         plan = self.tracker().plan()
         self.assertIsNone(plan['current'])
         self.assertEqual(plan['forecast'][0]['tasks'], ['06.01'])
-        mutate(self.root, 'select', ident='06.01')
+        change_state(self.root, 'select', ident='06.01')
         self.assertEqual(self.tracker().active()['task'], '06.01')
-        mutate(self.root, 'defer', ident='06.02', reason='Independent work')
-        mutate(self.root, 'clear-current')
-        mutate(self.root, 'sync')
+        change_state(self.root, 'defer', ident='06.02', reason='Independent work', interval=5)
+        change_state(self.root, 'select', clear=True)
+        change_state(self.root, 'sync')
         self.assertEqual(checkpoint.read_bytes(), before)
 
     def test_unknown_foreign_checkpoint_is_ignored_without_silent_reselection(self):
@@ -510,7 +519,7 @@ class WorkflowTests(CatalogueCase):
             json.dumps({'phase': 'initial', 'current_task_id': '06.99'}))
         before = self.snapshot()
         result = self.assert_cli_ok('plan', '--json')
-        self.assertIsNone(json.loads(result.stdout)['current'])
+        self.assertIsNone(json.loads(result.stdout)['data']['current'])
         self.assertEqual(self.snapshot(), before)
 
     def test_foreign_checkpoint_contents_cannot_opt_in_to_task_ownership(self):
@@ -526,7 +535,7 @@ class WorkflowTests(CatalogueCase):
                 path.write_text(json.dumps(value))
                 before = self.snapshot()
                 result = self.assert_cli_ok('plan', '--json')
-                self.assertIsNone(json.loads(result.stdout)['current'])
+                self.assertIsNone(json.loads(result.stdout)['data']['current'])
                 self.assertEqual(self.snapshot(), before)
 
     def test_compare_detects_title_only_changes_and_preserves_inputs(self):
@@ -547,9 +556,9 @@ class WorkflowTests(CatalogueCase):
     def test_generated_view_removes_completed_entries_keeps_canonical_definition(self):
         self.optional_policy("13")
         self.catalogue(task('06.01'), task('06.02'), task('13.01'))
-        mutate(self.root, 'sync')
+        change_state(self.root, 'sync')
         self.complete('06.01')
-        mutate(self.root, 'sync')
+        change_state(self.root, 'sync')
         view = (self.root / 'TODO.md').read_text()
         self.assertNotIn('TASKS.md#todo-06-01', view)
         self.assertIn('TASKS.md#todo-06-02', view)
@@ -591,6 +600,8 @@ class PersistenceTests(CatalogueCase):
     def test_init_initializes_once_and_concurrent_deferrals_do_not_lose_updates(self):
         self.catalogue(*(task(f'06.{i:02}') for i in range(1, 9)), initialize=False)
         self.assert_cli_ok('init')
+        observed_schema = self.state()['schema']
+        self.assertEqual(observed_schema, 2)
         processes = [subprocess.Popen(
             [sys.executable, *CLI, '--root', str(self.root), 'defer', f'06.{i:02}',
              '--reason', f'Review independent prerequisite {i}'],
@@ -618,11 +629,17 @@ class PersistenceTests(CatalogueCase):
                 self.fail('concurrent state updates timed out; unfinished PID:wait-channel ' + ', '.join(waiting))
             # A reader must always see complete JSON, even while writers publish.
             state = json.loads((self.root / 'task-state.json').read_text())
-            self.assertEqual(state['schema'], 2)
+            # The first explicit wait upgrades schema 2 to tagged-wait schema 6.
+            # Every concurrent observation must be valid and never downgrade.
+            self.assertIn(state['schema'], (2, 6))
+            self.assertGreaterEqual(state['schema'], observed_schema)
+            observed_schema = state['schema']
+            self.tracker(state=state)
             time.sleep(0.005)
         for process in processes:
             stdout, stderr = process.communicate(timeout=1)
             self.assertEqual(process.returncode, 0, stderr or stdout)
+        self.assertEqual(self.state()['schema'], 6)
         self.assertEqual(set(self.state()['deferrals']), {f'06.{i:02}' for i in range(1, 9)})
         self.assertNotIn('completed_ids', self.state())
         self.assert_cli_ok('check', '--generated')
@@ -643,9 +660,9 @@ class TaskContextTests(CatalogueCase):
             '  1. Follow [the editing contract](doc/editing.md#dispatch) and '
             '[the provider contract](doc/provider.md).', 1)
         path.write_text(contents)
-        mutate(self.root, 'defer', ident='06.02', reason='Finish the provider first')
+        change_state(self.root, 'defer', ident='06.02', reason='Finish the provider first', interval=5)
         before = self.snapshot()
-        shown = self.tracker().show('06.01')
+        shown = self.tracker().status('06.01', context=True)
         self.assertEqual(shown['task'], '06.01')
         self.assertEqual(shown['head'], self.git('rev-parse', 'HEAD'))
         self.assertEqual(shown['unit'], 'unit:editor')
@@ -657,7 +674,7 @@ class TaskContextTests(CatalogueCase):
         self.assertIn('Prerequisites:', json.dumps(shown['group_context']))
         self.assertIn({'label': 'the editing contract', 'target': 'doc/editing.md#dispatch'}, shown['documents'])
         self.assertIn({'label': 'the provider contract', 'target': 'doc/provider.md'}, shown['documents'])
-        machine = json.loads(self.assert_cli_ok('status', '--context', '06.01', '--json').stdout)
+        machine = json.loads(self.assert_cli_ok('status', '--context', '06.01', '--json').stdout)['data']
         self.assertEqual(machine, shown)
         human = self.assert_cli_ok('status', '--context', '06.01').stdout
         for detail in ['06.01', '06.02', '05.01', 'doc/editing.md#dispatch', 'Prerequisites:']:
@@ -668,9 +685,9 @@ class TaskContextTests(CatalogueCase):
         self.optional_policy("13")
         self.catalogue(task('06.01', done=True), task('13.01'))
         before = self.snapshot()
-        optional = json.loads(self.assert_cli_ok('status', '--context', '13.01', '--json').stdout)
+        optional = json.loads(self.assert_cli_ok('status', '--context', '13.01', '--json').stdout)['data']
         self.assertFalse(optional['members'][0]['enabled'])
-        completed = json.loads(self.assert_cli_ok('status', '--context', '06.01', '--json').stdout)
+        completed = json.loads(self.assert_cli_ok('status', '--context', '06.01', '--json').stdout)['data']
         self.assertTrue(completed['members'][0]['complete'])
         result = self.cli('status', '--context', '06.99')
         self.assertEqual(result.returncode, 2)
@@ -691,13 +708,13 @@ class CompletionTests(CatalogueCase):
     def test_complete_preserves_catalogue_bytes_records_evidence_and_refreshes_view(self):
         self.catalogue(task('06.01'), task('06.02'))
         evidence = self.evidence('- `focused-check` passed; output was café.\n')
-        mutate(self.root, 'defer', ident='06.02', reason='Independent work needs review')
-        mutate(self.root, 'select', ident='06.01')
+        change_state(self.root, 'defer', ident='06.02', reason='Independent work needs review', interval=5)
+        change_state(self.root, 'select', ident='06.01')
         catalogue = self.root / 'TASKS.md'
         catalogue.write_bytes(catalogue.read_bytes().replace(b'\n', b'\r\n'))
         before = catalogue.read_bytes()
         record = self.state()['deferrals'].copy()
-        updated = complete_task(self.root, '06.01', evidence)
+        updated = done_task(self.root, '06.01', message_file=evidence)
         self.assertIsInstance(updated, Tracker)
         self.assertEqual((self.root / 'TASKS.md').read_bytes(),
                          before.replace(b'- [ ] **06.01', b'- [x] **06.01', 1))
@@ -752,19 +769,19 @@ class CompletionTests(CatalogueCase):
         for ident in ['06.01', '06.02', 'G06.1', 'G06.2']:
             before = self.workflow_bytes()
             with self.assertRaisesRegex(TaskError, 'unmet prerequisites'):
-                complete_task(self.root, ident, evidence)
+                done_task(self.root, ident, message_file=evidence)
             self.assertEqual(self.workflow_bytes(), before)
-        complete_task(self.root, '05.01', evidence)
-        complete_task(self.root, '06.01', evidence)
+        done_task(self.root, '05.01', message_file=evidence)
+        done_task(self.root, '06.01', message_file=evidence)
         self.assertTrue(self.tracker().tasks['06.01'].done)
         self.assertFalse(self.tracker().tasks['06.02'].done)
         with self.assertRaisesRegex(TaskError, 'unmet prerequisites'):
-            complete_task(self.root, 'G06.1', evidence)
-        complete_task(self.root, '06.02', evidence)
+            done_task(self.root, 'G06.1', message_file=evidence)
+        done_task(self.root, '06.02', message_file=evidence)
         with self.assertRaisesRegex(TaskError, 'unmet prerequisites'):
-            complete_task(self.root, 'G06.2', evidence)
-        complete_task(self.root, 'G06.1', evidence)
-        complete_task(self.root, 'G06.2', evidence)
+            done_task(self.root, 'G06.2', message_file=evidence)
+        done_task(self.root, 'G06.1', message_file=evidence)
+        done_task(self.root, 'G06.2', message_file=evidence)
         self.assert_cli_ok('check', '--generated')
 
     def test_complete_preserves_existing_evidence_retries_once_and_appends_reopened_evidence(self):
@@ -775,28 +792,28 @@ class CompletionTests(CatalogueCase):
                     'Earlier implementation evidence is retained verbatim.\n')
         (self.root / 'DONE.md').write_text(existing)
         first = self.evidence('- First repaired behavior passed its reproducer.\n')
-        complete_task(self.root, '06.01', first)
+        done_task(self.root, '06.01', message_file=first)
         once = (self.root / 'DONE.md').read_text()
         self.assertTrue(once.startswith(existing))
         self.assertEqual(once.count(first.read_text().strip()), 1)
         self.assertEqual(once.count('<a id="todo-06-01"></a>'), 1)
         self.assertEqual(once.count('## 06.01 —'), 1)
-        complete_task(self.root, '06.01', first)
+        done_task(self.root, '06.01', message_file=first)
         self.assertEqual((self.root / 'DONE.md').read_text(), once)
         other = self.evidence('- Additional repair passed after task reopening.\n', 'other.md')
         before = self.workflow_bytes()
         with self.assertRaises(TaskError):
-            complete_task(self.root, '06.01', other)
+            done_task(self.root, '06.01', message_file=other)
         self.assertEqual(self.workflow_bytes(), before)
         self.reopen('06.01')
-        complete_task(self.root, '06.01', other)
+        done_task(self.root, '06.01', message_file=other)
         done = (self.root / 'DONE.md').read_text()
         self.assertTrue(done.startswith(once))
         self.assertEqual(done.count(first.read_text().strip()), 1)
         self.assertEqual(done.count(other.read_text().strip()), 1)
         self.assertEqual(done.count('<a id="todo-06-01"></a>'), 1)
         self.assertEqual(done.count('## 06.01 —'), 1)
-        complete_task(self.root, '06.01', other)
+        done_task(self.root, '06.01', message_file=other)
         self.assertEqual((self.root / 'DONE.md').read_text(), done)
 
     def test_complete_appends_inside_existing_section_without_changing_other_evidence(self):
@@ -810,34 +827,34 @@ class CompletionTests(CatalogueCase):
                  'Other task evidence must remain exactly where it was.\n')
         (self.root / 'DONE.md').write_text(earlier + later)
         evidence = self.evidence('- Newly repaired first-task behavior.\n')
-        complete_task(self.root, '06.01', evidence)
+        done_task(self.root, '06.01', message_file=evidence)
         done = (self.root / 'DONE.md').read_text()
         self.assertTrue(done.startswith(earlier))
         self.assertTrue(done.endswith(later))
         self.assertLess(done.index(evidence.read_text().strip()), done.index('<a id="todo-06-02"></a>'))
-        complete_task(self.root, '06.01', evidence)
+        done_task(self.root, '06.01', message_file=evidence)
         self.assertEqual((self.root / 'DONE.md').read_text(), done)
 
     def test_completion_retry_rejects_changed_record_without_falsely_certifying_evidence(self):
         self.catalogue(task('06.01'))
         evidence = self.evidence('- Original check actually passed.\n')
-        complete_task(self.root, '06.01', evidence)
+        done_task(self.root, '06.01', message_file=evidence)
         path = self.root / 'DONE.md'
         path.write_text(path.read_text().replace('Original check actually passed.',
                                                 'A different check was not run.'))
         before = self.workflow_bytes()
         with self.assertRaisesRegex(TaskError, 'altered'):
-            complete_task(self.root, '06.01', evidence)
+            done_task(self.root, '06.01', message_file=evidence)
         self.assertEqual(self.workflow_bytes(), before)
 
     def test_complete_keeps_completed_task_deferral_and_other_selection(self):
         self.catalogue(task('06.01'), task('06.02'))
-        mutate(self.root, 'defer', ident='06.01', reason='Retain this historical rationale')
+        change_state(self.root, 'defer', ident='06.01', reason='Retain this historical rationale', interval=5)
         for number in range(5):
             self.commit(f'Allow deferred work to resurface {number}')
-        mutate(self.root, 'select', ident='06.02', reason='Independent work is also in progress')
+        change_state(self.root, 'select', ident='06.02', reason='Independent work is also in progress')
         state = self.state()
-        complete_task(self.root, '06.01', self.evidence())
+        done_task(self.root, '06.01', message_file=self.evidence())
         self.assertEqual(self.state()['current'], state['current'])
         self.assertEqual(self.state()['deferrals'], state['deferrals'])
         self.assertEqual(self.state()['selections'], state['selections'])
@@ -850,38 +867,56 @@ class CompletionTests(CatalogueCase):
         before = checkpoint.read_bytes()
         for ident in ['06.03', '06.02', '06.01']:
             with self.subTest(ident=ident):
-                complete_task(self.root, ident, evidence)
+                done_task(self.root, ident, message_file=evidence)
                 self.assertEqual(checkpoint.read_bytes(), before)
         self.assertTrue(all(t.done for t in self.tracker().tasks.values()))
 
     def test_interrupted_completion_is_evidence_first_and_same_file_retry_converges(self):
-        for boundary in ['DONE.md', 'TASKS.md', 'task-state.json', 'TODO.md']:
+        # Completion now publishes intent before journal/catalogue, then commits
+        # the state and finally TODO. Exercise BOTH state writes independently.
+        boundaries = [('intent', 'task-state.json', 1), ('journal', 'DONE.md', 1),
+                      ('catalogue', 'TASKS.md', 1), ('commit-state', 'task-state.json', 2),
+                      ('view', 'TODO.md', 1)]
+        for boundary, target, occurrence in boundaries:
             with self.subTest(boundary=boundary):
                 self.catalogue(task('06.01'), task('06.02'))
-                # Reset only fixture outputs from the previous subcase.
-                for name in ['DONE.md', 'TODO.md']:
-                    (self.root / name).unlink(missing_ok=True)
-                mutate(self.root, 'select', ident='06.01')
+                (self.root / 'TODO.md').unlink(missing_ok=True)
+                change_state(self.root, 'select', ident='06.01')
                 evidence = self.evidence(f'- Verified interruption recovery at {boundary}.\n')
                 before = self.workflow_bytes()
+                writes = []
+
                 def publish(path, text):
-                    if path.name == boundary:
+                    writes.append(path.name)
+                    if path.name == target and writes.count(target) == occurrence:
                         raise OSError(f'injected {boundary} publication failure')
                     atomic_write(path, text)
+
                 with mock.patch('queuetie.operations.atomic_write', side_effect=publish):
-                    with self.assertRaises((OSError, TaskError)):
-                        complete_task(self.root, '06.01', evidence)
-                if boundary in ['DONE.md', 'TASKS.md']:
-                    self.assertEqual((self.root / 'TASKS.md').read_bytes(), before['TASKS.md'])
-                else:
-                    self.assertTrue(self.tracker().tasks['06.01'].done)
-                if boundary == 'DONE.md':
+                    with self.assertRaisesRegex((OSError, TaskError), f'injected {boundary}'):
+                        done_task(self.root, '06.01', message_file=evidence)
+                self.assertEqual(writes.count(target), occurrence)
+                if boundary == 'intent':
                     self.assertEqual(self.workflow_bytes(), before)
                 else:
+                    pending = self.state()['pending_completion']
+                    self.assertEqual(pending is not None, boundary != 'view')
+                    if pending is not None:
+                        self.assertEqual(pending['task'], '06.01')
+                        self.assertEqual(pending['payload'], evidence.read_text())
+                if boundary in ('intent', 'journal', 'catalogue'):
+                    self.assertEqual((self.root / 'TASKS.md').read_bytes(), before['TASKS.md'])
+                else:
+                    self.assertTrue(read_tasks(self.root / 'TASKS.md')['06.01'].done)
+                if boundary in ('intent', 'journal'):
+                    self.assertEqual((self.root / 'DONE.md').read_bytes(), before['DONE.md'])
+                else:
                     self.assertEqual((self.root / 'DONE.md').read_text().count(evidence.read_text().strip()), 1)
-                complete_task(self.root, '06.01', evidence)
+                done_task(self.root, '06.01', message_file=evidence)
                 self.assertTrue(self.tracker().tasks['06.01'].done)
                 self.assertIsNone(self.state()['current'])
+                self.assertIsNone(self.state()['pending_completion'])
+                self.assertEqual(len(self.state()['completions']['06.01']), 1)
                 self.assertEqual((self.root / 'DONE.md').read_text().count(evidence.read_text().strip()), 1)
                 self.assert_cli_ok('check', '--generated')
 

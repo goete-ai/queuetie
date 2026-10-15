@@ -2236,7 +2236,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-23-02"></a>
 
-- [ ] **23.02 — Run all inherited and new runnable regressions and acceptance scenarios**
+- [x] **23.02 — Run all inherited and new runnable regressions and acceptance scenarios**
 
 <!-- task: {"requires": ["23.01"], "after": [], "priority": 100, "unit": null} -->
 
