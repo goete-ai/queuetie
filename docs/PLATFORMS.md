@@ -32,6 +32,13 @@ source copy in a path containing spaces. All `bash` lookups, including child
 PATH entry. `/bin/bash` exercises the system shell rather than accidentally
 substituting a newer shell installed elsewhere.
 
+For the enlarged integrated suite, `--workers 2` through `--workers 8` reuses the
+maintained `run_qualification.py` fresh per-module recorder. The default remains
+one sequential process. Both modes discover the same complete `test*.py` suite;
+parallel mode is not a test filter and never resumes or merges old results.
+Choose a sufficient `--timeout` hang guard for the complete campaign. The bounded
+matrix and workflow are unchanged; configured jobs are still not execution evidence.
+
 ## Prerequisites and evidence
 
 Python must supply `venv`, `ensurepip`, and `fcntl`. The complete suite also needs
@@ -42,11 +49,28 @@ fixtures disable package-index access, so ordinary runtime use remains offline.
 Missing prerequisites are **setup errors**, not platform skips.
 
 `result.json` records actual OS/kernel, architecture, Python and executable,
-selected Bash path/version, Git, build dependencies, start/end, source identity,
+selected Bash path/version, Git, build dependencies, real/effective user IDs,
+start/end, source identity,
 subprocess exit, log hash, and source preservation. `inputs.json` records exact
 source/test/documentation/configuration bytes and modes. `unittest.json` records
 discovered/executed counts and individual failure/error/skip/expected-failure
-outcomes. `unittest.log` retains the human-readable execution.
+outcomes. `unittest.log` retains the human-readable execution. Each passing
+case must have one unique nonblank test ID; missing, duplicated, malformed or
+non-passing case records cannot be hidden behind zero failure counts. The child
+suite's exact Python version/executable, OS, machine and platform must match the
+preflight identity (`suite_identity_matches`), not merely the requested row label.
+
+In parallel mode, `unittest.log` records module progress, `modules/` retains the
+frozen discovery plan plus each module's exact argv/process report, individual
+cases and log, and `unittest.json` preserves the complete `modules/report.json`
+aggregate. In addition to all ordinary row checks, module receipts must cover
+exactly the executed case modules without duplicates, all exit successfully, and
+confirm exact case accounting and unchanged source. No partial aggregate or
+missing process receipt is a pass. The selected Bash PATH applies in every module. Under the platform runner,
+modules inherit its dedicated process group and whole-row timeout, rather than
+creating new sessions that would survive row cancellation. The report binds each
+module receipt's group to the actual supervisor PID (`supervision_matches`).
+Standalone `run_qualification.py` retains independently timed module groups.
 
 A release row passes only after nonempty complete discovery, successful execution,
 zero failures, errors, skips, expected failures or unexpected successes, and
@@ -79,7 +103,7 @@ These external service choices were checked on September 16, 2026; actual job
 logs must record the resolved action revisions. The local runner needs none of
 these services.
 
-## This delivery's limitations
+## Historical platform evidence
 
 The 0.16.0 review and test environment is Linux x86-64, Python 3.13.5 and
 Bash 5.2.37. No Python 3.11 binary is installed here; the earlier failed download
@@ -90,3 +114,13 @@ matrix cannot establish those platform results.
 Task 07.01 and final release gate G07.1 remain open. The new required hardening
 gate G08.1 is also an explicit prerequisite of G07.1. Real runtime reports, not
 syntax parsing, Linux measurements or configured CI jobs, must close 07.01.
+
+## Model/provider feature qualification (23.03)
+
+The old 0.16.0 observations above remain historical. They cannot qualify the
+current model/provider implementation, even on a similarly named host. Use the
+same maintained runner against the current source and inspect every case outcome;
+the [model platform guide](MODEL-PLATFORM-QUALIFICATION.md) identifies the required
+runtime/process, file/trust and real installed-package checks. It also explains
+which external rows remain pending and how to collect their actual evidence.
+Task 23.03 does not close 07.01/G07.1 or the later exact-artifact/release gates.

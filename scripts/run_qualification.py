@@ -43,11 +43,14 @@ def run_module(root, directory, module):
     report = run_suite(suite)
     report['module'] = module
     report['uid'] = os.getuid() if hasattr(os, 'getuid') else None
+    report['process_group'] = os.getpgrp()
     save_json(path, report)
     return 0 if report['complete'] else 1
 
 
-def qualify(root, directory, *, workers=2, timeout=1200):
+def qualify(root, directory, *, workers=2, timeout=1200, platform_supervised=False):
+    if platform_supervised and os.getpgrp() != os.getpid():
+        raise ValueError('platform supervision requires a dedicated owning process group')
     root, directory = Path(root).resolve(), Path(directory).resolve()
     if directory == root or root in directory.parents and directory.relative_to(root).parts[0] not in {'verification', 'build'}:
         raise ValueError('in-tree results belong under verification/ or build/')
@@ -73,14 +76,18 @@ def qualify(root, directory, *, workers=2, timeout=1200):
     def execute(module):
         receipt = run_process([sys.executable, '-B', root / 'scripts/run_qualification.py',
                                '--root', root, '--output', directory, '--module', module],
-                              cwd=root, env=environment, log=directory / (module + '.log'), timeout=timeout)
+                              cwd=root, env=environment, log=directory / (module + '.log'),
+                              timeout=None if platform_supervised else timeout,
+                              supervised=platform_supervised)
         receipt.update(module=module, report=module + '.json',
                        report_present=(directory / (module + '.json')).is_file())
         save_json(directory / (module + '-process.json'), receipt)
         return receipt
 
     # The parent is not a detached service: it blocks until all workers exit.
-    # Each worker bounds its whole subprocess group, including installed tools.
+    # Standalone workers bound their own groups. Under verify_platform they
+    # instead share the outer supervisor's group so whole-row cancellation also
+    # terminates modules and their non-detached children, not just this recorder.
     with ThreadPoolExecutor(max_workers=workers) as executor:
         futures = {executor.submit(execute, name): name for name in modules}
         for future in as_completed(futures):
@@ -111,13 +118,15 @@ def qualify(root, directory, *, workers=2, timeout=1200):
               and all(counts[key] == 0 for key in count_keys[2:])
               and all(case.get('outcome') == 'passed' for case in cases))
     report = dict(schema_version=1, passed=passed, complete=passed, interrupted=False,
+                  pattern='test*.py',
                   source_unchanged=unchanged, exact_case_accounting=exact, counts=counts,
                   cases=cases, runs=[receipts[module] for module in modules], issues=issues,
                   python=platform.python_version(), system=platform.system(), machine=platform.machine(),
                   platform=platform.platform(), executable=sys.executable,
                   uid=os.getuid() if hasattr(os, 'getuid') else None,
                   started_at=stamp, finished_at=now(), seconds=time.monotonic() - started,
-                  workers=workers, module_timeout=timeout)
+                  workers=workers, module_timeout=None if platform_supervised else timeout,
+                  platform_supervised=platform_supervised, process_group=os.getpgrp())
     save_json(directory / 'report.json', report)
     return report
 
@@ -129,11 +138,13 @@ def main(argv=None):
     parser.add_argument('--workers', type=int, default=2)
     parser.add_argument('--timeout', type=int, default=1200, help='seconds per module process group')
     parser.add_argument('--module', help=argparse.SUPPRESS)
+    parser.add_argument('--platform-supervised', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     try:
         if args.module:
             return run_module(args.root.resolve(), args.output.resolve(), args.module)
-        result = qualify(args.root, args.output, workers=args.workers, timeout=args.timeout)
+        result = qualify(args.root, args.output, workers=args.workers, timeout=args.timeout,
+                         platform_supervised=args.platform_supervised)
         print(json.dumps({key: result[key] for key in ('passed', 'counts', 'seconds', 'issues')}, indent=2))
         return 0 if result['passed'] else 1
     except (OSError, ValueError) as error:

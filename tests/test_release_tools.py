@@ -95,6 +95,40 @@ class OutcomeTests(unittest.TestCase):
                       {'counts': {**good['counts'], 'discovered': True}}):
             self.assertFalse(platform_runner.suite_passed({**good, **patch}))
 
+    def test_case_receipts_cannot_be_omitted_duplicated_or_contradict_counts(self):
+        good = self.sample(lambda test: None)
+        for cases in (None, {}, [], [None], [True], ['passed'],
+                      [{'id': '', 'outcome': 'passed'}],
+                      [{'id': [], 'outcome': 'passed'}],
+                      [{'id': 'test.example', 'outcome': 'skipped'}],
+                      [{'id': 'test.example', 'outcome': 'failed'}],
+                      [{'id': 'test.example', 'outcome': 'error'}],
+                      [{'id': 'test.example', 'outcome': 'expected_failure'}],
+                      [{'id': 'test.example', 'outcome': 'unexpected_success'}],
+                      [{'id': 'test.example', 'outcome': True}],
+                      [{**good['cases'][0]}, {**good['cases'][0]}]):
+            with self.subTest(cases=cases):
+                self.assertFalse(platform_runner.suite_passed({**good, 'cases': cases}))
+        duplicate = {**good, 'cases': [good['cases'][0], good['cases'][0]],
+                     'counts': {**good['counts'], 'tests': 2, 'discovered': 2}}
+        self.assertFalse(platform_runner.suite_passed(duplicate))
+        self.assertFalse(platform_runner.suite_passed({**good, 'interrupted': True}))
+        self.assertFalse(platform_runner.suite_passed({**good, 'interrupted': 'false'}))
+
+    def test_suite_runtime_identity_cannot_be_inherited_from_another_row(self):
+        identity = dict(python='3.13.5', executable='/chosen/python',
+                        system='Linux', machine='x86_64', platform='Linux-test')
+        self.assertTrue(platform_runner.suite_identity_matches(dict(identity), identity))
+        for key in identity:
+            with self.subTest(key=key):
+                self.assertFalse(platform_runner.suite_identity_matches({**identity, key: 'other'}, identity))
+                self.assertFalse(platform_runner.suite_identity_matches({**identity, key: None}, identity))
+                self.assertFalse(platform_runner.suite_identity_matches({}, {key: None}))
+        for value in (None, [], True, 'report'):
+            self.assertFalse(platform_runner.suite_identity_matches(value, identity))
+            self.assertFalse(platform_runner.suite_identity_matches(identity, value))
+        self.assertFalse(platform_runner.suite_identity_matches({}, {}))
+
     def test_importing_runner_does_not_discover_or_execute_tests(self):
         with mock.patch.object(unittest.defaultTestLoader, 'discover', side_effect=AssertionError('recursive discovery')):
             spec.loader.exec_module(importlib.util.module_from_spec(spec))
@@ -179,6 +213,232 @@ class PlatformRunnerTests(unittest.TestCase):
             self.assertEqual(result['outcome'], 'interrupted')
             self.assertEqual(result['exit_code'], 130)
             kill.assert_called_once()
+
+    def real_row(self, *, mutate_report='', skip=False, workers=1, fail=False):
+        """Execute a tiny isolated harness fixture, never label it product evidence."""
+        temporary = tempfile.TemporaryDirectory(prefix='platform harness fixture ')
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name) / 'fixture source'
+        (root / 'scripts').mkdir(parents=True)
+        (root / 'tests').mkdir()
+        text = (ROOT / 'scripts/test.py').read_text()
+        if mutate_report:
+            text = text.replace("        report['pattern'] = args.pattern",
+                                "        report['pattern'] = args.pattern\n        " + mutate_report)
+        (root / 'scripts/test.py').write_text(text)
+        (root / 'tests/test_example.py').write_text(
+            'import unittest\nclass Example(unittest.TestCase):\n'
+            + ("    @unittest.skip('fixture prerequisite unavailable')\n" if skip else '')
+            + '    def test_example(self):\n        self.assertEqual(2 + 2, 4)\n')
+        if fail:
+            (root / 'tests/test_example.py').write_text(
+                'import unittest\nclass Example(unittest.TestCase):\n'
+                '    def test_example(self):\n        self.fail("fixture failure")\n')
+        if workers > 1:
+            for name in ('run_qualification.py', 'release_support.py', 'check_planning_foundations.py'):
+                (root / 'scripts' / name).write_bytes((ROOT / 'scripts' / name).read_bytes())
+            (root / 'tests/test_second.py').write_bytes((root / 'tests/test_example.py').read_bytes())
+        before = support.manifest(root)
+        output = Path(temporary.name) / 'evidence'
+        report = platform_runner.verify(output, root=root, timeout=30, workers=workers)
+        self.assertEqual(before, support.manifest(root))
+        self.assertEqual(report, json.loads((output / 'result.json').read_text()))
+        self.assertEqual(report['suite_report_sha256'], support.digest((output / 'unittest.json').read_bytes()))
+        self.assertEqual(report['execution']['log_sha256'], support.digest((output / 'unittest.log').read_bytes()))
+        self.assertEqual(report['execution']['exit_code'], 1 if fail or skip and workers > 1 else 0)
+        self.assertEqual(report['execution']['outcome'], 'exited')
+        self.assertTrue(report['source_inputs_unchanged'])
+        self.assertTrue(report['copied_inputs_unchanged'])
+        return report
+
+    def test_real_fixture_row_requires_matching_runtime_and_complete_case_receipts(self):
+        report = self.real_row()
+        self.assertTrue(report['passed'])
+        self.assertEqual(report['status'], 'passed')
+        self.assertTrue(report['suite_identity_matches'])
+        self.assertEqual(report['environment']['uid'], os.getuid())
+        self.assertEqual(report['environment']['euid'], os.geteuid())
+        self.assertEqual(report['suite']['counts']['tests'], 1)
+        self.assertEqual(report['suite']['cases'],
+                         [{'id': 'test_example.Example.test_example', 'outcome': 'passed'}])
+
+    def test_real_fixture_row_rejects_another_runtime_despite_successful_exit(self):
+        report = self.real_row(mutate_report="report['python'] = '0.0.0'")
+        self.assertFalse(report['passed'])
+        self.assertEqual(report['status'], 'failed')
+        self.assertFalse(report['suite_identity_matches'])
+        self.assertTrue(platform_runner.suite_passed(report['suite']))
+
+    def test_real_fixture_row_rejects_truncated_cases_despite_successful_counts(self):
+        report = self.real_row(mutate_report="report['cases'] = []")
+        self.assertFalse(report['passed'])
+        self.assertEqual(report['status'], 'failed')
+        self.assertTrue(report['suite_identity_matches'])
+        self.assertEqual(report['suite']['counts']['tests'], 1)
+        self.assertTrue(report['suite']['passed'])
+
+    def test_real_fixture_row_preserves_skip_without_claiming_a_platform_pass(self):
+        report = self.real_row(skip=True)
+        self.assertFalse(report['passed'])
+        self.assertEqual(report['status'], 'failed')
+        self.assertTrue(report['suite_identity_matches'])
+        self.assertEqual(report['suite']['counts']['skipped'], 1)
+        self.assertEqual(report['suite']['cases'][0]['detail'], 'fixture prerequisite unavailable')
+
+    def test_parallel_fixture_row_keeps_exact_cases_runtime_and_module_receipts(self):
+        report = self.real_row(workers=2)
+        self.assertTrue(report['passed'])
+        self.assertTrue(report['suite_identity_matches'])
+        self.assertEqual(report['workers'], 2)
+        self.assertTrue(report['supervision_matches'])
+        suite = report['suite']
+        self.assertEqual(suite['process_group'], report['execution']['pid'])
+        self.assertTrue(suite['platform_supervised'])
+        self.assertEqual(suite['workers'], 2)
+        self.assertTrue(suite['exact_case_accounting'])
+        self.assertTrue(suite['source_unchanged'])
+        self.assertEqual(suite['counts']['tests'], 2)
+        self.assertEqual({case['id'] for case in suite['cases']},
+                         {'test_example.Example.test_example', 'test_second.Example.test_example'})
+        self.assertEqual({run['module'] for run in suite['runs']}, {'test_example', 'test_second'})
+        self.assertTrue(platform_runner.suite_passed(suite))
+        from copy import deepcopy
+        for mutate in (
+            lambda r: r.update(workers=True),
+            lambda r: r.update(exact_case_accounting=False),
+            lambda r: r.update(source_unchanged=False),
+            lambda r: r.update(platform_supervised=False),
+            lambda r: r.update(process_group=None),
+            lambda r: r['runs'][0].update(supervised=False),
+            lambda r: r['runs'][0].update(process_group=-1),
+            lambda r: r.update(runs=[]),
+            lambda r: r.update(runs=[None]),
+            lambda r: r['runs'][0].update(exit_code=True),
+            lambda r: r['runs'][0].update(exit_code=17),
+            lambda r: r['runs'][0].update(outcome='timeout'),
+            lambda r: r['runs'][0].update(report_present=False),
+            lambda r: r['runs'][0].update(module='foreign'),
+            lambda r: r['runs'].append(deepcopy(r['runs'][0])),
+        ):
+            with self.subTest(mutation=mutate):
+                changed = deepcopy(suite)
+                mutate(changed)
+                self.assertFalse(platform_runner.suite_passed(changed))
+
+    def test_parallel_fixture_row_preserves_real_failures_and_skips(self):
+        for kw, outcome in (({'skip': True}, 'skipped'), ({'fail': True}, 'failed')):
+            with self.subTest(outcome=outcome):
+                report = self.real_row(workers=2, **kw)
+                self.assertFalse(report['passed'])
+                self.assertEqual(report['status'], 'failed')
+                self.assertTrue(report['suite_identity_matches'])
+                self.assertEqual(len(report['suite']['cases']), 2)
+                self.assertTrue(all(c['outcome'] == outcome for c in report['suite']['cases']))
+                self.assertFalse(platform_runner.suite_passed(report['suite']))
+
+    def test_invalid_parallelism_is_rejected_before_creating_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for workers in (0, 9, True, '2', None):
+                with self.subTest(workers=workers), self.assertRaisesRegex(ValueError, 'workers'):
+                    platform_runner.verify(Path(directory) / 'evidence', workers=workers)
+                self.assertFalse((Path(directory) / 'evidence').exists())
+
+    def abort_parallel_fixture(self, *, interrupt):
+        """Observe real module/child death, not only the supervisor's exit code."""
+        import shutil
+        import signal
+        import time
+        with tempfile.TemporaryDirectory(prefix='parallel cancellation fixture ') as d:
+            directory = Path(d)
+            source = directory / 'source'
+            (source / 'scripts').mkdir(parents=True)
+            (source / 'tests').mkdir()
+            for name in ('verify_platform.py', 'run_qualification.py', 'release_support.py',
+                         'check_planning_foundations.py', 'test.py'):
+                shutil.copy2(ROOT / 'scripts' / name, source / 'scripts' / name)
+            marker = directory / 'started.json'
+            (source / 'tests/test_sleep.py').write_text(
+                'import unittest, subprocess, sys, time, os, json\nfrom pathlib import Path\n'
+                'class Sleeper(unittest.TestCase):\n'
+                '    def test_sleep(self):\n'
+                '        child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])\n'
+                f'        Path({str(marker)!r}).write_text(json.dumps(dict(worker=os.getpid(), '
+                'child=child.pid, group=os.getpgrp())))\n'
+                '        time.sleep(60)\n')
+            output = directory / 'evidence'
+            command = [sys.executable, '-B', str(source / 'scripts/verify_platform.py'),
+                       '--workers', '2', '--timeout', '60' if interrupt else '5',
+                       '--output', str(output)]
+            process = subprocess.Popen(command, cwd=source, env=support.clean_environment(),
+                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                       text=True, start_new_session=True)
+            owned = None
+            def running(pid):
+                try:
+                    os.kill(pid, 0)
+                except ProcessLookupError:
+                    return False
+                # A killed orphan may await reaping by the container's PID 1;
+                # a zombie is dead, not a still-running worker/descendant.
+                state = Path('/proc') / str(pid) / 'stat'
+                if state.exists():
+                    try:
+                        return state.read_text().rpartition(')')[2].split()[0] != 'Z'
+                    except FileNotFoundError:
+                        return False
+                return True
+            try:
+                deadline = time.monotonic() + 15
+                while not marker.exists() and process.poll() is None and time.monotonic() < deadline:
+                    time.sleep(.02)
+                self.assertTrue(marker.exists(), 'fixture module never entered its test')
+                owned = json.loads(marker.read_text())
+                if interrupt:
+                    process.send_signal(signal.SIGINT)
+                stdout, _ = process.communicate(timeout=15)
+                self.assertEqual(process.returncode, 130 if interrupt else 1, stdout)
+                report = json.loads((output / 'result.json').read_text())
+                self.assertEqual(report['status'], 'interrupted' if interrupt else 'timeout')
+                self.assertFalse(report['passed'])
+                self.assertEqual(report['execution']['exit_code'], 130 if interrupt else 124)
+                self.assertEqual(report['execution']['pid'], owned['group'])
+                self.assertNotEqual(owned['group'], owned['worker'])
+                deadline = time.monotonic() + 5
+                while any(running(owned[k]) for k in ('worker', 'child')) and time.monotonic() < deadline:
+                    time.sleep(.02)
+                self.assertFalse(running(owned['worker']), 'module survived row cancellation')
+                self.assertFalse(running(owned['child']), 'inherited child survived row cancellation')
+            finally:
+                # Keep a failing control from leaking the deliberately sleeping
+                # fixture. These known fixture groups never include this test.
+                if owned is None and marker.exists():
+                    owned = json.loads(marker.read_text())
+                for group in {process.pid} | ({owned['group']} if owned else set()):
+                    self.assertNotEqual(group, os.getpgrp())
+                    try:
+                        os.killpg(group, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                process.communicate(timeout=10)
+
+    def test_parallel_timeout_terminates_modules_and_inherited_children(self):
+        self.abort_parallel_fixture(interrupt=False)
+
+    def test_parallel_interrupt_terminates_modules_and_inherited_children(self):
+        self.abort_parallel_fixture(interrupt=True)
+
+    def test_supervised_workers_require_a_dedicated_owner_and_its_timeout(self):
+        import run_qualification
+        with tempfile.TemporaryDirectory() as d:
+            output = Path(d) / 'evidence'
+            with mock.patch.object(os, 'getpgrp', return_value=os.getpid() + 1):
+                with self.assertRaisesRegex(ValueError, 'dedicated owning process group'):
+                    run_qualification.qualify(ROOT, output, platform_supervised=True)
+            self.assertFalse(output.exists())
+            with self.assertRaisesRegex(ValueError, 'owning process-group timeout'):
+                support.run_process(['unused'], cwd=d, env={}, log=Path(d) / 'log',
+                                    timeout=1, supervised=True)
+            self.assertFalse((Path(d) / 'log').exists())
 
     def test_ci_matrix_is_small_and_uses_explicit_runtime_and_machine_rows(self):
         matrix = json.loads((ROOT / 'ci/platforms.json').read_text())['include']

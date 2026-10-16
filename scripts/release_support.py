@@ -128,8 +128,17 @@ def selected_bash(bash, *, python=None):
         yield env
 
 
-def run_process(argv, *, cwd, env, log, timeout=1800):
-    """Bound a whole process group, not only the parent test process."""
+def run_process(argv, *, cwd, env, log, timeout=1800, supervised=False):
+    """Bound a whole process group, or join an explicitly externally bounded one.
+
+    The platform recorder's module workers share their owning row's group. They
+    must not start new sessions and escape its timeout/interruption cleanup. In
+    that mode the external owner supplies the whole-row timer; no independent
+    per-module timer may kill only a parent or accidentally kill sibling tests.
+    Ordinary standalone callers retain their separate group and timeout.
+    """
+    if supervised and timeout is not None:
+        raise ValueError('supervised workers require the owning process-group timeout')
     argv = [str(a) for a in argv]
     started = time.monotonic()
     process = None
@@ -139,13 +148,18 @@ def run_process(argv, *, cwd, env, log, timeout=1800):
         stream.flush()
         try:
             process = subprocess.Popen(argv, cwd=cwd, env=env, stdout=stream,
-                                       stderr=subprocess.STDOUT, start_new_session=True)
+                                       stderr=subprocess.STDOUT, start_new_session=not supervised)
             code = process.wait(timeout=timeout)
         except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
             outcome = 'timeout' if isinstance(error, subprocess.TimeoutExpired) else 'interrupted'
             if process is not None:
                 try:
-                    os.killpg(process.pid, signal.SIGKILL)
+                    if supervised:
+                        # The enclosing owner is responsible for group cleanup.
+                        # Never kill this caller's own/sibling process group here.
+                        process.kill()
+                    else:
+                        os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
                 process.wait()
@@ -154,6 +168,9 @@ def run_process(argv, *, cwd, env, log, timeout=1800):
             outcome, code = 'setup_error', 2
             stream.write(str(error) + '\n')
     return dict(argv=argv, exit_code=code, outcome=outcome,
+                pid=process.pid if process is not None else None,
+                process_group=(os.getpgrp() if supervised else process.pid) if process is not None else None,
+                supervised=supervised,
                 seconds=time.monotonic() - started, log=Path(log).name,
                 log_sha256=digest(Path(log).read_bytes()))
 

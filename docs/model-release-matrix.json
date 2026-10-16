@@ -938,14 +938,14 @@
       },
       {
         "path": "scripts/release_support.py",
-        "sha256": "21292fa127fc2917fb73bd2e11689e8c66509f3fc62ce22b6b1bdb42d2ce201a",
-        "size": 6997,
+        "sha256": "eada4367a0b1213cadc0c9a6ac1300aa66357cdd509584dd3d276b96eb0e66e9",
+        "size": 8047,
         "mode": "100644"
       },
       {
         "path": "scripts/run_qualification.py",
-        "sha256": "3ce00cfcfd584bc048d3d5d7967adff2bf0118a06fb0450475a87bcbe60fcec6",
-        "size": 7618,
+        "sha256": "e97f595e8bfaeb2456add24395b5f9074bf1efde55d0fdb9e0143c906cd99be4",
+        "size": 8445,
         "mode": "100644"
       },
       {
@@ -1016,8 +1016,8 @@
       },
       {
         "path": "scripts/verify_platform.py",
-        "sha256": "eebde2618ccf99c9bc51ba3ccc8b621fd102696669261fb8d77ba8f80443d48b",
-        "size": 9998,
+        "sha256": "e2b8613d251f4c63b535d4585b064f5d8c269d18b96083eed53b6ac05ffcba6a",
+        "size": 14117,
         "mode": "100755"
       },
       {
@@ -3428,8 +3428,8 @@
       },
       {
         "path": "tests/test_release_tools.py",
-        "sha256": "165b24db5d7962829863aa17b105d274e24b3625ffbf147c344e7bc085a6573a",
-        "size": 13318,
+        "sha256": "90344752b0c5a0baf7c306de0437902856d8a6f10fd2481821933918fcef31e7",
+        "size": 28884,
         "mode": "100644"
       },
       {
@@ -3829,7 +3829,7 @@
         "mode": "100644"
       }
     ],
-    "sha256": "fb58b63ffcba55d9c025b6190afaee8b793c9fb7534be380216ee6513c2d9c2e",
+    "sha256": "8651ceb71f9ed949bb661cea83c606574f4b24ce40b9203804be873fced5a084",
     "scope": "maintained Python checks/helpers and data-only fixtures/example configurations; no execution claim"
   },
   "requirements": [
@@ -6511,8 +6511,8 @@
         },
         {
           "path": "scripts/release_support.py",
-          "sha256": "21292fa127fc2917fb73bd2e11689e8c66509f3fc62ce22b6b1bdb42d2ce201a",
-          "size": 6997,
+          "sha256": "eada4367a0b1213cadc0c9a6ac1300aa66357cdd509584dd3d276b96eb0e66e9",
+          "size": 8047,
           "mode": "100644"
         }
       ],
@@ -6592,8 +6592,8 @@
         },
         {
           "path": "scripts/verify_platform.py",
-          "sha256": "eebde2618ccf99c9bc51ba3ccc8b621fd102696669261fb8d77ba8f80443d48b",
-          "size": 9998,
+          "sha256": "e2b8613d251f4c63b535d4585b064f5d8c269d18b96083eed53b6ac05ffcba6a",
+          "size": 14117,
           "mode": "100755"
         }
       ],
@@ -6628,8 +6628,8 @@
         },
         {
           "path": "scripts/verify_platform.py",
-          "sha256": "eebde2618ccf99c9bc51ba3ccc8b621fd102696669261fb8d77ba8f80443d48b",
-          "size": 9998,
+          "sha256": "e2b8613d251f4c63b535d4585b064f5d8c269d18b96083eed53b6ac05ffcba6a",
+          "size": 14117,
           "mode": "100755"
         }
       ],
@@ -6664,8 +6664,8 @@
         },
         {
           "path": "scripts/verify_platform.py",
-          "sha256": "eebde2618ccf99c9bc51ba3ccc8b621fd102696669261fb8d77ba8f80443d48b",
-          "size": 9998,
+          "sha256": "e2b8613d251f4c63b535d4585b064f5d8c269d18b96083eed53b6ac05ffcba6a",
+          "size": 14117,
           "mode": "100755"
         }
       ],
@@ -6700,8 +6700,8 @@
         },
         {
           "path": "scripts/verify_platform.py",
-          "sha256": "eebde2618ccf99c9bc51ba3ccc8b621fd102696669261fb8d77ba8f80443d48b",
-          "size": 9998,
+          "sha256": "e2b8613d251f4c63b535d4585b064f5d8c269d18b96083eed53b6ac05ffcba6a",
+          "size": 14117,
           "mode": "100755"
         }
       ],
@@ -12244,12 +12244,13 @@
         },
         {
           "path": "tests/test_release_tools.py",
-          "sha256": "165b24db5d7962829863aa17b105d274e24b3625ffbf147c344e7bc085a6573a",
-          "size": 13318,
+          "sha256": "90344752b0c5a0baf7c306de0437902856d8a6f10fd2481821933918fcef31e7",
+          "size": 28884,
           "mode": "100644"
         }
       ],
       "test_methods": [
+        "OutcomeTests.test_case_receipts_cannot_be_omitted_duplicated_or_contradict_counts",
         "OutcomeTests.test_empty_discovery_is_not_a_release_pass",
         "OutcomeTests.test_failures_and_errors_have_distinct_outcomes",
         "OutcomeTests.test_importing_runner_does_not_discover_or_execute_tests",
@@ -12259,14 +12260,25 @@
         "OutcomeTests.test_skip_and_expected_failure_are_incomplete_not_release_success",
         "OutcomeTests.test_subtest_failure_retains_the_parameter_and_failure",
         "OutcomeTests.test_success_records_exact_count_and_case",
+        "OutcomeTests.test_suite_runtime_identity_cannot_be_inherited_from_another_row",
         "OutcomeTests.test_unexpected_success_is_not_silently_accepted",
         "PlatformRunnerTests.test_ci_matrix_is_small_and_uses_explicit_runtime_and_machine_rows",
         "PlatformRunnerTests.test_existing_and_unsafe_output_paths_are_refused",
         "PlatformRunnerTests.test_expected_runtime_and_os_are_not_labels_that_can_be_faked",
         "PlatformRunnerTests.test_interruption_kills_process_group_and_is_not_passed",
+        "PlatformRunnerTests.test_invalid_parallelism_is_rejected_before_creating_output",
         "PlatformRunnerTests.test_missing_shell_and_build_module_are_setup_errors",
+        "PlatformRunnerTests.test_parallel_fixture_row_keeps_exact_cases_runtime_and_module_receipts",
+        "PlatformRunnerTests.test_parallel_fixture_row_preserves_real_failures_and_skips",
+        "PlatformRunnerTests.test_parallel_interrupt_terminates_modules_and_inherited_children",
+        "PlatformRunnerTests.test_parallel_timeout_terminates_modules_and_inherited_children",
+        "PlatformRunnerTests.test_real_fixture_row_preserves_skip_without_claiming_a_platform_pass",
+        "PlatformRunnerTests.test_real_fixture_row_rejects_another_runtime_despite_successful_exit",
+        "PlatformRunnerTests.test_real_fixture_row_rejects_truncated_cases_despite_successful_counts",
+        "PlatformRunnerTests.test_real_fixture_row_requires_matching_runtime_and_complete_case_receipts",
         "PlatformRunnerTests.test_selected_bash_covers_child_shebangs_and_preserves_parent_environment",
         "PlatformRunnerTests.test_setup_error_persists_report_without_starting_tests",
+        "PlatformRunnerTests.test_supervised_workers_require_a_dedicated_owner_and_its_timeout",
         "PlatformRunnerTests.test_timeout_is_explicit_and_partial_log_is_retained",
         "SourceSelectionTests.test_copy_preserves_modes_and_rejects_symlinks",
         "SourceSelectionTests.test_copy_rejects_source_drift",
@@ -12290,8 +12302,8 @@
       "inputs": [
         {
           "path": "scripts/release_support.py",
-          "sha256": "21292fa127fc2917fb73bd2e11689e8c66509f3fc62ce22b6b1bdb42d2ce201a",
-          "size": 6997,
+          "sha256": "eada4367a0b1213cadc0c9a6ac1300aa66357cdd509584dd3d276b96eb0e66e9",
+          "size": 8047,
           "mode": "100644"
         },
         {
