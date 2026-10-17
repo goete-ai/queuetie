@@ -1,0 +1,88 @@
+# Pass --config /path/to/queuetie/codette.toml --work-dir /path/to/queuetie.
+# Add --backend claude to switch agents; Claude uses its own model default.
+# Do not use --tracker-backup or the legacy --dry-run Markdown task audit.
+backend = "codex"
+
+[queuetie]
+enabled = true
+binary = "./queuetie"
+
+[codex]
+model = "gpt-6.1-sol"
+model_reasoning_effort = "xhigh"
+output_mode = "text"
+sticky_session = true
+dangerously_bypass_approvals_and_sandbox = true
+
+[claude]
+output_mode = "text"
+sticky_session = true
+dangerously_skip_permissions = true
+
+[behavior]
+max_keep_going = 200
+none_values = ["no_task"]
+
+[series]
+# Native tasks and gates already define sequence acceptance.
+enabled = false
+
+[prompts]
+derive_task_id = """
+Use ./queuetie from this repository root. Read docs/BACKLOG.md, then inspect
+./queuetie status --json and ./queuetie plan --ready --json. Resume the current
+unfinished task; otherwise choose the highest-priority ready required task that
+is not deferred. Read ./queuetie status ID --context --json and select it with
+./queuetie select ID. Respect prerequisites and leave unplanned/rejected work
+outside implementation scope. Never hand-edit the tracker or generated views.
+Return exactly the canonical task ID, preserving dotted IDs and gate IDs.
+Return no_task only when no required planned work remains. If all remaining work
+is externally blocked, return an unfinished ID without selecting it so the work
+turn can explain the blocker. Tracker errors are not an empty queue.
+"""
+
+initial = """
+Complete queuetie task {task_id}. Read ./queuetie status {task_id} --context --json,
+its referenced docs and applicable repository instructions. Implement its full
+requirements, preserve unrelated work, and leave completion and committing to
+the later hooks. Run python3 scripts/test.py at the end of this implementation
+turn, plus any task-specific acceptance checks. Use an environment with
+requirements-dev.txt installed. Report actual results and any external blocker.
+"""
+
+is_done = """
+Check task {task_id}'s full native definition, actual changes and verification
+results. Reply exactly y if all requirements are met, n if useful work remains,
+or blocked if an explained external prerequisite prevents further progress.
+Missing required checks and failed tests do not establish completion. Reuse
+current results; do not rerun tests merely to answer. Leave tracker completion
+to the next hook. The blocked token stops Codette through its error path.
+"""
+
+keep_going = """
+Continue task {task_id} using its native context and the actual working tree.
+Finish the remaining requirements or fix the demonstrated failure. Run
+python3 scripts/test.py at the end of this implementation turn, plus any
+task-specific acceptance checks. Report actual results and external blockers.
+Leave completion and committing to the later hooks.
+"""
+
+move_to_done = """
+Verify task {task_id}'s acceptance and record completion through ./queuetie.
+Write a concise UTF-8 summary of changes, exact checks and results to
+build/codette/{task_id}.md, then run
+./queuetie done {task_id} --message-file build/codette/{task_id}.md.
+On retry, inspect native status/history and reuse the same evidence; preserve
+an already completed cycle. Do not move Markdown blocks or complete other tasks.
+Run ./queuetie check --generated --strict-evidence and verify success before
+proceeding. A failed completion command must be resolved before committing.
+"""
+
+commit = """
+Verify that task {task_id} is complete with its recorded evidence and that
+./queuetie check --generated --strict-evidence passes. Commit only this task's
+intended changes, including native tracker updates, with subject
+{task_id}: completed. Preserve unrelated changes and exclude local Codette
+state, logs and build output. Do not rerun tests solely to commit, create empty
+commits, or push. On retry, verify whether this completion is already committed.
+"""

@@ -17,7 +17,7 @@ import time
 
 ROOT_FILES = frozenset({'.gitignore', '.gitattributes', 'README.md', 'CHANGELOG.md',
                        'pyproject.toml', 'MANIFEST.in', 'requirements.txt', 'requirements-dev.txt',
-                       'queuetie', 'TASKS.md', 'TODO.md', 'DONE.md', 'queuetie.toml',
+                       'queuetie', 'TASKS.md', 'TODO.md', 'DONE.md', 'queuetie.toml', 'codette.toml',
                        'task-state.json', 'task-policy.json'})
 ROOT_DIRS = frozenset({'src', 'tests', 'scripts', 'docs', 'ci', '.github'})
 TRACKER_FILES = frozenset({'TASKS.md', 'TODO.md', 'DONE.md', 'queuetie.toml',

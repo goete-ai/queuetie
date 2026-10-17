@@ -19,3 +19,8 @@ dist/
 # Generated release verification evidence
 /verification/
 /.projector/runs/
+
+# Local Codette run state and logs
+/.codette_checkpoint.json
+/.codette_events.jsonl
+/.codette_ui.log

@@ -41,6 +41,20 @@ Inspect the next sequence member only after prerequisites are satisfied. Use
 and `edit --sequence NAME --items ...` to change sequence order deliberately.
 Do not hand-edit TODO or erase completion messages.
 
+## Codette
+
+[codette.toml](../codette.toml) configures this checkout's development runner.
+Use `--config /path/to/queuetie/codette.toml --work-dir /path/to/queuetie` with
+Codette. It defaults to Codex with `gpt-6.1-sol` and `xhigh` reasoning; use
+`--backend claude` for Claude's own model default. Native queuetie commands own
+selection and completion, and each implementation turn runs `python3 scripts/test.py`
+with the development dependencies installed. Status and commit hooks reuse those
+results. Checkpoints and logs stay local.
+
+Native per-task test guidance, including an explicit no-tests decision, is
+pending under [33.01](../TASKS.md#todo-33-01). The current configuration does not
+implement that exemption or add requirements to write new tests.
+
 ## Sequence map
 
 | Sequence | Group | Purpose |

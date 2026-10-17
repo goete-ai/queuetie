@@ -3261,3 +3261,24 @@ Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.m
 
 **Review status:** The owner explicitly deferred this idea on 2026-10-17. It remains unplanned, incomplete, outside delivery sequences and acceptance gates, with no active selection or deferral timer. Scope implementation and verification only after a fresh commitment. See [the decision record](docs/PRODUCT-EVOLUTION-PLAN.md#unplanned-human-interfaces-and-visualizations).
 
+## 33 — Tasks
+
+<a id="todo-33-01"></a>
+
+- [ ] **33.01 — Expose native per-task test requirements to automation clients**
+
+<!-- task: {"requires": [], "after": [], "priority": 140, "unit": null, "labels": ["automation", "testing-policy"], "aliases": ["task-test-guidance"]} -->
+
+**Outcome:** Let automation clients read an explicit per-task testing decision from queuetie, including when tests are not needed.
+
+**Implementation scope:**
+1. Define a small native guidance contract with an inherited default and an explicit no-tests decision with rationale. Distinguish running tests from requiring new tests; leave ordinary task acceptance and non-test validation explicit.
+2. Support native authoring and structured status/context inspection without relying on generated TODO lines, title matching or a new prose parser. Preserve guidance through edits and lifecycle operations using the existing validation/publication rules.
+3. Document how a runner such as Codette consumes this guidance. Its current no-tests classifier reads legacy TODO identifiers rather than queuetie's dotted native IDs; coordinate the consumer change in the Codette project instead of claiming that metadata alone enables the branch.
+
+**Acceptance criteria:** An unset decision preserves the runner's default testing behavior. An explicit no-tests decision and rationale are distinguishable through native CLI/JSON and callable interfaces. Guidance neither fabricates test evidence nor automatically completes a task, changes scheduling, or executes tests. Conflicting task acceptance remains visible.
+
+**Verification and completion evidence:** Exercise native create/edit/inspect and lifecycle preservation, inherited and explicit guidance, dotted task/gate IDs, and a representative automation consumer. Record exact checks and any separately pending Codette integration.
+
+**Dependencies and boundaries:** Owner follow-up on 2026-10-17 while adding codette.toml. Implementation is intentionally left for later; the present configuration keeps full-suite testing on implementation turns. No arbitrary command execution, workflow engine, inferred blanket exemption or requirement to add tests for every task.
+
