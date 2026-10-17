@@ -3342,3 +3342,29 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 **Dependencies and boundaries:** Owner follow-up on 2026-10-17 while adding codette.toml. Implementation is intentionally left for later; the present configuration keeps full-suite testing on implementation turns. No arbitrary command execution, workflow engine, inferred blanket exemption or requirement to add tests for every task.
 
+## 34 — Tasks
+
+<a id="todo-34-01"></a>
+
+- [ ] **34.01 — Validate Codex reasoning efforts against Codex capabilities**
+
+<!-- task: {"requires": ["17.03"], "after": [], "priority": 90, "unit": null, "labels": ["bug", "model-validation", "provider-codex"], "aliases": ["codex-ultra-effort"]} -->
+
+**Outcome:** Accept supported Codex reasoning settings, including gpt-6-astra with ultra, without mistaking the API model's effort list for the complete Codex client contract.
+
+**Observed failure (2026-10-17):** The bundled codex-capabilities-2026-09-26.1 table derives Astra's effort values from the API model page and stops at max. Native model describe reports invalid_model_spec/codex.unsupported_effort for {"model":"gpt-6-astra","model_reasoning_effort":"ultra"}. Installed Codex 0.163.0 advertises ultra for both gpt-6-astra and gpt-6.1-sol in its model catalogue, and current official Codex documentation describes ultra. This is capability evidence, not a claim that a model invocation was executed.
+
+**Implementation scope:**
+
+1. Review current Codex-specific model/effort evidence and refresh the versioned capability table, dated source record, production resources and matching fixtures. Cover the exact gpt-6-astra and gpt-6.1-sol identities and distinguish Codex client settings from API reasoning.effort values.
+2. Separate established Codex support, documented incompatibility and unverified capability. An API-only list must not be treated as exhaustive for Codex. Preserve malformed-input rejection, explicit unknown-model policy, exact requested specifications and honest capability scope; do not clamp ultra to max, change the requested model or claim universal client/account availability.
+3. Update the provider contract and user guidance, including the client-level meaning of ultra where established. Keep ordinary validation deterministic and offline using reviewed bundled data; inspecting a local Codex catalogue during review must not create a runtime dependency on installed clients, user caches, credentials or network access.
+
+**Acceptance criteria:** Strict model describe accepts the supported Astra/ultra request and retains the exact requested effort. Required-policy authoring, explicit-set edits, resolved inspection and strict model checks agree. Reviewed Sol 6.1 requests receive accurate capability descriptions. Existing supported xhigh/max requests and legacy raw specifications remain valid and unchanged; malformed and demonstrably unsupported combinations retain appropriate errors. Validation never claims model execution or account access.
+
+**Verification and completion evidence:** Add focused regressions for the reproduced false rejection and the distinction between Codex and API capability evidence. Run applicable Codex grammar, provider, authoring, CLI/integration and installed-package checks, including exact-request preservation and offline behavior. Record the reviewed source dates and actual test results; live paid model calls are not required.
+
+**Dependencies and boundaries:** Build on delivered Codex provider qualification (17.03). This is a new pending correctness follow-up; it does not reopen or rewrite completed Group 17 claims, change current task model overrides, introduce execution/orchestration, or alter another provider's effort mapping.
+
+References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bundled provider](docs/PROVIDER-CODEX.md), [official Codex reasoning guidance](https://learn.chatgpt.com/docs/agent-configuration/subagents#choosing-models-and-reasoning), [official Astra Ultra example](https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family), and [API model effort specification](https://developers.openai.com/api/docs/models/gpt-6-astra).
+
