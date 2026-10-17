@@ -39,3 +39,12 @@ there is no generic configuration-editing verb, environment override hierarchy,
 policy expression engine or templating language. A configuration change during
 an outstanding publication receipt is a conflict requiring reconciliation,
 not permission to recover against different inputs.
+
+## Planned sequence size policy
+
+Group 30 plans a separate optional project policy for sequence-size warnings and
+explicit admission enforcement. It is disabled by default and distinguishes total
+from unfinished members while preserving inspection and correction of oversized
+sequences. See the [decision and boundaries](PRODUCT-EVOLUTION-PLAN.md#sequence-size-policy).
+No additional configuration keys are supported yet; the three defaults above
+remain the current contract.

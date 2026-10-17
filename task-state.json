@@ -1,5 +1,5 @@
 {
-  "schema": 7,
+  "schema": 8,
   "current": null,
   "deferrals": {
     "07.01": {
@@ -3292,5 +3292,368 @@
       "lifecycle_count": 0,
       "complete": false
     }
-  ]
+  ],
+  "planning_events": [
+    {
+      "operation": "planning",
+      "kind": "creation",
+      "operation_id": "ac108e39e7194cacb45da2d5301581b4",
+      "recorded_at": "2026-10-17T22:15:02+00:00",
+      "head": "943091450e65c0f7fe22435219e2f42086831422",
+      "request_id": null,
+      "targets": [
+        "32.01"
+      ],
+      "changes": {
+        "32.01": {
+          "before": null,
+          "after": "unplanned",
+          "changed": true
+        }
+      },
+      "reason": "Owner decision on 2026-10-17: defer this idea for now and retain it as unplanned review work without an implementation commitment.",
+      "actions": {
+        "requested": {
+          "clear_selection": [],
+          "cancel_deferrals": [],
+          "detach": [],
+          "acknowledge_gates": [],
+          "reopen": []
+        },
+        "effects": {
+          "clear_selection": {},
+          "cancel_deferrals": {},
+          "detach": {},
+          "acknowledge_gates": {},
+          "reopen": {}
+        }
+      },
+      "placement": {},
+      "cycle_context": {
+        "32.01": {
+          "completion_count": 0,
+          "cycles": [],
+          "lifecycle_count": 0,
+          "complete": false
+        }
+      },
+      "source_context": {
+        "before_tasks": "a0cae45e3e7040703acb7629e3909891f4f9e62dd6a9aa86bf8497261120e6f1",
+        "after_tasks": "0a54e4800ec4bf2f55221dd1e02ede207e0420bcea1f99ad8a5c5ff5512bd0e4",
+        "revision": "793fcfa0529321f1611725b8950762e06c86f6b7fef7f12c78b9bf5ecb8f8a04",
+        "request": {
+          "targets": [
+            "32.01"
+          ],
+          "disposition": "unplanned",
+          "reason": "Owner decision on 2026-10-17: defer this idea for now and retain it as unplanned review work without an implementation commitment.",
+          "actions": {
+            "clear_selection": [],
+            "cancel_deferrals": [],
+            "detach": [],
+            "acknowledge_gates": [],
+            "reopen": []
+          },
+          "placement": {},
+          "amend_reason": false,
+          "request_id": null,
+          "include_optional": false
+        },
+        "impact": {
+          "targets": {
+            "32.01": {
+              "before": null,
+              "after": {
+                "disposition": "unplanned",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              }
+            }
+          },
+          "gates": {},
+          "sequences": {},
+          "reopen": [],
+          "dependency_changes": {}
+        },
+        "postconditions": {
+          "32.01": {
+            "complete": false,
+            "selection": null,
+            "deferral": null,
+            "membership": null,
+            "selection_count": 0,
+            "deferral_count": 0,
+            "lifecycle_count": 0,
+            "completion_cycles": []
+          }
+        },
+        "correction_id": null,
+        "creation": {
+          "title": "Visualize progress against explicit review baselines",
+          "description": "**Retained intent:** Show completed and committed work over time and changes since an explicit review baseline, separately for sequences, releases and labels.\n\n**Considerations for future review:**\n1. Expose both completed work and scope changes: additions, withdrawals, reopening and repeated completion cycles.\n2. Use snapshots or actual retained events for historical membership. Current labels cannot establish past scope; do not invent history before observation.\n3. Distinguish task and gate counts and overlapping scopes. Revisit named/shared baselines versus personal last-review positions before commitment.\n\n**Review status:** The owner explicitly deferred this idea on 2026-10-17. It remains unplanned, incomplete, outside delivery sequences and acceptance gates, with no active selection or deferral timer. Scope implementation and verification only after a fresh commitment. See [the decision record](docs/PRODUCT-EVOLUTION-PLAN.md#unplanned-human-interfaces-and-visualizations).\n",
+          "priority": 200,
+          "requires": [],
+          "after": [],
+          "unit": null,
+          "labels": [
+            "future-review",
+            "visualization"
+          ],
+          "aliases": [
+            "progress-visualizations"
+          ],
+          "parent": null,
+          "model_override": null,
+          "disposition": "unplanned"
+        }
+      },
+      "completion_evidence": false
+    },
+    {
+      "operation": "planning",
+      "kind": "creation",
+      "operation_id": "d3072ec2ffda443c8d613e8821fcc102",
+      "recorded_at": "2026-10-17T22:15:03+00:00",
+      "head": "943091450e65c0f7fe22435219e2f42086831422",
+      "request_id": null,
+      "targets": [
+        "32.02"
+      ],
+      "changes": {
+        "32.02": {
+          "before": null,
+          "after": "unplanned",
+          "changed": true
+        }
+      },
+      "reason": "Owner decision on 2026-10-17: defer this idea for now and retain it as unplanned review work without an implementation commitment.",
+      "actions": {
+        "requested": {
+          "clear_selection": [],
+          "cancel_deferrals": [],
+          "detach": [],
+          "acknowledge_gates": [],
+          "reopen": []
+        },
+        "effects": {
+          "clear_selection": {},
+          "cancel_deferrals": {},
+          "detach": {},
+          "acknowledge_gates": {},
+          "reopen": {}
+        }
+      },
+      "placement": {},
+      "cycle_context": {
+        "32.02": {
+          "completion_count": 0,
+          "cycles": [],
+          "lifecycle_count": 0,
+          "complete": false
+        }
+      },
+      "source_context": {
+        "before_tasks": "0a54e4800ec4bf2f55221dd1e02ede207e0420bcea1f99ad8a5c5ff5512bd0e4",
+        "after_tasks": "7716ce8df0078d7c5389bc5814a384e53c6832d68d8d0325edeec7eebd7bd7c0",
+        "revision": "0d5d878ccb5542ec7ec0792ca9820f6be0327213bbc1e4ec1b82420b9b9ee28f",
+        "request": {
+          "targets": [
+            "32.02"
+          ],
+          "disposition": "unplanned",
+          "reason": "Owner decision on 2026-10-17: defer this idea for now and retain it as unplanned review work without an implementation commitment.",
+          "actions": {
+            "clear_selection": [],
+            "cancel_deferrals": [],
+            "detach": [],
+            "acknowledge_gates": [],
+            "reopen": []
+          },
+          "placement": {},
+          "amend_reason": false,
+          "request_id": null,
+          "include_optional": false
+        },
+        "impact": {
+          "targets": {
+            "32.02": {
+              "before": null,
+              "after": {
+                "disposition": "unplanned",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              }
+            }
+          },
+          "gates": {},
+          "sequences": {},
+          "reopen": [],
+          "dependency_changes": {}
+        },
+        "postconditions": {
+          "32.02": {
+            "complete": false,
+            "selection": null,
+            "deferral": null,
+            "membership": null,
+            "selection_count": 0,
+            "deferral_count": 0,
+            "lifecycle_count": 0,
+            "completion_cycles": []
+          }
+        },
+        "correction_id": null,
+        "creation": {
+          "title": "Provide a local browser frontend for queuetie",
+          "description": "**Retained intent:** Offer humans a browser interface for inspecting and eventually editing the same file-backed tracker used by agents and the CLI.\n\n**Considerations for future review:**\n1. Consider one local project with read-only task, sequence, release, label and history views as the first useful slice.\n2. Use the supported application API for later editing, previews and stale-view conflicts; do not write tracker files independently.\n3. Keep browser dependencies optional. Remote hosting, accounts and synchronization need separate product decisions.\n\n**Review status:** The owner explicitly deferred this idea on 2026-10-17. It remains unplanned, incomplete, outside delivery sequences and acceptance gates, with no active selection or deferral timer. Scope implementation and verification only after a fresh commitment. See [the decision record](docs/PRODUCT-EVOLUTION-PLAN.md#unplanned-human-interfaces-and-visualizations).\n",
+          "priority": 200,
+          "requires": [],
+          "after": [],
+          "unit": null,
+          "labels": [
+            "future-review",
+            "human-interface"
+          ],
+          "aliases": [
+            "web-portal"
+          ],
+          "parent": null,
+          "model_override": null,
+          "disposition": "unplanned"
+        }
+      },
+      "completion_evidence": false
+    },
+    {
+      "operation": "planning",
+      "kind": "creation",
+      "operation_id": "d5227d37ee904275be47704b4cfdd81b",
+      "recorded_at": "2026-10-17T22:15:05+00:00",
+      "head": "943091450e65c0f7fe22435219e2f42086831422",
+      "request_id": null,
+      "targets": [
+        "32.03"
+      ],
+      "changes": {
+        "32.03": {
+          "before": null,
+          "after": "unplanned",
+          "changed": true
+        }
+      },
+      "reason": "Owner decision on 2026-10-17: defer this idea for now and retain it as unplanned review work without an implementation commitment.",
+      "actions": {
+        "requested": {
+          "clear_selection": [],
+          "cancel_deferrals": [],
+          "detach": [],
+          "acknowledge_gates": [],
+          "reopen": []
+        },
+        "effects": {
+          "clear_selection": {},
+          "cancel_deferrals": {},
+          "detach": {},
+          "acknowledge_gates": {},
+          "reopen": {}
+        }
+      },
+      "placement": {},
+      "cycle_context": {
+        "32.03": {
+          "completion_count": 0,
+          "cycles": [],
+          "lifecycle_count": 0,
+          "complete": false
+        }
+      },
+      "source_context": {
+        "before_tasks": "7716ce8df0078d7c5389bc5814a384e53c6832d68d8d0325edeec7eebd7bd7c0",
+        "after_tasks": "dbdefda727f14d455cdd63de359cb6ad14261a60fac030b82aedd6c433c2051f",
+        "revision": "c36b2a4146066860ed4c790e9f3b00cd0cf0d5fe491aa9aa8f6cd05f1d6fb7ba",
+        "request": {
+          "targets": [
+            "32.03"
+          ],
+          "disposition": "unplanned",
+          "reason": "Owner decision on 2026-10-17: defer this idea for now and retain it as unplanned review work without an implementation commitment.",
+          "actions": {
+            "clear_selection": [],
+            "cancel_deferrals": [],
+            "detach": [],
+            "acknowledge_gates": [],
+            "reopen": []
+          },
+          "placement": {},
+          "amend_reason": false,
+          "request_id": null,
+          "include_optional": false
+        },
+        "impact": {
+          "targets": {
+            "32.03": {
+              "before": null,
+              "after": {
+                "disposition": "unplanned",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              }
+            }
+          },
+          "gates": {},
+          "sequences": {},
+          "reopen": [],
+          "dependency_changes": {}
+        },
+        "postconditions": {
+          "32.03": {
+            "complete": false,
+            "selection": null,
+            "deferral": null,
+            "membership": null,
+            "selection_count": 0,
+            "deferral_count": 0,
+            "lifecycle_count": 0,
+            "completion_cycles": []
+          }
+        },
+        "correction_id": null,
+        "creation": {
+          "title": "Provide an interactive terminal interface for queuetie",
+          "description": "**Retained intent:** Make frequent terminal capture, filtering, inspection, selection, notes and reviewed edits convenient for humans.\n\n**Considerations for future review:**\n1. Build a client of the supported query/mutation API, preserving explicit evidence, previews and concurrent-edit behavior.\n2. Choose a bounded initial navigation/authoring workflow on reconsideration; preserve CLI scripting and optional terminal dependencies.\n3. Evaluate daily terminal need independently of the browser portal; neither interface is a prerequisite of the other.\n\n**Review status:** The owner explicitly deferred this idea on 2026-10-17. It remains unplanned, incomplete, outside delivery sequences and acceptance gates, with no active selection or deferral timer. Scope implementation and verification only after a fresh commitment. See [the decision record](docs/PRODUCT-EVOLUTION-PLAN.md#unplanned-human-interfaces-and-visualizations).\n",
+          "priority": 200,
+          "requires": [],
+          "after": [],
+          "unit": null,
+          "labels": [
+            "future-review",
+            "human-interface"
+          ],
+          "aliases": [
+            "terminal-ui"
+          ],
+          "parent": null,
+          "model_override": null,
+          "disposition": "unplanned"
+        }
+      },
+      "completion_evidence": false
+    }
+  ],
+  "pending_planning": null
 }

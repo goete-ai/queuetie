@@ -109,3 +109,13 @@ sequence/gate corrections, optional and removed items, concurrent writers,
 conflicting editors, and both sides of each publication boundary.
 `tests/batch_scenario.py` runs the same history-preserving public workflow through
 the source CLI, fresh source wrapper and isolated wheel built from the sdist.
+
+## Planned heterogeneous bulk API
+
+The [accepted Python API plan](PRODUCT-EVOLUTION-PLAN.md#python-api-and-bulk-updates)
+extends the existing callable operations with a supported proposal interface for
+different per-item values, planned task creation and ordinary membership changes.
+Group 28 owns contract, validation, publication/recovery and qualification. This
+is pending work, not an additional capability of `edit --also`. The initial bulk
+scope keeps completion, correction, retirement and disposition transitions as
+separate explicit operations with their existing evidence and consent rules.

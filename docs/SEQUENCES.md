@@ -187,3 +187,15 @@ completion commentary is rendered from the managed journal; notes cannot certify
 completion and reopened cycles do not reuse old acceptance. Imported historical
 completion must be labelled as such in project documentation or view preamble,
 not represented as a new test run. Preserve its provenance separately.
+
+## Planned release scopes and size policy
+
+The [accepted release plan](PRODUCT-EVOLUTION-PLAN.md#release-scopes) introduces
+an independent delivery scope across sequences and tasks, with explicit acceptance
+and retained membership/evidence. Group 31 owns that pending work. It does not
+reinterpret the existing sequence named `release`, make `--epoch` a release
+selector, or impose order between otherwise independent sequences.
+
+Group 30 separately plans [optional project sequence-size policy](PRODUCT-EVOLUTION-PLAN.md#sequence-size-policy).
+Neither feature is currently implemented. Existing sequence ordering, closure
+and recovery retain the contracts described above.

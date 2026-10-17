@@ -135,3 +135,12 @@ from the extracted source distribution, not the development checkout.
 python3 scripts/test.py --pattern 'test_labels*.py' \
   --json-report /tmp/queuetie-label-tests.json
 ```
+
+## Planned label workflow extensions
+
+The [accepted product plan](PRODUCT-EVOLUTION-PLAN.md#labels-and-grouping) reuses
+this label field for the requested tags. Group 29 plans incremental add/remove
+operations, used-label discovery and grouped current-state inventory, with CLI
+and supported Python parity. These extensions are pending; the complete-set
+replacement syntax above remains the current interface. Historical visualization
+is separately unplanned under [32.01](../TASKS.md#todo-32-01).

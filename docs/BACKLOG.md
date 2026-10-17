@@ -5,6 +5,12 @@ The source-root [TASKS.md](../TASKS.md) is the authoritative, evolving backlog.
 actually verified work. The four Plymux files under tests/fixtures are historical
 regression inputs, not this project's task catalogue.
 
+The [2026-10-17 product evolution plan](PRODUCT-EVOLUTION-PLAN.md) records the
+accepted API, label, sequence-policy and release work in Groups 28–31. Group 32
+retains progress visualizations, the browser portal and the terminal UI as native
+unplanned review items. Use `status --review` to inspect those ideas; their
+presence does not authorize delivery or add obligations to existing gates.
+
 ## Inspect and continue
 
 Run these commands from the unpacked source root:
@@ -59,6 +65,18 @@ Do not hand-edit TODO or erase completion messages.
 | provider-deepseek | 21 | First-party DeepSeek grammar, plugin and verification. |
 | model-integration | 22 | All five providers, packaging, integrated acceptance and documentation. |
 | model-release | 23 | Complete tests, actual platform scope, exact artifacts and closure. |
+| planning-dispositions | 24 | Planning commitment, decision history and delivery eligibility. |
+| sequence-moves | 25 | Atomic membership moves and explicit associated actions. |
+| unplanned-items | 26 | Native capture, review and fresh commitments. |
+| rejected-items | 27 | Explicit rejection and reversible reconsideration. |
+| python-api | 28 | Supported application interfaces and heterogeneous bulk proposals. |
+| label-workflows | 29 | Incremental label changes, discovery and grouped current inventory. |
+| sequence-size-policy | 30 | Optional project thresholds, warnings and admission enforcement. |
+| release-scopes | 31 | Independent delivery scopes and retained explicit acceptance. |
+
+Group 32 has no delivery sequence or gate. Its three unplanned items are retained
+for future review, with aliases `progress-visualizations`, `web-portal` and
+`terminal-ui`. They are not implemented, selected, rejected or indefinitely deferred.
 
 Sequence membership is executable ordering, not just prose. Cross-sequence
 `requires` edges name the smallest usable prerequisite; independent work can
@@ -66,10 +84,10 @@ proceed without finishing another entire sequence. Numeric group gates validate
 integrated delivery. They reuse valid focused evidence rather than imposing
 fixed-duration fuzzing, soaking, exhaustive combinations, or repeated broad audits.
 
-Group 90 is explicitly optional in task-policy.json. Its four items remain visible
-but outside the normal recommendation/completion path. Required work never depends
-on them. Labels require a real adopt/defer decision; their presence here is not an
-approval of custom fields or broader project management.
+Group 90 is explicitly optional in task-policy.json. Its four delivered items
+retain their original scope and evidence; new label improvements belong to Group
+29. Required work never depends on optional identities. The new product decision
+does not authorize custom fields, arbitrary workflows or the unplanned interfaces.
 
 ## Initial creation and provenance
 
@@ -107,14 +125,16 @@ are made through queuetie's own commands. The original frozen seed remains intac
 The four Group 90 follow-ups remain optional. Date waiting (90.01) is delivered
 in 0.12.0 under the explicit scheduling revision below. Progress notes (90.02)
 and shared-field batch edits (90.03) are delivered in 0.13.0 and 0.14.0; the
-demand-led labels evaluation (90.04) remains pending.
+demand-led labels evaluation (90.04) was adopted in 0.15.0.
 
 No hosted accounts, permissions, cloud synchronization, real-time collaboration,
 boards/Gantt/calendar/reminders/recurrence, time tracking/estimates, workload or
 productivity analytics, automatic task/test execution, AI agents, issue-service
 synchronization, general-purpose plugins or arbitrary workflow scripting is planned as core work.
-The explicitly accepted exception is the pending model-specification validation
-plugin feature below; it does not execute models or tasks.
+The implemented model-specification providers are the narrow plugin exception;
+they do not execute models or tasks. The accepted product extensions in Groups
+28–31 and unplanned review items in Group 32 are described separately in the
+[product evolution plan](PRODUCT-EVOLUTION-PLAN.md).
 Due dates and general checkbox import remain outside scope pending concrete need.
 Readable files and a dependable CLI are the extensibility mechanism.
 

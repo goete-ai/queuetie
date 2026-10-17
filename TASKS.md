@@ -2762,3 +2762,502 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 **Design reference:** [sequence transfers and planning lifecycle](docs/PLANNING-LIFECYCLE-PLAN.md).
 
+## Sequence python-api — Supported Python API and heterogeneous bulk changes
+
+<!-- sequence: {"items": ["28.01", "28.02", "28.03", "28.04", "28.05", "G28.1"]} -->
+
+Expose a supported Python application interface over the existing tracker, then add previewable heterogeneous catalogue proposals and recoverable publication. External scripts construct data requests; queuetie never executes scripts from tracker files. Lifecycle and planning transitions keep explicit operation boundaries and evidence. See [the accepted product plan](docs/PRODUCT-EVOLUTION-PLAN.md#python-api-and-bulk-updates).
+
+## Sequence label-workflows — Incremental labels and cross-cutting inventory views
+
+<!-- sequence: {"items": ["29.01", "29.02", "29.03", "G29.1"]} -->
+
+Extend the existing label set with incremental membership changes, discovery and grouped current-state inspection. Labels remain independent of planning, scheduling and release membership; no second tags field or registry. See [the accepted product plan](docs/PRODUCT-EVOLUTION-PLAN.md#labels-and-grouping).
+
+## Sequence sequence-size-policy — Optional project sequence size guidance and enforcement
+
+<!-- sequence: {"items": ["30.01", "30.02", "30.03", "G30.1"]} -->
+
+Add a disabled-by-default project threshold with explicit count basis, warnings and optional admission enforcement. Oversized historical catalogues remain readable and can be completed, corrected and reduced. Apply one policy through the ordinary and bulk writers. See [the accepted product plan](docs/PRODUCT-EVOLUTION-PLAN.md#sequence-size-policy).
+
+## Sequence release-scopes — Independent delivery scopes and evidence-backed release acceptance
+
+<!-- sequence: {"items": ["31.01", "31.02", "31.03", "31.04", "31.05", "G31.1"]} -->
+
+Represent a release as named delivery scope and an acceptance milestone across otherwise independent sequences and tasks. Preserve explicit dependencies, deduplicate membership, and retain the scope and evidence of each acceptance cycle. This work adds current-state inspection; progress charts and human GUIs remain unplanned. See [the accepted product plan](docs/PRODUCT-EVOLUTION-PLAN.md#release-scopes).
+
+## 28 — Tasks
+
+<a id="todo-28-01"></a>
+
+- [ ] **28.01 — Define the supported Python API and bulk proposal contract**
+
+<!-- task: {"requires": ["25.05", "26.02"], "after": [], "priority": 110, "unit": null, "labels": ["python-api"], "aliases": ["python-api-contract"]} -->
+
+**Outcome:** Give external scripts a documented application boundary and a bounded contract for heterogeneous catalogue changes.
+
+**Implementation scope:**
+1. Inventory delivered query and mutation entrypoints; define public types, detached results, errors, compatibility policy and explicit project roots without exposing storage internals.
+2. Specify capture, proposal, preview and apply semantics for planned task creation, different per-item field edits and ordinary sequence membership changes; define provisional references and non-reserving ID allocation.
+3. Specify final-graph validation, stale-input conflicts, exact retries, publication/recovery guarantees and model-validation policy. Keep lifecycle, disposition and evidence operations separate from the first bulk surface.
+
+**Acceptance criteria:** A capability map and executable contract cases distinguish current operations from new guarantees, valid proposals from unsupported combinations, and retry from a fresh request.
+
+**Verification and completion evidence:** Exercise representative proposals, conflicting generations and client-visible failures. Reuse existing move, preview, authoring and recovery contracts; record exact checks.
+
+**Dependencies and boundaries:** Build on delivered moves and commitments. Public reconsideration remains Group 27 work. No workflow interpreter, embedded Python, provider bypass or claim of filesystem-wide rollback.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-28-02"></a>
+
+- [ ] **28.02 — Expose supported query and single-operation Python interfaces**
+
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["python-api"]} -->
+
+**Outcome:** Let Python callers inspect and mutate a project through a coherent supported interface using the same semantics as the CLI.
+
+**Implementation scope:**
+1. Expose explicit-root snapshot/query and delivered single-operation APIs with typed, detached results and structured errors; document which names are compatibility commitments.
+2. Reuse validators, locking, recovery and field-conflict handling. Preserve provider-free ordinary operations and explicitly distinguish raw model storage from selected validation policy.
+3. Define refresh and stale-snapshot behavior, preserve no-op/read-only guarantees, and keep optional UI dependencies out of the runtime core.
+
+**Acceptance criteria:** Python and CLI workflows produce equivalent definitions, scheduling decisions and retained evidence; callers handle failures without scraping human output.
+
+**Verification and completion evidence:** Run paired CLI/Python examples, detached-result and concurrent-edit checks, plus source and installed-package import/use checks with recorded origins.
+
+**Dependencies and boundaries:** Expose delivered capabilities without implementing missing rejection workflows or changing command aliases, storage formats or scheduling merely to simplify the facade.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-28-03"></a>
+
+- [ ] **28.03 — Validate heterogeneous bulk catalogue proposals**
+
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["python-api"]} -->
+
+**Outcome:** Prepare one inspectable final catalogue from explicitly addressed changes with different values for different items.
+
+**Implementation scope:**
+1. Support bounded batches of planned task creation, field changes and ordinary membership edits against a captured snapshot; resolve aliases and proposed new-item references explicitly.
+2. Validate the complete proposed graph, gates, units, sequence prefixes and field rules. Reject ambiguous targets, contradictory edits and unsupported lifecycle/planning transitions as a whole.
+3. Return per-item differences, affected dependencies and required reconciliation with a revision token. Define byte/count bounds and avoid per-item full-catalogue reloads.
+
+**Acceptance criteria:** Valid combined edits can succeed despite invalid intermediate states; one invalid operation prevents all mutation, and previews allocate no persistent IDs or receipts.
+
+**Verification and completion evidence:** Cover mixed creation/edit/membership proposals, alias rebinding, final-graph-only validity, completed-claim protection and bounded work on a representative large catalogue.
+
+**Dependencies and boundaries:** No search result implicitly authorizes mutation. Completion, reopen, removal/restore and disposition changes remain separate existing operations. Label replacement retains existing normalization.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-28-04"></a>
+
+- [ ] **28.04 — Publish bulk proposals with revision checks retries and recovery**
+
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["python-api"]} -->
+
+**Outcome:** Apply an accepted bulk proposal without partially accepting member changes or overwriting concurrent work.
+
+**Implementation scope:**
+1. Revalidate bound inputs under the existing writer protocol and publish one authoritative catalogue generation; reuse native receipts wherever coordinated state is required.
+2. Define request identity, exact retry and interruption recovery. Distinguish a durable catalogue with stale views from rejection; preserve unrelated edits and prior evidence.
+3. Complete requested provider validation outside writer locks and recheck authority before publication; never run caller callbacks or arbitrary scripts while holding a lock.
+
+**Acceptance criteria:** Stale or invalid requests publish nothing; publication and retries have deterministic reports, and every interruption boundary has a documented recovery path.
+
+**Verification and completion evidence:** Run competing CLI/Python writers, exact retry and failure-injection checks. Demonstrate a heterogeneous script workflow and unchanged unrelated TASKS/DONE/state content.
+
+**Dependencies and boundaries:** Per-file atomic replacement and recoverable logical operations retain their limits. A loop of independently committed operations cannot stand in for the bulk publication contract.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-28-05"></a>
+
+- [ ] **28.05 — Document and qualify supported Python and bulk workflows**
+
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["python-api"]} -->
+
+**Outcome:** Give agents and human script authors maintained examples and evidence for the supported API.
+
+**Implementation scope:**
+1. Document imports, compatibility, explicit roots, capture/preview/apply, retries, errors and recovery using different values across multiple tasks.
+2. Exercise source and installed-wheel workflows, invalid proposals and concurrent CLI edits; verify ordinary use needs no optional provider or UI dependencies.
+3. Map API promises to focused regression ownership and state actual packaging/platform evidence without adding unrelated release requirements.
+
+**Acceptance criteria:** Examples run against the delivered package and preserve task/evidence invariants; bulk catalogue edits are clearly distinguished from separate lifecycle decisions.
+
+**Verification and completion evidence:** Run maintained examples and affected query, authoring, batch, move and recovery checks; reuse applicable packaging evidence and record actual results.
+
+**Dependencies and boundaries:** No claim of web/TUI availability, historical analytics, external script execution or unexecuted platform acceptance.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-g28-1"></a>
+
+- [ ] **G28.1 — Accept supported Python API and heterogeneous bulk changes**
+
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["python-api"]} -->
+
+**Outcome:** Accept only the implemented and verified scope of this sequence.
+
+**Implementation scope:**
+1. Review concrete member outcomes and evidence for 28.01, 28.02, 28.03, 28.04, 28.05.
+2. Check public examples, affected regression ownership and preservation of task definitions, scheduling and completion evidence.
+3. Record actual acceptance commentary only after every required member is complete and limitations are stated.
+
+**Acceptance criteria:** All sequence requirements are implemented with passing applicable checks and no unacknowledged regression; gate completion is explicit.
+
+**Verification and completion evidence:** Reuse current member evidence and run missing integration checks. Configured jobs do not prove execution; never fabricate a full-suite/platform claim.
+
+**Dependencies and boundaries:** This gate does not close other release gates or commit unplanned visualizations, browser portal or terminal UI.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+## 29 — Tasks
+
+<a id="todo-29-01"></a>
+
+- [ ] **29.01 — Add incremental label changes to CLI and Python authoring**
+
+<!-- task: {"requires": ["28.04"], "after": [], "priority": 120, "unit": null, "labels": ["label-workflows"], "aliases": ["incremental-labels"]} -->
+
+**Outcome:** Add or remove selected labels while preserving every unrelated label on each explicitly named task.
+
+**Implementation scope:**
+1. Define additive/removal inputs alongside complete-set replacement, with clear mutually exclusive combinations and existing Unicode normalization.
+2. Support single tasks, explicit same-change sets and heterogeneous bulk proposals through shared logic; compute deltas against the validated publication generation.
+3. Preserve identity, planning, scheduling, model requests and evidence; report exact label changes in previews and typed results.
+
+**Acceptance criteria:** Adding an existing label or removing an absent one is a defined no-op; invalid intent fails as a whole, and concurrent unrelated labels survive or cause an explicit conflict.
+
+**Verification and completion evidence:** Cover normalization, empty sets, duplicate intent, explicit targets, stale previews and source/installed CLI/Python parity.
+
+**Dependencies and boundaries:** Reuse the delivered labels field rather than adding tags metadata, inheritance, a registry or scheduling rules. Existing replacement behavior remains supported.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-29-02"></a>
+
+- [ ] **29.02 — Expose label discovery and grouped inventory summaries**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["label-workflows"]} -->
+
+**Outcome:** Make existing cross-cutting labels discoverable and useful for current-state review.
+
+**Implementation scope:**
+1. Provide deterministic discovery of used labels and grouped counts with explicit live/archive scope through CLI and Python inspection.
+2. Compose views with lifecycle, disposition, parent and search filters; define totals and pagination before slicing.
+3. Count each task once per label and state that overlapping groups do not sum to a distinct project total; distinguish gate and implementation counts.
+
+**Acceptance criteria:** Users discover labels and inspect grouped work without changing data; empty labels, overlapping memberships and filter combinations have consistent results.
+
+**Verification and completion evidence:** Exercise planned/unplanned/rejected and archived records, overlapping groups, filter composition, read-only behavior and detached JSON/Python results.
+
+**Dependencies and boundaries:** This is current inventory, not historical visualization, saved dashboards, colors, label hierarchies or custom fields.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-29-03"></a>
+
+- [ ] **29.03 — Document and qualify incremental label review workflows**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["label-workflows"]} -->
+
+**Outcome:** Show how labels express grouping independently of sequences and releases without losing classifications.
+
+**Implementation scope:**
+1. Update label and bulk guides with runnable incremental-edit and grouped-review examples.
+2. Qualify shared operation semantics across source CLI, installed Python and bulk proposals, including lifecycle preservation and concurrent publication.
+3. Explain the lack of historical label-membership reconstruction and keep deferred visualizations separate.
+
+**Acceptance criteria:** Documentation matches supported commands and APIs; regressions protect independent classification and unrelated label values.
+
+**Verification and completion evidence:** Run affected label, inventory, batch and lifecycle tests plus maintained examples; record actual outcomes.
+
+**Dependencies and boundaries:** The completed optional task 90.04 remains unchanged; this sequence delivers newly committed enhancements without expanding unrelated gates.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-g29-1"></a>
+
+- [ ] **G29.1 — Accept incremental labels and cross-cutting inventory views**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["label-workflows"]} -->
+
+**Outcome:** Accept only the implemented and verified scope of this sequence.
+
+**Implementation scope:**
+1. Review concrete member outcomes and evidence for 29.01, 29.02, 29.03.
+2. Check public examples, affected regression ownership and preservation of task definitions, scheduling and completion evidence.
+3. Record actual acceptance commentary only after every required member is complete and limitations are stated.
+
+**Acceptance criteria:** All sequence requirements are implemented with passing applicable checks and no unacknowledged regression; gate completion is explicit.
+
+**Verification and completion evidence:** Reuse current member evidence and run missing integration checks. Configured jobs do not prove execution; never fabricate a full-suite/platform claim.
+
+**Dependencies and boundaries:** This gate does not close other release gates or commit unplanned visualizations, browser portal or terminal UI.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+## 30 — Tasks
+
+<a id="todo-30-01"></a>
+
+- [ ] **30.01 — Define and configure optional project sequence size policy**
+
+<!-- task: {"requires": ["06.03"], "after": [], "priority": 120, "unit": null, "labels": ["sequence-size-policy"], "aliases": ["sequence-size-policy"]} -->
+
+**Outcome:** Let each project choose useful sequence-size guidance without a universal length limit.
+
+**Implementation scope:**
+1. Specify a disabled-by-default project threshold; warnings are the configured default and admission enforcement is explicit opt-in.
+2. Define total-member and unfinished-member bases, defaulting to unfinished when enabled; count all member IDs including gates and report the chosen basis.
+3. Keep existing oversized catalogues readable. Define lowered caps, no-growth edits, completion, corrections and interrupted recovery.
+
+**Acceptance criteria:** Configuration and diagnostic contracts cover unset, warning and enforcement modes and precisely define counts and refused changes.
+
+**Verification and completion evidence:** Exercise retained completed history, newly oversized scopes, lowered limits, gate members and malformed configuration; preserve default behavior.
+
+**Dependencies and boundaries:** Use project configuration, not silently different personal limits. No inferred ordering from labels or policy expression engine.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-30-02"></a>
+
+- [ ] **30.02 — Apply sequence size policy through ordinary and bulk operations**
+
+<!-- task: {"requires": ["28.04"], "after": [], "priority": 120, "unit": null, "labels": ["sequence-size-policy"]} -->
+
+**Outcome:** Use one policy check for appends, sequence authoring, moves, explicit planning placement and bulk changes.
+
+**Implementation scope:**
+1. Evaluate final memberships with configuration bound to ordinary revision checks; expose warnings in human and structured reports.
+2. In enforcement mode refuse authoring changes that increase a sequence above its threshold, while allowing no-growth or reducing edits to oversized sequences.
+3. Keep reads, completion, explicit lifecycle correction and receipt recovery available under existing integrity/conflict rules; report resulting oversize conditions without falsifying history.
+
+**Acceptance criteria:** Equivalent CLI/Python proposals receive the same diagnostics and admission decision; transfers and batches cannot bypass enforcement via intermediate states.
+
+**Verification and completion evidence:** Exercise append/edit/move/disposition/bulk entrypoints, lowered limits, atomic rejection, stale configuration, completed prefixes and recovery.
+
+**Dependencies and boundaries:** A size policy must not prevent truthful reopening or recovery solely because unfinished count increases. Existing receipt conflicts still require reconciliation.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-30-03"></a>
+
+- [ ] **30.03 — Document and qualify sequence size guidance and enforcement**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["sequence-size-policy"]} -->
+
+**Outcome:** Make sequence-size policy understandable without redefining sequence ordering.
+
+**Implementation scope:**
+1. Document disabled defaults, both count bases, warning/enforcement modes and exceptions for existing or corrected work.
+2. Demonstrate labels for independent grouping and releases for delivery scope; a sequence still asserts real order regardless of size.
+3. Qualify source/installed CLI and Python workflows while preserving unrelated scheduling and recovery behavior.
+
+**Acceptance criteria:** Users can predict lowering a threshold or growing a sequence and can still inspect and repair existing work under documented integrity rules.
+
+**Verification and completion evidence:** Run focused configuration, sequence, move, planning, bulk and recovery checks with reproducible examples and actual results.
+
+**Dependencies and boundaries:** No automatic splitting, reordered work, changed historical claims or dependency removal.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-g30-1"></a>
+
+- [ ] **G30.1 — Accept optional project sequence size guidance and enforcement**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["sequence-size-policy"]} -->
+
+**Outcome:** Accept only the implemented and verified scope of this sequence.
+
+**Implementation scope:**
+1. Review concrete member outcomes and evidence for 30.01, 30.02, 30.03.
+2. Check public examples, affected regression ownership and preservation of task definitions, scheduling and completion evidence.
+3. Record actual acceptance commentary only after every required member is complete and limitations are stated.
+
+**Acceptance criteria:** All sequence requirements are implemented with passing applicable checks and no unacknowledged regression; gate completion is explicit.
+
+**Verification and completion evidence:** Reuse current member evidence and run missing integration checks. Configured jobs do not prove execution; never fabricate a full-suite/platform claim.
+
+**Dependencies and boundaries:** This gate does not close other release gates or commit unplanned visualizations, browser portal or terminal UI.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+## 31 — Tasks
+
+<a id="todo-31-01"></a>
+
+- [ ] **31.01 — Specify release scopes milestones and retained acceptance**
+
+<!-- task: {"requires": ["28.01"], "after": [], "priority": 130, "unit": null, "labels": ["release-scopes"], "aliases": ["release-scope-contract"]} -->
+
+**Outcome:** Define a release as named delivery scope and explicit acceptance across independent workstreams.
+
+**Implementation scope:**
+1. Specify stable identity, description, unordered sequence/task references, shared membership and distinct-task expansion without implicit inter-sequence order.
+2. Define planned/optional scope, readiness, explicit evidence, membership edits, withdrawal, removal, reopen and multiple releases sharing work.
+3. Capture exact membership and evidence at acceptance, retaining every cycle through later corrections; specify selectors without changing sequence/epoch meanings.
+
+**Acceptance criteria:** Contract cases distinguish ready from accepted, preserve independence, deduplicate scope and prevent silent changes to prior delivery claims.
+
+**Verification and completion evidence:** Cover independent/ungated sequences, direct tasks, optional/off-plan work, shared tasks, changed scope and repeated acceptance cycles.
+
+**Dependencies and boundaries:** Reuse dependencies and evidence where semantics fit; avoid accidental unrelated numeric-group obligations. No nested releases, deadlines or progress-baseline subsystem.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-31-02"></a>
+
+- [ ] **31.02 — Store and author first-class release scopes**
+
+<!-- task: {"requires": ["28.02"], "after": [], "priority": 130, "unit": null, "labels": ["release-scopes"]} -->
+
+**Outcome:** Persist release definitions with readable project files and deliberate authoring operations.
+
+**Implementation scope:**
+1. Implement the approved canonical representation and compatibility rules for identity, description, members and acceptance linkage.
+2. Validate references and dependency implications through the shared proposal boundary; preserve unrelated source bytes and sequence identities.
+3. Support CLI/Python creation and scoped edits with previews, conflict checks and explicit handling of accepted/referenced scopes.
+
+**Acceptance criteria:** Releases combine independent sequences and tasks without serializing them, duplicating definitions or implicitly planning unplanned work.
+
+**Verification and completion evidence:** Cover parse/round-trip, invalid references, overlap, empty scope, reader compatibility, concurrent edits and source/installed authoring.
+
+**Dependencies and boundaries:** The existing sequence named release and --epoch/--series retain their meanings. No separate authoritative database or implicit whole-project membership.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-31-03"></a>
+
+- [ ] **31.03 — Integrate release readiness acceptance and explicit correction**
+
+<!-- task: {"requires": ["28.04"], "after": [], "priority": 130, "unit": null, "labels": ["release-scopes"]} -->
+
+**Outcome:** Accept a release only after its requirements are satisfied, retaining scope and evidence for every accepted cycle.
+
+**Implementation scope:**
+1. Compute readiness from explicit requirements and effective planned scope without ordering independent members or treating withdrawal as completion.
+2. Publish acceptance commentary and captured membership/evidence with native revision, retry and recovery safeguards; reuse compatible completion identities.
+3. Handle changed membership, retirement and reopened requirements through explicit impact/correction while retaining earlier acceptance.
+
+**Acceptance criteria:** Readiness never auto-accepts; concurrent scope changes invalidate stale acceptance; reopening or withdrawing work cannot silently rewrite earlier claims.
+
+**Verification and completion evidence:** Run mixed-state dependency, gate, scope-change, shared-release, exact-retry, competing-writer and interruption scenarios with retained evidence.
+
+**Dependencies and boundaries:** Acceptance records a caller claim; it never builds, ships, runs tests or invokes models. Frozen acceptance scope is a correctness requirement; progress charts remain unplanned.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-31-04"></a>
+
+- [ ] **31.04 — Expose release inspection comparison and CLI Python workflows**
+
+<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["release-scopes"]} -->
+
+**Outcome:** Make release membership, readiness and acceptance inspectable through coherent current-state reports.
+
+**Implementation scope:**
+1. Expose details, distinct-member totals, blockers and acceptance-cycle history through CLI and Python queries.
+2. Compose release scope with ordinary label/inventory filters without double-counting shared tasks or assuming disjoint releases/labels.
+3. Extend semantic comparison and safe text/reading views as appropriate; keep acceptance-time scope distinct from current definitions.
+
+**Acceptance criteria:** Users can explain readiness/blockers, inspect exact accepted scope and compare membership changes without modifying project data.
+
+**Verification and completion evidence:** Exercise overlapping sequence/direct membership, task/gate counts, filters, archives, pagination, hostile text, detached results and read-only behavior.
+
+**Dependencies and boundaries:** No browser portal, TUI, historical burn charts or since-last-visit snapshots.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-31-05"></a>
+
+- [ ] **31.05 — Qualify and document independent sequence release workflows**
+
+<!-- task: {"requires": ["G28.1"], "after": [], "priority": 130, "unit": null, "labels": ["release-scopes"]} -->
+
+**Outcome:** Deliver reproducible release workflows backed by actual source and installed-package evidence.
+
+**Implementation scope:**
+1. Exercise two independent sequences plus direct tasks, explicit acceptance, changed scope, correction and retained earlier acceptance.
+2. Verify CLI/Python parity and interactions with moves, dispositions, labels and any configured size policy without reopening unrelated old gates.
+3. Document release semantics, compatibility and regression ownership; distinguish implemented behavior from retained UI/visualization ideas.
+
+**Acceptance criteria:** The delivered workflow demonstrates independence, exact scope, explicit evidence and recovery across supported interfaces.
+
+**Verification and completion evidence:** Run focused release/affected regressions and source/installed examples; reuse applicable platform evidence and record actual failures or limitations.
+
+**Dependencies and boundaries:** No full-platform acceptance is inferred from local checks; no hosted service or human interface is required for this sequence.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+<a id="todo-g31-1"></a>
+
+- [ ] **G31.1 — Accept independent delivery scopes and evidence-backed release acceptance**
+
+<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["release-scopes"]} -->
+
+**Outcome:** Accept only the implemented and verified scope of this sequence.
+
+**Implementation scope:**
+1. Review concrete member outcomes and evidence for 31.01, 31.02, 31.03, 31.04, 31.05.
+2. Check public examples, affected regression ownership and preservation of task definitions, scheduling and completion evidence.
+3. Record actual acceptance commentary only after every required member is complete and limitations are stated.
+
+**Acceptance criteria:** All sequence requirements are implemented with passing applicable checks and no unacknowledged regression; gate completion is explicit.
+
+**Verification and completion evidence:** Reuse current member evidence and run missing integration checks. Configured jobs do not prove execution; never fabricate a full-suite/platform claim.
+
+**Dependencies and boundaries:** This gate does not close other release gates or commit unplanned visualizations, browser portal or terminal UI.
+
+Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+
+## 32 — Tasks
+
+<a id="todo-32-01"></a>
+
+- [ ] **32.01 — Visualize progress against explicit review baselines**
+
+<!-- task: {"requires": [], "after": [], "priority": 200, "unit": null, "disposition": "unplanned", "labels": ["future-review", "visualization"], "aliases": ["progress-visualizations"]} -->
+
+**Retained intent:** Show completed and committed work over time and changes since an explicit review baseline, separately for sequences, releases and labels.
+
+**Considerations for future review:**
+1. Expose both completed work and scope changes: additions, withdrawals, reopening and repeated completion cycles.
+2. Use snapshots or actual retained events for historical membership. Current labels cannot establish past scope; do not invent history before observation.
+3. Distinguish task and gate counts and overlapping scopes. Revisit named/shared baselines versus personal last-review positions before commitment.
+
+**Review status:** The owner explicitly deferred this idea on 2026-10-17. It remains unplanned, incomplete, outside delivery sequences and acceptance gates, with no active selection or deferral timer. Scope implementation and verification only after a fresh commitment. See [the decision record](docs/PRODUCT-EVOLUTION-PLAN.md#unplanned-human-interfaces-and-visualizations).
+
+<a id="todo-32-02"></a>
+
+- [ ] **32.02 — Provide a local browser frontend for queuetie**
+
+<!-- task: {"requires": [], "after": [], "priority": 200, "unit": null, "disposition": "unplanned", "labels": ["future-review", "human-interface"], "aliases": ["web-portal"]} -->
+
+**Retained intent:** Offer humans a browser interface for inspecting and eventually editing the same file-backed tracker used by agents and the CLI.
+
+**Considerations for future review:**
+1. Consider one local project with read-only task, sequence, release, label and history views as the first useful slice.
+2. Use the supported application API for later editing, previews and stale-view conflicts; do not write tracker files independently.
+3. Keep browser dependencies optional. Remote hosting, accounts and synchronization need separate product decisions.
+
+**Review status:** The owner explicitly deferred this idea on 2026-10-17. It remains unplanned, incomplete, outside delivery sequences and acceptance gates, with no active selection or deferral timer. Scope implementation and verification only after a fresh commitment. See [the decision record](docs/PRODUCT-EVOLUTION-PLAN.md#unplanned-human-interfaces-and-visualizations).
+
+<a id="todo-32-03"></a>
+
+- [ ] **32.03 — Provide an interactive terminal interface for queuetie**
+
+<!-- task: {"requires": [], "after": [], "priority": 200, "unit": null, "disposition": "unplanned", "labels": ["future-review", "human-interface"], "aliases": ["terminal-ui"]} -->
+
+**Retained intent:** Make frequent terminal capture, filtering, inspection, selection, notes and reviewed edits convenient for humans.
+
+**Considerations for future review:**
+1. Build a client of the supported query/mutation API, preserving explicit evidence, previews and concurrent-edit behavior.
+2. Choose a bounded initial navigation/authoring workflow on reconsideration; preserve CLI scripting and optional terminal dependencies.
+3. Evaluate daily terminal need independently of the browser portal; neither interface is a prerequisite of the other.
+
+**Review status:** The owner explicitly deferred this idea on 2026-10-17. It remains unplanned, incomplete, outside delivery sequences and acceptance gates, with no active selection or deferral timer. Scope implementation and verification only after a fresh commitment. See [the decision record](docs/PRODUCT-EVOLUTION-PLAN.md#unplanned-human-interfaces-and-visualizations).
+

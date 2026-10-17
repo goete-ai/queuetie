@@ -99,6 +99,14 @@ not universal database transactions. See [architecture](ARCHITECTURE.md).
 
 ## Deliberate boundary
 
+The [2026-10-17 product decision](PRODUCT-EVOLUTION-PLAN.md) plans a supported
+Python application API and heterogeneous bulk proposals, incremental label
+workflows, optional project sequence-size policy, and first-class release scopes.
+Groups 28–31 own that pending implementation and their separate acceptance gates.
+The current capability descriptions do not imply those extensions
+already exist. Progress visualizations, a local browser portal and a terminal
+interface remain unplanned review items 32.01–32.03, outside delivery obligations.
+
 Readable files and a dependable CLI are the extension mechanism. Core scope does
 not include hosted accounts, authentication/permissions, cloud synchronization,
 real-time collaboration, Kanban/Gantt/calendar systems, reminders/recurrence,

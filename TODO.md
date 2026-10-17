@@ -9,10 +9,10 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 10.
+**Remaining required tasks:** 30.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 159 planned; 0 unplanned; 0 rejected.
-**Planned pending tasks:** 10.
+**Planning dispositions (live):** 179 planned; 3 unplanned; 0 rejected.
+**Planned pending tasks:** 30.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
@@ -27,9 +27,8 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 6. [27.04](TASKS.md#todo-27-04) — Integrate rejected decisions with archives comparisons edits and recovery (after earlier forecast work).
 7. [27.05](TASKS.md#todo-27-05) — Qualify the complete move unplanned and rejected lifecycle (after earlier forecast work).
 8. [G27.1](TASKS.md#todo-g27-1) — Accept rejection decisions and reversible reconsideration (after earlier forecast work).
-9. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (still deferred; until explicitly undeferred; shown to fill the requested list).
-
-Forecast stops: all ready work deferred. Reconsider deferred ready work; this is not completion.
+9. [28.01](TASKS.md#todo-28-01) — Define the supported Python API and bulk proposal contract (ready now).
+10. [28.02](TASKS.md#todo-28-02) — Expose supported query and single-operation Python interfaces (after earlier forecast work).
 
 ## Deferrals
 
@@ -214,6 +213,46 @@ No remaining items.
 - [27.05](TASKS.md#todo-27-05) — Qualify the complete move unplanned and rejected lifecycle
 - [G27.1](TASKS.md#todo-g27-1) — Accept rejection decisions and reversible reconsideration
 
+### python-api — Supported Python API and heterogeneous bulk changes
+
+0/6 complete.
+
+- [28.01](TASKS.md#todo-28-01) — Define the supported Python API and bulk proposal contract
+- [28.02](TASKS.md#todo-28-02) — Expose supported query and single-operation Python interfaces
+- [28.03](TASKS.md#todo-28-03) — Validate heterogeneous bulk catalogue proposals
+- [28.04](TASKS.md#todo-28-04) — Publish bulk proposals with revision checks retries and recovery
+- [28.05](TASKS.md#todo-28-05) — Document and qualify supported Python and bulk workflows
+- [G28.1](TASKS.md#todo-g28-1) — Accept supported Python API and heterogeneous bulk changes
+
+### label-workflows — Incremental labels and cross-cutting inventory views
+
+0/4 complete.
+
+- [29.01](TASKS.md#todo-29-01) — Add incremental label changes to CLI and Python authoring
+- [29.02](TASKS.md#todo-29-02) — Expose label discovery and grouped inventory summaries
+- [29.03](TASKS.md#todo-29-03) — Document and qualify incremental label review workflows
+- [G29.1](TASKS.md#todo-g29-1) — Accept incremental labels and cross-cutting inventory views
+
+### sequence-size-policy — Optional project sequence size guidance and enforcement
+
+0/4 complete.
+
+- [30.01](TASKS.md#todo-30-01) — Define and configure optional project sequence size policy
+- [30.02](TASKS.md#todo-30-02) — Apply sequence size policy through ordinary and bulk operations
+- [30.03](TASKS.md#todo-30-03) — Document and qualify sequence size guidance and enforcement
+- [G30.1](TASKS.md#todo-g30-1) — Accept optional project sequence size guidance and enforcement
+
+### release-scopes — Independent delivery scopes and evidence-backed release acceptance
+
+0/6 complete.
+
+- [31.01](TASKS.md#todo-31-01) — Specify release scopes milestones and retained acceptance
+- [31.02](TASKS.md#todo-31-02) — Store and author first-class release scopes
+- [31.03](TASKS.md#todo-31-03) — Integrate release readiness acceptance and explicit correction
+- [31.04](TASKS.md#todo-31-04) — Expose release inspection comparison and CLI Python workflows
+- [31.05](TASKS.md#todo-31-05) — Qualify and document independent sequence release workflows
+- [G31.1](TASKS.md#todo-g31-1) — Accept independent delivery scopes and evidence-backed release acceptance
+
 
 ## Organizational hierarchy
 
@@ -224,6 +263,28 @@ Parentage is organization only, not dependency or execution order. Completed par
   - [12.02.02](TASKS.md#todo-12-02-02) — Optimize hierarchy editing and deep-tree presentation (done)
   - [12.02.03](TASKS.md#todo-12-02-03) — Qualify and bundle the parent-edge audit release (done)
 
-## All remaining unsequenced tasks by group
+## All remaining planned unsequenced tasks by group
 
 The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.
+
+
+## Unplanned review
+
+Retained items: 3. Retained for an explicit planning decision; these items are outside implementation scope.
+Inventory: `queuetie status --disposition unplanned --state pending --state done`.
+
+Review page: `queuetie status --review --limit 50 --offset 0`. Inventory order, not delivery.
+
+- [32.01](TASKS.md#todo-32-01) — <code>Visualize progress against explicit review baselines</code>
+  Planning reason: <code>Owner decision on 2026-10-17: defer this idea for now and retain it as unplanned review work without an implementation commitment.</code>. Recorded decision ac108e39e7194cacb45da2d5301581b4 at 2026-10-17T22:15:02+00:00; provenance: 943091450e65c0f7fe22435219e2f42086831422. Not completion evidence.
+- [32.02](TASKS.md#todo-32-02) — <code>Provide a local browser frontend for queuetie</code>
+  Planning reason: <code>Owner decision on 2026-10-17: defer this idea for now and retain it as unplanned review work without an implementation commitment.</code>. Recorded decision d3072ec2ffda443c8d613e8821fcc102 at 2026-10-17T22:15:03+00:00; provenance: 943091450e65c0f7fe22435219e2f42086831422. Not completion evidence.
+- [32.03](TASKS.md#todo-32-03) — <code>Provide an interactive terminal interface for queuetie</code>
+  Planning reason: <code>Owner decision on 2026-10-17: defer this idea for now and retain it as unplanned review work without an implementation commitment.</code>. Recorded decision d5227d37ee904275be47704b4cfdd81b at 2026-10-17T22:15:05+00:00; provenance: 943091450e65c0f7fe22435219e2f42086831422. Not completion evidence.
+
+## Rejected decisions
+
+Retained items: 0. Retained decisions not to implement. Use `queuetie status ID --history` to inspect each identity and its history.
+Inventory: `queuetie status --disposition rejected --state pending --state done`.
+
+None.
