@@ -3102,7 +3102,7 @@ Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.m
 
 - [ ] **31.01 — Define milestone membership scoped gates and release acceptance**
 
-<!-- task: {"requires": ["25.05", "26.02"], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "aliases": ["release-scope-contract", "milestone-scope-contract"]} -->
+<!-- task: {"requires": ["25.05", "26.02"], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "aliases": ["release-scope-contract", "milestone-scope-contract"], "model_override": {"provider": "codex", "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"xhigh\"}"}} -->
 
 **Outcome:** Define delivery membership independently of task IDs, execution order and classification.
 
@@ -3146,7 +3146,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 - [ ] **31.03 — Retain milestone acceptance scope evidence and explicit corrections**
 
-<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "model_override": {"provider": "codex", "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"xhigh\"}"}} -->
 
 **Outcome:** Record explicit milestone acceptance against the exact scope and completion evidence actually reviewed.
 
@@ -3212,7 +3212,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 - [ ] **31.06 — Reorganize milestones and gate obligations in one validated proposal**
 
-<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "aliases": ["milestone-reorganization"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "aliases": ["milestone-reorganization"], "model_override": {"provider": "codex", "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"xhigh\"}"}} -->
 
 **Outcome:** Assign existing work to several milestones and revise gate relationships through one reviewable, recoverable final proposal.
 
@@ -3234,7 +3234,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 - [ ] **31.07 — Support typed task sequence milestone and release prerequisites**
 
-<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "aliases": ["entity-prerequisites"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "aliases": ["entity-prerequisites"], "model_override": {"provider": "codex", "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"xhigh\"}"}} -->
 
 **Outcome:** Let callers name tasks, sequences, milestones and releases directly when expressing prerequisites, with explicit completion or acceptance boundaries.
 
@@ -3256,7 +3256,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 - [ ] **G31.1 — Accept milestone delivery scoped gates and release acceptance**
 
-<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "model_override": {"provider": "codex", "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"xhigh\"}"}} -->
 
 **Outcome:** Accept the verified milestone, scoped-gate, bulk-reorganization and release workflow.
 

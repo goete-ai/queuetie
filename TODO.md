@@ -27,7 +27,7 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 6. [27.04](TASKS.md#todo-27-04) — Integrate rejected decisions with archives comparisons edits and recovery (after earlier forecast work).
 7. [27.05](TASKS.md#todo-27-05) — Qualify the complete move unplanned and rejected lifecycle (after earlier forecast work).
 8. [G27.1](TASKS.md#todo-g27-1) — Accept rejection decisions and reversible reconsideration (after earlier forecast work).
-9. [31.01](TASKS.md#todo-31-01) — Define milestone membership scoped gates and release acceptance (ready now).
+9. [31.01](TASKS.md#todo-31-01) — Define milestone membership scoped gates and release acceptance [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>] (ready now). [unit model: <code>uniform; codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
 10. [31.02](TASKS.md#todo-31-02) — Author milestones scoped gates and basic ownership validation (after earlier forecast work).
 
 ## Deferrals
@@ -246,14 +246,14 @@ No remaining items.
 
 0/8 complete.
 
-- [31.01](TASKS.md#todo-31-01) — Define milestone membership scoped gates and release acceptance
+- [31.01](TASKS.md#todo-31-01) — Define milestone membership scoped gates and release acceptance [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
 - [31.02](TASKS.md#todo-31-02) — Author milestones scoped gates and basic ownership validation
-- [31.03](TASKS.md#todo-31-03) — Retain milestone acceptance scope evidence and explicit corrections
-- [31.06](TASKS.md#todo-31-06) — Reorganize milestones and gate obligations in one validated proposal
+- [31.03](TASKS.md#todo-31-03) — Retain milestone acceptance scope evidence and explicit corrections [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
+- [31.06](TASKS.md#todo-31-06) — Reorganize milestones and gate obligations in one validated proposal [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
 - [31.04](TASKS.md#todo-31-04) — Report milestone coverage blockers and release acceptance
-- [31.07](TASKS.md#todo-31-07) — Support typed task sequence milestone and release prerequisites
+- [31.07](TASKS.md#todo-31-07) — Support typed task sequence milestone and release prerequisites [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
 - [31.05](TASKS.md#todo-31-05) — Qualify and document milestone migration and release workflows
-- [G31.1](TASKS.md#todo-g31-1) — Accept milestone delivery scoped gates and release acceptance
+- [G31.1](TASKS.md#todo-g31-1) — Accept milestone delivery scoped gates and release acceptance [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
 
 
 ## Organizational hierarchy
@@ -294,3 +294,13 @@ Retained items: 0. Retained decisions not to implement. Use `queuetie status ID 
 Inventory: `queuetie status --disposition rejected --state pending --state done`.
 
 None.
+
+## Explicit model requests
+
+Full raw requests for incomplete definitions, including retained off-plan identities and optional work. These requests do not authorize implementation. JSON string escapes are presentation only; these requests are not validation results or execution evidence.
+
+- [31.01](TASKS.md#todo-31-01) [planned]: Model request: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>. Requested settings, not execution evidence.
+- [31.03](TASKS.md#todo-31-03) [planned]: Model request: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>. Requested settings, not execution evidence.
+- [31.06](TASKS.md#todo-31-06) [planned]: Model request: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>. Requested settings, not execution evidence.
+- [31.07](TASKS.md#todo-31-07) [planned]: Model request: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>. Requested settings, not execution evidence.
+- [G31.1](TASKS.md#todo-g31-1) [planned]: Model request: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>. Requested settings, not execution evidence.
