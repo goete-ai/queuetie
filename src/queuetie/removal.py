@@ -14,9 +14,10 @@ import re
 from .catalogue import ID, structure_text
 from .config import Config
 from .errors import TaskError, require
-from .operations import _json, _load, _policy, _publish, _updated, _resolve_requested
+from .operations import _load, _policy, _publish, _updated, _resolve_requested
 from .identities import TOKEN
-from .storage import decode_json, snapshot, state_lock
+from .state_storage import decode_state, dumps_state
+from .storage import snapshot, state_lock
 from .tracker import Tracker
 
 
@@ -95,7 +96,7 @@ def recover_removal(root, *, requested=None, count=None, include_optional=False)
     files = snapshot(config.managed_paths())
     if files[config.state] is None:
         return None
-    state = decode_json(files[config.state], str(config.state))
+    state = decode_state(files[config.state], str(config.state))
     pending = state.get('pending_removal') if isinstance(state, dict) else None
     if pending is None:
         return None
@@ -135,7 +136,7 @@ def recover_removal(root, *, requested=None, count=None, include_optional=False)
     final = deepcopy(state)
     final['pending_removal'] = None
     updated = _updated(tracker, state=final, catalogue=text)
-    _publish(updated, files, [(config.tasks, text), (config.state, _json(final)),
+    _publish(updated, files, [(config.tasks, text), (config.state, dumps_state(final)),
                              (config.todo, updated.markdown(count))])
     return updated
 
@@ -242,14 +243,14 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
         if dry_run:
             from .preview import describe
             report.update(describe(tracker, updated, [(updated.config.tasks, catalogue),
-                          (updated.config.state, _json(state)), (updated.config.todo, rendered)],
+                          (updated.config.state, dumps_state(state)), (updated.config.todo, rendered)],
                           operation='remove', tasks=ids))
             return updated, report
         pending = deepcopy(state)
         from .removal_state import seal
         pending['pending_removal'] = seal(state, tracker.config, files, tasks=live,
                                           before=_digest(tracker.catalogue_text), after=_digest(catalogue))
-        _publish(updated, files, [(updated.config.state, _json(pending)),
-                                 (updated.config.tasks, catalogue), (updated.config.state, _json(state)),
+        _publish(updated, files, [(updated.config.state, dumps_state(pending)),
+                                 (updated.config.tasks, catalogue), (updated.config.state, dumps_state(state)),
                                  (updated.config.todo, rendered)])
         return updated, report

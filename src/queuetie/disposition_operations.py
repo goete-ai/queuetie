@@ -16,8 +16,9 @@ from .completion_state import digest
 from .config import Config
 from .errors import TaskError, require
 from .lifecycle import _apply
-from .operations import _json, _load, _policy, _publish
-from .storage import decode_json, snapshot, state_lock
+from .operations import _load, _policy, _publish
+from .state_storage import decode_state, dumps_state
+from .storage import snapshot, state_lock
 from .tracker import Tracker
 from .validation import validate_journal
 
@@ -295,7 +296,7 @@ def recover_planning(root, *, requested=None, count=None, include_optional=False
     files = snapshot(config.managed_paths())
     if files[config.state] is None:
         return None
-    state = decode_json(files[config.state], str(config.state))
+    state = decode_state(files[config.state], str(config.state))
     receipt = state.get('pending_planning') if isinstance(state, dict) else None
     if receipt is None:
         return None
@@ -337,7 +338,7 @@ def recover_planning(root, *, requested=None, count=None, include_optional=False
     identity['correction_id'] = event['source_context']['correction_id']
     updated, rebuilt = _build(tracker, before_files, request, proposal, identity=identity)
     require(rebuilt == event, 'planning event differs from the validated proposal')
-    _publish(updated, files, [(config.tasks, updated.catalogue_text), (config.state, _json(updated.state)),
+    _publish(updated, files, [(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
                              (config.todo, updated.markdown(count))])
     return updated, _event_report(event, recovered=True)
 
@@ -401,7 +402,7 @@ def transition_tasks(root, targets, disposition, *, reason=None, actions=None, p
                 updated, _ = _build(captured, files, request, proposal)
                 from .preview import describe
                 report.update(describe(captured, updated, [(updated.config.tasks, updated.catalogue_text),
-                              (updated.config.state, _json(updated.state)), (updated.config.todo, updated.markdown())],
+                              (updated.config.state, dumps_state(updated.state)), (updated.config.todo, updated.markdown())],
                               operation='planning', tasks=request['targets']))
             else:
                 report.update(result='needs-decisions', files=[], fields={},
@@ -449,7 +450,7 @@ def transition_tasks(root, targets, disposition, *, reason=None, actions=None, p
                        state_sha256=state_digest(state), files=dict(config.names))
         receipt['intent_sha256'] = intent_digest(receipt)
         state['pending_planning'] = receipt
-        _publish(updated, files, [(config.state, _json(state))])
+        _publish(updated, files, [(config.state, dumps_state(state))])
         result, report = recover_planning(root, requested=request, include_optional=include_optional)
         report['recovered'] = False
         return result, report

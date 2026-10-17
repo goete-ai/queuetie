@@ -15,6 +15,7 @@ from .completion_state import digest
 from .disposition_state import (intent_digest, postconditions, state_digest,
                                 upgrade, validate_creation, validate_current)
 from .errors import require
+from .state_storage import decode_state, dumps_state
 from .tracker import Tracker
 from .validation import validate_journal
 
@@ -133,7 +134,7 @@ def describe_creation(tracker, files, candidate, ident, *, reason=None):
 
 def publish_creation(tracker, files, candidate, ident, *, reason=None, _model_receipt=None):
     """Publish an already reviewed add under the caller's ordinary writer lock."""
-    from .operations import _json, _publish
+    from .operations import _publish
     creation = deepcopy(candidate.creation_arguments)
     rebuilt = _rebuild_candidate(tracker, ident, creation, reason)
     require(rebuilt.catalogue_text == candidate.catalogue_text and candidate.state == tracker.state,
@@ -156,7 +157,7 @@ def publish_creation(tracker, files, candidate, ident, *, reason=None, _model_re
             state=state, catalogue_text=tracker.catalogue_text,
             include_optional=tracker.include_optional, _allow_pending_planning=True,
             _head=tracker.head, _today=tracker.today)
-    _publish(updated, files, [(config.state, _json(state))], _model_receipt=_model_receipt)
+    _publish(updated, files, [(config.state, dumps_state(state))], _model_receipt=_model_receipt)
     result, _ = recover_creation(tracker.root, requested=receipt['request'])
     return result
 
@@ -166,14 +167,14 @@ def recover_creation(root, *, requested=None, count=None, include_optional=False
     from .config import Config
     from .disposition_operations import _event_report
     from .lifecycle import _apply
-    from .operations import _json, _policy, _publish
-    from .storage import decode_json, snapshot
+    from .operations import _policy, _publish
+    from .storage import snapshot
     root = Path(root).resolve()
     config = Config.load(root)
     files = snapshot(config.managed_paths())
     require(files[config.state] is not None and files[config.tasks] is not None,
             'missing native creation inputs', code='conflict')
-    state = decode_json(files[config.state], str(config.state))
+    state = decode_state(files[config.state], str(config.state))
     published = Tracker(root, config=config, policy=_policy(config, files), state=state,
                         catalogue_text=files[config.tasks].decode('utf-8'),
                         include_optional=include_optional, _allow_pending_planning=True)
@@ -212,5 +213,5 @@ def recover_creation(root, *, requested=None, count=None, include_optional=False
                               request['reason'], identity=identity)
     require(rebuilt == event, 'creation event differs from the validated add proposal')
     _publish(updated, files, [(config.tasks, updated.catalogue_text),
-                             (config.state, _json(updated.state)), (config.todo, updated.markdown(count))])
+                             (config.state, dumps_state(updated.state)), (config.todo, updated.markdown(count))])
     return updated, _event_report(event, recovered=True)

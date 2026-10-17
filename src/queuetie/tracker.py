@@ -9,7 +9,7 @@ from .catalogue import ID, read_tasks, structure_text
 from .config import Config, read_policy
 from .errors import TaskError, require
 from .history import git, git_head, commit_id
-from .storage import read_json, decode_json
+from .state_storage import decode_state, expand_state
 from .sequences import read_sequences, validate_sequences
 from .deferrals import evaluated, mode, validate_record, validate_events
 
@@ -34,7 +34,7 @@ class Tracker:
             require(self._files[config.tasks] is not None, f'{config.tasks}: missing catalogue; run queuetie init')
             require(self._files[config.state] is not None, f'{config.state}: missing task state; run queuetie init')
             catalogue_text = self._files[config.tasks].decode('utf-8')
-            state = decode_json(self._files[config.state], str(config.state))
+            state = decode_state(self._files[config.state], str(config.state))
         self.today = clock.today_utc() if _today is _UNSET else _today
         require(type(self.today) is date, 'snapshot requires a UTC calendar date')
         self.config = config or Config.load(self.root)
@@ -51,7 +51,7 @@ class Tracker:
         self.include_optional = include_optional
         path = self.config.state
         require(state is not None or path.exists(), f'{path.name} is missing; initialize it with queuetie init')
-        self.state = read_json(path) if state is None else state
+        self.state = decode_state(path.read_bytes(), str(path)) if state is None else expand_state(state)
         self.validate_state()
         from .identities import alias_index
         self.aliases = alias_index([*self.tasks.values(), *self._archived_tasks.values()])

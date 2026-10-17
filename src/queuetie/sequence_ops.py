@@ -5,8 +5,9 @@ import json
 from pathlib import Path
 import re
 from .errors import require
-from .operations import _json, _description, _load, _publish, _require_planned, _title, _updated
+from .operations import _description, _load, _publish, _require_planned, _title, _updated
 from .sequences import SEQUENCE_ID
+from .state_storage import dumps_state
 from .storage import state_lock
 
 
@@ -89,7 +90,7 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
                     'sequence change would block active work; clear its selection explicitly first', code='conflict')
         outputs = [(updated.config.tasks, text), (updated.config.todo, updated.markdown())]
         if updated.state != tracker.state:
-            outputs.insert(0, (updated.config.state, _json(updated.state)))
+            outputs.insert(0, (updated.config.state, dumps_state(updated.state)))
         if not dry_run:
             _publish(updated, files, outputs)
         report = {'operation': operation, 'result': 'ok', 'sequence': ident, 'dry_run': dry_run}

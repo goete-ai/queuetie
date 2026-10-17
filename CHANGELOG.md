@@ -1,5 +1,15 @@
 # Changelog
 
+## Compact repeated planning evidence
+
+* Share repeated ordered planning-evidence lists within each state file, including
+  gate-scope deltas, without changing expanded event semantics or public reports.
+* Read existing expanded JSON without side effects; compact on native writes and
+  explicit sync after ordinary pending-operation recovery. Preserve task/journal
+  content, selection history, request identities and receipt validation.
+* Cover nine-gate promotion storage size, exact retries, old-state preservation,
+  interrupted standalone/compound publication and invalid-receipt refusal.
+
 ## Task 23.01 — frozen model-provider release acceptance matrix
 
 Add a [requirement-to-check release plan](docs/MODEL-RELEASE-MATRIX.md), exact

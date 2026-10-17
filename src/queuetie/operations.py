@@ -12,6 +12,7 @@ from .labels import normalize_labels
 from .identities import normalize_aliases, TOKEN
 from .storage import atomic_write, decode_json, publish, snapshot, state_lock
 from .tracker import Tracker, empty_state
+from .state_storage import decode_state, expand_state, encode_state, dumps_state
 
 
 def _json(value) -> str:
@@ -34,7 +35,7 @@ def _load(root, *, read_only=False, allow_pending=False):
     require(files[config.tasks] is not None, f'{config.tasks}: missing catalogue; run queuetie init')
     text = files[config.tasks].decode('utf-8')
     require(files[config.state] is not None, f'{config.state}: missing task state; run queuetie init')
-    state = decode_json(files[config.state], str(config.state))
+    state = decode_state(files[config.state], str(config.state))
     tracker = Tracker(root, config=config, policy=_policy(config, files),
                       catalogue_text=text, state=state,
                       _allow_pending_completion=allow_pending, _allow_pending_lifecycle=allow_pending,
@@ -78,11 +79,16 @@ def _require_planned(tracker, ident, *, operation):
             code='conflict', details={'task': ident, 'operation': operation, 'off_plan': off_plan})
 
 
-def _state_text(tracker, files):
+def _state_text(tracker, files, *, compact=False):
+    """Preserve unchanged inputs, or losslessly compact them during native sync."""
     raw = files[tracker.config.state]
-    if raw is not None and decode_json(raw, 'task state') == tracker.state:
-        return raw.decode('utf-8')
-    return _json(tracker.state)
+    encoded = encode_state(tracker.state) if compact else None
+    if raw is not None:
+        stored = decode_json(raw, 'task state')
+        unchanged = (stored == encoded if compact else expand_state(stored) == tracker.state)
+        if unchanged:
+            return raw.decode('utf-8')
+    return _json(encoded) if compact else dumps_state(tracker.state)
 
 
 def _publish(tracker, files, outputs, *, _model_receipt=None):
@@ -138,7 +144,7 @@ def initialize(root, *, paths=None, optional_groups=None):
             require(policy[1] is None or selected == policy[0],
                     'existing optional-group policy differs; edit the policy file explicitly')
             policy = (selected, policy[1])
-        state = empty_state() if files[config.state] is None else decode_json(files[config.state], str(config.state))
+        state = empty_state() if files[config.state] is None else decode_state(files[config.state], str(config.state))
         tracker = Tracker(root, config=config, state=state, catalogue_text=catalogue, policy=policy)
         done = files[config.done].decode('utf-8') if files[config.done] is not None else '# Completed work\n'
         from .validation import validate_journal
@@ -581,7 +587,7 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
                 # reference its identity. If publication stops here, the old
                 # counters with the new catalogue remain readable; the changed
                 # list already invalidates old transfer postconditions.
-                outputs.insert(1, (updated.config.state, _json(updated.state)))
+                outputs.insert(1, (updated.config.state, dumps_state(updated.state)))
             if dry_run:
                 from .preview import describe
                 updated.preview = describe(tracker, updated, outputs, operation='add', tasks=[ident])
@@ -694,6 +700,6 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
             state = change(tracker, state, journal, ident, reason=reason,
                            interval=interval, until=until, cancel=operation == 'undefer')
         updated = _updated(tracker, state=state)
-        _publish(updated, files, [(updated.config.state, _state_text(updated, files)),
+        _publish(updated, files, [(updated.config.state, _state_text(updated, files, compact=operation == 'sync')),
                                  (updated.config.todo, updated.markdown(count))])
         return updated

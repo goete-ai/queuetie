@@ -17,8 +17,9 @@ from .completion_state import digest, state_digest, upgrade_state
 from .config import Config
 from .errors import require
 from .evidence import completion_evidence
-from .operations import _json, _load, _policy, _publish, _require_planned, _state_text, _text_file, _updated
-from .storage import decode_json, snapshot, state_lock
+from .operations import _load, _policy, _publish, _require_planned, _state_text, _text_file, _updated
+from .state_storage import decode_state, dumps_state
+from .storage import snapshot, state_lock
 from .tracker import Tracker
 from .validation import validate_journal
 
@@ -47,7 +48,7 @@ def recover_completion(root, *, requested=None, payload=None, count=None, includ
     files = snapshot(config.managed_paths())
     if files[config.state] is None:
         return None
-    state = decode_json(files[config.state], str(config.state))
+    state = decode_state(files[config.state], str(config.state))
     receipt = state.get('pending_completion') if isinstance(state, dict) else None
     if receipt is None:
         return None
@@ -87,7 +88,7 @@ def recover_completion(root, *, requested=None, payload=None, count=None, includ
     validate_journal(updated, journal_text.encode('utf-8'))
     rendered = updated.markdown(count)
     _publish(updated, files, [(config.done, journal_text), (config.tasks, catalogue),
-                             (config.state, _json(updated.state)), (config.todo, rendered)])
+                             (config.state, dumps_state(updated.state)), (config.todo, rendered)])
     return updated
 
 
@@ -114,7 +115,7 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
             require(captured_files[config.tasks] is not None and captured_files[config.state] is not None,
                     'missing catalogue or state; run queuetie init')
             captured = Tracker(root, config=config, policy=_policy(config, captured_files),
-                state=decode_json(captured_files[config.state], str(config.state)),
+                state=decode_state(captured_files[config.state], str(config.state)),
                 catalogue_text=captured_files[config.tasks].decode('utf-8'),
                 _allow_pending_completion=not dry_run)
             ident = (captured.closing_gate(requested_ident) if sequence else captured.resolve_id(requested_ident))
@@ -180,7 +181,7 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
             from .preview import describe
             updated.preview = describe(tracker, updated,
                     [(config.done, done_text), (config.tasks, catalogue),
-                     (config.state, _json(updated.state)), (config.todo, updated.markdown())],
+                     (config.state, dumps_state(updated.state)), (config.todo, updated.markdown())],
                     operation='done', tasks=[ident],
                     completion={'message': payload, 'message_omitted': no_message, 'new_event': True})
             return updated
@@ -191,5 +192,5 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
                    'after': {'tasks': digest(catalogue.encode('utf-8')), 'done': digest(done_text.encode('utf-8'))},
                    'state_sha256': state_digest(state), 'files': dict(config.names)}
         state['pending_completion'] = receipt
-        _publish(updated, files, [(config.state, _json(state))])
+        _publish(updated, files, [(config.state, dumps_state(state))])
         return recover_completion(root, requested=ident, payload=payload, include_optional=include_optional)

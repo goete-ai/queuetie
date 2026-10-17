@@ -385,3 +385,40 @@ pending target can be absent from the old catalogue; retained event validation
 still requires known identities. Recovery replays canonical add semantics and
 compares its exact source generation and native event. See
 [unplanned capture](UNPLANNED-CAPTURE.md) for input bounds, previews and adoption.
+
+### Shared planning evidence on disk
+
+The state file may include an optional `planning_evidence` storage section with
+`schema: 1`. It stores repeated ordered evidence lists once, with references and
+ordered deltas at the supported planning-evidence fields. The section is
+self-contained in the same state file; it needs no sidecar, Git history, current
+catalogue or earlier state generation to reconstruct the recorded decision.
+References must identify valid entries and reconstruct the exact original lists,
+including order. Unknown storage versions, invalid references and malformed
+deltas are rejected rather than repaired or treated as absent evidence.
+
+The section's `sequences` array contains `{kind, items}` entries or
+`{kind, base, prefix, suffix, items}` deltas against an earlier entry of the same
+kind (`members` or `edges`). A supported field references an entry with
+`{"$planning_sequence": INDEX}`. A delta retains the stated prefix/suffix of its
+base and places `items` between them. In stored edge rows only, null `task` or
+`member` denotes the containing evidence owner; expansion restores that exact ID.
+Short lists can remain inline, and no section is emitted when factoring would
+make the complete file larger.
+
+This changes storage, not the logical state schemas or public planning-event
+format. Native readers expand the section before normal state, history, receipt
+and journal validation. Event identities, reasons, captured gate scopes, request
+identities, completion evidence and recovery hashes retain their original meaning;
+shared representation never authorizes a changed decision. The same rules cover
+pending planning intents and planning decisions retained inside compound sequence
+transfers. General task descriptions and arbitrary nested user values are not
+interpreted as storage references.
+
+Existing expanded JSON remains readable without being rewritten by status,
+planning, checking or other read-only operations. Native mutations write compact
+storage when useful. `sync` also compacts valid expanded history after resolving
+any pending operation through its ordinary recovery contract. Compaction alone
+preserves TASKS, DONE, selections and all logical state; it neither appends an event
+nor clears a receipt. An invalid/stale receipt still blocks recovery and must not
+be legitimized by a storage rewrite. Repeating a settled request remains read-only.

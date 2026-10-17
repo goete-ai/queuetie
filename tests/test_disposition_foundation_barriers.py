@@ -11,7 +11,6 @@ from __future__ import annotations
 from copy import deepcopy
 import errno
 import fcntl
-import json
 import multiprocessing
 import os
 from pathlib import Path
@@ -22,6 +21,7 @@ from queuetie.disposition_operations import transition_tasks
 from queuetie.errors import TaskError
 from queuetie.operations import add_task, change_state, done_task, initialize
 from queuetie.sequence_ops import change_sequence
+from queuetie.state_storage import decode_state
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
 from queuetie.validation import check_project
@@ -226,7 +226,7 @@ class DispositionFoundationBarrierTests(ProductCase):
                 _, read = self.exchange(root, stage=2, interrupt=True)
                 self.assertEqual(read[:3], ('error', 'TaskError', 'recovery_pending'), read)
                 self.assertIn('interrupted planning', read[3])
-                state = json.loads(original.config.state.read_text())
+                state = decode_state(original.config.state.read_bytes(), 'pending task state')
                 pending = state['pending_planning']
                 self.assertIsNotNone(pending)
                 self.assertEqual(state['planning_events'], original.state['planning_events'])

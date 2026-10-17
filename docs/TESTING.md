@@ -40,6 +40,18 @@ scope; they are not claims that later code or unavailable platforms passed.
 
 ## Coverage
 
+Compact state-storage checks are in `tests/test_state_storage.py` and
+`tests/test_state_storage_integration.py`; run them with
+`python3 scripts/test.py --pattern 'test_state_storage*.py'`.
+The integration fixture promotes real unplanned work into a large nine-gate
+catalogue and checks both exact expanded semantics and a material reduction in
+stored evidence. It covers old expanded state, read-only byte/mtime preservation,
+idempotent sync, exact keyed retries, interrupted planning and compound-transfer
+recovery, and refusal of stale requests or corrupt receipts. TASKS, DONE,
+selection history and linked decision/correction identities are checked directly.
+These are storage/publication regressions, not a timing benchmark or permission to
+replace the existing lifecycle and recovery suites.
+
 The inherited 46 workflow regressions remain in tests/test_workflow.py, adapted
 to current command/API spelling. Product, command, removal, Plymux fixture,
 wrapper and installation tests are all retained. None is replaced by a planning

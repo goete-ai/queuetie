@@ -8,6 +8,7 @@ import time
 from unittest import mock
 
 from queuetie.operations import change_state
+from queuetie.state_storage import decode_state
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
 from queuetie.validation import check_project
@@ -108,7 +109,7 @@ class UnplannedCommitmentRecoveryTests(CommitmentCase):
                             writes = self.interrupt(root, words, step, after)
                             self.assertEqual(writes, [before.config.state, before.config.tasks,
                                                       before.config.state, before.config.todo][:step])
-                            state = json.loads(before.config.state.read_text())
+                            state = decode_state(before.config.state.read_bytes(), 'task state')
                             pending = state.get('pending_planning')
                             events = state.get('planning_events', [])
                             event = pending['event'] if pending else (
@@ -152,7 +153,7 @@ class UnplannedCommitmentRecoveryTests(CommitmentCase):
                 self.interrupt(root, words, 2, False)
                 path = before.config.config_file if key == 'config' else getattr(before.config, key)
                 if key == 'state':
-                    value = json.loads(path.read_text())
+                    value = decode_state(path.read_bytes(), 'task state')
                     value['current'] = dict(task='02.01', reason='Independent input', at_commit=None)
                     atomic_write(path, json.dumps(value) + '\n')
                 elif key == 'policy':
@@ -172,7 +173,7 @@ class UnplannedCommitmentRecoveryTests(CommitmentCase):
                 original, before, words = self.fixture(root, 'planned')
                 words = words[:-2]
                 self.interrupt(root, words, step, True)
-                pending = json.loads(before.config.state.read_text())['pending_planning']
+                pending = decode_state(before.config.state.read_bytes(), 'task state')['pending_planning']
                 self.assertTrue(self.ok(root, words)['recovered'])
                 self.verify(root, original, before, 'planned', pending['event'])
 
@@ -196,7 +197,7 @@ class UnplannedCommitmentRecoveryTests(CommitmentCase):
                         parent.close(); child.close()
                     self.assertFalse(process.is_alive())
                     self.assertLess(process.exitcode, 0)
-                    state = json.loads(before.config.state.read_text())
+                    state = decode_state(before.config.state.read_bytes(), 'task state')
                     event = (state['pending_planning']['event'] if state.get('pending_planning')
                              else state['planning_events'][-1])
                     self.ok(root, words if recovery == 'retry' else ['sync'])

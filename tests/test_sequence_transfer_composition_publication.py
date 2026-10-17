@@ -9,6 +9,7 @@ from queuetie.notes import note_task
 from queuetie.operations import change_state, edit_task
 from queuetie.sequence_transfer_operations import transfer_tasks
 from queuetie.sequence_transfer_state import intent_digest
+from queuetie.state_storage import decode_state
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
 from queuetie.validation import check_project
@@ -50,7 +51,7 @@ class TransferCompositionPublicationTests(ProductCase):
         journal = before.config.done.read_bytes()
         calls = interrupt(self.root, request, step, after)
         self.assertEqual(len(calls), step)
-        state = json.loads(before.config.state.read_bytes())
+        state = decode_state(before.config.state.read_bytes(), 'task state')
         pending = state.get('pending_transfer')
         event = pending['event'] if pending else (state.get('sequence_transfers') or [None])[-1]
         if pending:
@@ -125,7 +126,7 @@ class TransferCompositionPublicationTests(ProductCase):
         before = rich(self.root)
         request = withdrawal(before)
         interrupt(self.root, request, 2)
-        state = json.loads(before.config.state.read_bytes())
+        state = decode_state(before.config.state.read_bytes(), 'task state')
         receipt = state['pending_transfer']
         task = before.tasks['09.02']
         receipt['edits'].append(dict(start=task.title_start, before=task.title, after='Forged unrelated title'))
@@ -198,7 +199,7 @@ class TransferCompositionPublicationTests(ProductCase):
         tracker = rich(self.root)
         request = withdrawal(tracker)
         interrupt(self.root, request, 2)
-        original = json.loads(tracker.config.state.read_bytes())
+        original = decode_state(tracker.config.state.read_bytes(), 'task state')
         state = deepcopy(original)
         event = state['pending_transfer']['event']
         event['composition']['planning_event']['operation_id'] = event['operation_id']

@@ -26,6 +26,7 @@ from queuetie.notes import note_task
 from queuetie.operations import add_task, change_state, done_task, edit_task, initialize
 from queuetie.removal import remove_tasks
 from queuetie.sequence_ops import change_sequence
+from queuetie.state_storage import decode_state
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
 from queuetie.validation import check_project
@@ -147,7 +148,7 @@ class DispositionPublicationTests(ProductCase):
                                           original.config.state, original.config.todo]
                         self.assertEqual(paths, expected_order[:step])
                         self.assertNotIn(original.config.done, paths)
-                        state = json.loads(original.config.state.read_text())
+                        state = decode_state(original.config.state.read_bytes(), 'task state')
                         pending = state.get('pending_planning')
                         event = pending['event'] if pending else next(
                             iter(state.get('planning_events', ())), None)
@@ -240,7 +241,7 @@ class DispositionPublicationTests(ProductCase):
                 config = original.config
                 path = config.config_file if key == 'config' else getattr(config, key)
                 if key == 'state':
-                    state = json.loads(path.read_text())
+                    state = decode_state(path.read_bytes(), 'task state')
                     state['current'] = dict(task='01.02', reason='Other selection', at_commit=None)
                     atomic_write(path, json.dumps(state) + '\n')
                 elif key == 'policy':
@@ -266,7 +267,7 @@ class DispositionPublicationTests(ProductCase):
                 self.request()
         self.assertEqual(error.exception.code, 'conflict')
         self.assertEqual(managed(self.root), expected)
-        state = json.loads(original.config.state.read_text())
+        state = decode_state(original.config.state.read_bytes(), 'task state')
         self.assertIsNone(state.get('pending_planning'))
         self.assertFalse(state.get('planning_events'))
         tracker = Tracker(self.root)
@@ -277,7 +278,7 @@ class DispositionPublicationTests(ProductCase):
         self.create()
         self.interrupt()
         path = self.root / 'task-state.json'
-        original = json.loads(path.read_text())
+        original = decode_state(path.read_bytes(), 'task state')
         source = (self.root / 'TASKS.md').read_bytes().decode('utf-8')
         for alteration in ('unrelated-title', 'unrelated-checkbox', 'different-disposition'):
             with self.subTest(alteration=alteration):
@@ -309,7 +310,7 @@ class DispositionPublicationTests(ProductCase):
         self.create(effects=True)
         self.interrupt(effects=True)
         path = self.root / 'task-state.json'
-        state = json.loads(path.read_text())
+        state = decode_state(path.read_bytes(), 'task state')
         receipt = state['pending_planning']
         receipt['request']['actions']['clear_selection'] = []
         resign(receipt)
@@ -319,7 +320,7 @@ class DispositionPublicationTests(ProductCase):
     def test_recovery_can_itself_be_interrupted_without_duplicating_decision(self):
         self.create(effects=True)
         self.interrupt(effects=True)
-        pending = json.loads((self.root / 'task-state.json').read_text())['pending_planning']
+        pending = decode_state((self.root / 'task-state.json').read_bytes(), 'task state')['pending_planning']
         done = (self.root / 'DONE.md').read_bytes()
         def writer(path, text):
             atomic_write(path, text)
@@ -372,7 +373,7 @@ class DispositionPublicationTests(ProductCase):
         self.assertFalse(report['changed'])
         self.assertEqual(managed(self.root), before)
         self.assertFalse(lock.exists())
-        self.assertEqual(json.loads(original.config.state.read_text())['schema'], original.state['schema'])
+        self.assertEqual(decode_state(original.config.state.read_bytes(), 'task state')['schema'], original.state['schema'])
 
     def test_exact_keyed_retry_retains_identity_across_independent_notes_and_prose(self):
         self.create()

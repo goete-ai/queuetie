@@ -11,6 +11,7 @@ from queuetie.disposition_state import intent_digest
 from queuetie.errors import TaskError
 from queuetie.notes import note_task
 from queuetie.operations import add_task, change_state, edit_task, initialize
+from queuetie.state_storage import decode_state
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
 from queuetie.validation import check_project
@@ -96,7 +97,7 @@ class RejectedRecoveryTests(ProductCase):
                     before, words = self.fixture(root, True)
                     paths = self.interrupt(root, words, step, after)
                     self.assertNotIn(before.config.done, paths)
-                    state = json.loads(before.config.state.read_text())
+                    state = decode_state(before.config.state.read_bytes(), 'task state')
                     event = state['pending_planning']['event'] if state.get('pending_planning') else next(iter(state.get('planning_events', [])), None)
                     self.ok(root, ['sync'])
                     if step == 1 and not after: self.ok(root, words)
@@ -110,7 +111,7 @@ class RejectedRecoveryTests(ProductCase):
                     before, words = self.fixture(root, False)
                     paths = self.interrupt(root, words, step, after)
                     self.assertNotIn(before.config.done, paths)
-                    state = json.loads(before.config.state.read_text())
+                    state = decode_state(before.config.state.read_bytes(), 'task state')
                     event = state['pending_planning']['event'] if state.get('pending_planning') else next(iter(state.get('planning_events', [])), None)
                     self.ok(root, words)
                     self.ok(root, ['sync'])
@@ -137,7 +138,7 @@ class RejectedRecoveryTests(ProductCase):
                         if process.pid is not None: process.kill(); process.join(10)
                         parent.close(); child.close()
                     self.assertFalse(process.is_alive()); self.assertLess(process.exitcode, 0)
-                    state = json.loads(before.config.state.read_text())
+                    state = decode_state(before.config.state.read_bytes(), 'task state')
                     event = state['pending_planning']['event'] if state.get('pending_planning') else state['planning_events'][-1]
                     self.ok(root, ['sync'] if creation or step == 2 else words)
                     self.ok(root, ['sync'])
@@ -150,7 +151,7 @@ class RejectedRecoveryTests(ProductCase):
                 before, words = self.fixture(root, True)
                 if mutation == 'retained': self.ok(root, words)
                 else: self.interrupt(root, words)
-                state = json.loads(before.config.state.read_text())
+                state = decode_state(before.config.state.read_bytes(), 'task state')
                 receipt = state.get('pending_planning')
                 event = receipt['event'] if receipt else state['planning_events'][-1]
                 if mutation == 'request': event['source_context']['request']['disposition'] = 'unplanned'
@@ -186,7 +187,7 @@ class RejectedRecoveryTests(ProductCase):
     def test_pending_rejection_refuses_another_intent_and_survives_repeated_recovery_loss(self):
         before, words = self.fixture(self.root, False)
         self.interrupt(self.root, words)
-        original = json.loads(before.config.state.read_text())['pending_planning']['event']
+        original = decode_state(before.config.state.read_bytes(), 'task state')['pending_planning']['event']
         for request in ([*words[:-1], 'different.request'], ['note', '02.01', '-m', 'Not yet'],
                         ['add', '03.01', '--title', 'Not yet', '--disposition', 'rejected', '--reason', 'Different intent']):
             captured = managed(self.root)

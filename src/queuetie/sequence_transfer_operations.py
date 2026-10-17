@@ -16,10 +16,11 @@ from .completion_state import digest
 from .config import Config
 from .errors import TaskError, require
 from .lifecycle import _apply
-from .operations import _json, _load, _policy, _publish, _updated
+from .operations import _load, _policy, _publish, _updated
 from .sequence_transfers import _propose, affected_sequences, canonical_request, fail
 from .sequence_transfer_state import advance_epochs, hash_data, intent_digest, state_digest, upgrade
-from .storage import decode_json, snapshot, state_lock
+from .state_storage import decode_state, dumps_state
+from .storage import snapshot, state_lock
 from .tracker import Tracker
 from .validation import validate_journal
 
@@ -234,7 +235,7 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
     files = snapshot(config.managed_paths())
     if files[config.state] is None:
         return None
-    state = decode_json(files[config.state], str(config.state))
+    state = decode_state(files[config.state], str(config.state))
     receipt = state.get('pending_transfer') if isinstance(state, dict) else None
     if receipt is None:
         return None
@@ -275,7 +276,7 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
                               legacy_signature=legacy, composition_contract=composition_contract,
                               retained_composition=event.get('composition'))
     require(rebuilt == event, 'sequence-transfer event differs from the reproduced proposal')
-    _publish(updated, files, [(config.tasks, updated.catalogue_text), (config.state, _json(updated.state)),
+    _publish(updated, files, [(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
                              (config.todo, updated.markdown(count))])
     return updated, _event_report(event, recovered=True, proposal=proposal)
 
@@ -330,7 +331,7 @@ def transfer_tasks(root, request, *, dry_run=False, _text_input=None):
                 from .preview import describe
                 updated = _preview_generation(captured, files, canonical, proposal, revision)
                 preview = describe(captured, updated, [(updated.config.tasks, updated.catalogue_text),
-                                   (updated.config.state, _json(updated.state)),
+                                   (updated.config.state, dumps_state(updated.state)),
                                    (updated.config.todo, updated.markdown())],
                                    operation='sequence_transfer', tasks=canonical['targets'])
                 # Preserve the explicit membership lists, not describe's broader
@@ -382,7 +383,7 @@ def transfer_tasks(root, request, *, dry_run=False, _text_input=None):
                        files=dict(tracker.config.names), state_sha256=state_digest(state))
         receipt['intent_sha256'] = intent_digest(receipt)
         state['pending_transfer'] = receipt
-        _publish(updated, files, [(tracker.config.state, _json(state))])
+        _publish(updated, files, [(tracker.config.state, dumps_state(state))])
         result, report = recover_transfer(root, requested=fresh)
         report['recovered'] = False
         return result, report

@@ -15,9 +15,10 @@ from .config import Config
 from .errors import require
 from .impact import decisions, effective_dependencies, require_decisions
 from .lifecycle_state import counts, intent_digest, state_digest, upgrade
-from .operations import _json, _load, _policy, _publish, _updated, _resolve_requested
+from .operations import _load, _policy, _publish, _updated, _resolve_requested
 from .removal import _restoration_edits
-from .storage import decode_json, snapshot, state_lock
+from .state_storage import decode_state, dumps_state
+from .storage import snapshot, state_lock
 from .tracker import Tracker
 from .validation import validate_journal
 
@@ -81,7 +82,7 @@ def recover_lifecycle(root, *, requested=None, count=None, include_optional=Fals
     files = snapshot(config.managed_paths())
     if files[config.state] is None:
         return None
-    state = decode_json(files[config.state], str(config.state))
+    state = decode_state(files[config.state], str(config.state))
     receipt = state.get('pending_lifecycle') if isinstance(state, dict) else None
     if receipt is None:
         return None
@@ -118,7 +119,7 @@ def recover_lifecycle(root, *, requested=None, count=None, include_optional=Fals
     require(digest(catalogue.encode('utf-8')) == receipt['after_tasks'], 'cannot reproduce lifecycle output generation')
     updated = _finish(tracker, plain, event, catalogue)
     validate_journal(updated, files[config.done])
-    _publish(updated, files, [(config.tasks, catalogue), (config.state, _json(updated.state)),
+    _publish(updated, files, [(config.tasks, catalogue), (config.state, dumps_state(updated.state)),
                              (config.todo, updated.markdown(count))])
     return updated, _report(event, recovered=True)
 
@@ -207,7 +208,7 @@ def _correct(root, operation, ident, *, reason, also=(), dry_run=False, include_
                 result.update(impact)
             from .preview import describe
             result.update(describe(tracker, updated, [(tracker.config.tasks, catalogue),
-                          (tracker.config.state, _json(updated.state)), (tracker.config.todo, updated.markdown())],
+                          (tracker.config.state, dumps_state(updated.state)), (tracker.config.todo, updated.markdown())],
                           operation=operation, tasks=ids))
             return tracker, result
         config = tracker.config
@@ -218,7 +219,7 @@ def _correct(root, operation, ident, *, reason, also=(), dry_run=False, include_
                        after_tasks=digest(catalogue.encode('utf-8')), state_sha256=state_digest(state), files=dict(config.names))
         receipt['intent_sha256'] = intent_digest(receipt)
         state['pending_lifecycle'] = receipt
-        _publish(updated, files, [(config.state, _json(state))])
+        _publish(updated, files, [(config.state, dumps_state(state))])
         finished, report = recover_lifecycle(root, requested=(operation, ident, also, reason), include_optional=include_optional)
         report['recovered'] = False
         return finished, report

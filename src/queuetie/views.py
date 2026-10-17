@@ -253,8 +253,8 @@ def publication_outputs(tracker, files, outputs):
         return outputs
     validate_ownership(tracker.config, files)
     combined = {**files, **{p: text.encode('utf-8') for p, text in outputs}}
-    from .storage import decode_json
-    state = decode_json(combined[tracker.config.state], 'proposed state')
+    from .state_storage import decode_state
+    state = decode_state(combined[tracker.config.state], 'proposed state')
     if any(state.get('pending_' + op) for op in ('completion', 'removal', 'lifecycle', 'planning', 'transfer')):
         return outputs
     require(state == tracker.state, 'proposed state differs from view snapshot')
