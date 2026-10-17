@@ -6,10 +6,13 @@ actually verified work. The four Plymux files under tests/fixtures are historica
 regression inputs, not this project's task catalogue.
 
 The [2026-10-17 product evolution plan](PRODUCT-EVOLUTION-PLAN.md) records the
-accepted API, label, sequence-policy and release work in Groups 28–31. Group 32
-retains progress visualizations, the browser portal and the terminal UI as native
-unplanned review items. Use `status --review` to inspect those ideas; their
-presence does not authorize delivery or add obligations to existing gates.
+accepted API, label, sequence-policy and delivery work in Groups 28–31. The
+[milestone refinement](MILESTONES-PLAN.md) gives Group 31 unordered membership,
+scoped acceptance gates, safe reorganization, coverage and typed entity
+prerequisites over the existing graph. Group 32 retains progress visualizations,
+the browser portal and the terminal UI as native unplanned review items. Use
+`status --review` to inspect those ideas; their presence does not authorize
+delivery or add obligations to existing gates.
 
 ## Inspect and continue
 
@@ -83,10 +86,23 @@ implement that exemption or add requirements to write new tests.
 | sequence-moves | 25 | Atomic membership moves and explicit associated actions. |
 | unplanned-items | 26 | Native capture, review and fresh commitments. |
 | rejected-items | 27 | Explicit rejection and reversible reconsideration. |
-| python-api | 28 | Supported application interfaces and heterogeneous bulk proposals. |
-| label-workflows | 29 | Incremental label changes, discovery and grouped current inventory. |
+| python-api | 28 | Supported application interfaces and heterogeneous proposals reusing milestone operations. |
+| label-workflows | 29 | Incremental labels, all/any filters, summaries and generated current views. |
 | sequence-size-policy | 30 | Optional project thresholds, warnings and admission enforcement. |
-| release-scopes | 31 | Independent delivery scopes and retained explicit acceptance. |
+| release-scopes | 31 | Milestones, scoped gates, bulk reorganization, typed prerequisites and release coverage. |
+
+The `release-scopes` sequence keeps its identity and existing task IDs. New
+31.06 adds bulk milestone reorganization and 31.07 adds typed task, sequence,
+milestone and release prerequisites before 31.05's integration qualification.
+Group 31 has priority 110 and no dependency on Group 28; the general API at 120
+consumes usable milestone operations. Label conveniences follow at 130, with
+independent sequence-size policy at 140. Explicit prerequisites still govern
+readiness, and none of these planning edits records implementation completion.
+
+Acceptance includes reading all currently supported legacy formats without
+changing their meaning or writing on read. Legacy gate scope changes only through
+explicit adoption. Ordered sequences, unordered milestones and single-record
+gates remain distinct; gates can depend on zero to N extra verification tasks.
 
 Group 32 has no delivery sequence or gate. Its three unplanned items are retained
 for future review, with aliases `progress-visualizations`, `web-portal` and

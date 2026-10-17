@@ -36,6 +36,10 @@ prerequisite on its preceding member, labeled `sequence NAME` in status output.
 Selection and completion enforce that prerequisite. Completion retains membership;
 it does not consume or delete the task.
 
+For example, `items: [A, B, C]` supplies `B requires A` and `C requires B`
+without separate authored edges. Explicit task prerequisites can add constraints
+within or between sequences; sequence containers have no dependency field today.
+
 `status --sequence` lists all sequences. With a name, it returns the sequence's
 title, description, ordered items and member statuses, total/done/pending counts,
 and first pending ID. `next` in this result is the first *pending* member, not a
@@ -188,14 +192,27 @@ completion and reopened cycles do not reuse old acceptance. Imported historical
 completion must be labelled as such in project documentation or view preamble,
 not represented as a new test run. Preserve its provenance separately.
 
-## Planned release scopes and size policy
+## Planned milestones, entity prerequisites and size policy
 
-The [accepted release plan](PRODUCT-EVOLUTION-PLAN.md#release-scopes) introduces
-an independent delivery scope across sequences and tasks, with explicit acceptance
-and retained membership/evidence. Group 31 owns that pending work. It does not
-reinterpret the existing sequence named `release`, make `--epoch` a release
-selector, or impose order between otherwise independent sequences.
+The [milestone plan](MILESTONES-PLAN.md) keeps sequences ordered and introduces
+unordered explicit delivery membership with its own acceptance gate. A task may
+belong to both a sequence and a milestone; milestones can span sequences and
+include complete joint units. Their membership order creates no dependency.
+
+Group 31 also plans [typed entity prerequisites](MILESTONES-PLAN.md#typed-entity-prerequisites)
+among tasks and declared sequence, milestone and release acceptance boundaries.
+An entity used as the dependent constrains its acceptance gate, not the start of
+every member. An explicit sequence implementation-complete reference expands the
+bound member scope; acceptance requires a declared closing gate. Both use the
+same graph and preserve actual sequence edges.
+
+A gate stays one acceptance record with zero to N extra verification-task
+prerequisites. Those tasks can themselves be organized using sequences or
+milestones. All currently supported legacy formats must remain readable without
+changing their meaning or rewriting on read; legacy group-gate conversion is
+explicit. This work does not reinterpret the existing sequence named `release`
+or make `--epoch` a release selector.
 
 Group 30 separately plans [optional project sequence-size policy](PRODUCT-EVOLUTION-PLAN.md#sequence-size-policy).
-Neither feature is currently implemented. Existing sequence ordering, closure
-and recovery retain the contracts described above.
+It is an independent later convenience. These additions remain pending; existing
+sequence ordering, closure and recovery retain the contracts described above.

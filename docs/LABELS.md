@@ -140,7 +140,14 @@ python3 scripts/test.py --pattern 'test_labels*.py' \
 
 The [accepted product plan](PRODUCT-EVOLUTION-PLAN.md#labels-and-grouping) reuses
 this label field for the requested tags. Group 29 plans incremental add/remove
-operations, used-label discovery and grouped current-state inventory, with CLI
-and supported Python parity. These extensions are pending; the complete-set
-replacement syntax above remains the current interface. Historical visualization
-is separately unplanned under [32.01](../TASKS.md#todo-32-01).
+operations, explicit all-of/any-of filtering, used-label discovery, summaries and
+generated current-state views, with CLI and supported Python parity. Preserve
+the current repeated `--label` OR behavior as the default. These extensions are
+pending; the complete-set replacement and filtering syntax above remain the
+current interface.
+
+Labels are conveniences after the [milestone foundation](MILESTONES-PLAN.md).
+They never set ownership, dependencies or gate scope, promote unplanned work,
+or reopen completed tasks. Filtered delivery views must still explain blockers
+outside the filter. Historical visualization is separately unplanned under
+[32.01](../TASKS.md#todo-32-01).

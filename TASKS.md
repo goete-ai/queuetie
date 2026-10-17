@@ -2766,25 +2766,25 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <!-- sequence: {"items": ["28.01", "28.02", "28.03", "28.04", "28.05", "G28.1"]} -->
 
-Expose a supported Python application interface over the existing tracker, then add previewable heterogeneous catalogue proposals and recoverable publication. External scripts construct data requests; queuetie never executes scripts from tracker files. Lifecycle and planning transitions keep explicit operation boundaries and evidence. See [the accepted product plan](docs/PRODUCT-EVOLUTION-PLAN.md#python-api-and-bulk-updates).
+Expose a supported Python facade over shared task and milestone operations, then compose bounded heterogeneous catalogue proposals. Reuse Group 31's delivery-reorganization decisions and publication/recovery machinery. Milestone implementation does not wait for this whole API sequence. See [the accepted product plan](docs/PRODUCT-EVOLUTION-PLAN.md#python-api-and-bulk-updates).
 
 ## Sequence label-workflows — Incremental labels and cross-cutting inventory views
 
 <!-- sequence: {"items": ["29.01", "29.02", "29.03", "G29.1"]} -->
 
-Extend the existing label set with incremental membership changes, discovery and grouped current-state inspection. Labels remain independent of planning, scheduling and release membership; no second tags field or registry. See [the accepted product plan](docs/PRODUCT-EVOLUTION-PLAN.md#labels-and-grouping).
+Extend the existing label set with incremental edits, explicit all/any filtering, discovery, summaries and generated current-state reading views. Labels remain independent of primary delivery ownership, gate scope and scheduling; these conveniences follow the delivery foundation. See [the accepted product plan](docs/PRODUCT-EVOLUTION-PLAN.md#labels-and-grouping).
 
 ## Sequence sequence-size-policy — Optional project sequence size guidance and enforcement
 
 <!-- sequence: {"items": ["30.01", "30.02", "30.03", "G30.1"]} -->
 
-Add a disabled-by-default project threshold with explicit count basis, warnings and optional admission enforcement. Oversized historical catalogues remain readable and can be completed, corrected and reduced. Apply one policy through the ordinary and bulk writers. See [the accepted product plan](docs/PRODUCT-EVOLUTION-PLAN.md#sequence-size-policy).
+Add independent, disabled-by-default project guidance and optional admission enforcement for genuinely ordered sequences. This later convenience does not substitute for milestone delivery membership or gate scope. Oversized historical catalogues remain readable and can be completed, corrected and reduced. See [the accepted product plan](docs/PRODUCT-EVOLUTION-PLAN.md#sequence-size-policy).
 
-## Sequence release-scopes — Independent delivery scopes and evidence-backed release acceptance
+## Sequence release-scopes — Milestone delivery scoped gates and release acceptance
 
-<!-- sequence: {"items": ["31.01", "31.02", "31.03", "31.04", "31.05", "G31.1"]} -->
+<!-- sequence: {"items": ["31.01", "31.02", "31.03", "31.06", "31.04", "31.07", "31.05", "G31.1"]} -->
 
-Represent a release as named delivery scope and an acceptance milestone across otherwise independent sequences and tasks. Preserve explicit dependencies, deduplicate membership, and retain the scope and evidence of each acceptance cycle. This work adds current-state inspection; progress charts and human GUIs remain unplanned. See [the accepted product plan](docs/PRODUCT-EVOLUTION-PLAN.md#release-scopes).
+Separate unordered delivery ownership and explicit acceptance from numeric IDs and actual sequence ordering. Deliver milestone membership with scoped gates and basic coverage checks, retain acceptance scope/evidence, then add native bulk reorganization, release reports and typed entity prerequisites using the same graph. Preserve task identities and historical claims; the stable sequence name remains release-scopes. See [milestones and scoped gates](docs/MILESTONES-PLAN.md).
 
 ## 28 — Tasks
 
@@ -2792,127 +2792,133 @@ Represent a release as named delivery scope and an acceptance milestone across o
 
 - [ ] **28.01 — Define the supported Python API and bulk proposal contract**
 
-<!-- task: {"requires": ["25.05", "26.02"], "after": [], "priority": 110, "unit": null, "labels": ["python-api"], "aliases": ["python-api-contract"]} -->
+<!-- task: {"requires": ["31.01"], "after": [], "priority": 120, "unit": null, "labels": ["python-api"], "aliases": ["python-api-contract"]} -->
 
-**Outcome:** Give external scripts a documented application boundary and a bounded contract for heterogeneous catalogue changes.
+**Outcome:** Give external scripts a supported application boundary consistent with milestone and scoped-gate semantics.
 
 **Implementation scope:**
-1. Inventory delivered query and mutation entrypoints; define public types, detached results, errors, compatibility policy and explicit project roots without exposing storage internals.
-2. Specify capture, proposal, preview and apply semantics for planned task creation, different per-item field edits and ordinary sequence membership changes; define provisional references and non-reserving ID allocation.
-3. Specify final-graph validation, stale-input conflicts, exact retries, publication/recovery guarantees and model-validation policy. Keep lifecycle, disposition and evidence operations separate from the first bulk surface.
 
-**Acceptance criteria:** A capability map and executable contract cases distinguish current operations from new guarantees, valid proposals from unsupported combinations, and retry from a fresh request.
+1. Inventory delivered query/mutation entrypoints and define explicit roots, detached typed results, structured errors and compatibility without exposing storage internals.
+2. Specify capture/proposal/preview/apply for planned task creation, different per-item edits, ordinary sequence changes and the typed delivery-reorganization operation owned by 31.06, with the explicit entity-reference boundaries specified in 31.01.
+3. Bind revisions and provisional references, final-graph validation, bounded work, exact retry/recovery and model-validation policy. Separate arbitrary lifecycle operations from the explicit reconciliation actions admitted by the delivery proposal.
 
-**Verification and completion evidence:** Exercise representative proposals, conflicting generations and client-visible failures. Reuse existing move, preview, authoring and recovery contracts; record exact checks.
+**Acceptance criteria:** Executable contract cases distinguish supported catalogue operations, explicit delivery-reconciliation consent, unsupported combinations and a retry versus a fresh request.
 
-**Dependencies and boundaries:** Build on delivered moves and commitments. Public reconsideration remains Group 27 work. No workflow interpreter, embedded Python, provider bypass or claim of filesystem-wide rollback.
+**Verification and completion evidence:** Review representative mixed proposals, conflicting generations and client-visible failures against existing authoring, move, planning and milestone contracts.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** 31.01 supplies the delivery model. Milestone implementation proceeds through shared operations independently of this general facade; no workflow interpreter or duplicated reorganization planner.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 <a id="todo-28-02"></a>
 
 - [ ] **28.02 — Expose supported query and single-operation Python interfaces**
 
-<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["python-api"]} -->
+<!-- task: {"requires": ["31.03"], "after": [], "priority": 120, "unit": null, "labels": ["python-api"]} -->
 
-**Outcome:** Let Python callers inspect and mutate a project through a coherent supported interface using the same semantics as the CLI.
+**Outcome:** Let scripts inspect and mutate projects through the same supported rules as the native CLI, including delivered milestone operations.
 
 **Implementation scope:**
-1. Expose explicit-root snapshot/query and delivered single-operation APIs with typed, detached results and structured errors; document which names are compatibility commitments.
-2. Reuse validators, locking, recovery and field-conflict handling. Preserve provider-free ordinary operations and explicitly distinguish raw model storage from selected validation policy.
-3. Define refresh and stale-snapshot behavior, preserve no-op/read-only guarantees, and keep optional UI dependencies out of the runtime core.
 
-**Acceptance criteria:** Python and CLI workflows produce equivalent definitions, scheduling decisions and retained evidence; callers handle failures without scraping human output.
+1. Expose explicit-root coherent snapshots and single-operation APIs with detached typed results, structured errors and named compatibility commitments.
+2. Adapt delivered milestone membership, gate readiness and acceptance operations alongside existing task operations; reuse validators, locking, publication and recovery.
+3. Define refresh/no-op/stale-snapshot behavior and preserve provider-free ordinary tracking, with explicit model-validation policy and no optional UI dependencies.
 
-**Verification and completion evidence:** Run paired CLI/Python examples, detached-result and concurrent-edit checks, plus source and installed-package import/use checks with recorded origins.
+**Acceptance criteria:** Python and CLI workflows yield equivalent definitions, readiness, ownership and retained acceptance evidence without scraping human output.
 
-**Dependencies and boundaries:** Expose delivered capabilities without implementing missing rejection workflows or changing command aliases, storage formats or scheduling merely to simplify the facade.
+**Verification and completion evidence:** Run paired CLI/Python examples, detached-result and concurrent-edit checks, plus source and installed-package imports/use with recorded origins.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** 31.03 supplies usable delivery acceptance operations. Missing reconsideration remains Group 27 work; the facade does not redefine scheduling, storage or consent.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 <a id="todo-28-03"></a>
 
-- [ ] **28.03 — Validate heterogeneous bulk catalogue proposals**
+- [ ] **28.03 — Validate heterogeneous bulk catalogue and delivery proposals**
 
-<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["python-api"]} -->
+<!-- task: {"requires": ["31.07"], "after": [], "priority": 120, "unit": null, "labels": ["python-api"]} -->
 
-**Outcome:** Prepare one inspectable final catalogue from explicitly addressed changes with different values for different items.
+**Outcome:** Prepare one inspectable final catalogue from different per-item values and supported delivery changes.
 
 **Implementation scope:**
-1. Support bounded batches of planned task creation, field changes and ordinary membership edits against a captured snapshot; resolve aliases and proposed new-item references explicitly.
-2. Validate the complete proposed graph, gates, units, sequence prefixes and field rules. Reject ambiguous targets, contradictory edits and unsupported lifecycle/planning transitions as a whole.
-3. Return per-item differences, affected dependencies and required reconciliation with a revision token. Define byte/count bounds and avoid per-item full-catalogue reloads.
 
-**Acceptance criteria:** Valid combined edits can succeed despite invalid intermediate states; one invalid operation prevents all mutation, and previews allocate no persistent IDs or receipts.
+1. Support bounded planned task creation, field edits and ordinary sequence changes against a captured snapshot, with explicit alias resolution and proposed new-item references.
+2. Reuse 31.06's typed milestone/gate proposal, 31.07's entity references and exact reconciliation decisions; validate the combined graph, ownership, joint units, gates, sequence prefixes and current acceptance claims once.
+3. Return per-item differences, dependency and obligation destinations, active-work/release effects and revision tokens without persistent ID reservation or per-item full-catalogue reloads.
 
-**Verification and completion evidence:** Cover mixed creation/edit/membership proposals, alias rebinding, final-graph-only validity, completed-claim protection and bounded work on a representative large catalogue.
+**Acceptance criteria:** Combined edits may be valid despite invalid intermediate states; one invalid operation or missing consent prevents all publication. Preview remains read-only.
 
-**Dependencies and boundaries:** No search result implicitly authorizes mutation. Completion, reopen, removal/restore and disposition changes remain separate existing operations. Label replacement retains existing normalization.
+**Verification and completion evidence:** Exercise mixed creation/edit/membership proposals, alias rebinding, delivery reorganization, final-graph-only validity, protected completed claims and bounded work.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** Do not reimplement milestone migration. Completion and arbitrary lifecycle/planning transitions remain separate; only the bounded explicit reconciliation actions defined by 31.06 compose into delivery changes.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 <a id="todo-28-04"></a>
 
 - [ ] **28.04 — Publish bulk proposals with revision checks retries and recovery**
 
-<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["python-api"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["python-api"]} -->
 
-**Outcome:** Apply an accepted bulk proposal without partially accepting member changes or overwriting concurrent work.
+**Outcome:** Apply an accepted heterogeneous proposal without partially accepting member changes or overwriting concurrent work.
 
 **Implementation scope:**
-1. Revalidate bound inputs under the existing writer protocol and publish one authoritative catalogue generation; reuse native receipts wherever coordinated state is required.
-2. Define request identity, exact retry and interruption recovery. Distinguish a durable catalogue with stale views from rejection; preserve unrelated edits and prior evidence.
-3. Complete requested provider validation outside writer locks and recheck authority before publication; never run caller callbacks or arbitrary scripts while holding a lock.
 
-**Acceptance criteria:** Stale or invalid requests publish nothing; publication and retries have deterministic reports, and every interruption boundary has a documented recovery path.
+1. Revalidate captured inputs under the existing writer protocol and publish one authoritative catalogue generation, reusing native state/receipts for coordinated delivery reconciliation.
+2. Reuse 31.06's operation semantics and recovery identities rather than layering another migration protocol; define exact request retry and durable-catalogue/stale-view reports.
+3. Run requested model validation outside writer locks and recheck authority before publication. Preserve unrelated edits and all prior completion/acceptance evidence.
 
-**Verification and completion evidence:** Run competing CLI/Python writers, exact retry and failure-injection checks. Demonstrate a heterogeneous script workflow and unchanged unrelated TASKS/DONE/state content.
+**Acceptance criteria:** Stale or invalid proposals publish nothing; accepted proposals and retries have deterministic reports and documented recovery at each affected boundary.
 
-**Dependencies and boundaries:** Per-file atomic replacement and recoverable logical operations retain their limits. A loop of independently committed operations cannot stand in for the bulk publication contract.
+**Verification and completion evidence:** Exercise competing CLI/Python writers, exact retry, injected failures and a mixed field/milestone script workflow while preserving unrelated source and journal content.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** Retain per-file atomicity limits. No caller callbacks under locks, loop of separately committed edits presented as bulk, or implicit lifecycle consent.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 <a id="todo-28-05"></a>
 
 - [ ] **28.05 — Document and qualify supported Python and bulk workflows**
 
-<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["python-api"]} -->
+<!-- task: {"requires": ["31.07"], "after": [], "priority": 120, "unit": null, "labels": ["python-api"]} -->
 
-**Outcome:** Give agents and human script authors maintained examples and evidence for the supported API.
+**Outcome:** Provide maintained script examples and evidence for the supported API over task and delivery operations.
 
 **Implementation scope:**
-1. Document imports, compatibility, explicit roots, capture/preview/apply, retries, errors and recovery using different values across multiple tasks.
-2. Exercise source and installed-wheel workflows, invalid proposals and concurrent CLI edits; verify ordinary use needs no optional provider or UI dependencies.
-3. Map API promises to focused regression ownership and state actual packaging/platform evidence without adding unrelated release requirements.
 
-**Acceptance criteria:** Examples run against the delivered package and preserve task/evidence invariants; bulk catalogue edits are clearly distinguished from separate lifecycle decisions.
+1. Document imports, roots, compatibility, capture/preview/apply, errors, retries and recovery using heterogeneous task edits and milestone reorganization and typed entity prerequisites.
+2. Exercise delivery coverage, outside-filter blockers and explicit reconciliation through the public facade, matching the CLI and shared operations delivered by Group 31.
+3. Verify source and installed-package workflows with concurrent writers and no optional provider/UI dependencies; map promises to focused regression ownership.
 
-**Verification and completion evidence:** Run maintained examples and affected query, authoring, batch, move and recovery checks; reuse applicable packaging evidence and record actual results.
+**Acceptance criteria:** Examples run against the delivered package and preserve identities, ownership, execution dependencies and acceptance history. General edits and explicit lifecycle decisions are distinguishable.
 
-**Dependencies and boundaries:** No claim of web/TUI availability, historical analytics, external script execution or unexecuted platform acceptance.
+**Verification and completion evidence:** Run maintained examples and affected query, authoring, batch, move, planning, milestone and recovery checks; reuse applicable packaging evidence and state actual results.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** 31.07 supplies typed references and includes the earlier reports. This task qualifies the supported facade; Group 31's domain acceptance does not depend on completing this group.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 <a id="todo-g28-1"></a>
 
 - [ ] **G28.1 — Accept supported Python API and heterogeneous bulk changes**
 
-<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["python-api"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["python-api"]} -->
 
-**Outcome:** Accept only the implemented and verified scope of this sequence.
+**Outcome:** Accept the supported Python facade and heterogeneous proposal contract over the delivered shared operations.
 
 **Implementation scope:**
-1. Review concrete member outcomes and evidence for 28.01, 28.02, 28.03, 28.04, 28.05.
-2. Check public examples, affected regression ownership and preservation of task definitions, scheduling and completion evidence.
-3. Record actual acceptance commentary only after every required member is complete and limitations are stated.
 
-**Acceptance criteria:** All sequence requirements are implemented with passing applicable checks and no unacknowledged regression; gate completion is explicit.
+1. Review concrete outcomes and evidence for 28.01 through 28.05, including reuse of milestone reorganization.
+2. Verify CLI/Python parity, explicit reconciliation consent, bounded final-graph validation and preserved publication/recovery semantics.
+3. Record this gate's own acceptance after all required member work and applicable integration checks pass.
 
-**Verification and completion evidence:** Reuse current member evidence and run missing integration checks. Configured jobs do not prove execution; never fabricate a full-suite/platform claim.
+**Acceptance criteria:** Maintained package examples and applicable checks substantiate the documented API promises with no unacknowledged regression.
 
-**Dependencies and boundaries:** This gate does not close other release gates or commit unplanned visualizations, browser portal or terminal UI.
+**Verification and completion evidence:** Reuse current member evidence and run missing integration checks; record actual outcomes and platform limitations.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** This gate neither gates the initial milestone foundation nor closes other release gates or unplanned interface work.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 ## 29 — Tasks
 
@@ -2920,85 +2926,89 @@ Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.m
 
 - [ ] **29.01 — Add incremental label changes to CLI and Python authoring**
 
-<!-- task: {"requires": ["28.04"], "after": [], "priority": 120, "unit": null, "labels": ["label-workflows"], "aliases": ["incremental-labels"]} -->
+<!-- task: {"requires": ["28.04"], "after": [], "priority": 130, "unit": null, "labels": ["label-workflows"], "aliases": ["incremental-labels"]} -->
 
-**Outcome:** Add or remove selected labels while preserving every unrelated label on each explicitly named task.
+**Outcome:** Add or remove labels while preserving every unrelated classification on each explicitly named task.
 
 **Implementation scope:**
-1. Define additive/removal inputs alongside complete-set replacement, with clear mutually exclusive combinations and existing Unicode normalization.
-2. Support single tasks, explicit same-change sets and heterogeneous bulk proposals through shared logic; compute deltas against the validated publication generation.
-3. Preserve identity, planning, scheduling, model requests and evidence; report exact label changes in previews and typed results.
 
-**Acceptance criteria:** Adding an existing label or removing an absent one is a defined no-op; invalid intent fails as a whole, and concurrent unrelated labels survive or cause an explicit conflict.
+1. Define additive/removal inputs alongside compatible complete-set replacement, preserving normalization and rejecting conflicting input.
+2. Share single-item, explicit same-change-set and heterogeneous bulk semantics; compute deltas against the validated publication generation.
+3. Expose exact before/after label changes while leaving milestone ownership, gate scope, task disposition, execution dependencies and acceptance evidence unchanged.
 
-**Verification and completion evidence:** Cover normalization, empty sets, duplicate intent, explicit targets, stale previews and source/installed CLI/Python parity.
+**Acceptance criteria:** Existing-label addition and absent-label removal are defined no-ops. Invalid intent fails as a whole, and unrelated concurrent labels survive or cause an explicit conflict.
 
-**Dependencies and boundaries:** Reuse the delivered labels field rather than adding tags metadata, inheritance, a registry or scheduling rules. Existing replacement behavior remains supported.
+**Verification and completion evidence:** Exercise normalization, empty sets, duplicate intent, explicit targets, stale previews, completed-task classification and source/installed CLI/Python parity.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** Use the existing labels field. Label conveniences are not a prerequisite for milestone delivery; no label-driven ownership, dependencies, planning promotion or gate reconciliation.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 <a id="todo-29-02"></a>
 
-- [ ] **29.02 — Expose label discovery and grouped inventory summaries**
+- [ ] **29.02 — Expose all-or-any label filters summaries and generated views**
 
-<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["label-workflows"]} -->
+<!-- task: {"requires": ["31.04"], "after": [], "priority": 130, "unit": null, "labels": ["label-workflows"]} -->
 
-**Outcome:** Make existing cross-cutting labels discoverable and useful for current-state review.
+**Outcome:** Support explicit label-set matching and navigable current-state catalogue summaries.
 
 **Implementation scope:**
-1. Provide deterministic discovery of used labels and grouped counts with explicit live/archive scope through CLI and Python inspection.
-2. Compose views with lifecycle, disposition, parent and search filters; define totals and pagination before slicing.
-3. Count each task once per label and state that overlapping groups do not sum to a distinct project total; distinguish gate and implementation counts.
 
-**Acceptance criteria:** Users discover labels and inspect grouped work without changing data; empty labels, overlapping memberships and filter combinations have consistent results.
+1. Add explicit all-of and any-of matching while preserving current repeated --label OR behavior as the default; define empty-input, normalized duplicate and cross-filter semantics.
+2. Provide deterministic used-label discovery, grouped counts and generated reading views with live/archive scope, lifecycle/disposition filters and totals before pagination.
+3. Keep external blockers visible through milestone/release filters. Count each task once per label and distinguish implementation, gates and units; overlapping groups do not sum to distinct project work.
 
-**Verification and completion evidence:** Exercise planned/unplanned/rejected and archived records, overlapping groups, filter composition, read-only behavior and detached JSON/Python results.
+**Acceptance criteria:** CLI/Python and generated views agree on match mode, scope and totals without mutating data or hiding relevant outside-filter blockers.
 
-**Dependencies and boundaries:** This is current inventory, not historical visualization, saved dashboards, colors, label hierarchies or custom fields.
+**Verification and completion evidence:** Exercise all/any matching, overlapping labels, empty/unknown labels, archived and off-plan records, filter composition, safe rendering and read-only behavior.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** 31.04 supplies delivery reports. No historical charts, saved dashboard system, label registry, hierarchy or dependency/acceptance semantics.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 <a id="todo-29-03"></a>
 
-- [ ] **29.03 — Document and qualify incremental label review workflows**
+- [ ] **29.03 — Document and qualify incremental label and grouped review workflows**
 
-<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["label-workflows"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["label-workflows"]} -->
 
-**Outcome:** Show how labels express grouping independently of sequences and releases without losing classifications.
+**Outcome:** Demonstrate useful label navigation independently of delivery ownership and execution order.
 
 **Implementation scope:**
-1. Update label and bulk guides with runnable incremental-edit and grouped-review examples.
-2. Qualify shared operation semantics across source CLI, installed Python and bulk proposals, including lifecycle preservation and concurrent publication.
-3. Explain the lack of historical label-membership reconstruction and keep deferred visualizations separate.
 
-**Acceptance criteria:** Documentation matches supported commands and APIs; regressions protect independent classification and unrelated label values.
+1. Document runnable incremental-edit, explicit all/any-filter, summary and generated-view examples, including compatible existing replacement and OR defaults.
+2. Qualify source/installed CLI, Python and bulk behavior with milestone/release filtering, outside-filter blockers and concurrent publication.
+3. Show classification of completed work preserving its completion cycle and leaving new milestone acceptance pending; explain current-state versus historical membership limits.
 
-**Verification and completion evidence:** Run affected label, inventory, batch and lifecycle tests plus maintained examples; record actual outcomes.
+**Acceptance criteria:** Maintained examples match supported interfaces and preserve unrelated labels, ownership, planning, scheduling and acceptance history.
 
-**Dependencies and boundaries:** The completed optional task 90.04 remains unchanged; this sequence delivers newly committed enhancements without expanding unrelated gates.
+**Verification and completion evidence:** Run affected label, inventory, view, bulk and lifecycle checks and record actual example outcomes.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** Keep 90.04's completed scope/evidence intact. Historical visualization and optional interfaces remain unplanned.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 <a id="todo-g29-1"></a>
 
 - [ ] **G29.1 — Accept incremental labels and cross-cutting inventory views**
 
-<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["label-workflows"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["label-workflows"]} -->
 
-**Outcome:** Accept only the implemented and verified scope of this sequence.
+**Outcome:** Accept incremental label authoring and explicit current-state navigation without delivery side effects.
 
 **Implementation scope:**
-1. Review concrete member outcomes and evidence for 29.01, 29.02, 29.03.
-2. Check public examples, affected regression ownership and preservation of task definitions, scheduling and completion evidence.
-3. Record actual acceptance commentary only after every required member is complete and limitations are stated.
 
-**Acceptance criteria:** All sequence requirements are implemented with passing applicable checks and no unacknowledged regression; gate completion is explicit.
+1. Review concrete outcomes and evidence for 29.01, 29.02 and 29.03.
+2. Verify compatible replacement/OR defaults, explicit all/any matching, summaries/generated views and outside-filter blocker explanations.
+3. Record gate acceptance only after required members and applicable integration checks pass.
 
-**Verification and completion evidence:** Reuse current member evidence and run missing integration checks. Configured jobs do not prove execution; never fabricate a full-suite/platform claim.
+**Acceptance criteria:** CLI/Python and generated views agree while label edits preserve milestone ownership, dependencies, disposition and acceptance history.
 
-**Dependencies and boundaries:** This gate does not close other release gates or commit unplanned visualizations, browser portal or terminal UI.
+**Verification and completion evidence:** Reuse current member evidence and run missing integration checks with actual results and limitations.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** This gate does not alter completed 90.04, expand unrelated acceptance gates, or commit unplanned interfaces and charts.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 ## 30 — Tasks
 
@@ -3006,7 +3016,7 @@ Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.m
 
 - [ ] **30.01 — Define and configure optional project sequence size policy**
 
-<!-- task: {"requires": ["06.03"], "after": [], "priority": 120, "unit": null, "labels": ["sequence-size-policy"], "aliases": ["sequence-size-policy"]} -->
+<!-- task: {"requires": ["06.03"], "after": [], "priority": 140, "unit": null, "labels": ["sequence-size-policy"], "aliases": ["sequence-size-policy"]} -->
 
 **Outcome:** Let each project choose useful sequence-size guidance without a universal length limit.
 
@@ -3027,7 +3037,7 @@ Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.m
 
 - [ ] **30.02 — Apply sequence size policy through ordinary and bulk operations**
 
-<!-- task: {"requires": ["28.04"], "after": [], "priority": 120, "unit": null, "labels": ["sequence-size-policy"]} -->
+<!-- task: {"requires": ["28.04"], "after": [], "priority": 140, "unit": null, "labels": ["sequence-size-policy"]} -->
 
 **Outcome:** Use one policy check for appends, sequence authoring, moves, explicit planning placement and bulk changes.
 
@@ -3048,7 +3058,7 @@ Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.m
 
 - [ ] **30.03 — Document and qualify sequence size guidance and enforcement**
 
-<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["sequence-size-policy"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 140, "unit": null, "labels": ["sequence-size-policy"]} -->
 
 **Outcome:** Make sequence-size policy understandable without redefining sequence ordering.
 
@@ -3069,7 +3079,7 @@ Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.m
 
 - [ ] **G30.1 — Accept optional project sequence size guidance and enforcement**
 
-<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["sequence-size-policy"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 140, "unit": null, "labels": ["sequence-size-policy"]} -->
 
 **Outcome:** Accept only the implemented and verified scope of this sequence.
 
@@ -3090,129 +3100,179 @@ Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.m
 
 <a id="todo-31-01"></a>
 
-- [ ] **31.01 — Specify release scopes milestones and retained acceptance**
+- [ ] **31.01 — Define milestone membership scoped gates and release acceptance**
 
-<!-- task: {"requires": ["28.01"], "after": [], "priority": 130, "unit": null, "labels": ["release-scopes"], "aliases": ["release-scope-contract"]} -->
+<!-- task: {"requires": ["25.05", "26.02"], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "aliases": ["release-scope-contract", "milestone-scope-contract"]} -->
 
-**Outcome:** Define a release as named delivery scope and explicit acceptance across independent workstreams.
+**Outcome:** Define delivery membership independently of task IDs, execution order and classification.
 
 **Implementation scope:**
-1. Specify stable identity, description, unordered sequence/task references, shared membership and distinct-task expansion without implicit inter-sequence order.
-2. Define planned/optional scope, readiness, explicit evidence, membership edits, withdrawal, removal, reopen and multiple releases sharing work.
-3. Capture exact membership and evidence at acceptance, retaining every cycle through later corrections; specify selectors without changing sequence/epoch meanings.
 
-**Acceptance criteria:** Contract cases distinguish ready from accepted, preserve independence, deduplicate scope and prevent silent changes to prior delivery claims.
+1. Specify a milestone's stable identity, unordered explicit task membership and acceptance-gate relationship as one authoritative definition; derive member-to-gate prerequisites and keep external requirements explicit.
+2. Keep a gate as one explicit acceptance identity with zero to N additional verification-task prerequisites; those tasks can use sequences or milestones. Define one primary delivery owner for each pending commitment in an explicitly adopted project scope, complete joint-unit membership, historical exemptions and ownership changes on reopening. Dependencies do not transfer ownership.
+3. Specify typed entity prerequisite references with explicit task-completion or gate-acceptance boundaries, opt-in migration from numeric-group gates, explicit replacement of implicit final-group-gate edges, acceptance-time scope/evidence, and releases expressed through the same prerequisite and gate machinery.
 
-**Verification and completion evidence:** Cover independent/ungated sequences, direct tasks, optional/off-plan work, shared tasks, changed scope and repeated acceptance cycles.
+**Acceptance criteria:** Contract examples preserve every legacy format supported today and distinguish classification, sequence order, primary ownership, external prerequisites, readiness and acceptance without renumbering or relocating tasks.
 
-**Dependencies and boundaries:** Reuse dependencies and evidence where semantics fit; avoid accidental unrelated numeric-group obligations. No nested releases, deadlines or progress-baseline subsystem.
+**Verification and completion evidence:** Review examples with independent tasks, complete joint units, cross-milestone prerequisites, historical completions, unplanned/rejected proposals and a later release requiring earlier acceptance.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** Build on delivered transfer/planning operations. This contract starts before the general Python API; no second scheduler, automatic version ordering, label-derived scope or retrospective acceptance.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 <a id="todo-31-02"></a>
 
-- [ ] **31.02 — Store and author first-class release scopes**
+- [ ] **31.02 — Author milestones scoped gates and basic ownership validation**
 
-<!-- task: {"requires": ["28.02"], "after": [], "priority": 130, "unit": null, "labels": ["release-scopes"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"]} -->
 
-**Outcome:** Persist release definitions with readable project files and deliberate authoring operations.
+**Outcome:** Deliver milestone membership and explicitly scoped gate edges together, with basic coverage checks from the first implementation.
 
 **Implementation scope:**
-1. Implement the approved canonical representation and compatibility rules for identity, description, members and acceptance linkage.
-2. Validate references and dependency implications through the shared proposal boundary; preserve unrelated source bytes and sequence identities.
-3. Support CLI/Python creation and scoped edits with previews, conflict checks and explicit handling of accepted/referenced scopes.
 
-**Acceptance criteria:** Releases combine independent sequences and tasks without serializing them, duplicating definitions or implicitly planning unplanned work.
+1. Persist milestone members and their gate association once; provide native CLI and shared callable creation/editing with previews and coherent reads. Task IDs, locations, descriptions and history stay intact.
+2. Derive only declared milestone member dependencies for opted-in gates; retain legacy numeric-group scope until deliberate conversion. Validate final graph cycles, actual sequence edges and external gate prerequisites.
+3. Define adoption of prospective ownership coverage and report or refuse unowned commitments according to that explicit policy. Reject duplicate pending ownership and split joint units; preserve historical completed exemptions and off-plan capture.
 
-**Verification and completion evidence:** Cover parse/round-trip, invalid references, overlap, empty scope, reader compatibility, concurrent edits and source/installed authoring.
+**Acceptance criteria:** Member listing order adds no execution dependency. Complete joint units can belong to a milestone. Ownership and membership are inspectable and validated through ordinary authoring; every currently supported legacy catalogue/state format remains readable with its legacy interpretation and without byte changes on read. Adoption of new scope is explicit.
 
-**Dependencies and boundaries:** The existing sequence named release and --epoch/--series retain their meanings. No separate authoritative database or implicit whole-project membership.
+**Verification and completion evidence:** Exercise native round trips, mixed numeric groups, independent ready tasks, whole units, duplicates, missing owners, configured adoption scope, active-work conflicts and CLI/callable parity.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** Use existing validators and publication safeguards. The foundation must not wait for Group 28 or label conveniences; it creates no parallel editable gate-member list and cannot promote unplanned work.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 <a id="todo-31-03"></a>
 
-- [ ] **31.03 — Integrate release readiness acceptance and explicit correction**
+- [ ] **31.03 — Retain milestone acceptance scope evidence and explicit corrections**
 
-<!-- task: {"requires": ["28.04"], "after": [], "priority": 130, "unit": null, "labels": ["release-scopes"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"]} -->
 
-**Outcome:** Accept a release only after its requirements are satisfied, retaining scope and evidence for every accepted cycle.
+**Outcome:** Record explicit milestone acceptance against the exact scope and completion evidence actually reviewed.
 
 **Implementation scope:**
-1. Compute readiness from explicit requirements and effective planned scope without ordering independent members or treating withdrawal as completion.
-2. Publish acceptance commentary and captured membership/evidence with native revision, retry and recovery safeguards; reuse compatible completion identities.
-3. Handle changed membership, retirement and reopened requirements through explicit impact/correction while retaining earlier acceptance.
 
-**Acceptance criteria:** Readiness never auto-accepts; concurrent scope changes invalidate stale acceptance; reopening or withdrawing work cannot silently rewrite earlier claims.
+1. Compute implementation readiness independently of acceptance and require the gate's own nonempty evidence, whether it has zero or multiple additional verification-task prerequisites. Keep that gate's identity separate from any sequence/milestone organizing its prerequisite work. Bind each acceptance to member identities, relevant completion cycles, prerequisites and scope revision using the native journal and recovery protocol.
+2. Handle membership edits, withdrawal, retirement, changed joint units and reopened requirements with explicit impact and affected-claim reconciliation. Preserve all earlier accepted scopes and commentary.
+3. Keep label changes and association of completed tasks free of implementation reopening or historical evidence rewriting. Completed members can make a new gate ready, but never historically accepted; new future work cannot silently enlarge earlier release obligations.
 
-**Verification and completion evidence:** Run mixed-state dependency, gate, scope-change, shared-release, exact-retry, competing-writer and interruption scenarios with retained evidence.
+**Acceptance criteria:** Readiness never auto-accepts. Stale scope invalidates an acceptance request. Corrections retain previous claims, while current readiness and acceptance refer to the appropriate scope and evidence.
 
-**Dependencies and boundaries:** Acceptance records a caller claim; it never builds, ships, runs tests or invokes models. Frozen acceptance scope is a correctness requirement; progress charts remain unplanned.
+**Verification and completion evidence:** Exercise ready-but-unaccepted gates, completed historical members, changed scopes, shared prerequisites, reopening, exact retries, concurrent writers and interrupted publication through the existing native paths.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** Reuse the current journal, claim-impact traversal and receipts. Preserve unknown historical provenance rather than inventing snapshots. No artifact publication, model/test execution, separate acceptance status store or dependency on G28.1.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 <a id="todo-31-04"></a>
 
-- [ ] **31.04 — Expose release inspection comparison and CLI Python workflows**
+- [ ] **31.04 — Report milestone coverage blockers and release acceptance**
 
-<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["release-scopes"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"]} -->
 
-**Outcome:** Make release membership, readiness and acceptance inspectable through coherent current-state reports.
+**Outcome:** Explain delivery coverage and progress through CLI, callable and generated reading views using the existing dependency graph.
 
 **Implementation scope:**
-1. Expose details, distinct-member totals, blockers and acceptance-cycle history through CLI and Python queries.
-2. Compose release scope with ordinary label/inventory filters without double-counting shared tasks or assuming disjoint releases/labels.
-3. Extend semantic comparison and safe text/reading views as appropriate; keep acceptance-time scope distinct from current definitions.
 
-**Acceptance criteria:** Users can explain readiness/blockers, inspect exact accepted scope and compare membership changes without modifying project data.
+1. Report implementation remaining, runnable work, external blockers, implementation finished with acceptance pending, accepted scope, and separate unplanned/rejected inventory. Keep planning, implementation and acceptance dimensions distinct.
+2. Explain blockers outside every filter, distinguish implementation/gate/unit counts, and audit commitments missing from the declared release acceptance closure without pulling unrelated future work into an earlier release.
+3. Express releases as explicit acceptance gates requiring milestone gates and, when requested, earlier release gates. Add summaries and semantic scope comparison using existing dependencies, evidence and safe view rendering.
 
-**Verification and completion evidence:** Exercise overlapping sequence/direct membership, task/gate counts, filters, archives, pagination, hostile text, detached results and read-only behavior.
+**Acceptance criteria:** Filtered reports remain truthful about external blockers and acceptance. Release numbering alone creates no order; references to shared work do not duplicate ownership, and historical accepted scope remains inspectable.
 
-**Dependencies and boundaries:** No browser portal, TUI, historical burn charts or since-last-visit snapshots.
+**Verification and completion evidence:** Exercise omitted required gates, external dependencies, multiple ready/blocked members, overlapping references, archived evidence, pagination, hostile text, detached results and read-only/generated-view consistency.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** Basic ownership validation already belongs to 31.02. Expose shared operations before the general API facade; no new scheduling engine, dynamic label-based membership, browser/TUI or historical progress charts.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 <a id="todo-31-05"></a>
 
-- [ ] **31.05 — Qualify and document independent sequence release workflows**
+- [ ] **31.05 — Qualify and document milestone migration and release workflows**
 
-<!-- task: {"requires": ["G28.1"], "after": [], "priority": 130, "unit": null, "labels": ["release-scopes"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"]} -->
 
-**Outcome:** Deliver reproducible release workflows backed by actual source and installed-package evidence.
+**Outcome:** Demonstrate independent delivery, safe legacy-gate migration and explicit release acceptance with preserved history.
 
 **Implementation scope:**
-1. Exercise two independent sequences plus direct tasks, explicit acceptance, changed scope, correction and retained earlier acceptance.
-2. Verify CLI/Python parity and interactions with moves, dispositions, labels and any configured size policy without reopening unrelated old gates.
-3. Document release semantics, compatibility and regression ownership; distinguish implemented behavior from retained UI/visualization ideas.
 
-**Acceptance criteria:** The delivered workflow demonstrates independence, exact scope, explicit evidence and recovery across supported interfaces.
+1. Run a representative reorganization of existing tasks across milestones, including a complete joint unit, external prerequisites, a legacy group/final gate and historical completed work.
+2. Verify typed entity prerequisites in both directions, implementation readiness, acceptance pending, explicit evidence, scope transfer/withdrawal, release closure coverage, correction and exact recovery through native CLI and shared callable operations.
+3. Document ownership adoption, preview decisions, source/installed workflows and regression ownership. Qualify every currently supported legacy file/state format using retained fixtures: preserve bytes on read, prior graph semantics and evidence; require explicit feature adoption. Supporting older binaries reading newly introduced formats is outside scope. Coordinate the supported Python facade with Group 28 without making its whole acceptance gate a prerequisite.
 
-**Verification and completion evidence:** Run focused release/affected regressions and source/installed examples; reuse applicable platform evidence and record actual failures or limitations.
+**Acceptance criteria:** Backward reading compatibility and the delivered workflow preserve identities, descriptions, real ordering and prior completion evidence while exposing every changed obligation and acceptance claim.
 
-**Dependencies and boundaries:** No full-platform acceptance is inferred from local checks; no hosted service or human interface is required for this sequence.
+**Verification and completion evidence:** Run applicable milestone, graph, lifecycle, planning, transfer, view, legacy-format compatibility and recovery regressions plus source/installed examples; reuse valid member evidence and report actual platform limitations.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** No migration of this project's existing completed gates is implied by implementation acceptance. Labels and optional sequence-size policy are independent follow-ups; no UI, progress charts or broad platform claim is required.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
+
+<a id="todo-31-06"></a>
+
+- [ ] **31.06 — Reorganize milestones and gate obligations in one validated proposal**
+
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "aliases": ["milestone-reorganization"]} -->
+
+**Outcome:** Assign existing work to several milestones and revise gate relationships through one reviewable, recoverable final proposal.
+
+**Implementation scope:**
+
+1. Extend the existing preview, transfer, planning and claim-impact machinery for multiple milestone memberships, ownership transfers, scoped-gate conversion and explicit gate-prerequisite changes. Validate the complete final graph rather than intermediate edits.
+2. Preview membership and dependency deltas, preserved or deliberately changed sequence ordering, active work/holds, release prerequisites and affected accepted claims. Every removed obligation must name its destination owner or an explicit withdrawal with rationale.
+3. Compose only explicitly named reconciliation actions such as clearing affected selection, acknowledging gate-scope changes, reopening affected claims or withdrawing commitments through existing lifecycle/planning operations. Publish with native freshness checks, receipts, exact retries and recovery.
+
+**Acceptance criteria:** A stale, invalid or incomplete decision publishes nothing. Valid combined reorganization preserves task identity, location, description and evidence; completed-task classification never fabricates milestone acceptance or reopens implementation.
+
+**Verification and completion evidence:** Exercise multi-milestone transfers, whole joint units, implicit-to-explicit gate edges, obligation accounting, release closure, active work, completed claims, competing writers and every affected interruption boundary.
+
+**Dependencies and boundaries:** The domain operation builds on delivered machinery without waiting for generic bulk API completion. Group 28 reuses it; no second migration engine, hidden lifecycle decisions, completion-in-a-batch or silent unplanning.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
+
+<a id="todo-31-07"></a>
+
+- [ ] **31.07 — Support typed task sequence milestone and release prerequisites**
+
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "aliases": ["entity-prerequisites"]} -->
+
+**Outcome:** Let callers name tasks, sequences, milestones and releases directly when expressing prerequisites, with explicit completion or acceptance boundaries.
+
+**Implementation scope:**
+
+1. Define unambiguous typed references and resolve them through the existing graph: tasks name task completion; milestone/release acceptance names the associated gate; sequence acceptance requires a declared closing gate. Reject ambiguous, missing or ungated acceptance targets rather than inventing a gate.
+2. Support dependencies between declared entity acceptance boundaries, from tasks to those boundaries, and from entity acceptance to tasks. Support explicit sequence implementation-complete references by expanding exact members in the preview, binding the referenced scope and preserving the distinction from acceptance.
+3. Expose native CLI/shared callable authoring, inspection and bulk-proposal composition with preserved edge provenance, whole-unit handling, cycle detection, captured-input freshness and explicit impact on accepted scopes.
+
+**Acceptance criteria:** All combinations of task and declared sequence/milestone/release acceptance endpoints use the same dependency and evidence rules. Callers need not look up gate IDs. Renaming, membership changes and altered boundary bindings cannot silently change a previously accepted claim.
+
+**Verification and completion evidence:** Exercise the endpoint combinations in both directions, gated/ungated sequences, completion versus acceptance, aliases/ambiguity, cross-entity cycles, completed claims, final-graph bulk edits, stale references, external blockers and CLI/callable parity.
+
+**Dependencies and boundaries:** Entity-dependent references constrain its acceptance gate; they do not automatically block every implementation member from starting. Container-wide start barriers are outside this change and remain expressible through explicit task prerequisites. No second scheduler, implicit version order, wildcard membership or synthetic acceptance.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 <a id="todo-g31-1"></a>
 
-- [ ] **G31.1 — Accept independent delivery scopes and evidence-backed release acceptance**
+- [ ] **G31.1 — Accept milestone delivery scoped gates and release acceptance**
 
-<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["release-scopes"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"]} -->
 
-**Outcome:** Accept only the implemented and verified scope of this sequence.
+**Outcome:** Accept the verified milestone, scoped-gate, bulk-reorganization and release workflow.
 
 **Implementation scope:**
-1. Review concrete member outcomes and evidence for 31.01, 31.02, 31.03, 31.04, 31.05.
-2. Check public examples, affected regression ownership and preservation of task definitions, scheduling and completion evidence.
-3. Record actual acceptance commentary only after every required member is complete and limitations are stated.
 
-**Acceptance criteria:** All sequence requirements are implemented with passing applicable checks and no unacknowledged regression; gate completion is explicit.
+1. Review concrete outcomes and evidence for 31.01, 31.02, 31.03, 31.06, 31.04, 31.07 and 31.05 in their declared sequence.
+2. Verify backward reading compatibility, single-record gates with zero to N verification prerequisites, graph independence, one authoritative scope, prospective ownership coverage, explicit legacy migration, frozen acceptance evidence, typed entity prerequisites and release closure diagnostics.
+3. Record this gate's own acceptance only after every required member and applicable integration check passes.
 
-**Verification and completion evidence:** Reuse current member evidence and run missing integration checks. Configured jobs do not prove execution; never fabricate a full-suite/platform claim.
+**Acceptance criteria:** Native CLI/shared callable workflows demonstrate safe delivery membership and history-preserving acceptance; no unacknowledged regression or invented historical acceptance remains.
 
-**Dependencies and boundaries:** This gate does not close other release gates or commit unplanned visualizations, browser portal or terminal UI.
+**Verification and completion evidence:** Reuse current member evidence and run only missing integration checks. Record exact outcomes and limitations; configured jobs or passing local checks do not establish unexecuted platform acceptance.
 
-Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.md). This definition records planned work, not delivered behavior.
+**Dependencies and boundaries:** This pending gate includes the new 31.06 and 31.07 work. It does not close other release gates, require G28.1, or commit the unplanned interfaces and visualizations.
+
+Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [milestones and scoped gates](docs/MILESTONES-PLAN.md), refined on 2026-10-17. This definition records planned work, not delivered behavior.
 
 ## 32 — Tasks
 

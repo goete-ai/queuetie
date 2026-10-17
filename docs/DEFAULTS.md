@@ -45,6 +45,8 @@ not permission to recover against different inputs.
 Group 30 plans a separate optional project policy for sequence-size warnings and
 explicit admission enforcement. It is disabled by default and distinguishes total
 from unfinished members while preserving inspection and correction of oversized
-sequences. See the [decision and boundaries](PRODUCT-EVOLUTION-PLAN.md#sequence-size-policy).
+sequences. This independent later convenience preserves sequence ordering;
+[milestones](MILESTONES-PLAN.md) supply unordered delivery membership. See the
+[decision and boundaries](PRODUCT-EVOLUTION-PLAN.md#sequence-size-policy).
 No additional configuration keys are supported yet; the three defaults above
 remain the current contract.

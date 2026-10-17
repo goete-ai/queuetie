@@ -114,8 +114,19 @@ the source CLI, fresh source wrapper and isolated wheel built from the sdist.
 
 The [accepted Python API plan](PRODUCT-EVOLUTION-PLAN.md#python-api-and-bulk-updates)
 extends the existing callable operations with a supported proposal interface for
-different per-item values, planned task creation and ordinary membership changes.
-Group 28 owns contract, validation, publication/recovery and qualification. This
-is pending work, not an additional capability of `edit --also`. The initial bulk
-scope keeps completion, correction, retirement and disposition transitions as
-separate explicit operations with their existing evidence and consent rules.
+different per-item values, planned task creation and ordinary sequence changes.
+It also composes the typed [milestone reorganization](MILESTONES-PLAN.md#bulk-reorganization-and-migration)
+owned by 31.06 and entity references from 31.07. Group 31 delivers these domain
+operations first; Group 28 reuses them through the supported general API.
+
+A delivery proposal can change membership, ownership and gate prerequisites in
+one validated final graph, with explicit accounting for removed obligations and
+affected accepted claims. Only explicitly named companion reconciliation actions
+can clear affected selection/holds, acknowledge gate changes, reopen claims or
+withdraw commitments through existing operations. Generic field edits imply none
+of those decisions. Completion and unrelated retirement/restoration or disposition
+workflows remain separate operations with their existing evidence requirements.
+
+Reuse native preview, freshness, publication and recovery contracts; a loop of
+independent edits does not constitute one bulk proposal. All of this remains
+pending and adds no current capability to `edit --also`.

@@ -101,11 +101,17 @@ not universal database transactions. See [architecture](ARCHITECTURE.md).
 
 The [2026-10-17 product decision](PRODUCT-EVOLUTION-PLAN.md) plans a supported
 Python application API and heterogeneous bulk proposals, incremental label
-workflows, optional project sequence-size policy, and first-class release scopes.
+workflows, optional project sequence-size policy, and [milestone delivery](MILESTONES-PLAN.md)
+with scoped gates, safe reorganization and release coverage. Typed references
+connect tasks and declared sequence/milestone/release acceptance boundaries
+through the existing graph. Sequences stay ordered; milestones supply unordered
+membership. Gates remain single acceptance records with zero to N additional
+verification-task prerequisites. New versions must read all currently supported
+legacy formats with their existing meaning; adopting scoped gates is explicit.
 Groups 28–31 own that pending implementation and their separate acceptance gates.
-The current capability descriptions do not imply those extensions
-already exist. Progress visualizations, a local browser portal and a terminal
-interface remain unplanned review items 32.01–32.03, outside delivery obligations.
+The current capability descriptions do not imply those extensions already exist.
+Progress visualizations, a local browser portal and a terminal interface remain
+unplanned review items 32.01–32.03, outside delivery obligations.
 
 Readable files and a dependable CLI are the extension mechanism. Core scope does
 not include hosted accounts, authentication/permissions, cloud synchronization,
