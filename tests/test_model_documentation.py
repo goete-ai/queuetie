@@ -385,7 +385,7 @@ class DocumentedCommandExamplesTests(unittest.TestCase):
         native_roots = {row['candidate']['root']
                         for row in self.json_data(native, 'providers.json')['candidates']
                         if row['candidate']['source'] == 'bundled'}
-        self.assertEqual(native_roots, {str(bundled_root)})
+        self.assertEqual(native_roots, {str(Path(bundled_root).resolve())})  # discovery roots are canonical
         # Deliberate authorization only for the shipped teaching fixtures: callers
         # must review arbitrary external code themselves. Nothing grants project trust.
         author = base / 'author examples ü'
@@ -479,8 +479,8 @@ class DocumentedCommandExamplesTests(unittest.TestCase):
                              base, installed_env)
             location = self.run_checked([python, '-c', 'import queuetie; print(queuetie.__file__)'],
                                         base, installed_env).stdout.strip()
-            self.assertTrue(Path(location).is_relative_to(installed))
-            self.assertFalse(Path(location).is_relative_to(source))
+            self.assertTrue(Path(location).resolve().is_relative_to(Path(installed).resolve()))
+            self.assertFalse(Path(location).resolve().is_relative_to(Path(source).resolve()))
             self.run_documented_set(command, delivered, base / 'installed checks', installed_env,
                                     bundled_root=Path(location).parent / 'provider_plugins')
             for name in ('newcomer', 'maintainer'):

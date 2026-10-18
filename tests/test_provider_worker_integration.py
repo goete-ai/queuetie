@@ -39,7 +39,7 @@ class ProviderWorkerIntegrationTests(unittest.TestCase):
             self.assertTrue(report['selected_file_and_entry_point'])
             self.assertTrue(report['no_ambient_imports'])
             for origin in report['origins'].values():
-                self.assertTrue(Path(origin).resolve().is_relative_to(source/'src'))
+                self.assertTrue(Path(origin).resolve().is_relative_to((source/'src').resolve()))
             second=subprocess.run(command,cwd=root,env=env,text=True,capture_output=True,timeout=30)
             self.assertEqual(second.returncode,0,second.stderr)
             self.assertEqual((marker.read_bytes(),marker.stat().st_mtime_ns),saved)

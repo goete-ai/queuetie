@@ -3,6 +3,7 @@ import json
 import multiprocessing
 import os
 from pathlib import Path
+import shutil
 import signal
 import subprocess
 import sys
@@ -42,7 +43,8 @@ def paused_removal(root, pipe):
 
 class UnplannedLifecycleFreshnessTests(UnplannedLifecycleCase):
     def draft(self):
-        with mock.patch.dict(os.environ, {'EDITOR': '/bin/true', 'VISUAL': ''}):
+        # A no-op editor that exists on every POSIX host (macOS has /usr/bin/true only).
+        with mock.patch.dict(os.environ, {'EDITOR': shutil.which('true'), 'VISUAL': ''}):
             draft = prepare_editor(self.root, 'edit', ALIAS)
         self.addCleanup(draft.discard)
         return draft

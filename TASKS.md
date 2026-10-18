@@ -2268,7 +2268,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-23-04"></a>
 
-- [ ] **23.04 — Build and verify the exact complete model-provider release bundle**
+- [x] **23.04 — Build and verify the exact complete model-provider release bundle**
 
 <!-- task: {"requires": ["23.03"], "after": [], "priority": 100, "unit": null} -->
 

@@ -148,6 +148,8 @@ directory policies are recorded canonically, so project containment and policy
 matching use the same identity as discovery. All other symlinks still fail.
 
 Cooperating writers take the same `flock`, reload and validate complete state,
+never writing without it (lock creation that races another process is retried;
+persistent failure is `trust_lock_unavailable`),
 then write a private sibling file, fsync, compare prior bytes/directory/lock
 identity, atomically replace and fsync the directory. Concurrent approvals do not
 overwrite each other. Detected noncooperating edits abort; temporary files are

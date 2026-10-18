@@ -283,7 +283,7 @@ class UnplannedCreationRecoveryTests(ProductCase):
         tracker = self.create(views=True)
         before_done = tracker.config.done.read_bytes()
         paths = self.interrupt(step=5)
-        self.assertEqual(paths[-1], self.root / 'Roadmap.md')
+        self.assertEqual(paths[-1], self.root.resolve() / 'Roadmap.md')
         committed = Tracker(self.root)
         event = deepcopy(committed.state['planning_events'][0])
         self.assertIsNone(committed.state['pending_planning'])

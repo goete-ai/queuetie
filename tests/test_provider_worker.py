@@ -147,7 +147,8 @@ return ModelSpecResult({'cwd': os.getcwd(), 'paths': sys.path, 'stdin': sys.stdi
         self.assertEqual(report.resolution.status, 'valid')
         data = report.resolution.description
         self.assertNotEqual(data['cwd'], str(poison))
-        self.assertEqual(data['home'], data['cwd'])
+        # HOME is passed as created; getcwd() reports the canonical path (macOS /private/var).
+        self.assertEqual(os.path.realpath(data['home']), data['cwd'])
         self.assertFalse(Path(data['cwd']).exists())
         self.assertNotIn('', data['paths'])
         self.assertNotIn(str(poison), data['paths'])
@@ -350,3 +351,34 @@ return ModelSpecResult({'same_handle': same})""")
         self.assertEqual(len(report.stdout),65536)
         self.assertTrue(report.stdout_truncated)
         self.assertIsNotNone(report.returncode)
+
+
+class WorkerCleanupTests(unittest.TestCase):
+    def test_exited_unreaped_group_is_absent_not_a_cleanup_error(self):
+        # macOS refuses killpg with EPERM (not ESRCH) while every member of the
+        # group has exited but is unreaped. That must not turn a correctly
+        # classified outcome into worker_terminated (23.04 finding).
+        from queuetie.provider_limits import WorkerLimits
+        from queuetie.provider_worker import _stop
+        process = subprocess.Popen([sys.executable, '-c', 'pass'], start_new_session=True,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(lambda: process.poll())
+        os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOWAIT)  # exited, still unreaped
+        cleanup = _stop(process, WorkerLimits())
+        self.assertEqual(cleanup.errors, ())
+        self.assertTrue(cleanup.leader_reaped)
+        self.assertEqual(process.returncode, 0)
+
+    def test_refused_signal_to_a_running_leader_is_still_a_cleanup_error(self):
+        from queuetie.provider_limits import WorkerLimits
+        from queuetie.provider_worker import _stop
+        process = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'],
+                                   start_new_session=True)
+        self.addCleanup(process.wait)
+        self.addCleanup(process.kill)
+        real = os.killpg
+        with patch('queuetie.provider_worker.os.killpg',
+                   side_effect=lambda pid, sig: (_ for _ in ()).throw(PermissionError(1, 'refused'))
+                   if sig == signal.SIGTERM else real(pid, sig)):
+            cleanup = _stop(process, WorkerLimits())
+        self.assertIn('cleanup_os_error', cleanup.errors)

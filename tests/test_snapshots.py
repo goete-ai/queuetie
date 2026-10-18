@@ -100,7 +100,7 @@ class SnapshotTests(ProductCase):
         self.setup_tasks();lock=self.root/'.task-state.lock';lock.chmod(0o400)
         before=self.files();real=os.open;opened=[]
         def read_open(path,flags,*args,**kwargs):
-            if Path(path)==lock:
+            if Path(path).resolve()==lock.resolve():
                 self.assertFalse(flags & (os.O_CREAT|os.O_RDWR|os.O_WRONLY|os.O_TRUNC))
                 opened.append(path)
             return real(path,flags,*args,**kwargs)

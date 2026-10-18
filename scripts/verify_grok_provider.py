@@ -16,7 +16,7 @@ import sys
 import tempfile
 import traceback
 
-from release_support import manifest, save_json
+from release_support import manifest, same_location, save_json
 from verify_model_cli import MODES, qualify_mode, platform_rows
 from verify_platform import preflight
 
@@ -24,6 +24,13 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tests'))
 from grok_cli_scenario import run_scenario, scenario_passed, PHASES, CHECKS
 from grok_cli_support import same_json, strict_json_loads
+
+
+def agrees(key, launched, observed):
+    """Path identities may differ only in spelling; everything else exactly."""
+    if key in ('python', 'prefix', 'package'):
+        return same_location(launched, observed)
+    return same_json(launched, observed)
 
 
 def read_qualified_scenario(path: Path, launch_result: dict) -> dict:
@@ -37,7 +44,7 @@ def read_qualified_scenario(path: Path, launch_result: dict) -> dict:
         barriers=len(scenario['barriers']),controls=len(scenario['controls']),
         scenario_sha256=hashlib.sha256(raw).hexdigest())
     for key,value in expected.items():
-        if key not in launch_result or not same_json(launch_result[key],value):
+        if key not in launch_result or not agrees(key,launch_result[key],value):
             raise ValueError('persisted Grok scenario disagrees with launch result: '+key)
     derived=dict(direct_cases=len(scenario['probes'][0]['result']['cases']),
         worker_cases=sum(row['cases'] for row in scenario['corpus']),

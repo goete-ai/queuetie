@@ -196,6 +196,23 @@ class FixtureRunnerTests(unittest.TestCase):
         self.assertEqual([c['id'] for c in report['cases']], ['test_interrupt.Case.test_ok'])
         self.assertFalse(platform_runner.suite_passed(report))
 
+    def test_inherited_ignored_sigint_is_restored_before_tests_run(self):
+        # A detached `cmd &` launch ignores SIGINT; children inherit that and
+        # interrupt tests fail falsely (observed in the 0.21.0 release run).
+        body = ('    def test_interrupts_deliverable(self):\n'
+                '        import signal\n'
+                '        self.assertIs(signal.getsignal(signal.SIGINT), signal.default_int_handler)\n')
+        root = self.tree({'test_signal': body})
+        report = root.parent / 'ignored-sigint.json'
+        import signal as signals
+        process = subprocess.run([sys.executable, '-B', str(root / 'scripts/test.py'), '--json-report', str(report)],
+                                 cwd=root.parent, capture_output=True, text=True, timeout=60,
+                                 preexec_fn=lambda: signals.signal(signals.SIGINT, signals.SIG_IGN))
+        self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+        self.assertIs(json.loads(report.read_text())['restored_ignored_sigint'], True)
+        normal, _ = self.run_tree(root)
+        self.assertIs(normal['restored_ignored_sigint'], False)
+
     def test_library_run_suite_keeps_historical_interrupt_behavior(self):
         case = type('Interrupting', (unittest.TestCase,), {'test_x': lambda self: (_ for _ in ()).throw(KeyboardInterrupt())})
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(case)

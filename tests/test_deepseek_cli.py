@@ -23,6 +23,8 @@ from deepseek_cli_scenario import (
     CHECKS, PHASES, command_plan, scenario_passed, validate_completed_report,
 )
 from deepseek_cli_support import EXAMPLES, PLUGIN_EXAMPLES, RAW, WORKER_CONTROLS
+from path_fixtures import within
+from release_support import same_location
 
 
 class DeepSeekCLIQualificationTests(unittest.TestCase):
@@ -396,7 +398,8 @@ class DeepSeekCLILauncherTests(unittest.TestCase):
             # verify() has removed its temporary source/environment. Receipt
             # review must still work using the delivered observations alone.
             scenario = runner.read_qualified_scenario(output / 'wrapper/scenario.json', run, mode='wrapper')
-            self.assertTrue(all(row['guard']['prefix'] == run['prefix'] for row in scenario['commands']))
+            # Guards observe canonical prefixes; the run records the requested spelling.
+            self.assertTrue(all(same_location(row['guard']['prefix'], run['prefix']) for row in scenario['commands']))
             self.assertEqual(Path(run['prefix']).name, '.venv')
 
     def test_isolated_sdist_built_wheel_runs_complete_corpus_without_source_imports(self):
@@ -412,7 +415,7 @@ class DeepSeekCLILauncherTests(unittest.TestCase):
             self.assertFalse(any(run['vendor_sdk_present'].values()))
             path = output / 'wheel/scenario.json'
             scenario = runner.read_qualified_scenario(path, run, mode='wheel')
-            self.assertTrue(Path(run['package']).is_relative_to(run['prefix']))
+            self.assertTrue(within(run['package'], run['prefix']))
             self.assertTrue(all(row['argv'][0] == str(Path(run['prefix']) / 'bin/queuetie')
                                 for row in scenario['commands']))
             # A direct corpus may import its external test oracle, but it must

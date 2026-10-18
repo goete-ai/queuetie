@@ -87,10 +87,10 @@ class InitTests(ProductCase):
         initialize(self.root)
         child = self.root / 'subdir'
         child.mkdir()
-        self.assertEqual(discover_root(child), self.root)
+        self.assertEqual(discover_root(child), self.root.resolve())
         self.cli('add', '01.01', '--title', 'Parent task', cwd=child)
         self.cli('init', cwd=child)
-        self.assertEqual(discover_root(child), child)
+        self.assertEqual(discover_root(child), child.resolve())
         self.assertEqual(len(Tracker(child).tasks), 0)
         self.assertEqual(len(Tracker(self.root).tasks), 1)
 

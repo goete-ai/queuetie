@@ -68,10 +68,12 @@ if 'QT_DISCOVERY_GUARD' in os.environ:
     _policy=json.loads(os.environ['QT_DISCOVERY_GUARD'])
     _folder=_policy['folder']; _token=_policy['token']
     sys.dont_write_bytecode=True
+    # Canonical identities: the product uses resolved paths (macOS /private/var).
+    _guarded=[os.path.realpath(p) for p in _policy['protected']]
     def _path(value):
         if not isinstance(value,(str,bytes,os.PathLike)):return False
-        path=os.path.abspath(os.fsdecode(value))
-        return any(path==p or path.startswith(p+os.sep) for p in _policy['protected']) or os.path.basename(path) in _policy['basenames']
+        path=os.path.realpath(os.fsdecode(value))
+        return any(path==p or path.startswith(p+os.sep) for p in _guarded) or os.path.basename(path) in _policy['basenames']
     def _reject(kind):
         with open(os.path.join(_folder,_token+'-attempts.jsonl'),'a',encoding='utf-8') as f:
             f.write(json.dumps({'kind':kind,'pid':os.getpid(),'token':_token})+'\n')
@@ -86,7 +88,9 @@ if 'QT_DISCOVERY_GUARD' in os.environ:
             name=args[1] if event=='compile' else getattr(args[0],'co_filename',None)
             if _path(name):_reject('provider_exec')
         if event=='subprocess.Popen' and _policy.get('git_project'):
-            if args[1]==['git','-C',_policy['git_project'],'rev-parse','--verify','HEAD']:return
+            argv=args[1]
+            if (isinstance(argv,list) and len(argv)==6 and argv[:2]==['git','-C'] and argv[3:]==['rev-parse','--verify','HEAD']
+                    and os.path.realpath(argv[2])==os.path.realpath(_policy['git_project'])):return
         if event in ('subprocess.Popen','os.system','os.fork','os.forkpty','os.posix_spawn'):_reject('worker')
         if event in ('socket.connect','socket.getaddrinfo'):_reject('network')
     sys.addaudithook(_audit)
@@ -264,7 +268,7 @@ def run_scenario(python, root, *, command, env, package_directory, startup_direc
         assert first['path']==str(bundled) and first['required'] and first['source']=='bundled',first
         rows=[r for r in data['candidates'] if r['candidate']['source']=='bundled' and r['candidate']['provider_id'] in NAMES]
         assert {r['candidate']['provider_id'] for r in rows}==set(NAMES),rows
-        assert all(r['candidate']['root']==str(bundled) for r in rows),rows
+        assert all(r['candidate']['root']==str(Path(bundled).resolve()) for r in rows),rows  # canonical discovery roots
         return rows
 
     def inspect(data):return data['providers'][NAMES[0]]
@@ -295,7 +299,7 @@ def run_scenario(python, root, *, command, env, package_directory, startup_direc
         assert len(chosen)==5,chosen
         assert len({r['candidate']['candidate_id'] for r in chosen})==5
         assert inspect(listing)['selected']['candidate']['source']=='bundled'
-        external=next(r['candidate']['candidate_id'] for r in chosen if r['candidate']['root']==str(plugins))
+        external=next(r['candidate']['candidate_id'] for r in chosen if r['candidate']['root']==str(Path(plugins).resolve()))
         assert all(not r['trusted'] for r in chosen if r['candidate']['source']!='bundled')
         assert not trust.exists();complete()
 
@@ -355,7 +359,7 @@ def run_scenario(python, root, *, command, env, package_directory, startup_direc
 
         phase=PHASES[10];absent=project/'absent optional';write_config(extra=[absent])
         missing=cli('list');check_root(missing)
-        assert any(r['path']==str(absent) and r['status']=='missing' and not r['required'] for r in missing['discovery']['roots'])
+        assert any(r['path']==str(Path(absent).resolve()) and r['status']=='missing' and not r['required'] for r in missing['discovery']['roots'])
         assert inspect(missing)['reason']=='only_eligible'
         unsafe=project/'symlink plugins';unsafe.symlink_to(plugins,target_is_directory=True);write_config(extra=[unsafe])
         bad=cli('list');check_root(bad);assert inspect(bad)['reason']=='discovery_incomplete';unsafe.unlink();write_config();complete()

@@ -163,9 +163,9 @@ class DeepSeekPackagingTests(unittest.TestCase):
                         cwd=outside, timeout=20)
             self.assertEqual(smoke.stderr, '')
             report = json.loads(smoke.stdout)
-            self.assertEqual(Path(report['sys_prefix']), installation)
-            self.assertTrue(Path(report['origin']).is_relative_to(installation))
-            self.assertTrue(Path(report['api_origin']).is_relative_to(installation))
+            self.assertEqual(Path(report['sys_prefix']), installation.resolve())
+            self.assertTrue(Path(report['origin']).resolve().is_relative_to(Path(installation).resolve()))
+            self.assertTrue(Path(report['api_origin']).resolve().is_relative_to(Path(installation).resolve()))
             self.assertFalse(any(str(directory) in item
                 for directory in (SOURCE, source, delivered, outside)
                 for item in report['sys_path']))

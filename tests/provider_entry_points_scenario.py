@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from path_fixtures import located
 
 DRIVER = r'''
 import contextlib, importlib, importlib.metadata, importlib.util, io, json
@@ -115,7 +116,7 @@ py-modules=["qteptest_{token}"]
     archives=sorted(wheels.glob('*.whl'));assert len(archives)==2
     run([python,'-m','pip','install','--no-index','--no-deps',*archives])
     present=observe('present')
-    assert present['interpreter']==str(python)
+    assert present['interpreter']==located(python)  # canonical directory, final venv link kept
     # Same code, different interpreter/site-packages. Copy only the queuetie
     # package, not its enclosing site-packages or provider distribution metadata.
     wrong=root/'wrong-env'

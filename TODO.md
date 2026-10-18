@@ -9,26 +9,26 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 33.
+**Remaining required tasks:** 32.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 187 planned; 3 unplanned; 0 rejected.
-**Planned pending tasks:** 33.
+**Planned pending tasks:** 32.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [23.04](TASKS.md#todo-23-04) — Build and verify the exact complete model-provider release bundle (ready now).
-2. [23.05](TASKS.md#todo-23-05) — Reconcile final evidence documentation and task closure (after earlier forecast work).
-3. [G23.1](TASKS.md#todo-g23-1) — Accept the native model/provider feature release (after earlier forecast work).
-4. [27.02](TASKS.md#todo-27-02) — Reconsider rejected items into unplanned or explicitly planned work (ready now).
-5. [27.03](TASKS.md#todo-27-03) — Expose rejected decisions and reasons as a separate searchable register (after earlier forecast work).
-6. [27.04](TASKS.md#todo-27-04) — Integrate rejected decisions with archives comparisons edits and recovery (after earlier forecast work).
-7. [27.05](TASKS.md#todo-27-05) — Qualify the complete move unplanned and rejected lifecycle (after earlier forecast work).
-8. [G27.1](TASKS.md#todo-g27-1) — Accept rejection decisions and reversible reconsideration (after earlier forecast work).
-9. [31.01](TASKS.md#todo-31-01) — Define milestone membership scoped gates and release acceptance [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>] (ready now). [unit model: <code>uniform; codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
-10. [31.02](TASKS.md#todo-31-02) — Author milestones scoped gates and basic ownership validation (after earlier forecast work).
+1. [23.05](TASKS.md#todo-23-05) — Reconcile final evidence documentation and task closure (ready now).
+2. [G23.1](TASKS.md#todo-g23-1) — Accept the native model/provider feature release (after earlier forecast work).
+3. [27.02](TASKS.md#todo-27-02) — Reconsider rejected items into unplanned or explicitly planned work (ready now).
+4. [27.03](TASKS.md#todo-27-03) — Expose rejected decisions and reasons as a separate searchable register (after earlier forecast work).
+5. [27.04](TASKS.md#todo-27-04) — Integrate rejected decisions with archives comparisons edits and recovery (after earlier forecast work).
+6. [27.05](TASKS.md#todo-27-05) — Qualify the complete move unplanned and rejected lifecycle (after earlier forecast work).
+7. [G27.1](TASKS.md#todo-g27-1) — Accept rejection decisions and reversible reconsideration (after earlier forecast work).
+8. [31.01](TASKS.md#todo-31-01) — Define milestone membership scoped gates and release acceptance [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>] (ready now). [unit model: <code>uniform; codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
+9. [31.02](TASKS.md#todo-31-02) — Author milestones scoped gates and basic ownership validation (after earlier forecast work).
+10. [31.03](TASKS.md#todo-31-03) — Retain milestone acceptance scope evidence and explicit corrections [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>] (after earlier forecast work). [unit model: <code>uniform; codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
 
 ## Deferrals
 
@@ -179,9 +179,8 @@ No remaining items.
 
 ### model-release — Evidence-backed model/provider release qualification
 
-3/6 complete.
+4/6 complete.
 
-- [23.04](TASKS.md#todo-23-04) — Build and verify the exact complete model-provider release bundle
 - [23.05](TASKS.md#todo-23-05) — Reconcile final evidence documentation and task closure
 - [G23.1](TASKS.md#todo-g23-1) — Accept the native model/provider feature release
 

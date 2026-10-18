@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 from sequence_move_cli_scenario import run_scenario
+from queuetie import __version__
 
 SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE / 'scripts'))
@@ -39,7 +40,7 @@ class MoveInstallationTests(unittest.TestCase):
                 report = run_scenario([source / 'queuetie'], source / '.venv/bin/python', root / name,
                                       env=dict(env, PYTHONPATH=str(source / 'src')), fixtures=source/'tests')
                 self.assertTrue(report['passed'])
-                self.assertEqual(Path(report['move_origin']), source / 'src/queuetie/moves.py')
+                self.assertEqual(Path(report['move_origin']).resolve(), (source / 'src/queuetie/moves.py').resolve())
                 for project in ('ordinary public commands', 'compound public commands', 'recovery public commands'):
                     self.command([source / 'queuetie', '--root', root / name / project,
                                   'check', '--generated', '--strict-evidence'], root, env)
@@ -59,7 +60,7 @@ class MoveInstallationTests(unittest.TestCase):
                 # Run against the shipped fixture catalogue, including TOML
                 # project configuration in authentic older-writer snapshots.
                 for relative, expected in manifest(source).items():
-                    member = stream.getmember('queuetie-0.20.1/' + relative)
+                    member = stream.getmember(f'queuetie-{__version__}/' + relative)
                     self.assertEqual(digest(stream.extractfile(member).read()), expected['sha256'], relative)
                     self.assertEqual(member.mode & 0o777, expected['mode'], relative)
                 for member in stream.getmembers():
@@ -85,7 +86,7 @@ class MoveInstallationTests(unittest.TestCase):
                           '--no-index', '--no-deps', wheel], root, env)
             report = run_scenario([installed/'bin/queuetie'], python, root / 'graph cases', env=env, fixtures=delivered/'tests')
             self.assertTrue(report['passed'])
-            self.assertTrue(Path(report['move_origin']).is_relative_to(installed))
+            self.assertTrue(Path(report['move_origin']).resolve().is_relative_to(Path(installed).resolve()))
             self.assertIn('site-packages', report['move_origin'])
             for project in ('ordinary public commands', 'compound public commands', 'recovery public commands'):
                 self.command([installed / 'bin/queuetie', '--root', root / 'graph cases' / project,

@@ -7,6 +7,7 @@ import sys
 
 from disposition_inspection_scenario import run_scenario
 from test_product import ProductCase, ROOT
+from path_fixtures import located, within
 
 
 class DispositionInspectionIntegrationTests(ProductCase):
@@ -37,8 +38,8 @@ class DispositionInspectionIntegrationTests(ProductCase):
             report = run_scenario(python, self.root / name,
                                   env=dict(env, PYTHONPATH=str(source / 'src')))
             self.assertTrue(report['passed'])
-            self.assertEqual(report['interpreter'], str(python))
-            self.assertIn(str(source / 'src'), report['api_origin'])
+            self.assertEqual(report['interpreter'], located(python))
+            self.assertTrue(within(report['api_origin'], source / 'src'), report['api_origin'])
             reused = subprocess.run([str(wrapper), '--version'], cwd=self.root, env=env,
                                     text=True, capture_output=True, timeout=90)
             self.assertEqual(reused.returncode, 0, reused.stdout + reused.stderr)

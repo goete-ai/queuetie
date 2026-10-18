@@ -450,7 +450,7 @@ class HierarchyTests(NativeCase):
 
     def test_parent_change_invalidates_outstanding_editor_revision(self):
         tracker = self.basic()
-        revision = EditorRevision(self.root, 'edit', '01.02', False, tracker.config.raw,
+        revision = EditorRevision(tracker.root, 'edit', '01.02', False, tracker.config.raw,
                                   tracker.policy_bytes, _signature(tracker, '01.02', False))
         edit_task(self.root, '01.02', changes={'parent': '01.01'})
         before = self.files()

@@ -37,7 +37,7 @@ def run_scenario(command, root, *, env=None, startup_directory=None):
         successful = expected in (0, 1)
         if successful:
             bootstrap = ('queuetie: creating virtual environment at ' +
-                         str(Path(startup_directory).parent / '.venv') + '\n').encode() if startup_directory else None
+                         str(Path(startup_directory).parent.resolve() / '.venv') + '\n').encode() if startup_directory else None
             assert not result.stderr or len(records) == 1 and result.stderr == bootstrap, row
         else:
             assert not result.stdout, row

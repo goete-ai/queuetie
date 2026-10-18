@@ -55,7 +55,7 @@ class UnplannedReviewInstallationTests(unittest.TestCase):
                                           root / name, fixtures=source / 'tests',
                                           env=dict(env, PYTHONPATH=str(source / 'src')))
                     self.qualified(report)
-                    self.assertEqual(Path(report['operation_origin']), source / 'src/queuetie/review.py')
+                    self.assertEqual(Path(report['operation_origin']).resolve(), (source / 'src/queuetie/review.py').resolve())
             self.assertEqual((marker.read_bytes(), marker.stat().st_mtime_ns), original)
 
     def test_connected_review_from_offline_sdist_built_wheel(self):
@@ -102,7 +102,7 @@ class UnplannedReviewInstallationTests(unittest.TestCase):
             report = run_scenario([installed / 'bin/queuetie'], python, root / 'qualification',
                                   env=env, fixtures=delivered / 'tests')
             self.qualified(report)
-            self.assertTrue(Path(report['operation_origin']).is_relative_to(installed))
+            self.assertTrue(Path(report['operation_origin']).resolve().is_relative_to(Path(installed).resolve()))
             self.assertIn('site-packages', Path(report['operation_origin']).parts)
             self.command([installed / 'bin/queuetie', '--root', delivered,
                           'check', '--generated', '--strict-evidence'], cwd=root, env=env)

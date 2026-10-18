@@ -1,5 +1,6 @@
 """15.03: adversarial metadata, duplicate identity, active-interpreter boundaries."""
 from dataclasses import FrozenInstanceError
+import errno
 import hashlib
 import importlib
 import importlib.metadata as metadata
@@ -12,6 +13,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from unittest.mock import patch
 import warnings
@@ -371,8 +373,24 @@ class InstalledEntryPointTests(unittest.TestCase):
         self.assertEqual(result.issues[0].location, ascii('bad\ud800path'))
         json.dumps(result.as_dict(), ensure_ascii=False).encode('utf-8')
         bad = self.site / 'bad\udcfe.dist-info'
-        bad.mkdir()
-        result = ep.capture_entry_points()
+        try:
+            bad.mkdir()
+        except OSError as error:
+            # macOS APFS refuses non-UTF-8 names (EILSEQ). Present the same name
+            # through the directory listing; the product rejects it before opening.
+            self.assertEqual(error.errno, errno.EILSEQ)
+            real_scandir = os.scandir
+            class Listing:
+                def __init__(self, target):
+                    self.inner = real_scandir(target)
+                def __enter__(self):
+                    return iter([*self.inner, types.SimpleNamespace(name=bad.name)])
+                def __exit__(self, *exc):
+                    self.inner.close()
+            with patch.object(ep.os, 'scandir', side_effect=Listing):
+                result = ep.capture_entry_points()
+        else:
+            result = ep.capture_entry_points()
         self.assertEqual(self.codes(result), ['invalid_metadata_location'])
         json.dumps(result.as_dict(), ensure_ascii=False).encode('utf-8')
         with patch.object(sys, 'executable', '/bad\udcfe/python'):
@@ -381,19 +399,34 @@ class InstalledEntryPointTests(unittest.TestCase):
         json.dumps(result.as_dict(), ensure_ascii=False).encode('utf-8')
 
         target = self.site / 'bad-root\udcfe'
-        target.mkdir()
         alias = self.site / 'valid-alias'
-        alias.symlink_to(target, target_is_directory=True)
-        with patch.object(sys, 'path', [str(alias)]):
-            result = ep.capture_entry_points()
+        try:
+            target.mkdir()
+        except OSError as error:
+            # APFS cannot hold the invalid target, so no real alias can reach it.
+            # Resolve only this alias to that name inside the module under test.
+            self.assertEqual(error.errno, errno.EILSEQ)
+            class AliasPath(type(Path())):
+                # The alias, and the CWD ('.') for an empty sys.path entry.
+                def resolve(self, strict=False):
+                    return Path(str(target)) if str(self) in (str(alias), '.') else super().resolve(strict=strict)
+            invalid_target = False
+            with patch.object(sys, 'path', [str(alias)]), patch.object(ep, 'Path', AliasPath):
+                result = ep.capture_entry_points()
+        else:
+            invalid_target = True
+            alias.symlink_to(target, target_is_directory=True)
+            with patch.object(sys, 'path', [str(alias)]):
+                result = ep.capture_entry_points()
         self.assertFalse(result.complete)
         self.assertEqual(result.environment.search_path, ())
         self.assertEqual(result.issues[0].location, ascii(str(target)))
         json.dumps(result.as_dict(), ensure_ascii=False).encode('utf-8')
         old_cwd = os.getcwd()
         try:
-            os.chdir(target)
-            with patch.object(sys, 'path', ['']):
+            if invalid_target:
+                os.chdir(target)
+            with patch.object(sys, 'path', ['']), patch.object(ep, 'Path', ep.Path if invalid_target else AliasPath):
                 result = ep.capture_entry_points()
             self.assertFalse(result.complete)
             self.assertEqual(result.environment.search_path, ())

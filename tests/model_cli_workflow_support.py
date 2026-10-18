@@ -183,6 +183,21 @@ plugin=Plugin()
 '''
 
 
+def harness_timeout(args, default=90, margin=30):
+    """Wait at least as long as a command's own --timeout allowance, plus a margin.
+
+    Corpus checks pass --timeout 300; a fixed 90 s harness limit killed them
+    under parallel load while the command itself was still within its budget.
+    """
+    args = [str(a) for a in args]
+    if '--timeout' in args[:-1]:
+        try:
+            return max(default, float(args[args.index('--timeout') + 1]) + margin)
+        except ValueError:
+            pass
+    return default
+
+
 class Workflow:
     def __init__(self, command, root, *, env=None, python=None, startup_directory=None, report_path=None):
         self.root = Path(root)
@@ -298,7 +313,7 @@ class Workflow:
         with subprocess.Popen(argv, cwd=self.cwd, env=self.environment_for(policy), stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True) as p:
             try:
-                out, err=p.communicate(raw, timeout=90)
+                out, err=p.communicate(raw, timeout=harness_timeout(args))
             except BaseException:
                 self.kill(p); raise
             result=self.finish(p, out, err, args=args, policy=policy, expected=expected, argv=argv, human=human)

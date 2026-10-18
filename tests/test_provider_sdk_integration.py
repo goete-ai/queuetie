@@ -42,4 +42,4 @@ class ProviderSDKIntegrationTests(unittest.TestCase):
             result = run_scenario(source/'.venv/bin/python', root/'outside project',
                                   env=dict(env, PYTHONPATH=str(source/'src')))
             self.assertTrue(result['passed'])
-            self.assertEqual(Path(result['api_origin']).resolve(), source/'src/queuetie/provider_api.py')
+            self.assertEqual(Path(result['api_origin']).resolve(), (source/'src/queuetie/provider_api.py').resolve())

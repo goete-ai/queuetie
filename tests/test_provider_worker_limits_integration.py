@@ -31,7 +31,7 @@ class ProviderWorkerLimitsIntegrationTests(unittest.TestCase):
             marker=source/'.venv/.queuetie-bootstrap.json';saved=marker.read_bytes(),marker.stat().st_mtime_ns
             report=run_scenario(source/'.venv/bin/python',root/'outside',env=dict(env,PYTHONPATH=str(source/'src')))
             self.assertTrue(report['separate_clean_host_json'])
-            self.assertTrue(Path(report['origin']).resolve().is_relative_to(source/'src'))
+            self.assertTrue(Path(report['origin']).resolve().is_relative_to((source/'src').resolve()))
             second=subprocess.run(command,cwd=root,env=env,text=True,capture_output=True,timeout=30)
             self.assertEqual(second.returncode,0,second.stderr)
             self.assertEqual((marker.read_bytes(),marker.stat().st_mtime_ns),saved)

@@ -253,7 +253,8 @@ class ScenarioCommands:
             row['guard'] = self.guard.receipt(settings, process.pid)
         success = expected in (0, 1, 3)
         if success:
-            bootstrap = f'queuetie: creating virtual environment at {self.wrapper_root / ".venv"}\n' if self.wrapper_root else None
+            # The wrapper reports its canonical location (macOS /private/var).
+            bootstrap = f'queuetie: creating virtual environment at {self.wrapper_root.resolve() / ".venv"}\n' if self.wrapper_root else None
             assert not row['stderr'] or len(self.report['commands']) == 1 and row['stderr'] == bootstrap, row
         else:
             assert not stdout, row

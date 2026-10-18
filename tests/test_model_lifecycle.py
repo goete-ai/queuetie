@@ -347,7 +347,7 @@ class ModelDefinitionSnapshotTests(ModelLifecycleCase):
     def test_editor_revision_is_detached_and_unrelated_model_edit_does_not_conflict(self):
         tracker = self.create()
         signature = _signature(tracker, 'historical', False)
-        revision = EditorRevision(self.root, 'edit', 'historical', False,
+        revision = EditorRevision(self.root.resolve(), 'edit', 'historical', False,
                                   tracker.config.raw, tracker.policy_bytes, signature)
         edit_task(self.root, '01.02', changes={'model_override': dict(provider='other', spec='independent')})
         revision.validate(Tracker(self.root), operation='edit', ident='historical')

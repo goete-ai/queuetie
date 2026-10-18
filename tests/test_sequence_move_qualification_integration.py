@@ -54,7 +54,7 @@ class SequenceMoveQualificationInstallationTests(unittest.TestCase):
                                           root / name, fixtures=source / 'tests',
                                           env=dict(env, PYTHONPATH=str(source / 'src')))
                     self.qualified(report)
-                    self.assertEqual(Path(report['move_origin']), source / 'src/queuetie/moves.py')
+                    self.assertEqual(Path(report['move_origin']).resolve(), (source / 'src/queuetie/moves.py').resolve())
             self.assertEqual((marker.read_bytes(), marker.stat().st_mtime_ns), original)
 
     def test_connected_workflow_from_offline_sdist_built_wheel(self):
@@ -103,7 +103,7 @@ class SequenceMoveQualificationInstallationTests(unittest.TestCase):
             report = run_scenario([installed / 'bin/queuetie'], python, root / 'qualification',
                                   env=env, fixtures=delivered / 'tests')
             self.qualified(report)
-            self.assertTrue(Path(report['move_origin']).is_relative_to(installed))
+            self.assertTrue(Path(report['move_origin']).resolve().is_relative_to(Path(installed).resolve()))
             self.assertIn('site-packages', Path(report['move_origin']).parts)
             # Strict validation also applies to the freshly extracted shipped
             # tracker, independently of the scenario's disposable mixed tracker.

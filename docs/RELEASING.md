@@ -16,6 +16,10 @@ The exact delivered archive still requires its own verification.
 ## Prepare and test
 
 Use a clean Python 3.11+ environment with the test-only requirements installed.
+Build and verify under the conventional `umask 022`, with working-tree file
+modes matching Git (0644, or 0755 for executables). A restrictive umask such as
+077 makes setuptools write owner-only wheel members, and files rewritten under it
+become owner-only in the ZIP and sdist; the exact-mode checks then fail by design.
 Runtime requirements remain empty. Installing the build backend is distinct from
 testing the offline wrapper/installed package; those tests disable package indexes.
 
@@ -101,7 +105,9 @@ untrusted author. Use the executing verifier only on trusted source bundles.
 The second command verifies the exact archive before executing it. It rejects
 unsafe/duplicate/case-colliding paths, special files and symlinks, missing/unlisted
 members, altered payloads, invalid/duplicate manifest fields and permission drift.
-It extracts into a private temporary directory, preserves executable permissions,
+The complete extracted suite runs sequentially and takes hours; `--timeout`
+(default six hours) bounds a hung run, and a timeout is reported as `timeout`, never
+as a pass. It extracts into a private temporary directory, preserves executable permissions,
 bootstraps/reuses the real wrapper, checks the supplied self-tracker, executes the
 all-verb walkthrough, and runs the **complete extracted test suite**, including
 source-distribution/wheel installation. Original source inputs must remain intact.

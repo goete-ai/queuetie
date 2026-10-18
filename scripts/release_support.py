@@ -30,6 +30,19 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def same_location(first, second):
+    """Compare two observed path strings by canonical location.
+
+    The directory is resolved but the final name is kept, so a virtual
+    environment's interpreter link is not followed to its base Python. Launch
+    receipts keep the requested spelling; interpreters report canonical paths.
+    """
+    if type(first) is not str or type(second) is not str:
+        return False
+    first, second = Path(first), Path(second)
+    return (first.parent.resolve() / first.name) == (second.parent.resolve() / second.name)
+
+
 def temporary_root_policy(environ=None):
     """Describe the temporary root a run actually used, for its report.
 

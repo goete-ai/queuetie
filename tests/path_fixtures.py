@@ -29,3 +29,22 @@ def reported(path):
     /private/var/... on macOS. Compare identities, not the fixture's spelling.
     """
     return str(Path(path).resolve())
+
+
+def located(path):
+    """Canonical directory plus the final name, without following a final link.
+
+    A virtual-environment interpreter is itself a link to its base Python, so
+    fully resolving it names a different file; Python reports it in this form.
+    """
+    path = Path(path)
+    return str(path.parent.resolve() / path.name)
+
+
+def within(path, base):
+    """True when path is base or inside it, comparing canonical identities.
+
+    Reported origins come either canonical (venv-launched interpreters) or in
+    the spelling a fixture supplied (a source PYTHONPATH); resolve both sides.
+    """
+    return Path(path).resolve().is_relative_to(Path(base).resolve())

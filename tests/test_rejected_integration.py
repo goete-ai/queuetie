@@ -60,7 +60,7 @@ class RejectedInstallationTests(unittest.TestCase):
                                           root / name, fixtures=source / 'tests',
                                           env=dict(env, PYTHONPATH=str(source / 'src')))
                     self.qualified(report)
-                    self.assertEqual(Path(report['operation_origin']), source / 'src/queuetie/commitments.py')
+                    self.assertEqual(Path(report['operation_origin']).resolve(), (source / 'src/queuetie/commitments.py').resolve())
             self.assertEqual((marker.read_bytes(), marker.stat().st_mtime_ns), original)
 
     def test_connected_rejection_from_offline_sdist_built_wheel(self):
@@ -107,10 +107,10 @@ class RejectedInstallationTests(unittest.TestCase):
             report = run_scenario([installed / 'bin/queuetie'], python, root / 'qualification',
                                   env=env, fixtures=delivered / 'tests')
             self.qualified(report)
-            self.assertTrue(Path(report['operation_origin']).is_relative_to(installed))
+            self.assertTrue(Path(report['operation_origin']).resolve().is_relative_to(Path(installed).resolve()))
             self.assertIn('site-packages', Path(report['operation_origin']).parts)
             for key in ('reason_origin', 'creation_origin'):
-                self.assertTrue(Path(report[key]).is_relative_to(installed))
+                self.assertTrue(Path(report[key]).resolve().is_relative_to(Path(installed).resolve()))
                 self.assertIn('site-packages', Path(report[key]).parts)
             self.command([installed / 'bin/queuetie', '--root', delivered,
                           'check', '--generated', '--strict-evidence'], cwd=root, env=env)

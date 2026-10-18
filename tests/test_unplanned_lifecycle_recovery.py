@@ -277,7 +277,7 @@ class UnplannedLifecycleRecoveryTests(UnplannedLifecycleCase):
     def test_failed_derived_view_after_settlement_does_not_replay_over_new_edits(self):
         initial = create(self.root, views=True)
         def fail_review(path, text):
-            if path == self.root / 'reading/REVIEW.md':
+            if path == self.root.resolve() / 'reading/REVIEW.md':  # product writes canonical paths
                 raise OSError('interrupted final review write')
             atomic_write(path, text)
         with mock.patch('queuetie.operations.atomic_write', side_effect=fail_review):
@@ -295,7 +295,7 @@ class UnplannedLifecycleRecoveryTests(UnplannedLifecycleCase):
     def test_interrupted_edit_sync_preserves_newer_definition_and_original_decisions(self):
         initial = create(self.root, views=True)
         def fail_todo(path, text):
-            if path == self.root / 'reading/REVIEW.md':
+            if path == self.root.resolve() / 'reading/REVIEW.md':  # product writes canonical paths
                 raise OSError('interrupted edit view')
             atomic_write(path, text)
         with mock.patch('queuetie.operations.atomic_write', side_effect=fail_todo):

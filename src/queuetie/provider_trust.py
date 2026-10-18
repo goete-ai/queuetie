@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import stat
 import tempfile
+import time
 import uuid
 from ._provider_fs import resolve_host_aliases
 from .provider_artifacts import ArtifactError,CapturedArtifact,absolute_path,recheck_artifact,_json,_hash,_relative
@@ -27,6 +28,7 @@ TRUST_MAX_BYTES=1024*1024
 TRUST_MAX_RECORDS=1024
 _STATE='provider-trust.json'
 _LOCK='.provider-trust.lock'
+_LOCK_CREATE_ATTEMPTS=8
 
 class ProviderTrustError(ValueError):
     def __init__(self,code):
@@ -208,14 +210,25 @@ class UserTrustStore:
             a,b=os.fstat(fd),os.fstat(other)
             if (a.st_dev,a.st_ino)!=(b.st_dev,b.st_ino):raise ProviderTrustError('trust_state_changed')
         finally:os.close(other)
+    @staticmethod
+    def _open_lock(fd,write):
+        flags=os.O_RDWR|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC|(os.O_CREAT if write else 0)
+        for attempt in range(_LOCK_CREATE_ATTEMPTS if write else 1):
+            try:return os.open(_LOCK,flags,0o600,dir_fd=fd)
+            except FileNotFoundError:
+                if not write or attempt==_LOCK_CREATE_ATTEMPTS-1:raise
+                time.sleep(0.005*(attempt+1))
     @contextmanager
     def _locked(self,write=False):
         fd=self._open(create=write)
         if fd is None:yield None;return
         lock=None
         try:
-            try:lock=os.open(_LOCK,os.O_RDWR|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC|(os.O_CREAT if write else 0),0o600,dir_fd=fd)
+            try:lock=self._open_lock(fd,write)
             except FileNotFoundError:
+                # A writer must never continue unlocked: macOS can report ENOENT for
+                # O_CREAT while another process is creating the same lock file.
+                if write:raise ProviderTrustError('trust_lock_unavailable')
                 if _read_state(fd)[1] is not None:raise ProviderTrustError('missing_trust_lock')
                 self._same_directory(fd);yield fd;return
             if not _owned(os.fstat(lock)):raise ProviderTrustError('unsafe_trust_lock')

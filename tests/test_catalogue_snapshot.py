@@ -82,12 +82,12 @@ class CatalogueSnapshotTests(ProductCase):
         read = Path.read_bytes
         observed = []
         def constrained(path):
-            self.assertIn(path, [root/'queuetie.toml', root/'TASKS.md'])
+            self.assertIn(Path(path).resolve(), [(root/'queuetie.toml').resolve(), (root/'TASKS.md').resolve()])
             observed.append(path)
             return read(path)
         with mock.patch('pathlib.Path.read_bytes', constrained), mock.patch('queuetie.snapshots.git_head', side_effect=AssertionError('unneeded Git read')):
             self.assertFalse(any(compare_catalogues(local, root/'TASKS.md').values()))
-        self.assertIn(root/'TASKS.md', observed)
+        self.assertIn((root/'TASKS.md').resolve(), [Path(p).resolve() for p in observed])
 
     def test_incoming_bad_graph_still_fails_under_local_policy(self):
         root = self.incoming()

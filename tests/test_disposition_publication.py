@@ -32,6 +32,7 @@ from queuetie.tracker import Tracker
 from queuetie.validation import check_project
 from disposition_storage_support import PAIR, PATHS, forbid_providers, managed
 from test_product import ProductCase
+from path_fixtures import located, within
 
 
 KEY = 'planning.24.03:publication-1'
@@ -556,8 +557,8 @@ class DispositionTransitionIntegrationTests(ProductCase):
         report = run_scenario(python, self.root / 'wrapper acceptance',
                               env=dict(env, PYTHONPATH=str(source / 'src')))
         self.assertTrue(report['passed'])
-        self.assertEqual(report['interpreter'], str(python))
-        self.assertIn(str(source / 'src'), report['api_origin'])
+        self.assertEqual(report['interpreter'], located(python))
+        self.assertTrue(within(report['api_origin'], source / 'src'), report['api_origin'])
         self.assertTrue(report['no_providers'])
         marker = source / '.venv/.queuetie-bootstrap.json'
         before = (marker.read_bytes(), marker.stat().st_mtime_ns)

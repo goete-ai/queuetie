@@ -56,8 +56,11 @@ UNKNOWN = dict(EXAMPLES)['unknown']
 # Preserve CRLF, tabs, member ordering and escaped keys/values verbatim.
 RAW = ' \r\n{"reasoning_effort":"hi\\u0067h","thinking":{"ty\\u0070e":"enabled"},"mo\\u0064el":"deepseek-v4-pro"}\t '
 WORKER_CONTROLS = ('environment', 'network', 'file', 'process')
-WORKER_ENV_KEYS = frozenset({'HOME', 'TMPDIR', 'PATH', 'LANG', 'LC_CTYPE'})
+# macOS adds __CF_USER_TEXT_ENCODING to every process, even under env -i; it
+# carries no credential and the worker allowlist cannot withhold it.
+WORKER_ENV_KEYS = frozenset({'HOME', 'TMPDIR', 'PATH', 'LANG', 'LC_CTYPE', '__CF_USER_TEXT_ENCODING'})
 HOST_ENV_KEYS = SAFE_ENV | frozenset({
+    '__CF_USER_TEXT_ENCODING',  # macOS-injected, see WORKER_ENV_KEYS
     'HOME', 'XDG_CONFIG_HOME', 'XDG_STATE_HOME', 'PIP_NO_INDEX',
     'PIP_DISABLE_PIP_VERSION_CHECK', 'PIP_CONFIG_FILE', 'PYTHONNOUSERSITE',
     'PYTHONDONTWRITEBYTECODE', 'GIT_CONFIG_NOSYSTEM', 'GIT_CONFIG_GLOBAL',

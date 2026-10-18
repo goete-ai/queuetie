@@ -15,6 +15,7 @@ import sys
 import time
 
 from model_cli_contract_scenario import document
+from queuetie import __version__
 
 STARTUP = '''import os
 if os.environ.get('QT_STALE_READY'):
@@ -201,6 +202,6 @@ def run_scenario(command, root, *, env=None, startup_directory=None):
         checks.append('same-request-fresh-validation-noop')
         run('check','--generated','--strict-evidence')
         return dict(passed=True,commands=len(records),barrier_checks=len(checks)-1,scenario_checks=len(checks),checks=checks,records=records,
-                    worker_lock_free=True,stale_conflicts=True,editor_draft_preserved=True,version='0.20.1')
+                    worker_lock_free=True,stale_conflicts=True,editor_draft_preserved=True,version=__version__)
     finally:
         hook.unlink(missing_ok=True)

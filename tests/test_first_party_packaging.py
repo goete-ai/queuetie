@@ -92,7 +92,9 @@ class FirstPartyPackagingTests(unittest.TestCase):
         original_inputs = manifest(ROOT)
 
         with tempfile.TemporaryDirectory(prefix='qt five-provider packaging Ω ') as temporary:
-            base = Path(temporary)
+            # Packaging, not path aliasing, is under test here (test_host_aliases
+            # covers aliases): use the canonical spelling that discovery reports.
+            base = Path(temporary).resolve()
             self.outside = base / 'outside every checkout'
             self.outside.mkdir(mode=0o700)
             home, scratch = base / 'home', base / 'temporary'
@@ -366,7 +368,7 @@ class FirstPartyPackagingTests(unittest.TestCase):
                             'providers', *base_options, '--no-user-config', 'list', level='metadata')
         roots = baseline['discovery']['roots']
         self.assertEqual([(root['source'], root['required'], root['path'], root['status'])
-                          for root in roots], [('bundled', True, str(package / 'provider_plugins'), 'ok')])
+                          for root in roots], [('bundled', True, str((package / 'provider_plugins').resolve()), 'ok')])
         baseline_ids = self.assert_candidates(baseline, package, include_external=False)
         options = [*base_options, '--user-config', self.user_config,
                    '--provider-directory', self.empty_extra]
@@ -433,8 +435,9 @@ class FirstPartyPackagingTests(unittest.TestCase):
                        if receipt['role'] == 'worker']
             self.assertEqual([receipt['pid'] for receipt in workers], [worker['pid']])
             self.assertEqual(workers[0]['package'], str(package))
+            # macOS adds __CF_USER_TEXT_ENCODING to every process; it carries no credential.
             self.assertLessEqual(set(workers[0]['environment_keys']),
-                                 {'HOME', 'TMPDIR', 'PATH', 'LANG', 'LC_CTYPE'})
+                                 {'HOME', 'TMPDIR', 'PATH', 'LANG', 'LC_CTYPE', '__CF_USER_TEXT_ENCODING'})
             self.assertGreater(worker['pid'], 0)
             self.assertEqual((worker['phase'], worker['returncode']), ('parse', 0))
             self.assertTrue(worker['cleanup']['leader_reaped'])
@@ -521,7 +524,7 @@ class FirstPartyPackagingTests(unittest.TestCase):
         bundled = [row for row in report['candidates'] if row['candidate']['source'] == 'bundled']
         self.assertEqual(len(bundled), len(PROVIDERS))
         self.assertEqual({row['candidate']['provider_id'] for row in bundled}, set(PROVIDERS))
-        expected_root = str(package / 'provider_plugins')
+        expected_root = str((package / 'provider_plugins').resolve())  # discovery roots are canonical
         for row in bundled:
             provider = row['candidate']['provider_id']
             self.assertEqual(row['candidate']['root'], expected_root)
@@ -529,7 +532,7 @@ class FirstPartyPackagingTests(unittest.TestCase):
         external = [row for row in report['candidates'] if row['candidate']['source'] != 'bundled']
         self.assertEqual(len(external), len(PROVIDERS) if include_external else 0)
         for row in external:
-            self.assertEqual(row['candidate']['root'], str(self.extra))
+            self.assertEqual(row['candidate']['root'], str(Path(self.extra).resolve()))
             self.assertFalse(row['trusted'])
         return {row['candidate']['provider_id']: row['candidate']['candidate_id'] for row in bundled}
 

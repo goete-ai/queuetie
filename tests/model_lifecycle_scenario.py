@@ -47,7 +47,8 @@ if os.environ.get('QUEUETIE_TEST_FAIL_TASKS'):
     real_write = operations.atomic_write
     def interrupt(path, text):
         real_write(path, text)
-        if str(path) == os.environ['QUEUETIE_TEST_FAIL_TASKS']:
+        # Compare canonical paths: the product writes under its resolved root.
+        if os.path.realpath(path) == os.path.realpath(os.environ['QUEUETIE_TEST_FAIL_TASKS']):
             raise OSError('injected model lifecycle interruption after catalogue publication')
     operations.atomic_write = interrupt
 '''

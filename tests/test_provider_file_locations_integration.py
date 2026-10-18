@@ -11,6 +11,7 @@ from provider_file_locations_scenario import run_scenario
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 from release_support import clean_environment, copy_sources, manifest
+from path_fixtures import located
 
 
 class FileProviderIntegrationTests(unittest.TestCase):
@@ -63,5 +64,5 @@ class FileProviderIntegrationTests(unittest.TestCase):
             self.command([python, '-m', 'pip', 'install', '--no-index', '--no-deps', wheel], cwd=root, env=env)
             before = manifest(source)
             report = run_scenario(python, root/'outside', package_directory=source/'src/queuetie', env=env)
-            self.assertEqual(report['interpreter'], str(python))
+            self.assertEqual(report['interpreter'], located(python))
             self.assertEqual(manifest(source), before)

@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.21.0 — Native model overrides and provider plugins
+
+Feature release (task 23.04) of the native model/provider system: optional
+per-task model overrides, the public provider SDK with bounded workers, provider
+discovery/trust/configuration, model CLI commands, and five bundled offline
+providers (Codex, Claude, Grok, Kimi, DeepSeek), together with planning
+dispositions, sequence moves, unplanned/rejected items and the work recorded
+below since 0.20.1. Version chosen as a minor bump for a feature release.
+
+* macOS fixes found by the release qualification: provider worker cleanup treats
+  an exited or exiting process group (`EPERM` on macOS) as gone instead of a
+  cleanup failure, which had misreported correctly classified worker outcomes as
+  `worker_terminated`; tests compare canonical paths and interpreter locations,
+  emulate non-UTF-8 file names that APFS cannot store, decode compacted state
+  before comparing events, and use a portable no-op editor.
+* Release builds run under `umask 022` with Git-recorded file modes; a restrictive
+  umask had made 286 working-tree files owner-only and produced owner-only wheel
+  members. The harness now honors a command's own `--timeout` for long corpus
+  checks instead of a fixed 90 seconds.
+* Fix lost provider-trust updates on macOS: creating the store's lock file could
+  fail with `ENOENT` while another process created it, and the writer then
+  continued without the lock, so concurrent approvals could silently overwrite
+  each other (11 of 30 racing rounds). Writers now retry lock creation and never
+  write unlocked; persistent failure is `trust_lock_unavailable`.
+* `scripts/test.py` and `verify_bundle.py` restore an inherited ignored SIGINT
+  (a detached `cmd &` launch), which otherwise made interrupt tests fail falsely;
+  test reports record `restored_ignored_sigint`.
+* `verify_bundle.py` defaults to a six-hour suite bound; the former 30 minutes
+  stopped the complete extracted suite after 492 passing cases.
+
 ## Task 35.03 — Routine, integration and release test scopes
 
 * `tests/scopes.json` assigns every test module one tier; `scripts/test.py

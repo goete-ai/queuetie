@@ -301,7 +301,9 @@ def run_scenario(command, python, root, *, env, fixtures=None, guarded=False):
     killed = process([python, '-B', driver, 'kill-cli', '1', '--root', project,
                       *withdrawal, '--expected-revision', reviewed['revision'], '--json'], expected=-signal.SIGKILL)
     assert killed.stdout == killed.stderr == '', 'killed CLI must not announce success'
-    native = json.loads((project / 'task-state.json').read_text())
+    # Decode storage references so the pending event compares semantically.
+    from queuetie.state_storage import decode_state
+    native = decode_state((project / 'task-state.json').read_bytes(), 'task-state.json')
     pending = native['pending_planning']
     assert pending is not None and not pending['event']['completion_evidence']
     refused('partial-publication-is-not-readable-success', 'status', '--review')

@@ -16,6 +16,8 @@ import sys
 from queuetie.notes import note_task
 from queuetie.tracker import Tracker
 from queuetie.validation import check_project
+# Stored state may share planning evidence by reference; compare decoded state.
+from queuetie.state_storage import decode_state
 from sequence_transfer_composition_support import rich, withdrawal
 from sequence_transfer_support import managed
 from test_product import ProductCase, ROOT
@@ -106,7 +108,7 @@ class SequenceMoveQualificationRecoveryTests(ProductCase):
         out, err = child[0].communicate(timeout=10)
         self.assertLess(child[0].returncode, 0)
         self.assertEqual(out + err, '', 'an interrupted writer cannot report successful delivery')
-        state = json.loads(self.before.config.state.read_bytes())
+        state = decode_state(self.before.config.state.read_bytes(), 'task-state.json')
         event = (state['pending_transfer']['event'] if state.get('pending_transfer')
                  else state['sequence_transfers'][-1])
         self.assertFalse(event['completion_evidence'])
@@ -217,7 +219,7 @@ class SequenceMoveQualificationRecoveryTests(ProductCase):
             self.assertEqual(failure['code'], 'io_error')
             self.assertEqual(failure['details']['publication'], 'may-have-started')
             self.assertIn('sync', failure['details']['recovery'])
-            state = json.loads(self.before.config.state.read_bytes())
+            state = decode_state(self.before.config.state.read_bytes(), 'task-state.json')
             self.assertEqual(state.get('pending_transfer') is not None, pending)
             stored = state['pending_transfer']['event'] if pending else state['sequence_transfers'][-1]
             self.assertEqual(stored, event)
@@ -245,7 +247,7 @@ class SequenceMoveQualificationRecoveryTests(ProductCase):
             error = self.finish(child, code=2)
             self.assertEqual(error['code'], 'conflict')
         self.assertEqual(managed(self.root), edited)
-        state = json.loads(self.before.config.state.read_bytes())
+        state = decode_state(self.before.config.state.read_bytes(), 'task-state.json')
         self.assertEqual(state['pending_transfer']['event'], event)
         self.assertFalse(state.get('planning_events'))
         self.assertEqual(state['lifecycle'], self.original_state['lifecycle'])

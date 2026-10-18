@@ -3813,3 +3813,36 @@ Remaining checkpoint failures (pre-existing; not fixed here; they block full-sui
 Not done: archive and platform verification (23.04/07.01) remain separate; no follow-up tasks were added.
 <!-- /task-completion: 35.03 cycle=fc7dd19fb32b4738a8476203c8e2af88 8f0ea0cbf9d8cbf33be96db48199f6c780d16befb306788d062f31b94d192a82 -->
 
+<a id="todo-23-04"></a>
+## 23.04 — Build and verify the exact complete model-provider release bundle
+
+### Completion recorded 2026-10-18T14:34:05+00:00
+
+Canonical task: [23.04](TASKS.md#todo-23-04). Recorded at HEAD `1a73864d602755a636ca537ec945b128b22367c6`.
+
+<!-- task-completion: 23.04 cycle=da00d53a9a0445f8b6553c296646bcf4 725a5803692708ef6c1962efad3fc0d8d1f8194b942444786d87c118e5d23be8 -->
+Version 0.21.0 built and verified as exact release artifacts (ZIP, sdist, wheel) with a passing complete suite from the extracted ZIP.
+
+Version and release inputs:
+- 0.21.0 chosen as a minor bump for the native model/provider feature release; set in src/queuetie/__init__.py and pyproject.toml; README status paragraph and a CHANGELOG 0.21.0 section updated. Tests that hard-coded the 0.20.1 sdist prefix or report label now use __version__.
+- Release matrix refreshed through the documented 23.04 step (audit -> --refresh-candidate -> reviewed diff -> replace -> re-audit). Requirements unchanged; only pinned inputs moved. Final audit: matrix_valid true, 111 requirements, mapped_checks_executed 0, release_qualified false.
+- Working-tree modes restored to Git's (286 files had become owner-only under a 077 session umask); builds run under umask 022 (documented in docs/RELEASING.md).
+
+Fixes required for a clean suite on macOS (fixed in place):
+- Product: provider worker cleanup treats EPERM from killpg on an exited/exiting group as absent (was misreporting correctly classified outcomes as worker_terminated); regression tests for exited-unreaped and refused-running cases.
+- Product: provider trust writers retry lock creation (macOS ENOENT for racing O_CREAT) and never write unlocked; persistent failure is trust_lock_unavailable. Before: 11/30 racing rounds lost an approval; after: 0/70. Regression test covers retry and fail-closed.
+- Release tooling: verify_bundle.py default suite bound raised from 30 minutes to six hours (the complete sequential suite takes ~1.75 h); scripts/test.py and verify_bundle.py restore an inherited ignored SIGINT (reports record restored_ignored_sigint); CLI harness waits for a command's own --timeout plus a margin.
+- Fixtures: canonical path/interpreter comparisons (tests/path_fixtures.py located/within, release_support.same_location), macOS __CF_USER_TEXT_ENCODING in worker allowlists, decoded state before event comparison, APFS-safe emulation of non-UTF-8 names, portable no-op editor, canonical hand-built EditorRevision roots, fault-injection paths, guard path comparisons.
+
+Exact-artifact verification (macOS 26.6.2 arm64, CPython 3.14.5, uid 501 non-root, umask 022; artifacts and reports in /tmp/queuetie-0.21.0-release/):
+- python3 -B scripts/build_bundle.py --output /tmp/queuetie-0.21.0-release/queuetie-0.21.0-source.zip: exit 0; 20,034 input files; 67,970,519 bytes; SHA-256 7b62d5d71f97b75c7df334298bace895306b7771f6d5301322e2451f97abf2c7.
+- python3 -B scripts/verify_bundle.py <zip> --bash /bin/bash --output /tmp/queuetie-0.21.0-zip-check: exit 0, status passed, 20,034 files verified, inputs_unchanged true; complete extracted suite 4,341/4,341 passed (failures 0, errors 0, skipped 0) in 6,249 s; workflow passed. Report retained in zip-verification/.
+- sdist (built from a copy of the sources) SHA-256 9ce7e909c229a4ff74c424c44a5a8d728b64b2e9792ad0fcda30dc115068a00b; wheel (built from the unpacked sdist) SHA-256 c9571ca73aeea4b495423e56aefd714fe644d263173f0fa047c37fffa41c5dfa. verify_wheel against the source manifest: 127 application files, 132 RECORD entries, complete content verified. Fresh offline venv install reports queuetie 0.21.0.
+- Earlier candidates retained under superseded/ with their outcomes: first ZIP stopped by the old 30-minute bound (492 passing cases, no failures); a run launched with SIGINT ignored (13 interrupt-related false failures). Both causes fixed before the final build.
+- Supporting focused checks: full-suite diagnostic run on a snapshot before the last fixes (4,284/4,339 run, 6 failures in 4 modules, all subsequently fixed and rerun green), worker/trust modules repeated (stable), test_docs links OK, ./queuetie check --generated ok.
+
+Tracker-only difference: recording this completion changes TASKS/DONE/TODO/task-state after the ZIP was built; the tested runtime is unchanged (docs/RELEASING.md "Recording actual progress").
+
+Still open (not 23.04): 23.05/G23.1 evidence reconciliation; 07.01/G07.1 real minimum-Python, macOS Intel and system-Bash rows. This evidence covers only this macOS arm64 / Python 3.14 host. No live services or model calls.
+<!-- /task-completion: 23.04 cycle=da00d53a9a0445f8b6553c296646bcf4 725a5803692708ef6c1962efad3fc0d8d1f8194b942444786d87c118e5d23be8 -->
+

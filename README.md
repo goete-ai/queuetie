@@ -102,9 +102,10 @@ The repository tracks its own work in [TASKS.md](TASKS.md), [TODO.md](TODO.md),
 and [DONE.md](DONE.md). Runtime code is in [`src/queuetie/`](src/queuetie/),
 regressions in [`tests/`](tests/), and developer tooling in [`scripts/`](scripts/).
 
-This is a development snapshot whose package version still reports **0.20.1**;
-it includes features beyond the original 0.20.1 release. Platform and final
-release acceptance remain open; the live catalogue owns their status. No license
+Version **0.21.0** is the native model/provider feature release, built and
+verified as exact artifacts by task 23.04. Final evidence reconciliation (23.05,
+G23.1) and the independent platform matrix (07.01) remain open; the live
+catalogue owns their status. No license
 has been selected. See [source provenance](docs/PROVENANCE.md).
 
 The [integrated native-model acceptance guide](docs/MODEL-INTEGRATION-ACCEPTANCE.md)

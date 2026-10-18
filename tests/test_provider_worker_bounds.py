@@ -317,7 +317,11 @@ class ProviderWorkerBoundsTests(unittest.TestCase):
         def deny_term(pid,sig):
             if sig==signal.SIGTERM:raise PermissionError('secret diagnostic')
             return real(pid,sig)
-        with patch('queuetie.provider_worker.os.killpg',side_effect=deny_term):report=self.run_plugin()
+        # The refusal must hit a still-running worker: macOS also refuses (EPERM)
+        # signals to an exited, unreaped group, which cleanup treats as absent.
+        hang=source(prelude='import time\ntime.sleep(30)')
+        with patch('queuetie.provider_worker.os.killpg',side_effect=deny_term):
+            report=self.run_plugin(hang,user_limits=WorkerLimits(timeout_seconds=1))
         self.assertEqual(report.resolution.reason,'worker_terminated')
         self.assertEqual(report.resolution.diagnostics[0].code,'worker_cleanup_failed')
         self.assertTrue(report.cleanup.leader_reaped)

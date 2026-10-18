@@ -43,7 +43,7 @@ class UnplannedReviewViewsTests(NativeCase):
         with forbid_providers():
             self.checked()
             outputs = render_views(tracker, tracker._files)
-        text = outputs[self.root / 'reading/INTAKE.md']
+        text = outputs[tracker.root / 'reading/INTAKE.md']  # canonical root (macOS /private/var)
         self.assertEqual(text, self.rendered())
         self.assertTrue(text.startswith(MARKER))
         for fragment in ('# Idea review', 'Review before commitment.', 'Retained items: 1.',
@@ -135,11 +135,11 @@ class UnplannedReviewViewsTests(NativeCase):
             historical._files = dict(files)
             with mock.patch.object(Path, 'read_bytes', side_effect=AssertionError('live file read')):
                 rows = historical.review()
-                text = render_views(historical, files)[self.root / 'reading/INTAKE.md']
+                text = render_views(historical, files)[historical.root / 'reading/INTAKE.md']
                 history = historical.status('01.01', history=True)
         self.assertEqual(rows['review_count'], 1)
         self.assertEqual(rows['items'][0]['planning_decision']['reason'], 'Original capture')
-        self.assertEqual(text, files[self.root / 'reading/INTAKE.md'].decode())
+        self.assertEqual(text, files[historical.root / 'reading/INTAKE.md'].decode())
         self.assertEqual(history['disposition'], 'unplanned')
         self.assertTrue(any(e['operation'] == 'note' for e in history['history']))
         self.assertEqual(files, snapshot.files)

@@ -305,6 +305,35 @@ class ProviderTrustTests(unittest.TestCase):
                 if p.is_alive(): p.kill(); p.join()
         self.assertEqual(len(self.store.snapshot()['approvals']), 2)
 
+    def test_lock_creation_enoent_is_retried_and_never_writes_unlocked(self):
+        # 23.04: macOS can report ENOENT for O_CREAT while another process creates
+        # the same lock; the writer used to continue without flock and lose updates.
+        real_open, failures = os.open, []
+        def flaky(path, flags, *args, **kwargs):
+            if path == trust._LOCK and flags & os.O_CREAT and len(failures) < 2:
+                failures.append(path); raise FileNotFoundError(2, 'racing creation')
+            return real_open(path, flags, *args, **kwargs)
+        locked = []
+        real_flock = trust.fcntl.flock
+        with patch.object(trust.os, 'open', side_effect=flaky), \
+             patch.object(trust.fcntl, 'flock', side_effect=lambda fd, op: (locked.append(op), real_flock(fd, op))):
+            self.approve()
+        self.assertEqual(len(failures), 2)
+        self.assertIn(trust.fcntl.LOCK_EX, locked)
+        self.assertEqual(len(self.store.snapshot()['approvals']), 1)
+        def missing(path, flags, *args, **kwargs):
+            if path == trust._LOCK and flags & os.O_CREAT:
+                raise FileNotFoundError(2, 'never appears')
+            return real_open(path, flags, *args, **kwargs)
+        before = (self.state / 'provider-trust.json').read_bytes()
+        self.write(self.plugins / 'other.py', source(provider='other'))
+        artifact = capture(self.plugins, self.project, 'other')
+        with patch.object(trust.os, 'open', side_effect=missing), patch.object(trust.time, 'sleep'):
+            with self.assertRaises(trust.ProviderTrustError) as raised:
+                self.store.approve(artifact)
+        self.assertEqual(raised.exception.code, 'trust_lock_unavailable')
+        self.assertEqual((self.state / 'provider-trust.json').read_bytes(), before)
+
     def test_external_state_edit_is_not_overwritten(self):
         a, _ = self.approve(); calls = 0; real = trust.UserTrustStore._same_directory
         external = b'{"schema_version":1,"approvals":{},"directories":{}}\n'

@@ -12,6 +12,7 @@ from provider_discovery_scenario import run_scenario
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 from release_support import copy_sources, clean_environment, manifest
+from path_fixtures import located
 
 
 class ProviderDiscoveryIntegrationTests(unittest.TestCase):
@@ -80,5 +81,5 @@ class ProviderDiscoveryIntegrationTests(unittest.TestCase):
             before = manifest(source)
             report = run_scenario(python, root/'outside', package_directory=source/'src/queuetie', env=env)
             self.assertEqual(report['package_directory'], str((source/'src/queuetie').resolve()))
-            self.assertEqual(report['interpreter'], str(python))
+            self.assertEqual(report['interpreter'], located(python))
             self.assertEqual(manifest(source), before)

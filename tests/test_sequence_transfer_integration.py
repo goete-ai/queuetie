@@ -40,7 +40,7 @@ class SequenceTransferIntegrationTests(unittest.TestCase):
                 report = run_scenario(source / '.venv/bin/python', root / name,
                                       env=dict(env, PYTHONPATH=str(source / 'src')))
                 self.assertTrue(report['passed'])
-                self.assertEqual(Path(report['engine_origin']), source / 'src/queuetie/sequence_transfer_operations.py')
+                self.assertEqual(Path(report['engine_origin']).resolve(), (source / 'src/queuetie/sequence_transfer_operations.py').resolve())
                 self.run_command([source / 'queuetie', '--root', root / name,
                                   'check', '--generated', '--strict-evidence'], root, env)
             self.assertEqual((marker.read_bytes(), marker.stat().st_mtime_ns), stamp)
@@ -81,7 +81,7 @@ class SequenceTransferIntegrationTests(unittest.TestCase):
                               '--no-index', '--no-deps', wheel], root, env)
             report = run_scenario(python, root / 'installed project', env=env)
             self.assertTrue(report['passed'])
-            self.assertTrue(Path(report['engine_origin']).is_relative_to(installed))
+            self.assertTrue(Path(report['engine_origin']).resolve().is_relative_to(Path(installed).resolve()))
             self.assertIn('site-packages', report['engine_origin'])
             self.run_command([installed / 'bin/queuetie', '--root', root / 'installed project',
                               'check', '--generated', '--strict-evidence'], root, env)

@@ -64,7 +64,7 @@ class UnplannedQualificationInstallationTests(unittest.TestCase):
                     report = run_scenario([source / 'queuetie'], source / '.venv/bin/python', root / name,
                                           fixtures=source / 'tests', env=dict(env, PYTHONPATH=str(source / 'src')))
                     self.qualified(report)
-                    self.assertEqual(Path(report['operation_origin']), source / 'src/queuetie/commitments.py')
+                    self.assertEqual(Path(report['operation_origin']).resolve(), (source / 'src/queuetie/commitments.py').resolve())
             self.assertEqual((marker.read_bytes(), marker.stat().st_mtime_ns), original)
 
     def test_complete_connected_workflow_from_verified_sdist_offline_wheel(self):
@@ -107,7 +107,7 @@ class UnplannedQualificationInstallationTests(unittest.TestCase):
             report = run_scenario([installed / 'bin/queuetie'], python, root / 'qualification',
                                   env=env, fixtures=delivered / 'tests')
             self.qualified(report)
-            self.assertTrue(Path(report['operation_origin']).is_relative_to(installed))
+            self.assertTrue(Path(report['operation_origin']).resolve().is_relative_to(Path(installed).resolve()))
             self.assertIn('site-packages', Path(report['operation_origin']).parts)
             # Every operation is additionally guarded through this installed CLI,
             # so not just raw source inspection proves the no-provider boundary.

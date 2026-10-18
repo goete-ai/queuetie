@@ -38,7 +38,7 @@ class ProviderResultsIntegrationTests(unittest.TestCase):
                                   env=dict(env, PYTHONPATH=str(source/'src')))
             self.assertTrue(report['no_provider_execution'])
             for origin in report['origins'].values():
-                self.assertTrue(Path(origin).resolve().is_relative_to(source/'src'))
+                self.assertTrue(Path(origin).resolve().is_relative_to((source/'src').resolve()))
             second = subprocess.run(command, cwd=base, env=env, text=True, capture_output=True, timeout=30)
             self.assertEqual(second.returncode, 0, second.stderr)
             self.assertEqual((marker.read_bytes(), marker.stat().st_mtime_ns), saved)

@@ -26,6 +26,7 @@ from model_units_support import scheduling_projection
 from planner_reference import reference_plan
 from test_deferrals import WaitingCase
 from test_product import ProductCase, ROOT
+from path_fixtures import located, within
 
 
 REPORT_CASES = json.loads((Path(__file__).parent / 'fixtures/planning_dispositions/reports.json').read_text())['cases']
@@ -535,8 +536,8 @@ class DispositionSchedulingIntegrationTests(ProductCase):
             report = run_scenario(python, self.root / name,
                                   env=dict(env, PYTHONPATH=str(source / 'src')))
             self.assertTrue(report['passed'])
-            self.assertEqual(report['interpreter'], str(python))
-            self.assertIn(str(source / 'src'), report['api_origin'])
+            self.assertEqual(report['interpreter'], located(python))
+            self.assertTrue(within(report['api_origin'], source / 'src'), report['api_origin'])
             result = subprocess.run([str(wrapper), '--version'], cwd=self.root, env=env,
                                     text=True, capture_output=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

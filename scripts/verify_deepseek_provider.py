@@ -16,7 +16,7 @@ import sys
 import tempfile
 import traceback
 
-from release_support import manifest, save_json
+from release_support import manifest, same_location, save_json
 from verify_model_cli import MODES, qualify_mode, platform_rows
 from verify_platform import preflight
 
@@ -128,8 +128,9 @@ def validate_launch_evidence(path: Path, launch_result: dict, scenario: dict, mo
         forbidden_sources.append(delivered / 'src')
         origin = strict_json_loads(steps['installed-origin']['stdout'])
         require(steps['installed-origin']['argv'][:3] == [python, '-B', '-c']
-                and origin['prefix'] == prefix and Path(origin['package']).parent == Path(package)
-                and Path(prefix) in Path(package).parents,
+                and same_location(origin['prefix'], prefix)
+                and same_location(str(Path(origin['package']).parent), package)
+                and Path(prefix).resolve() in Path(package).resolve().parents,
                 'installed-origin observation disagrees with wheel runtime')
         artifacts = launch_result['artifacts']
         require(artifacts['built_from_verified_sdist'] is True
@@ -143,7 +144,8 @@ def validate_launch_evidence(path: Path, launch_result: dict, scenario: dict, mo
     probe = scenario['probes'][0]
     for row in [*scenario['commands'], *scenario['controls'], probe]:
         guard = row['guard']
-        require([guard['package'], guard['executable'], guard['prefix']] == [package, python, prefix],
+        require(all(same_location(observed, launched) for observed, launched in
+                    zip([guard['package'], guard['executable'], guard['prefix']], [package, python, prefix])),
                 'command or probe used a different package/interpreter')
         expected = [python, '-B'] if row is probe else (
             [python, '-B', '-c'] if row.get('control') else command)
@@ -161,6 +163,13 @@ def validate_launch_evidence(path: Path, launch_result: dict, scenario: dict, mo
     if mode != 'source':
         require(not any(probe['result']['vendor_sdk_present'].values()),
                 'isolated environment unexpectedly contains a vendor SDK')
+
+
+def agrees(key, launched, observed):
+    """Path identities may differ only in spelling; everything else exactly."""
+    if key in ('python', 'prefix', 'package'):
+        return same_location(launched, observed)
+    return same_json(launched, observed)
 
 
 def read_qualified_scenario(path: Path, launch_result: dict, *, mode: str | None = None) -> dict:
@@ -189,7 +198,7 @@ def read_qualified_scenario(path: Path, launch_result: dict, *, mode: str | None
         controls=len(scenario['controls']), scenario_sha256=hashlib.sha256(raw).hexdigest(),
     )
     for key, value in expected.items():
-        if key not in launch_result or not same_json(launch_result[key], value):
+        if key not in launch_result or not agrees(key, launch_result[key], value):
             raise ValueError('persisted DeepSeek scenario disagrees with launch result: ' + key)
     derived = dict(
         direct_cases=len(scenario['probes'][0]['result']['cases']),

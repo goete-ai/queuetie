@@ -6,6 +6,7 @@ import argparse
 import importlib.util
 import json
 import os
+import signal
 from pathlib import Path, PurePosixPath
 import re
 import stat
@@ -94,7 +95,12 @@ def extract_verified(archive, destination):
     return root, index
 
 
-def verify(archive, output, *, bash='/bin/bash', timeout=1800):
+# The complete sequential suite takes hours on current hosts (0.21.0: well over
+# 30 minutes); the bound still stops a hung run.
+DEFAULT_TIMEOUT = 6 * 3600
+
+
+def verify(archive, output, *, bash='/bin/bash', timeout=DEFAULT_TIMEOUT):
     archive, output = Path(archive).resolve(), Path(output).resolve()
     if not archive.is_file():
         raise ValueError('archive does not exist')
@@ -162,11 +168,16 @@ def verify(archive, output, *, bash='/bin/bash', timeout=1800):
 
 
 def main(argv=None):
+    # A detached launch can inherit an ignored SIGINT; children would inherit it
+    # and interrupt/cancellation tests would fail falsely. Restore it first.
+    if signal.getsignal(signal.SIGINT) == signal.SIG_IGN:
+        signal.signal(signal.SIGINT, signal.default_int_handler)
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--output', type=Path, required=True, help='new directory for reports; existing paths are refused')
     parser.add_argument('--bash', default='/bin/bash')
-    parser.add_argument('--timeout', type=float, default=1800)
+    parser.add_argument('--timeout', type=float, default=DEFAULT_TIMEOUT,
+                        help='seconds for the complete extracted suite (default: six hours)')
     args = parser.parse_args(argv)
     if not 0 < args.timeout < float('inf'): parser.error('--timeout must be positive and finite')
     try:

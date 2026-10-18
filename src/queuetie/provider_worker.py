@@ -155,6 +155,20 @@ def _stop(process: subprocess.Popen, limits: WorkerLimits) -> WorkerCleanup:
         except ProcessLookupError:
             state = 'absent'
             return False
+        except PermissionError:
+            # macOS reports EPERM, not ESRCH, for a group whose members have all
+            # exited, or are still exiting, but are unreaped. Wait briefly for the
+            # leader to finish, then retry; a refusal while it still runs after
+            # the reap bound remains a cleanup error.
+            try:
+                process.wait(timeout=limits.reap_timeout_seconds)
+            except subprocess.TimeoutExpired:
+                raise PermissionError(1, 'process group refused a signal') from None
+            try:
+                os.killpg(process.pid, sig)
+            except (ProcessLookupError, PermissionError):
+                state = 'absent'
+                return False
         state = 'signalled' if sig else state
         return True
 

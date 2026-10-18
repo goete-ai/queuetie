@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import signal
 import sys
 import threading
 import time
@@ -292,7 +293,20 @@ def select_scope(root, scope):
                          complete_scope=scope == 'release')
 
 
+def restore_interrupts():
+    """Undo an inherited ignored SIGINT (e.g. a detached `cmd &` launch).
+
+    Interrupt and cancellation tests need Ctrl-C delivery; an ignored SIGINT is
+    inherited by every child and would turn them into false failures.
+    """
+    if signal.getsignal(signal.SIGINT) == signal.SIG_IGN:
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+        return True
+    return False
+
+
 def main(argv=None):
+    restored_interrupts = restore_interrupts()
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--json-report', type=Path, help='write a structured result in addition to the normal log')
     parser.add_argument('--pattern', default='test*.py', help='unittest discovery pattern for focused development')
@@ -361,6 +375,7 @@ def main(argv=None):
         return 130
     if selection is None:
         report['pattern'] = args.pattern
+    report['restored_ignored_sigint'] = restored_interrupts
     finish(report)
     if args.json_report:
         write_report(args.json_report, report)

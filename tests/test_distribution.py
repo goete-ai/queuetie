@@ -12,6 +12,7 @@ import tarfile
 import tempfile
 import unittest
 import zipfile
+from path_fixtures import located, within
 
 SOURCE = Path(__file__).resolve().parents[1]
 
@@ -212,9 +213,9 @@ class DistributionTests(unittest.TestCase):
             sdk = provider_sdk_scenario(python, root / 'provider SDK acceptance', env=env)
             self.assertTrue(sdk['passed'])
             self.assertTrue(sdk['expected_and_unexpected_errors'])
-            self.assertIn(str(environment), sdk['api_origin'])
+            self.assertTrue(within(sdk['api_origin'], environment), sdk['api_origin'])
             self.assertIn(str(environment), sdk['contract_origin'])
-            self.assertNotIn(str(SOURCE), sdk['api_origin'])
+            self.assertFalse(within(sdk['api_origin'], SOURCE), sdk['api_origin'])
             with zipfile.ZipFile(wheel) as archive:
                 for name in ('provider_api.py', 'provider_contract.py', 'py.typed'):
                     self.assertIn('queuetie/' + name, archive.namelist())
@@ -722,9 +723,9 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             self.assertTrue(transitions['retained_completion_evidence'])
             self.assertTrue(transitions['retry_identity'])
             self.assertTrue(transitions['no_providers'])
-            self.assertIn(str(environment), transitions['api_origin'])
-            self.assertNotIn(str(SOURCE), transitions['api_origin'])
-            self.assertEqual(transitions['interpreter'], str(python))
+            self.assertTrue(within(transitions['api_origin'], environment), transitions['api_origin'])
+            self.assertFalse(within(transitions['api_origin'], SOURCE), transitions['api_origin'])
+            self.assertEqual(transitions['interpreter'], located(python))
 
             # 24.04: recommendation and gate scope use the same installed API
             # and CLI, including all-planned compatibility and truthful emptiness.
@@ -734,9 +735,9 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
                         'strict_next_and_id_streams', 'planned_waits_preserved',
                         'gates_not_auto_completed', 'all_planned_compatibility', 'no_providers'):
                 self.assertTrue(scheduling[key], key)
-            self.assertIn(str(environment), scheduling['api_origin'])
-            self.assertNotIn(str(SOURCE), scheduling['api_origin'])
-            self.assertEqual(scheduling['interpreter'], str(python))
+            self.assertTrue(within(scheduling['api_origin'], environment), scheduling['api_origin'])
+            self.assertFalse(within(scheduling['api_origin'], SOURCE), scheduling['api_origin'])
+            self.assertEqual(scheduling['interpreter'], located(python))
 
             # 24.05: filtered inventories, captured decision history and safe
             # read-only inspection from the wheel built from the actual sdist.
@@ -746,9 +747,9 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
                         'retained_historical_values', 'safe_reason_rendering',
                         'read_only_detached', 'no_provider_launch', 'id_streams_preserved'):
                 self.assertTrue(inspected_planning[key], key)
-            self.assertIn(str(environment), inspected_planning['api_origin'])
-            self.assertNotIn(str(SOURCE), inspected_planning['api_origin'])
-            self.assertEqual(inspected_planning['interpreter'], str(python))
+            self.assertTrue(within(inspected_planning['api_origin'], environment), inspected_planning['api_origin'])
+            self.assertFalse(within(inspected_planning['api_origin'], SOURCE), inspected_planning['api_origin'])
+            self.assertEqual(inspected_planning['interpreter'], located(python))
 
             # 24.06: one native mixed foundation fixture, including old closed
             # delivery scope, explicit reconciliation and captured evidence.
@@ -761,7 +762,7 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             for origin in foundations['api_origins'].values():
                 self.assertIn(str(environment), origin)
                 self.assertNotIn(str(SOURCE), origin)
-            self.assertEqual(foundations['interpreter'], str(python))
+            self.assertEqual(foundations['interpreter'], located(python))
 
             from release_scenario import run_scenario as release_scenario
             self.assertTrue(release_scenario([command], root / 'release acceptance', env=env)['passed'])

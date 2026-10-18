@@ -32,7 +32,7 @@ def run_scenario(command, root, *, env=None, startup_directory=None):
         assert seen.is_file() and not attempted.exists(), 'provider guard bypassed/triggered'
         if expected == 0:
             bootstrap = ('queuetie: creating virtual environment at ' +
-                         str(Path(startup_directory).parent/'.venv') + '\n') if startup_directory else None
+                         str(Path(startup_directory).parent.resolve()/'.venv') + '\n') if startup_directory else None
             assert not row['stderr'] or len(records)==1 and row['stderr']==bootstrap, row
         else:
             assert not row['stdout'], row
