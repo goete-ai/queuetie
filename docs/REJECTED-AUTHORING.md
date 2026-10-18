@@ -120,6 +120,35 @@ source) are refused before anything is published. A `move` request can also
 reconsider a rejected feature through its explicit `planning` companion while
 placing it in a sequence.
 
+## Inspect rejected decisions
+
+`status --rejected` is a separate register of live rejected features (27.03),
+paged 50 rows at a time. It is not unplanned review, pending implementation or
+delivery, and rejected features never resurface in `plan` or `next`.
+
+```sh
+queuetie status --rejected
+queuetie status --rejected --label architecture --search proposal --limit 20 --offset 20
+queuetie status --rejected --id
+queuetie status ID --history
+```
+
+Each row shows the current rejection reason and decision, how many times the
+feature has been rejected, and every earlier retained decision (creation,
+rejections, reconsiderations and reason amendments), oldest first. JSON rows add
+`rejection` (`reason`, `operation_id`, `recorded_at`, `times_rejected`) and
+`decision_history`; the data adds `inventory_scope: "live-rejected"` and
+`rejected_count` (all live rejected features before filters). The usual
+`--search`, `--label`, `--parent`, `--group`, `--model-provider`, `--has-model`,
+`--no-model`, priority, `--sort`, `--limit` and `--offset` filters compose, and
+`--id` prints only the displayed IDs (an empty page prints nothing). Human output
+escapes control and bidirectional characters; JSON keeps reasons exact.
+
+Archived rejected features are not merged into the register: inspect them with
+`status --disposition rejected --state removed`; restoring one returns it to the
+register with its history intact. Reading the register writes nothing and loads
+no provider.
+
 ## Bounded reasons, files and explicit editors
 
 Choose exactly one of `--reason TEXT`, `--reason-file FILE` or

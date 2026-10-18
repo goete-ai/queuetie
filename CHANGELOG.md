@@ -1,5 +1,15 @@
 # Changelog
 
+## Task 27.03 — Rejected decision register
+
+* `queuetie status --rejected` pages through live rejected features with their
+  current reason, rejection count and every retained decision (rejections,
+  reconsiderations, amendments), oldest first. It composes with the inventory
+  filters, pagination and `--id`, keeps archives separate, and never presents
+  rejected work as review, pending implementation or delivery. JSON adds
+  `inventory_scope: "live-rejected"`, `rejected_count`, and per-row `rejection`
+  and `decision_history`.
+
 ## Task 27.02 — Reconsider rejected features
 
 * `queuetie disposition ID --to unplanned|planned` now reconsiders a rejected

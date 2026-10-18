@@ -99,6 +99,7 @@ These details are diagnostics, not authorization or transactional rollback.
 | `status --sequence` | Object with `sequences` array in catalogue order. |
 | Task `status` | Live eligibility/definition object or explicitly archived `status: removed` object. |
 | `status --review` | Live unplanned inventory, with `inventory_scope`, full `review_count`, existing filters and a default 50-row page. See [live review](UNPLANNED-REVIEW.md). |
+| `status --rejected` | Live rejected register, with `inventory_scope: "live-rejected"`, full `rejected_count`, per-row `rejection` and `decision_history`, existing filters and a default 50-row page. See [rejected decisions](REJECTED-AUTHORING.md#inspect-rejected-decisions). |
 | Inventory `status` | Object with `items`, total/matched/displayed counts, filters, sort and pagination. See DISCOVERY.md. |
 | `status ID --context` | Object with full joint definitions, group prose, document links, prerequisites, selection and nullable `sequence_context`. |
 | `status ID --history` | Object with retained event/message history, provenance and separately ordered deferral history. |
@@ -250,7 +251,8 @@ existing opt-in policy and cannot be combined with `--id`.
 
 Human `status --review --id` emits canonical review IDs only, one per line;
 a successful empty page emits zero stdout bytes, not `no_task`. JSON mode retains
-the complete inventory. `status --id` without `--review` is invalid. No review IDs
+the complete inventory. `status --rejected --id` follows the same rules for the
+rejected register; `status --id` without `--review` or `--rejected` is invalid. No review IDs
 or explanation text are added to `next --id` or `plan --id`; their delivery-only
 contracts are unchanged. The ordinary overview distinguishes an empty project,
 archive-only records, complete live planned work and an empty delivery queue with

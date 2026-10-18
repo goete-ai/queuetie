@@ -503,6 +503,16 @@ class Tracker:
                                 max_priority=max_priority, sort=sort, limit=limit,
                                 offset=offset)
 
+    def rejected(self, *, search=None, states=(), parents=(), groups=(), labels=(),
+                 providers=(), has_model=None, min_priority=None, max_priority=None,
+                 sort='catalogue', limit=50, offset=0):
+        """Page through live rejected decisions; never review, delivery or archives."""
+        from .rejections import rejected_register
+        return rejected_register(self, search=search, states=states, parents=parents,
+                                 groups=groups, labels=labels, providers=providers,
+                                 has_model=has_model, min_priority=min_priority,
+                                 max_priority=max_priority, sort=sort, limit=limit, offset=offset)
+
     def inventory(self, *, search=None, states=(), dispositions=(), parents=(), groups=(), labels=(), providers=(), has_model=None, min_priority=None,
                   max_priority=None, sort='catalogue', limit=None, offset=0):
         """Inspect every live and archived identity without changing the forecast."""

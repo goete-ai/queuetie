@@ -205,6 +205,7 @@
     "test_rejected_integration": "release",
     "test_rejected_reconsideration": "routine",
     "test_rejected_recovery": "integration",
+    "test_rejected_register": "routine",
     "test_release_tools": "routine",
     "test_removal": "integration",
     "test_reopen": "integration",

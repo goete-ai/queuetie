@@ -2700,7 +2700,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-27-03"></a>
 
-- [ ] **27.03 — Expose rejected decisions and reasons as a separate searchable register**
+- [x] **27.03 — Expose rejected decisions and reasons as a separate searchable register**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

@@ -3922,3 +3922,27 @@ Checks (macOS arm64, CPython 3.14.5):
 Not run: wheel-based integration modules (test_rejected_integration, test_unplanned_commitment_integration) and the full suite; routine scope suffices for this change. The release matrix audit reports the changed source as stale, expected between releases (refreshed by a release task).
 <!-- /task-completion: 27.02 cycle=165ccec8192f4b47bd34f1911462bc88 023f3cb4ad238980a8dd307a6fe6c8cea5cac2035bfc6e4266b97e457c733611 -->
 
+<a id="todo-27-03"></a>
+## 27.03 — Expose rejected decisions and reasons as a separate searchable register
+
+### Completion recorded 2026-10-18T14:56:11+00:00
+
+Canonical task: [27.03](TASKS.md#todo-27-03). Recorded at HEAD `df65cdec48f44177e8b3833bdb9b5e4a1f9ae82e`.
+
+<!-- task-completion: 27.03 cycle=cfce5917208c43d18d73fa5eff9ed063 6e1745e870280af80886940ff9e09665b2f426b5e5ef0499a020687d7c431bdb -->
+Rejected decisions have a separate searchable register: `status --rejected`.
+
+Changes:
+- New src/queuetie/rejections.py: rejected_register() reuses the inventory's validation, filters, sorting and page-before-detail projection, limited to live rejected identities (pending/done). Rows add `rejection` (current reason, operation ID, time, times_rejected) and `decision_history` (creation, rejections, reconsiderations and reason amendments, oldest first; no-op batch participation omitted). Data adds inventory_scope "live-rejected" and rejected_count. Archived rejected records are not merged in (general inventory: --disposition rejected --state removed).
+- Tracker.rejected() and CLI `status --rejected` (mutually exclusive with other views; default page 50; --id prints displayed IDs only, empty page prints nothing). --rejected with a removed state or another disposition is refused (exit 2); `status --id` now requires --review or --rejected. Human output prints the current reason, rejection count and earlier decisions with control/bidi characters escaped; empty views say "No rejected decisions." / "No matching rejected decisions." / page-past-end. The project summary points to the register; shell completion offers --rejected automatically.
+- Docs: REJECTED-AUTHORING.md "Inspect rejected decisions", CLI-CONTRACT.md row and --id rule, PLANNING-INSPECTIONS.md pointer, CHANGELOG.
+- New tests/test_rejected_register.py (routine tier in tests/scopes.json), 7 tests: empty and all-rejected projects (register vs review, next --id no_task, summary counts and hint); mixed dispositions with counts, pagination, next_offset and --id (including empty page); current reason after reconsideration cycles and an explicit amendment with full history matching status ID --history and human rendering; archived decisions excluded until restored with history intact; composition with search (Unicode case-insensitive), labels, parent, model provider, no-model, combined filters and sort; Unicode/control characters escaped in human output and exact in JSON; error contracts and read-only/provider-free guards (managed files unchanged, providers forbidden).
+
+Checks (macOS arm64, CPython 3.14.5):
+- test_rejected_register 7 OK.
+- With test_rejected_reconsideration, test_rejected_authoring, test_unplanned_review, test_inventory, test_discovery, test_contract, test_shell_completion, test_docs and the scope-manifest accounting test: 107 tests OK (39 s).
+- ./queuetie check --generated ok; file modes match Git.
+
+Not run: full suite and wheel-based integration modules; routine scope suffices. No recommendation, forecast or execution behavior changed.
+<!-- /task-completion: 27.03 cycle=cfce5917208c43d18d73fa5eff9ed063 6e1745e870280af80886940ff9e09665b2f426b5e5ef0499a020687d7c431bdb -->
+

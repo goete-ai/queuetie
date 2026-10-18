@@ -67,6 +67,9 @@ It contains only live unplanned records, including captured completed records wi
 that disposition; it excludes archives. `--review --id` is an explicitly requested
 review stream, not a delivery recommendation. See [live review](UNPLANNED-REVIEW.md)
 for filters, counts, detail/history and optional generated reading documents.
+For live rejected decisions use the separate register `status --rejected`, which
+adds each feature's current reason and retained decision history; see
+[rejected decisions](REJECTED-AUTHORING.md#inspect-rejected-decisions).
 The complete disposition inventories below retain their established archive scope
 and pagination defaults.
 
