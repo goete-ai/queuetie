@@ -141,7 +141,11 @@ is owner-only (0700). Symlinks, unsafe writable ancestors, wrong owners, hard-li
 state/locks, missing locks for existing state, malformed JSON/schema/fingerprints,
 and oversized stores fail closed. Existing unsafe permissions are not silently
 repaired. Root-owned sticky temporary ancestors are permitted for private test
-and host-managed directories.
+and host-managed directories. Host-managed ancestor aliases (a root-owned link in
+a root-owned, non-writable directory, such as macOS `/var` → `/private/var`) are
+replaced by their canonical targets before use. The store directory and
+directory policies are recorded canonically, so project containment and policy
+matching use the same identity as discovery. All other symlinks still fail.
 
 Cooperating writers take the same `flock`, reload and validate complete state,
 then write a private sibling file, fsync, compare prior bytes/directory/lock

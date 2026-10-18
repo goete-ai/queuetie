@@ -19,6 +19,39 @@ class ProviderTrustError(ValueError):
         super().__init__('provider authorization failed: ' + code)
 
 
+HOST_ALIAS_LIMIT = 16
+
+
+def resolve_host_aliases(path: str | Path) -> Path:
+    """Replace host-managed ancestor aliases in an absolute path by their targets.
+
+    Only a root-owned symlink inside a root-owned directory that is not group or
+    other writable is followed, such as macOS /var, /tmp and /etc. Nobody but
+    root can create or retarget such a link. Every other link, and anything after
+    a missing component, is returned unchanged so no-follow walks still refuse
+    it. This is a lexical canonical spelling, not an authorization decision.
+    """
+    path = Path(path)
+    parts, current, index, followed = path.parts, Path(path.anchor), 1, 0
+    while index < len(parts):
+        candidate = current / parts[index]
+        try:
+            info = os.lstat(candidate)
+            if not stat.S_ISLNK(info.st_mode):
+                current, index = candidate, index + 1
+                continue
+            parent = os.lstat(current)
+            if (info.st_uid != 0 or parent.st_uid != 0 or parent.st_mode & 0o022
+                    or followed >= HOST_ALIAS_LIMIT):
+                break
+            target = Path(os.path.normpath(current / os.readlink(candidate)))
+        except OSError:
+            break
+        followed += 1
+        parts, current, index = target.parts + parts[index + 1:], Path(target.anchor), 1
+    return Path(current, *parts[index:])
+
+
 def absolute_path(value: str | Path) -> str:
     if not isinstance(value, (str, Path)):
         raise ProviderTrustError('invalid_path')

@@ -3390,7 +3390,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-35-02"></a>
 
-- [ ] **35.02 — Make temporary-path qualification portable on macOS**
+- [x] **35.02 — Make temporary-path qualification portable on macOS**
 
 <!-- task: {"requires": [], "after": [], "priority": 75, "unit": null, "labels": ["bug", "portability", "testing"], "aliases": ["portable-test-paths"]} -->
 

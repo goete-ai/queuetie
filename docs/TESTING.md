@@ -58,6 +58,19 @@ full-suite commands describe broader reproduction/qualification scopes, not a
 requirement to repeat every scope after each edit. Historical completion evidence
 and explicit current release/gate acceptance requirements retain their scope.
 
+## Temporary roots and path identity
+
+Fixtures may keep the platform's default temporary spelling (macOS `/var/...`)
+or use an explicitly chosen canonical `TMPDIR`; both are supported. Product paths
+canonicalize host-managed aliases themselves (see [configuration](CONFIG.md)
+and [trust](PROVIDER-TRUST.md)), and arbitrary ancestor symlinks remain refused.
+When a test compares a reported project, root, prefix or policy path, compare
+canonical identities ([`tests/path_fixtures.py`](../tests/path_fixtures.py)).
+Substitutes for values production always derives canonically, such as the
+running package directory, must be canonical too. Qualification reports
+record the temporary root and policy they actually used. Unexecuted platform
+rows (Linux and the release matrix) remain separate evidence obligations.
+
 ## Full regression and release qualification
 
 `python3 scripts/test.py` discovers every bundled unittest against local sources,

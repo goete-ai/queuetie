@@ -21,6 +21,7 @@ from queuetie.provider_limits import CancellationToken
 from queuetie.provider_resolution import ProviderResolver
 from queuetie.provider_trust import UserTrustStore, AuthorizedArtifact
 from queuetie import provider_worker
+from path_fixtures import installation_directory
 
 
 class ClaudeProviderIntegrationTests(unittest.TestCase):
@@ -44,7 +45,7 @@ class ClaudeProviderIntegrationTests(unittest.TestCase):
         return self.resolver().prepare_provider('claude')[1]
 
     def copied_package(self):
-        package = self.root/'installation'; package.mkdir()
+        package = installation_directory(self.root/'installation'); package.mkdir()
         shutil.copytree(bundled_provider_directory(), package/'provider_plugins')
         return package
 

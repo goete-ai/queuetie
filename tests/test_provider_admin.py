@@ -21,6 +21,7 @@ from queuetie.provider_configuration import capture_provider_configuration
 from queuetie.provider_discovery import bundled_provider_directory
 from queuetie.provider_trust import UserTrustStore, ProviderTrustError
 from queuetie.shell_completion import suggest
+from path_fixtures import installation_directory, reported
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = '''from queuetie.provider_api import ModelSpecResult, InvalidModelSpecError
@@ -112,7 +113,7 @@ class ProviderAdminTests(unittest.TestCase):
     def test_empty_standalone_inventory_needs_no_tracker(self):
         self.file.unlink()
         # 17.02 ships Codex: retain the empty-inventory case with an actually empty install.
-        package=self.base/'empty-install';(package/'provider_plugins').mkdir(parents=True)
+        package=installation_directory(self.base/'empty-install');(package/'provider_plugins').mkdir(parents=True)
         with patch('queuetie.provider_discovery._PACKAGE_DIRECTORY',package):
             report=self.call('list','--no-project','--no-user-directory','--no-entry-points',root=False)
         self.assertEqual(report['candidates'],[]);self.assertFalse(self.trust.exists())
@@ -145,7 +146,7 @@ class ProviderAdminTests(unittest.TestCase):
         artifact=self.review()
         self.assertEqual({f['path'] for f in artifact['files']},{'demo_admin.py','helper.py','demo_admin.provider.json'})
         self.assertFalse(self.marker.exists());self.assertFalse(self.trust.exists())
-        self.assertEqual(artifact['identity']['project_root'],str(self.project))
+        self.assertEqual(artifact['identity']['project_root'],reported(self.project))
 
     def test_approval_requires_complete_explicit_scope_and_fingerprint(self):
         cid=self.review()['identity']['candidate_id']
@@ -249,7 +250,7 @@ class ProviderAdminTests(unittest.TestCase):
         directory=self.base/'user_plugins';directory.mkdir(mode=0o700)
         result=self.call('approve','--trust-directory',directory,user=False)
         self.assertEqual(result['scope'],'user_directory');self.assertTrue(result['result']['changed'])
-        listing=self.call('list');self.assertEqual(listing['directory_policies'][0]['path'],str(directory))
+        listing=self.call('list');self.assertEqual(listing['directory_policies'][0]['path'],reported(directory))
         self.call('revoke','--trust-directory',directory,user=False)
         self.assertTrue(self.call('list')['directory_policies'][0]['revoked'])
 
@@ -262,7 +263,7 @@ class ProviderAdminTests(unittest.TestCase):
     def test_two_approved_candidates_are_ambiguous_until_explicitly_bound(self):
         first=self.approve();other=self.project/'other';other.mkdir();(other/self.file.name).write_text(SOURCE)
         self.write_config(discovery={'directories':['plugins','other'],'include_user':False,'include_entry_points':False})
-        rows=self.call('list')['candidates'];cid=next(r['candidate']['candidate_id'] for r in rows if r['candidate']['root']==str(other))
+        rows=self.call('list')['candidates'];cid=next(r['candidate']['candidate_id'] for r in rows if r['candidate']['root']==reported(other))
         a=self.call('show','demo_admin','--review','--candidate',cid)['artifact']
         self.call('approve','demo_admin','--candidate',cid,'--fingerprint',a['fingerprint'])
         self.assertEqual(self.call('show','demo_admin')['providers']['demo_admin']['reason'],'provider_ambiguous')
@@ -278,7 +279,7 @@ class ProviderAdminTests(unittest.TestCase):
         self.assertEqual(self.call('show','demo_admin','--load','--candidate','file:'+'0'*64,code=2)['details']['reason'],'binding_stale')
 
     def test_bundled_candidates_cannot_be_externally_approved(self):
-        package=self.base/'installation';bundle=package/'provider_plugins';bundle.mkdir(parents=True)
+        package=installation_directory(self.base/'installation');bundle=package/'provider_plugins';bundle.mkdir(parents=True)
         (bundle/'demo_admin.py').write_text(SOURCE)
         with patch('queuetie.provider_discovery._PACKAGE_DIRECTORY',package):
             data=self.call('list');row=next(r for r in data['candidates'] if r['candidate']['source']=='bundled')

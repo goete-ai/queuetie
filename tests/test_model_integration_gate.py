@@ -229,6 +229,11 @@ class ModelIntegrationAdmissionTests(unittest.TestCase):
         self.assertEqual(report['status'], 'failed')
         self.assertIn('synthetic snapshot failure', report['traceback'])
         self.assertNotIn('generated', report)
+        # 35.02: the report names the temporary root actually used, unrewritten.
+        root = report['environment']['temporary_root']
+        self.assertEqual(root['root'], tempfile.gettempdir())
+        self.assertEqual(root['canonical'], os.path.realpath(tempfile.gettempdir()))
+        self.assertIs(root['aliased'], os.path.normpath(root['root']) != root['canonical'])
 
     def test_environment_has_private_home_no_inherited_secrets_and_restores_on_error(self):
         with patch.dict(os.environ, {'G22_TEST_SECRET': 'synthetic-only',
@@ -290,6 +295,10 @@ class ModelIntegrationAdmissionTests(unittest.TestCase):
         load.assert_not_called()
         report = json.loads((self.output / 'report.json').read_text())
         self.assertEqual(report['startup'], startup)
+        child = report['environment']['child_temporary_root']
+        self.assertEqual(child['policy'], 'explicit TMPDIR')
+        self.assertEqual(child['root'], child['tmpdir'])
+        self.assertTrue(Path(child['tmpdir']).name == 'tmp' and 'queuetie G22.1' in child['tmpdir'])
         self.assertFalse(report['complete'])
         self.assertFalse(report['passed'])
         self.assertNotIn('tests', report)

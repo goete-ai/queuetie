@@ -13,6 +13,7 @@ from pathlib import Path
 import stat
 import tempfile
 import uuid
+from ._provider_fs import resolve_host_aliases
 from .provider_artifacts import ArtifactError,CapturedArtifact,absolute_path,recheck_artifact,_json,_hash,_relative
 from .provider_discovery import _open_directory_no_follow,bundled_provider_directory
 from .provider_json import decode_json_object,encode_json_object,ResultBoundaryError
@@ -155,7 +156,9 @@ class UserTrustStore:
     directory:Path
     project_root:Path|None=None
     def __post_init__(self):
-        directory=absolute_path(self.directory)
+        # Canonical host-alias spelling, so project containment and the no-follow
+        # walk see the same path (macOS /var/... is /private/var/...).
+        directory=resolve_host_aliases(absolute_path(self.directory))
         if directory.parent==directory:raise ProviderTrustError('invalid_trust_directory')
         project=None
         if self.project_root is not None:
@@ -298,7 +301,7 @@ class UserTrustStore:
         return self._mutate(change)
 
     def trust_directory(self,directory):
-        path=absolute_path(directory)
+        path=resolve_host_aliases(absolute_path(directory))
         if self.project_root is not None and (path.is_relative_to(self.project_root) or self.project_root.is_relative_to(path)):raise ProviderTrustError('project_directory_policy_forbidden')
         if path==bundled_provider_directory():raise ProviderTrustError('bundled_approval_not_applicable')
         def change(data):
@@ -313,7 +316,7 @@ class UserTrustStore:
             finally:os.close(fd)
         return self._mutate(change)
     def revoke_directory(self,directory):
-        resolved=absolute_path(directory)
+        resolved=resolve_host_aliases(absolute_path(directory))
         if resolved==bundled_provider_directory():raise ProviderTrustError('bundled_approval_not_applicable')
         path=str(resolved)
         if path not in self.snapshot()['directories']:

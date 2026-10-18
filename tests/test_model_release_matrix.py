@@ -271,6 +271,43 @@ class ModelReleaseMatrixTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'invalid prerequisite journal'):
             matrix.audit(self.frozen, root)
 
+    def assert_members_contained(self, archive, extracted):
+        # Compare canonical spellings: a resolved member under an unresolved
+        # root (macOS /var/... versus /private/var/...) is still contained.
+        root = extracted.resolve()
+        for member in archive.getmembers():
+            target = (extracted / member.name).resolve()
+            self.assertTrue(target.is_relative_to(root), member.name)
+            self.assertFalse(member.issym() or member.islnk(), member.name)
+
+    def test_extraction_containment_uses_canonical_roots(self):
+        # Independent of the frozen matrix: a synthetic archive extracted under
+        # the default temporary root and under a symlink alias of it.
+        with tempfile.TemporaryDirectory(prefix='qt matrix extraction ü ') as temporary:
+            base = Path(temporary)
+            (base / 'alias').symlink_to(base, target_is_directory=True)
+            payload = base / 'payload.txt'; payload.write_text('delivered\n', encoding='utf-8')
+            def archive_with(*members):
+                path = base / 'archive.tar'
+                with tarfile.open(path, 'w') as archive:
+                    for name, kind in members:
+                        info = tarfile.TarInfo(name)
+                        if kind == 'file':
+                            info.size = payload.stat().st_size
+                            with payload.open('rb') as stream:
+                                archive.addfile(info, stream)
+                        else:
+                            info.type, info.linkname = tarfile.SYMTYPE, '../../outside'
+                            archive.addfile(info)
+                return tarfile.open(path)
+            for root in (base / 'extracted', base / 'alias' / 'extracted', base.resolve() / 'extracted'):
+                with self.subTest(root=root), archive_with(('queuetie-1/a.txt', 'file')) as archive:
+                    self.assert_members_contained(archive, root)
+            for members in ((('../escape.txt', 'file'),), (('queuetie-1/link', 'symlink'),)):
+                with self.subTest(members=members), archive_with(*members) as archive:
+                    with self.assertRaises(AssertionError):
+                        self.assert_members_contained(archive, base / 'extracted')
+
     def test_sdist_includes_matrix_and_fresh_extraction_runs_the_same_audit(self):
         from release_support import copy_sources
         with tempfile.TemporaryDirectory(prefix='qt matrix sdist ü ') as temporary:
@@ -289,10 +326,7 @@ class ModelReleaseMatrixTests(unittest.TestCase):
             self.assertEqual(len(archives), 1)
             extracted = base / 'extracted'; extracted.mkdir()
             with tarfile.open(archives[0], 'r:gz') as archive:
-                for member in archive.getmembers():
-                    target = (extracted / member.name).resolve()
-                    self.assertTrue(target.is_relative_to(extracted))
-                    self.assertFalse(member.issym() or member.islnk())
+                self.assert_members_contained(archive, extracted)
                 archive.extractall(extracted, filter='data')
             roots = list(extracted.iterdir())
             self.assertEqual(len(roots), 1)

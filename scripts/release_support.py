@@ -30,6 +30,21 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def temporary_root_policy(environ=None):
+    """Describe the temporary root a run actually used, for its report.
+
+    The default spelling is kept, not rewritten: on macOS it is usually /var/...,
+    an alias of /private/var/..., which product paths canonicalize themselves.
+    """
+    environ = os.environ if environ is None else environ
+    selected = environ.get('TMPDIR')
+    default = tempfile.gettempdir() if environ is os.environ else (selected or tempfile.gettempdir())
+    canonical = os.path.realpath(default)
+    return dict(tmpdir=selected, root=default, canonical=canonical,
+                aliased=os.path.normpath(default) != canonical,
+                policy='explicit TMPDIR' if selected else 'platform default')
+
+
 def outside_source(root, output):
     """Return canonical output only when it is outside the canonical source.
 

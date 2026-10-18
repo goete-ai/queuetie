@@ -60,6 +60,12 @@ at `$XDG_CONFIG_HOME/queuetie/queuetie.toml`, or
 The user file accepts `schema=1` and `[providers]`, not project tracker paths.
 Missing optional files mean an empty layer; malformed/unsafe files are not ignored.
 Relative nonempty XDG/HOME locations are errors, never relative to CWD.
+Configuration is read through no-follow opens of every path component. The
+only ancestor links followed are host-managed aliases: a root-owned symlink in a
+root-owned directory that is not group/other writable, such as macOS `/var`,
+`/tmp` and `/etc`. Any other ancestor symlink is refused as
+`configuration_unreadable_or_unsafe`. Receipts keep the requested spelling, and
+the project-supplied-user-file check compares canonical paths.
 
 Scalar authoring policy and discovery switches use built-in < user < project <
 explicit invocation precedence. Settings merge per provider and top-level option;

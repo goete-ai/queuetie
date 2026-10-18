@@ -3715,3 +3715,41 @@ Not run: the real G22.1 qualification, full suite and the broad post-fix checkpo
 Unrelated baseline failures (also present on unchanged HEAD; outside this task): macOS temporary-path failures in Codex integration/CLI modules without a canonical TMPDIR (35.02); workflow_demo import_failed in test_model_cli_workflow_integration and the full test_distribution test.
 <!-- /task-completion: 35.01 cycle=630680ebcd5b4b00afcb9e63188808e6 c347ce8aec776ff0f900832a485460f8f929bdd8a9c9cc9be4a34a12f4c37d87 -->
 
+<a id="todo-35-02"></a>
+## 35.02 — Make temporary-path qualification portable on macOS
+
+### Completion recorded 2026-10-18T02:15:27+00:00
+
+Canonical task: [35.02](TASKS.md#todo-35-02). Recorded at HEAD `a7d9e36802b88953ca245759f45af28389001b6c`.
+
+<!-- task-completion: 35.02 cycle=7817a81ae84c42c0868383d44686ae22 f7555613628eeae8a6d273aa6382f816a5f83dfc5f5a0e2707882618d947cee9 -->
+Temporary-path handling works with the default macOS /var/... root and an explicit canonical root without relaxing trust checks.
+
+Diagnosis: on macOS the default temporary root /var/... is a root-owned alias of /private/var/.... User configuration reads and the trust store opened every component no-follow, so they failed (configuration_unreadable_or_unsafe, unsafe trust directory), unlike discovery, which already canonicalizes host aliases. Several fixtures and qualification checks also compared resolved with unresolved spellings.
+
+Product changes:
+- _provider_fs.resolve_host_aliases follows only root-owned symlinks inside root-owned, non-group/other-writable directories (macOS /var, /tmp, /etc); other links, missing components and loops are returned unchanged, so no-follow walks still refuse them.
+- Applied to user configuration reads (receipts keep the requested spelling), UserTrustStore.directory, trust_directory and revoke_directory (policies recorded canonically, matching discovery roots).
+- Latent containment fixes exposed by this: project_cannot_supply_user_configuration and project_controlled_trust_store now compare canonical paths, so aliased paths inside the project are still refused (mutation-checked: the new regressions fail without these fixes).
+
+Fixture/qualification changes:
+- tests/path_fixtures.py: installation_directory (package-directory substitutes must be canonical, as production always is) and reported (compare canonical identities); used in the five provider integration modules and test_provider_admin.
+- model_cli_workflow_support guard compares canonical project/protected paths (the exact-string git allowance broke init; the protected-path check could miss canonical reads). verify_model_cli.py compares prefixes/wheel origins canonically.
+- Release-matrix sdist extraction assertion compares canonical roots; new synthetic-archive test verifies it independently of the frozen matrix (HEAD failed at this assertion, line 294).
+- check_model_integration and verify_five_provider_lifecycle reports record the temporary root/policy (and the G22.1 child TMPDIR) via release_support.temporary_root_policy.
+- Demo provider fixture accepts the macOS-injected __CF_USER_TEXT_ENCODING (present even under env -i); this caused the workflow_demo import_failed failures on every macOS run.
+- New tests/test_host_aliases.py: helper policy (simulated root ownership), real default temporary root, spaced paths, user-symlink refusal without writes, aliased project containment, canonical trust store and directory policies.
+- Docs: CONFIG.md, PROVIDER-TRUST.md, TESTING.md (temporary roots and path identity), TESTING-PLAN.md, CHANGELOG.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5; default TMPDIR=/var/folders/v6/2fhkww7s3wn997y2kvj6p7n80000gn/T/, canonical /private/var/folders/v6/2fhkww7s3wn997y2kvj6p7n80000gn/T):
+- Default and canonical: test_host_aliases 8 OK; test_provider_configuration 50 OK; test_provider_trust 46 OK; test_codex_provider_integration 17 OK (default was 13 failures/4 errors before); test_codex_cli 35 OK (default 498s, canonical 433s); test_model_cli_workflow_integration 14 OK (default 13 + wrapper rerun OK; canonical 176s, inputs unchanged during run).
+- test_provider_admin: canonical 43 OK; default 42/43, the one failure being the baseline flake below.
+- Default: Claude/Grok/Kimi/DeepSeek copied-package tests 5 OK each; test_provider_discovery 30, test_provider_file_locations 40, test_provider_registry 42, test_config_admission 6, test_model_integration_gate 19, test_five_provider_qualification 12, all OK.
+- Release-matrix: test_extraction_containment_uses_canonical_roots OK; the sdist test passes extraction and then fails on the stale frozen source_identity (35.04).
+- test_docs link resolution OK; ./queuetie check --generated ok.
+
+Baseline failures outside this task (identical on unchanged HEAD under both temporary roots): test_loaded_checks_follow_effective_user_worker_limits and test_tight_output_limit_is_enforced_by_selected_worker intermittently report worker_terminated (timing). Stale release-matrix source_identity belongs to 35.04.
+
+Not run: Linux (portable by design; helper is identity without host aliases, policy tested with simulated ownership), 07.01 platform rows, full suite, test_distribution and the post-fix checkpoint (35.03).
+<!-- /task-completion: 35.02 cycle=7817a81ae84c42c0868383d44686ae22 f7555613628eeae8a6d273aa6382f816a5f83dfc5f5a0e2707882618d947cee9 -->
+

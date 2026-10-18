@@ -23,7 +23,7 @@ import tempfile
 import traceback
 import unittest
 
-from release_support import digest, manifest, outside_source, save_json
+from release_support import digest, manifest, outside_source, save_json, temporary_root_policy
 from test import run_suite
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -234,7 +234,8 @@ def qualify(output):
                   status='running', modules=list(MODULES),
                   started_at=datetime.now(timezone.utc).isoformat(),
                   environment=dict(executable=sys.executable, python=platform.python_version(),
-                                   system=platform.system(), machine=platform.machine()),
+                                   system=platform.system(), machine=platform.machine(),
+                                   temporary_root=temporary_root_policy()),
                   live_service_verified=False, other_gates_closed=False)
     path = output / 'report.json'
     save_json(path, report)
@@ -244,6 +245,8 @@ def qualify(output):
         report.update(source_manifest_sha256=source_identity(before), source_files=len(before))
         save_json(path, report)
         with qualification_environment(output) as env:
+            # Children receive this private TMPDIR, not the caller's.
+            report['environment']['child_temporary_root'] = temporary_root_policy(env)
             report['startup'] = startup_check(output, env)
             save_json(path, report)
             if not report['startup']['passed']:

@@ -1,5 +1,21 @@
 # Changelog
 
+## Task 35.02 — Portable temporary paths on macOS
+
+* User configuration, the trust store and directory policies follow only
+  host-managed ancestor aliases: root-owned links in root-owned, non-writable
+  directories such as macOS `/var`, `/tmp` and `/etc`. Other ancestor symlinks
+  are still refused. Previously the default macOS temporary root failed as
+  `configuration_unreadable_or_unsafe` or an unsafe trust directory.
+* Project containment for user configuration and the trust store now compares
+  canonical paths; an aliased spelling inside the project is still refused.
+* Fixtures compare canonical identities (`tests/path_fixtures.py`), the model
+  CLI workflow guard and `verify_model_cli.py` compare canonical paths and
+  prefixes, and the release-matrix sdist extraction check compares canonical
+  roots. Qualification reports record the temporary root and policy used.
+* The demo provider fixture accepts the macOS-injected
+  `__CF_USER_TEXT_ENCODING` variable.
+
 ## Task 35.01 — Bounded qualification admission
 
 * `check_model_integration.py` and `verify_five_provider_lifecycle.py` compare

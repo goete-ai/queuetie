@@ -110,6 +110,8 @@ class FiveProviderQualificationTests(unittest.TestCase):
                 runner.qualify(self.output)
         saved = self.assert_failed('snapshot unavailable')
         self.assertIsNone(saved['work_directory'])
+        self.assertEqual(saved['environment']['temporary_root']['canonical'],
+                         os.path.realpath(tempfile.gettempdir()))
         self.assertEqual(saved['phases'], [])
         self.allocate.assert_not_called()
         self.lifecycle.assert_not_called()

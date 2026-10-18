@@ -66,10 +66,13 @@ exact-archive and supported-platform claims still need their own evidence.
 
 Task 35.01 makes admission compare canonical paths and refuses a nested run of
 the same G22.1 scope; its admission tests replace discovery and execution with
-sentinels, so a broken check fails promptly instead of recursing. Until 35.02 is
-fixed, affected provider checks can use a private canonical temporary directory
-to isolate the path issue; record that workaround and reuse the same environment
-when comparing runs. Do not delete failing cases, disable
+sentinels, so a broken check fails promptly instead of recursing. Task 35.02 makes
+configuration/trust reads follow only host-managed aliases such as macOS `/var`,
+compares fixture and report identities canonically, and records the temporary
+root in qualification reports; the canonical-`TMPDIR` workaround is no longer
+needed for the affected focused checks. The demo provider fixture also allowed
+the macOS-injected `__CF_USER_TEXT_ENCODING` variable, which had caused the
+`workflow_demo` `import_failed` failures on every macOS run. Do not delete failing cases, disable
 trust boundaries or mark broad acceptance passed based on these workarounds.
 
 Task [33.01](../TASKS.md#todo-33-01) separately owns native machine-readable test

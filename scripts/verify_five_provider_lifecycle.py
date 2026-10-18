@@ -18,7 +18,7 @@ import sys
 import tempfile
 import traceback
 
-from release_support import copy_sources, digest, manifest, outside_source, save_json
+from release_support import copy_sources, digest, manifest, outside_source, save_json, temporary_root_policy
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tests'))
@@ -47,7 +47,8 @@ def qualify(output):
                   environment=dict(python=platform.python_version(),
                                    executable=sys.executable,
                                    system=platform.system(),
-                                   machine=platform.machine()))
+                                   machine=platform.machine(),
+                                   temporary_root=temporary_root_policy()))
     report_path = output / 'report.json'
     save_json(report_path, report)
     work = None

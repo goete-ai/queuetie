@@ -75,12 +75,20 @@ if 'QT_WORKFLOW_POLICY' in os.environ:
     def _reject(kind):
         _emit('-attempts.jsonl', dict(kind=kind, pid=os.getpid(), token=_token))
         raise RuntimeError('workflow qualification forbids '+kind)
+    # Compare canonical identities: the product opens canonical paths, while a
+    # fixture may spell the same location through an alias such as macOS /var.
+    _canonical = os.path.realpath
+    _guarded = [_canonical(p) for p in _policy['protected']]
+    _project = _canonical(_policy['project'])
     def _protected(value):
         if not isinstance(value, (str, bytes, os.PathLike)): return False
-        path = os.path.abspath(os.fsdecode(value))
-        return any(path==p or path.startswith(p+os.sep) for p in _policy['protected'])
+        path = _canonical(os.fsdecode(value))
+        return any(path==p or path.startswith(p+os.sep) for p in _guarded)
+    def _git_probe(argv):
+        return (isinstance(argv, list) and len(argv)==6 and argv[:2]==['git','-C']
+                and argv[3:]==['rev-parse','--verify','HEAD'] and _canonical(argv[2])==_project)
     def _audit(event, args):
-        if event=='subprocess.Popen' and args[1]==['git','-C',_policy['project'],'rev-parse','--verify','HEAD']:
+        if event=='subprocess.Popen' and _git_probe(args[1]):
             return  # Existing read-only repository probe, not a provider worker.
         if event in ('socket.connect', 'socket.connect_ex', 'socket.getaddrinfo',
                      'socket.gethostbyname', 'socket.gethostbyaddr', 'socket.sendto', 'socket.bind'):
@@ -138,7 +146,9 @@ def audit(event, args):
         record('network_denied')
         raise RuntimeError('local fixture forbids network')
 sys.addaudithook(audit)
-credential_free=set(os.environ)<= {'HOME', 'TMPDIR', 'PATH', 'LANG', 'LC_CTYPE'}
+# macOS adds __CF_USER_TEXT_ENCODING to every process, even under env -i; it
+# carries no credential and cannot be withheld by the worker's allowlist.
+credential_free=set(os.environ)<= {'HOME', 'TMPDIR', 'PATH', 'LANG', 'LC_CTYPE', '__CF_USER_TEXT_ENCODING'}
 record('import', credential_free=credential_free)
 if not credential_free: raise RuntimeError('unexpected worker environment')
 print('PRIVATE-IMPORT')

@@ -182,7 +182,9 @@ def qualify_mode(mode, base, *, root, output, before, scenario_runner=None, scen
             'import json,queuetie,sys;print(json.dumps(dict(package=queuetie.__file__,prefix=sys.prefix,path=sys.path)))'])
         origin=json.loads(probe['stdout'])
         package=Path(origin['package']).resolve().parent
-        if environment not in package.parents or origin['prefix']!=str(environment):
+        # Python reports canonical prefixes/packages (macOS /private/var/...);
+        # compare identities rather than this run's temporary spelling.
+        if Path(environment).resolve() not in package.parents or not same_path(origin['prefix'],environment):
             raise ValueError('wheel origin is not the isolated installation')
         command=[environment/'bin/queuetie']
         expected_prefix=str(environment)
@@ -197,7 +199,7 @@ def qualify_mode(mode, base, *, root, output, before, scenario_runner=None, scen
         raise ValueError('partial or failed scenario: '+mode)
     for row in [*scenario['commands'], *scenario['controls']]:
         g=row['guard']
-        if Path(g['package']).resolve()!=package.resolve() or g['prefix']!=expected_prefix:
+        if Path(g['package']).resolve()!=package.resolve() or not same_path(g['prefix'],expected_prefix):
             raise ValueError('incorrect actual command origin: '+mode)
         if mode=='wheel' and any(str(root) in p or str(source) in p for p in g['sys_path']):
             raise ValueError('installed CLI inherited a source PYTHONPATH')
@@ -219,6 +221,10 @@ def qualify_mode(mode, base, *, root, output, before, scenario_runner=None, scen
     if not unchanged:
         raise ValueError('qualification changed source or installed package inputs')
     return report
+
+
+def same_path(a, b):
+    return os.path.realpath(a)==os.path.realpath(b)
 
 
 def verify(output, *, mode='all', root=ROOT):

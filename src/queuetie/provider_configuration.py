@@ -15,6 +15,7 @@ import stat
 import tomllib
 from typing import Mapping
 
+from ._provider_fs import resolve_host_aliases
 from .provider_json import ResultBoundaryError, encode_json_object
 from .provider_limits import WorkerLimits, resolve_worker_limits
 from .configuration_schema import (CONFIG_MAX_BYTES, EXECUTION_FIELDS, ProviderSettings,
@@ -84,9 +85,12 @@ def _read_configuration(path: Path, source: str) -> ConfigurationSource:
     Missing files/directories are captured absences; malformed/unreadable inputs
     are never treated as absent. Retain data privately, never in error messages.
     User sources additionally require non-writable ancestry and a user-owned,
-    single-link regular file. Reads neither create nor chmod anything.
+    single-link regular file. Reads neither create nor chmod anything. Host
+    aliases such as macOS /var are walked through their canonical targets; the
+    receipt keeps the requested spelling. Other ancestor links are refused.
     """
-    path = _absolute(path, source)
+    requested = _absolute(path, source)
+    path = resolve_host_aliases(requested)
     fds: list[int] = []
     dirs: list[tuple[int, str, tuple]] = []
     signature: list[tuple] = []
@@ -148,7 +152,7 @@ def _read_configuration(path: Path, source: str) -> ConfigurationSource:
         for parent_fd, name, before in dirs:
             if _identity(os.stat(name, dir_fd=parent_fd, follow_symlinks=False)) != before:
                 _error('configuration_changed', source, conflict=True)
-        return ConfigurationSource(str(path), source, raw, tuple(signature))
+        return ConfigurationSource(str(requested), source, raw, tuple(signature))
     except ProviderConfigurationError:
         raise
     except OSError as error:
@@ -381,7 +385,8 @@ def capture_provider_configuration(*, project=None, user_config_path=None,
                 _error('user_home_unavailable', 'user')
             user_config_path = Path(user_roots[0].requested_path).parent / 'queuetie.toml'
         path = _absolute(user_config_path, 'user')
-        if project is not None and path.is_relative_to(project.root):
+        # project.root is canonical; compare the same host-alias spelling the read uses.
+        if project is not None and resolve_host_aliases(path).is_relative_to(project.root):
             _error('project_cannot_supply_user_configuration', 'user')
         receipt = _read_configuration(path, 'user')
         receipts.append(receipt)
