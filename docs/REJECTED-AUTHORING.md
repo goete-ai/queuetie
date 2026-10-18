@@ -149,6 +149,45 @@ Archived rejected features are not merged into the register: inspect them with
 register with its history intact. Reading the register writes nothing and loads
 no provider.
 
+## Edits, archives, comparisons and recovery
+
+A rejection is a retained planning decision, never completion evidence (27.04).
+
+- **Edits and notes keep it.** Title, description, labels, parent, priority and
+  model edits, mixed batch edits and progress notes leave the disposition, the
+  decision and its reason exactly as recorded. `edit` cannot change a
+  disposition; use `disposition` for that.
+- **Removal and restore keep it.** `remove` archives the definition together with
+  the rejection current at that moment, so each archive records its own reason
+  even after later amendments. `restore` brings the same identity back as
+  rejected. It never plans the item or places it under a gate that was closed
+  meanwhile, and it keeps file modes and CRLF line endings. The archived ID and
+  aliases stay reserved: they cannot be reused by `add` or recommitted until the
+  item is restored.
+- **Earlier success is kept, not reversed.** Rejecting completed work requires an
+  explicit `--reopen`. The original DONE entry, completion cycle and model metadata
+  are kept, and the reopen correction is linked to the decision. `done`, `select`
+  and `defer` refuse a rejected item, and reopening an earlier cycle cannot
+  silently plan it. Reconsider explicitly instead.
+- **Comparisons and snapshots.** `compare` reports a disposition change in
+  `disposition_changes` with both completion states, separately from
+  `definition_changes` (prose) and `state_changes` (completion). A held `Tracker`
+  snapshot or archived status keeps the rejection it captured, even after a later
+  reconsideration. A complete custom-path clone carries its decisions with it.
+  Adopting a catalogue alone keeps the `rejected` field but has no decision
+  history: the reason is null, the rejection count is 0, and nothing is invented.
+- **Validation and recovery.** `check` refuses a catalogue disposition that
+  disagrees with the latest retained decision, a missing or noncontiguous
+  history, and archived definitions that differ from their decisions.
+  Interrupted remove/restore publication recovers the same rejection through
+  `sync` or the exact retry. A decision rewritten while recovery is pending, or a
+  concurrent reconsideration, amendment, edit or restore, is refused without
+  publishing anything. This uses the existing durability model; there is no
+  multi-file transaction.
+
+`tests/test_rejected_lifecycle.py` and `test_rejected_lifecycle_recovery.py`
+cover these paths.
+
 ## Bounded reasons, files and explicit editors
 
 Choose exactly one of `--reason TEXT`, `--reason-file FILE` or

@@ -1,5 +1,15 @@
 # Changelog
 
+## Task 27.04 — Rejected decisions across lifecycle and interchange
+
+* Verified and documented that a rejection is kept across ordinary edits,
+  notes, removal and restore (with the reason current at each removal), clones,
+  held snapshots and catalogue-only adoption, without planning the item, reusing
+  its identity or inventing history. `compare` keeps disposition changes apart
+  from completion and prose. Rejecting completed work keeps its journal entry and
+  needs an explicit `--reopen`. `check` and recovery refuse mismatched or
+  rewritten decisions. See [rejected authoring](docs/REJECTED-AUTHORING.md#edits-archives-comparisons-and-recovery).
+
 ## Task 27.03 — Rejected decision register
 
 * `queuetie status --rejected` pages through live rejected features with their

@@ -3946,3 +3946,36 @@ Checks (macOS arm64, CPython 3.14.5):
 Not run: full suite and wheel-based integration modules; routine scope suffices. No recommendation, forecast or execution behavior changed.
 <!-- /task-completion: 27.03 cycle=cfce5917208c43d18d73fa5eff9ed063 6e1745e870280af80886940ff9e09665b2f426b5e5ef0499a020687d7c431bdb -->
 
+<a id="todo-27-04"></a>
+## 27.04 — Integrate rejected decisions with archives comparisons edits and recovery
+
+### Completion recorded 2026-10-18T15:02:48+00:00
+
+Canonical task: [27.04](TASKS.md#todo-27-04). Recorded at HEAD `80c0dce95ae34b711032f8e1f059e6956656b5b6`.
+
+<!-- task-completion: 27.04 cycle=a6ae4071ab9542c98d5f8faea2777533 88f8db30c0c4f1005f692933ce4a8ca9ff8a48fe5c7dc93831e0ac6161747a4a -->
+Rejected decisions verified across edits, archives, comparisons and recovery.
+
+Changes:
+- tests/test_rejected_lifecycle.py (routine, 11 tests):
+  - Edits and notes keep the exact rejection, and edit cannot change a disposition.
+  - Remove/restore keeps the rejection, a per-archive reason, modes and CRLF; it never plans the item and reserves its identity.
+  - Completed-then-rejected work needs an explicit --reopen and keeps DONE and the completion record; done/select/defer/reopen cannot reverse a rejection.
+  - Catalogue-only adoption invents no history; custom-path clones and held/archived snapshots keep their captured decisions.
+  - compare separates disposition changes from prose and completion changes.
+  - check refuses current/history mismatches and damaged archived decisions.
+- tests/test_rejected_lifecycle_recovery.py (integration, 3 tests):
+  - Every remove/restore publication boundary recovers through sync or retry.
+  - A decision rewritten while recovery is pending is refused.
+  - Concurrent reconsideration, amendment, edit or restore publishes nothing.
+- tests/unplanned_lifecycle_support.py: create() takes a disposition argument (default unchanged).
+- tests/scopes.json registers both modules.
+- docs/REJECTED-AUTHORING.md gains "Edits, archives, comparisons and recovery"; CHANGELOG entry added.
+- No product code changes were needed: the existing validation and durability model already enforces these rules.
+
+Checks:
+- PYTHONPATH=src:tests python3 -m unittest test_rejected_lifecycle test_rejected_lifecycle_recovery test_test_scopes test_unplanned_lifecycle test_unplanned_lifecycle_interchange: 46 tests OK.
+- PYTHONPATH=src:tests python3 -m unittest test_docs test_rejected_reconsideration test_rejected_register test_unplanned_lifecycle_recovery: 31 tests OK.
+- ./queuetie check --generated: no warnings.
+<!-- /task-completion: 27.04 cycle=a6ae4071ab9542c98d5f8faea2777533 88f8db30c0c4f1005f692933ce4a8ca9ff8a48fe5c7dc93831e0ac6161747a4a -->
+

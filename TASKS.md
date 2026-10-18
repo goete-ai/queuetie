@@ -2716,7 +2716,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-27-04"></a>
 
-- [ ] **27.04 — Integrate rejected decisions with archives comparisons edits and recovery**
+- [x] **27.04 — Integrate rejected decisions with archives comparisons edits and recovery**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

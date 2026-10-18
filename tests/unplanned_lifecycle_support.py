@@ -15,17 +15,17 @@ IDENT = '01.003.0007'
 ALIAS = 'retained-idea'
 
 
-def create(root, *, custom=False, crlf=False, completed_history=True, views=False):
+def create(root, *, custom=False, crlf=False, completed_history=True, views=False, disposition='unplanned'):
     root = Path(root)
     initialize(root, paths=PATHS if custom else None)
     add_task(root, IDENT, title='Keep café 雪', aliases=[ALIAS, 'literal-id'],
              labels=['review', 'research'], description='Raw scope.  \n\nKeep ${TEXT} literal.',
              model_override=deepcopy(PAIR),
-             **({} if completed_history else dict(disposition='unplanned', reason='Captured without commitment')))
+             **({} if completed_history else dict(disposition=disposition, reason='Captured without commitment')))
     add_task(root, '02.01', title='Independent planned delivery')
     if completed_history:
         done_task(root, ALIAS, message='Actual success in the earlier execution cycle.')
-        disposition_tasks(root, [ALIAS], 'unplanned', reason='Reopened scope awaits explicit review',
+        disposition_tasks(root, [ALIAS], disposition, reason='Reopened scope awaits explicit review',
                           actions={'reopen': [IDENT]})
     note_task(root, ALIAS, message='Retained observation, not completion.', request_id='initial-observation')
     tracker = Tracker(root)
