@@ -1,56 +1,63 @@
 {
-  "fixture_schema": 1,
-  "review_revision": "codex-capabilities-2026-09-26.1",
+  "fixture_schema": 2,
+  "review_revision": "codex-capabilities-2026-10-17.1",
+  "supersedes": "codex-capabilities-2026-09-26.1",
   "sources": [
     {
       "id": "codex-config",
+      "kind": "documentation",
       "requested_url": "https://developers.openai.com/codex/config-reference/",
       "resolved_url": "https://learn.chatgpt.com/docs/config-file/config-reference",
-      "retrieved_on_utc": "2026-09-26",
+      "retrieved_on_utc": "2026-10-17",
       "source_revision": null,
       "revision_status": "No immutable source revision was exposed by the retrieved page.",
       "section": "model, model_provider, model_reasoning_effort, model_reasoning_summary, model_verbosity",
       "observation_scope": "documentation-only; no service or client execution",
       "facts": [
         "Model selection and the three model controls are separate from model_provider.",
-        "Effort names depend on the selected model and client; the field is not a universal fixed scale.",
+        "model_reasoning_effort is a reasoning effort advertised by the selected model, such as low, medium, high, xhigh, max or ultra; available levels depend on the model and client.",
         "Summary accepts auto, concise, detailed or none; verbosity accepts low, medium or high.",
         "Omitted verbosity uses the selected model/preset default."
       ]
     },
     {
       "id": "codex-schema",
+      "kind": "documentation",
       "requested_url": "https://developers.openai.com/codex/config-schema.json",
       "resolved_url": "https://learn.chatgpt.com/docs/config-schema.json",
-      "retrieved_on_utc": "2026-09-26",
+      "retrieved_on_utc": "2026-10-17",
       "source_revision": null,
       "revision_status": "No immutable source revision was exposed by the retrieved page.",
       "section": "definitions.ReasoningEffort, definitions.ReasoningSummary, definitions.Verbosity",
       "observation_scope": "documentation-only; no service or client execution",
       "facts": [
-        "ReasoningEffort is a string with minLength 1, not a closed enumeration.",
+        "ReasoningEffort is a non-empty string advertised by the model (minLength 1), not a closed enumeration.",
         "ReasoningSummary and Verbosity define the enumerations captured in contract.json."
       ]
     },
     {
       "id": "codex-models",
+      "kind": "documentation",
       "requested_url": "https://developers.openai.com/codex/models/",
       "resolved_url": "https://learn.chatgpt.com/docs/models",
-      "retrieved_on_utc": "2026-09-26",
+      "retrieved_on_utc": "2026-10-17",
       "source_revision": null,
       "revision_status": "No immutable source revision was exposed by the retrieved page.",
-      "section": "Model selection and availability",
+      "section": "Models and reasoning efforts",
       "observation_scope": "documentation-only; no service or client execution",
       "facts": [
-        "Codex model availability depends on the client and account/plan.",
+        "Codex model availability depends on the rollout, sign-in method, client and account/plan.",
+        "Reasoning effort ranges from Light (low in the CLI) to Ultra; Max and Ultra depend on settings. Ultra uses subagents to handle separate parts of a complex task in parallel.",
+        "GPT-6 Luna supports reasoning efforts up to Max, but not Ultra.",
         "Selecting a model is not proof of access; no recommended model is imported as a default."
       ]
     },
     {
       "id": "codex-advanced",
+      "kind": "documentation",
       "requested_url": "https://developers.openai.com/codex/config-advanced/",
       "resolved_url": "https://learn.chatgpt.com/docs/config-file/config-advanced",
-      "retrieved_on_utc": "2026-09-26",
+      "retrieved_on_utc": "2026-10-17",
       "source_revision": null,
       "revision_status": "No immutable source revision was exposed by the retrieved page.",
       "section": "Model reasoning, verbosity, and limits",
@@ -61,24 +68,90 @@
       ]
     },
     {
+      "id": "codex-subagents",
+      "kind": "documentation",
+      "requested_url": "https://learn.chatgpt.com/docs/agent-configuration/subagents#choosing-models-and-reasoning",
+      "resolved_url": "https://learn.chatgpt.com/docs/agent-configuration/subagents#choosing-models-and-reasoning",
+      "retrieved_on_utc": "2026-10-17",
+      "source_revision": null,
+      "revision_status": "No immutable source revision was exposed by the retrieved page.",
+      "section": "Choosing models and reasoning",
+      "observation_scope": "documentation-only; no service or client execution",
+      "facts": [
+        "ultra is used for the deepest reasoning when the selected model supports it; max and xhigh likewise depend on model support.",
+        "Ultra is available only to eligible accounts and supported models; it uses maximum reasoning and lets the agent proactively delegate suitable work to subagents.",
+        "For GPT-6.1 Sol, use a reasoning effort supported by the client and selected model."
+      ]
+    },
+    {
+      "id": "codex-astra-ultra-example",
+      "kind": "documentation",
+      "requested_url": "https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family",
+      "resolved_url": "https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family",
+      "retrieved_on_utc": "2026-10-17",
+      "source_revision": null,
+      "revision_status": "No immutable source revision was exposed by the retrieved page.",
+      "section": "Stale experiment cleanup; comparison results",
+      "observation_scope": "documentation-only; no service or client execution",
+      "facts": [
+        "Codex runs are reported with GPT-6 Astra Ultra and GPT-6.1 Sol Ultra, including research subagents Codex ran automatically.",
+        "This is an official usage example, not an availability promise for any account or client."
+      ]
+    },
+    {
+      "id": "codex-cli-0.163.0-catalog",
+      "kind": "client-catalogue",
+      "requested_url": null,
+      "resolved_url": null,
+      "retrieved_on_utc": "2026-10-17",
+      "source_revision": "codex-cli 0.163.0",
+      "revision_status": "Bundled catalogue of the named client release; the observed output digest is recorded.",
+      "section": "codex debug models --bundled: models[].slug and models[].supported_reasoning_levels[].effort",
+      "observation_scope": "review-time inspection of the catalogue bundled in one installed client; no catalogue refresh, model invocation, account check or runtime dependency",
+      "output_sha256": "69af12f94a39dabd1a1ded8f5257b4884d2118902ea2b5b9cffbf4a1925dfa65",
+      "facts": [
+        "gpt-6-astra, gpt-6.1-sol and gpt-6-sol advertise low, medium, high, xhigh, max and ultra.",
+        "gpt-6-luna advertises low, medium, high, xhigh and max.",
+        "ultra is described as maximum reasoning with automatic task delegation.",
+        "gpt-5.2, gpt-5.2-codex and gpt-5-codex are not in this bundled catalogue; absence is not an incompatibility claim."
+      ]
+    },
+    {
+      "id": "api-reasoning",
+      "kind": "documentation",
+      "requested_url": "https://developers.openai.com/api/docs/guides/reasoning",
+      "resolved_url": "https://developers.openai.com/api/docs/guides/reasoning",
+      "retrieved_on_utc": "2026-10-17",
+      "source_revision": null,
+      "revision_status": "No immutable source revision was exposed by the retrieved page.",
+      "section": "Reasoning effort",
+      "observation_scope": "documentation-only; no service or client execution",
+      "facts": [
+        "Supported reasoning.effort values are model-dependent and can include none, minimal, low, medium, high, xhigh and max; ultra is not an API value.",
+        "GPT-6 Astra does not support none; GPT-6.1 Sol does not support none or minimal and defaults to medium."
+      ]
+    },
+    {
       "id": "api-gpt-5.2",
+      "kind": "documentation",
       "requested_url": "https://developers.openai.com/api/docs/models/gpt-5.2",
       "resolved_url": "https://developers.openai.com/api/docs/models/gpt-5.2",
-      "retrieved_on_utc": "2026-09-26",
+      "retrieved_on_utc": "2026-10-17",
       "source_revision": null,
       "revision_status": "No immutable source revision was exposed by the retrieved page.",
       "section": "Overview and Snapshots",
       "observation_scope": "documentation-only; no service or client execution",
       "facts": [
         "The page lists none, low, medium, high and xhigh reasoning effort; its API default is none.",
-        "The page explicitly lists gpt-5.2 and gpt-5.2-2025-12-11. No live alias resolution was performed."
+        "The page lists gpt-5.2-2025-12-11 as its snapshot. No live alias resolution was performed."
       ]
     },
     {
       "id": "api-gpt-5.2-codex",
+      "kind": "documentation",
       "requested_url": "https://developers.openai.com/api/docs/models/gpt-5.2-codex",
       "resolved_url": "https://developers.openai.com/api/docs/models/gpt-5.2-codex",
-      "retrieved_on_utc": "2026-09-26",
+      "retrieved_on_utc": "2026-10-17",
       "source_revision": null,
       "revision_status": "No immutable source revision was exposed by the retrieved page.",
       "section": "Overview",
@@ -90,57 +163,76 @@
     },
     {
       "id": "api-gpt-5-codex",
+      "kind": "documentation",
       "requested_url": "https://developers.openai.com/api/docs/models/gpt-5-codex",
       "resolved_url": "https://developers.openai.com/api/docs/models/gpt-5-codex",
-      "retrieved_on_utc": "2026-09-26",
+      "retrieved_on_utc": "2026-10-17",
       "source_revision": null,
       "revision_status": "No immutable source revision was exposed by the retrieved page.",
-      "section": "Overview",
+      "section": "Overview and Snapshots",
       "observation_scope": "documentation-only; no service or client execution",
       "facts": [
-        "gpt-5-codex is a mutable model alias.",
+        "gpt-5-codex is a regularly updated model alias.",
         "This review does not establish an exhaustive effort set or effective default for it."
       ]
     },
     {
       "id": "api-gpt-6-astra",
+      "kind": "documentation",
       "requested_url": "https://developers.openai.com/api/docs/models/gpt-6-astra",
       "resolved_url": "https://developers.openai.com/api/docs/models/gpt-6-astra",
-      "retrieved_on_utc": "2026-09-26",
+      "retrieved_on_utc": "2026-10-17",
       "source_revision": null,
       "revision_status": "No immutable source revision was exposed by the retrieved page.",
       "section": "Overview",
       "observation_scope": "documentation-only; no service or client execution",
       "facts": [
-        "The documented reasoning effort set is low, medium, high, xhigh and max.",
-        "No effective Codex default is inferred."
+        "The documented API reasoning.effort set is low, medium, high, xhigh and max; ultra is not an API value.",
+        "No API default and no effective Codex default is inferred."
+      ]
+    },
+    {
+      "id": "api-gpt-6.1-sol",
+      "kind": "documentation",
+      "requested_url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+      "resolved_url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+      "retrieved_on_utc": "2026-10-17",
+      "source_revision": null,
+      "revision_status": "No immutable source revision was exposed by the retrieved page.",
+      "section": "Overview",
+      "observation_scope": "documentation-only; no service or client execution",
+      "facts": [
+        "The documented API reasoning.effort set is low, medium, high, xhigh and max; its API default is medium.",
+        "The page lists gpt-6.1-sol as its only snapshot."
       ]
     },
     {
       "id": "api-gpt-6-sol",
+      "kind": "documentation",
       "requested_url": "https://developers.openai.com/api/docs/models/gpt-6-sol",
       "resolved_url": "https://developers.openai.com/api/docs/models/gpt-6-sol",
-      "retrieved_on_utc": "2026-09-26",
+      "retrieved_on_utc": "2026-10-17",
       "source_revision": null,
       "revision_status": "No immutable source revision was exposed by the retrieved page.",
       "section": "Overview",
       "observation_scope": "documentation-only; no service or client execution",
       "facts": [
-        "The documented reasoning effort set is none, low, medium, high, xhigh and max; its API default is medium.",
+        "The documented API reasoning.effort set is none, low, medium, high, xhigh and max; its API default is medium.",
         "Chat Completions function calling is restricted to none effort. This grammar does not select transports or tools."
       ]
     },
     {
       "id": "api-gpt-6-luna",
+      "kind": "documentation",
       "requested_url": "https://developers.openai.com/api/docs/models/gpt-6-luna",
       "resolved_url": "https://developers.openai.com/api/docs/models/gpt-6-luna",
-      "retrieved_on_utc": "2026-09-26",
+      "retrieved_on_utc": "2026-10-17",
       "source_revision": null,
       "revision_status": "No immutable source revision was exposed by the retrieved page.",
       "section": "Overview",
       "observation_scope": "documentation-only; no service or client execution",
       "facts": [
-        "The documented reasoning effort set is none, low, medium, high, xhigh and max; its API default is medium.",
+        "The documented API reasoning.effort set is none, low, medium, high, xhigh and max; its API default is medium.",
         "Chat Completions function calling is restricted to none effort. This grammar does not select transports or tools."
       ]
     }
@@ -150,6 +242,7 @@
     "No full source download or upstream commit was available; no hash or revision of unseen bytes is claimed.",
     "The local capability revision identifies this reviewed table, not an upstream service revision.",
     "The accepted identifier/token grammar and unknown-model policy are queuetie design choices, not the Codex config file grammar.",
-    "No account, client binary, auth file, local settings, SDK or live model API was consulted."
+    "The single client catalogue was inspected during review only; no account, auth file, SDK or live model API was consulted, and runtime parsing never reads a client, cache or network.",
+    "Codex-advertised support describes a client setting, not account access or availability in every client."
   ]
 }

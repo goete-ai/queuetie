@@ -84,8 +84,8 @@ class ProviderAcceptanceTests(unittest.TestCase):
         with patch('importlib.import_module', side_effect=AssertionError('provider import')):
             corpus = load_corpus()
         self.assertEqual(set(corpus), set(PROVIDERS))
-        self.assertEqual(sum(row['counts']['direct'] for p, row in corpus.items() if p in FIRST_PARTY), 1654)
-        self.assertEqual(sum(row['counts']['worker'] for p, row in corpus.items() if p in FIRST_PARTY), 1548)
+        self.assertEqual(sum(row['counts']['direct'] for p, row in corpus.items() if p in FIRST_PARTY), 1666)
+        self.assertEqual(sum(row['counts']['worker'] for p, row in corpus.items() if p in FIRST_PARTY), 1560)
         self.assertEqual(sum(row['counts']['direct_only'] for row in corpus.values()), 106)
         self.assertEqual(sum(row['counts']['worker'] for p, row in corpus.items() if p not in FIRST_PARTY), 33)
         self.assertEqual(len({row['fingerprint'] for row in corpus.values()}), 7)

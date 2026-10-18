@@ -3346,7 +3346,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-34-01"></a>
 
-- [ ] **34.01 — Validate Codex reasoning efforts against Codex capabilities**
+- [x] **34.01 — Validate Codex reasoning efforts against Codex capabilities**
 
 <!-- task: {"requires": ["17.03"], "after": [], "priority": 90, "unit": null, "labels": ["bug", "model-validation", "provider-codex"], "aliases": ["codex-ultra-effort"]} -->
 

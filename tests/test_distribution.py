@@ -696,8 +696,8 @@ with patch('queuetie.operations.atomic_write', side_effect=writer):
             codex_workflow = codex_scenario([command], root / 'complete Codex workflow', env=env, python=python)
             self.assertTrue(codex_passed(codex_workflow))
             self.assertEqual(len(codex_workflow['commands']), sum(map(len, command_plan().values())))
-            self.assertEqual(len(codex_workflow['probes'][0]['result']['cases']), 238)
-            self.assertEqual(sum(row['attempts'] for row in codex_workflow['corpus']), 446)
+            self.assertEqual(len(codex_workflow['probes'][0]['result']['cases']), 250)
+            self.assertEqual(sum(row['attempts'] for row in codex_workflow['corpus']), 470)
             self.assertFalse(any(codex_workflow['probes'][0]['result']['vendor_sdk_present'].values()))
             self.assertTrue(all(str(environment) in row['guard']['package'] for row in codex_workflow['commands']))
             self.assertTrue(all(str(SOURCE) not in path for row in codex_workflow['commands']

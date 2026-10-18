@@ -1,5 +1,23 @@
 # Changelog
 
+## Task 34.01 — Codex reasoning efforts from Codex evidence
+
+* Accept supported Codex client efforts such as
+  `{"model":"gpt-6-astra","model_reasoning_effort":"ultra"}`, which the
+  2026-09-26 table rejected because it treated the API model's effort list as
+  the complete Codex contract. The exact requested effort is kept: never
+  clamped to `max`, never a different model.
+* Replace the bundled table with revision `codex-capabilities-2026-10-17.1`
+  (schema 2). Each row separates API `reasoning.effort` evidence, Codex client
+  evidence and documented Codex incompatibilities. Add exact `gpt-6.1-sol`.
+  API-level values outside an API list stay unsupported; Luna `ultra` is
+  documented as unsupported; efforts on API-only rows that are neither listed
+  nor excluded are now unverified warnings.
+* Refresh the dated source record (2026-10-17), including a review-time
+  observation of the Codex CLI 0.163.0 bundled catalogue. Validation stays
+  offline and deterministic. Plugin version 1.0.0 and description schema v1
+  are unchanged.
+
 ## Compact repeated planning evidence
 
 * Share repeated ordered planning-evidence lists within each state file, including

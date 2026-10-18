@@ -49,12 +49,12 @@
       "suite": "conformance-1.json"
     },
     {
-      "fixture_id": "gpt-5.2-reject-ultra",
+      "fixture_id": "gpt-5.2-unverified-ultra",
       "case_id": "fixture-009",
       "suite": "conformance-2.json"
     },
     {
-      "fixture_id": "gpt-5.2-reject-future_effort",
+      "fixture_id": "gpt-5.2-unverified-future_effort",
       "case_id": "fixture-010",
       "suite": "conformance-3.json"
     },
@@ -119,12 +119,12 @@
       "suite": "conformance-3.json"
     },
     {
-      "fixture_id": "gpt-5.2-codex-reject-ultra",
+      "fixture_id": "gpt-5.2-codex-unverified-ultra",
       "case_id": "fixture-023",
       "suite": "conformance-4.json"
     },
     {
-      "fixture_id": "gpt-5.2-codex-reject-future_effort",
+      "fixture_id": "gpt-5.2-codex-unverified-future_effort",
       "case_id": "fixture-024",
       "suite": "conformance-1.json"
     },
@@ -189,12 +189,12 @@
       "suite": "conformance-1.json"
     },
     {
-      "fixture_id": "gpt-6-astra-reject-ultra",
+      "fixture_id": "gpt-6-astra-effort-ultra",
       "case_id": "fixture-037",
       "suite": "conformance-2.json"
     },
     {
-      "fixture_id": "gpt-6-astra-reject-future_effort",
+      "fixture_id": "gpt-6-astra-unverified-future_effort",
       "case_id": "fixture-038",
       "suite": "conformance-3.json"
     },
@@ -244,12 +244,12 @@
       "suite": "conformance-4.json"
     },
     {
-      "fixture_id": "gpt-6-sol-reject-ultra",
+      "fixture_id": "gpt-6-sol-effort-ultra",
       "case_id": "fixture-048",
       "suite": "conformance-1.json"
     },
     {
-      "fixture_id": "gpt-6-sol-reject-future_effort",
+      "fixture_id": "gpt-6-sol-unverified-future_effort",
       "case_id": "fixture-049",
       "suite": "conformance-2.json"
     },
@@ -304,7 +304,7 @@
       "suite": "conformance-4.json"
     },
     {
-      "fixture_id": "gpt-6-luna-reject-future_effort",
+      "fixture_id": "gpt-6-luna-unverified-future_effort",
       "case_id": "fixture-060",
       "suite": "conformance-1.json"
     },
@@ -1116,6 +1116,66 @@
     {
       "fixture_id": "max-raw",
       "case_id": "fixture-231",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "bare-gpt-6.1-sol",
+      "case_id": "fixture-238",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "gpt-6.1-sol-effort-low",
+      "case_id": "fixture-239",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "gpt-6.1-sol-effort-medium",
+      "case_id": "fixture-240",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "gpt-6.1-sol-effort-high",
+      "case_id": "fixture-241",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "gpt-6.1-sol-effort-xhigh",
+      "case_id": "fixture-242",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "gpt-6.1-sol-effort-max",
+      "case_id": "fixture-243",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "gpt-6.1-sol-effort-ultra",
+      "case_id": "fixture-244",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "gpt-6.1-sol-reject-none",
+      "case_id": "fixture-245",
+      "suite": "conformance-3.json"
+    },
+    {
+      "fixture_id": "gpt-6.1-sol-reject-minimal",
+      "case_id": "fixture-246",
+      "suite": "conformance-4.json"
+    },
+    {
+      "fixture_id": "gpt-6.1-sol-unverified-future_effort",
+      "case_id": "fixture-247",
+      "suite": "conformance-1.json"
+    },
+    {
+      "fixture_id": "gpt-6-astra-ultra-strict",
+      "case_id": "fixture-248",
+      "suite": "conformance-2.json"
+    },
+    {
+      "fixture_id": "gpt-6-astra-ultra-unverified-summary",
+      "case_id": "fixture-249",
       "suite": "conformance-3.json"
     }
   ],

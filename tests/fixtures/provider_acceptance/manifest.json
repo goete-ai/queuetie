@@ -22,8 +22,8 @@
         "tests/fixtures/provider_codex/conformance-4.json"
       ],
       "counts": {
-        "direct": 238,
-        "worker": 223,
+        "direct": 250,
+        "worker": 235,
         "direct_only": 15
       },
       "coverage": {

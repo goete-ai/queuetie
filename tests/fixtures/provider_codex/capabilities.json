@@ -1,24 +1,71 @@
 {
-  "fixture_schema": 1,
-  "revision": "codex-capabilities-2026-09-26.1",
-  "retrieved_on_utc": "2026-09-26",
+  "fixture_schema": 2,
+  "revision": "codex-capabilities-2026-10-17.1",
+  "retrieved_on_utc": "2026-10-17",
+  "supersedes": "codex-capabilities-2026-09-26.1",
   "match_policy": "exact-case-sensitive-identifier-only",
   "null_semantics": "not-established; not an unsupported value and not a wildcard claim",
   "alias_resolution": "none",
+  "effort_layers": {
+    "api_reasoning_effort": {
+      "values": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "source": "api-reasoning",
+      "scope": "Responses API reasoning.effort values. An exact API model list is exhaustive only for these values."
+    },
+    "codex_client_effort": {
+      "values": [
+        "ultra"
+      ],
+      "sources": [
+        "codex-config",
+        "codex-subagents",
+        "codex-models"
+      ],
+      "scope": "Codex client setting, not an API reasoning.effort value: maximum reasoning with proactive subagent delegation where the client, account and model support it."
+    }
+  },
+  "effort_policy": [
+    "supported_effort_values: Codex-advertised values for the exact identity plus values on its API model list.",
+    "unsupported_effort_values: API-level values absent from an exhaustive API model list, plus documented Codex incompatibilities; Codex-advertised support is never overridden by an API omission.",
+    "Any other well-formed effort is unverified: accepted with a warning, never clamped or substituted."
+  ],
   "models": {
     "gpt-5.2": {
       "identity_kind": "alias",
       "source_ids": [
         "api-gpt-5.2"
       ],
-      "effort_values": [
+      "api_effort_values": [
         "none",
         "low",
         "medium",
         "high",
         "xhigh"
       ],
-      "effort_source": "api-gpt-5.2",
+      "api_effort_source": "api-gpt-5.2",
+      "codex_effort_values": null,
+      "codex_effort_sources": [],
+      "codex_unsupported_effort_values": [],
+      "codex_unsupported_effort_sources": [],
+      "supported_effort_values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "unsupported_effort_values": [
+        "minimal",
+        "max"
+      ],
       "summary_values": null,
       "verbosity_values": null,
       "documented_defaults": {
@@ -35,8 +82,14 @@
       "source_ids": [
         "api-gpt-5.2"
       ],
-      "effort_values": null,
-      "effort_source": null,
+      "api_effort_values": null,
+      "api_effort_source": null,
+      "codex_effort_values": null,
+      "codex_effort_sources": [],
+      "codex_unsupported_effort_values": [],
+      "codex_unsupported_effort_sources": [],
+      "supported_effort_values": [],
+      "unsupported_effort_values": [],
       "summary_values": null,
       "verbosity_values": null,
       "documented_defaults": {},
@@ -47,13 +100,28 @@
       "source_ids": [
         "api-gpt-5.2-codex"
       ],
-      "effort_values": [
+      "api_effort_values": [
         "low",
         "medium",
         "high",
         "xhigh"
       ],
-      "effort_source": "api-gpt-5.2-codex",
+      "api_effort_source": "api-gpt-5.2-codex",
+      "codex_effort_values": null,
+      "codex_effort_sources": [],
+      "codex_unsupported_effort_values": [],
+      "codex_unsupported_effort_sources": [],
+      "supported_effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "unsupported_effort_values": [
+        "none",
+        "minimal",
+        "max"
+      ],
       "summary_values": null,
       "verbosity_values": null,
       "documented_defaults": {},
@@ -64,8 +132,14 @@
       "source_ids": [
         "api-gpt-5-codex"
       ],
-      "effort_values": null,
-      "effort_source": null,
+      "api_effort_values": null,
+      "api_effort_source": null,
+      "codex_effort_values": null,
+      "codex_effort_sources": [],
+      "codex_unsupported_effort_values": [],
+      "codex_unsupported_effort_sources": [],
+      "supported_effort_values": [],
+      "unsupported_effort_values": [],
       "summary_values": null,
       "verbosity_values": null,
       "documented_defaults": {},
@@ -74,27 +148,115 @@
     "gpt-6-astra": {
       "identity_kind": "named-model",
       "source_ids": [
-        "api-gpt-6-astra"
+        "api-gpt-6-astra",
+        "codex-cli-0.163.0-catalog",
+        "codex-astra-ultra-example",
+        "api-reasoning",
+        "codex-config",
+        "codex-subagents"
       ],
-      "effort_values": [
+      "api_effort_values": [
         "low",
         "medium",
         "high",
         "xhigh",
         "max"
       ],
-      "effort_source": "api-gpt-6-astra",
+      "api_effort_source": "api-gpt-6-astra",
+      "codex_effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ],
+      "codex_effort_sources": [
+        "codex-cli-0.163.0-catalog",
+        "codex-astra-ultra-example"
+      ],
+      "codex_unsupported_effort_values": [],
+      "codex_unsupported_effort_sources": [],
+      "supported_effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ],
+      "unsupported_effort_values": [
+        "none",
+        "minimal"
+      ],
       "summary_values": null,
       "verbosity_values": null,
       "documented_defaults": {},
-      "capability_scope": "documented API model capability; Codex client/account support is not established"
+      "capability_scope": "documented API model capability and reviewed Codex client evidence; account, plan and client availability are not established"
+    },
+    "gpt-6.1-sol": {
+      "identity_kind": "named-model",
+      "source_ids": [
+        "api-gpt-6.1-sol",
+        "codex-cli-0.163.0-catalog",
+        "codex-astra-ultra-example",
+        "api-reasoning",
+        "codex-config",
+        "codex-subagents"
+      ],
+      "api_effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "api_effort_source": "api-gpt-6.1-sol",
+      "codex_effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ],
+      "codex_effort_sources": [
+        "codex-cli-0.163.0-catalog",
+        "codex-astra-ultra-example"
+      ],
+      "codex_unsupported_effort_values": [],
+      "codex_unsupported_effort_sources": [],
+      "supported_effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ],
+      "unsupported_effort_values": [
+        "none",
+        "minimal"
+      ],
+      "summary_values": null,
+      "verbosity_values": null,
+      "documented_defaults": {
+        "model_reasoning_effort": {
+          "value": "medium",
+          "scope": "api-model",
+          "source": "api-gpt-6.1-sol"
+        }
+      },
+      "capability_scope": "documented API model capability and reviewed Codex client evidence; account, plan and client availability are not established"
     },
     "gpt-6-sol": {
       "identity_kind": "named-model",
       "source_ids": [
-        "api-gpt-6-sol"
+        "api-gpt-6-sol",
+        "codex-cli-0.163.0-catalog",
+        "codex-config"
       ],
-      "effort_values": [
+      "api_effort_values": [
         "none",
         "low",
         "medium",
@@ -102,7 +264,32 @@
         "xhigh",
         "max"
       ],
-      "effort_source": "api-gpt-6-sol",
+      "api_effort_source": "api-gpt-6-sol",
+      "codex_effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ],
+      "codex_effort_sources": [
+        "codex-cli-0.163.0-catalog"
+      ],
+      "codex_unsupported_effort_values": [],
+      "codex_unsupported_effort_sources": [],
+      "supported_effort_values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ],
+      "unsupported_effort_values": [
+        "minimal"
+      ],
       "summary_values": null,
       "verbosity_values": null,
       "documented_defaults": {
@@ -112,14 +299,16 @@
           "source": "api-gpt-6-sol"
         }
       },
-      "capability_scope": "documented API model capability; Codex client/account support is not established"
+      "capability_scope": "documented API model capability and reviewed Codex client evidence; account, plan and client availability are not established"
     },
     "gpt-6-luna": {
       "identity_kind": "named-model",
       "source_ids": [
-        "api-gpt-6-luna"
+        "api-gpt-6-luna",
+        "codex-cli-0.163.0-catalog",
+        "codex-models"
       ],
-      "effort_values": [
+      "api_effort_values": [
         "none",
         "low",
         "medium",
@@ -127,7 +316,35 @@
         "xhigh",
         "max"
       ],
-      "effort_source": "api-gpt-6-luna",
+      "api_effort_source": "api-gpt-6-luna",
+      "codex_effort_values": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "codex_effort_sources": [
+        "codex-cli-0.163.0-catalog"
+      ],
+      "codex_unsupported_effort_values": [
+        "ultra"
+      ],
+      "codex_unsupported_effort_sources": [
+        "codex-models"
+      ],
+      "supported_effort_values": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "unsupported_effort_values": [
+        "minimal",
+        "ultra"
+      ],
       "summary_values": null,
       "verbosity_values": null,
       "documented_defaults": {
@@ -137,7 +354,7 @@
           "source": "api-gpt-6-luna"
         }
       },
-      "capability_scope": "documented API model capability; Codex client/account support is not established"
+      "capability_scope": "documented API model capability and reviewed Codex client evidence; account, plan and client availability are not established"
     }
   }
 }

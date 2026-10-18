@@ -24,7 +24,7 @@ model schema. See the [SDK](PROVIDER-API.md) and
 
 | Provider | Literal first-party cases | Public conformance cases | Description identity |
 | --- | ---: | ---: | --- |
-| [Codex](../tests/fixtures/provider_codex/) | 238 | 223 in 4 suites | `queuetie.codex.model.v1` |
+| [Codex](../tests/fixtures/provider_codex/) | 250 | 235 in 4 suites | `queuetie.codex.model.v1` |
 | [Claude](../tests/fixtures/provider_claude/) | 366 | 348 in 6 suites | `queuetie.claude.model.v1` |
 | [Grok](../tests/fixtures/provider_grok/) | 276 | 253 in 4 suites | `queuetie.grok.model.v1` |
 | [Kimi](../tests/fixtures/provider_kimi/) | 378 | 355 in 6 suites | `queuetie.kimi.model.v1` |
@@ -65,8 +65,9 @@ may deliberately describe a narrower language.
 source records. Exact names, documented controls and separate default annotations
 are interpreted only within the recorded model/product/surface scope. Null or
 unverified knowledge is not a documented supported set, an unsupported set, or
-permission to inherit another model's row. The frozen revisions are
-`codex-capabilities-2026-09-26.1`, `claude-capabilities-2026-09-29.1`,
+permission to inherit another model's row. The current revisions are
+`codex-capabilities-2026-10-17.1` (task 34.01; G22.1 accepted 2026-09-26.1),
+`claude-capabilities-2026-09-29.1`,
 `grok-capabilities-2026-10-04.1`, `kimi-capabilities-2026-10-05.1` and
 `deepseek-capabilities-2026-10-06.3`. Their source review dates describe this
 captured evidence, not a continuously updated service catalogue.

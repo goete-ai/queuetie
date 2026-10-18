@@ -36,7 +36,7 @@
             }
           },
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "alias",
             "documented_options": [],
@@ -76,7 +76,7 @@
             }
           },
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "alias",
             "documented_options": [
@@ -134,7 +134,7 @@
           ],
           "documented_defaults": {},
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "snapshot",
             "documented_options": [],
@@ -168,7 +168,7 @@
           ],
           "documented_defaults": {},
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "named-model",
             "documented_options": [
@@ -209,19 +209,39 @@
       "spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_effort\":\"future_effort\"}",
       "config": {},
       "expect": {
-        "status": "invalid",
-        "reason": "invalid_model_spec",
-        "description": null,
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-5.2-codex\",\"model_reasoning_effort\":\"future_effort\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-5.2-codex",
+            "model_reasoning_effort": "future_effort"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {},
+          "capability_check": {
+            "revision": "codex-capabilities-2026-10-17.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [
+              "model_reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
         "diagnostics": [
           {
-            "code": "invalid_model_spec",
-            "message": "Requested effort is unsupported by the reviewed exact model identity.",
-            "severity": "error"
-          },
-          {
-            "code": "codex.unsupported_effort",
-            "message": "Requested effort is unsupported by the reviewed exact model identity.",
-            "severity": "error"
+            "code": "codex.unverified_capabilities",
+            "message": "Model-specific support for some requested options is not established.",
+            "severity": "warning"
           }
         ]
       }
@@ -248,7 +268,7 @@
           ],
           "documented_defaults": {},
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "named-model",
             "documented_options": [],
@@ -282,7 +302,7 @@
           ],
           "documented_defaults": {},
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "named-model",
             "documented_options": [
@@ -346,7 +366,7 @@
             }
           },
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "named-model",
             "documented_options": [],
@@ -386,7 +406,7 @@
             }
           },
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "named-model",
             "documented_options": [
@@ -405,21 +425,41 @@
       "spec": "{\"model\":\"gpt-6-sol\",\"model_reasoning_effort\":\"ultra\"}",
       "config": {},
       "expect": {
-        "status": "invalid",
-        "reason": "invalid_model_spec",
-        "description": null,
-        "diagnostics": [
-          {
-            "code": "invalid_model_spec",
-            "message": "Requested effort is unsupported by the reviewed exact model identity.",
-            "severity": "error"
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6-sol\",\"model_reasoning_effort\":\"ultra\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6-sol",
+            "model_reasoning_effort": "ultra"
           },
-          {
-            "code": "codex.unsupported_effort",
-            "message": "Requested effort is unsupported by the reviewed exact model identity.",
-            "severity": "error"
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "medium",
+              "scope": "api-model",
+              "source": "api-gpt-6-sol"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-10-17.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
           }
-        ]
+        },
+        "diagnostics": []
       }
     },
     {
@@ -450,7 +490,7 @@
             }
           },
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "named-model",
             "documented_options": [
@@ -492,7 +532,7 @@
             }
           },
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "named-model",
             "documented_options": [
@@ -511,19 +551,45 @@
       "spec": "{\"model\":\"gpt-6-luna\",\"model_reasoning_effort\":\"future_effort\"}",
       "config": {},
       "expect": {
-        "status": "invalid",
-        "reason": "invalid_model_spec",
-        "description": null,
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6-luna\",\"model_reasoning_effort\":\"future_effort\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6-luna",
+            "model_reasoning_effort": "future_effort"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "medium",
+              "scope": "api-model",
+              "source": "api-gpt-6-luna"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-10-17.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [
+              "model_reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
         "diagnostics": [
           {
-            "code": "invalid_model_spec",
-            "message": "Requested effort is unsupported by the reviewed exact model identity.",
-            "severity": "error"
-          },
-          {
-            "code": "codex.unsupported_effort",
-            "message": "Requested effort is unsupported by the reviewed exact model identity.",
-            "severity": "error"
+            "code": "codex.unverified_capabilities",
+            "message": "Model-specific support for some requested options is not established.",
+            "severity": "warning"
           }
         ]
       }
@@ -550,7 +616,7 @@
           ],
           "documented_defaults": {},
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "named-model",
             "documented_options": [],
@@ -597,7 +663,7 @@
             }
           },
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "named-model",
             "documented_options": [
@@ -740,7 +806,7 @@
           ],
           "documented_defaults": {},
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "alias",
             "documented_options": [],
@@ -782,7 +848,7 @@
           ],
           "documented_defaults": {},
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "known",
             "identity_kind": "named-model",
             "documented_options": [],
@@ -1080,7 +1146,7 @@
           ],
           "documented_defaults": {},
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "unknown",
             "identity_kind": "unverified",
             "documented_options": [],
@@ -1524,7 +1590,7 @@
           ],
           "documented_defaults": {},
           "capability_check": {
-            "revision": "codex-capabilities-2026-09-26.1",
+            "revision": "codex-capabilities-2026-10-17.1",
             "model_status": "unknown",
             "identity_kind": "unverified",
             "documented_options": [],
@@ -1537,6 +1603,138 @@
           {
             "code": "codex.unknown_model",
             "message": "Model identity is not established by the packaged capability review.",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-239",
+      "spec": "{\"model\":\"gpt-6.1-sol\",\"model_reasoning_effort\":\"low\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6.1-sol\",\"model_reasoning_effort\":\"low\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6.1-sol",
+            "model_reasoning_effort": "low"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "medium",
+              "scope": "api-model",
+              "source": "api-gpt-6.1-sol"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-10-17.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-243",
+      "spec": "{\"model\":\"gpt-6.1-sol\",\"model_reasoning_effort\":\"max\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6.1-sol\",\"model_reasoning_effort\":\"max\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6.1-sol",
+            "model_reasoning_effort": "max"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "medium",
+              "scope": "api-model",
+              "source": "api-gpt-6.1-sol"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-10-17.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [
+              "model_reasoning_effort"
+            ],
+            "unverified_options": [],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fixture-247",
+      "spec": "{\"model\":\"gpt-6.1-sol\",\"model_reasoning_effort\":\"future_effort\"}",
+      "config": {},
+      "expect": {
+        "status": "valid",
+        "reason": null,
+        "description": {
+          "schema": "queuetie.codex.model.v1",
+          "provider": "codex",
+          "raw_spec": "{\"model\":\"gpt-6.1-sol\",\"model_reasoning_effort\":\"future_effort\"}",
+          "form": "object",
+          "requested": {
+            "model": "gpt-6.1-sol",
+            "model_reasoning_effort": "future_effort"
+          },
+          "omitted": [
+            "model_reasoning_summary",
+            "model_verbosity"
+          ],
+          "documented_defaults": {
+            "model_reasoning_effort": {
+              "value": "medium",
+              "scope": "api-model",
+              "source": "api-gpt-6.1-sol"
+            }
+          },
+          "capability_check": {
+            "revision": "codex-capabilities-2026-10-17.1",
+            "model_status": "known",
+            "identity_kind": "named-model",
+            "documented_options": [],
+            "unverified_options": [
+              "model_reasoning_effort"
+            ],
+            "service_verified": false,
+            "effective_defaults_resolved": false
+          }
+        },
+        "diagnostics": [
+          {
+            "code": "codex.unverified_capabilities",
+            "message": "Model-specific support for some requested options is not established.",
             "severity": "warning"
           }
         ]

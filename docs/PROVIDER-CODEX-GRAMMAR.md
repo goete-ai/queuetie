@@ -16,34 +16,75 @@ remain unchanged.
 
 ## Reviewed evidence and its limits
 
-The source review was retrieved on **2026-09-26 UTC**. The machine-readable
+The current source review was retrieved on **2026-10-17 UTC** by task **34.01**,
+superseding the 2026-09-26 review used by 17.01–17.03. The machine-readable
 [source record](../tests/fixtures/provider_codex/sources.json) preserves requested
 and resolved URLs, retrieval date, section, short observations, and source-revision
 status. The current configuration reference and JSON schema describe effort as a
-model/client-dependent string, while summary and verbosity have enumerated
-values. Do not replace that distinction with a universal effort scale. [S1], [S2]
+non-empty string advertised by the selected model, with levels that depend on the
+model **and client**, while summary and verbosity have enumerated values. Do not
+replace that distinction with a universal effort scale. [S1], [S2]
 
 Model selection does not establish account access or support in a particular
 Codex client. Verbosity is transport-dependent: the advanced configuration guide
 limits it to Responses rather than Chat Completions. Neither transport nor local
 client state is an input here. [S3], [S4]
 
-The bounded review table is revision **`codex-capabilities-2026-09-26.1`**. It uses
-exact identifiers only, not prefixes, family names, substrings or date parsing:
+### Codex client settings versus API reasoning effort
 
-| Exact identifier | Reviewed effort values | Separately documented API default | Evidence scope |
-| --- | --- | --- | --- |
-| `gpt-5.2` | `none`, `low`, `medium`, `high`, `xhigh` | `none` | API model page [S5] |
-| `gpt-5.2-2025-12-11` | Not established separately | Not established | Snapshot identity listed on [S5]; no inherited capability claim |
-| `gpt-5.2-codex` | `low`, `medium`, `high`, `xhigh` | Not established | API model page [S6] |
-| `gpt-5-codex` | Not established exhaustively | Not established | Mutable alias identity [S7] |
-| `gpt-6-astra` | `low`, `medium`, `high`, `xhigh`, `max` | Not established | API model page [S8] |
-| `gpt-6-sol` | `none`, `low`, `medium`, `high`, `xhigh`, `max` | `medium` | API model page [S9] |
-| `gpt-6-luna` | `none`, `low`, `medium`, `high`, `xhigh`, `max` | `medium` | API model page [S10] |
+Codex `model_reasoning_effort` is a client setting. Most of its values coincide
+with the Responses API `reasoning.effort` vocabulary (`none`, `minimal`, `low`,
+`medium`, `high`, `xhigh`, `max`) [S11]. **`ultra` is a client-level setting, not
+an API value**: Codex documents it as maximum reasoning that also lets the agent
+proactively delegate suitable work to subagents, available only to eligible
+accounts and supported models [S3], [S12]. An API model page's effort list is
+therefore exhaustive only for API-level values. It can neither establish nor
+exclude `ultra`, and it must never be read as the complete Codex contract.
 
-These are documentation observations, not service probes, availability promises,
-rankings, a complete model catalogue, or effective Codex defaults. API defaults
-remain explicitly scoped to the API model page; they are never inserted into the
+The bounded review table is revision **`codex-capabilities-2026-10-17.1`**
+(capability-table schema 2). It uses exact identifiers only, not prefixes, family
+names, substrings or date parsing. Each row keeps its evidence layers separate:
+the API list and source, Codex-specific advertised values and sources, and
+documented Codex incompatibilities. Two derived lists drive validation:
+
+1. **Supported:** Codex-advertised values for the exact identity plus values on
+   its API model list. Codex-specific support is never overridden by an API omission.
+2. **Unsupported:** API-level values absent from an exhaustive API model list,
+   plus documented Codex incompatibilities.
+3. Any other well-formed effort is **unverified**: accepted with a warning,
+   never clamped to `max`, substituted or dropped.
+
+| Exact identifier | API `reasoning.effort` list | Codex-specific evidence | Unsupported | API default |
+| --- | --- | --- | --- | --- |
+| `gpt-5.2` | `none`, `low`, `medium`, `high`, `xhigh` [S5] | Not established | `minimal`, `max` | `none` |
+| `gpt-5.2-2025-12-11` | Not established separately | Not established | None established | Not established |
+| `gpt-5.2-codex` | `low`, `medium`, `high`, `xhigh` [S6] | Not established | `none`, `minimal`, `max` | Not established |
+| `gpt-5-codex` | Not established (regularly updated alias) [S7] | Not established | None established | Not established |
+| `gpt-6-astra` | `low`, `medium`, `high`, `xhigh`, `max` [S8] | `low`–`max` and `ultra` [S13], [S14] | `none`, `minimal` | Not established |
+| `gpt-6.1-sol` | `low`, `medium`, `high`, `xhigh`, `max` [S15] | `low`–`max` and `ultra` [S13], [S14] | `none`, `minimal` | `medium` |
+| `gpt-6-sol` | `none`, `low`, `medium`, `high`, `xhigh`, `max` [S9] | `low`–`max` and `ultra` [S13] | `minimal` | `medium` |
+| `gpt-6-luna` | `none`, `low`, `medium`, `high`, `xhigh`, `max` [S10] | `low`–`max`; documented without `ultra` [S3], [S13] | `minimal`, `ultra` | `medium` |
+
+So `{"model":"gpt-6-astra","model_reasoning_effort":"ultra"}` is accepted with a
+documented effort and its exact requested value; the 2026-09-26 table rejected it
+because it had copied the API list as if it were exhaustive for Codex. `ultra` on
+`gpt-5.2` or `gpt-5.2-codex`, and a new well-formed token on any known row, are
+unverified rather than rejected. `none` on `gpt-6-sol`/`gpt-6-luna` remains
+documented by the API list even though the reviewed client catalogue omits it;
+`none` on Astra/Sol 6.1 remains unsupported, as the API reasoning guide states.
+
+[S13] is a review-time observation of the catalogue bundled with **Codex CLI
+0.163.0** (`codex debug models --bundled`, which skips catalogue refresh). The
+source record names the release and the digest of the observed output. It is
+evidence that this client advertises the setting, not proof of account access,
+availability in every client, or a model invocation. Parsing never reads an
+installed client, user cache, credential or network; the reviewed facts are
+bundled data.
+
+These are documentation and catalogue observations, not service probes,
+availability promises, rankings, a complete model catalogue, or effective Codex
+defaults. Client catalogue defaults are not imported. API defaults remain
+explicitly scoped to the API model page; they are never inserted into the
 requested options. The review establishes no exhaustive per-model summary or
 verbosity capability matrix. A `null` capability-table field means **not
 established**, not unsupported and not universally supported.
@@ -54,7 +95,7 @@ hash, hidden source content, or unavailable source bytes are invented. The local
 revision identifies the reviewed facts in this bundle, not the service revision.
 Sources may change after review. Updating known capabilities requires a deliberate
 new table revision, refreshed source record and re-reviewed fixtures; parsing must
-never refresh the table through a network request. Task 17.02 ships exact copies
+never refresh the table through a network request. The plugin ships exact copies
 of the reviewed table, schema and source record as captured artifact dependencies.
 
 ## Input language
@@ -158,10 +199,11 @@ No environment variable or local config file supplies a fallback.
 
 1. Validate configuration, raw input and complete syntax before capability policy.
 2. Match the exact model identifier against the bounded table.
-3. For a supplied effort on a model with a reviewed exhaustive effort set, reject
-   an unsupported value as `codex.unsupported_effort`. Never clamp, downgrade,
+3. For a supplied effort on a known row, reject a value on the row's derived
+   unsupported list as `codex.unsupported_effort`. Never clamp, downgrade,
    drop, substitute a default, or switch model. This remains an error even when
-   another requested option has unverified capabilities.
+   another requested option has unverified capabilities. A supported value is a
+   documented option; any other well-formed value is unverified.
 4. With `warn`, accept an unknown well-formed model/alias with
    `codex.unknown_model`; with `reject`, reject it. A known identity with partial
    knowledge stays known under either policy. “Known” is not “fully supported.”
@@ -285,3 +327,8 @@ workflows and acceptance remain 17.03 and G17.1.
 [S8]: https://developers.openai.com/api/docs/models/gpt-6-astra
 [S9]: https://developers.openai.com/api/docs/models/gpt-6-sol
 [S10]: https://developers.openai.com/api/docs/models/gpt-6-luna
+[S11]: https://developers.openai.com/api/docs/guides/reasoning
+[S12]: https://learn.chatgpt.com/docs/agent-configuration/subagents#choosing-models-and-reasoning
+[S13]: Codex CLI 0.163.0 bundled model catalogue (`codex-cli-0.163.0-catalog` in the source record)
+[S14]: https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family
+[S15]: https://developers.openai.com/api/docs/models/gpt-6.1-sol

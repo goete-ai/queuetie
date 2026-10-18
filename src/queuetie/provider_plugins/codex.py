@@ -26,8 +26,8 @@ from queuetie.provider_api import (
 )
 
 GRAMMAR_VERSION = 1
-CAPABILITY_REVISION = 'codex-capabilities-2026-09-26.1'
-CAPABILITY_SHA256 = '3c0190c7d56a32c3f15c9b320113e77ae46dfb708b11e6724dd04238ec675b55'
+CAPABILITY_REVISION = 'codex-capabilities-2026-10-17.1'
+CAPABILITY_SHA256 = 'cbbf5d4cc2614f6ee5bb7b5d5b1800ce5f50add64f548698415f5e1e6eded2c1'
 CAPABILITY_MAX_BYTES = 65_536
 RAW_MAX_UTF8_BYTES = 16_384
 JSON_MAX_DEPTH = 16
@@ -98,8 +98,11 @@ def _load_capabilities() -> Mapping:
             or hashlib.sha256(raw).hexdigest() != CAPABILITY_SHA256):
         raise RuntimeError('Codex packaged capability data failed its revision check.')
     table = json.loads(raw)
-    if table['revision'] != CAPABILITY_REVISION or table['fixture_schema'] != 1:
+    if table['revision'] != CAPABILITY_REVISION or table['fixture_schema'] != 2:
         raise RuntimeError('Codex packaged capability data has an incompatible revision.')
+    for row in table['models'].values():
+        if set(row['supported_effort_values']) & set(row['unsupported_effort_values']):
+            raise RuntimeError('Codex packaged capability data has contradictory effort evidence.')
     return _freeze(table['models'])
 
 
@@ -249,10 +252,15 @@ class CodexProvider:
             _invalid('unknown_model')
         present = [key for key in OPTION_ORDER if key in request]
         documented: list[str] = []
-        if 'model_reasoning_effort' in present and row is not None and row['effort_values'] is not None:
-            if request['model_reasoning_effort'] not in row['effort_values']:
+        # The reviewed table combines Codex client evidence with API-level lists.
+        # An API list alone never excludes client-level settings such as ultra;
+        # efforts that are neither established nor excluded remain unverified.
+        if 'model_reasoning_effort' in present and row is not None:
+            effort = request['model_reasoning_effort']
+            if effort in row['unsupported_effort_values']:
                 _invalid('unsupported_effort')
-            documented.append('model_reasoning_effort')
+            if effort in row['supported_effort_values']:
+                documented.append('model_reasoning_effort')
         unverified = [key for key in present if key not in documented]
         diagnostics = []
         if row is None:

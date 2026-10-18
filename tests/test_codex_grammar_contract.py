@@ -18,8 +18,8 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from codex_grammar_contract import (
-    ContractViolation, DESCRIPTION_SCHEMA, DescriptionViolation, FIXTURES,
-    KNOWLEDGE, OPTION_ORDER, PROFILE, _schema_check, interpret_spec, validate_description,
+    API_LEVEL_EFFORTS, ContractViolation, DESCRIPTION_SCHEMA, DescriptionViolation, FIXTURES,
+    KNOWLEDGE, OPTION_ORDER, PROFILE, _schema_check, effort_evidence, interpret_spec, validate_description,
 )
 from queuetie.errors import TaskError
 from queuetie.model_overrides import validate_model_override
@@ -98,19 +98,32 @@ class CodexGrammarContractTests(unittest.TestCase):
 
     def test_source_provenance_is_dated_primary_and_not_a_fabricated_revision(self):
         self.assertEqual(len(SOURCES), len(SOURCE_RECORD['sources']))
+        self.assertEqual(SOURCE_RECORD['supersedes'], 'codex-capabilities-2026-09-26.1')
         for row in SOURCES.values():
             with self.subTest(source=row['id']):
                 date.fromisoformat(row['retrieved_on_utc'])
-                self.assertEqual(row['retrieved_on_utc'], '2026-09-26')
+                self.assertEqual(row['retrieved_on_utc'], '2026-10-17')
+                self.assertTrue(row['section'])
+                self.assertTrue(row['facts'])
+                if row['kind'] == 'client-catalogue':
+                    # Review-time local evidence: a named release and observed digest,
+                    # never a URL, account check or runtime input.
+                    self.assertIsNone(row['requested_url']); self.assertIsNone(row['resolved_url'])
+                    self.assertEqual(row['source_revision'], 'codex-cli 0.163.0')
+                    self.assertRegex(row['output_sha256'], r'\A[0-9a-f]{64}\Z')
+                    self.assertIn('no catalogue refresh, model invocation, account check or runtime dependency',
+                                  row['observation_scope'])
+                    continue
+                self.assertEqual(row['kind'], 'documentation')
                 for key in ('requested_url', 'resolved_url'):
                     parsed = urlsplit(row[key])
                     self.assertEqual(parsed.scheme, 'https')
                     self.assertIn(parsed.netloc, ('developers.openai.com', 'learn.chatgpt.com'))
                 self.assertIsNone(row['source_revision'])
                 self.assertIn('No immutable source revision', row['revision_status'])
-                self.assertTrue(row['section'])
-                self.assertTrue(row['facts'])
                 self.assertIn('no service', row['observation_scope'])
+        self.assertEqual([row['id'] for row in SOURCES.values() if row['kind'] != 'documentation'],
+                         ['codex-cli-0.163.0-catalog'])
         self.assertEqual(SOURCES['codex-advanced']['resolved_url'],
                          'https://learn.chatgpt.com/docs/config-file/config-advanced')
         self.assertIn('upstream', ' '.join(SOURCE_RECORD['limitations']))
@@ -119,10 +132,15 @@ class CodexGrammarContractTests(unittest.TestCase):
         for name, row in KNOWLEDGE['models'].items():
             self.assertTrue(row['source_ids'], name)
             self.assertLessEqual(set(row['source_ids']), SOURCES.keys())
-            if row['effort_values'] is not None:
-                self.assertIn(row['effort_source'], row['source_ids'])
+            if row['api_effort_values'] is not None:
+                self.assertIn(row['api_effort_source'], row['source_ids'])
             else:
-                self.assertIsNone(row['effort_source'])
+                self.assertIsNone(row['api_effort_source'])
+            self.assertEqual(bool(row['codex_effort_values']), bool(row['codex_effort_sources']), name)
+            self.assertEqual(bool(row['codex_unsupported_effort_values']),
+                             bool(row['codex_unsupported_effort_sources']), name)
+            self.assertLessEqual(set(row['codex_effort_sources'] + row['codex_unsupported_effort_sources']),
+                                 set(row['source_ids']))
             for record in row['documented_defaults'].values():
                 self.assertIn(record['source'], SOURCES)
                 self.assertEqual(record['scope'], 'api-model')
@@ -132,23 +150,83 @@ class CodexGrammarContractTests(unittest.TestCase):
                 self.assertTrue(case['source_ids'], case['id'])
 
     def test_bounded_table_is_not_a_universal_capability_scale(self):
+        self.assertEqual(KNOWLEDGE['fixture_schema'], 2)
         self.assertEqual(KNOWLEDGE['match_policy'], 'exact-case-sensitive-identifier-only')
         self.assertEqual(KNOWLEDGE['alias_resolution'], 'none')
-        self.assertEqual(len(KNOWLEDGE['models']), 7)
-        self.assertEqual(KNOWLEDGE['models']['gpt-5.2-codex']['effort_values'], ['low','medium','high','xhigh'])
-        self.assertEqual(KNOWLEDGE['models']['gpt-6-astra']['effort_values'], ['low','medium','high','xhigh','max'])
+        self.assertEqual(len(KNOWLEDGE['models']), 8)
+        models = KNOWLEDGE['models']
+        api = {name: row['api_effort_values'] for name, row in models.items()}
+        self.assertEqual(api['gpt-5.2-codex'], ['low','medium','high','xhigh'])
+        for name in ('gpt-6-astra', 'gpt-6.1-sol'):
+            self.assertEqual(api[name], ['low','medium','high','xhigh','max'])
+            self.assertEqual(models[name]['codex_effort_values'], ['low','medium','high','xhigh','max','ultra'])
         for name in ('gpt-6-sol', 'gpt-6-luna'):
-            self.assertEqual(KNOWLEDGE['models'][name]['effort_values'], ['none','low','medium','high','xhigh','max'])
-        self.assertEqual(KNOWLEDGE['models']['gpt-5.2']['effort_values'], ['none','low','medium','high','xhigh'])
-        for row in KNOWLEDGE['models'].values():
+            self.assertEqual(api[name], ['none','low','medium','high','xhigh','max'])
+        self.assertEqual(api['gpt-5.2'], ['none','low','medium','high','xhigh'])
+        self.assertEqual(models['gpt-6-luna']['codex_unsupported_effort_values'], ['ultra'])
+        self.assertEqual(models['gpt-6.1-sol']['documented_defaults']['model_reasoning_effort'],
+                         {'value':'medium','scope':'api-model','source':'api-gpt-6.1-sol'})
+        for row in models.values():
             self.assertIsNone(row['summary_values'])
             self.assertIsNone(row['verbosity_values'])
-            if row['effort_values']:
-                self.assertEqual(len(row['effort_values']), len(set(row['effort_values'])))
-                for item in row['effort_values']:
+            for key in ('api_effort_values', 'codex_effort_values', 'codex_unsupported_effort_values',
+                        'supported_effort_values', 'unsupported_effort_values'):
+                values = row[key] or []
+                self.assertEqual(len(values), len(set(values)))
+                for item in values:
                     self.assertIsNotNone(re.fullmatch(PROFILE['effort_pattern'], item))
-        self.assertIsNone(KNOWLEDGE['models']['gpt-5-codex']['effort_values'])
-        self.assertIsNone(KNOWLEDGE['models']['gpt-5.2-2025-12-11']['effort_values'])
+        for name in ('gpt-5-codex', 'gpt-5.2-2025-12-11'):
+            self.assertIsNone(api[name]); self.assertIsNone(models[name]['codex_effort_values'])
+            self.assertEqual((models[name]['supported_effort_values'], models[name]['unsupported_effort_values']), ([], []))
+
+    def test_packaged_effort_lists_match_an_independent_evidence_derivation(self):
+        layers = KNOWLEDGE['effort_layers']
+        self.assertEqual(layers['api_reasoning_effort']['values'], ['none','minimal','low','medium','high','xhigh','max'])
+        self.assertEqual(layers['codex_client_effort']['values'], ['ultra'])
+        self.assertFalse(set(layers['codex_client_effort']['values']) & API_LEVEL_EFFORTS)
+        vocabulary = [*layers['api_reasoning_effort']['values'], *layers['codex_client_effort']['values'], 'future_effort']
+        for name, row in KNOWLEDGE['models'].items():
+            with self.subTest(model=name):
+                derived = {value: effort_evidence(row, value) for value in vocabulary}
+                self.assertEqual(row['supported_effort_values'], [v for v in vocabulary if derived[v] == 'documented'])
+                self.assertEqual(row['unsupported_effort_values'], [v for v in vocabulary if derived[v] == 'unsupported'])
+                self.assertEqual(derived['future_effort'], 'unverified')
+
+    def test_api_only_effort_lists_never_exclude_codex_client_settings(self):
+        # Reproduced 2026-10-17 false rejection: Codex advertises ultra for Astra.
+        raw = '{"model":"gpt-6-astra","model_reasoning_effort":"ultra"}'
+        for config in ({}, {'unknown_model_policy':'reject'}):
+            result = interpret_spec(raw, config=config)
+            self.assertEqual(result.diagnostic_codes, ())
+            self.assertEqual(result.description['raw_spec'], raw)
+            self.assertEqual(result.description['requested'], {'model':'gpt-6-astra','model_reasoning_effort':'ultra'})
+            self.assertEqual(result.description['capability_check']['documented_options'], ['model_reasoning_effort'])
+            self.assertFalse(result.description['capability_check']['service_verified'])
+        self.assertNotIn('ultra', KNOWLEDGE['models']['gpt-6-astra']['api_effort_values'])
+        for name in ('gpt-6.1-sol', 'gpt-6-sol'):
+            self.assertEqual(description(spec(name, model_reasoning_effort='ultra'))['capability_check']['documented_options'],
+                             ['model_reasoning_effort'])
+        # API-only evidence: ultra is neither established nor excluded for these rows.
+        for name in ('gpt-5.2', 'gpt-5.2-codex'):
+            result = interpret_spec(spec(name, model_reasoning_effort='ultra'), config={'unknown_model_policy':'reject'})
+            self.assertEqual(result.diagnostic_codes, ('codex.unverified_capabilities',))
+            self.assertEqual(result.description['requested']['model_reasoning_effort'], 'ultra')
+        # The API list still excludes API-level values; Codex documents Luna without ultra.
+        for name, value in (('gpt-6-astra','none'), ('gpt-6.1-sol','none'), ('gpt-6.1-sol','minimal'),
+                            ('gpt-6-astra','minimal'), ('gpt-6-luna','ultra')):
+            self.assert_code(spec(name, model_reasoning_effort=value), 'unsupported_effort')
+
+    def test_sol_6_1_has_an_exact_reviewed_row_and_api_scoped_default(self):
+        bare = description('gpt-6.1-sol')
+        self.assertEqual(bare['capability_check']['model_status'], 'known')
+        self.assertEqual(bare['capability_check']['identity_kind'], 'named-model')
+        self.assertEqual(bare['requested'], {'model':'gpt-6.1-sol'})
+        self.assertEqual(bare['documented_defaults']['model_reasoning_effort']['scope'], 'api-model')
+        self.assertFalse(bare['capability_check']['effective_defaults_resolved'])
+        for effort in ('low', 'medium', 'high', 'xhigh', 'max', 'ultra'):
+            self.assertEqual(description(spec('gpt-6.1-sol', model_reasoning_effort=effort))['requested']['model_reasoning_effort'], effort)
+        for lookalike in ('gpt-6.1-sol-2026', 'GPT-6.1-Sol', 'gpt-6.1'):
+            self.assertEqual(description(lookalike)['capability_check']['model_status'], 'unknown')
 
     def test_bare_and_structured_requests_have_equal_values_but_keep_raw_form(self):
         bare = description(' \r\ngpt-5.2-codex\t')
@@ -241,7 +319,7 @@ class CodexGrammarContractTests(unittest.TestCase):
 
     def test_known_unsupported_effort_is_rejected_not_clamped_or_dropped(self):
         for name, value in (('gpt-5.2-codex','none'), ('gpt-5.2-codex','max'), ('gpt-6-astra','none'),
-                            ('gpt-6-sol','ultra'), ('gpt-5.2','max')):
+                            ('gpt-6-luna','ultra'), ('gpt-5.2','max'), ('gpt-6-sol','minimal')):
             self.assert_code(spec(name, model_reasoning_effort=value), 'unsupported_effort')
         self.assertEqual(description(spec('gpt-6-sol', model_reasoning_effort='none'))['requested']['model_reasoning_effort'], 'none')
 
@@ -255,7 +333,10 @@ class CodexGrammarContractTests(unittest.TestCase):
         for name in ('gpt-5-codex', 'gpt-5.2-2025-12-11'):
             result = interpret_spec(spec(name, model_reasoning_effort='ultra'), config={})
             self.assertEqual(result.diagnostic_codes, ('codex.unverified_capabilities',))
-        self.assert_code(spec('gpt-5.2', model_reasoning_effort='ultra'), 'unsupported_effort')
+        # Astra/Sol ultra evidence is exact-identity evidence, not family evidence.
+        for name in ('gpt-6-astra-2026-10-01', 'gpt-6.1-sol-mini'):
+            result = interpret_spec(spec(name, model_reasoning_effort='ultra'), config={})
+            self.assertEqual(result.diagnostic_codes, ('codex.unknown_model', 'codex.unverified_capabilities'))
 
     def test_prefix_substring_date_suffix_and_aliases_are_not_resolved(self):
         for name in ('gpt-5.2-codex-extra', 'gpt-5.2-codex-2099-01-01', 'vendor/gpt-5.2-codex', 'gpt-5.2-CODEX'):
@@ -472,7 +553,8 @@ class CodexGrammarContractTests(unittest.TestCase):
         self.assertRegex(manifest, r'recursive-include docs .*\*\.md')
         documentation = (ROOT/'docs/PROVIDER-CODEX-GRAMMAR.md').read_text(encoding='utf-8')
         self.assertIn('17.02', documentation)
-        self.assertIn('2026-09-26', documentation)
+        self.assertIn('2026-10-17', documentation)
+        self.assertIn('client-level', documentation)
         self.assertIn('service_verified', documentation)
         self.assertIn('unknown_model_policy', documentation)
 

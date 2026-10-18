@@ -3,7 +3,10 @@
 This is the execution companion to the frozen [grammar](PROVIDER-CODEX-GRAMMAR.md)
 and [bundled implementation](PROVIDER-CODEX.md). It qualifies the actual API-v1
 `codex` plugin, version **1.0.0**, in queuetie **0.20.1**, not a synthetic replacement.
-The table revision remains `codex-capabilities-2026-09-26.1`. No model service,
+17.03 qualified table revision `codex-capabilities-2026-09-26.1`; task 34.01
+replaced it with `codex-capabilities-2026-10-17.1`, which separates Codex client
+settings such as `ultra` from API `reasoning.effort` lists. The eight documented
+examples below have the same outcomes under both revisions. No model service,
 account access, installed Codex client or current vendor capability is established
 by this offline result. `capability_check.service_verified` stays `false`.
 
@@ -156,11 +159,11 @@ Evidence destinations must be new. The runner defaults to all three modes:
 | wheel | A wheel built from a verified source distribution, installed into a fresh isolated environment with `--no-index --no-deps`, then invoked outside source without source `PYTHONPATH`. |
 
 Each mode performs **81 CLI commands**, one direct corpus probe and a positive
-host-network guard control. The probe runs all **238 SDK fixtures**, compares the
+host-network guard control. The probe runs all **250 SDK fixtures**, compares the
 five packaged provider/manifest/data files with delivered bytes, and records
-package origin and optional-SDK presence. The **223 transport-admissible cases**
-run twice through the four public conformance suites: **446 fresh worker
-attempts per mode**. Fifteen direct-only boundary guards remain explicitly mapped
+package origin and optional-SDK presence. The **235 transport-admissible cases**
+run twice through the four public conformance suites: **470 fresh worker
+attempts per mode**. (17.03 recorded 238, 223 and 446 for the 2026-09-26 corpus.) Fifteen direct-only boundary guards remain explicitly mapped
 in `tests/fixtures/provider_codex/conformance-index.json`; they are tested, not
 silently excluded. The same complete scenario is maintained in source and wrapper
 regression tests and the inherited installed-distribution acceptance test.

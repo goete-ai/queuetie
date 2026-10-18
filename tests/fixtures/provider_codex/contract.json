@@ -5,7 +5,7 @@
   "provider_api_version": 1,
   "grammar_version": 1,
   "description_schema": "queuetie.codex.model.v1",
-  "capability_revision": "codex-capabilities-2026-09-26.1",
+  "capability_revision": "codex-capabilities-2026-10-17.1",
   "raw_max_utf8_bytes": 16384,
   "json_max_depth": 16,
   "model_max_ascii_bytes": 256,

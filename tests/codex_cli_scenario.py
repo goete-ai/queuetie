@@ -309,7 +309,7 @@ def run_scenario(command, root, *, env=None, python=None, startup_directory=None
             require(set(workers)=={r['pid'] for r in receipts}, 'corpus worker audits missing')
             w.report['corpus'].append(dict(suite=suite.name,cases=data['conformance']['expected_cases'],
                 attempts=len(workers),worker_pids=workers))
-        require(len(pids)==446 and len(set(pids))==446,'incomplete corpus execution')
+        require(len(pids)==470 and len(set(pids))==470,'incomplete corpus execution')
         w.check('complete-worker-corpus');w.phase_done()
 
         w.phase='ordinary'

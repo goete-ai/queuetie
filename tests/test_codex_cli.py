@@ -58,10 +58,10 @@ class CodexCLIQualificationTests(unittest.TestCase):
 
     def test_complete_direct_and_worker_corpora_are_counted_separately(self):
         run = self.result['runs']['source']
-        self.assertEqual((run['direct_cases'], run['worker_cases'], run['worker_attempts']), (238, 223, 446))
-        self.assertEqual(len(self.observed['probes'][0]['result']['cases']), 238)
+        self.assertEqual((run['direct_cases'], run['worker_cases'], run['worker_attempts']), (250, 235, 470))
+        self.assertEqual(len(self.observed['probes'][0]['result']['cases']), 250)
         worker_pids = [pid for row in self.observed['corpus'] for pid in row['worker_pids']]
-        self.assertEqual(len(set(worker_pids)), 446)
+        self.assertEqual(len(set(worker_pids)), 470)
         for row in self.observed['commands']:
             for worker in row['codex_workers']:
                 self.assertEqual(worker['controls'], list(WORKER_CONTROLS))
@@ -263,7 +263,7 @@ class CodexCLILauncherTests(unittest.TestCase):
             self.assertTrue(result['passed'], result.get('traceback', result))
             run = result['runs']['wrapper']
             self.assertTrue(run['wrapper_reused'])
-            self.assertEqual(run['worker_attempts'], 446)
+            self.assertEqual(run['worker_attempts'], 470)
             self.assertFalse(any(run['vendor_sdk_present'].values()))
             scenario = json.loads((output / 'wrapper/scenario.json').read_text())
             self.assertTrue(scenario_passed(scenario))

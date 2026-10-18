@@ -123,9 +123,9 @@ class CodexProviderIntegrationTests(unittest.TestCase):
                         self.assertEqual(run['worker_returncode'],0)
         index = json.loads((FIXTURES/'conformance-index.json').read_text())
         self.assertEqual(Counter(ids),Counter(row['case_id'] for row in index['mapped']))
-        self.assertEqual(len(ids),223); self.assertEqual(len(pids),446)
+        self.assertEqual(len(ids),235); self.assertEqual(len(pids),470)
         self.assertTrue(all(type(pid) is int and pid!=os.getpid() for pid in pids))
-        self.assertEqual(len(set(pids)),446)
+        self.assertEqual(len(set(pids)),470)
         self.assertFalse(self.store.directory.exists())
 
     def test_invalid_spec_and_configuration_keep_distinct_worker_outcomes(self):
@@ -259,5 +259,5 @@ class CodexProviderIntegrationTests(unittest.TestCase):
                           '--no-entry-points','--trust-store',self.store.directory,
                           'check','codex','--suite',SUITES[0],'--timeout','300')
         self.assertTrue(result['data']['conformance']['passed'])
-        self.assertEqual(result['data']['conformance']['executed_attempts'],112)
+        self.assertEqual(result['data']['conformance']['executed_attempts'],118)
         self.assertFalse(self.store.directory.exists())

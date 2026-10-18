@@ -25,6 +25,7 @@ MODEL = re.compile(PROFILE['model_pattern'], re.ASCII)
 EFFORT = re.compile(PROFILE['effort_pattern'], re.ASCII)
 JSON_NUMBER = re.compile(r'-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?', re.ASCII)
 JSON_SCALARS = frozenset({'null', 'true', 'false', 'NaN', 'Infinity', '-Infinity'})
+API_LEVEL_EFFORTS = frozenset(KNOWLEDGE['effort_layers']['api_reasoning_effort']['values'])
 
 
 class ContractViolation(ValueError):
@@ -121,6 +122,22 @@ def _decode(raw: str) -> tuple[str, dict[str, Any]]:
     return 'object', request
 
 
+def effort_evidence(row: Mapping[str, Any], effort: str) -> str:
+    """Classify one effort from the separate evidence layers, not derived lists.
+
+    Codex-advertised support wins. A documented Codex incompatibility rejects.
+    An exhaustive API list speaks only for API-level reasoning.effort values, so
+    it can neither establish nor exclude a client-level setting such as ultra.
+    """
+    if row['codex_effort_values'] is not None and effort in row['codex_effort_values']:
+        return 'documented'
+    if effort in row['codex_unsupported_effort_values']:
+        return 'unsupported'
+    if row['api_effort_values'] is not None and effort in API_LEVEL_EFFORTS:
+        return 'documented' if effort in row['api_effort_values'] else 'unsupported'
+    return 'unverified'
+
+
 def interpret_spec(raw_spec: object, *, config: object) -> Interpretation:
     """Classify one request using grammar v1 and the bounded reviewed table.
 
@@ -155,10 +172,12 @@ def interpret_spec(raw_spec: object, *, config: object) -> Interpretation:
         raise ContractViolation('unknown_model')
     present = [key for key in OPTION_ORDER if key in request]
     documented: list[str] = []
-    if 'model_reasoning_effort' in present and row is not None and row['effort_values'] is not None:
-        if request['model_reasoning_effort'] not in row['effort_values']:
+    if 'model_reasoning_effort' in present and row is not None:
+        evidence = effort_evidence(row, request['model_reasoning_effort'])
+        if evidence == 'unsupported':
             raise ContractViolation('unsupported_effort')
-        documented.append('model_reasoning_effort')
+        if evidence == 'documented':
+            documented.append('model_reasoning_effort')
     # No exhaustive per-model summary/verbosity matrix was established at this
     # revision. Neither generic config syntax nor missing facts imply support.
     unverified = [key for key in present if key not in documented]

@@ -132,7 +132,7 @@ class CodexProviderTests(unittest.TestCase):
         with self.assertRaises(TypeError): codex._KNOWLEDGE['new'] = {}
         row = codex._KNOWLEDGE['gpt-5.2']
         with self.assertRaises(TypeError): row['documented_defaults']['model_reasoning_effort']['value'] = 'bad'
-        with self.assertRaises(TypeError): row['effort_values'][0] = 'bad'
+        with self.assertRaises(TypeError): row['supported_effort_values'][0] = 'bad'
 
     def test_result_mutation_never_poisons_subsequent_results(self):
         raw = spec('gpt-5.2', model_reasoning_effort='high')
@@ -219,6 +219,60 @@ class CodexProviderTests(unittest.TestCase):
             self.assert_code(spec(model_reasoning_effort='none',model_verbosity='low'),
                              'unsupported_effort', {'unknown_model_policy':policy})
 
+    def test_codex_client_ultra_is_not_rejected_by_api_only_effort_lists(self):
+        # 34.01 regression: Astra/ultra was rejected because the API list stops at max.
+        raw = '{"model":"gpt-6-astra","model_reasoning_effort":"ultra"}'
+        for policy in ('warn', 'reject'):
+            result = self.parse(raw, {'unknown_model_policy':policy})
+            self.assertEqual(result.diagnostics, ())
+            self.assertEqual(result.description['raw_spec'], raw)
+            self.assertEqual(result.description['requested'], {'model':'gpt-6-astra','model_reasoning_effort':'ultra'})
+            check = result.description['capability_check']
+            self.assertEqual((check['revision'], check['documented_options']),
+                             ('codex-capabilities-2026-10-17.1', ['model_reasoning_effort']))
+            self.assertFalse(check['service_verified']); self.assertFalse(check['effective_defaults_resolved'])
+        row = codex._KNOWLEDGE['gpt-6-astra']
+        self.assertNotIn('ultra', row['api_effort_values'])
+        self.assertIn('ultra', row['codex_effort_values'])
+        for model in ('gpt-6.1-sol', 'gpt-6-sol'):
+            self.assertEqual(self.parse(spec(model, model_reasoning_effort='ultra')).diagnostics, ())
+        for model in ('gpt-5.2', 'gpt-5.2-codex'):
+            result = self.parse(spec(model, model_reasoning_effort='ultra'))
+            self.assertEqual([d.code for d in result.diagnostics], ['codex.unverified_capabilities'])
+            self.assertEqual(result.description['requested']['model_reasoning_effort'], 'ultra')
+
+    def test_documented_incompatibilities_and_existing_requests_keep_their_outcomes(self):
+        for model, effort in (('gpt-6-astra','none'), ('gpt-6-astra','minimal'), ('gpt-6.1-sol','none'),
+                              ('gpt-6.1-sol','minimal'), ('gpt-6-luna','ultra'), ('gpt-5.2-codex','none'),
+                              ('gpt-5.2-codex','max'), ('gpt-5.2','max')):
+            for policy in ('warn', 'reject'):
+                self.assert_code(spec(model, model_reasoning_effort=effort), 'unsupported_effort',
+                                 {'unknown_model_policy':policy})
+        for model, effort in (('gpt-6-astra','xhigh'), ('gpt-6-astra','max'), ('gpt-6.1-sol','xhigh'),
+                              ('gpt-6.1-sol','max'), ('gpt-5.2-codex','xhigh'), ('gpt-6-sol','none')):
+            raw = spec(model, model_reasoning_effort=effort)
+            result = self.parse(raw)
+            self.assertEqual(result.diagnostics, ())
+            self.assertEqual(result.description['raw_spec'], raw)
+            self.assertEqual(result.description['capability_check']['documented_options'], ['model_reasoning_effort'])
+
+    def test_sol_6_1_description_is_exact_and_api_default_is_only_an_annotation(self):
+        result = self.parse(spec('gpt-6.1-sol', model_reasoning_effort='high'))
+        self.assertEqual(result.description['capability_check']['identity_kind'], 'named-model')
+        self.assertEqual(result.description['requested'], {'model':'gpt-6.1-sol','model_reasoning_effort':'high'})
+        self.assertEqual(result.description['documented_defaults'], {'model_reasoning_effort':
+                         {'value':'medium','scope':'api-model','source':'api-gpt-6.1-sol'}})
+        self.assertFalse(result.description['capability_check']['effective_defaults_resolved'])
+
+    def test_contradictory_effort_evidence_fails_closed_as_a_plugin_defect(self):
+        table = json.loads((FIXTURES/'capabilities.json').read_bytes())
+        table['models']['gpt-6-astra']['unsupported_effort_values'].append('ultra')
+        raw = json.dumps(table, indent=2, ensure_ascii=True).encode() + b'\n'
+        with patch.object(codex, 'CAPABILITY_SHA256', hashlib.sha256(raw).hexdigest()), \
+             patch.object(codex.__spec__.loader, 'get_data', return_value=raw):
+            with self.assertRaisesRegex(RuntimeError, 'contradictory'):
+                codex._load_capabilities()
+
     def test_unknown_option_duplicate_and_unicode_edges(self):
         self.assert_code('{"model":"m","mo\\u0064el":"m"}', 'duplicate_option')
         self.assert_code('{"model":"m","x":{"a":1,"a":2}}', 'duplicate_option')
@@ -298,4 +352,4 @@ class CodexProviderTests(unittest.TestCase):
                 if not original['accepted']:
                     codes = [case['expect']['reason'], *codes]
                 self.assertEqual([d['code'] for d in case['expect']['diagnostics']], codes)
-        self.assertEqual(count, 223)
+        self.assertEqual(count, 235)

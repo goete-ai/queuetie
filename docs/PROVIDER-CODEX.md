@@ -68,20 +68,26 @@ Unexpected implementation or package-data errors remain plugin failures.
 ## Captured, bounded package data
 
 `codex_data/capabilities.json`, `description-schema.json` and `sources.json` are
-byte-identical copies of the frozen 17.01 records. `codex.provider.json` declares
+byte-identical copies of the reviewed fixture records (17.01, refreshed by 34.01). `codex.provider.json` declares
 all three as artifact dependencies, so authorization, provenance and final
 publication/reuse checks include their identities. All are included in both
 sdist and wheel packaging. They are not discovered as independent providers.
 
-The implementation pins capability revision `codex-capabilities-2026-09-26.1`
-and its complete SHA-256 digest. The table is limited to 65,536 bytes, loaded
+The implementation pins capability revision `codex-capabilities-2026-10-17.1`
+(table schema 2) and its complete SHA-256 digest. Each row separates API
+`reasoning.effort` evidence, Codex client evidence and documented Codex
+incompatibilities; the plugin applies the row's derived supported/unsupported
+lists, so an API-only list never rejects a client-level setting such as `ultra`
+(see the [grammar contract](PROVIDER-CODEX-GRAMMAR.md#codex-client-settings-versus-api-reasoning-effort)).
+Load also rejects a table whose derived lists overlap. The table is limited to 65,536 bytes, loaded
 once per worker and deeply frozen. Data comes through the module loader: inside
 authorized workers it is the captured byte map, not a fresh original-path read.
 Missing, omitted, corrupt or changed data fails closed. No fallback to an
 undeclared filesystem resource, client installation or network exists.
 
 An intentional capability update requires a new reviewed table/source record,
-revision/digest update and reviewed fixtures. The source review is dated,
+revision/digest update and reviewed fixtures. Task 34.01 is the first such
+update. The source review is dated,
 not live service validation; this implementation does not refresh its claims.
 
 ## Offline and test boundaries
@@ -99,7 +105,7 @@ Run the direct and real-worker suites from a source checkout:
 python3 -B scripts/test.py --pattern 'test_codex_provider*.py'
 ```
 
-All 238 frozen fixtures run against the actual SDK implementation. The 223
+All 250 fixtures run against the actual SDK implementation. The 235
 cases admitted by the native request/configuration transport also run twice
 through public conformance in fresh workers; 15 direct-only boundary guards
 are explicitly mapped, not silently omitted. Repeated results include exact
