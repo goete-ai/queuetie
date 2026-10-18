@@ -3753,3 +3753,30 @@ Baseline failures outside this task (identical on unchanged HEAD under both temp
 Not run: Linux (portable by design; helper is identity without host aliases, policy tested with simulated ownership), 07.01 platform rows, full suite, test_distribution and the post-fix checkpoint (35.03).
 <!-- /task-completion: 35.02 cycle=7817a81ae84c42c0868383d44686ae22 f7555613628eeae8a6d273aa6382f816a5f83dfc5f5a0e2707882618d947cee9 -->
 
+<a id="todo-35-04"></a>
+## 35.04 — Separate release-matrix freshness from checker regression tests
+
+### Completion recorded 2026-10-18T02:25:54+00:00
+
+Canonical task: [35.04](TASKS.md#todo-35-04). Recorded at HEAD `defa9643d568c3c1fc3cd4709410ff6e3336350b`.
+
+<!-- task-completion: 35.04 cycle=7f5033d52688403da38382ee2e34a4ff 15692c421645d27dd9c974e8381b5e3a6117b02210c53f9ff08494ea1649d2e8 -->
+Release-matrix checker regressions no longer depend on the retained matrix being fresh; freshness stays an explicit release audit.
+
+Cause: every checker regression mutated the retained docs/model-release-matrix.json. Once inputs changed it was stale, so audit() failed at source_identity first: 6 failures and 3 errors, and several negative cases passed only because staleness raised before the targeted invariant.
+
+Changes:
+- scripts/check_model_release_matrix.py: a stale audit names every stale section and the changed/added/removed files or rows (bounded to 8 per list, "+N more"), with a refresh hint; the existing message prefix is kept. New --refresh-candidate PATH writes a freshly derived plan (planned checks only, empty execution_evidence) to a new file; it refuses existing files, the retained matrix path and combination with an audit. It never replaces the retained matrix or any report.
+- tests/test_model_release_matrix.py: checker regressions mutate a plan derived fresh from the checkout. Each must fail on exactly the targeted section and name the drifted item (requirements, checks, schema_version, source_identity + provider_knowledge for provider code/resources, execution_inputs + provider_knowledge for corpus configuration, execution_inputs + checks for check source, execution_inputs for indirect helpers). Coverage/ownership tests use the current obligations. The retained matrix is asserted only for its own historical content and through the explicit release audit, which must be valid or an isolated stale diagnostic.
+- New tests: deliberately stale baseline gives an isolated diagnostic; added/removed/bounded drift lists; refresh candidate is plan-only and never overwrites; command-line audit of a stale matrix names the drift with exit 2 and no execution. The sdist test audits the delivered tree against a fresh candidate and accepts its retained matrix as valid or isolated-stale.
+- Docs: RELEASING.md documents the 23.04 refresh (after final inputs settle: audit, --refresh-candidate, diff/review, replace in a reviewed change, re-audit). MODEL-RELEASE-MATRIX.md, TESTING-PLAN.md, CHANGELOG. The retained matrix itself is unchanged.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5, default TMPDIR):
+- Before: PYTHONPATH=src:tests:scripts python -B -m unittest -v test_model_release_matrix: 31 tests, FAILED (failures=6, errors=3), 186s, all at the stale source_identity.
+- After: same module, 35 tests; 34 passed and one failed on my own wrong provider-name expectation in test_provider_code_and_resources_are_pinned_even_without_version_bump (110s). After fixing only that test's expectation it passes alone (16s). The full module was not rerun after that test-only fix.
+- Real release audit before refresh: python3 -B scripts/check_model_release_matrix.py exited 2, naming stale source_identity, execution_inputs, checks and provider_knowledge with file/row lists. --refresh-candidate into a temp directory exited 0 (matrix-candidate-not-execution); auditing that candidate gave matrix_valid true, mapped_checks_executed 0, release_qualified false. Retained matrix bytes unchanged.
+- test_docs link resolution OK; ./queuetie check --generated ok.
+
+Not done: the actual retained-matrix refresh (23.04 after final inputs); the full-regression checkpoint (35.03). Provider corpora were not rerun; this task changes only matrix bookkeeping.
+<!-- /task-completion: 35.04 cycle=7f5033d52688403da38382ee2e34a4ff 15692c421645d27dd9c974e8381b5e3a6117b02210c53f9ff08494ea1649d2e8 -->
+

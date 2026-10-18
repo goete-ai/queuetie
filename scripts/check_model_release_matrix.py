@@ -414,14 +414,57 @@ def build_matrix(root=ROOT):
             'limitations': LIMITATIONS}
 
 
+DRIFT_LIMIT = 8
+REFRESH_HINT = ('refresh deliberately with --refresh-candidate and review it '
+                '(docs/MODEL-RELEASE-MATRIX.md); never to bless unexecuted results')
+
+
+def _rows(value, key):
+    if type(value) is not list or any(type(row) is not dict or type(row.get(key)) is not str for row in value):
+        return None
+    return {row[key]: canonical(row) for row in value}
+
+
+def _changes(retained, current, label):
+    """Bounded added/removed/changed names between two keyed row maps."""
+    if retained is None or current is None:
+        return [f'{label}: malformed']
+    names = [('changed', sorted(n for n in set(retained) & set(current) if retained[n] != current[n])),
+             ('added', sorted(set(current) - set(retained))),
+             ('removed', sorted(set(retained) - set(current)))]
+    result = []
+    for kind, items in names:
+        if items:
+            shown = ', '.join(items[:DRIFT_LIMIT]) + (f' (+{len(items) - DRIFT_LIMIT} more)' if len(items) > DRIFT_LIMIT else '')
+            result.append(f'{label} {kind}: {shown}')
+    return result or [f'{label}: metadata differs']
+
+
+def drift(key, retained, current):
+    """Name what differs in one section so a stale baseline is diagnosable in isolation."""
+    if key in ('source_identity', 'execution_inputs') and type(retained) is dict:
+        return _changes(_rows(retained.get('files'), 'path'), _rows(current['files'], 'path'), 'files')
+    if key == 'plan_file':
+        return ['file changed: ' + current['path']]
+    if key in ('requirements', 'checks'):
+        return _changes(_rows(retained, 'id'), _rows(current, 'id'), key)
+    if key == 'prerequisites':
+        return _changes(_rows(retained, 'gate'), _rows(current, 'gate'), 'gates')
+    if key == 'provider_knowledge' and type(retained) is dict:
+        return _changes(_rows(retained.get('providers'), 'provider'), _rows(current['providers'], 'provider'), 'providers')
+    return ['value differs']
+
+
 def audit(matrix, root=ROOT):
     require(type(matrix) is dict, 'matrix must be an object')
     require(matrix.get('kind') == 'release-acceptance-plan' and matrix.get('execution_evidence') == [],
             'matrix is a plan, not passing execution evidence')
     expected = build_matrix(root)
     require(set(matrix) == set(expected), 'unexpected or missing matrix fields; passing claims are not accepted')
-    for key in expected:
-        require(canonical(matrix[key]) == canonical(expected[key]), f'stale, missing or unsupported matrix {key}')
+    stale = [key for key in expected if canonical(matrix[key]) != canonical(expected[key])]
+    if stale:
+        details = ' | '.join(key + ': ' + '; '.join(drift(key, matrix[key], expected[key])) for key in stale)
+        raise ValueError(f"stale, missing or unsupported matrix {', '.join(stale)} -- {details} -- {REFRESH_HINT}")
     return {'schema_version': 1, 'kind': 'matrix-audit-not-execution', 'matrix_valid': True,
             'matrix_sha256': digest(canonical(matrix).encode('ascii')),
             'requirements': len(matrix['requirements']), 'checks': len(matrix['checks']),
@@ -432,14 +475,42 @@ def audit(matrix, root=ROOT):
             'mapped_checks_executed': 0, 'release_qualified': False, 'live_service_verified': False}
 
 
+def refresh_candidate(root, output):
+    """Write a reviewable candidate; the plan derivation never contains outcomes.
+
+    The retained matrix and every existing file are left untouched: the caller
+    reviews the candidate and replaces docs/model-release-matrix.json in an
+    ordinary reviewed change (task 23.04, after the final inputs settle).
+    """
+    output = Path(output).absolute()
+    require(not output.exists() and not output.is_symlink(), 'candidate already exists')
+    require(output.resolve() != (root / MATRIX).resolve(), 'candidate cannot replace the retained matrix')
+    require(output.parent.is_dir(), 'candidate parent must exist')
+    candidate = build_matrix(root)
+    require(candidate['execution_evidence'] == [] and all(row['execution'] == 'planned' for row in candidate['checks']),
+            'a candidate plan cannot contain execution outcomes')
+    with output.open('x', encoding='utf-8') as stream:
+        stream.write(json.dumps(candidate, indent=2, ensure_ascii=True) + '\n')
+    print(json.dumps({'kind': 'matrix-candidate-not-execution', 'candidate': str(output),
+                      'matrix_sha256': digest(canonical(candidate).encode('ascii')),
+                      'mapped_checks_executed': 0, 'release_qualified': False}, sort_keys=True))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--root', type=Path, default=ROOT, help='source tree to audit, never modified')
     parser.add_argument('--matrix', type=Path, help='explicit matrix file; defaults to docs/model-release-matrix.json under root')
     parser.add_argument('--json-report', type=Path, help='new report outside the audited source tree')
+    parser.add_argument('--refresh-candidate', type=Path,
+                        help='write a freshly derived plan to this new file for review; audits nothing, '
+                             'executes nothing and never replaces the retained matrix or a report')
     args = parser.parse_args(argv)
     root = args.root.resolve()
     try:
+        if args.refresh_candidate:
+            require(not (args.matrix or args.json_report), '--refresh-candidate cannot be combined with an audit')
+            return refresh_candidate(root, args.refresh_candidate)
         if args.json_report:
             output = args.json_report.absolute()
             require(not output.exists() and not output.is_symlink(), 'report already exists')

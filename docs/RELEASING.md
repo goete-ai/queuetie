@@ -49,6 +49,27 @@ Focused output records its pattern and is not accepted as a complete platform ro
 Empty discovery fails. Ordinary unittest skips/expected failures are recorded;
 release verification treats them as incomplete, never silently as a full pass.
 
+### Refresh the model release matrix (23.04)
+
+The retained [release matrix](MODEL-RELEASE-MATRIX.md) pins source, helpers,
+fixtures and requirements; it normally goes stale between releases. Ordinary
+development does not refresh it. After the final release inputs have settled
+(version, changelog, manifests and code), 23.04 runs the explicit audit, then
+writes and reviews a fresh candidate:
+
+```bash
+python3 -B scripts/check_model_release_matrix.py            # names every stale section/file
+python3 -B scripts/check_model_release_matrix.py --refresh-candidate /tmp/qt-matrix-candidate.json
+diff docs/model-release-matrix.json /tmp/qt-matrix-candidate.json
+```
+
+Review that every difference is an intended release input, replace
+`docs/model-release-matrix.json` with the candidate in an ordinary reviewed
+change, and rerun the audit until it is valid. The candidate contains only planned
+checks with empty `execution_evidence`; refreshing it never records execution,
+never edits existing reports and does not replace genuine run evidence. If inputs
+change afterwards, the audit fails again and the refresh is repeated.
+
 ## Build the complete source ZIP
 
 ```bash

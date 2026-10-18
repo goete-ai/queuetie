@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 35.04 — Release-matrix freshness separated from checker regressions
+
+* `test_model_release_matrix.py` regressions mutate a plan freshly derived from
+  the checkout, so each control reaches its intended invariant and asserts the
+  specific stale section, even when the retained matrix is stale. Previously six
+  failures and three errors stopped at the stale `source_identity`, and several
+  negative cases passed only because staleness raised first.
+* The explicit release audit names every stale section with changed, added or
+  removed files/rows (bounded) and how to refresh.
+* `--refresh-candidate PATH` writes a reviewable planned-only candidate to a new
+  file; it never replaces the retained matrix or a report. `docs/RELEASING.md`
+  documents the 23.04 refresh after final inputs settle. The retained matrix is
+  unchanged.
+
 ## Task 35.02 — Portable temporary paths on macOS
 
 * User configuration, the trust store and directory policies follow only

@@ -3426,7 +3426,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-35-04"></a>
 
-- [ ] **35.04 — Separate release-matrix freshness from checker regression tests**
+- [x] **35.04 — Separate release-matrix freshness from checker regression tests**
 
 <!-- task: {"requires": [], "after": [], "priority": 85, "unit": null, "labels": ["qualification", "release", "testing"], "aliases": ["release-matrix-test-isolation"]} -->
 

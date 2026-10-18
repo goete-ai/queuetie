@@ -75,6 +75,11 @@ the macOS-injected `__CF_USER_TEXT_ENCODING` variable, which had caused the
 `workflow_demo` `import_failed` failures on every macOS run. Do not delete failing cases, disable
 trust boundaries or mark broad acceptance passed based on these workarounds.
 
+Task 35.04 separates the two concerns: release-matrix checker regressions use a
+plan freshly derived from the checkout, while the stale/missing-input comparison
+with the retained matrix stays an explicit release audit with an isolated
+diagnostic and a reviewed 23.04 refresh step.
+
 Task [33.01](../TASKS.md#todo-33-01) separately owns native machine-readable test
 guidance. Prompt-level focused/no-tests decisions already work without that
 feature. The existing [release matrix task](../TASKS.md#todo-23-04) and

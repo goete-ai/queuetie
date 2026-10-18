@@ -26,12 +26,23 @@ the source. Existing files and source-directory symlink aliases are refused.
 `--root` supports a relocated source tree and unrelated caller working directory.
 The checker emits JSON errors on stderr with exit 2; success is exit 0 on stdout.
 
+The first command is the **explicit release audit** of the retained matrix against
+the current checkout. Between releases it is expected to report a stale matrix;
+its error names every stale section and the changed, added or removed files or
+rows, so a stale baseline is diagnosable in isolation. Refresh is a deliberate
+[23.04 release step](RELEASING.md#refresh-the-model-release-matrix-2304):
+`--refresh-candidate PATH` writes a newly derived plan to a new file for review
+and replaces nothing.
+
 The second command executes the matrix's actual regressions: omission, duplicate,
 wrong-owner, changed-command, empty-test, stale-byte/configuration/knowledge,
 reopened-prerequisite, inconsistent-journal and dishonest-evidence controls, plus a real local sdist build/fresh-extraction
 audit proving the matrix and its checker are distributed together. Its
 passing result is evidence for the **matrix auditor**, not for the mapped product
-or platform checks. Assertions run against disposable copies when they deliberately
+or platform checks. These regressions derive a fresh plan from the checkout and
+mutate that, so each control reaches its intended invariant and reports the
+specific stale section even when the retained matrix is stale; they never
+substitute for the release audit above. Assertions run against disposable copies when they deliberately
 change source or ledger data; the real tracker is never changed.
 
 Use a clean local virtual environment and the preprovisioned build backend in
