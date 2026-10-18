@@ -23,7 +23,7 @@ import tempfile
 import traceback
 import unittest
 
-from release_support import digest, manifest, save_json
+from release_support import digest, manifest, outside_source, save_json
 from test import run_suite
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,6 +57,15 @@ HARNESS_MODULES = ('test_model_integration_gate',)
 MODULES = tuple(dict.fromkeys(name for group in (*MEMBERS.values(), HARNESS_MODULES)
                              for name in group))
 FAILURE_COUNTS = ('failures', 'errors', 'skipped', 'expected_failures', 'unexpected_successes')
+SCOPE = 'G22.1'
+# Active qualification scopes, separated by os.pathsep. The suite includes this
+# harness's own tests, so a nested qualify() must never silently start it again.
+SCOPE_VARIABLE = 'QUEUETIE_QUALIFICATION_SCOPES'
+
+
+def active_scopes(environ=None):
+    value = (os.environ if environ is None else environ).get(SCOPE_VARIABLE, '')
+    return [scope for scope in value.split(os.pathsep) if scope]
 
 
 def source_identity(files):
@@ -149,6 +158,7 @@ def qualification_environment(output):
             'GIT_CONFIG_GLOBAL': os.devnull, 'QUEUETIE_PYTHON': sys.executable,
             'PYTHONPATH': str(ROOT / 'src') + os.pathsep + str(ROOT / 'tests'),
             'QUEUETIE_PACKAGING_EVIDENCE': str(output / 'packaging.json'),
+            SCOPE_VARIABLE: os.pathsep.join(dict.fromkeys([*active_scopes(saved), SCOPE])),
         }
         os.environ.clear()
         os.environ.update(env)
@@ -215,9 +225,10 @@ def generated_check(output, env):
 
 
 def qualify(output):
-    output = Path(output).resolve()
-    if output == ROOT or ROOT in output.parents:
-        raise ValueError('evidence must be outside the source tree')
+    if SCOPE in active_scopes():
+        raise RuntimeError(SCOPE + ' qualification is already running in this environment; '
+                           'refusing to start a nested run of the same scope')
+    output = outside_source(ROOT, output)
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
     report = dict(schema_version=1, task='G22.1', passed=False, complete=False,
                   status='running', modules=list(MODULES),

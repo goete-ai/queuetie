@@ -3684,3 +3684,34 @@ Unrelated baseline failures (identical on unchanged HEAD; not resolved here):
 Not run: full suite, full test_distribution, platform/release matrices, live model calls.
 <!-- /task-completion: 34.01 cycle=8d0e02f7094b4bc4af7e9a5d1fcaf024 5f2c86c630f6c9ff852f81b8870c6424156eba71bd0c21bc4f1dba2c7af1cc9a -->
 
+<a id="todo-35-01"></a>
+## 35.01 — Prevent recursive qualification in path-admission tests
+
+### Completion recorded 2026-10-18T01:35:00+00:00
+
+Canonical task: [35.01](TASKS.md#todo-35-01). Recorded at HEAD `72f5f1fdf543e7b0b9065bcb648adb8a78887c38`.
+
+<!-- task-completion: 35.01 cycle=630680ebcd5b4b00afcb9e63188808e6 c347ce8aec776ff0f900832a485460f8f929bdd8a9c9cc9be4a34a12f4c37d87 -->
+Qualification admission compares canonical paths and cannot recursively start the same qualification scope.
+
+Changes:
+- scripts/release_support.py: new outside_source(root, output) resolves both source and output before containment checks and returns the canonical output.
+- scripts/check_model_integration.py and scripts/verify_five_provider_lifecycle.py use it. Previously each resolved the output but compared it with an unresolved ROOT, so macOS /var vs /private/var outputs under the source passed admission.
+- check_model_integration.py: qualification_environment records the active scope (QUEUETIE_QUALIFICATION_SCOPES, os.pathsep-separated, enclosing scopes retained); qualify refuses a nested G22.1 start with RuntimeError before any work.
+- tests/test_model_integration_gate.py: admission tests replace discovery/execution (and, for refusals, snapshot/startup/environment) with BaseException sentinels; refusal cases cover existing output, source root, descendants, symlink aliases, an aliased ROOT spelling and the unresolved default temporary path, with inputs preserved; a bypassed-admission test runs the admission test with the check disabled and observes a bounded failure with no discovery/execution; a reentry test covers the scope marker. Tests clear the marker explicitly for themselves.
+- tests/test_five_provider_qualification.py: aliased and unresolved temporary ROOT spellings are refused before snapshot or work allocation.
+- Reviewed the other qualification entrypoints (build_bundle, run_qualification, verify_* scripts, check_provider_corpora, test.py, check_model_release_matrix): they already resolve both sides or compare against a resolved module root; unchanged.
+- Docs: MODEL-INTEGRATION-ACCEPTANCE.md admission/reentry note; TESTING-PLAN.md forward guidance updated (historical findings kept); CHANGELOG.
+
+Reproduction (sentinel stages only; the real suite was never launched): macOS-26.6.2-arm64, CPython 3.14.5; tempfile.gettempdir() = /var/folders/v6/2fhkww7s3wn997y2kvj6p7n80000gn/T, realpath /private/var/folders/v6/2fhkww7s3wn997y2kvj6p7n80000gn/T. Before the fix, in both runners, source/evidence and source/a/b reached the snapshot stage and created evidence inside the source; the source root and a symlink alias passed admission and were stopped only by FileExistsError. After the fix all 8 destinations were refused with "evidence must be outside the source tree" and nothing was created.
+
+Checks:
+- PYTHONPATH=src:tests:scripts python -B -m unittest -v test_model_integration_gate test_five_provider_qualification (default unresolved TMPDIR): 31 tests OK in 0.31s.
+- The new five-provider alias case against the old runner/helper code: FAILED (failures=2, errors=5) in 0.013s, snapshot sentinel reached, no work allocated; passes with the fix.
+- test_docs: 2 tests OK (22s), including local link resolution. ./queuetie check --generated: ok.
+
+Not run: the real G22.1 qualification, full suite and the broad post-fix checkpoint (assigned to 35.03 by docs/TESTING-PLAN.md), so the scope marker has not been exercised inside a real G22.1 run.
+
+Unrelated baseline failures (also present on unchanged HEAD; outside this task): macOS temporary-path failures in Codex integration/CLI modules without a canonical TMPDIR (35.02); workflow_demo import_failed in test_model_cli_workflow_integration and the full test_distribution test.
+<!-- /task-completion: 35.01 cycle=630680ebcd5b4b00afcb9e63188808e6 c347ce8aec776ff0f900832a485460f8f929bdd8a9c9cc9be4a34a12f4c37d87 -->
+

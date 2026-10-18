@@ -3372,7 +3372,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-35-01"></a>
 
-- [ ] **35.01 — Prevent recursive qualification in path-admission tests**
+- [x] **35.01 — Prevent recursive qualification in path-admission tests**
 
 <!-- task: {"requires": [], "after": [], "priority": 70, "unit": null, "labels": ["bug", "qualification", "testing"], "aliases": ["recursive-qualification"]} -->
 

@@ -6,6 +6,7 @@ real packaging, corpus, lifecycle, bounded-work and documentation test owners.
 from __future__ import annotations
 
 from copy import deepcopy
+import io
 import json
 import os
 from pathlib import Path
@@ -126,10 +127,16 @@ class ModelIntegrationAccountingTests(unittest.TestCase):
                 gate.load_scope()
 
 
+class UnexpectedQualificationStage(BaseException):
+    """Raised by sentinels; BaseException so no runner handler can absorb it."""
+
+
 class ModelIntegrationAdmissionTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='qt G22.1 reporter ')
         self.addCleanup(self.temporary.cleanup)
+        # Deliberately unresolved: on macOS this is the default /var/... spelling
+        # of a /private/var/... directory, which admission must still recognize.
         self.base = Path(self.temporary.name)
         self.root = self.base / 'source'
         self.root.mkdir()
@@ -138,21 +145,79 @@ class ModelIntegrationAdmissionTests(unittest.TestCase):
         self.root_patch = patch.object(gate, 'ROOT', self.root)
         self.root_patch.start()
         self.addCleanup(self.root_patch.stop)
+        # These tests drive qualify() themselves, also when the real G22.1 gate
+        # runs this module; clear its reentry marker explicitly for them only.
+        # Discovery and execution are sentinels: reaching either fails at once
+        # instead of starting the real suite, which contains this module.
+        self.reached = []
+        for patcher in (patch.dict(os.environ), patch.object(gate, 'load_scope', self.sentinel('discovery')),
+                        patch.object(gate, 'run_suite', self.sentinel('execution'))):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        os.environ.pop(gate.SCOPE_VARIABLE, None)
+
+    def sentinel(self, stage):
+        def reached(*args, **kwargs):
+            self.reached.append(stage)
+            raise UnexpectedQualificationStage(stage + ' reached by an admission test')
+        return reached
+
+    def refuse_before_work(self, destination, error, message):
+        """Admission must refuse before snapshot, startup, discovery or execution."""
+        with patch.object(gate, 'manifest', self.sentinel('snapshot')), \
+                patch.object(gate, 'startup_check', self.sentinel('startup')), \
+                patch.object(gate, 'qualification_environment', self.sentinel('environment')):
+            with self.assertRaisesRegex(error, message):
+                gate.qualify(destination)
+        self.assertEqual(self.reached, [])
 
     def test_existing_output_and_source_aliases_are_rejected_without_writes(self):
         self.output.mkdir()
         old = self.output / 'report.json'
         old.write_bytes(b'earlier evidence\n')
-        with self.assertRaises(FileExistsError):
-            gate.qualify(self.output)
+        self.refuse_before_work(self.output, FileExistsError, 'exists')
         self.assertEqual(old.read_bytes(), b'earlier evidence\n')
         alias = self.base / 'alias'
         alias.symlink_to(self.root, target_is_directory=True)
-        for destination in (self.root, self.root / 'evidence', alias / 'evidence'):
+        resolved = self.root.resolve()
+        before = sorted(path.relative_to(self.base) for path in self.base.rglob('*'))
+        for destination in (self.root, self.root / 'evidence', self.root / 'nested/evidence',
+                            alias, alias / 'evidence', resolved / 'evidence'):
             with self.subTest(destination=destination):
-                with self.assertRaisesRegex(ValueError, 'outside the source tree'):
-                    gate.qualify(destination)
-        self.assertFalse((self.root / 'evidence').exists())
+                self.refuse_before_work(destination, ValueError, 'outside the source tree')
+        # The source itself reached through an alias, with a canonical output.
+        with patch.object(gate, 'ROOT', alias):
+            self.refuse_before_work(resolved / 'evidence', ValueError, 'outside the source tree')
+        self.assertEqual(sorted(path.relative_to(self.base) for path in self.base.rglob('*')), before)
+        self.assertEqual((self.root / 'README.md').read_text(), 'Synthetic reporter fixture.\n')
+
+    def test_bypassed_admission_is_a_bounded_failure_without_nested_qualification(self):
+        # A broken admission check must fail the admission test promptly. Run the
+        # admission test itself with admission disabled and observe the outcome.
+        broken = patch.object(gate, 'outside_source', lambda root, output: Path(output).resolve())
+        case = type(self)('test_existing_output_and_source_aliases_are_rejected_without_writes')
+        stream = io.StringIO()
+        with broken:
+            result = unittest.TextTestRunner(stream=stream, verbosity=0).run(unittest.TestSuite([case]))
+        self.assertFalse(result.wasSuccessful(), stream.getvalue())
+        self.assertEqual(result.testsRun, 1)
+        self.assertIn('reached by an admission test', stream.getvalue())
+        # The first stage after admission stopped each attempt; nothing went on
+        # to discover or execute the real suite.
+        self.assertIn('snapshot', case.reached)
+        self.assertFalse({'discovery', 'execution'} & set(case.reached))
+
+    def test_same_scope_reentry_is_refused_before_any_work(self):
+        self.assertNotIn(gate.SCOPE, gate.active_scopes())
+        with patch.object(gate, 'manifest', self.sentinel('snapshot')):
+            with gate.qualification_environment(self.output) as env:
+                self.assertIn(gate.SCOPE, gate.active_scopes(env))
+                self.refuse_before_work(self.base / 'nested evidence', RuntimeError, 'already running')
+            self.assertFalse((self.base / 'nested evidence').exists())
+        # Other enclosing scopes are retained, not replaced, by the marker.
+        os.environ[gate.SCOPE_VARIABLE] = 'outer'
+        with gate.qualification_environment(self.output) as env:
+            self.assertEqual(gate.active_scopes(env), ['outer', gate.SCOPE])
 
     def test_snapshot_failure_retains_diagnostic_and_cannot_claim_success(self):
         with patch.object(gate, 'manifest', side_effect=OSError('synthetic snapshot failure')):

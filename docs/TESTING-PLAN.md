@@ -64,11 +64,12 @@ work is followed by one bounded, stable full-regression checkpoint before releas
 acceptance. Reuse that report only for the exact scope and inputs it covers;
 exact-archive and supported-platform claims still need their own evidence.
 
-Until 35.01 is fixed, avoid an unfiltered macOS run with the failing default
-temporary-path setup. Diagnose the admission test with a guard that refuses to
-execute the nested suite. For affected provider checks, a private canonical
-temporary directory can isolate the path issue; record that workaround and reuse
-the same environment when comparing runs. Do not delete failing cases, disable
+Task 35.01 makes admission compare canonical paths and refuses a nested run of
+the same G22.1 scope; its admission tests replace discovery and execution with
+sentinels, so a broken check fails promptly instead of recursing. Until 35.02 is
+fixed, affected provider checks can use a private canonical temporary directory
+to isolate the path issue; record that workaround and reuse the same environment
+when comparing runs. Do not delete failing cases, disable
 trust boundaries or mark broad acceptance passed based on these workarounds.
 
 Task [33.01](../TASKS.md#todo-33-01) separately owns native machine-readable test

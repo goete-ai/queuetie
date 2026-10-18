@@ -30,6 +30,18 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def outside_source(root, output):
+    """Return canonical output only when it is outside the canonical source.
+
+    Both sides are resolved: comparing a resolved output with an unresolved
+    root (for example macOS /var versus /private/var) misses containment.
+    """
+    root, output = Path(root).resolve(), Path(output).resolve()
+    if output == root or root in output.parents:
+        raise ValueError('evidence must be outside the source tree')
+    return output
+
+
 def unique_object(pairs):
     result = {}
     for key, value in pairs:

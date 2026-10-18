@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 35.01 — Bounded qualification admission
+
+* `check_model_integration.py` and `verify_five_provider_lifecycle.py` compare
+  canonical source and output paths through a shared `outside_source` helper.
+  Outputs at the source, under it or reached through a symlink or macOS
+  `/var`/`/private/var` alias are refused before any snapshot, startup probe,
+  discovery or execution. Previously a resolved output escaped an unresolved
+  source and a negative test launched the real G22.1 suite recursively.
+* A running G22.1 qualification marks its scope in the child environment; a
+  nested start of the same scope is refused. Enclosing scopes are retained.
+* Admission tests replace snapshot, startup, discovery and execution with
+  sentinels, so a bypassed admission check is a bounded failure, and they
+  exercise the unresolved default temporary spelling and symlink aliases.
+
 ## Task 34.01 — Codex reasoning efforts from Codex evidence
 
 * Accept supported Codex client efforts such as

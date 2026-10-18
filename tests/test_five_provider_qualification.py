@@ -88,6 +88,22 @@ class FiveProviderQualificationTests(unittest.TestCase):
         self.assertFalse((self.source / 'evidence').exists())
         self.allocate.assert_not_called()
 
+    def test_aliased_source_spelling_is_compared_canonically(self):
+        # The source root reached through a symlink (on macOS also the default
+        # unresolved /var/... temporary spelling) still contains the output.
+        alias = self.base / 'root-alias'
+        alias.symlink_to(self.base, target_is_directory=True)
+        unresolved = Path(tempfile.gettempdir()) / self.base.relative_to(Path(tempfile.gettempdir()).resolve())
+        snapshot = self.stack.enter_context(patch.object(runner, 'manifest', side_effect=AssertionError('snapshot')))
+        for root in (alias / 'source', unresolved / 'source'):
+            for path in (root / 'evidence', self.source / 'evidence', root):
+                with self.subTest(root=root, path=path), patch.object(runner, 'ROOT', root):
+                    with self.assertRaisesRegex(ValueError, 'outside the source tree'):
+                        runner.qualify(path)
+        snapshot.assert_not_called()
+        self.allocate.assert_not_called()
+        self.assertFalse((self.source / 'evidence').exists())
+
     def test_snapshot_failure_has_failed_receipt_without_a_work_directory(self):
         with patch.object(runner, 'manifest', side_effect=OSError('snapshot unavailable')):
             with self.assertRaisesRegex(OSError, 'snapshot unavailable'):

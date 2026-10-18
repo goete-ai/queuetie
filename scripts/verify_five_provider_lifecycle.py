@@ -18,7 +18,7 @@ import sys
 import tempfile
 import traceback
 
-from release_support import copy_sources, digest, manifest, save_json
+from release_support import copy_sources, digest, manifest, outside_source, save_json
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tests'))
@@ -39,9 +39,7 @@ def source_identity(files):
 
 def qualify(output):
     """Run both phases against the same captured source, preserving failures."""
-    output = Path(output).resolve()
-    if output == ROOT or ROOT in output.parents:
-        raise ValueError('evidence must be outside the source tree')
+    output = outside_source(ROOT, output)
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
     report = dict(schema_version=1, task='22.03', status='running', passed=False,
                   mode='source', phases=[],

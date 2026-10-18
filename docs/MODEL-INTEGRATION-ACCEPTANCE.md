@@ -25,6 +25,13 @@ From the supplied project root, choose a **new directory outside the source**:
 python3 -B scripts/check_model_integration.py --output /tmp/queuetie-G22.1-new
 ```
 
+Admission compares canonical paths, so an output under the source, a source
+descendant or a symlink/temporary-path alias of either (such as macOS `/var` and
+`/private/var`) is refused before any snapshot, startup probe, discovery or test
+execution. The suite includes this harness's own tests; a nested
+`check_model_integration.py` started inside a running G22.1 qualification is
+refused rather than starting the same scope again.
+
 The command runs the maintained owners below, deduplicating shared modules. It
 also executes the required `queuetie check --generated` against the supplied root
 using the same interpreter, not just against a temporary example. It never calls
