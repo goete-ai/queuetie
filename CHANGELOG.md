@@ -8,6 +8,8 @@ discovery/trust/configuration, model CLI commands, and five bundled offline
 providers (Codex, Claude, Grok, Kimi, DeepSeek), together with planning
 dispositions, sequence moves, unplanned/rejected items and the work recorded
 below since 0.20.1. Version chosen as a minor bump for a feature release.
+Tested artifacts, provider revisions and limitations are in the
+[release summary](docs/RELEASE-0.21.0.md).
 
 * macOS fixes found by the release qualification: provider worker cleanup treats
   an exited or exiting process group (`EPERM` on macOS) as gone instead of a

@@ -3846,3 +3846,27 @@ Tracker-only difference: recording this completion changes TASKS/DONE/TODO/task-
 Still open (not 23.04): 23.05/G23.1 evidence reconciliation; 07.01/G07.1 real minimum-Python, macOS Intel and system-Bash rows. This evidence covers only this macOS arm64 / Python 3.14 host. No live services or model calls.
 <!-- /task-completion: 23.04 cycle=da00d53a9a0445f8b6553c296646bcf4 725a5803692708ef6c1962efad3fc0d8d1f8194b942444786d87c118e5d23be8 -->
 
+<a id="todo-23-05"></a>
+## 23.05 — Reconcile final evidence documentation and task closure
+
+### Completion recorded 2026-10-18T14:39:19+00:00
+
+Canonical task: [23.05](TASKS.md#todo-23-05). Recorded at HEAD `999353608c5972038346ed41e7a265da75075735`.
+
+<!-- task-completion: 23.05 cycle=439c59bd40984ddeaaf39eb64ee1533c 5b54e8665d33cd38c943915ac2cce1bab8046e907636222c5037737ecda0bd04 -->
+Final 0.21.0 evidence reconciled into a consumer-ready release summary; no other task closed.
+
+Changes:
+- New docs/RELEASE-0.21.0.md: what 0.21.0 adds (linked guides); the exact tested artifacts with bytes and SHA-256 (source ZIP 7b62d5d71f97b75c7df334298bace895306b7771f6d5301322e2451f97abf2c7, sdist 9ce7e909c229a4ff74c424c44a5a8d728b64b2e9792ad0fcda30dc115068a00b, wheel c9571ca73aeea4b495423e56aefd714fe644d263173f0fa047c37fffa41c5dfa) and the 23.04 build/verification environment and results (4,341/4,341 from the extracted ZIP; wheel exact against source); per-provider plugin version, description schema, capability revision (codex 2026-10-17.1, claude 2026-09-29.1, grok 2026-10-04.1, kimi 2026-10-05.1, deepseek 2026-10-06.3), portable artifact digest and configuration-case count; release-matrix identities (matrix 45ace184..., source ea45c15b..., execution inputs 2da44512...); acceptance crosswalk to MODEL-COVERAGE.md, G13.1-G22.1 acceptance guides and 23.01-23.04; limitations and checks not performed.
+- README and the CHANGELOG 0.21.0 section link the summary.
+
+Reconciliation and checks:
+- Compared the tested ZIP's BUNDLE-MANIFEST.json with the delivered tree: the only differences are TASKS.md, DONE.md, TODO.md and task-state.json, updated when 23.04 completion was recorded (the expected tracker-only difference). The ZIP contains docs/BACKLOG.md with the then-uncommitted agent-guidance sections; recorded in the summary.
+- Inspected every feature sequence and gate: G13.1-G22.1 complete; 23.01-23.04 complete; 23.05 and G23.1 open. 07.01 remains open and deferred.
+- Previous evidence intact: DONE.md diffs against 72f5f1f and 124be88 remove no lines (append-only). Unrelated work unchanged: 32 planned pending, 3 unplanned review items, 0 rejected.
+- ./queuetie check --generated --strict-evidence: ok, 166 journal records, no warnings. Release matrix audit: matrix_valid true.
+- test_docs and test_model_documentation: 11 tests OK (73 s). Documentation-only change otherwise: runtime behavior is unchanged, so the 23.04 exact-artifact result still applies and no further tests were needed.
+
+Not done: G23.1 (separate gate decision); 07.01/G07.1 platform rows. No live services, publication or tag.
+<!-- /task-completion: 23.05 cycle=439c59bd40984ddeaaf39eb64ee1533c 5b54e8665d33cd38c943915ac2cce1bab8046e907636222c5037737ecda0bd04 -->
+

@@ -2284,7 +2284,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-23-05"></a>
 
-- [ ] **23.05 — Reconcile final evidence documentation and task closure**
+- [x] **23.05 — Reconcile final evidence documentation and task closure**
 
 <!-- task: {"requires": ["23.04"], "after": [], "priority": 100, "unit": null} -->
 
