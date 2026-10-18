@@ -28,7 +28,9 @@ def add_arguments(parser, *, once):
         'that complete request again and apply with --expected-revision. '
         'Use --request-id to retry the same request safely. Providers never run. '
         'Rejection requires a nonblank reason; --reason-editor explicitly edits it. '
-        'The plan command remains an advisory forecast; reconsideration is a separate workflow.')
+        'Reconsider a rejected feature with --to unplanned (review only) or --to planned '
+        '(fresh placement and all checks); earlier rejection reasons stay in history. '
+        'The plan command remains an advisory forecast.')
     parser.add_argument('task', metavar='ID', help='existing task ID or exact alias')
     parser.add_argument('--also', action='extend', nargs='+', default=[], metavar='ID',
                         help='additional explicit task IDs or aliases, in batch order (repeatable)')
@@ -161,8 +163,10 @@ def disposition_tasks(root: str | Path, targets, disposition, *, reason=None, re
 
     File/stdin input is bounded, captured once before any writer lock and checked
     against managed output aliases and configuration again before publication.
-    Rejected identities support exact rejection repeats and explicit rationale
-    amendments here. Leaving rejection remains the separate reconsideration workflow.
+    Rejected identities support exact rejection repeats, explicit rationale
+    amendments and explicit reconsideration: to unplanned review, or to planned
+    with fresh placement and every dependency/gate/unit/selection check. Earlier
+    decisions stay in history; the report names each prior rejection it leaves.
     """
     intent = placement_intent(disposition, group_only=group_only, in_sequence=in_sequence,
                               at_start=at_start, at_end=at_end, before_item=before_item, after_item=after_item)
@@ -181,12 +185,37 @@ def disposition_tasks(root: str | Path, targets, disposition, *, reason=None, re
     tracker, report = transition_tasks(root, targets, disposition, reason=reason, actions=actions,
         amend_reason=amend_reason, request_id=request_id, expected_revision=expected_revision,
         dry_run=dry_run, include_optional=include_optional, _placement_intent=intent,
-        _allowed_sources=('planned', 'unplanned', 'rejected') if disposition == 'rejected' else ('planned', 'unplanned'),
+        _allowed_sources=('planned', 'unplanned', 'rejected'),
         _text_input=text, _editor_revision=_editor_revision)
     report = deepcopy(report)
     report.update(current=deepcopy(tracker.state['current']), head=tracker.head,
-                  effects_basis='retained_receipt' if report['already_applied'] else 'current_proposal')
+                  effects_basis='retained_receipt' if report['already_applied'] else 'current_proposal',
+                  reconsideration=reconsideration_context(tracker, report))
     return tracker, report
+
+
+def reconsideration_context(tracker, report):
+    """Name the prior rejection each reconsidered target leaves.
+
+    Derived from the retained planning history, never stored separately: the
+    rejection event and its reason remain in task-state; only the current
+    commitment changes. Dry runs and retries report the same prior decision.
+    """
+    from .disposition_state import latest_decisions
+    events = tracker.state.get('planning_events', [])
+    current = report.get('operation_id')
+    if current is not None:
+        events = events[:next((i for i, e in enumerate(events) if e['operation_id'] == current), len(events))]
+    latest = latest_decisions({'planning_events': events})
+    rows = []
+    for ident, change in report['changes'].items():
+        if change['changed'] and change['before'] == 'rejected':
+            prior = latest.get(ident)
+            rows.append(dict(task=ident, to=change['after'],
+                             rejection_operation_id=prior['operation_id'] if prior else None,
+                             rejection_reason=prior['reason'] if prior else None,
+                             rejected_at=prior['recorded_at'] if prior else None))
+    return rows
 
 
 def human_disposition(report):
@@ -201,6 +230,9 @@ def human_disposition(report):
         lines.append(f'  {ident}: {change["before"]} -> {change["after"]}' + (' (unchanged)' if not change['changed'] else ''))
     if report.get('reason') is not None:
         lines.append('Reason: ' + literal(report['reason']))
+    for row in report.get('reconsideration', ()):
+        lines.append(f'Reconsidered {row["task"]}: earlier rejection retained in history: '
+                     + literal(row['rejection_reason']))
     for key, label in (('placement', 'Fresh placement'), ('action_context', 'Explicit effects'),
                        ('impact', 'Delivery/dependency impact'), ('current', 'Current selection')):
         if key in report:

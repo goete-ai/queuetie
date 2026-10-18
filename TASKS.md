@@ -2684,7 +2684,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-27-02"></a>
 
-- [ ] **27.02 — Reconsider rejected items into unplanned or explicitly planned work**
+- [x] **27.02 — Reconsider rejected items into unplanned or explicitly planned work**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## Task 27.02 — Reconsider rejected features
+
+* `queuetie disposition ID --to unplanned|planned` now reconsiders a rejected
+  feature explicitly: to unplanned review with no delivery commitment, or to
+  planned as a fresh commitment with explicit placement and all ordinary checks.
+  Earlier rejection reasons stay in the planning history; reports name each prior
+  rejection in a new `reconsideration` list. Restore, reopen, notes, edits and
+  inspection never reconsider, and stale holds, selections, positions and
+  completion claims are not revived.
+
 ## 0.21.0 — Native model overrides and provider plugins
 
 Feature release (task 23.04) of the native model/provider system: optional

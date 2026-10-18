@@ -252,10 +252,15 @@ class RejectedAuthoringTests(CommitmentCase):
             for command in ('select', 'defer', 'done'):
                 options = ['--message', 'Not success'] if command == 'done' else ['--reason', 'Not permission']
                 self.call(command, 'idea', '--include-optional', *options, expected=2)
+            # 27.02: only an explicit disposition request reconsiders. A preview
+            # names the retained rejection and writes nothing.
             for target in ('planned', 'unplanned'):
                 extra = ['--group-only'] if target == 'planned' else []
-                error = self.refused('idea', '--to', target, '--reason', 'Not implicitly reconsidered', *extra)
-                self.assertEqual(error['details']['reason'], 'reconsideration_required')
+                preview = self.change('idea', '--to', target, '--reason', 'Explicit reconsideration',
+                                      '--dry-run', *extra)
+                self.assertTrue(preview['can_apply'])
+                self.assertEqual([(r['task'], r['to'], r['rejection_reason']) for r in preview['reconsideration']],
+                                 [('01.01', target, 'Not implementing')])
         self.assertEqual(managed(self.root), before)
 
     def test_previews_do_not_allocate_decision_identity_or_recover_or_write(self):

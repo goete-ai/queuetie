@@ -9,7 +9,8 @@ are accepted through G24.1 and [G25.1](SEQUENCE-MOVE-ACCEPTANCE.md).
 [26.05](UNPLANNED-QUALIFICATION.md) connects the end-to-end qualification, and
 [G26.1](UNPLANNED-ACCEPTANCE.md) accepts the unplanned workflow.
 [27.01](REJECTED-AUTHORING.md) adds explicit rejection and native rejected creation;
-public reconsideration and later acceptance retain their sequence-27 ownership. The initial planning narrative below is retained as historical scope.
+[27.02](REJECTED-AUTHORING.md#reconsider-a-rejected-feature) adds explicit reconsideration;
+later acceptance retains its sequence-27 ownership. The initial planning narrative below is retained as historical scope.
 
 This is **planned work**, not a claim that the runtime already supports sequence
 transfer, unplanned or rejected commands. The work is tracked through queuetie's

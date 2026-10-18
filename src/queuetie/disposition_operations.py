@@ -58,7 +58,7 @@ def _canonical(tracker, targets, disposition, *, reason, actions, placement, ame
     require(bool(targets), 'planning requires at least one target', code='invalid_arguments')
     if _allowed_sources is not None:
         require(all(tracker.tasks[i].disposition in _allowed_sources for i in targets),
-                'rejected identities require explicit reconsideration; that public workflow is separate',
+                'this workflow does not accept the current disposition of every target',
                 code='conflict', details={'reason': 'reconsideration_required'})
     if _placement_intent is not None:
         require(placement is None, 'supply either native placement or public placement intent', code='invalid_arguments')

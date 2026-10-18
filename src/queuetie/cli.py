@@ -188,7 +188,7 @@ COMMANDS = {
     'add': 'create a pending item, or a named ordered sequence with --sequence',
     'remove': 'retire items, or remove a sequence container while retaining its items',
     'edit': 'change explicit items with shared fields, or edit a sequence container',
-    'disposition': 'explicitly withdraw planned work into review or make a fresh planned commitment',
+    'disposition': 'explicitly withdraw, reject or reconsider work, or make a fresh planned commitment',
     'move': 'atomically transfer existing sequence members with explicit placement and associated decisions',
     'reopen': 'return completed work to pending with explicit affected-item decisions',
     'restore': 'recover a removed task as the same archived identity',

@@ -614,7 +614,7 @@ changes report `conflict` with `details.reason: "stale_reason_draft"` and
 `publication: "not-started"`. No default editor or provider is executed.
 
 Rejection never completes a task or gate and cannot assign sequence placement.
-Public reconsideration remains a later workflow; `plan` remains a forecast.
+Explicit reconsideration (27.02) uses `disposition --to unplanned|planned`; `plan` remains a forecast.
 See [explicit rejection](REJECTED-AUTHORING.md) for bounds, complete effects,
 creation schema compatibility, input/editor freshness and recovery guarantees.
 

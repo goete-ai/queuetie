@@ -203,6 +203,7 @@
     "test_rejected_authoring": "routine",
     "test_rejected_inputs": "routine",
     "test_rejected_integration": "release",
+    "test_rejected_reconsideration": "routine",
     "test_rejected_recovery": "integration",
     "test_release_tools": "routine",
     "test_removal": "integration",

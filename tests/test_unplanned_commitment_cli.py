@@ -244,10 +244,12 @@ class UnplannedCommitmentCLITests(CommitmentCase):
 
     def test_rejection_workflows_are_not_implicitly_exposed_by_unplanned_commands(self):
         transition_tasks(self.root,['idea'],'rejected',reason='Historical rejection')
+        # 27.02: reconsideration is explicit; reasonless requests are refused.
         for target in ('planned','unplanned'):
             extra = ['--group-only'] if target == 'planned' else []
-            error = self.refused('idea','--to',target,'--reason','Would reconsider',*extra)
-            self.assertEqual(error['details']['reason'],'reconsideration_required')
+            self.refused('idea','--to',target,*extra,code='invalid_arguments')
+            preview = self.change('idea','--to',target,'--reason','Would reconsider','--dry-run',*extra)
+            self.assertEqual(preview['reconsideration'][0]['rejection_reason'],'Historical rejection')
         # 27.01 exposes rejection, but a changed reason still requires named consent.
         self.refused('idea','--to','rejected','--reason','Separate workflow',code='conflict')
         self.strict()

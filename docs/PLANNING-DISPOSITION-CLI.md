@@ -39,8 +39,8 @@ no-clobber rules and model-authoring policy for *explicitly* supplied model pair
 Managing disposition alone never triggers provider interpretation or execution.
 
 The complete contract `disposition ID --to planned|unplanned|rejected` requires a
-target value. The implemented 26.02 subset is `planned|unplanned` and refuses
-rejected sources; rejection/reconsideration remains sequence 27.
+target value. [Rejection (27.01) and reconsideration (27.02)](REJECTED-AUTHORING.md)
+use the same command, so rejected sources may move to `unplanned` or `planned`.
 `--also ID ...` names an ordered explicit batch under one target value; resolve
 aliases before rejecting duplicates. Every distinct-state change needs a nonblank
 `--reason TEXT` or mutually exclusive `--reason-file FILE`; `-` means UTF-8 stdin.

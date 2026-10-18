@@ -3896,3 +3896,29 @@ Real execution of failure paths and source/wrapper/installed coverage (from the 
 Limitations: providers interpret specifications offline from dated knowledge; no model execution, live service or account access is claimed. Exact-artifact verification covered only macOS arm64 with Python 3.14. 07.01 and G07.1 (real minimum-Python, Linux, macOS Intel and system-Bash rows) remain open; no downstream or unrelated work is marked complete; nothing was published or tagged.
 <!-- /task-completion: G23.1 cycle=0b808205c2ad442ba68fe18a5c4ffb2c fc2ebdd238025f7483c3bae41e1a6d50a10d7cce71af3cb692587d9eb55c7737 -->
 
+<a id="todo-27-02"></a>
+## 27.02 — Reconsider rejected items into unplanned or explicitly planned work
+
+### Completion recorded 2026-10-18T14:50:45+00:00
+
+Canonical task: [27.02](TASKS.md#todo-27-02). Recorded at HEAD `78c3c6203c27c274ce085b81b576aae9ed708aeb`.
+
+<!-- task-completion: 27.02 cycle=165ccec8192f4b47bd34f1911462bc88 023f3cb4ad238980a8dd307a6fe6c8cea5cac2035bfc6e4266b97e457c733611 -->
+Rejected features can be reconsidered explicitly into unplanned review or a fresh planned commitment; earlier decisions stay in history.
+
+Changes:
+- src/queuetie/commitments.py: the public disposition command accepts rejected sources for every destination. The shared transition engine (unchanged) already enforces a mandatory reason, explicit fresh placement for planned (--group-only or --in-sequence with one position), joint-unit, dependency, gate and selection checks, exact consent for required actions, revision binding and retry receipts. Reports (including dry runs and retries) add a derived `reconsideration` list naming each target's prior rejection operation ID, reason and time; the human output prints the retained reason. No event schema change: rejection events stay in the append-only planning history.
+- Help text, epilog and docstrings updated; the now-unreachable internal source guard message no longer calls reconsideration a separate workflow.
+- Docs: REJECTED-AUTHORING.md "Reconsider a rejected feature"; current-status updates in CLI-CONTRACT.md, PLANNING-DISPOSITION-CLI.md and PLANNING-LIFECYCLE-PLAN.md; CHANGELOG. Dated development notes unchanged.
+- Test migration: test_rejected_authoring and test_unplanned_commitment_cli asserted 27.01's interim refusal; they now check that only an explicit request reconsiders, reasonless requests are refused, and previews name the retained rejection without writes.
+- New tests/test_rejected_reconsideration.py (routine tier in tests/scopes.json), 9 tests: rejected->unplanned->planned with full reason history and review visibility but no forecast/delivery; rejected->planned directly needs placement (conflict without it) and takes the new explicit position, not the stale one; three rejection/reconsideration cycles keep every reason, exact request-ID retries return the recorded event, same-state repeats are no-ops and a reused request ID for a different request is refused (stale_retry); selections, holds and completion claims are not revived and DONE is unchanged; retired targets refused (retired_target) while restore keeps the item rejected; note/edit/status/plan never reconsider; stale revisions after a target edit or configuration change are refused without writes; retired/unknown/duplicate batch members publish nothing; a move with a planning companion reconsiders into an explicit sequence position.
+
+Checks (macOS arm64, CPython 3.14.5):
+- test_rejected_reconsideration: 9 OK.
+- test_rejected_authoring, test_rejected_inputs, test_disposition_authoring, test_disposition_transitions, test_unplanned_commitment_cli, test_unplanned_commitment_inputs (with the new module): 201 OK.
+- test_rejected_recovery, test_unplanned_commitment_freshness, test_unplanned_commitment_recovery, test_shell_completion, test_contract: 59 OK.
+- test_docs, test_test_scopes real manifest: OK. ./queuetie check --generated ok; file modes match Git.
+
+Not run: wheel-based integration modules (test_rejected_integration, test_unplanned_commitment_integration) and the full suite; routine scope suffices for this change. The release matrix audit reports the changed source as stale, expected between releases (refreshed by a release task).
+<!-- /task-completion: 27.02 cycle=165ccec8192f4b47bd34f1911462bc88 023f3cb4ad238980a8dd307a6fe6c8cea5cac2035bfc6e4266b97e457c733611 -->
+

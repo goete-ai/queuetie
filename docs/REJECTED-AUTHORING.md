@@ -88,6 +88,38 @@ Existing unplanned creation receipts remain compatible. The extension reuses
 schema-2 creation recipes and the native planning state; it does not add a
 parallel history or migrate existing records to invented rejection reasons.
 
+## Reconsider a rejected feature
+
+Reconsideration (27.02) is an explicit `disposition` request from a rejected
+source; nothing else changes a rejection. Restore, reopen, notes, edits, `plan`,
+`next` and inspection leave it rejected, and reconsideration never grants
+provider trust or starts execution.
+
+```sh
+queuetie disposition idea --to unplanned --reason "Worth another look"
+queuetie disposition idea --to planned --reason "Commit to it" --in-sequence work --at-end
+queuetie status idea --history --json
+```
+
+- **To unplanned**: the feature returns to live review (`status --review`) with
+  no delivery, gate or selection commitment and is not a forecast candidate.
+- **To planned**: a fresh commitment. It requires `--group-only` or
+  `--in-sequence NAME` with one explicit position, plus every ordinary
+  dependency, joint-unit, gate and selection check and any required explicit
+  consents. Earlier sequence positions, selections, holds and completion claims
+  are never revived; a completed feature that was rejected with `--reopen`
+  returns pending, and its earlier DONE records stay untouched.
+
+Every reconsideration needs a nonblank reason. The earlier rejection event and its
+reason remain in the planning history. Reports add a `reconsideration` list that
+names, for each target, the prior rejection's operation ID, reason and time.
+Exact repeats with the same `--request-id` return the recorded result; reusing a
+request ID for a different request, retired targets, duplicate or unknown batch
+members and stale `--expected-revision` tokens (changed targets, configuration or
+source) are refused before anything is published. A `move` request can also
+reconsider a rejected feature through its explicit `planning` companion while
+placing it in a sequence.
+
 ## Bounded reasons, files and explicit editors
 
 Choose exactly one of `--reason TEXT`, `--reason-file FILE` or
