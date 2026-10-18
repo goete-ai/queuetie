@@ -51,7 +51,7 @@ class UnplannedLifecycleRecoveryTests(UnplannedLifecycleCase):
         self.assertEqual(receipt['intent_sha256'], intent_digest(receipt))
         self.assertEqual(receipt['files'], config.names)
         self.assertEqual(set(receipt['unchanged']), {
-            p.relative_to(self.root).as_posix() for p in config.managed_paths()
+            p.relative_to(config.root).as_posix() for p in config.managed_paths()
             if p not in (config.state, config.tasks)})
         self.assertNotIn('planning_events', receipt)
         self.assertNotIn('block', receipt)

@@ -47,9 +47,10 @@ class CaptureCase(ProductCase):
         return json.loads(out.getvalue())['data']
 
     def managed(self):
-        return {str(p.relative_to(self.root)): (p.read_bytes(), p.stat().st_mtime_ns,
-                                               stat.S_IMODE(p.stat().st_mode))
-                for p in Config.load(self.root).managed_paths() if p.exists()}
+        config = Config.load(self.root)
+        return {str(p.relative_to(config.root)): (p.read_bytes(), p.stat().st_mtime_ns,
+                                                 stat.S_IMODE(p.stat().st_mode))
+                for p in config.managed_paths() if p.exists()}
 
     def capture(self, *args, **kwargs):
         return self.invoke('add', '--title', 'Review café 雪', '--disposition', 'unplanned',

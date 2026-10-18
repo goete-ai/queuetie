@@ -123,7 +123,7 @@ def run(*args, expected=0, json_output=True):
     return envelope['error' if expected == 2 else 'data']
 
 def files():
-    return {str(path.relative_to(root)): (path.read_bytes(), path.stat().st_mtime_ns,
+    return {str(path.relative_to(initial.config.root)): (path.read_bytes(), path.stat().st_mtime_ns,
                                         stat.S_IMODE(path.stat().st_mode))
             for path in initial.config.managed_paths() if path.exists()}
 

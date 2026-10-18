@@ -96,6 +96,8 @@ def suite_passed(report):
     if not (type(report.get('schema_version')) is int and report['schema_version'] == 1
             and report.get('passed') is True and report.get('complete') is True
             and report.get('interrupted', False) is False and report.get('pattern') == 'test*.py'
+            # A maintained narrower selection is never complete-suite evidence.
+            and (report.get('selection') is None or report['selection'].get('complete_scope') is True)
             and type(counts.get('tests')) is int and counts['tests'] > 0
             and type(counts.get('discovered')) is int and counts['tests'] == counts['discovered']
             and all(type(counts.get(k)) is int and counts[k] == 0

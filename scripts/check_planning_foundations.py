@@ -86,6 +86,9 @@ def pointer(value, location):
 
 def discover_tests(root):
     """Discover real dynamic unittest identities without executing any case."""
+    # Module origins are resolved below; compare them with the canonical root
+    # (macOS /var/... temporary roots are /private/var/...).
+    root = Path(root).resolve()
     old_path = sys.path[:]
     sys.path[:0] = [str(root / 'src'), str(root / 'tests'), str(root / 'scripts')]
     try:
@@ -189,6 +192,15 @@ def validate_map(root, document, inventory):
     return resolved
 
 
+# 35.03: scripts/test.py adds optional monotonic per-case timings. They are
+# diagnostics, never outcomes; any other extra key is still malformed.
+TIMING_FIELDS = frozenset({'seconds', 'setup_seconds'})
+
+
+def _timing(value):
+    return type(value) in (int, float) and math.isfinite(value) and value >= 0
+
+
 def passing_cases(report):
     need(isinstance(report, dict) and report.get('schema_version') == 1
          and report.get('passed') is True and report.get('complete') is True,
@@ -198,7 +210,8 @@ def passing_cases(report):
          and all(type(counts[key]) is int and counts[key] >= 0 for key in COUNTS),
          'invalid suite outcome counts')
     need(isinstance(cases, list) and cases and all(isinstance(case, dict) and
-         set(case) == {'id', 'outcome'} and case['outcome'] == 'passed' for case in cases),
+         set(case) - TIMING_FIELDS == {'id', 'outcome'} and case['outcome'] == 'passed'
+         and all(_timing(case[key]) for key in TIMING_FIELDS & set(case)) for case in cases),
          'nonpassing or malformed per-case outcomes')
     ids = names([case['id'] for case in cases], 'recorded test IDs')
     need(counts['tests'] == counts['discovered'] == len(ids)
@@ -207,6 +220,12 @@ def passing_cases(report):
 
 
 def check_suite(root, directory, inventory, *, allow_tracker_progress=False):
+    root = Path(root).resolve()
+    # The caller may reach the location through an alias (macOS /var); the
+    # evidence directory itself and everything read below it must not be links.
+    directory = Path(directory)
+    need(directory.is_dir() and not directory.is_symlink(), 'suite directory is missing or linked')
+    directory = directory.parent.resolve() / directory.name
     read = lambda name: read_json(file_path(directory, name))
     report, plan, qualified = read('report.json'), read('plan.json'), read('qualified-inputs.json')
     ids = passing_cases(report)
@@ -275,7 +294,7 @@ def check_contract(root, *, map_path=None, suite=None, allow_tracker_progress=Fa
         directory = Path(suite)
         if not directory.is_absolute():
             directory = root / directory
-        need(directory.is_dir() and directory.resolve() == directory, 'suite directory is missing or linked')
+        need(directory.is_dir() and not directory.is_symlink(), 'suite directory is missing or linked')
         evidence = check_suite(root, directory, inventory, allow_tracker_progress=allow_tracker_progress)
         for row in rows:
             row['passed_contract_tests'] = row['contract_tests'][:]

@@ -3780,3 +3780,36 @@ Checks (macOS 26.6.2 arm64, CPython 3.14.5, default TMPDIR):
 Not done: the actual retained-matrix refresh (23.04 after final inputs); the full-regression checkpoint (35.03). Provider corpora were not rerun; this task changes only matrix bookkeeping.
 <!-- /task-completion: 35.04 cycle=7f5033d52688403da38382ee2e34a4ff 15692c421645d27dd9c974e8381b5e3a6117b02210c53f9ff08494ea1649d2e8 -->
 
+<a id="todo-35-03"></a>
+## 35.03 — Separate routine test scopes from expensive qualification
+
+### Completion recorded 2026-10-18T04:18:45+00:00
+
+Canonical task: [35.03](TASKS.md#todo-35-03). Recorded at HEAD `dbb4d578547cd0e9762e51e5e98661bbbd62155b`.
+
+<!-- task-completion: 35.03 cycle=fc7dd19fb32b4738a8476203c8e2af88 8f0ea0cbf9d8cbf33be96db48199f6c780d16befb306788d062f31b94d192a82 -->
+Maintained routine/integration/release test scopes, per-case timings and progress, and one bounded full-regression checkpoint.
+
+Changes:
+- tests/scopes.json assigns each of the 248 test modules exactly one tier: 121 routine, 85 integration, 42 release. Release = the module itself builds/installs/qualifies packages or runs platform/multi-mode qualification. Otherwise integration if it measured 15 s or more in the HEAD survey (or failed in class setup there, classified by scenario nature), else routine. Each scope records purpose, criteria and what it excludes.
+- scripts/test.py --scope routine|integration|release selects cumulatively and records selection (scope, tiers, modules, excluded counts, coverage_limits, manifest SHA-256, complete_scope). Routine/integration reports use pattern scope:<name>; verify_platform.suite_passed explicitly rejects incomplete selections. New, removed or misclassified modules stop scoped runs; unfiltered discovery and --scope release remain complete. The unscoped runner needs no manifest and keeps its report contract.
+- Every case records monotonic seconds/setup_seconds; reports add module_timings. --progress (module-start events), --heartbeat (default 60 s; names the running case or fixture gap), --hang-timeout (thread dump, partial report with hang details, exit 124). Interrupts publish completed cases with interrupted=true and exit 130. The library run_suite keeps propagating interrupts by default.
+- run_qualification.py progress.json lists running modules with start times, elapsed seconds and per-module seconds during the run; the final report adds module_seconds.
+- Report-consumer migration: check_planning_foundations.passing_cases accepts only non-negative finite seconds/setup_seconds as extra case keys (new test rejects negative, NaN, bool, string and unknown keys); test_release_tools asserts the extended row shape explicitly.
+- Consolidation: test_model_release_matrix excludes never-audited verification/ from its disposable source copies, and value-only mutations reuse the class's single derivation (audit(..., expected=...)). Copied roots are still derived afresh; no assertion changed.
+- Fixture/harness path-identity fixes for macOS temporary roots (canonical config root vs /var spelling): disposition_storage_support.managed and the unplanned-capture CLI helper, four disposition scenario drivers' files(), five direct relative_to sites, and check_planning_foundations / check_unplanned_intake / check_sequence_moves discovery and suite-directory checks (final evidence directory still may not be a link).
+- New tests/test_test_scopes.py: real manifest accounting; fixture trees for routine/integration/release selection, rejection by verify_platform, new/removed/misclassified modules, manifest-free unscoped runs, case/setup timings (sleep lower bounds only), heartbeat for slow case and fixture, hang limit, interrupt partial report, library interrupt compatibility, consumer migration.
+- Docs: TESTING.md (maintained scopes, timings and progress), TESTING-PLAN.md (classification survey and measurements), CHANGELOG.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5, default TMPDIR, repo .venv):
+- Focused: test_test_scopes 11 OK; test_release_tools 33 OK; test_disposition_foundation_contract 9, test_unplanned_acceptance 16, test_sequence_move_acceptance 10, test_unplanned_lifecycle_qualification 5, test_model_integration_gate 19, all OK; test_docs link resolution OK; ./queuetie check --generated ok.
+- Timing survey of unchanged HEAD dbb4d57 (run_qualification, 4 workers): 2,571 s wall; 4,193/4,326 cases run; 92 failures, 792 errors, 93 modules with issues.
+- test_model_release_matrix, same host, sequential, 35 tests passing each time: 94.8 s at HEAD, 83.5 s after the copy exclusion, 46.9 s after derivation reuse.
+- Routine scope (from the checkpoint snapshot): 2,424 tests, 577 s; 28 failures and 7 errors, all pre-existing (mainly worker_terminated misclassification); pattern scope:routine, complete_scope false, 85 integration and 42 release modules excluded.
+- Full-regression checkpoint: run_qualification --workers 4 --timeout 1800 against a frozen snapshot equal to the working tree (verified by diff before and after; source_unchanged true): 2,054 s wall; 4,337 discovered, 4,218 run; 89 failures, 16 errors, 51 modules with issues; exact_case_accounting false because 119 cases never ran after class-setup errors. Non-passing cases fell from 874 to 105 versus the HEAD survey (modules 91 to 52). Newly failing test_provider_admin and test_provider_resolution are the known intermittent worker_timeout/worker_terminated flake.
+
+Remaining checkpoint failures (pre-existing; not fixed here; they block full-suite/release acceptance): worker termination misclassification; path-identity assertions in installed/wrapper scenarios; "incomplete DeepSeek/Grok/Kimi worker controls"; editor-draft FileNotFoundError cases; a few freshness/recovery assertions.
+
+Not done: archive and platform verification (23.04/07.01) remain separate; no follow-up tasks were added.
+<!-- /task-completion: 35.03 cycle=fc7dd19fb32b4738a8476203c8e2af88 8f0ea0cbf9d8cbf33be96db48199f6c780d16befb306788d062f31b94d192a82 -->
+

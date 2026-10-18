@@ -139,7 +139,7 @@ class UnplannedCreationRecoveryTests(ProductCase):
         self.assertIsNone(result.preview['planning']['recorded_at'])
         self.assertFalse(result.preview['completion_evidence'])
         self.assertTrue(result.preview['can_apply'])
-        self.assertIn({'path': str(tracker.config.state.relative_to(self.root)), 'changed': True},
+        self.assertIn({'path': str(tracker.config.state.relative_to(tracker.config.root)), 'changed': True},
                       result.preview['files'])
 
     def test_pending_creation_blocks_other_add_preview_note_and_existing_transition(self):

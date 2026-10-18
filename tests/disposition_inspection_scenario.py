@@ -117,9 +117,10 @@ def run(*args,project=root,expected=0,json_output=True):
     return envelope['error' if expected==2 else 'data']
 
 def files(project=root):
-    return {str(path.relative_to(project)):(path.read_bytes(),path.stat().st_mtime_ns,
-                                          stat.S_IMODE(path.stat().st_mode))
-            for path in Tracker(project).config.managed_paths() if path.exists()}
+    config=Tracker(project).config  # managed paths are under the canonical config root
+    return {str(path.relative_to(config.root)):(path.read_bytes(),path.stat().st_mtime_ns,
+                                              stat.S_IMODE(path.stat().st_mode))
+            for path in config.managed_paths() if path.exists()}
 def item_ids(report):
     return [row['task'] for row in report['items']]
 def empty_counts():

@@ -80,6 +80,24 @@ plan freshly derived from the checkout, while the stale/missing-input comparison
 with the retained matrix stays an explicit release audit with an isolated
 diagnostic and a reviewed 23.04 refresh step.
 
+## Scopes and measurements (35.03)
+
+[`tests/scopes.json`](../tests/scopes.json) classifies all 248 modules: 121 routine,
+85 integration and 42 release (see [TESTING.md](TESTING.md#maintained-scopes-timings-and-progress)).
+Classification used a per-module survey of unchanged HEAD `dbb4d57` on 2026-10-18
+(macOS 26.6.2 arm64, CPython 3.14.5, `scripts/run_qualification.py`, 4 workers):
+2,571 seconds wall time, 4,193 of 4,326 discovered cases run, 92 failures and 792
+errors across 93 modules, mostly macOS temporary-path identity defects in shared
+fixtures. Summed module times were about 630 s routine, 4,900 s integration and
+4,200 s release. Durations of modules that failed during class setup are not
+representative, so those were classified by scenario nature.
+
+Same-host, sequential before/after for `test_model_release_matrix` (35 cases, all
+passing each time): 94.8 s at HEAD; 83.5 s after excluding never-audited
+`verification/` evidence from each disposable source copy; 46.9 s after value-only
+mutations reuse the class's single derivation of the unchanged checkout. Copied
+trees are still derived afresh and every assertion is unchanged.
+
 Task [33.01](../TASKS.md#todo-33-01) separately owns native machine-readable test
 guidance. Prompt-level focused/no-tests decisions already work without that
 feature. The existing [release matrix task](../TASKS.md#todo-23-04) and

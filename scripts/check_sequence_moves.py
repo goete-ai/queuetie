@@ -132,7 +132,7 @@ def check_acceptance(root, *, map_path=None, suite=None, allow_tracker_progress=
         directory = Path(suite)
         if not directory.is_absolute():
             directory = root / directory
-        need(directory.is_dir() and directory.resolve() == directory, 'suite directory is missing or linked')
+        need(directory.is_dir() and not directory.is_symlink(), 'suite directory is missing or linked')  # check_suite canonicalizes ancestors
         evidence = check_suite(root, directory, inventory, allow_tracker_progress=allow_tracker_progress)
         for row in rows:
             row['passed_contract_tests'] = row['contract_tests'][:]

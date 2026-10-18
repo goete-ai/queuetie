@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import platform
 import sys
+import threading
 import time
 import unittest
 
@@ -69,11 +70,19 @@ def qualify(root, directory, *, workers=2, timeout=1200, platform_supervised=Fal
                                            origins=inventory))
     environment = clean_environment(python=sys.executable)
     environment['PYTHONPATH'] = os.pathsep.join(str(root / name) for name in ('src', 'tests'))
-    reports, receipts, issues = {}, {}, []
+    reports, receipts, issues, timings = {}, {}, [], {}
     save_json(directory / 'progress.json', dict(started_at=stamp, completed=0,
               total_modules=len(modules), discovered=len(expected), running=True))
 
+    running, lock = {}, threading.Lock()
+
+    def snapshot_running():
+        with lock:
+            return dict(running)
+
     def execute(module):
+        with lock:
+            running[module] = now()
         receipt = run_process([sys.executable, '-B', root / 'scripts/run_qualification.py',
                                '--root', root, '--output', directory, '--module', module],
                               cwd=root, env=environment, log=directory / (module + '.log'),
@@ -82,6 +91,8 @@ def qualify(root, directory, *, workers=2, timeout=1200, platform_supervised=Fal
         receipt.update(module=module, report=module + '.json',
                        report_present=(directory / (module + '.json')).is_file())
         save_json(directory / (module + '-process.json'), receipt)
+        with lock:
+            running.pop(module, None)
         return receipt
 
     # The parent is not a detached service: it blocks until all workers exit.
@@ -102,11 +113,17 @@ def qualify(root, directory, *, workers=2, timeout=1200, platform_supervised=Fal
             result = reports.get(module, {})
             if receipt['exit_code'] != 0 or receipt['outcome'] != 'exited' or not result.get('complete'):
                 issues.append(f'{module}: process or suite did not complete successfully')
+            seconds = result.get('seconds')
+            timings[module] = None if seconds is None else round(seconds, 3)
             print(f"{len(receipts)}/{len(modules)} {module}: "
-                  f"{result.get('counts', {}).get('tests', 0)} cases, exit {receipt['exit_code']}", flush=True)
+                  f"{result.get('counts', {}).get('tests', 0)} cases, exit {receipt['exit_code']}"
+                  + ('' if seconds is None else f', {seconds:.1f}s'), flush=True)
+            # Incremental and readable mid-run: a stalled module stays listed with
+            # its start time instead of waiting for the final report.
             save_json(directory / 'progress.json', dict(started_at=stamp, completed=len(receipts),
                       total_modules=len(modules), discovered=len(expected), issues=issues,
-                      running=len(receipts) != len(modules)))
+                      running=len(receipts) != len(modules), running_modules=snapshot_running(),
+                      elapsed_seconds=round(time.monotonic() - started, 1), module_seconds=dict(timings)))
     cases = [case for module in modules for case in reports.get(module, {}).get('cases', [])]
     exact = Counter(case.get('id') for case in cases) == Counter(expected)
     count_keys = ('tests', 'discovered', 'failures', 'errors', 'skipped',
@@ -126,6 +143,7 @@ def qualify(root, directory, *, workers=2, timeout=1200, platform_supervised=Fal
                   uid=os.getuid() if hasattr(os, 'getuid') else None,
                   started_at=stamp, finished_at=now(), seconds=time.monotonic() - started,
                   workers=workers, module_timeout=None if platform_supervised else timeout,
+                  module_seconds=timings,
                   platform_supervised=platform_supervised, process_group=os.getpgrp())
     save_json(directory / 'report.json', report)
     return report

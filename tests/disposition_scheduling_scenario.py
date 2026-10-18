@@ -48,8 +48,9 @@ def run(*args, expected=0, json_output=True):
     return envelope['data']
 
 def files(root=project):
-    return {str(path.relative_to(root)):(path.read_bytes(),path.stat().st_mtime_ns)
-            for path in Tracker(root).config.managed_paths() if path.exists()}
+    config=Tracker(root).config  # managed paths are under the canonical config root
+    return {str(path.relative_to(config.root)):(path.read_bytes(),path.stat().st_mtime_ns)
+            for path in config.managed_paths() if path.exists()}
 
 def row_ids(rows):
     return [ident for row in rows for ident in row['tasks']]

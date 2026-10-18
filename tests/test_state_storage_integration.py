@@ -127,7 +127,7 @@ class StateStorageIntegrationTests(unittest.TestCase):
         self.assertIn('planning_evidence', json.loads(fresh.config.state.read_bytes()))
         self.assertEqual(fresh.config.state.stat().st_mode & 0o777, 0o640)
         new = managed(self.root)
-        state_name = str(fresh.config.state.relative_to(self.root))
+        state_name = str(fresh.config.state.relative_to(fresh.config.root))
         self.assertEqual({k: v for k, v in new.items() if k != state_name},
                          {k: v for k, v in old.items() if k != state_name})
         check_project(fresh, generated=True, strict_evidence=True)

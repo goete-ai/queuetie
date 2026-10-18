@@ -195,8 +195,8 @@ class DispositionPublicationTests(ProductCase):
                         self.assertEqual(final.state['deferral_events'][-1]['operation'], 'undefer')
                         self.assertEqual(final.tasks['01.01'].model_override, PAIR)
                         self.assertEqual(final.tasks['02.01'].body, original.tasks['02.01'].body)
-                        self.assertEqual(managed(root)[str(final.config.done.relative_to(root))],
-                                         before[str(original.config.done.relative_to(root))])
+                        self.assertEqual(managed(root)[str(final.config.done.relative_to(final.config.root))],
+                                         before[str(original.config.done.relative_to(original.config.root))])
                         self.assertEqual(stat.S_IMODE(final.config.tasks.stat().st_mode), 0o640)
                         self.assertNotIn(b'\n', final.config.tasks.read_bytes().replace(b'\r\n', b''))
                         check_project(final, generated=True, strict_evidence=True)

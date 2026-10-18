@@ -259,8 +259,12 @@ class PlatformRunnerTests(unittest.TestCase):
         self.assertEqual(report['environment']['uid'], os.getuid())
         self.assertEqual(report['environment']['euid'], os.geteuid())
         self.assertEqual(report['suite']['counts']['tests'], 1)
-        self.assertEqual(report['suite']['cases'],
+        # 35.03 migration: rows keep id/outcome and add non-negative timings.
+        self.assertEqual([{k: c[k] for k in ('id', 'outcome')} for c in report['suite']['cases']],
                          [{'id': 'test_example.Example.test_example', 'outcome': 'passed'}])
+        case, = report['suite']['cases']
+        self.assertEqual(set(case), {'id', 'outcome', 'seconds', 'setup_seconds'})
+        self.assertTrue(all(case[key] >= 0 for key in ('seconds', 'setup_seconds')))
 
     def test_real_fixture_row_rejects_another_runtime_despite_successful_exit(self):
         report = self.real_row(mutate_report="report['python'] = '0.0.0'")

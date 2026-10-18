@@ -138,7 +138,7 @@ class SequenceTransferEngineTests(ProductCase):
                 self.assertEqual(updated.sequences[name].title, before.sequences[name].title)
             for name, row in original.items():
                 self.assertEqual(managed(root)[name][2], row[2])
-            self.assertEqual(updated.config.done.read_bytes(), original[str(updated.config.done.relative_to(root))][0])
+            self.assertEqual(updated.config.done.read_bytes(), original[str(updated.config.done.relative_to(updated.config.root))][0])
             check_project(Tracker(root), generated=True, strict_evidence=True)
 
     def test_exact_keyed_retry_is_byte_and_mtime_noop_through_aliases(self):

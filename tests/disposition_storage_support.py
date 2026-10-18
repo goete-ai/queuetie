@@ -67,7 +67,8 @@ def create(root, *, value='unplanned', custom=False, crlf=False):
 def managed(root):
     from queuetie.config import Config
     config = Config.load(root)
-    return {str(p.relative_to(root)): (p.read_bytes(), p.stat().st_mtime_ns,
+    # Managed paths are under the canonical config root (macOS /private/var).
+    return {str(p.relative_to(config.root)): (p.read_bytes(), p.stat().st_mtime_ns,
                                       stat.S_IMODE(p.stat().st_mode))
             for p in config.managed_paths() if p.exists()}
 

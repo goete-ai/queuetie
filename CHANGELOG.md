@@ -1,5 +1,25 @@
 # Changelog
 
+## Task 35.03 — Routine, integration and release test scopes
+
+* `tests/scopes.json` assigns every test module one tier; `scripts/test.py
+  --scope routine|integration|release` selects cumulatively and records the
+  selection, exclusions, coverage limits and manifest hash. Routine/integration
+  reports are labelled `scope:<name>` and rejected as complete-suite evidence. New,
+  removed or misclassified modules stop scoped runs; unfiltered discovery and
+  `--scope release` remain complete.
+* Case rows carry monotonic `seconds`/`setup_seconds`, reports add
+  `module_timings`; `--progress`, `--heartbeat` and `--hang-timeout` make slow
+  setup and stalls visible, and interrupts publish completed cases. Consumers
+  (`verify_platform`, planning-foundation checks) accept only these numeric
+  extensions. `run_qualification.py` progress lists running modules and module
+  seconds while the run continues.
+* `test_model_release_matrix` runs in about half the time on the same host by not
+  copying retained `verification/` evidence and reusing one derivation for
+  value-only mutations.
+* Fixture path-identity fixes for macOS temporary roots in shared managed-file
+  helpers, scenario drivers and the planning evidence checkers.
+
 ## Task 35.04 — Release-matrix freshness separated from checker regressions
 
 * `test_model_release_matrix.py` regressions mutate a plan freshly derived from

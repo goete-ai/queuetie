@@ -47,7 +47,7 @@ class UnplannedInterchangeTests(UnplannedLifecycleCase):
             target = Path(directory)
             for path in source.config.managed_paths():
                 if path.exists():
-                    dest = target / path.relative_to(self.root)
+                    dest = target / path.relative_to(source.config.root)
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(path, dest)
             before = managed(target)

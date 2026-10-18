@@ -455,11 +455,16 @@ def drift(key, retained, current):
     return ['value differs']
 
 
-def audit(matrix, root=ROOT):
+def audit(matrix, root=ROOT, *, expected=None):
+    """Compare a matrix with the plan derived from root.
+
+    ``expected`` lets a caller that already derived the plan for an unchanged
+    root reuse it; it must be ``build_matrix(root)`` for the same inputs.
+    """
     require(type(matrix) is dict, 'matrix must be an object')
     require(matrix.get('kind') == 'release-acceptance-plan' and matrix.get('execution_evidence') == [],
             'matrix is a plan, not passing execution evidence')
-    expected = build_matrix(root)
+    expected = build_matrix(root) if expected is None else expected
     require(set(matrix) == set(expected), 'unexpected or missing matrix fields; passing claims are not accepted')
     stale = [key for key in expected if canonical(matrix[key]) != canonical(expected[key])]
     if stale:

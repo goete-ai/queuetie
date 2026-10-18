@@ -3408,7 +3408,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-35-03"></a>
 
-- [ ] **35.03 — Separate routine test scopes from expensive qualification**
+- [x] **35.03 — Separate routine test scopes from expensive qualification**
 
 <!-- task: {"requires": ["35.01", "35.02", "35.04"], "after": [], "priority": 80, "unit": null, "labels": ["performance", "qualification", "testing"], "aliases": ["test-scopes-and-timing"]} -->
 

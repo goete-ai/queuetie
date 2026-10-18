@@ -43,14 +43,21 @@ class ModelReleaseMatrixTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix='qt matrix source ü ')
         self.addCleanup(temporary.cleanup)
         source = Path(temporary.name) / 'source with spaces'
+        # verification/ holds retained historical evidence that the matrix never
+        # reads (see its 'historical' limitation); omitting it from each copy
+        # keeps every audited input while avoiding ~0.4 GB of copying per test.
         shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns(
-            '.git', '.projector', '__pycache__', '.venv', '*.pyc', '*.egg-info', 'build', 'dist'))
+            '.git', '.projector', '__pycache__', '.venv', '*.pyc', '*.egg-info', 'build', 'dist',
+            'verification'))
         return source
 
     def assert_stale(self, sections, *named, **kwargs):
         """The audit must name exactly these stale sections and the drifted items."""
+        root = kwargs.get('root', ROOT)
         with self.assertRaises(ValueError) as raised:
-            matrix.audit(kwargs.get('value', self.fresh), kwargs.get('root', ROOT))
+            # Value-only mutations against the unchanged checkout reuse the
+            # class derivation; copied roots are always derived afresh.
+            matrix.audit(kwargs.get('value', self.fresh), root, expected=self.fresh if root is ROOT else None)
         message = str(raised.exception)
         self.assertTrue(message.startswith('stale, missing or unsupported matrix ' + ', '.join(sections) + ' -- '), message)
         for item in named:
@@ -170,16 +177,16 @@ class ModelReleaseMatrixTests(unittest.TestCase):
         ):
             with self.subTest(evidence=evidence):
                 with self.assertRaisesRegex(ValueError, 'plan, not passing execution evidence'):
-                    matrix.audit(self.changed(lambda d: d['execution_evidence'].append(evidence)))
+                    matrix.audit(self.changed(lambda d: d['execution_evidence'].append(evidence)), expected=self.fresh)
         with self.assertRaisesRegex(ValueError, 'unexpected or missing matrix fields'):
-            matrix.audit(self.changed(lambda d: d.update(passed=True)))
+            matrix.audit(self.changed(lambda d: d.update(passed=True)), expected=self.fresh)
 
     def test_json_types_and_unknown_fields_cannot_alias_valid_schema(self):
         for value in (True, '1', 1.0, None, 2):
             with self.subTest(value=value):
                 self.assert_stale(['schema_version'], value=self.changed(lambda d: d.update(schema_version=value)))
         with self.assertRaisesRegex(ValueError, 'unexpected or missing matrix fields'):
-            matrix.audit(self.changed(lambda d: d.update(release_qualified=True)))
+            matrix.audit(self.changed(lambda d: d.update(release_qualified=True)), expected=self.fresh)
 
     def test_audit_never_imports_providers_or_executes_mapped_commands(self):
         before = {name for name in sys.modules if name.startswith('queuetie.provider_plugins')}

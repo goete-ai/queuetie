@@ -35,9 +35,52 @@ PYTHONPATH=src:tests python3 -m unittest test_codex_provider.CodexProviderTests.
 ```
 
 `--pattern` is a filename filter, not a speed guarantee: some integration modules
-build packages or execute hundreds of subprocesses. Until the explicit test tiers
-in [35.03](../TASKS.md#todo-35-03) exist, inspect the module's scope before choosing
-a broad wildcard.
+build packages or execute hundreds of subprocesses. For broader routine checks use
+the maintained scopes below rather than a wildcard.
+
+## Maintained scopes, timings and progress
+
+[`tests/scopes.json`](../tests/scopes.json) assigns every `tests/test*.py` module
+exactly one tier. `--scope` selects cumulatively:
+
+| Scope | Runs | Use |
+| --- | --- | --- |
+| `routine` | routine tier | Ordinary development feedback; in-process and short subprocess checks. |
+| `integration` | routine + integration tiers | Changes to shared CLI, worker, provider or qualification behavior. |
+| `release` | every module, by complete discovery | Designated checkpoints and release qualification. |
+
+```bash
+python3 -B scripts/test.py --scope routine --json-report /tmp/qt-routine.json
+python3 -B scripts/test.py --scope integration
+```
+
+Each scope's purpose, membership criteria and what it omits are recorded in the
+manifest and copied into the report's `selection` (scope, tiers, module list,
+excluded counts, `coverage_limits`, manifest SHA-256). Routine and integration
+reports use pattern `scope:routine`/`scope:integration` and `complete_scope:
+false`; release consumers reject them as complete-suite evidence. A new, removed
+or misclassified module stops every scoped run until the manifest is reviewed,
+while unfiltered discovery and `--scope release` always include every module, so a
+new test can never be silently omitted. Classification is by what a module does
+and its measured duration, not by its filename.
+
+Every case row records monotonic `seconds` and `setup_seconds` (the gap since the
+previous case, which includes class/module fixtures and teardown); reports add
+per-module `module_timings`. Report consumers accept these numeric fields and still
+reject other extra keys. `--progress` prints a JSON event on stderr when each
+module starts. `--heartbeat SECONDS` (default 60, 0 disables) names a case or
+fixture phase that is still running, so slow setup is visible before the final
+report. `--hang-timeout SECONDS` (off by default) dumps all thread tracebacks,
+publishes a partial report marked `interrupted` with the stalled phase in `hang`,
+and exits 124. An interrupt (Ctrl-C) likewise publishes completed cases with
+`interrupted: true` and exits 130. Neither is ever a pass. Under
+`scripts/run_qualification.py` each module also has a process-group timeout and
+cleanup, and `progress.json` lists running modules with their start times and the
+seconds of each completed module while the run continues.
+
+Timings are diagnostics. Behavioral tests do not assert speed limits; tier changes
+and consolidations cite before/after measurements from the same host (see
+[testing follow-ups](TESTING-PLAN.md)).
 
 Diagnose failures with the affected test or module. Compare that same scope with
 an unchanged baseline when necessary, rather than starting another full suite.
