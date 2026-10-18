@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "task": "27.05",
+  "boundaries": {
+    "closes": [
+      "27.05"
+    ],
+    "not_closed": [
+      "G27.1",
+      "07.01",
+      "G07.1"
+    ],
+    "limits": [
+      "Only the operating system, interpreter and installation modes actually recorded are qualified; provider guards are not live model or service execution.",
+      "Publication is recoverable multi-file publication, not a filesystem-wide transaction."
+    ]
+  },
+  "requirements": [
+    {
+      "id": "connected-workflow",
+      "claim": "One scenario spans planned moves, withdrawal to review, explicit rejection, reconsideration to review, fresh planning and placement, completion and historical inspection.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_every_lifecycle_command_under_positive_provider_guards",
+        "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher",
+        "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel"
+      ]
+    },
+    {
+      "id": "unplanned-planned-both-directions",
+      "claim": "Planned work is withdrawn to review and review is freshly committed with explicit placement, without restoring earlier selection, holds or positions.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_withdrawal_keeps_identity_prose_models_notes_and_review_visibility",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_fresh_group_commitment_never_restores_old_sequence_selection_or_deferral",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_fresh_sequence_batch_preserves_explicit_order_and_keyed_retry"
+      ]
+    },
+    {
+      "id": "rejected-both-directions",
+      "claim": "Planned and unplanned work is explicitly rejected; rejected work returns to review or directly to planned only by explicit reconsideration with fresh placement.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_rejected_authoring.RejectedAuthoringTests.test_planned_rejection_preserves_complete_record_and_progress_without_providers",
+        "test_rejected_authoring.RejectedAuthoringTests.test_unplanned_rejection_retains_capture_event_and_leaves_live_review",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_rejected_to_unplanned_to_planned_keeps_history_and_commits_freshly",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_direct_reconsideration_to_planned_requires_explicit_fresh_placement",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_accompanying_move_reconsiders_into_an_explicit_sequence_position"
+      ]
+    },
+    {
+      "id": "no-off-plan-membership",
+      "claim": "Unplanned and rejected records have no sequence, gate, selection or hold membership, and cannot be selected, deferred or completed.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_rejected_authoring.RejectedAuthoringTests.test_selected_sequence_rejection_requires_exact_explicit_effects_and_revision",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_selected_sequence_member_requires_exact_named_selection_detach_and_gate_consent",
+        "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_real_completion_and_closed_gate_exclude_review_from_acceptance"
+      ]
+    },
+    {
+      "id": "no-recommendation-or-resurrection",
+      "claim": "next and plan never recommend off-plan records; notes, edits, priority, dependencies, restore and reopen never reconsider or promote them.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_note_edit_and_inspection_never_reconsider",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_holds_selections_and_completion_receipts_are_not_revived",
+        "test_rejected_lifecycle.RejectedLifecycleTests.test_completed_then_rejected_keeps_success_and_reopen_cannot_reverse_the_decision",
+        "test_unplanned_review.UnplannedReviewTests.test_priority_parent_and_dependency_edits_cannot_promote_review",
+        "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_dependency_edit_cannot_promote_an_unplanned_prerequisite"
+      ]
+    },
+    {
+      "id": "review-versus-rejected",
+      "claim": "Unplanned review and the rejected register are separate, visible inventories with current and earlier reasons.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_unplanned_review.UnplannedReviewTests.test_live_scope_excludes_removed_rejected_and_planned_but_includes_optional",
+        "test_rejected_register.RejectedRegisterTests.test_mixed_dispositions_counts_pagination_and_id_output",
+        "test_rejected_register.RejectedRegisterTests.test_current_reason_history_and_cycles_after_amendments_and_reconsideration",
+        "test_rejected_register.RejectedRegisterTests.test_empty_and_all_rejected_projects_have_honest_summaries"
+      ]
+    },
+    {
+      "id": "identity-and-evidence",
+      "claim": "Identities, aliases, archives, completion journals and decision history are never lost, reused or rewritten.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_rejected_lifecycle.RejectedLifecycleTests.test_remove_restore_cycles_keep_rejection_reasons_modes_and_identity",
+        "test_rejected_lifecycle.RejectedLifecycleTests.test_restore_never_plans_and_each_archive_keeps_its_own_reason",
+        "test_rejected_lifecycle.RejectedLifecycleTests.test_rejecting_completed_work_requires_explicit_reopen_and_keeps_the_journal",
+        "test_rejected_lifecycle.RejectedInterchangeTests.test_held_and_archived_snapshots_do_not_project_later_reconsideration",
+        "test_rejected_lifecycle.RejectedCorruptionTests.test_current_rejection_and_retained_history_must_agree"
+      ]
+    },
+    {
+      "id": "public-cli-help-and-json",
+      "claim": "Public help names the lifecycle options and every scenario command returns the stable JSON envelope.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_every_lifecycle_command_under_positive_provider_guards",
+        "test_rejected_register.RejectedRegisterTests.test_error_contracts_and_read_only_provider_free_guards"
+      ]
+    },
+    {
+      "id": "installation-modes",
+      "claim": "The same workflow passes from source, a fresh and a reused launcher, and an offline wheel built from a hash-verified sdist extraction.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher",
+        "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel"
+      ]
+    },
+    {
+      "id": "process-barriers-and-fault-injection",
+      "claim": "Real SIGKILLed writers, lock barriers and injected publication failures recover once or refuse without writes across multi-sequence and state changes.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_rejected_recovery.RejectedRecoveryTests.test_real_killed_creation_and_transition_writers_recover_exact_original_event",
+        "test_rejected_recovery.RejectedRecoveryTests.test_real_concurrent_identical_rejections_commit_exactly_once",
+        "test_rejected_lifecycle_recovery.RejectedLifecycleRecoveryTests.test_every_remove_restore_boundary_recovers_the_same_rejection",
+        "test_rejected_lifecycle_recovery.RejectedLifecycleRecoveryTests.test_conflicting_concurrent_reconsideration_during_pending_removal_publishes_nothing",
+        "test_sequence_move_qualification_recovery.SequenceMoveQualificationRecoveryTests.test_competing_recoverers_refuse_changed_authority_then_recover_same_intent"
+      ]
+    },
+    {
+      "id": "invalid-dependents-closed-gates-mixed-units",
+      "claim": "Incomplete dependent commitments, closed gates and partial joint units are refused before publication.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_explicit_incoming_requires_and_after_need_the_whole_withdrawal_set",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_joint_unit_requires_whole_batch_and_group_only_reentry",
+        "test_unplanned_commitment_cli.UnplannedCommitmentCLITests.test_joining_a_closed_gate_requires_explicit_reopen_and_gate_scope_consent",
+        "test_rejected_authoring.RejectedAuthoringTests.test_planned_dependents_require_complete_explicit_batch_and_keep_relationships",
+        "test_rejected_authoring.RejectedAuthoringTests.test_joint_unit_cannot_be_partially_rejected_and_batch_remains_one_decision",
+        "test_rejected_authoring.RejectedAuthoringTests.test_completed_cycle_and_closed_gate_require_named_reopen_and_keep_old_success"
+      ]
+    },
+    {
+      "id": "generated-views-and-unrelated-history",
+      "claim": "Generated views list review but not rejected work, strict generated checks pass, and unrelated completion history stays byte-identical.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel",
+        "test_rejected_lifecycle.RejectedInterchangeTests.test_compare_separates_disposition_changes_from_completion_and_prose"
+      ]
+    },
+    {
+      "id": "all-planned-differential-and-empty-queue",
+      "claim": "Off-plan records do not change selection or forecasts against an all-planned reference, and finished delivery reports no planned work honestly.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_default_planned_sequences_units_optional_scope_and_graph_are_identical",
+        "test_unplanned_qualification_differential.UnplannedQualificationDifferentialTests.test_active_selection_and_priority_do_not_promote_review_or_change_forecast",
+        "test_rejected_authoring.RejectedAuthoringTests.test_all_rejected_queue_and_review_never_assert_success_or_implicit_reconsideration"
+      ]
+    },
+    {
+      "id": "provider-free",
+      "claim": "Every lifecycle command runs with provider imports and discovery blocked behind positive controls.",
+      "tests": [
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_every_lifecycle_command_under_positive_provider_guards"
+      ]
+    }
+  ]
+}

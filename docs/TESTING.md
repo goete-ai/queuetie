@@ -1184,6 +1184,26 @@ frozen inputs but does not replace full-suite or G27.1 acceptance. The three
 inherited authoring/completion expectations updated for the new public destination
 retain every previous test identity and all prior behavioral assertions.
 
+## Move, unplanned and rejected lifecycle qualification (27.05)
+
+`planning_lifecycle_scenario.py` runs one project through planned moves,
+withdrawal to review, explicit rejection, reconsideration, fresh placement,
+completion and historical inspection. It covers every disposition direction and
+compares against an all-planned reference. A real SIGKILL interrupts a
+cross-sequence move, and a real lock barrier holds a writer while a conflicting
+edit lands. `test_planning_lifecycle_qualification` (integration) runs it from
+source with and without provider guards. `test_planning_lifecycle_integration`
+(release) runs it from fresh and reused launchers and from a verified offline wheel.
+`test_planning_lifecycle_acceptance` (routine) checks the requirement map.
+`scripts/check_planning_lifecycle.py --suite DIR` binds that map to a complete
+`run_qualification.py` capture. See the [qualification record](PLANNING-LIFECYCLE-QUALIFICATION.md).
+
+```sh
+python3 -B scripts/test.py --pattern 'test_planning_lifecycle*.py'
+python3 -B scripts/verify_planning_lifecycle.py --output /tmp/qt-lifecycle
+python3 -B scripts/check_planning_lifecycle.py --suite /tmp/qt-complete
+```
+
 ## DeepSeek examples and installation qualification (21.03)
 
 The [DeepSeek guide](PROVIDER-DEEPSEEK.md#documented-examples) documents 35 exact

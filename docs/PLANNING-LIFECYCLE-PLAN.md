@@ -10,6 +10,9 @@ are accepted through G24.1 and [G25.1](SEQUENCE-MOVE-ACCEPTANCE.md).
 [G26.1](UNPLANNED-ACCEPTANCE.md) accepts the unplanned workflow.
 [27.01](REJECTED-AUTHORING.md) adds explicit rejection and native rejected creation;
 [27.02](REJECTED-AUTHORING.md#reconsider-a-rejected-feature) adds explicit reconsideration;
+[27.03](REJECTED-AUTHORING.md#inspect-rejected-decisions) adds the rejected register;
+[27.04](REJECTED-AUTHORING.md#edits-archives-comparisons-and-recovery) keeps rejections through lifecycle changes;
+[27.05](PLANNING-LIFECYCLE-QUALIFICATION.md) qualifies the whole lifecycle and publishes the [user guide](PLANNING-LIFECYCLE.md);
 later acceptance retains its sequence-27 ownership. The initial planning narrative below is retained as historical scope.
 
 This is **planned work**, not a claim that the runtime already supports sequence

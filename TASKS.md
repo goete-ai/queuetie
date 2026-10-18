@@ -2732,7 +2732,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-27-05"></a>
 
-- [ ] **27.05 — Qualify the complete move unplanned and rejected lifecycle**
+- [x] **27.05 — Qualify the complete move unplanned and rejected lifecycle**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

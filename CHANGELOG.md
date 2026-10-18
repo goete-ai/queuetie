@@ -1,5 +1,21 @@
 # Changelog
 
+## Task 27.05 — Lifecycle qualification and guide
+
+* New [lifecycle guide](docs/PLANNING-LIFECYCLE.md) that walks one project
+  through planned moves, withdrawal to review, rejection, reconsideration, fresh
+  placement and completion.
+* One connected scenario qualifies the whole lifecycle from source, guarded
+  source, launchers and an offline wheel. It uses a real killed writer, a real
+  lock barrier and an all-planned differential.
+* A requirement map with `scripts/check_planning_lifecycle.py` binds each
+  acceptance clause to exact tests and a complete recorded suite. See the
+  [qualification record](docs/PLANNING-LIFECYCLE-QUALIFICATION.md).
+* The human `status` summary again lists the rejected inventory command
+  (`status --disposition rejected --state pending --state done`) next to the
+  rejected register hint. 27.03 had replaced that line, breaking existing
+  inspection assertions.
+
 ## Task 27.04 — Rejected decisions across lifecycle and interchange
 
 * Verified and documented that a rejection is kept across ordinary edits,

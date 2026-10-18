@@ -23,6 +23,7 @@ and the [changelog](../CHANGELOG.md).
 | Planning commitment and delivery eligibility | [Dispositions](PLANNING-DISPOSITIONS.md), [inspections](PLANNING-INSPECTIONS.md), [scheduling](PLANNING-SCHEDULING.md) |
 | Capture ideas and decide what to commit to | [Unplanned capture](UNPLANNED-CAPTURE.md), [commitment changes](UNPLANNED-COMMITMENTS.md), [review](UNPLANNED-REVIEW.md), [preserved history](UNPLANNED-LIFECYCLE.md) |
 | Record explicit rejection decisions | [Rejection authoring](REJECTED-AUTHORING.md) |
+| Follow work through planned, unplanned and rejected states | [Lifecycle guide](PLANNING-LIFECYCLE.md), [qualification](PLANNING-LIFECYCLE-QUALIFICATION.md) |
 | Postponement, progress observations, and shared edits | [Waiting](WAITING.md), [notes](NOTES.md), [batches](BATCHES.md) |
 | Adopt the supplied historical tracker format | [Existing projects](EXISTING-PROJECTS.md) |
 

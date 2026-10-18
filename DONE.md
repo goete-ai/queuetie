@@ -3979,3 +3979,44 @@ Checks:
 - ./queuetie check --generated: no warnings.
 <!-- /task-completion: 27.04 cycle=a6ae4071ab9542c98d5f8faea2777533 88f8db30c0c4f1005f692933ce4a8ca9ff8a48fe5c7dc93831e0ac6161747a4a -->
 
+<a id="todo-27-05"></a>
+## 27.05 — Qualify the complete move unplanned and rejected lifecycle
+
+### Completion recorded 2026-10-18T18:14:31+00:00
+
+Canonical task: [27.05](TASKS.md#todo-27-05). Recorded at HEAD `03d6d7b56ec5a2fc4dedf47b677fa8c289c93718`.
+
+<!-- task-completion: 27.05 cycle=83580e0d502f44b284a18571bbad331b df771d936bb7693a60c0bc5565e6ff35bf687bc91ceac66f3036c8cdc0cb7051 -->
+Move, unplanned and rejected lifecycle qualified together; user guide published.
+
+Changes:
+- tests/planning_lifecycle_scenario.py: one connected public-CLI scenario.
+  - Planned cross-sequence move, killed by a real SIGKILL after a durable write, recovered once with sync.
+  - Withdrawal to review, with a real lock-barrier writer refusing stale_revision after a conflicting edit.
+  - Explicit rejection of unplanned and planned work; reconsideration to review; fresh planning with explicit placement.
+  - Completion of all planned work, an honest no-planned-work summary, and historical inspection (history, register, archive/restore, held snapshot).
+  - All six disposition directions; an all-planned differential reference.
+  - Refusals: unnamed dependent, partial joint unit, closed gate, off-plan done/select, disposition via edit, unplaced plan, obsolete retry, reused archived ID.
+  - Unrelated completion journal and records stay byte-identical.
+- tests/test_planning_lifecycle_qualification.py (integration): source run and provider-guarded run.
+- tests/test_planning_lifecycle_integration.py (release): fresh/reused launcher and an offline wheel from a hash-verified sdist.
+- Requirement map: tests/fixtures/planning_lifecycle/acceptance-map.json, scripts/check_planning_lifecycle.py and tests/test_planning_lifecycle_acceptance.py (routine) map 14 acceptance requirements to 62 exact tests; with --suite the map is bound to a complete capture.
+- scripts/verify_planning_lifecycle.py records the scenario.
+- Docs: docs/PLANNING-LIFECYCLE.md (user guide) and docs/PLANNING-LIFECYCLE-QUALIFICATION.md; TESTING, docs index, planning plan and CHANGELOG updated; tests/scopes.json registers the new modules.
+- Fix: src/queuetie/cli.py restores the summary's rejected inventory hint, which 27.03 had replaced, breaking 4 existing inspection/distribution assertions.
+- File modes: new files and the 27.04 tests had been created 0600 under umask 077; set to 0644.
+
+Checks (macOS arm64, CPython 3.14.5, .venv/bin/python with setuptools 84.0.0):
+- run_qualification.py --workers 4 --timeout 3600 -> verification/task-27.05/complete: passed, complete, exact accounting, source unchanged; 4378/4378 tests, 0 failures/errors/skips; 3634 s.
+  - Earlier attempts are retained. Attempt 1 had the 4 hint failures above plus a test_kimi_cli timeout at the 1200 s module default. Attempt 2 passed 4378/4378 before the mode fix.
+- check_planning_lifecycle.py --suite: map valid; all 62 mapped tests passed; no changed inputs.
+- check_planning_foundations.py, check_sequence_moves.py and check_unplanned_intake.py --suite on the same capture: exit 0.
+- verify_planning_lifecycle.py, source and --guarded: passed, 119 commands, 8 phases.
+- ./queuetie check --generated: no warnings.
+
+Boundaries:
+- Does not accept G27.1 or close 07.01/G07.1 or release tasks.
+- Evidence covers only the recorded platform and installation modes.
+- Provider guards are not live service execution.
+<!-- /task-completion: 27.05 cycle=83580e0d502f44b284a18571bbad331b df771d936bb7693a60c0bc5565e6ff35bf687bc91ceac66f3036c8cdc0cb7051 -->
+

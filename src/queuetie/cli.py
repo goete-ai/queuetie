@@ -547,6 +547,7 @@ def _human_status(result):
             print('Review page: `queuetie status --review --limit 50 --offset 0` (inventory order, not delivery).')
             print('Review inventory: `queuetie status --disposition unplanned --state pending --state done`.')
             print('Rejected register: `queuetie status --rejected --limit 50 --offset 0` (current and prior reasons).')
+            print('Rejected inventory: `queuetie status --disposition rejected --state pending --state done`.')
             print('Inspect each retained identity with `queuetie status ID --history`.')
         print('Current:', result['current']['task'] if result['current'] else 'none')
         print('Git HEAD:', result['head'] or 'unavailable (ordinary task operations still work)')
