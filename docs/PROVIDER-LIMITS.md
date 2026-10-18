@@ -161,6 +161,7 @@ OS permissions. See Python's [subprocess](https://docs.python.org/3.13/library/s
 python3 -B scripts/test.py --pattern 'test_provider_limits.py'
 python3 -B scripts/test.py --pattern 'test_provider_worker*.py'
 python3 -B scripts/test.py --pattern 'test_provider_*.py'
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 -B scripts/test.py
 ```
 

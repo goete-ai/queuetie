@@ -168,6 +168,7 @@ own. Stored external trust and code fingerprints remain task 15.05.
 ```bash
 python3 scripts/test.py --pattern 'test_provider_discovery*.py'
 python3 scripts/test.py --pattern test_distribution.py
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 scripts/test.py
 ```
 

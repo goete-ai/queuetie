@@ -208,6 +208,7 @@ evidence. Existing worker containment remains explicitly not a security sandbox.
 ```sh
 python3 -B scripts/test.py --pattern 'test_provider_conformance*.py'
 python3 -B scripts/test.py --pattern 'test_distribution.py'
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 -B scripts/test.py
 ```
 

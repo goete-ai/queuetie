@@ -3340,7 +3340,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 **Verification and completion evidence:** Exercise native create/edit/inspect and lifecycle preservation, inherited and explicit guidance, dotted task/gate IDs, and a representative automation consumer. Record exact checks and any separately pending Codette integration.
 
-**Dependencies and boundaries:** Owner follow-up on 2026-10-17 while adding codette.toml. Implementation is intentionally left for later; the present configuration keeps full-suite testing on implementation turns. No arbitrary command execution, workflow engine, inferred blanket exemption or requirement to add tests for every task.
+**Dependencies and boundaries:** Owner follow-up on 2026-10-17 while adding codette.toml. Native metadata is intentionally left for later. The current Codette prompts follow docs/TESTING.md: focused checks, reuse of valid results, and a reasoned no-tests decision for changes without executable behavior. Broad qualification belongs to explicit integration/release checkpoints. This prompt-level policy does not claim that native guidance is implemented. No arbitrary command execution, workflow engine, inferred blanket exemption or requirement to add tests for every task.
 
 ## 34 — Tasks
 
@@ -3367,4 +3367,78 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 **Dependencies and boundaries:** Build on delivered Codex provider qualification (17.03). This is a new pending correctness follow-up; it does not reopen or rewrite completed Group 17 claims, change current task model overrides, introduce execution/orchestration, or alter another provider's effort mapping.
 
 References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bundled provider](docs/PROVIDER-CODEX.md), [official Codex reasoning guidance](https://learn.chatgpt.com/docs/agent-configuration/subagents#choosing-models-and-reasoning), [official Astra Ultra example](https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family), and [API model effort specification](https://developers.openai.com/api/docs/models/gpt-6-astra).
+
+## 35 — Tasks
+
+<a id="todo-35-01"></a>
+
+- [ ] **35.01 — Prevent recursive qualification in path-admission tests**
+
+<!-- task: {"requires": [], "after": [], "priority": 70, "unit": null, "labels": ["bug", "qualification", "testing"], "aliases": ["recursive-qualification"]} -->
+
+**Outcome:** Make qualification admission fail promptly and correctly for source-contained or aliased output paths, and prevent a failed negative test from recursively executing the qualification suite.
+
+**Observed failure:** During the 2026-10-17 Codette run, tests/test_model_integration_gate.py patched ROOT with an unresolved macOS /var/... path while scripts/check_model_integration.py resolved the output to /private/var/.... Containment admission missed the same directory. The negative test launched 47 modules including itself; the retained baseline and modified inventories contained 1,043 and 1,050 tests, with six nested qualification launches before interruption. Both full-suite reports remained incomplete.
+
+**Implementation scope:** Compare canonical source/output identities consistently, including source descendants and symlink aliases. Make admission tests fail immediately if startup, discovery or execution is reached unexpectedly; a guard assertion must not depend on the broken condition eventually terminating. Review similar qualification entrypoints for this same failure mode, and ensure intentional nesting cannot silently reenter the same qualification scope.
+
+**Acceptance criteria:** Existing output, source root, source descendant and symlink-alias cases are refused before suite discovery or execution and preserve inputs. The regression exercises aliased paths on supported POSIX systems, including the actual macOS default temporary path. A deliberately bypassed admission check produces a bounded test failure with no real nested qualification. Valid outside-source qualification retains its existing scope and evidence semantics.
+
+**Verification and completion evidence:** First reproduce with an execution sentinel, never by launching the known recursive full suite. Run focused admission/runner regressions and record actual platform and path spellings. Keep interruptions and incomplete reports distinguishable from success. Broad post-fix qualification belongs to the stable checkpoint described in the testing plan; it is not needed after every edit.
+
+**Dependencies and boundaries:** Independent planned harness repair, priority 70. Do not reopen G22.1, rewrite previous completion evidence, weaken source preservation, remove the failing test or implement unrelated product changes. References: [testing findings and checkpoint plan](docs/TESTING-PLAN.md), [verification policy](docs/TESTING.md), [runner](scripts/check_model_integration.py), [admission tests](tests/test_model_integration_gate.py).
+
+<a id="todo-35-02"></a>
+
+- [ ] **35.02 — Make temporary-path qualification portable on macOS**
+
+<!-- task: {"requires": [], "after": [], "priority": 75, "unit": null, "labels": ["bug", "portability", "testing"], "aliases": ["portable-test-paths"]} -->
+
+**Outcome:** Make supported macOS/POSIX test and qualification fixtures work predictably with default, canonical and explicitly chosen temporary directories while retaining intentional provider trust restrictions.
+
+**Observed failure:** The 2026-10-17 run encountered configuration_unreadable_or_unsafe and provider failures under macOS /var/... temporary paths. A private canonical TMPDIR allowed 16 of 17 Codex integration cases to pass; the remaining failure was an outdated corpus count. The final full run omitted that environment workaround. The release-matrix sdist test also compared resolved and unresolved extraction paths. These failures predate the current Codex effort fix; passing a workaround does not qualify all default paths.
+
+**Implementation scope:** Audit affected fixture roots, configuration/trust paths, copied sources, sdist extraction and qualification subprocess environments for inconsistent canonicalization. Normalize legitimate fixture paths at a shared boundary and propagate the selected environment through nested commands. Establish which refusals are intentional product trust policy versus fixture defects; preserve negative cases for disallowed symlinks, changed ancestors and escapes. If genuine product support needs changing, document the boundary explicitly rather than relaxing trust checks to make tests green.
+
+**Acceptance criteria:** Focused affected scenarios pass under the real macOS default temporary root and an explicit canonical root, and retain portable Linux behavior. Path identity comparisons handle aliases consistently; supported paths with spaces remain covered. Deliberately unsafe locations still fail before provider execution, input trees stay unchanged, and reports identify the actual temporary-root/environment policy. The release-matrix extraction-path assertion is independently verified.
+
+**Verification and completion evidence:** Use representative configuration, provider integration, installation/extraction and entrypoint cases to cover each distinct boundary, avoiding repeated whole-provider corpora unless the boundary requires them. Record actual local environment/results and unexecuted platform rows. Coordinate the stable full-regression checkpoint with 35.01 and 35.03 rather than rerunning it per fixture edit.
+
+**Dependencies and boundaries:** Independent planned portability repair, priority 75. 35.01 separately owns recursive admission. Do not close 07.01/G07.1 from focused fixture evidence or silently suppress platform failures. References: [testing findings](docs/TESTING-PLAN.md), [platform obligations](docs/PLATFORMS.md), [verification policy](docs/TESTING.md).
+
+<a id="todo-35-03"></a>
+
+- [ ] **35.03 — Separate routine test scopes from expensive qualification**
+
+<!-- task: {"requires": ["35.01", "35.02", "35.04"], "after": [], "priority": 80, "unit": null, "labels": ["performance", "qualification", "testing"], "aliases": ["test-scopes-and-timing"]} -->
+
+**Outcome:** Give contributors and automation a predictable routine regression path, explicit integration/release scopes, and enough timing/progress information to diagnose slow or stalled work.
+
+**Observed cost:** The 2026-10-17 run mixed subsecond direct provider tests and ten-second CLI regressions with hundreds of fresh worker executions, repeated package installations, overlapping full suites and a qualification invalidated by concurrent edits. The current unfiltered scripts/test.py discovers all of these scopes together. It reports total elapsed time only after completion, which made the recursive qualification failure harder to diagnose.
+
+**Implementation scope:** Define maintained routine, integration and release selections over existing tests, preserving unfiltered discovery as the complete scope and recording the actual selection in reports. Keep scope selection explicit and auditable; a filename wildcard alone is not a speed classification. Add monotonic module/case/setup timings and useful progress for expensive phases, with bounded hang detection and process cleanup where needed. Measure representative scopes, then consolidate repeated build/install/corpus setup or qualification report generation where isolation and behavioral assertions remain intact. Run expensive checks against stable snapshots and avoid overlapping duplicate work.
+
+**Acceptance criteria:** Routine selection excludes exhaustive packaging/platform qualification and identifies its coverage limits. The union of maintained scopes accounts for every existing test with no silent skips or lost assertions. Complete release discovery still detects new tests and rejects partial evidence. Slow setup and interrupted work remain visible without waiting for a final success report; report consumers remain compatible or have an explicit tested migration. Improvements are supported by actual before/after timings on the same environment, not wall-clock thresholds in ordinary behavioral tests.
+
+**Verification and completion evidence:** Validate selection/accounting and report behavior with small fixtures first. After harness/path fixes are available, execute one bounded full-regression checkpoint against stable inputs, retaining timings and actual failures. Reuse that result only for matching scope/inputs; final archive and platform verification remain separate obligations. Routine subsequent turns follow docs/TESTING.md.
+
+**Dependencies and boundaries:** Planned test-infrastructure work, priority 80. Its final qualification depends on 35.01, 35.02 and 35.04 so that known harness, path and checker failures are repaired before the broad checkpoint. Those three repairs remain independent; no ordered sequence is introduced. Do not delete assertions, reduce necessary isolation coverage, fabricate speedups, hide failed tests or introduce task execution into Queuetie's runtime. Native task guidance belongs to 33.01. References: [testing findings](docs/TESTING-PLAN.md), [verification policy](docs/TESTING.md), [current runner](scripts/test.py), [qualification runner](scripts/run_qualification.py).
+
+<a id="todo-35-04"></a>
+
+- [ ] **35.04 — Separate release-matrix freshness from checker regression tests**
+
+<!-- task: {"requires": [], "after": [], "priority": 85, "unit": null, "labels": ["qualification", "release", "testing"], "aliases": ["release-matrix-test-isolation"]} -->
+
+**Outcome:** Test release-matrix audit correctness independently of whether the checkout currently matches a frozen release artifact, while retaining strict freshness at actual release acceptance.
+
+**Observed failure:** In the 2026-10-17 run, test_model_release_matrix.py produced the same six failures and three errors at unchanged HEAD and on the working tree. Several cases failed early on stale source_identity instead of reaching the checker behavior under test. The extraction-path failure is a separate portability issue owned by 35.02; identical failure names alone are not proof of identical causes.
+
+**Implementation scope:** Give checker unit/regression cases controlled fresh fixtures so each mutation tests its intended invariant. Keep the current-candidate-versus-frozen-matrix audit as an explicit release check with a clear stale/missing-input diagnostic, rather than making ordinary documentation or task edits cause cascades of unrelated regression failures. Maintain ownership coverage for every required release obligation. Document when and how 23.04 refreshes the candidate matrix after final inputs settle.
+
+**Acceptance criteria:** Checker regressions exercise valid inputs and intentional source, acceptance-text, indirect-helper, configuration and corpus drift even when the checkout's retained matrix is stale. The explicit release audit still rejects stale identities, missing obligations and focused reports presented as full acceptance. Refreshing an expected matrix never fabricates execution or changes historical reports. A deliberately stale baseline has a useful isolated release diagnostic.
+
+**Verification and completion evidence:** Run the focused checker logic and command-contract cases with fresh and deliberately stale data; demonstrate the real release audit's expected refusal before a deliberate refresh. Coordinate complete regression evidence with 35.03. Do not rerun unrelated provider corpora solely to test matrix bookkeeping.
+
+**Dependencies and boundaries:** Independent planned verification repair, priority 85. Preserve the historical matrix and completion claims, and retain 23.04/23.05/G23.1 release responsibilities. Do not silently auto-refresh evidence to bless current code or weaken release completeness. References: [testing findings](docs/TESTING-PLAN.md), [release matrix contract](docs/MODEL-RELEASE-MATRIX.md), [checker tests](tests/test_model_release_matrix.py), [release workflow](docs/RELEASING.md).
 

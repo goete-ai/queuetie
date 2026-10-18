@@ -161,6 +161,7 @@ introduced. Plugin conformance tooling remains task 14.07.
 ```sh
 python3 -B scripts/test.py --pattern 'test_provider_invocation*.py'
 python3 -B scripts/test.py --pattern 'test_distribution.py'
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 -B scripts/test.py
 ```
 

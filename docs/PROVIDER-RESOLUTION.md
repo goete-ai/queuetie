@@ -192,6 +192,7 @@ already ran.
 ```sh
 python3 -B scripts/test.py --pattern 'test_provider_resolution*.py'
 python3 -B scripts/test.py --pattern 'test_distribution.py'
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 -B scripts/test.py
 ```
 

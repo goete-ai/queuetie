@@ -188,6 +188,7 @@ only intentionally trusted code. Full provenance reporting remains 14.06.
 python scripts/test.py --pattern test_provider_trust.py
 python scripts/test.py --pattern test_provider_trust_integration.py
 python scripts/test.py --pattern test_distribution.py
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python scripts/test.py
 ```
 

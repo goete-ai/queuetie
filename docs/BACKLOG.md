@@ -50,13 +50,19 @@ Do not hand-edit TODO or erase completion messages.
 Use `--config /path/to/queuetie/codette.toml --work-dir /path/to/queuetie` with
 Codette. It defaults to Codex with `gpt-6.1-sol` and `xhigh` reasoning; use
 `--backend claude` for Claude's own model default. Native queuetie commands own
-selection and completion, and each implementation turn runs `python3 scripts/test.py`
-with the development dependencies installed. Status and commit hooks reuse those
+selection and completion. Follow the [testing scope policy](TESTING.md#choose-the-verification-scope):
+implementation turns run the smallest relevant checks and any explicit task
+acceptance, reusing passing results while their relevant inputs remain unchanged.
+Changes without executable behavior can use structural checks and a recorded
+no-tests rationale. Broad integration, packaging and platform qualification belongs
+to justified checkpoints and release tasks. Status and commit hooks reuse those
 results. Checkpoints and logs stay local.
 
 Native per-task test guidance, including an explicit no-tests decision, is
-pending under [33.01](../TASKS.md#todo-33-01). The current configuration does not
-implement that exemption or add requirements to write new tests.
+pending under [33.01](../TASKS.md#todo-33-01). The current prompts support an agent's
+reasoned no-tests decision; they do not implement native machine-readable guidance
+or require new tests for every task. [Testing follow-ups](TESTING-PLAN.md) track
+the harness failures and separation of routine checks from release qualification.
 
 ## Sequence map
 

@@ -165,6 +165,7 @@ source, parses no provider syntax, installs no package and starts no worker.
 python3 scripts/test.py --pattern 'test_provider_file_locations*.py'
 python3 scripts/test.py --pattern 'test_provider_discovery*.py'
 python3 scripts/test.py --pattern test_distribution.py
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 scripts/test.py
 ```
 

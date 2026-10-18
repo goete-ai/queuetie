@@ -1,12 +1,67 @@
-# Verification — queuetie 0.17.0
+# Testing and verification
 
-## Run the tests
+## Choose the verification scope
+
+During development, run the smallest checks that exercise changed behavior and
+the task's explicit acceptance criteria. Start with the affected test method or
+module, then add integration coverage where the change crosses a boundary. Reuse
+passing results while the relevant code, fixtures, configuration and environment
+remain unchanged; an unrelated prose edit need not invalidate a behavioral test.
+Status, completion and commit hooks do not need another test run solely to finish
+their bookkeeping.
+
+Documentation, tracker and other changes without executable behavior may need
+only relevant structural checks, such as TOML parsing, local-link validation or
+`./queuetie check --generated --strict-evidence`. Record why no tests are needed.
+This does not waive an explicit task acceptance requirement or require adding
+tests for every change. Native machine-readable guidance remains planned in
+[33.01](../TASKS.md#todo-33-01); this policy works through contributor judgment and
+Codette prompts today.
+
+Aim for seconds to a few minutes of routine feedback. That is a scope target,
+not a deadline that makes unfinished verification pass. Broaden checks when a
+failure, shared behavior change or explicit delivery requirement justifies it.
+Run full regression at designated integration checkpoints after substantial
+related changes and before a release; do not wait for the entire backlog to end.
+Packaging, exact-artifact and platform matrices remain explicit qualification
+work. A full suite is not required after each implementation turn.
+
+For example, choose a module matching the change:
 
 ```bash
-python3 scripts/test.py
+python3 scripts/test.py --pattern test_codex_provider.py
+# A specific regression, without running other classes in the module:
+PYTHONPATH=src:tests python3 -m unittest test_codex_provider.CodexProviderTests.test_sdk_export_identity_and_signature
 ```
 
-This discovers every bundled unittest against local sources. Behavioral tests use
+`--pattern` is a filename filter, not a speed guarantee: some integration modules
+build packages or execute hundreds of subprocesses. Until the explicit test tiers
+in [35.03](../TASKS.md#todo-35-03) exist, inspect the module's scope before choosing
+a broad wildcard.
+
+Diagnose failures with the affected test or module. Compare that same scope with
+an unchanged baseline when necessary, rather than starting another full suite.
+Record pre-existing failures and outstanding checks without reporting them as
+passes. Do not repeatedly rerun a blocked qualification or repair unrelated
+failures as part of a small feature task. The [testing follow-up plan](TESTING-PLAN.md)
+records the recursive harness, macOS path and stale release-matrix issues found
+on 2026-10-17; they are not resolved by this policy change.
+
+Run qualification against a stable checkout or isolated source snapshot. Edits
+during source-preservation checks invalidate that evidence. Avoid overlapping
+duplicate broad runs; retain command exit status, logs and scope, and inspect
+stalled progress before launching a replacement. A log filtered through `tail`
+or `grep` must not hide a failing test command's exit status.
+
+This policy governs routine development across the feature guides below. Their
+full-suite commands describe broader reproduction/qualification scopes, not a
+requirement to repeat every scope after each edit. Historical completion evidence
+and explicit current release/gate acceptance requirements retain their scope.
+
+## Full regression and release qualification
+
+`python3 scripts/test.py` discovers every bundled unittest against local sources,
+including expensive integration and distribution checks. Behavioral tests use
 the standard library. The source-distribution/wheel installation test also needs
 setuptools, declared in requirements-dev.txt; it explicitly skips only when that
 backend is absent. The release environment supplies it, so distribution coverage
@@ -388,7 +443,7 @@ checks cover static model options and paths with spaces, without plugin imports.
 
 `model_authoring_scenario.py` is shared by two source/fresh-wrapper tests and the
 existing real sdist-built installed-wheel test. No old test is removed or weakened.
-The complete suite (not just this pattern) is the completion gate. Evidence is
+The original 13.03 completion included the complete suite. Its evidence is
 under `verification/task-13.03/`; baseline/environment attempts keep their actual
 outcomes. This task does not qualify unavailable macOS/minimum-Python rows or
 implement provider authoring policy (16.01).
@@ -629,8 +684,9 @@ registries. Existing bundled discovery assertions remain unchanged.
 source, a fresh/reused wrapper, an actual offline editable installation and the
 sdist-built installed wheel. It leaves package inputs unchanged and includes
 ordinary CLI no-discovery assertions and a positive-control source-read guard.
-Run `python3 scripts/test.py --pattern 'test_provider_file_locations*.py'` and
-`python3 scripts/test.py --pattern test_distribution.py`, then the complete suite.
+Run `python3 scripts/test.py --pattern 'test_provider_file_locations*.py'` for
+affected location behavior. Add `test_distribution.py` when installed-package
+behavior needs qualification; schedule the complete suite at a regression checkpoint.
 See [file-provider locations](PROVIDER-FILE-LOCATIONS.md) for the precise boundary;
 passing these tests does not claim trust, entry-point or provider CLI integration.
 
@@ -710,6 +766,7 @@ first-party implementation is substituted by a fixture. See the
 
 ```sh
 python3 -B scripts/test.py --pattern 'test_provider_resolution*.py'
+# Full regression checkpoint only; see the scope policy above.
 python3 -B scripts/test.py
 ```
 
@@ -906,8 +963,9 @@ scope/results. The final archive's verification is stored outside that archive.
 
 ## Model presentation and completion (16.05)
 
-Run `python3 scripts/test.py --pattern 'test_model_presentation*.py'` for new
-focused and source/wrapper cases, then the full suite. The installed-distribution
+Run `python3 scripts/test.py --pattern 'test_model_presentation*.py'` for affected
+focused and source/wrapper cases. Use the full suite at regression checkpoints.
+The installed-distribution
 test runs the same scenario against its wheel and Bash asset. Coverage includes
 armed malicious provider sentinels, file and installed entry-point metadata,
 no artifact/trust/worker access during completion, parser-derived help/options,
@@ -978,8 +1036,9 @@ python3 scripts/test.py --pattern 'test_sequence_transfer*.py' \
   --json-report /tmp/queuetie-transfer-tests.json
 ```
 
-This focused command supplements, not replaces, complete `scripts/test.py`
-discovery and exact archive verification. The task's records live under
+This focused command can verify affected transfer behavior during development.
+It does not claim complete `scripts/test.py` discovery or exact archive
+verification at release checkpoints. The task's records live under
 `verification/task-25.03/`; earlier verification remains historical. No compound
 lifecycle publication or public move adapter is claimed by these checks.
 

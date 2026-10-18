@@ -162,5 +162,6 @@ their guards, assertions and positive controls remain active.
 
 ```bash
 python3 -B scripts/test.py --pattern 'test_model_validation*.py'
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 -B scripts/test.py
 ```

@@ -183,6 +183,7 @@ runtime tasks. Selecting a candidate is not proof that it can load or parse.
 
 ```bash
 python3 scripts/test.py --pattern 'test_provider_registry*.py'
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 scripts/test.py
 ```
 

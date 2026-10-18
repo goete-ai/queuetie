@@ -200,6 +200,7 @@ Run the focused SDK tests and complete suite:
 
 ```bash
 python3 scripts/test.py --pattern 'test_provider_sdk*.py'
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 scripts/test.py
 ```
 

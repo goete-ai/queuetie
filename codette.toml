@@ -43,27 +43,42 @@ turn can explain the blocker. Tracker errors are not an empty queue.
 
 initial = """
 Complete queuetie task {task_id}. Read ./queuetie status {task_id} --context --json,
-its referenced docs and applicable repository instructions. Implement its full
-requirements, preserve unrelated work, and leave completion and committing to
-the later hooks. Run python3 scripts/test.py at the end of this implementation
-turn, plus any task-specific acceptance checks. Use an environment with
-requirements-dev.txt installed. Report actual results and any external blocker.
+its referenced docs, docs/TESTING.md and applicable repository instructions.
+Implement its full requirements, preserve unrelated work, and leave completion
+and committing to the later hooks. Run the smallest relevant checks for changed
+behavior and explicit task acceptance. Reuse passing results while their relevant
+inputs remain unchanged. For changes without executable behavior, appropriate
+structural checks and a recorded reason that no tests are needed can suffice.
+Do not run the full suite, a full baseline suite, packaging or platform matrices
+on every turn. Reserve broad qualification for designated integration/release
+tasks or a justified impact on shared behavior. Diagnose failures with the
+affected test/module; keep known unrelated failures visible. Use stable inputs
+for qualification, and install requirements-dev.txt when build checks need it.
+Report exact checks, results, omissions and blockers; focused results do not
+establish full-suite or release acceptance.
 """
 
 is_done = """
 Check task {task_id}'s full native definition, actual changes and verification
-results. Reply exactly y if all requirements are met, n if useful work remains,
+results using the scope policy in docs/TESTING.md. A reasoned no-tests decision
+can satisfy routine verification when no behavior changed; explicit acceptance
+checks still apply. Reply exactly y if all requirements are met, n if useful work remains,
 or blocked if an explained external prerequisite prevents further progress.
-Missing required checks and failed tests do not establish completion. Reuse
-current results; do not rerun tests merely to answer. Leave tracker completion
+Missing required checks or unresolved failures within the acceptance scope do
+not establish completion. Record unrelated baseline failures separately; they
+still block any broader acceptance that includes them. Reuse current results;
+do not rerun tests merely to answer. Leave tracker completion
 to the next hook. The blocked token stops Codette through its error path.
 """
 
 keep_going = """
 Continue task {task_id} using its native context and the actual working tree.
-Finish the remaining requirements or fix the demonstrated failure. Run
-python3 scripts/test.py at the end of this implementation turn, plus any
-task-specific acceptance checks. Report actual results and external blockers.
+Finish the remaining requirements or fix the demonstrated failure. Follow
+docs/TESTING.md: run only checks relevant to new changes or unresolved failures,
+plus missing explicit acceptance checks. Reuse valid passing results; do not
+restart full-suite, baseline, packaging or platform qualification merely because
+this is another turn. Record a reason when no tests are needed. Run qualification
+against stable inputs. Report actual results, verification still needed and blockers.
 Leave completion and committing to the later hooks.
 """
 

@@ -217,6 +217,7 @@ reason amendments, control characters and source/wrapper/installed-package
 views. Run the complete maintained suite with:
 
 ```sh
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 -B scripts/test.py
 ```
 

@@ -116,6 +116,7 @@ responsibility.
 
 ```bash
 python3 scripts/test.py --pattern 'test_model_lifecycle*.py'
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 scripts/test.py
 ```
 

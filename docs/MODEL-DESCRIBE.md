@@ -117,6 +117,7 @@ are available through explicit `check` flags.
 
 ```bash
 python3 -B scripts/test.py --pattern 'test_model_describe*.py'
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 -B scripts/test.py
 ```
 

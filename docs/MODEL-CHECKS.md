@@ -189,6 +189,7 @@ successful and failed checks.
 
 ```bash
 python3 -B scripts/test.py --pattern 'test_model_checks*.py'
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 -B scripts/test.py
 ```
 

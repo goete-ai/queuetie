@@ -122,6 +122,7 @@ it is removed afterward and is not application code.
 
 ```bash
 python3 -B scripts/test.py --pattern 'test_model_stale_publication*.py'
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 -B scripts/test.py
 ```
 

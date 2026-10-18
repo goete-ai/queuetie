@@ -177,6 +177,7 @@ verify what is actually loaded, including imports and dependency expansion.
 
 ```bash
 python3 scripts/test.py --pattern 'test_provider_entry_points*.py'
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 scripts/test.py
 ```
 

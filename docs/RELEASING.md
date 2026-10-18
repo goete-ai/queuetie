@@ -5,6 +5,14 @@ from pyproject.toml, require agreement with the runtime version, and do not cont
 per-release task counts or hard-coded next IDs. Historical `verification/0.x/`
 scripts are retained evidence, not the current release interface.
 
+This is the release workflow. For ordinary implementation turns, use the
+[testing scope policy](TESTING.md#choose-the-verification-scope) and focused checks.
+Qualification uses stable inputs; editing a qualified source snapshot requires
+new evidence for the affected scope. Reuse an existing qualifying report only
+when it covers the required inputs and environment. A platform row already runs
+the full suite, so a separate identical source run is not an extra prerequisite.
+The exact delivered archive still requires its own verification.
+
 ## Prepare and test
 
 Use a clean Python 3.11+ environment with the test-only requirements installed.
@@ -25,10 +33,15 @@ concurrent writers/readers, recovery and the installed public-command scenarios.
 A green Linux row is not macOS or minimum-Python evidence. Every requested output
 directory must be new, so previous reports cannot accidentally be overwritten.
 
-For focused development, the ordinary runner remains available:
+For focused development, choose the relevant pattern:
 
 ```bash
 python3 scripts/test.py --pattern test_bundles.py
+```
+
+For a designated full-regression checkpoint without a complete platform row:
+
+```bash
 python3 scripts/test.py --json-report /tmp/queuetie-tests.json
 ```
 

@@ -225,6 +225,7 @@ The stable boundary diagnostic codes include `object_required`, `invalid_json_ty
 
 ```bash
 python3 scripts/test.py --pattern 'test_provider_*.py'
+# Full regression checkpoint only; follow the scope policy in TESTING.md.
 python3 scripts/test.py
 ```
 
