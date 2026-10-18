@@ -3870,3 +3870,29 @@ Reconciliation and checks:
 Not done: G23.1 (separate gate decision); 07.01/G07.1 platform rows. No live services, publication or tag.
 <!-- /task-completion: 23.05 cycle=439c59bd40984ddeaaf39eb64ee1533c 5b54e8665d33cd38c943915ac2cce1bab8046e907636222c5037737ecda0bd04 -->
 
+<a id="todo-g23-1"></a>
+## G23.1 — Accept the native model/provider feature release
+
+### Completion recorded 2026-10-18T14:41:35+00:00
+
+Canonical task: [G23.1](TASKS.md#todo-g23-1). Recorded at HEAD `6e058e35856a153f01845defe9e3ed0e3f2acf79`.
+
+<!-- task-completion: G23.1 cycle=0b808205c2ad442ba68fe18a5c4ffb2c fc2ebdd238025f7483c3bae41e1a6d50a10d7cce71af3cb692587d9eb55c7737 -->
+Native model/provider feature release 0.21.0 accepted on reused, still-valid group evidence; no code changes for the gate.
+
+Members and prerequisites:
+- 23.01 (frozen release matrix), 23.02 (inherited/new regressions), 23.03 (available platform rows), 23.04 (exact artifacts), 23.05 (evidence reconciliation and release summary docs/RELEASE-0.21.0.md) are complete with recorded evidence. Prerequisite gates G13.1-G16.1 and G22.1 are complete; the matrix audit binds G13.1-G22.1 completion receipts.
+
+Integrated checks (this gate):
+- ./queuetie check --generated --strict-evidence: ok, no warnings.
+- python3 -B scripts/check_model_release_matrix.py: matrix_valid true, 111 requirements, mapped_checks_executed 0 (the audit claims no execution).
+
+Reused evidence and why it is valid:
+- 23.04 exact-artifact verification (macOS 26.6.2 arm64, CPython 3.14.5, non-root, umask 022): scripts/verify_bundle.py on queuetie-0.21.0-source.zip (SHA-256 7b62d5d71f97b75c7df334298bace895306b7771f6d5301322e2451f97abf2c7) exit 0, status passed, 20,034 files verified, inputs unchanged; complete extracted suite 4,341/4,341 passed, complete, no skips, 6,249 s. sdist 9ce7e909c229a4ff74c424c44a5a8d728b64b2e9792ad0fcda30dc115068a00b and wheel c9571ca73aeea4b495423e56aefd714fe644d263173f0fa047c37fffa41c5dfa verified (wheel exact against source, offline install reports 0.21.0).
+- Comparing that ZIP's BUNDLE-MANIFEST.json with the current tree: no src/, tests/, scripts/ or packaging input changed; only tracker files, CHANGELOG.md, README.md and the added docs/RELEASE-0.21.0.md differ, and those docs passed test_docs and test_model_documentation (11 tests) in 23.05. Rerunning the multi-hour suite is therefore not warranted.
+
+Real execution of failure paths and source/wrapper/installed coverage (from the verified run's per-case report): 2,426 routine, 1,477 integration and 438 release-tier cases, including 84 source-mode, 60 wrapper-mode and 40 installed/wheel/sdist cases and about 1,416 rejection/refusal/error-path cases. All five bundled providers ran their CLI qualification and provider modules (cases CLI/provider): Codex 35/134, Claude 41/121, Grok 54/143, Kimi 56/142, DeepSeek 24/100. Provider capability revisions: codex-capabilities-2026-10-17.1, claude-capabilities-2026-09-29.1, grok-capabilities-2026-10-04.1, kimi-capabilities-2026-10-05.1, deepseek-capabilities-2026-10-06.3.
+
+Limitations: providers interpret specifications offline from dated knowledge; no model execution, live service or account access is claimed. Exact-artifact verification covered only macOS arm64 with Python 3.14. 07.01 and G07.1 (real minimum-Python, Linux, macOS Intel and system-Bash rows) remain open; no downstream or unrelated work is marked complete; nothing was published or tagged.
+<!-- /task-completion: G23.1 cycle=0b808205c2ad442ba68fe18a5c4ffb2c fc2ebdd238025f7483c3bae41e1a6d50a10d7cce71af3cb692587d9eb55c7737 -->
+

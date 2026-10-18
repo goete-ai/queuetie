@@ -2300,7 +2300,7 @@ Run all runnable inherited/new tests, qualify real available environments, verif
 
 <a id="todo-g23-1"></a>
 
-- [ ] **G23.1 — Accept the native model/provider feature release**
+- [x] **G23.1 — Accept the native model/provider feature release**
 
 <!-- task: {"requires": ["G13.1", "G14.1", "G15.1", "G16.1", "G22.1"], "after": [], "priority": 100, "unit": null} -->
 
