@@ -9,19 +9,18 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 4.
+**Remaining required tasks:** 3.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 187 planned; 3 unplanned; 0 rejected.
-**Planned pending tasks:** 4.
+**Planned pending tasks:** 3.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [G30.1](TASKS.md#todo-g30-1) — Accept optional project sequence size guidance and enforcement (ready now).
-2. [33.01](TASKS.md#todo-33-01) — Expose native per-task test requirements to automation clients (ready now).
-3. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (still deferred; until explicitly undeferred; shown to fill the requested list).
+1. [33.01](TASKS.md#todo-33-01) — Expose native per-task test requirements to automation clients (ready now).
+2. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (still deferred; until explicitly undeferred; shown to fill the requested list).
 
 Forecast stops: all ready work deferred. Reconsider deferred ready work; this is not completion.
 
@@ -216,9 +215,9 @@ No remaining items.
 
 ### sequence-size-policy — Optional project sequence size guidance and enforcement
 
-3/4 complete.
+4/4 complete.
 
-- [G30.1](TASKS.md#todo-g30-1) — Accept optional project sequence size guidance and enforcement
+No remaining items.
 
 ### release-scopes — Milestone delivery scoped gates and release acceptance
 

@@ -192,14 +192,15 @@ completion and reopened cycles do not reuse old acceptance. Imported historical
 completion must be labelled as such in project documentation or view preamble,
 not represented as a new test run. Preserve its provenance separately.
 
-## Planned milestones, entity prerequisites and size policy
+<a id="planned-milestones-entity-prerequisites-and-size-policy"></a>
+## Milestones, entity prerequisites and size policy
 
-The [milestone plan](MILESTONES-PLAN.md) keeps sequences ordered and introduces
+The delivered [milestone model](MILESTONES.md) keeps sequences ordered and supplies
 unordered explicit delivery membership with its own acceptance gate. A task may
 belong to both a sequence and a milestone; milestones can span sequences and
 include complete joint units. Their membership order creates no dependency.
 
-Group 31 also plans [typed entity prerequisites](MILESTONES-PLAN.md#typed-entity-prerequisites)
+Group 31 also supplies [typed entity prerequisites](ENTITY-PREREQUISITES.md)
 among tasks and declared sequence, milestone and release acceptance boundaries.
 An entity used as the dependent constrains its acceptance gate, not the start of
 every member. An explicit sequence implementation-complete reference expands the
@@ -213,6 +214,8 @@ changing their meaning or rewriting on read; legacy group-gate conversion is
 explicit. This work does not reinterpret the existing sequence named `release`
 or make `--epoch` a release selector.
 
-Group 30 separately plans [optional project sequence-size policy](PRODUCT-EVOLUTION-PLAN.md#sequence-size-policy).
-It is an independent later convenience. These additions remain pending; existing
-sequence ordering, closure and recovery retain the contracts described above.
+Group 30 supplies [optional project sequence size policy](SEQUENCE-SIZE.md).
+Its disabled defaults, warnings and explicit admission enforcement preserve
+sequence ordering, closure and recovery under the contracts described above.
+The [G30.1 review](SEQUENCE-SIZE-ACCEPTANCE.md) records applicable member evidence;
+native gate completion remains separate.

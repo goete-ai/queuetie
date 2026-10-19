@@ -1,5 +1,16 @@
 # Changelog
 
+## Gate G30.1 — Sequence size acceptance review
+
+* Map all three completed members to current configuration/count, native final
+  admission, truthful correction and source/installed CLI/Python evidence.
+* Verify native completion provenance, current inputs/receipts, public examples
+  and regression ownership while preserving definitions, scheduling and history.
+* Refresh stale planned wording in sequence navigation with delivered guides.
+  This prose-only review uses structural/native checks and records why no new
+  tests/build are needed. Native gate completion remains separate; no full-suite,
+  platform, unrelated gate or final release-artifact acceptance follows.
+
 ## Task 30.03 — Sequence size workflow guidance and qualification
 
 * Maintain a runnable public API example for disabled defaults, both bases,

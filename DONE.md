@@ -5165,3 +5165,51 @@ BACKLOG.md/AGENTS.md preserved; no other task or gate completed. Commit remains
 for the later hook. Native strict generated/evidence validation follows completion.
 <!-- /task-completion: 30.03 cycle=1aa55a9857e74b35bca12b91e1274295 bd00a27d24ba9101c27ca3cf704b6623a4d236ff63a6b09b3b035a0389be80b1 -->
 
+<a id="todo-g30-1"></a>
+## G30.1 — Accept optional project sequence size guidance and enforcement
+
+### Completion recorded 2026-10-19T09:54:55+00:00
+
+Canonical task: [G30.1](TASKS.md#todo-g30-1). Recorded at HEAD `48edc2d699178d2e0876b5d9b5b071da9b9977f5`.
+
+<!-- task-completion: G30.1 cycle=3d95846cea734d7ebdc9a71a5b2b56a0 a5c1d370ffca7cdc5304cb3e2686c25bec159c8bf2b0e4db6792714069f770fb -->
+G30.1: Accept the implemented and verified optional sequence size policy scope.
+
+Reviewed native definitions and intact completion cycles/messages for 30.01,
+30.02 and 30.03, all complete. Added docs/SEQUENCE-SIZE-ACCEPTANCE.md mapping
+configuration/counting, native final admission, correction/recovery, public
+examples and source/installed CLI/Python results to requirements and regression
+owners. Updated five related prose/navigation files and stale planned wording,
+preserving the old sequence-guide anchor. No runtime/API/version, test, fixture,
+configuration, task-definition or scheduling changes.
+
+Exact recorded checks (reused; no tests/builds rerun for this prose-only gate):
+- ./queuetie status ID --context --json and ./queuetie status ID --history --json for 30.01, 30.02, 30.03 and G30.1: all exit 0; required member cycles/digests and definitions match completion commits f699332/e5a6252/48edc2d.
+- .venv/bin/python -B verification/task-G30.1/audit.py: exit 0; 1,814 local links, 49 fragments, UTF-8/whitespace/git diff --check, exact 287-module scope coverage and evidence/input/provenance checks pass. Six intended prose files, 936 stable inputs, 930 preserved baseline files. Original TASKS/DONE/TODO/state and unrelated BACKLOG.md/AGENTS.md preserved after selection.
+- ./queuetie check --generated --strict-evidence --json: exit 0, result ok, zero warnings; 190 tasks/work units, 32 sequences, 194 managed records before completion. Native strict generated/evidence validation follows this completion.
+
+Reused 108 distinct passing behavioral case results, including all 26 size
+feature/workflow cases; this is not a newly executed aggregate suite. Relevant
+production, examples/scenarios, fixtures, configuration, dependencies and
+interpreter inputs plus report/log hashes are unchanged. Current 30.02 focused
+result: 94/94 passed (44.340879792 s), repaired fixtures 3/3 (1.383901667 s), plus
+ten unchanged initial passing methods. Current 30.03 source 1/1 (4.005828375 s)
+and installed 1/1 (9.486443459 s): same example, 16 CLI calls, 70 origins each;
+offline verified sdist-built wheel, 929 inputs preserved, no runtime dependencies
+or PYTHONPATH. Original failed/stopped development attempts remain distinct.
+The old link-test case is historical; current prose has fresh structural checks.
+
+No new tests/build needed because only prose/navigation changed and no missing
+integration check or unresolved acceptance failure remains. Exact evidence,
+case-to-receipt map, hashes, preservation proof and limits are in
+verification/task-G30.1/README.md and acceptance.json.
+
+No external blocker; no full suite/baseline, new packaging, minimum-Python runtime,
+wrapper/platform matrices, live provider/model or final release-artifact audit.
+Focused results do not establish full-suite or release acceptance. Historical
+unrelated dbb4d57 survey failures remain separately recorded (92 failures/792
+errors in 4,193 of 4,326 cases); broader acceptance including them still requires
+repair/current qualification. No other gate, optional work or unplanned Group 32
+interface is accepted. Commit remains for the later hook.
+<!-- /task-completion: G30.1 cycle=3d95846cea734d7ebdc9a71a5b2b56a0 a5c1d370ffca7cdc5304cb3e2686c25bec159c8bf2b0e4db6792714069f770fb -->
+

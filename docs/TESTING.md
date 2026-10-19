@@ -1,5 +1,16 @@
 # Testing and verification
 
+## Sequence size gate review (G30.1)
+
+The [sequence size acceptance review](SEQUENCE-SIZE-ACCEPTANCE.md) maps all three
+native members to current configuration, final-count authoring, correction and
+source/installed evidence. Verify native definitions/cycles/messages and bind
+relevant input/report hashes before reuse. Run only missing integration checks;
+unchanged member results need no new suite or build. This prose-only review uses
+structural links/anchors, UTF-8/whitespace, evidence/preservation checks and native
+strict generated/evidence validation, with an explicit no-new-tests rationale.
+It establishes no full-suite, minimum-Python/platform or release-artifact claim.
+
 ## Sequence size workflow qualification (30.03)
 
 `test_sequence_size_workflow.py` runs the maintained public

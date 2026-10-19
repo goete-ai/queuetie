@@ -36,6 +36,9 @@ The runnable workflow below connects those decisions through source and installe
 CLI/Python use (30.03). Native task status and completion evidence own the
 delivered claims.
 
+The [G30.1 review](SEQUENCE-SIZE-ACCEPTANCE.md) maps the three members to current
+evidence and preservation checks; native gate completion remains separate.
+
 ## Counts and current diagnostics
 
 Count every ID explicitly listed in the live sequence exactly once, including

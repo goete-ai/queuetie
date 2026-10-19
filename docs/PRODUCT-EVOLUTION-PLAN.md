@@ -174,6 +174,8 @@ configuration freshness and preserved correction/recovery. The
 source/installed CLI/Python qualification, independent labels and declared release
 scope. Native completion evidence records actual checks and limits; this does
 not assert full-suite, platform or release acceptance.
+The [G30.1 review](SEQUENCE-SIZE-ACCEPTANCE.md) maps delivered outcomes to current
+member evidence and states the independent native gate-completion boundary.
 
 Check final membership for appends, sequence edits, moves, explicit planning
 placement and bulk changes. Enforcement refuses growth above the threshold,

@@ -3077,7 +3077,7 @@ Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.m
 
 <a id="todo-g30-1"></a>
 
-- [ ] **G30.1 — Accept optional project sequence size guidance and enforcement**
+- [x] **G30.1 — Accept optional project sequence size guidance and enforcement**
 
 <!-- task: {"requires": [], "after": [], "priority": 140, "unit": null, "labels": ["sequence-size-policy"]} -->
 
