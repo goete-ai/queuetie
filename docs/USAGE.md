@@ -12,6 +12,11 @@ Unordered delivery uses [milestones](MILESTONES.md):
 prospective ownership policy use the ordinary graph and publisher; sequences
 remain execution order.
 
+[Combined reorganization](MILESTONE-REORGANIZATION.md) uses
+`move --request-file proposal.json` with a `delivery` object. One preview/application
+can revise several memberships and gate prerequisites, accounting for removed
+obligations and composing exact native planning/lifecycle decisions.
+
 [Scoped acceptance](MILESTONE-ACCEPTANCE.md) uses the same gate `done` command:
 preview with `--dry-run --json`, then apply with `--expected-acceptance SHA256`
 to bind the reviewed scope and prerequisite evidence. `status --milestone` shows

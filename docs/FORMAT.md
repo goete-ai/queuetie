@@ -447,3 +447,12 @@ See the [transfer engine](SEQUENCE-TRANSFER-ENGINE.md) and
 [composition contract](SEQUENCE-TRANSFER-COMPOSITION.md) for strict event/receipt
 validation, freshness and native recovery. Compact planning evidence above is a
 storage representation, not another logical state schema.
+
+[Milestone reorganization](MILESTONE-REORGANIZATION.md) extends a transfer request
+with `delivery`. Its version-2 composition retains reviewed milestone definitions,
+ownership, explicit gate prerequisites, obligation decisions, acceptance closures,
+ordering and holds alongside the existing native children. Its version-2 pending
+receipt admits localized definition insertions; recovery reconstructs and validates
+the complete request. Ordinary and earlier compound transfers retain version-1
+receipts/composition and their original meanings. No separate delivery state store
+or new logical state schema is introduced.

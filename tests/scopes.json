@@ -116,6 +116,8 @@
     "test_milestone_acceptance": "integration",
     "test_milestone_acceptance_cli": "integration",
     "test_milestone_cli": "integration",
+    "test_milestone_reorganization": "routine",
+    "test_milestone_reorganization_publication": "integration",
     "test_model_authoring_integration": "integration",
     "test_model_checks": "integration",
     "test_model_checks_integration": "integration",

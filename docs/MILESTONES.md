@@ -4,8 +4,8 @@ Milestones provide unordered delivery ownership with one acceptance gate.
 [Sequences](SEQUENCES.md) provide execution order; [labels](LABELS.md) classify
 work. These native operations implement the foundation of the
 [31.01 contract](MILESTONE-CONTRACT.md). [Acceptance snapshots and corrections
-(31.03)](MILESTONE-ACCEPTANCE.md) extend this foundation. Compound
-reorganization (31.06), richer reports/releases (31.04) and typed prerequisite
+(31.03)](MILESTONE-ACCEPTANCE.md) and [combined reorganization
+(31.06)](MILESTONE-REORGANIZATION.md) extend this foundation. Richer reports/releases (31.04) and typed prerequisite
 selectors (31.07) remain later work. [TASKS.md](../TASKS.md#todo-31-02) owns status.
 
 ## Create and inspect
@@ -80,8 +80,9 @@ queuetie edit --milestone foundation --title "Foundation delivery" \
 `--items` replaces exact membership; omission preserves it. An empty list is
 structurally valid, subject to obligation/ownership guards. Description input
 accepts inline UTF-8 or `--description-file`, including `-` for stdin. The
-foundation has no milestone editor, remove/rename, gate-retargeting or
-multi-milestone operation. Ordinary task editors remain available.
+single-milestone operation has no editor or remove/rename. Use
+[combined reorganization](MILESTONE-REORGANIZATION.md) for gate reassignment and
+multiple memberships. Ordinary task editors remain available.
 
 CLI and shared callable operations use the same proposal and publisher:
 
@@ -130,8 +131,8 @@ Every removed implicit final-group-gate edge requires an explicit `requires` or
 `after` replacement on its dependent gate. Supply this gate's replacements with
 the milestone operation; edit another affected legacy gate explicitly first.
 A narrower member set may preserve obligations through explicit prerequisites.
-Moving/withdrawing obligations together belongs to 31.06; no obligation is
-silently discharged by this foundation.
+Use [31.06's combined proposal](MILESTONE-REORGANIZATION.md) to move or withdraw
+obligations together with exact decisions and native correction history.
 
 Every milestone containing a joint-unit member includes all live partners,
 including completed ones. Unit restrictions, cycles, optional-policy constraints,
@@ -175,7 +176,7 @@ Reopening historical work must retain or establish one complete current owner;
 multiple completed references never choose it automatically. Assign an unowned
 completed unit to its chosen scope before reopening. Fresh planning, withdrawal
 and restoration cannot bypass coverage or leave off-plan milestone members.
-Compound placement/withdrawal and ownership transfers remain 31.06; unsupported
+Compound placement/withdrawal and ownership transfers use [31.06](MILESTONE-REORGANIZATION.md); unsupported
 incomplete proposals are refused before publication.
 
 If manually configured required coverage has missing owners, milestone/task

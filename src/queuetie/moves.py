@@ -25,7 +25,8 @@ def add_arguments(parser, *, once) -> None:
         'and either --to NAME --position INDEX or --detach. Indices are zero-based; '
         'remove all targets before interpreting the destination index. '
         'Alternatively --request-file FILE (or - for stdin) supplies the complete '
-        'JSON request, including compound planning actions. It cannot be mixed '
+        'JSON request, including compound planning actions or a delivery object '
+        'for milestone ownership and gate reorganization. It cannot be mixed '
         'with inline request fields. --expected-revision may bind either mode. '
         'No editor or provider code runs. Legacy edit --sequence is not an atomic move.')
     parser.add_argument('targets', nargs='*', metavar='ID', help='existing task IDs or exact aliases, in insertion order')
@@ -103,7 +104,7 @@ def _request_object(value: object) -> dict[str, Any]:
 
 def move_tasks(root: str | Path, request: dict[str, Any] | None = None, *,
                request_file: str | Path | None = None, expected_revision: str | None = None,
-               dry_run: bool = False):
+               dry_run: bool = False, _require_delivery: bool = False):
     """Return ``(Tracker, detached_report)`` for one explicit atomic transfer.
 
     Supply exactly one complete request object or UTF-8 JSON request file. Only a
@@ -129,6 +130,7 @@ def move_tasks(root: str | Path, request: dict[str, Any] | None = None, *,
         text_input = acquire_text(root, request_file, 'move request', max_utf8_bytes=MAX_REQUEST_BYTES)
         request = decode_json(text_input.text, 'move request')
     raw = _request_object(request)
+    require(not _require_delivery or 'delivery' in raw, 'milestone reorganization requires delivery intent', code='invalid_arguments')
     if expected_revision is not None:
         require('expected_revision' not in raw, 'expected_revision was supplied both inside and outside the request',
                 code='invalid_arguments')

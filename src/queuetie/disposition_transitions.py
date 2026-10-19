@@ -232,9 +232,9 @@ def _task_context(tracker, ident):
                 after=list(task.metadata['after']), effective_dependencies=effective_dependencies(tracker, ident))
 
 
-def _catalogue_edits(tracker, tasks, sequences, changed, reopened):
+def _catalogue_edits(tracker, tasks, sequences, changed, reopened, *, extra=()):
     source = tracker.catalogue_text
-    edits = []
+    edits = list(extra)
     for ident in changed:
         old, new = tracker.tasks[ident], tasks[ident]
         value = serialize_metadata(new.metadata, ident=ident)

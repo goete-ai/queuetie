@@ -1,5 +1,20 @@
 # Testing and verification
 
+## Combined milestone reorganization checks (31.06)
+
+`python3 -B scripts/test.py --pattern 'test_milestone_reorganization*.py'`
+exercises final-graph ownership transfers, joint units, explicit obligation and
+consumer acceptance coverage, legacy conversion, completed claims, sequence
+ordering, selection and hold reconciliation, native planning/lifecycle history,
+CLI/callable parity, stale requests, concurrent writers and publication recovery.
+Boundary checks use custom paths, CRLF, configured views and native child records.
+Affected transfer, planning, milestone and CLI regressions retain their ownership.
+
+These focused source results do not establish full-suite, installed-package,
+platform or release acceptance. Reuse stable results under the policy below;
+31.05/G31.1 retain broader qualification. See
+[the reorganization guide](MILESTONE-REORGANIZATION.md) for the delivered boundary.
+
 ## Scoped acceptance checks (31.03)
 
 `python3 -B scripts/test.py --pattern 'test_milestone_acceptance*.py'` exercises

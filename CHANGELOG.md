@@ -1,5 +1,21 @@
 # Changelog
 
+## Task 31.06 — Combined milestone reorganization
+
+* Extend the native move/transfer proposal with exact milestone and gate edits,
+  whole-unit ownership transfers and explicit legacy conversions. Validate and
+  publish the final combined graph through the existing writer and receipt.
+* Account for removed obligations, destination acceptance and explicit scope or
+  commitment withdrawal. Preview all gate closures, sequence ordering, holds,
+  selection and affected completed claims; require exact companion decisions.
+* Retain native planning/lifecycle children, completion evidence and frozen
+  acceptance. Add version-2 transfer receipts/composition records while retaining
+  existing state schemas and ordinary/compound transfer recovery behavior.
+* Document the shared callable and native JSON request. Focused source checks
+  cover stale reviews, exact/concurrent retries, interruptions and compatibility;
+  broader qualification remains with 31.05/G31.1. No release version is changed
+  by this implementation increment.
+
 ## Task 31.03 — Frozen milestone acceptance and corrections
 
 * [Scoped acceptance](docs/MILESTONE-ACCEPTANCE.md) now freezes the exact members,

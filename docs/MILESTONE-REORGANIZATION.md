@@ -1,0 +1,195 @@
+# Combined milestone reorganization — 31.06
+
+One native proposal can assign existing work to several milestones, transfer
+ownership, associate gates, convert legacy scope and edit gate prerequisites.
+The transfer engine validates the complete final graph and publishes one
+catalogue generation with explicitly approved planning/lifecycle corrections.
+Task identities, block order, titles, descriptions, labels, model requests and
+completion evidence remain intact. Milestone titles/contracts can be explicitly
+edited; the ordinary task fields are outside this operation.
+
+Use the existing bounded JSON input to `move`. The shared callable is
+`queuetie.milestone_reorganization.reorganize_milestones`; both use the same
+transfer writer, lock, receipts, retry keys and recovery. Group 28 can consume
+this domain operation without another migration planner.
+
+## Review and apply
+
+Suppose milestone `red`, at `G42.1`, owns `01.01` and `01.02`; `blue`, at
+`G43.1`, owns `02.01`. A consuming release gate `G44.1` requires `G42.1`.
+All are pending, unsequenced, and have no other prerequisites. This request moves
+`01.02` to blue and keeps its acceptance in that release:
+
+```json
+{
+  "targets": [],
+  "source": {},
+  "destination": null,
+  "position": null,
+  "reason": "Transfer storage ownership and retain release acceptance.",
+  "request_id": "delivery:storage-transfer",
+  "delivery": {
+    "milestones": {
+      "red": {"items": ["01.01"]},
+      "blue": {"items": ["01.02", "02.01"]}
+    },
+    "gates": {"G44.1": {"requires": ["G42.1", "G43.1"]}},
+    "obligations": [
+      {"gate": "G42.1", "prerequisite": "01.02", "destination": {"milestone": "blue"}}
+    ]
+  },
+  "actions": {
+    "acknowledge_gates": ["G42.1", "G43.1", "G44.1"]
+  }
+}
+```
+
+Save the request as `proposal.json`, then inspect the complete preview:
+
+```sh
+queuetie move --request-file proposal.json --dry-run --json
+queuetie move --request-file proposal.json --expected-revision SHA256 --json
+queuetie check --generated --strict-evidence
+```
+
+Replace `SHA256` with the preview's `revision`. Missing or excess decisions produce
+`can_apply: false`; application refuses without publication. Review the reported
+requirements, amend the exact request, and preview again before applying its new
+revision. Supplying acknowledgements from a different project generation is not
+approval of this proposal. A preview reserves no event identity or retry key.
+
+The preview includes membership/ownership changes, explicit and effective edges,
+old/new acceptance closure for every gate, all sequence ordering, retained or
+cancelled holds, active selection, affected completed claims, and exact catalogue
+changes. An incomplete obligation decision still exposes the proposed catalogue;
+it does not allocate hypothetical native child events.
+
+The same complete JSON-shaped request works through Python:
+
+```python
+from queuetie.milestone_reorganization import reorganize_milestones
+
+tracker, preview = reorganize_milestones(root, request, dry_run=True)
+tracker, result = reorganize_milestones(
+    root, request, expected_revision=preview["revision"]
+)
+```
+
+`request_file=` also accepts UTF-8 files or the string `-` for stdin. The existing
+move boundary enforces 1 MiB and depth 32, rejects duplicate/unknown fields and
+managed output files as inputs, resolves aliases, and reads input before locking.
+Inline move flags cannot mix with a request file. No editor, provider or model
+execution is involved.
+
+## Exact declarations and obligations
+
+The optional `delivery` object extends the existing transfer request. Ordinary
+sequence-only requests keep their existing semantics. A delivery request uses
+empty `targets`/`source` and null destination/position to preserve sequence order,
+or supplies the normal exact source assertions, targets and destination to
+compose an explicit sequence transfer. Whole joint units and closing-gate
+constraints still apply.
+
+| Field | Meaning |
+| --- | --- |
+| `milestones` | Map of milestone ID to changed `items`, `gate`, `title`, or `description`. Omitted fields retain their current values. A new milestone requires `title`, `items`, and an existing `gate`. |
+| `gates` | Map of existing gate ID to complete replacement `requires` and/or `after` lists. This increment uses concrete task/gate identities or aliases; typed entity selectors remain 31.07. |
+| `convert_gates` | Exact list of legacy gates newly acquiring milestone associations. No implicit conversion. Existing scoped gates must retain one explicit association; simultaneous gate reassignment is allowed. |
+| `obligations` | Exact decisions for removed gate obligations, including lost transitive requirements and implementation membership. Each pair of `gate` and `prerequisite` occurs once. |
+
+Multiple membership edits can swap pending owners under required ownership without
+passing through an invalid duplicate or unowned state. New scopes can be added in
+the same proposal. Members remain unordered; member permutations are no-ops.
+Every scope contains complete live joint units, including completed partners.
+Existing milestone identities cannot be deleted or silently converted back to
+legacy gates by this operation. Ownership policy remains its explicit separate
+configuration operation; an already adopted policy is enforced on the final graph.
+
+Each obligation decision has exactly one of these forms:
+
+- `destination: {"milestone": "name"}` names the final owner of an ordinary task
+  and its acceptance gate. The old owner need not depend on the new owner, but
+  consuming gates must still reach that destination acceptance boundary unless
+  their own lost scope is explicitly withdrawn. Merely owning the task does not
+  cover a release's acceptance requirement. Retaining a raw task prerequisite
+  proves completion but does not replace its owner's acceptance; the same rule
+  applies when converting an implicit legacy scope.
+- `destination: {"gate": "Gxx.n"}` transfers a removed gate obligation to a
+  concrete acceptance boundary that retains its implementation obligations.
+  The consuming closure must reach that boundary; the consumer can itself be
+  the destination boundary.
+- `withdrawal: {"reason": "nonblank rationale", "commitment": false}` explicitly
+  withdraws that gate's acceptance obligation. It never changes implementation
+  disposition. Planned ordinary work must retain a named milestone owner.
+- `withdrawal: {"reason": "nonblank rationale", "commitment": true}` requires
+  the task's explicit planning withdrawal in the same proposal. Membership and
+  dependent commitments must be reconciled; an edge removal cannot unplan work.
+
+The preview distinguishes missing, unexpected and invalid obligation decisions.
+It also shows automatic final-group-gate edges deliberately replaced by explicit
+`requires` or `after`. Those authored replacements need no duplicate obligation
+decision. Conversion analyzes remaining legacy gates and downstream consumers:
+new implicit final-gate edges are visible and require acknowledgement as well.
+Unrelated groups and actual sequence ordering retain their meaning.
+
+Release entities and declared-commitment coverage are owned by 31.04. This
+operation already validates the concrete gate acceptance closure used by those
+future declarations, including release gates authored as ordinary explicit gates.
+
+## Explicit companion actions
+
+`actions` retains the native exact-set contract: `acknowledge_gates`, `reopen`,
+`clear_selection`, and `cancel_deferrals`. Acknowledgement approves changed scope;
+it does not accept a gate or replace reopening a completed claim. Reopening needs
+a nonblank root `reason`, or the planning companion's reason when no root reason
+is supplied. Impact follows both old and new graphs through pending intermediates.
+
+A `planning` companion can withdraw explicitly named planned tasks to `unplanned`
+or `rejected`, with its own nonblank reason. Native incoming-commitment and whole
+unit checks apply. Sequenced withdrawals must name their actual transfer sources
+and detach; held withdrawals require exact cancellation consent. Renewed and
+expired holds keep their retained history. Fresh planning, reconsideration,
+completion, retirement and restoration remain separate operations.
+
+Association of completed historical implementation never reopens that
+implementation or fabricates acceptance. Changing a completed gate's scope or
+converting a completed legacy gate requires explicit reopening of that gate and
+affected consumers. Prior snapshots, messages and actual completion cycles stay
+in the native journal. Old unknown provenance stays unknown. New acceptance is
+a later, separate `done` with its own evidence.
+
+## Freshness, publication and recovery
+
+Delivery review conservatively binds the complete current task/edge/milestone
+definitions and relevant execution/evidence history. Changes between capture and
+the writer lock refuse with `stale_revision`. An immediate request still captures
+and revalidates under that lock. Exact keyed retries reuse the retained event;
+later delivery generations invalidate older affected retry claims. A valid no-op
+does not lock for writing, upgrade state, append history, or repair views.
+
+New delivery events extend native `sequence_transfers` with version-2 composition
+evidence containing the reviewed declaration, obligation and closure changes.
+Native planning and lifecycle child events retain their existing identity,
+rationale, provenance and association rules. There is no separate migration or
+acceptance store. Existing schema-9 state is reused; older schemas are upgraded
+only by an actual transfer, never by reading or previewing it.
+
+The version-2 `pending_transfer` receipt permits localized insertion of new
+milestone definitions. Publication order remains durable intent, one TASKS
+replacement, settled state, and generated views. DONE is preserved. This is the
+existing per-file atomicity guarantee. Managed readers see the complete result
+or diagnose interrupted publication; raw filesystem readers have no multi-file
+atomicity guarantee.
+
+An exact retry or `queuetie sync` reconstructs the captured before catalogue,
+recomputes all semantics and reuses recorded native child identities before
+finishing. Changed input files, different requests, stale pending review tokens
+and forged re-signed edits are refused. After settled state, exact retry does not
+repair stale generated views: use `sync`. Old ordinary/compound receipts retain
+their original schemas, signatures and recovery behavior.
+
+Focused checks are `test_milestone_reorganization.py` and
+`test_milestone_reorganization_publication.py`, plus affected transfer/planning,
+milestone and CLI regressions. Follow [the testing scope policy](TESTING.md).
+These source checks do not establish installed-package, platform, full-suite or
+release acceptance; 31.05/G31.1 retain broader qualification.

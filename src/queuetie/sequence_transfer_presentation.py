@@ -17,7 +17,7 @@ def human_transfer(report: dict) -> str:
               'already applied' if report.get('already_applied') else
               'no change' if not report['changed'] else
               'ready to apply' if preview else 'applied')
-    lines = ['Sequence transfer', 'Status: ' + status,
+    lines = ['Milestone reorganization' if 'delivery' in report else 'Sequence transfer', 'Status: ' + status,
              'No completion evidence is created. Earlier completion records are preserved.']
     if preview:
         lines.append('This preview reserves no identity; application revalidates its inputs.')
@@ -28,6 +28,7 @@ def human_transfer(report: dict) -> str:
         ('effects_basis', 'Effect evidence basis'),
         ('memberships', 'Membership before and after'),
         ('sequences', 'Sequence generations'),
+        ('delivery', 'Milestone ownership, obligations and acceptance closure'),
         ('planning_changes', 'Planning dispositions'),
         ('planning_context', 'Planning definition and eligibility context'),
         ('required_actions', 'Required companion actions'),

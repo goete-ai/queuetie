@@ -34,6 +34,10 @@ def _signature(tracker, request, *, legacy=False, composition_contract=True):
     """
     names = affected_sequences(request)
     subjects = set(request['targets'])
+    if 'delivery' in request:
+        # Delivery changes can alter every downstream acceptance boundary. Bind
+        # the complete current definition graph conservatively, not just movers.
+        subjects.update(tracker.tasks)
     if composition_contract and not legacy:
         from .sequence_transfer_composition import involved
         subjects.update(involved(request))
@@ -103,12 +107,18 @@ def _signature(tracker, request, *, legacy=False, composition_contract=True):
         value['transfer_graph_contract'] = 1
     if composition_contract and not legacy:
         value['transfer_composition_contract'] = 1
+    if 'delivery' in request:
+        from .milestone_reorganization import declarations
+        value['delivery_contract'] = 1
+        value['milestones'] = declarations(tracker)
+        value['delivery_history'] = [e['operation_id'] for e in tracker.state.get('sequence_transfers', [])
+            if 'delivery' in e['request'] and (request['request_id'] is None or e['request_id'] != request['request_id'])]
     return hash_data(value)
 
 
 def _matches_revision(tracker, request, expected):
     return (expected == _signature(tracker, request) or
-            request['planning'] is None and not any(request['actions'].values()) and
+            'delivery' not in request and request['planning'] is None and not any(request['actions'].values()) and
             (expected == _signature(tracker, request, composition_contract=False) or
              expected == _signature(tracker, request, legacy=True)))
 
@@ -163,6 +173,8 @@ def _event_report(event, *, already=False, recovered=False, dry_run=False, propo
                         action_context=deepcopy(compound['actions']), associated_actions_supported=True,
                         required_actions=deepcopy(event['request']['actions']),
                         correction_reason=compound['correction_event']['reason'] if compound['correction_event'] else None)
+        if 'delivery' in compound:
+            proposal['delivery'] = deepcopy(compound['delivery'])
     return _report(proposal, revision=event['revision'], event=event, already=already,
                    recovered=recovered, dry_run=dry_run)
 
@@ -173,7 +185,7 @@ def _build(tracker, files, request, proposal, *, identity=None, legacy_signature
     identity = identity or dict(operation_id=uuid.uuid4().hex,
                                 recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'), head=tracker.head)
     composition = None
-    if request['planning'] is not None or any(request['actions'].values()):
+    if 'delivery' in request or request['planning'] is not None or any(request['actions'].values()):
         from .sequence_transfer_composition import build_compound
         updated, composition = build_compound(tracker, files, request, proposal, journal,
                                              identity=identity, retained=retained_composition)
@@ -228,7 +240,7 @@ def _preview_generation(tracker, files, request, proposal, revision):
     return _build(tracker, files, hypothetical, proposal, identity=identity, retained_composition=retained)[0]
 
 
-def recover_transfer(root, *, requested=None, count=None, include_optional=False):
+def recover_transfer(root, *, requested=None, count=None, include_optional=False, expected_revision=None):
     """Finish only the semantically reproduced intent under a held writer lock."""
     root = Path(root).resolve()
     config = Config.load(root)
@@ -244,6 +256,9 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
                         catalogue_text=files[config.tasks].decode('utf-8'), _allow_pending_transfer=True,
                         include_optional=include_optional)
     event, request = receipt['event'], receipt['event']['request']
+    if 'delivery' in request:
+        require(expected_revision is None or expected_revision == event['revision'],
+                'pending delivery review differs from its recorded revision', code='conflict')
     if requested is not None and requested != request:
         fail('recovery_pending', 'another sequence transfer is pending; run sync or retry its exact request')
     require(config.names == receipt['files'], 'configured paths changed during sequence transfer', code='conflict')
@@ -329,7 +344,11 @@ def transfer_tasks(root, request, *, dry_run=False, _text_input=None):
                 report['files'] = []
             if dry_run and proposal['changed']:
                 from .preview import describe
-                updated = _preview_generation(captured, files, canonical, proposal, revision)
+                # Unresolved obligation destinations cannot be invented even for
+                # preview event validation. Expose the final catalogue and exact
+                # missing decisions; native events are validated once supplied.
+                incomplete = 'delivery' in proposal and not proposal['delivery']['decisions_valid']
+                updated = proposal['tracker'] if incomplete else _preview_generation(captured, files, canonical, proposal, revision)
                 preview = describe(captured, updated, [(updated.config.tasks, updated.catalogue_text),
                                    (updated.config.state, dumps_state(updated.state)),
                                    (updated.config.todo, updated.markdown())],
@@ -352,7 +371,7 @@ def transfer_tasks(root, request, *, dry_run=False, _text_input=None):
             if pending.state.get('pending_transfer') is None:
                 fail('recovery_pending', 'another operation is pending; run sync or retry that operation')
             canonical = canonical_request(pending, raw)
-            return recover_transfer(root, requested=canonical)
+            return recover_transfer(root, requested=canonical, expected_revision=expected)
         if _text_input is not None:
             _text_input.validate(tracker.config)
         if captured is None:
@@ -375,10 +394,11 @@ def transfer_tasks(root, request, *, dry_run=False, _text_input=None):
                  unexpected_actions=proposal['unexpected_actions'], unsupported_actions=proposal['unsupported_actions'],
                  decisions_valid=proposal['decisions_valid'], gates=proposal['gate_effects'],
                  current_selection=proposal['current_selection'], completed_impact=proposal['completed_impact'],
+                 **({'delivery': proposal['delivery']} if 'delivery' in proposal else {}),
                  publication='not-started')
         updated, event = _build(tracker, files, fresh, proposal)
         state = upgrade(tracker, validate_journal(tracker, files[tracker.config.done]))
-        receipt = dict(schema=1, event=event, edits=deepcopy(proposal['edits']),
+        receipt = dict(schema=2 if 'delivery' in fresh else 1, event=event, edits=deepcopy(proposal['edits']),
                        inputs={str(p.relative_to(root)): digest(raw) for p, raw in files.items() if p != tracker.config.state},
                        files=dict(tracker.config.names), state_sha256=state_digest(state))
         receipt['intent_sha256'] = intent_digest(receipt)

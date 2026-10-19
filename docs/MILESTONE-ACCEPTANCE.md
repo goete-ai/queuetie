@@ -136,7 +136,7 @@ separate edge correction; native disposition changes retain their rationale and
 retirement retains the archive. Frozen snapshots continue to refer to the old
 member and its old evidence. Do not bypass whole-unit/ownership checks or treat
 an edge removal alone as a planning withdrawal. Atomic multi-milestone placement,
-obligation transfer and withdrawal remain 31.06's composition work.
+obligation transfer and withdrawal use [31.06's combined proposal](MILESTONE-REORGANIZATION.md).
 
 ## Recovery and qualification limits
 
@@ -153,5 +153,5 @@ Focused source coverage is in `test_milestone_acceptance.py` and
 `test_milestone_acceptance_cli.py`, alongside existing milestone, journal,
 completion/recovery and lifecycle suites. Follow [the testing scope policy](TESTING.md).
 These checks do not establish full-suite, installed-package, platform or release
-acceptance. Release definitions/coverage, typed references, bulk reorganization
+acceptance. Release definitions/coverage, typed references
 and broader integration retain their subsequent Group 31 task owners.

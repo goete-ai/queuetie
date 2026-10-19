@@ -14,9 +14,13 @@ FIELDS = frozenset({'version', 'actions', 'planning_changes', 'planning_event', 
                     'cycle_context', 'postconditions'})
 
 
-def _gate(value, known):
-    require(isinstance(value, dict) and set(value) == {'group_members', 'earlier_gates', 'closing_sequences'},
+def _gate(value, known, *, delivery=False):
+    fields = {'group_members', 'earlier_gates', 'closing_sequences'} | ({'scope_revision'} if delivery else set())
+    require(isinstance(value, dict) and set(value) == fields,
             'invalid compound gate context')
+    if delivery:
+        require(isinstance(value['scope_revision'], str) and re.fullmatch(r'[0-9a-f]{64}', value['scope_revision']),
+                'invalid delivery scope revision')
     for key in ('group_members', 'earlier_gates'):
         _ids(value[key], known, 'compound gate ' + key)
     require(isinstance(value['closing_sequences'], dict), 'invalid compound closing contexts')
@@ -27,8 +31,12 @@ def _gate(value, known):
 
 def validate_composition(event, known):
     compound, request = event['composition'], event['request']
-    require(isinstance(compound, dict) and set(compound) == FIELDS and
-            type(compound['version']) is int and compound['version'] == 1, 'invalid transfer composition fields')
+    delivery = 'delivery' in request
+    require(isinstance(compound, dict) and set(compound) == (FIELDS | {'delivery'} if delivery else FIELDS) and
+            type(compound['version']) is int and compound['version'] == (2 if delivery else 1), 'invalid transfer composition fields')
+    if delivery:
+        from .milestone_reorganization import validate_record as validate_delivery
+        validate_delivery(compound['delivery'], request['delivery'], known)
     effects = compound['actions']
     require(isinstance(effects, dict) and set(effects) == set(ACTIONS), 'invalid compound actions')
     for key, rows in effects.items():
@@ -39,7 +47,7 @@ def validate_composition(event, known):
             before, after = pair['before'], pair['after']
             if key == 'acknowledge_gates':
                 require(ident.startswith('G') and before != after, 'invalid compound gate acknowledgement')
-                _gate(before, known); _gate(after, known)
+                _gate(before, known, delivery=delivery); _gate(after, known, delivery=delivery)
             elif key == 'reopen':
                 require(before is True and after is False, 'invalid compound reopen effect')
             elif key == 'clear_selection':
@@ -99,6 +107,9 @@ def validate_composition(event, known):
                 'compound child provenance differs from its publication')
     subjects = set(request['targets']) | set(changes)
     subjects.update(i for values in request['actions'].values() for i in values)
+    if delivery:
+        from .milestone_reorganization import subjects as delivery_subjects
+        subjects.update(delivery_subjects(request['delivery']))
     _context(compound['cycle_context'], known)
     _context(compound['postconditions'], known, after=True)
     require(set(compound['cycle_context']) == subjects == set(compound['postconditions']),
@@ -126,7 +137,7 @@ def validate_composition(event, known):
             require(actual == event['memberships'][ident]['after'], 'compound membership and postconditions differ')
         if child is not None and ident in child['source_context']['postconditions']:
             require(after == child['source_context']['postconditions'][ident], 'compound planning postconditions differ')
-    require(any(v['before'] != v['after'] for v in event['sequences'].values()) or changed or correction,
+    require(delivery or any(v['before'] != v['after'] for v in event['sequences'].values()) or changed or correction,
             'a no-op cannot record a compound transfer')
 
 

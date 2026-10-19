@@ -125,6 +125,12 @@ read-only history through `Tracker.status(ID, history=True)`. Completion accepts
 selection is `change_state(root, 'select', clear=True)`; it cannot also name a task
 or carry a selection reason. Clearing is not a separate operation name.
 
+`milestone_ops.change_milestone` authors one scope. For a combined delivery change,
+`milestone_reorganization.reorganize_milestones` uses the bounded native move
+adapter and existing transfer proposal/writer. Delivery semantics extend that
+proposal; native planning/lifecycle children and `pending_transfer` own recovery.
+See [milestone reorganization](MILESTONE-REORGANIZATION.md).
+
 `Tracker.status(ID)` inspects a live or archived item. Its `context=True` option
 returns the live item's full joint-work-unit context, while archived items always
 return their historical record. `Tracker.ready_units()` provides prerequisite-ready

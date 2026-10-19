@@ -16,9 +16,13 @@ from .tracker import Tracker
 
 
 def involved(request):
-    return list(dict.fromkeys([*request['targets'],
+    result = list(dict.fromkeys([*request['targets'],
         *(request['planning']['targets'] if request['planning'] else []),
         *(i for ids in request['actions'].values() for i in ids)]))
+    if 'delivery' in request:
+        from .milestone_reorganization import subjects
+        result = list(dict.fromkeys([*result, *sorted(subjects(request['delivery']))]))
+    return result
 
 
 def planning_projection(before, after, request, proposal):
@@ -81,4 +85,6 @@ def build_compound(tracker, files, request, proposal, journal, *, identity, reta
                        planning_event=deepcopy(child), correction_event=deepcopy(correction),
                        cycle_context=cycle_context(tracker, journal, subjects),
                        postconditions=postconditions(staged, journal, subjects))
+    if 'delivery' in request:
+        composition.update(version=2, delivery=deepcopy(proposal['delivery']))
     return staged, composition

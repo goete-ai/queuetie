@@ -121,6 +121,7 @@ def validate_event(event, known):
     require(normalized == request and event['request_id'] == request['request_id'] and
             not any(i.startswith('G') for i in request['targets']) and
             ('composition' in event or request['planning'] is None and not any(request['actions'].values())), 'noncanonical or unsupported retained sequence-transfer request')
+    require('delivery' not in request or 'composition' in event, 'delivery requires its native compound evidence')
     sequences = event['sequences']
     require(isinstance(sequences, dict) and set(sequences) == affected_sequences(request),
             'sequence-transfer receipt omits or adds affected containers')
@@ -193,8 +194,10 @@ def validate_state(state, known):
     if pending is None:
         return
     require(isinstance(pending, dict) and set(pending) == PENDING_FIELDS and
-            type(pending['schema']) is int and pending['schema'] == 1, 'invalid pending sequence-transfer fields')
+            type(pending['schema']) is int and pending['schema'] in (1, 2), 'invalid pending sequence-transfer fields')
     event_check(pending['event'])
+    delivery = 'delivery' in pending['event']['request']
+    require(pending['schema'] == (2 if delivery else 1), 'transfer receipt schema differs from its intent')
     require(isinstance(pending['files'], dict) and
             set(pending['files']) == {'tasks', 'todo', 'done', 'state', 'policy'} and
             all(isinstance(v, str) for v in pending['files'].values()), 'invalid sequence-transfer path bindings')
@@ -211,7 +214,7 @@ def validate_state(state, known):
                 type(edit['start']) is int and edit['start'] >= end, 'invalid sequence-transfer edit offset')
         _text(edit['before'])
         _text(edit['after'])
-        require(bool(edit['before']) and bool(edit['after']) and edit['before'] != edit['after'],
+        require((delivery or bool(edit['before']) and bool(edit['after'])) and edit['before'] != edit['after'],
                 'invalid sequence-transfer edit text')
         end = edit['start'] + len(edit['before'])
     require(intent_digest(pending) == pending['intent_sha256'], 'sequence-transfer intent digest mismatch')

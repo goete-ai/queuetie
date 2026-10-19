@@ -15,7 +15,7 @@ from .sequences import SEQUENCE_ID
 
 ACTIONS = ('acknowledge_gates', 'reopen', 'clear_selection', 'cancel_deferrals')
 REQUEST_FIELDS = frozenset({'targets', 'source', 'destination', 'position', 'reason',
-                            'actions', 'planning', 'request_id', 'include_optional'})
+                            'actions', 'planning', 'request_id', 'include_optional', 'delivery'})
 INVALID = frozenset({'invalid_request', 'duplicate_target', 'invalid_source',
                      'invalid_destination', 'invalid_position', 'invalid_actions',
                      'duplicate_action', 'invalid_reason', 'reason_required',
@@ -59,7 +59,11 @@ def normalize_request(request, resolve, sequence):
         if len(result) != len(set(result)):
             fail(duplicate)
         return result
-    targets = ids(request.get('targets'))
+    delivery = None
+    if 'delivery' in request:
+        from .milestone_reorganization import normalize
+        delivery = normalize(request['delivery'], resolve)
+    targets = ids(request.get('targets'), empty=delivery is not None)
     source = request.get('source')
     if not isinstance(source, dict):
         fail('invalid_source')
@@ -111,9 +115,14 @@ def normalize_request(request, resolve, sequence):
     revision = request.get('expected_revision')
     if revision is not None and (not isinstance(revision, str) or not re.fullmatch(r'[0-9a-f]{64}', revision)):
         fail('invalid_request', 'expected_revision must be a captured 64-character lowercase SHA-256 token')
-    return dict(targets=targets, source=sources, destination=destination, position=position,
+    result = dict(targets=targets, source=sources, destination=destination, position=position,
                 reason=reason_text(request.get('reason')), actions=actions, planning=companion,
                 request_id=key, include_optional=optional)
+    if delivery is not None:
+        if companion is not None and companion['disposition'] == 'planned':
+            fail('incompatible_actions', 'delivery reorganization admits explicit withdrawal, not fresh planning')
+        result['delivery'] = delivery
+    return result
 
 
 def canonical_request(tracker, request):
@@ -205,6 +214,8 @@ def _propose(tracker, request, *, legacy_recovery=False):
             if tracker.tasks[ident].gate:
                 fail('gate_target', task=ident)
         definitions = transition_definitions(tracker, companion['targets'], companion['disposition'])
+        if 'delivery' in request and any(row['before'] != 'planned' for row in definitions['changes'].values()):
+            fail('incompatible_actions', 'delivery companions withdraw planned commitments; other planning transitions remain separate')
         if definitions['changed']:
             reason_text(companion['reason'], required=True)
         elif companion['reason'] is not None and not all(
@@ -233,9 +244,15 @@ def _propose(tracker, request, *, legacy_recovery=False):
             fail('closing_gate_position', sequence=name, gate=items[-1])
     # Validate the combined candidate, never an intermediate move/transition.
     roots = set(leaving) | set(joining) | set(definitions['changed']).intersection(tracker.done)
+    delivery = request.get('delivery')
+    milestones, delivery_edits, gate_edits = None, [], []
+    if delivery is not None:
+        from .milestone_reorganization import stage
+        definitions['tasks'], milestones, delivery_edits, gate_edits = stage(tracker, definitions['tasks'], delivery)
     try:
         impact = analyze_graph(tracker, sequences, targets, legacy_recovery=legacy_recovery,
-                               tasks=definitions['tasks'], planning_roots=roots, leaving=leaving)
+                               tasks=definitions['tasks'], planning_roots=roots, leaving=leaving,
+                               milestones=milestones)
     except TaskError as error:
         if error.code == 'unmet_prerequisites' and not error.details.get('reason'):
             fail('incoming_commitment', str(error), publication='not-started')
@@ -249,8 +266,13 @@ def _propose(tracker, request, *, legacy_recovery=False):
     missing = {key: sorted(set(required[key]) - set(request['actions'][key])) for key in ACTIONS}
     extra = {key: sorted(set(request['actions'][key]) - set(required[key])) for key in ACTIONS}
     decisions_valid = not any(missing.values()) and not any(extra.values())
+    delivery_review = None
+    if delivery is not None:
+        from .milestone_reorganization import review
+        delivery_review = review(tracker, staged, delivery, leaving)
+        decisions_valid = decisions_valid and delivery_review['decisions_valid']
     text, edits = _catalogue_edits(tracker, staged.tasks, staged.sequences,
-                                  definitions['changed'], required['reopen'])
+                                  [*definitions['changed'], *gate_edits], required['reopen'], extra=delivery_edits)
     # This internal candidate has corrected eligibility but not yet recorded
     # events. The writer records them before exposing a normal validated Tracker.
     updated = Tracker(tracker.root, config=tracker.config,
@@ -275,7 +297,7 @@ def _propose(tracker, request, *, legacy_recovery=False):
                  for i in tracker.tasks if i in subjects}
     involved = set(impact['affected']) | set(definitions['changes'])
     impact['affected'] = [i for i in tracker.tasks if i in involved]
-    return dict(request=deepcopy(request), targets=list(targets), memberships=memberships,
+    result = dict(request=deepcopy(request), targets=list(targets), memberships=memberships,
                 sequences={name: dict(before=before[name], after=after[name]) for name in before},
                 changed_targets=changed_targets, unchanged_targets=[i for i in targets if i not in changed_targets],
                 **impact, planning_changes=deepcopy(definitions['changes']), planning_context=planning_context,
@@ -285,6 +307,9 @@ def _propose(tracker, request, *, legacy_recovery=False):
                 correction_reason=correction_reason if required['reopen'] else None,
                 associated_actions_supported=True, unsupported_actions={key: [] for key in ACTIONS},
                 changed=bool(edits), can_apply=decisions_valid, edits=edits, catalogue=text, tracker=updated)
+    if delivery_review is not None:
+        result['delivery'] = delivery_review
+    return result
 
 
 def propose_transfer(tracker, request):

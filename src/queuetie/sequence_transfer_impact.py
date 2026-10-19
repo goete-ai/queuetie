@@ -83,7 +83,7 @@ def _prefix(items, done):
 
 
 def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False,
-                  tasks=None, planning_roots=(), leaving=()):
+                  tasks=None, planning_roots=(), leaving=(), milestones=None):
     """Return detached impact and a validated hypothetical final view.
 
     ``sequences`` is the complete post-transfer mapping, not one edited list.
@@ -99,7 +99,9 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False,
     membership = _validate_structure(definitions, sequences)
     # The shared validator supplies typed cycle witnesses; never classify an
     # arbitrary invalid-data error by matching its human-readable message.
-    staged = _view(tracker, tasks=definitions.tasks, sequences=sequences, check_completion=False)
+    if milestones is not None:
+        definitions.milestones = milestones
+    staged = _view(definitions, tasks=definitions.tasks, sequences=sequences, check_completion=False)
     staged.sequence_membership = membership
     old_edges = {i: effective_dependencies(tracker, i) for i in tracker.tasks}
     new_edges = {i: effective_dependencies(staged, i) for i in tracker.tasks}
@@ -109,6 +111,9 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False,
                 added=[e for e in new_edges[i] if e not in old_edges[i]])
         for i in tracker.tasks if old_edges[i] != new_edges[i]}
     old_gates, new_gates = gate_contexts(tracker), gate_contexts(staged)
+    if milestones is not None:
+        from .milestone_reorganization import review_contexts
+        old_gates, new_gates = review_contexts(tracker, old_gates), review_contexts(staged, new_gates)
     gates = {i: dict(before=old_gates[i], after=new_gates[i]) for i in old_gates
              if old_gates[i] != new_gates[i]}
 

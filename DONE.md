@@ -4156,3 +4156,56 @@ Exact checks and results:
 The reproduced failure is resolved; no unrelated failure surfaced in the selected checks. Historical broad-run failures in docs/TESTING-PLAN.md retain their separate scope and were not requalified. No tests were rerun solely for completion. No full suite, full baseline, build/package, installed-package, platform matrix or release qualification was run; no build required requirements-dev.txt. Focused results do not establish broader acceptance. Later Group 31 tasks retain bulk reorganization, release reports, typed references and broader qualification. No external blocker remains. Unrelated user changes are preserved.
 <!-- /task-completion: 31.03 cycle=457d369af750416eb6ffbb2388340adb 5ab73dd59fae2bb4dfc8e93ad70174ea62ab7f2b6a999b2a5aa096b2d084cc31 -->
 
+<a id="todo-31-06"></a>
+## 31.06 — Reorganize milestones and gate obligations in one validated proposal
+
+### Completion recorded 2026-10-19T04:11:45+00:00
+
+Canonical task: [31.06](TASKS.md#todo-31-06). Recorded at HEAD `2f80f11b38325757a075dcd81cc3c50498e94013`.
+
+<!-- task-completion: 31.06 cycle=4d9b1ff70367424b990ce60ca52346c6 8ddedc14eb7c26f2de706964526500dc41d5f4415f1d5e3a9fe2c549913f4733 -->
+Implemented combined milestone/gate reorganization through the existing native
+transfer, planning and claim-impact transaction. The CLI request and shared
+callable validate one final graph, account for every removed obligation, preserve
+consumer acceptance coverage, and compose only exact lifecycle/planning decisions.
+Native freshness, retries and recovery preserve task identity, location, prose,
+completion cycles and frozen evidence. Historical classification never invents
+acceptance or reopens implementation. Added documentation and focused tests.
+
+Verified against the full native 31.06 definition and docs/TESTING.md. Reused
+current results after confirming qualification input hashes are unchanged:
+
+- `python3 -B scripts/test.py --pattern 'test_milestone_reorganization*.py' --json-report verification/task-31.06/reorganization-final-v2.json`
+  PASS: 24 tests, zero failures/errors/skips, 32.445s. Covers multiple milestones,
+  whole units, implicit-to-explicit gate edges, obligation accounting, release
+  closure, sequence order, active work/holds, completed claims, competing writers,
+  native CLI/callable parity and all 12 before/after interruption points around
+  six publication writes, including native children and configured views.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_sequence_transfer_contract test_sequence_transfer_engine test_sequence_transfer_publication test_sequence_transfer_graph test_sequence_transfer_graph_freshness test_sequence_transfer_composition test_sequence_transfer_composition_publication test_sequence_transfer_composition_compatibility test_sequence_move_cli test_sequence_move_inputs test_disposition_transitions test_disposition_dependencies test_shell_completion test_milestones test_milestone_cli test_milestone_acceptance test_milestone_acceptance_cli`
+  PASS: 594 tests, 162.134s; no input changes during the run. Reused after a
+  delivery-only review repair covered by the final 24-case run; legacy request
+  paths, shared adapters, validation and fixtures remain unchanged.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve`
+  PASS: 1 test, 0.335s. Subsequent prose-only clarification changed no links or
+  behavior and needs no additional behavioral test.
+- `./queuetie check --generated --strict-evidence --json`
+  PASS before completion: exit 0, 190 tasks/units, 32 sequences, zero cycles,
+  176 managed journal records and no warnings.
+- `python3 -B verification/task-31.06/audit.py` and `git diff --check`
+  PASS: 24 intended UTF-8 files, 12 Python files compile, all 262 test modules
+  classified, guide JSON valid, clean whitespace and 848 unrelated baseline
+  files preserved, including prior tracker selection and user changes.
+
+All acceptance-scope development failures were repaired and verified. No external
+blocker or unresolved failure remains in this scope. Historical broad failures
+remain separately recorded in docs/TESTING-PLAN.md; they were not declared passing
+and still prevent broader acceptance where applicable. No full suite/baseline,
+packaging/build, installed-package or platform matrix was run; focused results
+do not establish full-suite or release acceptance. No build dependencies were
+needed. Exact evidence, limits and hashes: verification/task-31.06/README.md,
+commands.json, inputs.json and qualification-inputs.json in that directory.
+
+Release entities, typed references and broader qualification remain with
+31.04, 31.07 and 31.05/G31.1. This completion is solely for 31.06.
+<!-- /task-completion: 31.06 cycle=4d9b1ff70367424b990ce60ca52346c6 8ddedc14eb7c26f2de706964526500dc41d5f4415f1d5e3a9fe2c549913f4733 -->
+
