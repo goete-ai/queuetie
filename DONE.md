@@ -4131,3 +4131,28 @@ Checks reused on macOS arm64 / Python 3.14.5, HEAD 7468c549106a28e44518aa01e1787
 Initial test-helper/selector mistakes were corrected and replaced by passing real cases; no unresolved acceptance failure, unrelated baseline failure or external blocker remains. No full suite, full baseline, build/packaging, installed-wheel or platform matrix was run; requirements-dev.txt was not needed. Focused results establish task acceptance only, not full-suite or release acceptance. Later hooks own committing.
 <!-- /task-completion: 31.02 cycle=44a283242d0b41529baf07cd3e950df5 707f21b4ad1d7da81fec616ca60b7d42611811660345462dbfcb81aa088c1990 -->
 
+<a id="todo-31-03"></a>
+## 31.03 — Retain milestone acceptance scope evidence and explicit corrections
+
+### Completion recorded 2026-10-19T03:41:18+00:00
+
+Canonical task: [31.03](TASKS.md#todo-31-03). Recorded at HEAD `b730e9cc8e0269594a6dad3902800668cb715d52`.
+
+<!-- task-completion: 31.03 cycle=457d369af750416eb6ffbb2388340adb 5ab73dd59fae2bb4dfc8e93ad70174ea62ab7f2b6a999b2a5aa096b2d084cc31 -->
+Implemented frozen milestone acceptance through the native journal, completion cycles and recovery receipts. Explicit nonblank gate evidence captures exact members, units, prerequisite edges, applicable order, contracts, completion identities and provenance. Readiness remains separate from acceptance. Revision-bound requests and editor drafts reject stale scope; exact and concurrent retries retain one cycle. Corrections expose affected claims and preserve prior snapshots, including withdrawal, retirement and reopening. Historical unknown provenance stays unknown; labels and association of completed work do not rewrite history. Documentation and 23 acceptance cases cover these requirements.
+
+Reused verification from verification/task-31.03/; all 29 intended input hashes still match, as do 839 unrelated inputs. Host: macOS arm64, Python 3.14.5; qualification HEAD b730e9cc8e0269594a6dad3902800668cb715d52.
+
+Exact checks and results:
+
+- `python3 -B scripts/test.py --pattern 'test_milestone*.py' --json-report verification/task-31.03/milestones-final.json` — PASS, 51 tests, zero failures/errors/skips. Reuse 28 unaffected foundation cases after the narrow fix below.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_journal test_journal_index test_completion_cycles test_completion_recovery test_reopen test_task_history test_impact test_authoring test_shell_completion test_sequence_transfer_graph` — 169 tests: 168 passed, one failed because journal validation scanned legacy records twice. Fixed by collecting scoped records during the existing scan; no assertion weakened. Original failing log retained. Reuse 160 passing cases outside the affected module.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_journal_index` — PASS after the fix, all 9 cases.
+- `python3 -B scripts/test.py --pattern 'test_milestone_acceptance*.py' --json-report verification/task-31.03/acceptance-final.json` — PASS on final source, all 23 cases, zero failures/errors/skips. Covers ready-but-unaccepted gates, zero/multiple verification prerequisites, historical members, changed scope/units/order, shared prerequisites, reopening, withdrawal/retirement, stale requests, exact retries, concurrent native writers, interrupted publication and semantic recovery.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve` — PASS, 1 case; later changelog-only prose added no links.
+- `./queuetie check --generated --strict-evidence --json` — PASS on final source before completion: exit 0, 190 tasks/units, 32 sequences, 175 managed records, zero cycles/warnings.
+- `git diff --check` and Python UTF-8/newline/whitespace/compilation, scope-manifest and preservation audits — PASS; all 260 test modules classified. Six protected inputs were unchanged before this native completion.
+
+The reproduced failure is resolved; no unrelated failure surfaced in the selected checks. Historical broad-run failures in docs/TESTING-PLAN.md retain their separate scope and were not requalified. No tests were rerun solely for completion. No full suite, full baseline, build/package, installed-package, platform matrix or release qualification was run; no build required requirements-dev.txt. Focused results do not establish broader acceptance. Later Group 31 tasks retain bulk reorganization, release reports, typed references and broader qualification. No external blocker remains. Unrelated user changes are preserved.
+<!-- /task-completion: 31.03 cycle=457d369af750416eb6ffbb2388340adb 5ab73dd59fae2bb4dfc8e93ad70174ea62ab7f2b6a999b2a5aa096b2d084cc31 -->
+

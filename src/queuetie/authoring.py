@@ -48,7 +48,16 @@ def _signature(tracker, ident, sequence):
         # commitment even when a round trip restores identical source text.
         # Mixed no-op participants keep their actual applicable decision ID.
         'planning_decision': decision['operation_id'] if decision else None,
+        'acceptance': _acceptance_signature(tracker, ident),
     })
+
+
+def _acceptance_signature(tracker, ident):
+    if ident not in tracker.milestone_gates:
+        return None
+    from .acceptance import proposal
+    from .validation import validate_journal
+    return proposal(tracker, validate_journal(tracker, tracker.file_bytes('done')), ident)
 
 
 @dataclass(frozen=True)

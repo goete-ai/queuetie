@@ -65,9 +65,19 @@ The first current-format completion extends task state to schema 4. Its exact
 fields are the schema-3 fields (`schema`, `current`, `deferrals`, `selections`,
 `removed`, `pending_removal`) plus `completions` and `pending_completion`.
 `completions` maps task IDs to nonempty ordered lists of event objects with exactly
-`cycle`, `digest`, `recorded_at`, and `head`. These correspond one-to-one, in the
+`cycle`, `digest`, `recorded_at`, and `head`, plus `acceptance_digest` only for
+new scoped acceptance. These correspond one-to-one, in the
 same task-relative order, with current-format journal records. Retiring an item
 retains its cycle history and never downgrades schema 4.
+
+[Scoped milestone acceptance](MILESTONE-ACCEPTANCE.md) stores its frozen
+version-1 scope/evidence snapshot in a `task-acceptance` comment immediately
+before the completion payload marker. The ledger's optional digest binds that
+snapshot; the payload digest and exact caller message keep their existing rules.
+The record exposes `acceptance` and `acceptance_digest`, both absent/null for
+older records. New scoped receipts use version 2 and carry the snapshot for
+semantic reconstruction through the same evidence-first recovery protocol.
+Version-1 receipts remain supported. Historical records are never backfilled.
 
 Old digest-identified records without a cycle field remain recognizable as such,
 with no invented identity or silently rewritten journal. They need no cycle-ledger

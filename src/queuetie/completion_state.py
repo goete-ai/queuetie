@@ -31,7 +31,8 @@ def upgrade_state(state: dict) -> dict:
 
 
 def validate_event(event: dict, name: str) -> None:
-    require(isinstance(event, dict) and set(event) == {'cycle', 'digest', 'recorded_at', 'head'},
+    fields = {'cycle', 'digest', 'recorded_at', 'head'}
+    require(isinstance(event, dict) and set(event) in (fields, fields | {'acceptance_digest'}),
             f'{name}: invalid completion event fields')
     require(isinstance(event['cycle'], str) and re.fullmatch(r'[0-9a-f]{32}', event['cycle']),
             f'{name}: invalid completion cycle')
@@ -45,6 +46,9 @@ def validate_event(event: dict, name: str) -> None:
     except ValueError as error:
         raise TaskError(f'{name}: invalid completion timestamp') from error
     require(event['head'] is None or commit_id(event['head']), f'{name}: invalid completion commit')
+    if 'acceptance_digest' in event:
+        require(isinstance(event['acceptance_digest'], str) and re.fullmatch(r'[0-9a-f]{64}', event['acceptance_digest']),
+                f'{name}: invalid acceptance digest')
 
 
 def validate_completion_state(state: dict, known: set[str]) -> None:
@@ -62,13 +66,22 @@ def validate_completion_state(state: dict, known: set[str]) -> None:
     if pending is None:
         return
     fields = {'schema', 'task', 'event', 'payload', 'before', 'after', 'state_sha256', 'files'}
-    require(isinstance(pending, dict) and set(pending) == fields and
-            type(pending['schema']) is int and pending['schema'] == 1, 'invalid pending completion receipt')
+    require(isinstance(pending, dict) and type(pending.get('schema')) is int and
+            (pending['schema'] == 1 and set(pending) == fields or
+             pending['schema'] == 2 and set(pending) == fields | {'acceptance'}), 'invalid pending completion receipt')
     require(not state.get('pending_removal') and not state.get('pending_lifecycle'), 'conflicting pending completion and removal receipts', code='conflict')
     ident = pending['task']
     require(isinstance(ident, str) and ident in known and ident not in state.get('removed', {}),
             'pending completion references unknown or removed task')
     validate_event(pending['event'], ident)
+    if pending['schema'] == 2:
+        from .acceptance import fingerprint, validate_snapshot
+        validate_snapshot(pending['acceptance'])
+        require(pending['acceptance']['scope']['gate'] == ident and
+                {**pending['acceptance']['event'], 'acceptance_digest': fingerprint(pending['acceptance'])} == pending['event'],
+                'completion receipt acceptance differs from its event')
+    else:
+        require('acceptance_digest' not in pending['event'], 'legacy receipt cannot contain scoped acceptance')
     require(pending['event']['cycle'] not in seen, f'{ident}: pending cycle is already recorded')
     payload = pending['payload']
     require(isinstance(payload, str) and payload.strip() and '\0' not in payload,

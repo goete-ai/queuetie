@@ -71,19 +71,12 @@ def _effects(before, after):
 
 def validate_completed_scopes(before, after):
     """Ordinary field edits cannot silently revise an already completed scope."""
-    def signature(tracker, gate):
-        name = tracker.milestone_gates.get(gate)
-        if name is None:
-            return None
-        milestone = tracker.milestones[name]
-        reached = {gate, *_reachable(tracker, gate)}
-        return (name, sorted(milestone.items), milestone.description, tracker.tasks[gate].description,
-                {i: (tracker.units[tracker.tasks[i].key], tracker.edges[i]) for i in reached})
-    for gate in before.milestone_gates:
-        if gate in before.done and gate in after.done:
-            require(signature(before, gate) == signature(after, gate),
-                    f'{gate}: reopen the completed scoped gate and affected claims before changing acceptance requirements',
-                    code='conflict', details={'reason': 'completed_claims', 'tasks': [gate]})
+    from .acceptance import scope_changes
+    from .disposition_transitions import _closure
+    changed = scope_changes(before, after)
+    affected = [i for i in _closure(before, after, changed) if i in after.done]
+    require(not affected, 'reopen the completed scoped gate and affected claims before changing acceptance requirements: ' +
+            ', '.join(affected), code='conflict', details={'reason': 'completed_claims', 'tasks': affected})
 
 
 def validate_active_scope(before, after):

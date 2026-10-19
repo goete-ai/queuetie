@@ -21,7 +21,8 @@ This is a planning record, not an announcement of working commands,
 configuration keys or Python interfaces. [TASKS.md](../TASKS.md) owns current
 status, [TODO.md](../TODO.md) is generated, and [DONE.md](../DONE.md) retains actual
 completion evidence. The [31.02 milestone foundation](MILESTONES.md) now supplies
-native membership, scoped gates and basic ownership policy; the tables below
+native membership, scoped gates and basic ownership policy. [31.03 acceptance](MILESTONE-ACCEPTANCE.md)
+adds frozen scope/evidence and explicit native corrections; the tables below
 retain the overall plan rather than claiming later increments are implemented.
 
 | Idea | Decision | Tracker ownership |

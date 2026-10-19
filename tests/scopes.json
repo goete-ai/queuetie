@@ -113,6 +113,8 @@
     "test_lock_admission": "routine",
     "test_model_authoring": "integration",
     "test_milestones": "routine",
+    "test_milestone_acceptance": "integration",
+    "test_milestone_acceptance_cli": "integration",
     "test_milestone_cli": "integration",
     "test_model_authoring_integration": "integration",
     "test_model_checks": "integration",

@@ -356,6 +356,8 @@ def build_parser(*, json_mode=False):
             message.add_argument('--message-file', help='nonempty UTF-8 Markdown message file, or - for stdin')
             if name == 'done':
                 message.add_argument('--no-message', action='store_true', help='explicitly omit the message; the journal records that omission')
+                sub.add_argument('--expected-acceptance', action=_Once, metavar='SHA256',
+                                 help='require the scoped gate revision and prerequisite evidence shown by its acceptance preview')
             else:
                 sub.add_argument('--request-id', help='project-wide retry key; the same task and text replay the existing note')
             message.add_argument('--editor', action='store_true', help=f'explicitly author a {kind} using VISUAL or EDITOR')
@@ -610,6 +612,8 @@ def _human_history(result):
             print('   Reason:', diagnostic_text(event['reason']))
         if 'message' in event:
             print(display_diff(event['message'].rstrip('\r\n')))
+        if 'acceptance' in event:
+            print('   Accepted scope:', json.dumps(event['acceptance'], ensure_ascii=True, sort_keys=True))
         if event['operation'] == 'remove':
             print('   Completed before removal:', event['complete_before'])
             print('   Captured planning disposition:', event['disposition'])
@@ -973,7 +977,8 @@ def _run(argv=None, *, parser=None):
                                         request_id=args.request_id, expected_revision=revision, dry_run=args.dry_run)
         elif command == 'done':
             tracker = done_task(root, args.task, message_file=args.message_file, message=args.message,
-                                    no_message=args.no_message, include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run, sequence=sequence)
+                                    no_message=args.no_message, include_optional=args.include_optional, expected_revision=revision,
+                                    dry_run=args.dry_run, sequence=sequence, expected_acceptance=args.expected_acceptance)
             result = {'operation': 'done', 'task': tracker.closing_gate(args.task) if sequence else args.task, 'result': 'ok',
                       'current': tracker.state['current'], 'head': tracker.head}
             if sequence:

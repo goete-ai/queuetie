@@ -11,7 +11,9 @@ The [31.01 contract](MILESTONE-CONTRACT.md) and its
 [worked examples](MILESTONE-EXAMPLES.md) specify the decisions below, including
 prospective project adoption and legacy compatibility. The
 [31.02 foundation](MILESTONES.md) implements native membership, scoped gates and
-basic ownership policy. Later increments remain planned; [TASKS.md](../TASKS.md)
+basic ownership policy. [31.03 acceptance](MILESTONE-ACCEPTANCE.md) adds frozen
+scope/evidence, current-claim inspection and explicit corrections through native
+completion and recovery. Later increments remain planned; [TASKS.md](../TASKS.md)
 owns status.
 The existing numeric-group gate and ordered-sequence rules remain implemented
 behavior until the corresponding changes are delivered and a project explicitly

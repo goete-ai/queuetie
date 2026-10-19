@@ -3,7 +3,8 @@
 Milestones provide unordered delivery ownership with one acceptance gate.
 [Sequences](SEQUENCES.md) provide execution order; [labels](LABELS.md) classify
 work. These native operations implement the foundation of the
-[31.01 contract](MILESTONE-CONTRACT.md). Acceptance snapshots (31.03), compound
+[31.01 contract](MILESTONE-CONTRACT.md). [Acceptance snapshots and corrections
+(31.03)](MILESTONE-ACCEPTANCE.md) extend this foundation. Compound
 reorganization (31.06), richer reports/releases (31.04) and typed prerequisite
 selectors (31.07) remain later work. [TASKS.md](../TASKS.md#todo-31-02) owns status.
 
@@ -33,7 +34,7 @@ coverage. With a name it includes description, exact members, implementation
 progress, member statuses and gate readiness/completion. An empty milestone
 reports empty implementation; its gate remains pending. Implementation completion
 and gate completion are separate fields. Current gate completion uses native
-journal evidence; acceptance-time milestone snapshots belong to 31.03.
+journal evidence and [frozen acceptance-time snapshots](MILESTONE-ACCEPTANCE.md).
 
 Task status/context/inventory adds `milestones`, `primary_owner` and
 `acceptance_milestone` within `delivery_membership` when milestones or ownership
@@ -65,7 +66,9 @@ or orphan comments, duplicate keys and unknown fields fail without repair on rea
 LF/CRLF, custom paths, modes and unrelated source spans are retained. Descriptions
 must fence reserved catalogue syntax. Schemas 2–9, compact/expanded evidence,
 legacy journals and existing receipt recovery retain their meanings. No logical
-state schema is added or upgraded by milestone authoring or reading.
+state schema is added or upgraded by milestone authoring or reading. Scoped
+completion extends the native event with a snapshot digest and uses a version-2
+completion receipt; its frozen snapshot lives in the journal.
 
 ## Edit, preview and apply
 

@@ -116,6 +116,13 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False,
     # Retained completed work beyond a pending intermediate is not invisible.
     roots = {i: [dict(kind='gate_context_changed')] for i in gates}
     roots.update({i: [dict(kind='planning_commitment_changed')] for i in planning_roots})
+    # Existing pre-acceptance receipts keep their original reconstruction. Once
+    # frozen claims exist, semantic ordering/contract changes must also expose
+    # their consumers even when all new prerequisites are already complete.
+    if any(event.get('acceptance_digest') for rows in tracker.state.get('completions', {}).values() for event in rows):
+        from .acceptance import scope_changes
+        for gate, revisions in scope_changes(tracker, staged).items():
+            roots.setdefault(gate, []).append(dict(kind='acceptance_scope_changed', **revisions))
     remaining = set(tracker.done)
     while True:
         previous = set(roots)

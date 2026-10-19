@@ -206,10 +206,10 @@ def _closure(before, after, roots):
     """Traverse the union before filtering completions; pending nodes transmit."""
     reverse_before, reverse_after = reverse_dependencies(before), reverse_dependencies(after)
     seen = set(roots)
-    queue = deque(i for i in before.tasks if i in seen)
+    queue = deque(i for i in dict.fromkeys([*before.tasks, *after.tasks]) if i in seen)
     while queue:
         ident = queue.popleft()
-        for edge in (*reverse_before[ident], *reverse_after[ident]):
+        for edge in (*reverse_before.get(ident, ()), *reverse_after.get(ident, ())):
             other = edge['task']
             if other not in seen:
                 seen.add(other)

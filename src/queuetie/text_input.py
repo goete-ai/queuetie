@@ -139,7 +139,7 @@ def message_text(value: str, *, kind: str = 'completion') -> str:
     except UnicodeError as error:
         raise TaskError(f'{kind} message must be UTF-8 text') from error
     visible = structure_text(value)
-    require('\0' not in value and not re.search(r'<!--\s*/?task-completion\b', visible),
+    require('\0' not in value and not re.search(r'<!--\s*/?task-(?:completion|acceptance)\b', visible),
             'message contains a reserved completion marker or NUL')
     require(not re.search(r'^<a id="todo-|^## (' + ID + r') — ', visible, re.M),
             'message contains reserved task-section structure; use a fenced code block for examples')

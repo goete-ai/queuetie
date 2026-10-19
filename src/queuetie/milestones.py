@@ -138,11 +138,16 @@ def milestone_status(tracker, ident=None):
     members = sorted(milestone.items)
     done = [i for i in members if i in tracker.done]
     gate = tracker.tasks[milestone.gate]
+    from .acceptance import status as acceptance_status
+    from .validation import validate_journal
+    accepted = acceptance_status(tracker, validate_journal(tracker, tracker.file_bytes('done')), gate.id)
     return dict(milestone=ident, title=milestone.title, description=milestone.description,
                 items=members, total=len(members), done=len(done), pending=len(members)-len(done),
                 implementation_complete=len(done) == len(members),
                 status='empty' if not members else 'done' if len(done) == len(members) else 'pending',
                 members=[tracker.status(i) for i in members], ownership=coverage,
+                acceptance=accepted,
                 gate=dict(task=gate.id, complete=gate.done, prerequisite_ready=not tracker.blockers(gate.key),
+                          selectable=tracker.status(gate.id)['selectable'],
                           dependencies=[dict(task=i, kinds=list(kinds), complete=i in tracker.done)
                                         for i, kinds in tracker.edges[gate.id].items()]))

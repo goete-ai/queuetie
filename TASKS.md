@@ -3144,7 +3144,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-31-03"></a>
 
-- [ ] **31.03 — Retain milestone acceptance scope evidence and explicit corrections**
+- [x] **31.03 — Retain milestone acceptance scope evidence and explicit corrections**
 
 <!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "model_override": {"provider": "codex", "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"xhigh\"}"}} -->
 

@@ -10,10 +10,15 @@ def validate_journal(tracker, raw):
             '(init creates an empty journal only when no retained evidence is expected)')
     journal = decode_journal(raw, name=name)
     known = set(tracker.tasks) | set(tracker.state.get('removed', {}))
+    accepted_records = []
     for record in journal.records:
         require(record.task in known,
                 f'{name}:{record.line}: managed completion references unknown task {record.task}; '
                 'restore its catalogue or removal archive', code='unknown_identity')
+        if record.acceptance is not None:
+            accepted_records.append(record)
+            require(record.acceptance['scope']['edges'].keys() <= known,
+                    f'{record.task}: acceptance references missing live/archive identities', code='unknown_identity')
     tracked = {}
     for ident, history in tracker.state.get('completions', {}).items():
         for event in history:
@@ -27,6 +32,7 @@ def validate_journal(tracker, raw):
         entry = observed[cycle]
         require(entry.task == ident and entry.digest == event['digest'] and
                 entry.recorded_at == event['recorded_at'] and entry.head == event['head'] and
+                entry.acceptance_digest == event.get('acceptance_digest') and
                 entry.provenance == ('git' if event['head'] else 'no-git'),
                 f'{name}:{entry.line}: {ident}: recorded cycle metadata differs from task state')
     for ident, history in tracker.state.get('completions', {}).items():
@@ -42,6 +48,8 @@ def validate_journal(tracker, raw):
     validate_planning_evidence(tracker.state, journal)
     from .sequence_transfer_composition_state import validate_evidence as validate_transfer_evidence
     validate_transfer_evidence(tracker.state, journal)
+    from .acceptance import validate_references
+    validate_references(journal, accepted_records)
     return journal
 
 
@@ -62,6 +70,8 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
     coverage = ownership_coverage(tracker)
     require_ownership(tracker)
     journal = validate_journal(tracker, tracker.file_bytes('done'))
+    from .acceptance import require_current
+    require_current(tracker, journal)
     from .lifecycle_state import evidence_cutoffs
     cutoffs = evidence_cutoffs(tracker.state)
     evidenced = {ident for ident, records in journal.by_task.items()
@@ -70,6 +80,11 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
     warnings = [{'code': 'unmanaged-completion', 'task': ident,
                  'message': 'Completed checkbox has no machine-managed evidence; historical verification is unknown.'}
                 for ident in missing]
+    from .acceptance import status as acceptance_status
+    warnings.extend(dict(code='unknown-scoped-acceptance', task=gate,
+                         message='Historical completed gate has no frozen acceptance scope; provenance remains unknown.')
+                    for gate in tracker.milestone_gates if gate in tracker.done and
+                    acceptance_status(tracker, journal, gate)['state'] == 'unknown')
     if coverage['policy'] == 'report':
         warnings.extend(dict(code='unowned-commitment', task=ident,
                              message='Pending commitment has no primary milestone owner.')

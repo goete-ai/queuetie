@@ -236,7 +236,12 @@ shape is deliberately different from a live item's status. State schemas 2 throu
 
 The first current-format completion adds `completions` and `pending_completion`
 to the schema-3 fields and sets `schema` to 4. Each task maps to an ordered list
-of event identities: `cycle`, `digest`, `recorded_at`, and `head`. This is historical
+of event identities: `cycle`, `digest`, `recorded_at`, and `head`, with optional
+`acceptance_digest` for new scoped milestone claims. The frozen snapshot is a
+version-1 `task-acceptance` journal comment bound to that event and its exact
+payload; new scoped completion receipts use version 2, while ordinary/legacy
+receipts retain version 1. See [scoped acceptance](MILESTONE-ACCEPTANCE.md).
+This is historical
 provenance, not another authority for the current checkbox. Removal retains this
 ledger and does not downgrade the schema. Readers never upgrade state as a side
 effect. Exact fields and recovery semantics are in [JOURNAL.md](JOURNAL.md).

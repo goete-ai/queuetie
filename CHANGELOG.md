@@ -1,5 +1,26 @@
 # Changelog
 
+## Task 31.03 — Frozen milestone acceptance and corrections
+
+* [Scoped acceptance](docs/MILESTONE-ACCEPTANCE.md) now freezes the exact members,
+  unit membership, relevant sequence order, expanded prerequisites, contract text
+  and completion evidence in the native journal. The cycle ledger retains its
+  digest; the existing evidence-first receipt reconstructs and recovers the claim.
+* Added `done --expected-acceptance` and matching callable/preview operands.
+  Stale scope or prerequisite evidence refuses the request; exact and concurrent
+  retries retain one cycle. Direct and sequence selectors require the gate's
+  own nonblank evidence. Legacy records keep unknown provenance.
+* Milestone inspection distinguishes pending, accepted, stale and unknown scope;
+  task history retains every snapshot through reopening, withdrawal and retirement.
+  Ordinary authoring and sequence-transfer impact require explicit correction of
+  affected claims, including through pending intermediates. Labels, display titles
+  and reordered unordered member lists leave acceptance intact.
+* Added focused native/CLI, correction, compatibility and interruption coverage.
+  Scoped reference validation shares the existing single scan of journal records,
+  preserving the bounded legacy-history check verified by journal-index tests.
+  Compound reorganization, release reporting, typed references and broader
+  qualification remain with their subsequent Group 31 tasks.
+
 ## Task 31.02 — Native milestones and ownership foundation
 
 * Added [milestone authoring](docs/MILESTONES.md) through native add/edit/status

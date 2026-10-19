@@ -631,11 +631,12 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         return updated
 
 
-def done_task(root, ident, *, message_file=None, message=None, no_message=False, include_optional=False, expected_revision=None, dry_run=False, sequence=False):
+def done_task(root, ident, *, message_file=None, message=None, no_message=False, include_optional=False, expected_revision=None, dry_run=False, sequence=False, expected_acceptance=None):
     """Record one identified completion; exact retries never create a new cycle."""
     from .completion import record_completion
     return record_completion(root, ident, message_file=message_file, message=message,
-                             no_message=no_message, include_optional=include_optional, expected_revision=expected_revision, dry_run=dry_run, sequence=sequence)
+                             no_message=no_message, include_optional=include_optional, expected_revision=expected_revision,
+                             dry_run=dry_run, sequence=sequence, expected_acceptance=expected_acceptance)
 
 
 def change_state(root, operation, *, ident=None, clear=False, reason='',

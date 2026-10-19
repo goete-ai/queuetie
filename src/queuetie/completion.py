@@ -42,7 +42,7 @@ def _finished(tracker, state, event, ident, catalogue):
     return _updated(tracker, state=final, catalogue=catalogue)
 
 
-def recover_completion(root, *, requested=None, payload=None, count=None, include_optional=False):
+def recover_completion(root, *, requested=None, payload=None, count=None, include_optional=False, expected_acceptance=None):
     """Roll forward a known generation under the caller's exclusive writer lock."""
     config = Config.load(root)
     files = snapshot(config.managed_paths())
@@ -59,6 +59,8 @@ def recover_completion(root, *, requested=None, payload=None, count=None, includ
     ident, event = receipt['task'], receipt['event']
     require(requested is None or (requested == ident and payload == receipt['payload']),
             f'another completion or message is pending for {ident}; run queuetie sync or retry the exact done request', code='recovery_pending')
+    require(expected_acceptance is None or receipt.get('acceptance', {}).get('revision') == expected_acceptance,
+            'acceptance request changed; retry its recorded revision or sync', code='conflict')
     require(config.names == receipt['files'], 'configured paths changed after interrupted completion; restore the recorded bindings', code='conflict')
     before, after = receipt['before'], receipt['after']
     for key, path in [('config', config.config_file), ('policy', config.policy), ('todo', config.todo)]:
@@ -74,10 +76,18 @@ def recover_completion(root, *, requested=None, payload=None, count=None, includ
     # The after-catalogue is already checked. Rendering the stored intent still
     # refers to the same originally pending task, never to a new completion cycle.
     journal_text = files[config.done].decode('utf-8') if files[config.done] is not None else ''
+    accepted = receipt.get('acceptance')
+    if accepted is not None:
+        from .acceptance import freeze
+        from .journal import parse_journal
+        journal = parse_journal(journal_text, name=config.names['done'])
+        prior = replace(journal, records=tuple(r for r in journal.records if r.cycle != event['cycle']))
+        require(freeze(tracker, prior, ident, event) == accepted,
+                'completion receipt differs from the captured acceptance scope or evidence', code='conflict')
     if done_hash == before['done']:
         journal_text, _ = completion_evidence(journal_text, replace(task, done=False), receipt['payload'], event['head'],
                             cycle=event['cycle'], recorded_at=event['recorded_at'],
-                            catalogue_link=config.link('tasks', 'done'), done_name=config.names['done'])
+                            catalogue_link=config.link('tasks', 'done'), done_name=config.names['done'], acceptance=accepted)
     require(digest(journal_text.encode('utf-8')) == after['done'], 'completion receipt cannot reproduce its journal generation')
     catalogue = tracker.catalogue_text
     if task_hash == before['tasks']:
@@ -92,11 +102,13 @@ def recover_completion(root, *, requested=None, payload=None, count=None, includ
     return updated
 
 
-def record_completion(root, ident, *, message=None, message_file=None, no_message=False, include_optional=False, expected_revision=None, dry_run=False, sequence=False):
+def record_completion(root, ident, *, message=None, message_file=None, no_message=False, include_optional=False, expected_revision=None, dry_run=False, sequence=False, expected_acceptance=None):
     require(sum((message_file is not None, message is not None, bool(no_message))) == 1,
             'done requires one of --message, --message-file, or explicit --no-message')
     require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
     require(type(sequence) is bool, 'sequence must be a boolean', code='invalid_arguments')
+    require(expected_acceptance is None or isinstance(expected_acceptance, str) and re.fullmatch(r'[0-9a-f]{64}', expected_acceptance),
+            'expected acceptance must be a SHA-256 revision', code='invalid_arguments')
     requested_ident = ident
     root = Path(root).resolve()
     from .text_input import acquire_text
@@ -123,7 +135,8 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
             captured, _ = _load(root, read_only=dry_run)
             expected_revision.validate(captured, operation='done', ident=requested_ident, sequence=sequence)
         if not dry_run:
-            recovered = recover_completion(root, requested=ident, payload=payload, include_optional=include_optional)
+            recovered = recover_completion(root, requested=ident, payload=payload, include_optional=include_optional,
+                                           expected_acceptance=expected_acceptance)
             if recovered is not None:
                 return recovered
         tracker, files = _load(root, read_only=dry_run)
@@ -141,6 +154,8 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
         _require_planned(tracker, ident, operation='done')
         require(not no_message or ident not in tracker.milestone_gates,
                 'scoped gate completion requires nonblank acceptance evidence', code='invalid_arguments')
+        require(expected_acceptance is None or ident in tracker.milestone_gates,
+                'expected acceptance requires a scoped gate', code='invalid_arguments')
         require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work', code='conflict')
         blockers = {target for member in tracker.units[task.key] for target in tracker.edges[member]
                     if target not in tracker.done and target not in tracker.units[task.key]}
@@ -150,11 +165,20 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
         # Existing uninitialized/import fixtures may have no journal yet. Never
         # recreate one when the ledger says previous managed cycles must exist.
         journal = validate_journal(tracker, b'' if raw is None and not tracker.state.get('completions') else raw)
+        from .acceptance import proposal, freeze, fingerprint, require_current
+        require_current(tracker, journal)
+        scoped = ident in tracker.milestone_gates
+        if scoped:
+            from .task_history import OMITTED_MESSAGE
+            require(payload.strip() != OMITTED_MESSAGE, 'scoped gate completion requires supporting acceptance evidence', code='invalid_arguments')
         if task.done:
             entries = journal.by_task.get(ident, ())
             from .lifecycle_state import evidence_cutoff
             require(len(entries) > evidence_cutoff(tracker.state, ident) and entries[-1].payload == payload,
                     f'{ident} is already complete with different or legacy evidence; review the existing record before reopening', code='conflict')
+            require(expected_acceptance is None or entries[-1].acceptance is not None and
+                    entries[-1].acceptance['revision'] == expected_acceptance,
+                    'acceptance request changed; review the existing cycle', code='conflict')
             state = deepcopy(tracker.state)
             if state['current'] and state['current']['task'] in tracker.done and \
                     tracker.tasks[state['current']['task']].disposition == 'planned':
@@ -165,14 +189,22 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
                 from .preview import describe
                 updated.preview = describe(tracker, updated, outputs, operation='done', tasks=[ident],
                         completion={'message': payload, 'message_omitted': no_message, 'new_event': False})
+                if entries[-1].acceptance is not None:
+                    updated.preview['completion']['acceptance'] = deepcopy(entries[-1].acceptance)
             else:
                 _publish(updated, files, outputs)
             return updated
         event = {'cycle': uuid.uuid4().hex, 'digest': digest(payload.encode('utf-8')),
                  'recorded_at': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'head': tracker.head}
+        accepted = freeze(tracker, journal, ident, event) if scoped else None
+        if accepted is not None:
+            require(expected_acceptance is None or accepted['revision'] == expected_acceptance,
+                    'acceptance scope or evidence changed; review a fresh preview', code='conflict',
+                    details={'reason': 'stale_acceptance', 'task': ident})
+            event['acceptance_digest'] = fingerprint(accepted)
         done_text, _ = completion_evidence(journal.text, task, payload, event['head'], cycle=event['cycle'],
                         recorded_at=event['recorded_at'], catalogue_link=config.link('tasks', 'done'),
-                        done_name=config.names['done'])
+                        done_name=config.names['done'], acceptance=accepted)
         catalogue = tracker.catalogue_text
         catalogue = catalogue[:task.checkbox_offset] + 'x' + catalogue[task.checkbox_offset + 1:]
         state = upgrade_state(tracker.state)
@@ -186,6 +218,8 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
                      (config.state, dumps_state(updated.state)), (config.todo, updated.markdown())],
                     operation='done', tasks=[ident],
                     completion={'message': payload, 'message_omitted': no_message, 'new_event': True})
+            if accepted is not None:
+                updated.preview['completion']['acceptance'] = proposal(tracker, journal, ident)
             return updated
         receipt = {'schema': 1, 'task': ident, 'event': event, 'payload': payload,
                    'before': {key: digest(files[path]) for key, path in
@@ -193,6 +227,9 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
                                ('config', config.config_file), ('policy', config.policy)]},
                    'after': {'tasks': digest(catalogue.encode('utf-8')), 'done': digest(done_text.encode('utf-8'))},
                    'state_sha256': state_digest(state), 'files': dict(config.names)}
+        if accepted is not None:
+            receipt.update(schema=2, acceptance=accepted)
         state['pending_completion'] = receipt
         _publish(updated, files, [(config.state, dumps_state(state))])
-        return recover_completion(root, requested=ident, payload=payload, include_optional=include_optional)
+        return recover_completion(root, requested=ident, payload=payload, include_optional=include_optional,
+                                  expected_acceptance=expected_acceptance)

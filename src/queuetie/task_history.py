@@ -44,6 +44,8 @@ def task_history(tracker, ident):
                             message_omitted=record.payload.strip() == OMITTED_MESSAGE,
                             recorded_at=record.recorded_at, head=record.head,
                             provenance=record.provenance, source='managed-journal'))
+        if record.acceptance is not None:
+            history[-1].update(acceptance_digest=record.acceptance_digest, acceptance=deepcopy(record.acceptance))
         history.extend(buckets.get(index, []))
     from .notes import merge_notes
     history = merge_notes(tracker.state, ident, history)

@@ -1,7 +1,8 @@
 # Milestone membership and acceptance contract — 31.01
 
 Implementation update: [31.02's native foundation](MILESTONES.md) supplies
-membership, scoped gate edges and ownership policy. The acceptance, reorganization,
+membership, scoped gate edges and ownership policy. [31.03 acceptance](MILESTONE-ACCEPTANCE.md)
+adds frozen scope/evidence and native corrections. The reorganization,
 reporting and typed-reference requirements below retain their later task owners.
 
 This is the normative design for Group 31, refining the

@@ -1,5 +1,23 @@
 # Testing and verification
 
+## Scoped acceptance checks (31.03)
+
+`python3 -B scripts/test.py --pattern 'test_milestone_acceptance*.py'` exercises
+ready-but-unaccepted gates, zero/multiple verification prerequisites, frozen
+member/unit/order/cycle evidence, historical unknown provenance, stale requests,
+exact retries, native CLI/callable parity and concurrent CLI writers. It covers
+the native completion publication boundaries, semantic receipt reconstruction,
+explicit reopening through shared prerequisites and pending intermediates,
+sequence-transfer corrections, withdrawal/retirement with retained evidence,
+custom paths, CRLF, no-Git provenance and snapshot integrity.
+
+Shared-path regressions belong to the affected journal, completion/recovery,
+lifecycle, milestone, sequence-transfer, editor and shell-completion modules.
+Reuse passing results while their relevant inputs remain unchanged. These focused
+source checks do not establish full-suite, packaging/platform or release
+acceptance; 31.05/G31.1 retain broader qualification. See
+[scoped acceptance](MILESTONE-ACCEPTANCE.md) for behavior and boundaries.
+
 ## Milestone foundation checks (31.02)
 
 `python3 -B scripts/test.py --pattern 'test_milestone*.py'` exercises native
