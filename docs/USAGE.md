@@ -36,6 +36,12 @@ final graph, with `--dry-run` and `--expected-revision` for reviewed application
 
 ## One canonical verb per responsibility
 
+`status --label a --label b` matches either label by default. Add `--label-mode all`
+to require both. `status --labels --label-scope live` discovers used labels and
+grouped counts; `--label-scope archived` inspects removed definitions. Label-group
+pagination preserves distinct totals. Configured `[views] labels` uses the same
+current-state report. See [labels](LABELS.md) for scope and counting rules.
+
 Task label edits support `edit ID --add-labels LABEL ... --remove-labels LABEL ...`,
 including explicit `--also` targets and `--dry-run --json` before/after diffs.
 `--labels` still replaces the entire set. See [labels](LABELS.md) for

@@ -132,13 +132,13 @@ class Config:
             require(not path.exists() or path.is_file(), f'expected a file, not a directory: {path}')
 
     def text(self):
+        from .views import settings_toml
         return ('# queuetie project configuration\nschema = 1\n\n[files]\n' +
                 ''.join(f'{key} = {json.dumps(name, ensure_ascii=False)}\n'
                         for key, name in self.names.items()) + '\n[defaults]\n' +
                 ''.join(f'{key} = {json.dumps(value, ensure_ascii=False)}\n'
                         for key, value in self.defaults.items()) +
-                ('\n[views]\n' + ''.join(f'{key} = {json.dumps(value, ensure_ascii=False)}\n'
-                        for key, value in self.views.items()) if self.views else '') +
+                ('\n[views]\n' + settings_toml(self.views) if self.views else '') +
                 provider_settings_toml(self.providers) +
                 ('\n[delivery]\nownership = ' + json.dumps(self.delivery['ownership']) + '\n'
                  if self.delivery['ownership'] != 'off' else ''))

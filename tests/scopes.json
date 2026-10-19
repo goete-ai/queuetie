@@ -123,6 +123,8 @@
     "test_kimi_packaging": "release",
     "test_kimi_provider": "routine",
     "test_kimi_provider_integration": "integration",
+    "test_label_reports": "routine",
+    "test_label_reports_cli": "integration",
     "test_labels": "integration",
     "test_labels_integration": "integration",
     "test_legacy": "integration",

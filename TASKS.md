@@ -2946,7 +2946,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-29-02"></a>
 
-- [ ] **29.02 — Expose all-or-any label filters summaries and generated views**
+- [x] **29.02 — Expose all-or-any label filters summaries and generated views**
 
 <!-- task: {"requires": ["31.04"], "after": [], "priority": 130, "unit": null, "labels": ["label-workflows"]} -->
 

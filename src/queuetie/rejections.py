@@ -33,7 +33,7 @@ def decision_history(state, ident):
     return rows
 
 
-def rejected_register(tracker, *, search=None, states=(), parents=(), groups=(), labels=(),
+def rejected_register(tracker, *, search=None, states=(), parents=(), groups=(), labels=(), label_mode='any',
                       providers=(), has_model=None, min_priority=None, max_priority=None,
                       sort='catalogue', limit=REJECTED_PAGE_SIZE, offset=0):
     """Page through live rejected decisions with their current and prior reasons.
@@ -49,7 +49,7 @@ def rejected_register(tracker, *, search=None, states=(), parents=(), groups=(),
             code='invalid_arguments')
     result = inventory(tracker, search=search, states=states or ('pending', 'done'),
                        dispositions=('rejected',), parents=parents, groups=groups,
-                       labels=labels, providers=providers, has_model=has_model,
+                       labels=labels, label_mode=label_mode, providers=providers, has_model=has_model,
                        min_priority=min_priority, max_priority=max_priority,
                        sort=sort, limit=limit, offset=offset)
     for row in result['items']:

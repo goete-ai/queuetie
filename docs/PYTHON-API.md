@@ -60,6 +60,7 @@ formats, repair a pending publication or create a missing lock.
 | --- | --- |
 | `status(ident, context=False, history=False, dependencies=False)` | Exact item/alias, unit context or retained history/dependencies. |
 | `tree(root=None)`, `inventory(**filters)`, `review(**filters)`, `rejected(**filters)` | Organizational and planning inventories with native filters/pagination. |
+| `label_status(scope="all", **filters)` | Used labels, overlapping current groups and distinct task/gate/unit totals before group pagination. |
 | `ready_units()`, `next_task()`, `plan(count=None)` | The same advisory graph and deferrals used by the CLI. |
 | `sequence_status(ident=None)` | Real execution order and closing gate. |
 | `milestone_status(ident=None, **filters)`, `release_status(ident=None, **filters)`, `delivery_status(**filters)` | Ownership, implementation, acceptance and complete coverage/blockers. |
@@ -73,6 +74,12 @@ caller mutations cannot change another report, snapshot or tracker. OperationRes
 adds `operation`, `changed`, `already_applied`, `publication` and `recovery`.
 Its data contains the native command report or proposed diff. Snapshot internals,
 Task objects, state schema and lock/revision classes are not supported exports.
+
+Inventory, review/rejected and delivery filters accept `label_mode="any"`
+(the compatible default) or `"all"` with normalized `labels`. An empty label
+list is unrestricted. `label_status` adds all/live/archived scope and pages
+groups; it shares the CLI and configured reading view's report. See
+[label counts and scope](LABELS.md#used-labels-and-current-state-groups--2902).
 
 ## Individual commands
 

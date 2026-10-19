@@ -532,33 +532,38 @@ class Tracker:
         from .hierarchy import tree_status
         return tree_status(self, root)
 
-    def review(self, *, search=None, states=(), parents=(), groups=(), labels=(),
+    def review(self, *, search=None, states=(), parents=(), groups=(), labels=(), label_mode='any',
                providers=(), has_model=None, min_priority=None, max_priority=None,
                sort='catalogue', limit=50, offset=0):
         """Page through live unplanned work without creating delivery obligations."""
         from .review import review_inventory
         return review_inventory(self, search=search, states=states, parents=parents,
-                                groups=groups, labels=labels, providers=providers,
+                                groups=groups, labels=labels, label_mode=label_mode, providers=providers,
                                 has_model=has_model, min_priority=min_priority,
                                 max_priority=max_priority, sort=sort, limit=limit,
                                 offset=offset)
 
-    def rejected(self, *, search=None, states=(), parents=(), groups=(), labels=(),
+    def rejected(self, *, search=None, states=(), parents=(), groups=(), labels=(), label_mode='any',
                  providers=(), has_model=None, min_priority=None, max_priority=None,
                  sort='catalogue', limit=50, offset=0):
         """Page through live rejected decisions; never review, delivery or archives."""
         from .rejections import rejected_register
         return rejected_register(self, search=search, states=states, parents=parents,
-                                 groups=groups, labels=labels, providers=providers,
+                                 groups=groups, labels=labels, label_mode=label_mode, providers=providers,
                                  has_model=has_model, min_priority=min_priority,
                                  max_priority=max_priority, sort=sort, limit=limit, offset=offset)
 
-    def inventory(self, *, search=None, states=(), dispositions=(), parents=(), groups=(), labels=(), providers=(), has_model=None, min_priority=None,
+    def inventory(self, *, search=None, states=(), dispositions=(), parents=(), groups=(), labels=(), label_mode='any', providers=(), has_model=None, min_priority=None,
                   max_priority=None, sort='catalogue', limit=None, offset=0):
         """Inspect every live and archived identity without changing the forecast."""
         from .inventory import inventory
         return inventory(self, search=search, states=states, dispositions=dispositions, parents=parents,
-                         groups=groups, labels=labels,
+                         groups=groups, labels=labels, label_mode=label_mode,
                          providers=providers, has_model=has_model,
                          min_priority=min_priority, max_priority=max_priority,
                          sort=sort, limit=limit, offset=offset)
+
+    def label_status(self, *, scope='all', limit=None, offset=0, **filters):
+        """Discover normalized used labels and overlapping current-state counts."""
+        from .label_reports import label_status
+        return label_status(self, scope=scope, limit=limit, offset=offset, **filters)

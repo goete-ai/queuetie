@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 29.02 — Label filters, summaries and reading views
+
+* Add explicit all/any label matching across inventory, review/rejected and
+  delivery reports, retaining repeated-label OR and unrestricted empty defaults.
+* Discover used labels with live/archive scope, composable filters, overlapping
+  task groups and separate implementation/gate/live-unit/archive-unit counts.
+  Totals precede group pagination; outside-filter blockers remain visible.
+* Share CLI, supported captured Python and opt-in generated label views, with
+  safe links/text, ordinary output ownership and native refresh/sync recovery.
+  Keep classifications, graph, disposition and accepted history unchanged.
+* Add focused acceptance and regression checks and document the boundary;
+  API version 1 and development package 0.21.0 remain. Workflow qualification
+  and gate/release acceptance retain their separate scope.
+
 ## Task 29.01 — Incremental label authoring
 
 * Add edit-only `--add-labels`/`--remove-labels` and matching Python/bulk changes,

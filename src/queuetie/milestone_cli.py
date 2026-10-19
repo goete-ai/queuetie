@@ -36,7 +36,7 @@ def validate_arguments(args, parser):
     if getattr(args, 'sequence', False) or getattr(args, 'include_optional', False):
         parser.error('--milestone cannot combine with --sequence or --include-optional')
     if args.command == 'status':
-        flags = ('tree', 'all', 'review', 'rejected', 'id', 'dependencies', 'history', 'impact', 'context', 'resolve_model')
+        flags = ('tree', 'all', 'labels', 'review', 'rejected', 'id', 'dependencies', 'history', 'impact', 'context', 'resolve_model')
         if any(getattr(args, key, False) for key in flags):
             parser.error('delivery scope views accept inventory filters, not task history/tree/context modes')
     else:
@@ -52,7 +52,7 @@ def validate_arguments(args, parser):
 def run_cli(root, args):
     if args.command == 'status':
         names = dict(search='search', state='states', disposition='dispositions', parent='parents', group='groups',
-                     label='labels', model_provider='providers', has_model='has_model', min_priority='min_priority',
+                     label='labels', label_mode='label_mode', model_provider='providers', has_model='has_model', min_priority='min_priority',
                      max_priority='max_priority', sort='sort', limit='limit', offset='offset')
         filters = {dest:getattr(args, key) for key,dest in names.items() if getattr(args,key,None) is not None}
         tracker = Tracker(root)

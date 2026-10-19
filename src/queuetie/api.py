@@ -214,6 +214,7 @@ class Snapshot:
     def status(self, ident, **options): return self._query('status', ident, **options)
     def tree(self, root=None): return self._query('tree', root)
     def inventory(self, **filters): return self._query('inventory', **filters)
+    def label_status(self, **filters): return self._query('label_status', **filters)
     def review(self, **filters): return self._query('review', **filters)
     def rejected(self, **filters): return self._query('rejected', **filters)
     def ready_units(self): return self._query('ready_units')

@@ -14,7 +14,10 @@ queuetie status --release v1 --label storage --state pending --limit 20 --offset
 Scope reports accept the existing inventory filters: literal `--search`, repeated
 `--state`, `--disposition`, `--parent`, `--group`, `--label`, provider/has-model,
 priority bounds, `--sort`, `--limit` and `--offset`. Repeated labels retain their
-existing any-of meaning. Task history, tree and context modes remain separate.
+existing any-of meaning (`--label-mode any`); `--label-mode all` requires every
+normalized label. Empty lists impose no restriction. Task history, tree and
+context modes remain separate. [Label discovery and grouped reading views](LABELS.md)
+use the same membership rules without changing declared delivery scope.
 
 Filters select implementation rows within the declared scope. Pagination applies
 after filtering, with `total`, `matched`, `displayed` and `next_offset` describing

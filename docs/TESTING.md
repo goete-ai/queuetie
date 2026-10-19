@@ -1,5 +1,19 @@
 # Testing and verification
 
+## Label filtering and grouped reading checks (29.02)
+
+`test_label_reports.py` exercises all/any defaults, Unicode/empty/unknown input,
+filter composition, live/archive and off-plan scope, overlapping counts, gate/
+implementation/unit distinctions, pre-pagination totals, outside-filter blockers,
+captured detached provider-free reads and accepted-history preservation.
+`test_label_reports_cli.py` compares actual CLI/Python/generated reports and
+checks safe output/links, output ownership, configuration, ordinary refresh and
+view interruption/sync recovery. Inventory/frontier, existing labels, delivery,
+review/rejected, API, config/view and completion tests retain affected regression
+ownership. Reuse current passing cases; a failed development aggregate stays
+failed even when unaffected passing cases are reused. 29.03 retains connected
+source/installed workflow qualification; no full-suite or release claim follows.
+
 ## Incremental label authoring checks (29.01)
 
 `test_incremental_labels.py` owns normalized disjoint delta/replacement intent,

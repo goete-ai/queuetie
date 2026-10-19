@@ -119,7 +119,7 @@ through existing lifecycle/planning machinery. Completion and unrelated
 retirement/restoration or disposition workflows remain separate operations.
 Each completion retains its own evidence. Undelivered reconsideration remains
 Group 27 work. Label deltas now use the shared bulk proposal mechanism through
-29.01; grouped filtering and views remain later work.
+29.01; 29.02 supplies grouped label filtering and reading views.
 
 Group 31 delivers shared domain operations first. Group 28 consumes the usable
 contract, acceptance, reorganization, references and reports; the milestone
@@ -134,8 +134,10 @@ input fails; concurrent unrelated edits survive or cause an explicit conflict.
 
 29.01 now supplies shared CLI/Python `add_labels`/`remove_labels` edit intent,
 including explicit same-change sets and heterogeneous bulk proposals. Replacement
-remains compatible; normalized conflicts fail as a whole. Label filtering,
-summaries and generated grouped views below remain later work.
+remains compatible; normalized conflicts fail as a whole. 29.02 now supplies
+explicit all/any matching, used-label discovery, distinct overlapping group
+counts and generated reading views over the same CLI/Python report. 29.03 and
+G29.1 retain connected workflow qualification and acceptance.
 
 Add explicit all-of and any-of matching while preserving repeated `--label` OR
 behavior as the default. Add used-label discovery, summaries and generated

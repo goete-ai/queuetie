@@ -8,14 +8,15 @@ from copy import deepcopy
 from inventory_reference import reference_inventory as legacy_inventory, task_id_key
 
 
-def reference_inventory(tracker, *, dispositions=(), parents=(), limit=None, offset=0, **filters):
+def reference_inventory(tracker, *, dispositions=(), parents=(), label_mode='any', limit=None, offset=0, **filters):
     original = legacy_inventory(tracker, **filters)
     universe = legacy_inventory(tracker)['items']
     dispositions = sorted(set(dispositions))
     parents = sorted({tracker.resolve_id(parent) for parent in parents}, key=task_id_key)
     matches = [row for row in original['items']
                if (not dispositions or row['disposition'] in dispositions)
-               and (not parents or row['parent'] in parents)]
+               and (not parents or row['parent'] in parents)
+               and (label_mode != 'all' or set(original['filters']['labels']) <= set(row['labels']))]
 
     def counts(rows, removed):
         return {value: sum(row['disposition'] == value and
@@ -27,7 +28,7 @@ def reference_inventory(tracker, *, dispositions=(), parents=(), limit=None, off
                   removed_disposition_counts=counts(universe, True),
                   matched_disposition_counts=counts(matches, False),
                   matched_removed_disposition_counts=counts(matches, True))
-    result['filters'].update(dispositions=dispositions, parents=parents)
+    result['filters'].update(dispositions=dispositions, parents=parents, label_mode=label_mode)
     result['items'] = deepcopy(matches[offset:None if limit is None else offset + limit])
     result['matched'] = len(matches)
     result['displayed'] = len(result['items'])

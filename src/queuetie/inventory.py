@@ -92,12 +92,12 @@ def _choices(values, name, allowed):
     return sorted(set(values))
 
 
-def inventory(tracker, *, search=None, states=(), dispositions=(), parents=(), groups=(), labels=(), providers=(), has_model=None, min_priority=None,
-              max_priority=None, sort='catalogue', limit=None, offset=0) -> dict:
-    """Literal search and small, composable filters over a captured inventory.
+def selection(tracker, *, search=None, states=(), dispositions=(), parents=(), groups=(), labels=(), label_mode='any',
+              providers=(), has_model=None, min_priority=None, max_priority=None, sort='catalogue'):
+    """Validate/filter captured task references without hydrating detail rows.
 
-    Filters never feed back into selection, graph membership or the forecast.
-    Pagination is a stable slice of this snapshot, not a persistent cursor.
+    Inventory pages and label grouping share this membership/order authority.
+    Empty labels impose no restriction in either mode; other categories AND.
     """
     require(search is None or isinstance(search, str) and bool(search.strip()),
             'search must be a nonempty literal phrase', code='invalid_arguments')
@@ -114,6 +114,8 @@ def inventory(tracker, *, search=None, states=(), dispositions=(), parents=(), g
             'group must be an ASCII two-digit ID', code='invalid_arguments')
     groups = sorted(set(groups))
     labels = normalize_labels(labels)
+    require(isinstance(label_mode, str) and label_mode in ('any', 'all'),
+            'label_mode must be any or all', code='invalid_arguments')
     require(isinstance(providers, (list, tuple)) and
             all(isinstance(p, str) and PROVIDER.fullmatch(p) is not None for p in providers),
             'providers must be a list of valid provider identifiers', code='invalid_arguments')
@@ -127,8 +129,6 @@ def inventory(tracker, *, search=None, states=(), dispositions=(), parents=(), g
     require(min_priority is None or max_priority is None or min_priority <= max_priority,
             'minimum priority must not exceed maximum priority', code='invalid_arguments')
     require(sort in ('catalogue', 'id', 'priority', 'title'), 'unknown inventory sort', code='invalid_arguments')
-    require(limit is None or type(limit) is int and limit > 0, 'limit must be a positive integer', code='invalid_arguments')
-    require(type(offset) is int and offset >= 0, 'offset must be a nonnegative integer', code='invalid_arguments')
     archived = tracker.state.get('removed', {})
     ordered = [*tracker.tasks, *sorted(archived, key=lambda ident:
                (archived[ident]['removed_at'], task_id_key(ident)))]
@@ -151,7 +151,7 @@ def inventory(tracker, *, search=None, states=(), dispositions=(), parents=(), g
                (not dispositions or task.disposition in dispositions) and
                (not parents or task.parent in parents) and
                (not groups or task.group in groups) and
-               (not labels or label_set.intersection(task.metadata.get('labels', ()))) and
+               (not labels or (label_set <= set(task.labels) if label_mode == 'all' else label_set.intersection(task.labels))) and
                (has_model is None or ('model_override' in task.metadata) == has_model) and
                (not providers or task.metadata.get('model_override', {}).get('provider') in provider_set) and
                (min_priority is None or task.metadata['priority'] >= min_priority) and
@@ -162,17 +162,32 @@ def inventory(tracker, *, search=None, states=(), dispositions=(), parents=(), g
         key = {'id': lambda task: task_id_key(task.id), 'priority': lambda task: task.metadata['priority'],
                'title': lambda task: _fold(task.title)}[sort]
         matches.sort(key=key)
-    page = matches[offset:None if limit is None else offset + limit]
-    shown = [item_record(tracker, task.id) for task in page]
-    following = offset + len(shown)
-    return {'view': 'inventory', 'items': shown, 'total': len(tasks), 'matched': len(matches),
-            'displayed': len(shown), 'totals': totals, 'sort': sort, 'offset': offset,
+    return tasks, matches, {'totals': totals, 'sort': sort,
             'disposition_counts': count_dispositions(tracker.tasks.values()),
             'removed_disposition_counts': count_dispositions(tracker._archived_tasks.values()),
             'matched_disposition_counts': count_dispositions(task for task in matches if task.id not in archived),
             'matched_removed_disposition_counts': count_dispositions(task for task in matches if task.id in archived),
-            'limit': limit, 'next_offset': following if following < len(matches) else None,
             'filters': {'search': search, 'states': states, 'dispositions': dispositions, 'parents': parents,
-                        'groups': groups, 'labels': labels,
+                        'groups': groups, 'labels': labels, 'label_mode': label_mode,
                         'providers': providers, 'has_model': has_model,
                         'min_priority': min_priority, 'max_priority': max_priority}}
+
+
+def validate_page(limit, offset):
+    require(limit is None or type(limit) is int and limit > 0, 'limit must be a positive integer', code='invalid_arguments')
+    require(type(offset) is int and offset >= 0, 'offset must be a nonnegative integer', code='invalid_arguments')
+
+
+def inventory(tracker, *, search=None, states=(), dispositions=(), parents=(), groups=(), labels=(), label_mode='any',
+              providers=(), has_model=None, min_priority=None, max_priority=None, sort='catalogue', limit=None, offset=0) -> dict:
+    """Literal search and composable filters; detail belongs only to the page."""
+    validate_page(limit, offset)
+    tasks, matches, summary = selection(tracker, search=search, states=states, dispositions=dispositions,
+        parents=parents, groups=groups, labels=labels, label_mode=label_mode, providers=providers,
+        has_model=has_model, min_priority=min_priority, max_priority=max_priority, sort=sort)
+    page = matches[offset:None if limit is None else offset + limit]
+    shown = [item_record(tracker, task.id) for task in page]
+    following = offset + len(shown)
+    return {'view': 'inventory', 'items': shown, 'total': len(tasks), 'matched': len(matches),
+            'displayed': len(shown), 'offset': offset, 'limit': limit,
+            'next_offset': following if following < len(matches) else None, **summary}

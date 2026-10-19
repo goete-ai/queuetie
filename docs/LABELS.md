@@ -23,18 +23,86 @@ or skip invalid identities. Labels are task fields, not sequence-container field
 Children, sequence members and joint-work partners do not inherit one another's
 labels.
 
-`status --label LABEL` tests exact normalized membership. Repeating it means OR,
-just like repeated group/state filters. Different categories combine with AND.
+`status --label LABEL` tests exact normalized membership. Repeating it means OR
+by default (`--label-mode any`); `--label-mode all` requires every requested
+label. Different categories combine with AND. Normalized duplicate requests
+collapse. An empty requested list imposes no label restriction in either mode.
 It composes with literal title/description search, priority bounds, sorting and
 pagination, over both live and archived items. Unknown valid labels match zero
 items successfully; there is no central registry to update or typo-based guess.
 Text search itself still searches only titles and descriptions, not labels.
 
 Normal item status and each inventory row expose a detached `labels` array in
-JSON. Inventory `filters.labels` contains the normalized requested set. Human
+JSON. Inventory `filters.labels` contains the normalized requested set and
+`filters.label_mode` records `any` or `all`. Human
 status and inventory display nonempty sets. Configured filenames and the existing
 versioned success/error envelopes apply. Bash completion offers existing label
 names, including names in archived definitions, through its read-only helper.
+
+## Used labels and current-state groups — 29.02
+
+```bash
+queuetie status --labels
+queuetie status --labels --label-scope live --disposition planned --state pending
+queuetie status --labels --label a --label b --label-mode all --limit 10
+queuetie status --labels --label-scope archived --json
+queuetie status --release v1 --label a --label b --label-mode all
+```
+
+`status --labels` discovers labels actually used by matching definitions, in
+normalized Unicode order. It shares inventory search, parent/group, lifecycle,
+disposition, provider/presence and priority filters. `--label-scope all` is the
+default; `live` excludes removed definitions and `archived` includes only removed
+definitions. Scope and lifecycle intersect: live plus removed matches nothing.
+An unknown valid label matches nothing; it creates no registry entry. Used
+labels on matching tasks are all shown, including labels beyond those requested.
+Unlabelled tasks remain in distinct task totals with no invented label group.
+
+`total` is the number of used labels in the unfiltered scope, `matched` is the
+number after filters and `displayed` is the number of groups on this page.
+`limit`, `offset` and `next_offset` page label groups, after computing all totals;
+inventory `sort` controls member order within each group. `task_counts` describes
+all scoped tasks and `matched_task_counts` describes distinct matching tasks.
+Each group's `counts` distinguishes implementation tasks, gates, lifecycle and
+planning disposition. Units count distinct implementation unit keys represented
+in that group, not implied membership expansion. Live and archived unit counts
+stay separate even when a historical unit spelling is reused. Group counts
+overlap and must not be added to infer distinct project work or acceptance.
+
+Inventory, review, rejected and milestone/release/delivery reports accept the
+same all/any mode. Delivery reports keep complete scope counts, acceptance,
+coverage and outside-filter blocker paths even on empty pages. Label reports
+also retain prerequisite paths for matching live tasks before group pagination.
+Queries never select, rewrite classifications, repair views or load providers.
+
+The supported Python boundary uses one captured generation:
+
+```python
+from queuetie.api import Project
+
+snapshot = Project(root).capture()
+rows = snapshot.inventory(labels=["a", "b"], label_mode="all").data
+groups = snapshot.label_status(scope="live", dispositions=["planned"],
+                               labels=["a", "b"], label_mode="all", limit=10).data
+```
+
+Opt in to a current-state reading view in `queuetie.toml`:
+
+```toml
+[views]
+labels = "views/Labels.md"
+labels_filters = { scope = "live", labels = ["a", "b"], label_mode = "all", limit = 10 }
+```
+
+The optional filter table accepts the label report's ordinary arguments. Run
+`queuetie sync`; its escaped Markdown links/counts and embedded JSON use the same
+report as CLI/Python. Archives link to history inspection rather than a missing
+live definition. Normal mutations refresh configured views; strict generated
+checks detect staleness. An authoritative write followed by a view failure is
+repaired with `sync`, preserving its original evidence. Output ownership, custom
+paths, titles/intros and per-file atomic publication use existing view rules.
+This projection is current classification, not a historical chart or saved query
+system. It never changes TASKS, DONE or state as a consequence of reading it.
 
 ## Incremental edits — 29.01
 
@@ -121,7 +189,8 @@ canonical sorted unique values. Clearing removes the optional key.
 Label-only editing publishes TASKS through the existing lock, complete-request
 validation and atomic replacement. TODO is still checked/regenerated by the
 ordinary edit path, but its content does not display labels, so an otherwise
-current TODO remains byte- and mtime-identical. State and DONE are not written.
+current TODO remains byte- and mtime-identical. Configured label reading views
+refresh when classification changes. State and DONE are not written.
 A preview shows label sets before/after and no dependency or eligibility changes.
 All accepted field edits still use the existing conflict detection and recovery
 rules; labels do not authorize silently reopening completed claims.
@@ -192,22 +261,24 @@ Python previews/results. `test_incremental_labels_workflow.py` and
 sdist-built wheel without optional providers/UI. Install requirements-dev.txt
 before building. Follow the [testing scope policy](TESTING.md#choose-the-verification-scope);
 these focused checks establish no full-suite, platform or release acceptance.
-Grouped filtering/views remain 29.02.
+`test_label_reports.py` owns all/any, scopes, distinct/overlapping counts,
+pagination, captured API reads and preserved acceptance. `test_label_reports_cli.py`
+owns actual CLI/Python/generated equality, safe links/output, view ownership,
+interruption recovery and completion. 29.03 retains connected workflow
+qualification; these focused checks do not establish release acceptance.
 
 ```bash
 python3 scripts/test.py --pattern 'test_labels*.py' \
   --json-report /tmp/queuetie-label-tests.json
 ```
 
-## Planned label workflow extensions
+## Delivery boundary
 
 The [accepted product plan](PRODUCT-EVOLUTION-PLAN.md#labels-and-grouping) reuses
-this label field for the requested tags. Group 29 plans incremental add/remove
-operations, explicit all-of/any-of filtering, used-label discovery, summaries and
-generated current-state views, with CLI and supported Python parity. Preserve
-the current repeated `--label` OR behavior as the default. These extensions are
-pending; the complete-set replacement and filtering syntax above remain the
-current interface.
+this label field for the requested tags. 29.01 supplies incremental edits and
+29.02 supplies explicit all/any filters, used-label discovery, summaries and
+generated views. Repeated `--label` still defaults to OR. 29.03 and G29.1 retain
+their own workflow qualification and acceptance requirements.
 
 Labels are conveniences after the [milestone foundation](MILESTONES-PLAN.md).
 They never set ownership, dependencies or gate scope, promote unplanned work,

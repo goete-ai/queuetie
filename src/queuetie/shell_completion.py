@@ -96,7 +96,7 @@ def suggest(words):
             forbidden = {'priority','requires','after','unit','clear_unit','clear_parent','tree','in_sequence','group','parent',
                          'include_optional','context','history','impact','dependencies','all','review','id','search','state','disposition',
                          'model_provider','model_spec','model_spec_file','model_validation','clear_model','has_model',
-                         'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','add_labels','remove_labels','label','aliases',
+                         'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','add_labels','remove_labels','label','label_mode','label_scope','aliases',
                          'milestone','release','delivery','commitments_file','gate','convert_gate','ownership','expected_revision','in_milestone'}
             if command == 'add':
                 forbidden.update({'reason', 'reason_file', 'reason_editor'})
@@ -108,7 +108,7 @@ def suggest(words):
                        'convert_gate','ownership','expected_revision','requires','after','dry_run','milestone'}
             if command == 'status':
                 allowed = {'help','root','json','milestone','release','delivery','search','state','disposition','parent','group',
-                           'label','model_provider','has_model','min_priority','max_priority','sort','limit','offset'}
+                           'label','label_mode','model_provider','has_model','min_priority','max_priority','sort','limit','offset'}
             elif values.get('release'):
                 allowed = (allowed - {'milestone','items','ownership'}) | {'release','commitments_file'}
             names = [n for n in names if options[n].dest in allowed]
@@ -162,12 +162,18 @@ def suggest(words):
             elif values.get('to') is not None or values.get('position') is not None:
                 names = [n for n in names if options[n].dest != 'detach']
         if command == 'status':
+            if values.get('labels'):
+                names = [n for n in names if options[n].dest not in
+                         {'all', 'tree', 'review', 'rejected', 'id', 'context', 'history', 'impact', 'dependencies',
+                          'sequence', 'milestone', 'release', 'delivery', 'resolve_model'}]
+            elif positional or any(values.get(k) for k in ('all', 'tree', 'review', 'rejected', 'id', 'context', 'history', 'impact', 'dependencies')):
+                names = [n for n in names if options[n].dest not in {'labels', 'label_scope'}]
             # Bare-command discovery reflects the actual parser, including
             # conditional flags. Once review or review IDs are requested, hide
             # incompatible views but keep --review discoverable after --id.
             if values.get('review') or values.get('id'):
                 names = [n for n in names if options[n].dest not in
-                         {'all', 'tree', 'context', 'history', 'impact', 'dependencies', 'sequence'}]
+                         {'all', 'tree', 'labels', 'label_scope', 'context', 'history', 'impact', 'dependencies', 'sequence'}]
             if positional or any(values.get(k) for k in ('all', 'tree', 'context', 'history', 'impact', 'dependencies')):
                 names = [n for n in names if options[n].dest not in {'review', 'id'}]
             if any(v != 'unplanned' for v in values.get('disposition', ())) or 'removed' in values.get('state', ()):

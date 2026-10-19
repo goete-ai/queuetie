@@ -72,12 +72,18 @@ apply to every operation; a snapshot cannot be used with another root or policy.
 `capture()` uses the coherent shared-reader snapshot and releases the lock before
 returning. `Snapshot` is a read-only handle to that generation, not a promise that
 disk is still current. Its methods are `status`, `tree`, `inventory`, `review`,
-`rejected`, `ready_units`, `next_task`, `plan`, `sequence_status`, `milestone_status`,
+`rejected`, `label_status`, `ready_units`, `next_task`, `plan`, `sequence_status`, `milestone_status`,
 `release_status`, `delivery_status`, `prerequisite`, `check` and `compare`.
 Native query options retain their meanings; `compare` takes another Snapshot and
 does not mix current files with captured values. Reading never upgrades formats,
 finishes recovery or implicitly resolves providers. Explicit model-resolution
 reads, when offered, capture their authority separately and do no tracking writes.
+
+29.02 adds `label_mode="any"|"all"` to inventory and delivery filters and the
+captured `label_status(scope="all"|"live"|"archived", **filters)` query. Empty
+label lists are unrestricted. Group pagination retains distinct pre-page task,
+gate and live/archive unit counts; overlapping groups never imply total work.
+The CLI and generated views use the [same report](LABELS.md).
 
 Export typed records `QueryResult`, `OperationResult`, `BulkPreview`, `BulkResult`
 and `ApiError`, with `API_VERSION = 1`. Each result has `api_version`, `root`,

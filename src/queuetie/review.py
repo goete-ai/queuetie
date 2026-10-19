@@ -13,7 +13,7 @@ REVIEW_PAGE_SIZE = 50
 
 
 def review_inventory(tracker, *, search=None, states=(), parents=(), groups=(),
-                     labels=(), providers=(), has_model=None, min_priority=None,
+                     labels=(), label_mode='any', providers=(), has_model=None, min_priority=None,
                      max_priority=None, sort='catalogue', limit=REVIEW_PAGE_SIZE,
                      offset=0):
     """Inspect live unplanned identities, including captured completed records.
@@ -29,7 +29,7 @@ def review_inventory(tracker, *, search=None, states=(), parents=(), groups=(),
             code='invalid_arguments')
     result = inventory(tracker, search=search, states=states or ('pending', 'done'),
                        dispositions=('unplanned',), parents=parents, groups=groups,
-                       labels=labels, providers=providers, has_model=has_model,
+                       labels=labels, label_mode=label_mode, providers=providers, has_model=has_model,
                        min_priority=min_priority, max_priority=max_priority,
                        sort=sort, limit=limit, offset=offset)
     result.update(inventory_scope='live-unplanned',

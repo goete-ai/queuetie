@@ -307,6 +307,7 @@ def build_parser(*, json_mode=False):
             view = sub.add_mutually_exclusive_group()
             view.add_argument('--tree', action='store_true', help='show the organizational forest, or subtree of a task; not dependency order')
             view.add_argument('--all', action='store_true', help='show a task inventory including done, removed, and optional items')
+            view.add_argument('--labels', action='store_true', help='discover used labels and grouped current-state counts; groups may overlap')
             view.add_argument('--review', action='store_true',
                               help='page through live unplanned items awaiting review; not delivery order (default page: 50)')
             view.add_argument('--rejected', action='store_true',
@@ -328,6 +329,10 @@ def build_parser(*, json_mode=False):
             sub.add_argument('--group', action='append', metavar='NN', help='filter a known numeric group; repeat for OR')
             sub.add_argument('--label', action='append', metavar='LABEL',
                              help='filter exact normalized label membership; repeat for OR, combine other filters with AND')
+            sub.add_argument('--label-mode', choices=('any', 'all'),
+                             help='match any requested label (default) or all requested labels; empty lists are unrestricted')
+            sub.add_argument('--label-scope', choices=('all', 'live', 'archived'),
+                             help='with --labels, select all (default), live or archived definitions; intersect lifecycle filters')
             sub.add_argument('--model-provider', action='append', metavar='PROVIDER',
                              help='filter exact stored provider IDs; repeat for OR; no plugin lookup')
             model_presence = sub.add_mutually_exclusive_group()
@@ -445,6 +450,24 @@ def _human_off_plan(result):
         print(f'Unplanned review: {result["review_count"]}; rejected decisions: {result["rejected_count"]}.')
         print('Retained outside implementation scope; inspect status and task history for review.')
 
+
+
+def _human_labels(result):
+    print(f'{result["displayed"]} displayed / {result["matched"]} matched / {result["total"]} used labels; '
+          f'scope {result["scope"]}; match {result["filters"]["label_mode"]}.')
+    print(f'{result["matched_task_counts"]["total"]} distinct matched tasks; {result["unlabelled"]} unlabelled.')
+    print(result['counting_notice'])
+    for row in result['groups']:
+        counts = row['counts']
+        print(f'{row["label"]}: {counts["implementation"]} implementation, {counts["gates"]} gates, '
+              f'{counts["units"]["live"]} live / {counts["units"]["archived"]} archived units; {counts["total"]} tasks.')
+        for item in row['items']:
+            print(f'  {item["task"]} — {diagnostic_text(item["title"])} [{item["state"]}; {item["disposition"]}]')
+    for blocker in result['blockers']:
+        print(f'Blocker for {blocker["member"]}: {blocker["task"]} — {diagnostic_text(blocker["title"])} '
+              f'[outside filter: {blocker["outside_filter"]}; outside scope: {blocker["outside_scope"]}]')
+    if not result['groups']:
+        print('No labels on this page; matching groups still exist.' if result['matched'] else 'No matching used labels.')
 
 
 def _human_inventory(result):
@@ -884,12 +907,14 @@ def _run(argv=None, *, parser=None):
         parser.error('explicit ID cannot be combined with --group')
     if sequence and command == 'remove' and (len(args.tasks) != 1 or args.allow_done):
         parser.error('remove --sequence takes one sequence ID and does not accept --allow-done')
-    inventory_view = command == 'status' and not (milestone or release or delivery) and (args.all or args.review or args.rejected or any(
+    inventory_view = command == 'status' and not (milestone or release or delivery) and (args.all or args.labels or args.review or args.rejected or any(
         getattr(args, name) is not None for name in
-        ('search', 'state', 'disposition', 'parent', 'group', 'label', 'model_provider', 'has_model', 'min_priority', 'max_priority', 'sort', 'limit', 'offset')))
+        ('search', 'state', 'disposition', 'parent', 'group', 'label', 'label_mode', 'label_scope', 'model_provider', 'has_model', 'min_priority', 'max_priority', 'sort', 'limit', 'offset')))
     if inventory_view and (args.task or sequence or args.context or args.history or args.impact or args.dependencies or args.tree):
         parser.error('inventory filters/--all cannot be combined with a task ID, --sequence, or an item view')
     if command == 'status':
+        if args.label_scope is not None and not args.labels:
+            parser.error('--label-scope requires --labels')
         if args.id and not (args.review or args.rejected):
             parser.error('status --id requires --review or --rejected; use next --id or plan --id for implementation recommendations')
         if args.rejected and (any(value != 'rejected' for value in args.disposition or ()) or
@@ -1056,19 +1081,24 @@ def _run(argv=None, *, parser=None):
             tracker = Tracker(root, include_optional=args.include_optional)
             if command == 'status':
                 result = (tracker.sequence_status(args.task) if sequence else
+                          tracker.label_status(scope=args.label_scope or 'all', search=args.search, states=args.state or [],
+                                            dispositions=args.disposition or [], parents=args.parent or [], groups=args.group or [],
+                                            labels=args.label or [], label_mode=args.label_mode or 'any', providers=args.model_provider or [],
+                                            has_model=args.has_model, min_priority=args.min_priority, max_priority=args.max_priority,
+                                            sort=args.sort or 'catalogue', limit=args.limit, offset=0 if args.offset is None else args.offset) if args.labels else
                           tracker.review(search=args.search, states=args.state or [], parents=args.parent or [],
-                                         groups=args.group or [], labels=args.label or [],
+                                         groups=args.group or [], labels=args.label or [], label_mode=args.label_mode or 'any',
                                          providers=args.model_provider or [], has_model=args.has_model,
                                          min_priority=args.min_priority, max_priority=args.max_priority,
                                          sort=args.sort or 'catalogue', limit=50 if args.limit is None else args.limit,
                                          offset=0 if args.offset is None else args.offset) if args.review else
                           tracker.rejected(search=args.search, states=args.state or [], parents=args.parent or [],
-                                           groups=args.group or [], labels=args.label or [],
+                                           groups=args.group or [], labels=args.label or [], label_mode=args.label_mode or 'any',
                                            providers=args.model_provider or [], has_model=args.has_model,
                                            min_priority=args.min_priority, max_priority=args.max_priority,
                                            sort=args.sort or 'catalogue', limit=50 if args.limit is None else args.limit,
                                            offset=0 if args.offset is None else args.offset) if args.rejected else
-                          tracker.inventory(search=args.search, states=args.state or [], groups=args.group or [], labels=args.label or [],
+                          tracker.inventory(search=args.search, states=args.state or [], groups=args.group or [], labels=args.label or [], label_mode=args.label_mode or 'any',
                                             dispositions=args.disposition or [], parents=args.parent or [],
                                             providers=args.model_provider or [], has_model=args.has_model,
                                             min_priority=args.min_priority, max_priority=args.max_priority,
@@ -1142,6 +1172,8 @@ def _run(argv=None, *, parser=None):
                 # stream. Do not print no_task for a filter/page with no rows.
                 for row in result['items']:
                     print(row['task'])
+            elif args.labels:
+                _human_labels(result)
             elif inventory_view:
                 _human_inventory(result)
             elif args.dependencies:

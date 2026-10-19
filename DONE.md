@@ -4752,3 +4752,90 @@ release findings; not rerun or claimed fixed here. Broader acceptance including
 them still requires resolution. Unrelated BACKLOG/AGENTS work is preserved.
 <!-- /task-completion: 29.01 cycle=bd08a5ac38b84433aa59b11f873ffc0d 4384b6c2b803d121e1fe8b5f105d12d9b0d612ac6deeb8b40e6c8ce3727b1b5a -->
 
+<a id="todo-29-02"></a>
+## 29.02 — Expose all-or-any label filters summaries and generated views
+
+### Completion recorded 2026-10-19T08:36:12+00:00
+
+Canonical task: [29.02](TASKS.md#todo-29-02). Recorded at HEAD `60cb210010f9927bb31729016006a87edc9ee96d`.
+
+<!-- task-completion: 29.02 cycle=43053acc979b441c90facbbff67424aa 91760a815ec89c57102f2006175b02f4293a61202e3fcd1d2075d7fc3d46d9be -->
+29.02 — Label matching, summaries and generated reading views
+
+Added explicit CLI --label-mode any|all and Python label_mode across inventory,
+review/rejected and delivery reports. Repeated labels retain OR by default;
+normalized duplicates collapse, empty lists are unrestricted and categories AND.
+Added status --labels and captured Snapshot.label_status with all/live/archived
+scope, lifecycle/disposition and existing composable filters. Used labels sort
+deterministically; totals precede label-group pagination. Each task counts once
+per label, with distinct implementation/gate and live/archive unit counts;
+overlapping groups never imply distinct project totals or acceptance. Delivery
+filters preserve complete scope and outside-filter blockers. Opt-in [views] labels
+and labels_filters use the identical CLI/Python report, safe Markdown/JSON and
+archive history navigation, existing output ownership, refresh and sync recovery.
+Queries preserve classification, ownership, graph, disposition and accepted
+history and load no providers. Updated documentation and completion; retained
+bare parser-flag discovery. API version 1 and package 0.21.0 remain unchanged.
+
+Verification: 164 distinct current passing cases (15 new acceptance cases and
+149 affected regressions), not a passing 164-case aggregate. Reused 162 results
+after the final completion-only correction; two affected checks passed afterward.
+Final input/report hashes match: 921 maintained inputs, 23 intended files and
+898 unrelated baseline files preserved. Native prerequisites 31.04/29.01 are done.
+No tests rerun for this completion hook. Host: macOS 26.6.2 arm64, CPython 3.14.5;
+HEAD 60cb210010f9927bb31729016006a87edc9ee96d.
+
+Exact executed checks and results (verification/task-29.02 contains reports,
+case IDs, selection lists, hashes, reuse rationale and retained failure logs):
+
+- .venv/bin/python -B scripts/test.py --pattern 'test_label_reports*.py' --json-report verification/task-29.02/development.json
+  — exit 1: 24 executions, 2 failures/3 errors, no skips; 15 distinct cases,
+  11 distinct passes. An imported TestCase alias caused nine duplicate executions.
+  Fixed that alias and test setup: explicitly complete the second unit member,
+  compare canonical fault-hook paths, snapshot invalid config without loading it,
+  and assert parser-choice order. Passing method bodies remain unchanged.
+- .venv/bin/python -B verification/task-29.02/run-selected.py repairs
+  — exit 0, 4/4 passed, zero failures/errors/skips, input_changes: []. Exact cases:
+  test_label_reports.LabelReportTests.test_completed_scope_history_and_graph_remain_unchanged_by_grouped_reads;
+  test_label_reports_cli.LabelReportCliTests.test_invalid_cli_combinations_refuse_and_completion_exposes_valid_modes;
+  test_label_reports_cli.LabelReportCliTests.test_native_mutation_updates_label_groups_and_interrupted_view_repairs_without_new_evidence;
+  test_label_reports_cli.LabelReportCliTests.test_unowned_output_and_invalid_view_filters_fail_without_publication.
+- .venv/bin/python -B verification/task-29.02/run-selected.py focused
+  — exit 1: 148 passed/1 failed among 149, zero errors/skips, input_changes: [].
+  Exact scope: test_inventory (11), test_inventory_frontier (10), test_labels (26),
+  test_delivery_reports (16), test_delivery_reports_cli (7),
+  test_unplanned_review_cli (9), test_unplanned_review_views (8),
+  test_rejected_register (7), test_python_api (14), test_config_admission (6),
+  test_native_workflow.RoadmapViewTests (15), test_shell_completion (19), and
+  test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve (1).
+  The sole failure exposed --label-scope hidden from bare completion, violating
+  actual-parser parity. Removed only that hiding arm; preserved the assertion.
+- .venv/bin/python -B verification/task-29.02/run-selected.py completion
+  — exit 0, 2/2 passed, zero failures/errors/skips, input_changes: []. Exact cases:
+  test_shell_completion.ShellCompletionTests.test_flag_completion_comes_from_each_actual_parser;
+  test_label_reports_cli.LabelReportCliTests.test_invalid_cli_combinations_refuse_and_completion_exposes_valid_modes.
+  This replaces the failed regression and refreshes new mode/guard coverage.
+- ./queuetie check --generated --strict-evidence --json
+  — prior exit 0, result ok; 190 tasks/work units, 32 sequences, 188 managed
+  journal records, strict evidence true, zero warnings.
+- .venv/bin/python -B verification/task-29.02/audit.py
+  — exit 0, zero behavioral tests. Verified exact current inputs and passing
+  receipts, initial method/source provenance, UTF-8/whitespace, git diff --check,
+  Python 3.11 grammar for 14 files, documentation snippets and all 281 test scope
+  assignments. Unrelated files and native TASKS/DONE/TODO/state baseline bytes
+  remained unchanged after selection. Prose needs structural/link/snippet checks;
+  executable behavior and explicit acceptance actually ran. Grammar is not a
+  Python 3.11 runtime pass. Failed aggregates remain failed, not relabelled.
+
+No unresolved task-scoped failure or external blocker. No full suite/baseline,
+packaging/install/platform/wrapper matrix, minimum-Python runtime, live model/
+provider or final release-artifact qualification ran. No build check needed
+requirements-dev installation. Connected source/installed workflows belong to
+29.03; focused results establish no full-suite or release acceptance.
+Historical unrelated baseline findings remain separate in docs/TESTING-PLAN.md:
+92 failures/792 errors in 4,193 of 4,326 cases at old HEAD dbb4d57, plus path,
+recursive-harness and stale-release findings; not rerun or claimed fixed here.
+Broader acceptance including them still requires resolution. Unrelated BACKLOG/
+AGENTS changes are preserved; local evidence/build/Codette output stays local.
+<!-- /task-completion: 29.02 cycle=43053acc979b441c90facbbff67424aa 91760a815ec89c57102f2006175b02f4293a61202e3fcd1d2075d7fc3d46d9be -->
+
