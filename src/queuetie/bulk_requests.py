@@ -6,6 +6,7 @@ import math
 import re
 
 from .errors import TaskError
+from .labels import LABEL_DELTAS, normalize_label_changes
 
 MAX_BYTES = 1_048_576
 MAX_DEPTH = 32
@@ -125,7 +126,13 @@ def admit(value):
             continue
         else:
             need(False, 'unsupported_operation', operation=index)
-        need(not set(fields) - FIELDS, 'unsupported_field', operation=index)
+        need(not set(fields) - (FIELDS | LABEL_DELTAS if kind == 'edit' else FIELDS), 'unsupported_field', operation=index)
+        if kind == 'edit' and LABEL_DELTAS & fields.keys():
+            try:
+                normalize_label_changes(fields)
+            except TaskError as error:
+                error.details.setdefault('operation', index)
+                raise
         if 'priority' in fields:
             need(type(fields['priority']) is int and fields['priority'] >= 0, operation=index)
         if fields.get('model_override') is not None:

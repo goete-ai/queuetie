@@ -18,6 +18,9 @@
     }
   },
   "modules": {
+    "test_incremental_labels_workflow": "integration",
+    "test_incremental_labels_installation": "release",
+    "test_incremental_labels": "integration",
     "test_python_bulk_workflow": "integration",
     "test_python_bulk_installation": "release",
     "test_bulk_publication": "integration",

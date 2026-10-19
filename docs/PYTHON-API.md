@@ -113,6 +113,14 @@ Git/day change or consumed allocation rejects stale review before publication.
 No new lock protocol or client callback runs under that lock. Repeated ordinary
 assignments report `changed=False` when the native operation preserves bytes.
 
+Individual `edit_task` changes also accept `add_labels` and `remove_labels`.
+They compute each explicit target's delta against its current publication
+generation. Do not mix them with `labels` replacement or overlap the normalized
+sets. Empty lists, existing additions and absent removals are no-ops; previews
+show exact changed `labels.before/after` sets. See [labels](LABELS.md) for CLI,
+`also`, bulk, normalization and concurrency rules. The original result shape and
+separate lifecycle/acceptance decisions are preserved.
+
 ## Model policy and recovery
 
 For explicitly submitted nonnull `model_override` on add/edit, optional

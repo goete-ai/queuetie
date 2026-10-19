@@ -77,7 +77,12 @@ allocation. Use an explicit ID when a specific numeric hierarchy is wanted.
 Repeated previews reserve nothing. Another creation changes fresh allocation and
 its revision; an earlier Snapshot still produces its own captured proposal.
 
-Task fields use native title/prose/metadata validation. The combined final graph
+Task fields use native title/prose/metadata validation. Edit rows also accept
+`add_labels`/`remove_labels` arrays, with the [shared label rules](LABELS.md).
+Both address the logical labels field for duplicate-writer checks. Delta intent
+stays separate from the final normalized before/after sets, and cannot mix with
+replacement or overlap after normalization. Creates still use `labels`.
+The combined final graph
 uses the existing typed resolver and transfer graph/correction engine, including
 whole units, unique ownership, scope/gates, sequence prefixes, optional policy,
 current selection and retained acceptance. Valid edge reversals, ownership swaps,

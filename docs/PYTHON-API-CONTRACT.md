@@ -7,6 +7,13 @@ catalogues with native delivery impact and exact consent. [28.04's publisher](BU
 now supplies native revision checks, exact keys and recovery.
 The design and original task ownership below remain the version-1 contract.
 
+29.01 extends edit changes with optional `add_labels`/`remove_labels` arrays,
+using the [shared label semantics](LABELS.md). These are one logical labels
+writer, preserve unrelated classifications and cannot overlap or mix with
+replacement. They do not apply to creates. The original frozen protocol corpus
+retains its original vocabulary; current delta behavior is exercised by
+`test_incremental_labels.py` and source/installed parity checks.
+
 This is the version-1 design contract for `queuetie.api`, to be implemented by
 28.02–28.04 and qualified by 28.05/G28.1. It is not an announcement that the
 facade or heterogeneous writer exists. The [product decision](PRODUCT-EVOLUTION-PLAN.md#python-api-and-bulk-updates),

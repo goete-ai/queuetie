@@ -1,5 +1,20 @@
 # Testing and verification
 
+## Incremental label authoring checks (29.01)
+
+`test_incremental_labels.py` owns normalized disjoint delta/replacement intent,
+empty/existing/absent no-ops, per-target sets, all-request failure, stale reviews,
+actual cooperating CLI writers, mixed model authority, retry/recovery and
+completed-task/scoped-gate history preservation. Source/installed CLI/Python
+parity uses the same `incremental_labels_scenario.py` through
+`test_incremental_labels_workflow.py` and `test_incremental_labels_installation.py`.
+The installed owner verifies an offline sdist-built wheel, source hashes/modes,
+site-packages origins and optional-dependency absence; install requirements-dev
+before that explicitly required build. Existing labels, batch, API, bulk and
+completion/model admission checks retain regression ownership. Reuse applicable
+passing results, run only changed/affected paths, and do not infer a full-suite,
+platform or release pass. Broader label views remain 29.02/29.03 work.
+
 ## Supported Python API gate review (G28.1)
 
 The [API acceptance review](PYTHON-API-ACCEPTANCE.md) maps all five members to

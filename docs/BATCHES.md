@@ -21,12 +21,21 @@ has no wildcard-matching mutation mode.
 
 ## Scope and field rules
 
-The available fields are the existing title, description, priority, `requires`,
-`after`, and joint-work `unit`. Lists **replace**, not append to, each addressed
+The available fields include title, description, priority, `requires`,
+`after`, joint-work `unit`, parent, aliases, labels and model requests. Lists
+**replace**, not append to, each addressed
 item's metadata. `--requires` or `--after` without values clears that list;
 `--clear-unit` clears unit membership. An explicitly empty description clears it.
 A shared `--title` deliberately gives every target the same title. Use separate
 commands for different values on different items.
+
+Label edits additionally accept `--add-labels`/`--remove-labels`, or Python
+`changes.add_labels`/`remove_labels`. Deltas compute separately against every
+explicit target's current normalized set; unrelated classifications survive.
+They cannot combine with `labels` replacement or overlap one another after
+normalization. Empty/existing additions and absent removals are no-ops. See
+[incremental labels](LABELS.md#incremental-edits--2901) for preview, concurrency
+and heterogeneous proposal rules.
 
 Descriptions may be inline, a UTF-8 file, or stdin (`--description-file -`). Input
 is acquired once before taking the writer lock. `--also --editor` is rejected
@@ -110,10 +119,10 @@ conflicting editors, and both sides of each publication boundary.
 `tests/batch_scenario.py` runs the same history-preserving public workflow through
 the source CLI, fresh source wrapper and isolated wheel built from the sdist.
 
-## Planned heterogeneous bulk API
+## Heterogeneous bulk API
 
-The [accepted Python API plan](PRODUCT-EVOLUTION-PLAN.md#python-api-and-bulk-updates)
-extends the existing callable operations with a supported proposal interface for
+The [supported Python API](PYTHON-API.md) extends existing callable operations
+with a supported proposal interface for
 different per-item values, planned task creation and ordinary sequence changes.
 It also composes the typed [milestone reorganization](MILESTONES-PLAN.md#bulk-reorganization-and-migration)
 owned by 31.06 and entity references from 31.07. Group 31 delivers these domain
@@ -127,6 +136,6 @@ withdraw commitments through existing operations. Generic field edits imply none
 of those decisions. Completion and unrelated retirement/restoration or disposition
 workflows remain separate operations with their existing evidence requirements.
 
-Reuse native preview, freshness, publication and recovery contracts; a loop of
-independent edits does not constitute one bulk proposal. All of this remains
-pending and adds no current capability to `edit --also`.
+The delivered bulk API reuses native preview, freshness, publication and recovery;
+a loop of independent edits does not constitute one bulk proposal. `edit --also`
+continues to apply one same-change-set to explicit tasks.

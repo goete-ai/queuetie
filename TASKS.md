@@ -2924,7 +2924,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-29-01"></a>
 
-- [ ] **29.01 — Add incremental label changes to CLI and Python authoring**
+- [x] **29.01 — Add incremental label changes to CLI and Python authoring**
 
 <!-- task: {"requires": ["28.04"], "after": [], "priority": 130, "unit": null, "labels": ["label-workflows"], "aliases": ["incremental-labels"]} -->
 

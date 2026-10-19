@@ -14,6 +14,7 @@ import re
 from .bulk_requests import FIELDS, MAX_REFERENCES, canonical, need
 from .catalogue import ID, Task, serialize_metadata, validate_metadata, structure_text
 from .errors import TaskError, require
+from .labels import LABEL_DELTAS, label_edit, normalize_label_changes
 from .operations import _description, _title, _task_replacements
 from .references import normalize as reference, parse
 from .sequences import SEQUENCE_ID, Sequence
@@ -87,6 +88,7 @@ class Resolution:
         return [self.task(v) for v in values]
 
     def write(self, entity, field):
+        if field in LABEL_DELTAS: field = 'labels'
         key = entity, field
         need(key not in self.writes or self.writes[key] == self.index, 'duplicate_field',
              operation=self.index, target=entity, field=field)
@@ -94,6 +96,9 @@ class Resolution:
 
     def fields(self, fields):
         fields = deepcopy(fields)
+        # Keep legacy replacement request identity intact; new delta intent
+        # normalizes independently of the target's current/final label set.
+        if LABEL_DELTAS & fields.keys(): fields = normalize_label_changes(fields)
         for field in ('requires', 'after'):
             if field in fields:
                 need(type(fields[field]) is list, operation=self.index)
@@ -152,6 +157,7 @@ class Resolution:
 
 
 def _task(task, fields, newline):
+    fields = label_edit(task.labels, fields)
     data = deepcopy(task.metadata)
     for key, value in fields.items():
         if key in ('title','description'): continue

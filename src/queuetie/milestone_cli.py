@@ -42,7 +42,7 @@ def validate_arguments(args, parser):
     else:
         if not args.task:
             parser.error('--milestone requires a milestone ID')
-        forbidden = ('priority', 'unit', 'labels', 'aliases', 'in_sequence', 'in_milestone', 'group', 'parent',
+        forbidden = ('priority', 'unit', 'labels', 'add_labels', 'remove_labels', 'aliases', 'in_sequence', 'in_milestone', 'group', 'parent',
                      'model_provider', 'model_spec', 'model_spec_file', 'model_validation', 'disposition', 'reason', 'reason_file')
         flags = ('editor', 'reason_editor', 'clear_model', 'clear_unit', 'clear_parent', 'also')
         if any(getattr(args, key, None) is not None for key in forbidden) or any(getattr(args, key, False) for key in flags):

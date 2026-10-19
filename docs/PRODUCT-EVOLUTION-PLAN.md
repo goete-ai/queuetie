@@ -118,7 +118,8 @@ selection clearing, gate acknowledgement, reopening and commitment withdrawal,
 through existing lifecycle/planning machinery. Completion and unrelated
 retirement/restoration or disposition workflows remain separate operations.
 Each completion retains its own evidence. Undelivered reconsideration remains
-Group 27 work. Label deltas later join the shared bulk proposal mechanism.
+Group 27 work. Label deltas now use the shared bulk proposal mechanism through
+29.01; grouped filtering and views remain later work.
 
 Group 31 delivers shared domain operations first. Group 28 consumes the usable
 contract, acceptance, reorganization, references and reports; the milestone
@@ -130,6 +131,11 @@ foundation does not depend on completing the general API facade.
 normalization and complete-set replacement. Add insertion/removal operations
 that preserve unrelated labels on every explicitly named item. Conflicting
 input fails; concurrent unrelated edits survive or cause an explicit conflict.
+
+29.01 now supplies shared CLI/Python `add_labels`/`remove_labels` edit intent,
+including explicit same-change sets and heterogeneous bulk proposals. Replacement
+remains compatible; normalized conflicts fail as a whole. Label filtering,
+summaries and generated grouped views below remain later work.
 
 Add explicit all-of and any-of matching while preserving repeated `--label` OR
 behavior as the default. Add used-label discovery, summaries and generated

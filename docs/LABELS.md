@@ -36,6 +36,60 @@ status and inventory display nonempty sets. Configured filenames and the existin
 versioned success/error envelopes apply. Bash completion offers existing label
 names, including names in archived definitions, through its read-only helper.
 
+## Incremental edits — 29.01
+
+```bash
+queuetie edit 01.01 --add-labels review documentation --remove-labels obsolete
+queuetie edit 01.01 --also 02.01 --add-labels review --dry-run --json
+queuetie edit 01.01 --remove-labels
+```
+
+`edit --add-labels [LABEL ...]` and `--remove-labels [LABEL ...]` operate on each
+explicit target's own current set. Python callers use the same native semantics:
+
+```python
+project.command("edit_task", {
+    "ident": "01.01", "also": ["02.01"],
+    "changes": {"add_labels": ["review"], "remove_labels": ["obsolete"]}
+})
+```
+
+Each result is `(current labels ∪ additions) − removals`; unrelated labels on
+different tasks remain different. Creation still uses complete-set `labels`.
+Both inputs use the existing Unicode normalization below. Duplicate equivalent
+tokens within one list collapse. An existing addition, absent removal or empty
+delta list is a no-op. Additions/removals must be disjoint after normalization;
+overlap is `invalid_arguments` with reason `conflicting_labels`. Supplying
+`labels` replacement together with either delta field also conflicts, even if
+one list is empty. Each delta CLI flag may occur once. Omission preserves the
+set; only `--labels` with no values clears the entire set.
+
+Preview uses `fields[ID].labels.before/after` and the catalogue diff to show exact
+canonical changes; no-op fields are omitted. Invalid intent or targets reject
+the complete request. No search result, joint-work partner or child is implicitly
+edited. Labels are task fields, not container fields. Unplanned/rejected items
+keep their disposition; completed tasks/gates keep their acceptance history.
+
+Ordinary edits reload under the native writer lock before computing each delta,
+preserving a cooperating writer's unrelated labels. A supplied supported API
+review revision instead conflicts if its generation changed. Model validation
+still runs outside the lock; mixed model/delta edits bind the label base and
+refuse a changed generation before publication.
+
+Heterogeneous proposals accept `add_labels`/`remove_labels` in an `edit` row's
+`changes`. Both address the logical `labels` field: another row writing label
+replacement or deltas on the same resolved task conflicts, including aliases.
+Creates use `labels`; deltas on a create are unsupported. Bulk application needs
+a current preview; concurrent edits produce a stale conflict. Repreview computes
+against the new set. Exact retry retains normalized delta intent and native
+identity; recovery recomputes from the original captured base. Legacy replacement
+receipts retain their existing identity.
+
+Only the resulting `labels` set is stored on tasks; no delta metadata, registry
+or new state schema is added. Native bulk receipts retain their existing bounded
+request format. Ownership, gate scope, execution dependencies, disposition and
+earlier completion/acceptance evidence remain unchanged.
+
 ## Tokens and normalization
 
 Input is a list of Unicode strings. Surrounding whitespace is trimmed. Normalize
@@ -130,6 +184,15 @@ edits, publication interruption, shell completion and unchanged scheduling.
 source CLI, fresh Bash wrapper and isolated installed wheel. The wheel is built
 from the extracted source distribution, not the development checkout.
 `tests/test_labels_integration.py` also verifies the 391-task Plymux fixture.
+`test_incremental_labels.py` covers conflicts, per-target sets, no-ops, concurrent
+writers, mixed model authority, exact retry/recovery and accepted classification.
+The shared `incremental_labels_scenario.py` compares native CLI and supported
+Python previews/results. `test_incremental_labels_workflow.py` and
+`test_incremental_labels_installation.py` run it from source and an offline
+sdist-built wheel without optional providers/UI. Install requirements-dev.txt
+before building. Follow the [testing scope policy](TESTING.md#choose-the-verification-scope);
+these focused checks establish no full-suite, platform or release acceptance.
+Grouped filtering/views remain 29.02.
 
 ```bash
 python3 scripts/test.py --pattern 'test_labels*.py' \

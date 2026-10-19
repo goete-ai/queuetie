@@ -8,7 +8,7 @@ import re
 from .catalogue import HEADER, ID, META, read_tasks, serialize_metadata, structure_text
 from .config import Config, DEFAULT_FILES, validate_policy
 from .errors import TaskError, require
-from .labels import normalize_labels
+from .labels import normalize_labels, normalize_label_changes, label_edit, LABEL_DELTAS
 from .identities import normalize_aliases, TOKEN
 from .storage import atomic_write, decode_json, publish, snapshot, state_lock
 from .tracker import Tracker, empty_state
@@ -209,6 +209,7 @@ def _task_replacements(tracker, ids, changes):
     replacements = []
     for ident in ids:
         task = tracker.tasks[ident]
+        fields = label_edit(task.labels, changes)
         if 'title' in changes:
             replacements.append((task.title_start, task.title_end, _title(changes['title'])))
         metadata = deepcopy(task.metadata)
@@ -230,9 +231,9 @@ def _task_replacements(tracker, ids, changes):
                 metadata['aliases'] = list(changes['aliases'])
             else:
                 metadata.pop('aliases', None)
-        if 'labels' in changes:
-            if changes['labels']:
-                metadata['labels'] = list(changes['labels'])
+        if 'labels' in fields:
+            if fields['labels']:
+                metadata['labels'] = list(fields['labels'])
             else:
                 metadata.pop('labels', None)
         if metadata != task.metadata:
@@ -333,12 +334,11 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
     if changes.get('model_override') is not None:
         from .model_overrides import validate_model_override
         validate_model_override(changes['model_override'])
-    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent', 'model_override'},
+    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent', 'model_override'} | LABEL_DELTAS,
             'unknown editable field')
     if 'aliases' in changes:
         changes['aliases'] = normalize_aliases(changes['aliases'])
-    if 'labels' in changes:
-        changes['labels'] = normalize_labels(changes['labels'])
+    changes = normalize_label_changes(changes)
     require(changes or description_file is not None, 'edit requires at least one field change')
     require(description_file is None or 'description' not in changes,
             'choose a description or description file, not both')
@@ -366,7 +366,7 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
         references = [v for key in ('requires', 'after') for v in changes.get(key, ())]
         if changes.get('parent') is not None:
             references.append(changes['parent'])
-        fields = set(changes) | ({'description'} if source is not None else set())
+        fields = {('labels' if field in LABEL_DELTAS else field) for field in changes} | ({'description'} if source is not None else set())
         prepared_revision = ModelPublicationRevision.capture(captured, operation='edit', targets=requested_ids,
                                                               fields=fields, references=references)
         proposal = ModelProposal.capture(proposed, 'edit', resolved)

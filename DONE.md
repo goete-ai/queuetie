@@ -4666,3 +4666,89 @@ No full-suite/release acceptance or other gate closure is implied. Unplanned
 interfaces and later label/sequence-policy work remain outside this acceptance.
 <!-- /task-completion: G28.1 cycle=c60bb2cde0944ae2a6cbaaac317a527a 13fb5d35763e6726158f7fb80392467ffea1b435c6568f8694f59acb053d5845 -->
 
+<a id="todo-29-01"></a>
+## 29.01 — Add incremental label changes to CLI and Python authoring
+
+### Completion recorded 2026-10-19T08:15:51+00:00
+
+Canonical task: [29.01](TASKS.md#todo-29-01). Recorded at HEAD `83e68c56177dc14e68f02f9f2aa1558dbec7bea2`.
+
+<!-- task-completion: 29.01 cycle=bd08a5ac38b84433aa59b11f873ffc0d 4384b6c2b803d121e1fe8b5f105d12d9b0d612ac6deeb8b40e6c8ce3727b1b5a -->
+29.01 — Incremental label authoring
+
+Added edit-only CLI --add-labels/--remove-labels and Python add_labels/remove_labels
+for single tasks, explicit same-change batches and heterogeneous bulk edits. Shared
+NFC/casefold normalization preserves replacement/clearing compatibility, rejects
+replacement/delta mixtures and overlapping normalized intent, and deduplicates
+within each list. Deltas use each validated publication generation. Previews show
+exact before/after sets; stale reviews conflict, cooperating writes retain other
+labels, and invalid requests publish nothing. Existing additions, absent removals
+and empty deltas preserve bytes, including explicitly stored labels: []. Logical
+label write conflicts, native retry/recovery identity, model-validation authority,
+container guards and completion are covered. Completed classification preserves
+ownership, gate scope, disposition, dependencies and acceptance history. Updated
+CLI/API/bulk/labels/usage/testing/product documentation and changelog; corrected
+stale batch prose describing the already delivered bulk API as pending.
+
+Verification: 93 distinct current passing cases: 11 incremental-label cases,
+80 affected regression cases and source/installed workflow tests. Reused 88
+applicable results; five ran after the final empty-metadata no-op correction.
+Input/report hashes remain valid (918 qualification inputs, 21 intended files,
+897 unrelated baseline files preserved). No tests rerun for completion bookkeeping.
+Host: macOS 26.6.2 arm64, CPython 3.14.5; HEAD 83e68c56177dc14e68f02f9f2aa1558dbec7bea2.
+
+Exact executed checks and results (logs/reports: verification/task-29.01/):
+
+- .venv/bin/python -m pip install -r requirements-dev.txt — exit 0 before builds;
+  setuptools 84.0.0, wheel 0.48.0 and packaging 26.3 present.
+- .venv/bin/python -B scripts/test.py --pattern test_incremental_labels.py --json-report verification/task-29.01/deltas-development.json
+  — initial exit 1: 8 passed/1 failed among 9. Seven unaffected passing cases
+  remain current. Structured CLI conflict handling was fixed; affected no-op/CLI
+  cases passed below. This original failed aggregate remains recorded as failed.
+- PYTHONPATH=src:tests .venv/bin/python -B -m unittest test_incremental_labels.IncrementalLabelTests.test_mixed_model_edit_binds_label_base_during_unlocked_validation
+  — exit 0, 1 passed (model-label-guard.log).
+- .venv/bin/python -B verification/task-29.01/run-focused.py
+  — exit 0, 80/80 passed, no failures/errors/skips, unchanged inputs. Scope:
+  test_labels (26), test_batch_edits (29), test_python_api (14),
+  test_sequence_transfer_composition_compatibility (6), plus
+  test_bulk_preview.BulkPreviewTests.test_thousand_creates_and_ten_thousand_references_have_constant_capture_and_parse_counts,
+  test_bulk_preview.BulkPreviewTests.test_frozen_mixed_contract_case_is_a_real_detached_read_only_proposal,
+  test_bulk_publication.BulkPublicationTests.test_every_publication_boundary_recovers_native_children_once,
+  test_bulk_publication.BulkPublicationTests.test_model_validation_is_fresh_unlocked_and_skipped_for_settled_retry,
+  test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve.
+- PYTHONPATH=src:tests .venv/bin/python -B -m unittest test_incremental_labels.IncrementalLabelTests.test_explicit_stored_empty_set_absent_removal_and_empty_delta_preserve_bytes test_incremental_labels.IncrementalLabelTests.test_empty_existing_and_absent_deltas_are_true_noops_and_replacement_still_clears test_incremental_labels.IncrementalLabelTests.test_cli_noop_conflicts_container_guards_and_completion
+  — exit 0, 3/3 passed (noops-final.log).
+- .venv/bin/python -B scripts/test.py --pattern test_incremental_labels_workflow.py --json-report verification/task-29.01/source-final-v2.json
+  — exit 0, 1 passed; five shared CLI/Python phases, 15 native commands,
+  68 source module origins; provider/UI import guards passed.
+- .venv/bin/python -B scripts/test.py --pattern test_incremental_labels_installation.py --json-report verification/task-29.01/installed-final-v2.json
+  — exit 0, 1 passed; same five phases/15 commands/68 installed origins from an
+  offline sdist-built wheel in a fresh venv, outside source without PYTHONPATH.
+  Verified 912 sdist input hashes/modes, no runtime dependencies, only pip and
+  queuetie installed, source unchanged. Tested sdist SHA-256:
+  39e115edfa693ebabdaefb1c653be7c8efda75ab0dce79cecabb23494a331b8d;
+  wheel: d5ee31327b75df2e4c23ac9761c464033786a3778e4dbbb4f7f8529d691b20b6.
+- .venv/bin/python -B verification/task-29.01/audit.py
+  — exit 0, zero behavioral tests; evidence/reuse hashes, UTF-8/whitespace,
+  git diff --check, Python 3.11 grammar for 11 files, documentation snippets,
+  279 classified test modules and unrelated-file preservation passed. Prose
+  needs structural checks only; executable changes and explicit acceptance ran.
+- ./queuetie check --generated --strict-evidence --json
+  — prior exit 0, result ok, 190 tasks/work units, 32 sequences, 187 journal
+  records, zero warnings. Relevant read-only inputs remain unchanged.
+
+Development failures remain visible: initial CLI conflict handling, initial
+source sequence-report comparison and reproduced stored-empty no-op failure;
+all affected final checks passed. acceptance.json maps exact passing case IDs,
+report/log hashes and the reason for reusing unchanged paths.
+
+No unresolved task-scoped failure or external blocker. Full suite/baseline,
+platform/wrapper/minimum-Python runtime matrices, live models/providers and final
+release-artifact qualification were omitted under docs/TESTING.md. Focused
+results do not establish full-suite or release acceptance. Historical broad
+survey failures remain separate in docs/TESTING-PLAN.md: 92 failures/792 errors
+in 4,193 of 4,326 cases at old HEAD dbb4d57, plus path/recursive-harness/stale-
+release findings; not rerun or claimed fixed here. Broader acceptance including
+them still requires resolution. Unrelated BACKLOG/AGENTS work is preserved.
+<!-- /task-completion: 29.01 cycle=bd08a5ac38b84433aa59b11f873ffc0d 4384b6c2b803d121e1fe8b5f105d12d9b0d612ac6deeb8b40e6c8ce3727b1b5a -->
+

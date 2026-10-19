@@ -96,7 +96,7 @@ def suggest(words):
             forbidden = {'priority','requires','after','unit','clear_unit','clear_parent','tree','in_sequence','group','parent',
                          'include_optional','context','history','impact','dependencies','all','review','id','search','state','disposition',
                          'model_provider','model_spec','model_spec_file','model_validation','clear_model','has_model',
-                         'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label','aliases',
+                         'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','add_labels','remove_labels','label','aliases',
                          'milestone','release','delivery','commitments_file','gate','convert_gate','ownership','expected_revision','in_milestone'}
             if command == 'add':
                 forbidden.update({'reason', 'reason_file', 'reason_editor'})
@@ -233,7 +233,7 @@ def suggest(words):
         candidates = list(COMMANDS)
     else:
         dest = expected.dest if expected is not None else 'task'
-        identity_fields = {'task','items','also','requires','after','parent','in_sequence','in_milestone','gate','unit','group','optional_group','labels','label'}
+        identity_fields = {'task','items','also','requires','after','parent','in_sequence','in_milestone','gate','unit','group','optional_group','labels','add_labels','remove_labels','label'}
         if dest not in identity_fields: return []
         if dest == 'task' and command == 'add': return []  # A new identity, never an existing task/name.
         if dest == 'task' and command in {'init','plan','next','sync','check','compare'}: return []
@@ -263,7 +263,7 @@ def suggest(words):
         elif dest in {'group','optional_group'}:
             candidates = sorted({t.group for t in tracker.tasks.values()} | set(tracker.optional_groups) |
                                 {tracker.config.defaults['group']})
-        elif dest in {'labels', 'label'}:
+        elif dest in {'labels', 'add_labels', 'remove_labels', 'label'}:
             candidates = sorted({label for task in [*tracker.tasks.values(), *tracker._archived_tasks.values()]
                                  for label in task.labels})
         elif dest == 'unit':

@@ -53,6 +53,11 @@ def _fields(parser, *, add=False):
                             help=f'replace {name} dependencies; pass no IDs to clear')
     parser.add_argument('--labels', nargs='*', metavar='LABEL',
                         help='replace the task label set; pass no labels to clear; no scheduling effect')
+    if not add:
+        parser.add_argument('--add-labels', nargs='*', action=_Once, metavar='LABEL',
+                            help='add normalized labels on each explicit task; preserve unrelated labels')
+        parser.add_argument('--remove-labels', nargs='*', action=_Once, metavar='LABEL',
+                            help='remove normalized labels on each explicit task; absent labels are a no-op')
     parser.add_argument('--aliases', nargs='*', metavar='TOKEN',
                         help='replace explicit alternate task IDs; pass no tokens to clear')
     parser.add_argument('--model-provider', action=_Once, metavar='PROVIDER',
@@ -834,7 +839,7 @@ def _run(argv=None, *, parser=None):
         if sequence:
             if not args.task:
                 parser.error('add --sequence requires a sequence name')
-            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file', 'model_validation', 'disposition', 'reason', 'reason_file')) or getattr(args, 'reason_editor', False) or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
+            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'add_labels', 'remove_labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file', 'model_validation', 'disposition', 'reason', 'reason_file')) or getattr(args, 'reason_editor', False) or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
                 parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), and --items')
         elif args.items is not None and not milestone and not release:
             parser.error('--items requires --sequence or --milestone')
@@ -920,6 +925,9 @@ def _run(argv=None, *, parser=None):
     draft = None
     model_validator = None
     try:
+        if command == 'edit':
+            from .labels import LABEL_FIELDS, normalize_label_changes
+            normalize_label_changes({key:getattr(args,key) for key in LABEL_FIELDS if getattr(args,key,None) is not None})
         root = (args.root or (Path.cwd() if command == 'init' else discover_root())).resolve()
         if command == 'prerequisites':
             from .prerequisite_ops import run_cli
@@ -938,6 +946,7 @@ def _run(argv=None, *, parser=None):
                                                                            'after', 'unit', 'labels', 'aliases', 'parent')
                                                             if getattr(args, key, None) is not None]
                                                            + (['description'] if args.description_file is not None else [])
+                                                           + (['labels'] if any(getattr(args,key,None) is not None for key in ('add_labels','remove_labels')) else [])
                                                            + (['parent'] if getattr(args, 'clear_parent', False) else [])
                                                            + (['unit'] if getattr(args, 'clear_unit', False) else [])),
                                               references=[*(args.requires or ()), *(args.after or ()),
@@ -1009,7 +1018,7 @@ def _run(argv=None, *, parser=None):
             tracker, result = remove_tasks(root, args.tasks, allow_done=args.allow_done,
                                            dry_run=args.dry_run, include_optional=args.include_optional)
         elif command == 'edit':
-            changes = {key: getattr(args, key) for key in ('title', 'priority', 'description', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent')
+            changes = {key: getattr(args, key) for key in ('title', 'priority', 'description', 'requires', 'after', 'unit', 'labels', 'add_labels', 'remove_labels', 'aliases', 'parent')
                        if getattr(args, key) is not None}
             if args.clear_parent:
                 changes['parent'] = None

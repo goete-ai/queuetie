@@ -36,6 +36,11 @@ final graph, with `--dry-run` and `--expected-revision` for reviewed application
 
 ## One canonical verb per responsibility
 
+Task label edits support `edit ID --add-labels LABEL ... --remove-labels LABEL ...`,
+including explicit `--also` targets and `--dry-run --json` before/after diffs.
+`--labels` still replaces the entire set. See [labels](LABELS.md) for
+normalization, no-ops, conflicting inputs and Python/bulk equivalents.
+
 | Verb | Meaning |
 | --- | --- |
 | `prerequisites REFERENCE` | Inspect a typed boundary; assign its requires/after lists, or compose a prerequisite-only JSON proposal. |

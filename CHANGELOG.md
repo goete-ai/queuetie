@@ -1,5 +1,18 @@
 # Changelog
 
+## Task 29.01 — Incremental label authoring
+
+* Add edit-only `--add-labels`/`--remove-labels` and matching Python/bulk changes,
+  sharing normalization and current-generation per-target set calculation.
+* Reject normalized overlap, replacement/delta mixing and duplicate bulk writers;
+  retain compatible replacement, empty/existing/absent no-ops, exact preview
+  diffs and native retry/recovery without label metadata or schema additions.
+* Preserve concurrent labels or report stale review, bind mixed model edits to
+  the label base, and keep ownership, ordering, disposition and acceptance intact.
+* Add focused and source/installed CLI/Python parity checks, completion support
+  and documentation; update stale batch prose to the delivered bulk boundary.
+  API version 1 and development package 0.21.0 remain; no release is published.
+
 ## Gate G28.1 — Supported Python API acceptance review
 
 * Map all five members to native completion evidence, actual CLI/Python parity,
