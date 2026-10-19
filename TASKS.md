@@ -3014,7 +3014,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-30-01"></a>
 
-- [ ] **30.01 — Define and configure optional project sequence size policy**
+- [x] **30.01 — Define and configure optional project sequence size policy**
 
 <!-- task: {"requires": ["06.03"], "after": [], "priority": 140, "unit": null, "labels": ["sequence-size-policy"], "aliases": ["sequence-size-policy"]} -->
 

@@ -80,6 +80,8 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
     warnings = [{'code': 'unmanaged-completion', 'task': ident,
                  'message': 'Completed checkbox has no machine-managed evidence; historical verification is unknown.'}
                 for ident in missing]
+    from .sequence_size import warnings as sequence_size_warnings
+    warnings.extend(sequence_size_warnings(tracker))
     from .acceptance import status as acceptance_status
     warnings.extend(dict(code='unknown-scoped-acceptance', task=gate,
                          message='Historical completed gate has no frozen acceptance scope; provenance remains unknown.')

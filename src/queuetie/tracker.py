@@ -496,12 +496,16 @@ class Tracker:
             'disposition': self.tasks[gate].disposition, **inspection_planning(self, gate),
             'ready': gate not in self.done and not self.blockers(self.tasks[gate].key),
             'history_task': gate}
-        return {'closure': closure, 'sequence': ident, 'title': sequence.title, 'description': sequence.description,
+        result = {'closure': closure, 'sequence': ident, 'title': sequence.title, 'description': sequence.description,
                 'items': list(sequence.items), 'members': members,
                 'total': len(members), 'done': len(members) - len(pending),
                 'disposition_counts': count_dispositions(self.tasks[i] for i in sequence.items),
                 'pending': len(pending), 'next': pending[0]['task'] if pending else None,
                 'status': 'empty' if not members else pending[0]['status'] if pending else 'done'}
+        if self.config.sequence_size['max_members'] is not None:
+            from .sequence_size import diagnostic
+            result['size_policy'] = diagnostic(self, ident)
+        return result
 
     def markdown(self, count=None):
         from .rendering import render_todo

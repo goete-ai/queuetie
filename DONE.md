@@ -4990,3 +4990,67 @@ verification/task-G29.1/README.md and acceptance.json; native member messages
 retain their exact checks/results. No commit or push in this completion hook.
 <!-- /task-completion: G29.1 cycle=64ca836559a7472697e5c86d5aa5f34c 5ea61072f48f94a85aac109a069efd8c13f616b02b9f965c26b3b60dec436157 -->
 
+<a id="todo-30-01"></a>
+## 30.01 — Define and configure optional project sequence size policy
+
+### Completion recorded 2026-10-19T09:13:58+00:00
+
+Canonical task: [30.01](TASKS.md#todo-30-01). Recorded at HEAD `32c5eb00d32b55d8c2e79eacf4b11b2a1f9e9f30`.
+
+<!-- task-completion: 30.01 cycle=e2e395dbb18e470bae1feaad8747a095 a59a6cbcf7d91226c597a72ef93bfcae06461f61cddb7f48ff29435d3947ce50 -->
+Implemented 30.01's full configuration/diagnostic contract under docs/TESTING.md's
+scope policy. Added project-only [sequence_size] max_members, unfinished|total
+basis and warn|enforce mode. Omitted threshold disables the policy; enabled
+defaults are unfinished/warn. Configuration/init serialization preserves unrelated
+settings. CLI/Python sequence inspection and project checks report exact counts,
+including gates/completed members, without invalidating oversized catalogues.
+The shared final-count evaluator defines explicit enforcement growth refusal,
+lowered caps, no-growth/reducing edits and completion/correction/recovery exceptions.
+Documented settings/diagnostics/decisions and regression ownership across 13
+intended files. Mutation-entrypoint enforcement/warnings remain 30.02 work;
+connected source/installed qualification remains 30.03. No task ordering,
+ownership, disposition or historical evidence is changed by this policy contract.
+
+Exact executed checks/results, reused with unchanged relevant inputs:
+
+- .venv/bin/python -B scripts/test.py --pattern test_sequence_size.py --json-report verification/task-30.01/development.json
+  Exit 1: 11 cases, 9 passed/2 failed, zero errors/skips, 3.258789625 s. Corrected
+  two test fixtures: expect the canonical completion-message trailing newline;
+  place independent user configuration outside the project so its schema is
+  tested after existing path-authority validation. Aggregate remains failed.
+- .venv/bin/python -B verification/task-30.01/run-selected.py repairs
+  Exit 0: both corrected cases passed, 0.879912417 s, input_changes: [].
+- .venv/bin/python -B verification/task-30.01/run-selected.py focused
+  Exit 0: 36/36 passed, 13.131170500 s, input_changes: []. Defaults 12,
+  config admission 6, product config 4, init 10, native default/view round-trip/
+  sequence-context cases 3, maintained documentation links 1. Includes stale
+  configuration recovery conflict, preserving the integrity boundary.
+- .venv/bin/python -B verification/task-30.01/audit.py
+  Exit 0: 47 distinct passing receipts (11 feature +36 regressions), nine initial
+  passing methods/shared helpers unchanged, exact input/report hashes, documented
+  TOML/JSON, UTF-8/whitespace/git diff --check, 284 test classifications and Python
+  3.11 grammar for seven changed/new Python files. Grammar is not runtime evidence.
+- ./queuetie check --generated --strict-evidence --json
+  Exit 0, result ok, zero warnings; pre-completion 190 tasks/work units,
+  32 sequences, 191 managed journal records. Native status/context/history exit 0:
+  06.03 complete, 30.01 active/incomplete with no prior cycle and no blockers.
+
+Host: macOS 26.6.2 arm64, CPython 3.14.5; HEAD 32c5eb00d32b55d8c2e79eacf4b11b2a1f9e9f30.
+Completion hook revalidated all 930 maintained input hashes/modes and receipt
+hashes; no tests rerun. Actual checks cover retained completed/gate history,
+newly oversized scopes, lowered caps, malformed configuration, CLI/Python parity,
+truthful reopening and interrupted native completion/sync/exact retry. No
+unresolved task-scoped failure or external prerequisite remains. The 47 results
+are composed evidence, not a successful rerun of the original failed aggregate.
+
+No full suite/baseline, build/install/platform/wrapper/minimum-Python runtime,
+live provider/model or final release-artifact qualification. No build check ran,
+so requirements-dev installation was unnecessary. Focused results establish no
+full-suite or release acceptance. Historical TESTING-PLAN findings remain separate:
+92 failures/792 errors in 4,193 of 4,326 cases at dbb4d57 plus path/recursive-harness/
+stale-release issues; broader acceptance including them still requires repair and
+current qualification. Unrelated BACKLOG/AGENTS and prior native evidence remain
+preserved. Detailed checks, selections, receipts, reuse rationale and omissions:
+verification/task-30.01/README.md and acceptance.json. No commit or push here.
+<!-- /task-completion: 30.01 cycle=e2e395dbb18e470bae1feaad8747a095 a59a6cbcf7d91226c597a72ef93bfcae06461f61cddb7f48ff29435d3947ce50 -->
+

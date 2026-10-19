@@ -1,5 +1,15 @@
 # Changelog
 
+## Task 30.01 — Optional project sequence size contract
+
+* Parse and preserve disabled-by-default project thresholds, warning/enforcement
+  modes and total/unfinished bases; count every listed ID including gates.
+* Add shared final-count decisions and current CLI/Python/check diagnostics while
+  keeping oversized catalogues and retained completion/correction/recovery readable.
+* Define no-growth/reduction and truthful lifecycle exceptions with focused checks.
+  Mutation admission integration remains 30.02; source/installed qualification
+  remains 30.03. No automatic splitting, ordering or historical claims change.
+
 ## Gate G29.1 — Label workflow acceptance review
 
 * Map incremental authoring, compatible replacement/OR, explicit all/any groups,

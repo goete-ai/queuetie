@@ -27,6 +27,7 @@ class Config:
     views: dict = field(default_factory=dict)
     providers: ProviderSettings = field(default_factory=ProviderSettings)
     delivery: dict = field(default_factory=lambda: {'ownership': 'off'})
+    sequence_size: dict = field(default_factory=dict)
 
     def __post_init__(self):
         object.__setattr__(self, 'root', Path(self.root).resolve())
@@ -49,6 +50,8 @@ class Config:
         require(isinstance(delivery['ownership'], str) and delivery['ownership'] in {'off', 'report', 'required'},
                 'delivery ownership must be off, report or required')
         object.__setattr__(self, 'delivery', delivery)
+        from .sequence_size import validate_settings as validate_sequence_size
+        object.__setattr__(self, 'sequence_size', validate_sequence_size(self.sequence_size))
         self.validate_paths()
 
     @classmethod
@@ -62,12 +65,13 @@ class Config:
         views = {}
         providers = {}
         delivery = {}
+        sequence_size = {}
         if raw is not None:
             try:
                 data = tomllib.loads(raw.decode('utf-8'))
             except (ValueError, RecursionError) as error:
                 raise TaskError(f'{path}: invalid TOML configuration') from error
-            require(isinstance(data, dict) and set(data) <= {'schema', 'files', 'defaults', 'views', 'providers', 'delivery'},
+            require(isinstance(data, dict) and set(data) <= {'schema', 'files', 'defaults', 'views', 'providers', 'delivery', 'sequence_size'},
                     f'{path}: unknown configuration fields')
             require(type(data.get('schema')) is int and data['schema'] == 1,
                     f'{path}: unsupported configuration schema (expected 1)')
@@ -82,7 +86,8 @@ class Config:
             views = data.get('views', {})
             providers = data.get('providers', {})
             delivery = data.get('delivery', {})
-        return cls(root, names, raw, defaults, views, parse_provider_settings(providers), delivery)
+            sequence_size = data.get('sequence_size', {})
+        return cls(root, names, raw, defaults, views, parse_provider_settings(providers), delivery, sequence_size)
 
     def path(self, key: str) -> Path:
         return self.root / self.names[key]
@@ -133,6 +138,7 @@ class Config:
 
     def text(self):
         from .views import settings_toml
+        from .sequence_size import settings_toml as sequence_size_toml
         return ('# queuetie project configuration\nschema = 1\n\n[files]\n' +
                 ''.join(f'{key} = {json.dumps(name, ensure_ascii=False)}\n'
                         for key, name in self.names.items()) + '\n[defaults]\n' +
@@ -141,7 +147,8 @@ class Config:
                 ('\n[views]\n' + settings_toml(self.views) if self.views else '') +
                 provider_settings_toml(self.providers) +
                 ('\n[delivery]\nownership = ' + json.dumps(self.delivery['ownership']) + '\n'
-                 if self.delivery['ownership'] != 'off' else ''))
+                 if self.delivery['ownership'] != 'off' else '') +
+                sequence_size_toml(self.sequence_size))
 
     def link(self, target: str, source: str) -> str:
         relative = os.path.relpath(self.path(target), self.path(source).parent)

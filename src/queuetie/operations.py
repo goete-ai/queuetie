@@ -129,14 +129,14 @@ def initialize(root, *, paths=None, optional_groups=None):
     names = {**existing.names, **paths}
     require(existing.raw is None or names == existing.names,
             'project is already initialized with different paths; edit queuetie.toml explicitly')
-    config = Config(root, names, existing.raw, existing.defaults, existing.views, existing.providers, existing.delivery)
+    config = Config(root, names, existing.raw, existing.defaults, existing.views, existing.providers, existing.delivery, existing.sequence_size)
     root.mkdir(parents=True, exist_ok=True)
     with state_lock(root):
         # Another initializer may have published its configuration while we waited.
         current = Config.load(root)
         require(current.raw is None or current.names == names,
                 'project was initialized with different paths; reload its configuration')
-        config = Config(root, names, current.raw, current.defaults, current.views, current.providers, current.delivery)
+        config = Config(root, names, current.raw, current.defaults, current.views, current.providers, current.delivery, current.sequence_size)
         files = snapshot(config.managed_paths())
         require(files[config.config_file] == config.raw, 'configuration changed during init; retry', code='conflict')
         require(files[config.tasks] is not None or

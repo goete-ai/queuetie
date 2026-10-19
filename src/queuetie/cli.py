@@ -777,6 +777,10 @@ def _human_sequence(result):
                   '; task definitions, explicit dependencies, and completion journal retained.')
             continue
         print(f"{row['sequence']} — {diagnostic_text(row['title'])} ({row['done']}/{row['total']} done; {row['status']})")
+        if 'size_policy' in row:
+            size = row['size_policy']
+            print(f"  Size policy: {size['count']} {size['basis']} members; maximum {size['max_members']}; "
+                  f"mode {size['mode']}; " + ('over limit' if size['over_limit'] else 'within limit'))
         _human_disposition_counts(row)
         if row['description']:
             print(display_diff(row['description']))

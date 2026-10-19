@@ -6,6 +6,16 @@ tracker setup and use. [Native models](NATIVE-MODELS.md) adds one narrow
 optional configuration area: local specification validation. There is no project
 default model, inherited task override or workflow-script configuration.
 
+## Optional project sequence size
+
+The project-only `[sequence_size]` table accepts positive `max_members`, exact
+`basis = "unfinished"|"total"` (default unfinished) and `mode = "warn"|"enforce"`
+(default warn). Omitting the threshold disables it. Count all listed IDs including
+gates; existing oversized catalogues remain readable. The [30.01 contract](SEQUENCE-SIZE.md)
+defines configuration, read diagnostics, lowered caps and final-count decisions.
+Mutation admission integration remains 30.02 work; setting enforce does not yet
+block writes. User provider configuration cannot override this project policy.
+
 ## Prospective milestone ownership
 
 The optional `[delivery]` table has one field, `ownership`, with exact values

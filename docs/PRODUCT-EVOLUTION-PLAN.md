@@ -162,12 +162,13 @@ milestones own delivery scope and gates express release acceptance. A size
 threshold does not decide whether ordering is appropriate. This is an independent
 later convenience, not a prerequisite of milestone delivery.
 
-The planned project policy is disabled by default, with no universal maximum.
-When enabled, choose a threshold and a total-member or unfinished-member basis;
-the proposed enabled default is unfinished members. Count all member IDs,
-including gates, and report the basis. Warnings are the default mode; admission
-enforcement is explicit opt-in. Exact configuration names belong to 30.01 and
-are not currently supported settings.
+The [30.01 configuration and diagnostic contract](SEQUENCE-SIZE.md) supplies
+project `[sequence_size]` settings: positive `max_members`, `basis` defaulting
+to `unfinished` (or `total`) and `mode` defaulting to `warn` (or explicit `enforce`).
+Omitting the threshold disables the policy, with no universal maximum. Count all
+member IDs including gates and report both counts/the chosen basis. Current read
+diagnostics and a shared final-count evaluator are implemented; mutation admission
+integration remains 30.02, so configuring enforce does not yet block writes.
 
 Check final membership for appends, sequence edits, moves, explicit planning
 placement and bulk changes. Enforcement refuses growth above the threshold,

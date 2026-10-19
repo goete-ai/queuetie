@@ -1,5 +1,18 @@
 # Testing and verification
 
+## Sequence size configuration and diagnostic checks (30.01)
+
+`test_sequence_size.py` owns disabled/project-only settings, strict configuration
+and round-trip/init preservation, gate/completed counts, lowered limits and
+CLI/Python read diagnostics. It exercises final-count warning/enforcement decisions,
+no-growth/reducing edits and new scopes, plus actual completion, truthful reopening
+and interrupted completion/sync/exact retry without losing evidence. The
+[contract](SEQUENCE-SIZE.md) distinguishes this evaluator from 30.02's pending
+mutation-entrypoint integration. Configuration/default/native sequence checks
+retain regression ownership. Reuse current results and run only affected paths;
+30.03 retains connected source/installed qualification. No full-suite/platform
+or release acceptance follows from these focused checks.
+
 ## Label workflow gate review (G29.1)
 
 The [label acceptance review](LABEL-ACCEPTANCE.md) maps all three native members

@@ -9,22 +9,21 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 7.
+**Remaining required tasks:** 6.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 187 planned; 3 unplanned; 0 rejected.
-**Planned pending tasks:** 7.
+**Planned pending tasks:** 6.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [30.01](TASKS.md#todo-30-01) — Define and configure optional project sequence size policy (ready now).
-2. [30.02](TASKS.md#todo-30-02) — Apply sequence size policy through ordinary and bulk operations (after earlier forecast work).
-3. [30.03](TASKS.md#todo-30-03) — Document and qualify sequence size guidance and enforcement (after earlier forecast work).
-4. [G30.1](TASKS.md#todo-g30-1) — Accept optional project sequence size guidance and enforcement (after earlier forecast work).
-5. [33.01](TASKS.md#todo-33-01) — Expose native per-task test requirements to automation clients (ready now).
-6. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (still deferred; until explicitly undeferred; shown to fill the requested list).
+1. [30.02](TASKS.md#todo-30-02) — Apply sequence size policy through ordinary and bulk operations (ready now).
+2. [30.03](TASKS.md#todo-30-03) — Document and qualify sequence size guidance and enforcement (after earlier forecast work).
+3. [G30.1](TASKS.md#todo-g30-1) — Accept optional project sequence size guidance and enforcement (after earlier forecast work).
+4. [33.01](TASKS.md#todo-33-01) — Expose native per-task test requirements to automation clients (ready now).
+5. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (still deferred; until explicitly undeferred; shown to fill the requested list).
 
 Forecast stops: all ready work deferred. Reconsider deferred ready work; this is not completion.
 
@@ -219,9 +218,8 @@ No remaining items.
 
 ### sequence-size-policy — Optional project sequence size guidance and enforcement
 
-0/4 complete.
+1/4 complete.
 
-- [30.01](TASKS.md#todo-30-01) — Define and configure optional project sequence size policy
 - [30.02](TASKS.md#todo-30-02) — Apply sequence size policy through ordinary and bulk operations
 - [30.03](TASKS.md#todo-30-03) — Document and qualify sequence size guidance and enforcement
 - [G30.1](TASKS.md#todo-g30-1) — Accept optional project sequence size guidance and enforcement
