@@ -2,6 +2,8 @@
 
 The [runnable workflow guide](LABEL-WORKFLOWS.md) combines incremental CLI/Python
 edits, bulk requests, all/any groups, generated views and completed-work review.
+The [G29.1 acceptance review](LABEL-ACCEPTANCE.md) maps the three members to their
+current evidence and limits; native completion owns the gate decision.
 
 Labels classify tasks; they do not schedule them. They have no effect on identity,
 priority, prerequisites, sequences, gates, selection, deferrals, completion or

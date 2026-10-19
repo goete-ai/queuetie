@@ -2990,7 +2990,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-g29-1"></a>
 
-- [ ] **G29.1 — Accept incremental labels and cross-cutting inventory views**
+- [x] **G29.1 — Accept incremental labels and cross-cutting inventory views**
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["label-workflows"]} -->
 

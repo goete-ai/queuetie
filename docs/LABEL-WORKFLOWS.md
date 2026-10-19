@@ -141,3 +141,5 @@ retain regression ownership; reuse applicable passing results under
 This focused source/installed qualification is not a full-suite, minimum-Python,
 platform/wrapper matrix or release-artifact acceptance. G29.1 retains its native
 gate decision and broader acceptance retains its separate evidence obligations.
+The [gate review](LABEL-ACCEPTANCE.md) records requirement coverage and input-bound
+evidence reuse without rerunning unchanged workflows.

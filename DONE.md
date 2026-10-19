@@ -4930,3 +4930,63 @@ acceptance including them still needs resolution. Unrelated BACKLOG/AGENTS are
 preserved; evidence, logs, build output and Codette state stay local.
 <!-- /task-completion: 29.03 cycle=f15fdcfc22c34732a3cc16bda370989d 5ec3c8f0f6550964bb63324348ab481a2c8684ef3c1ff363b0910de5955852b5 -->
 
+<a id="todo-g29-1"></a>
+## G29.1 — Accept incremental labels and cross-cutting inventory views
+
+### Completion recorded 2026-10-19T09:02:56+00:00
+
+Canonical task: [G29.1](TASKS.md#todo-g29-1). Recorded at HEAD `48054aa08625477a3cbde73ffeaacd22f568251e`.
+
+<!-- task-completion: G29.1 cycle=64ca836559a7472697e5c86d5aa5f34c 5ea61072f48f94a85aac109a069efd8c13f616b02b9f965c26b3b60dec436157 -->
+Accepted G29.1 after reviewing its full native definition, required members
+29.01/29.02/29.03, actual changes and intact native completion evidence under
+docs/TESTING.md's scope policy. Added docs/LABEL-ACCEPTANCE.md with requirement
+and evidence mapping, linked it from labels/workflows/product/testing guides and
+recorded the review in CHANGELOG.md. These six prose files change no behavior.
+CLI/Python/generated-view agreement, replacement/OR compatibility, explicit
+all/any, grouped totals, outside-filter blockers and preservation of ownership,
+dependencies, disposition and original acceptance history are covered. Completed
+90.04 and unrelated work/gates/interfaces remain unchanged.
+
+Checks and results (reused where relevant inputs remain unchanged):
+
+- ./queuetie status G29.1 --context --json and --history --json: exit 0;
+  no previous gate cycle, all required members complete, no blockers. Native
+  context/history checks for 29.01, 29.02, 29.03 and 90.04 also exit 0.
+- .venv/bin/python -B scripts/test.py --pattern test_label_workflow.py --json-report verification/task-29.03/source-development.json:
+  PASS 1/1, 10.988290958 s, reused current source workflow.
+- .venv/bin/python -B scripts/test.py --pattern test_label_workflow_installation.py --json-report verification/task-29.03/installed-final.json:
+  PASS 1/1, 20.333499208 s, reused offline sdist-built-wheel workflow; 920 input
+  hashes/modes, 71 installed origins, no runtime requirements, source preserved.
+  Both workflows passed six connected/six example phases and 30 CLI commands,
+  including actual competing writers and interrupted native publication/recovery.
+- .venv/bin/python -B verification/task-29.03/run-selected.py focused:
+  PASS 3/3, 15.166940625 s, two bulk boundary/retry cases and prior links.
+- .venv/bin/python -B verification/task-G29.1/audit.py:
+  exit 0; 216 distinct applicable passing behavioral receipts, including all 28
+  current feature/workflow cases; relevant input/report hashes and native cycle
+  digests verified. Today's 1,790 local links/fragments, UTF-8/whitespace,
+  git diff --check, 283 test-module scopes and preservation checks pass.
+- ./queuetie check --generated --strict-evidence --json:
+  exit 0, result ok, zero warnings; pre-completion 190 tasks/work units,
+  32 sequences and 190 managed journal records. Completion hook revalidated
+  all 927 maintained input hashes/modes and receipt hashes without running tests.
+
+No new behavioral tests/build are needed for this prose-only gate. Current member
+and source/installed evidence covers explicit acceptance; no missing integration
+check or unresolved task-scoped failure remains. The 216 results are composed
+evidence, not a new aggregate run. Older 29.01 package-owner identities and the
+prior documentation-link execution are excluded from that current count; fresh
+structural checks cover today's prose. Member development aggregates retain their
+failures; corrected task-scoped cases have attributable later passing results.
+
+No full suite/baseline, new build, platform/wrapper/minimum-Python matrix, live
+provider/model or final release-artifact qualification. Historical broader
+92 failures/792 errors in 4,193 of 4,326 cases at dbb4d57 and other TESTING-PLAN
+findings remain separate; broader acceptance including them requires repair and
+current qualification. This gate establishes no full-suite or release acceptance.
+No external blockers. Detailed receipts, reuse rationale and omissions:
+verification/task-G29.1/README.md and acceptance.json; native member messages
+retain their exact checks/results. No commit or push in this completion hook.
+<!-- /task-completion: G29.1 cycle=64ca836559a7472697e5c86d5aa5f34c 5ea61072f48f94a85aac109a069efd8c13f616b02b9f965c26b3b60dec436157 -->
+

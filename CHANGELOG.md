@@ -1,5 +1,15 @@
 # Changelog
 
+## Gate G29.1 — Label workflow acceptance review
+
+* Map incremental authoring, compatible replacement/OR, explicit all/any groups,
+  generated views and external blockers to concrete member outcomes/evidence.
+* Review native member cycles, source/installed qualification, current input/report
+  hashes and preserved ownership, planning, execution and acceptance history.
+* Record scoped evidence reuse and limitations with structural checks; this
+  prose-only review changes no runtime/version or earlier 90.04/gate evidence.
+  Native completion and broader release qualification remain separate.
+
 ## Task 29.03 — Connected label navigation qualification
 
 * Maintain runnable incremental-edit, compatible replacement/OR, explicit all/any,

@@ -1,5 +1,15 @@
 # Testing and verification
 
+## Label workflow gate review (G29.1)
+
+The [label acceptance review](LABEL-ACCEPTANCE.md) maps all three native members
+to current edit/filter/count/view behavior, retained cycles and source/installed
+evidence. Bind relevant input/report hashes before reuse; older package inputs
+are not new final-artifact qualification. Run only missing integration checks.
+This prose-only review uses structural link/evidence/preservation checks and
+native strict generated/evidence validation; no new behavior, test or build
+requires execution. Full-suite, platform and release claims retain their own scope.
+
 ## Connected label navigation qualification (29.03)
 
 `test_label_workflow.py` executes the maintained public

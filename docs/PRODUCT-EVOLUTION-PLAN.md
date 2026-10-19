@@ -138,7 +138,8 @@ remains compatible; normalized conflicts fail as a whole. 29.02 now supplies
 explicit all/any matching, used-label discovery, distinct overlapping group
 counts and generated reading views over the same CLI/Python report. 29.03 supplies
 [runnable source/installed workflows](LABEL-WORKFLOWS.md) including concurrent
-publication and completed-cycle preservation; G29.1 retains native acceptance.
+publication and completed-cycle preservation. The [G29.1 review](LABEL-ACCEPTANCE.md)
+maps current member evidence; native gate completion remains the acceptance decision.
 
 Add explicit all-of and any-of matching while preserving repeated `--label` OR
 behavior as the default. Add used-label discovery, summaries and generated
