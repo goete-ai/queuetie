@@ -203,6 +203,7 @@
     "test_provider_worker_integration": "routine",
     "test_provider_worker_limits_integration": "integration",
     "test_provider_worker_protocol": "routine",
+    "test_rejected_acceptance": "integration",
     "test_rejected_authoring": "routine",
     "test_rejected_inputs": "routine",
     "test_rejected_integration": "release",

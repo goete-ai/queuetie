@@ -1,5 +1,12 @@
 # Changelog
 
+## Gate G27.1 — Rejected items accepted
+
+* [G27.1 acceptance](docs/REJECTED-ACCEPTANCE.md) maps 27.01–27.05 to their
+  contracts and 92 runtime cases. `scripts/check_rejected_items.py` binds that
+  map to a complete recorded suite, and the gate also verifies the extracted
+  bundle.
+
 ## Task 27.05 — Lifecycle qualification and guide
 
 * New [lifecycle guide](docs/PLANNING-LIFECYCLE.md) that walks one project

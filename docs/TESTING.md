@@ -1204,6 +1204,15 @@ python3 -B scripts/verify_planning_lifecycle.py --output /tmp/qt-lifecycle
 python3 -B scripts/check_planning_lifecycle.py --suite /tmp/qt-complete
 ```
 
+## Rejected items acceptance (G27.1)
+
+`tests/fixtures/rejected_items/acceptance-map.json` maps 27.01–27.05 to their
+contract headings, native scenarios and every runtime case in their owning
+modules. `scripts/check_rejected_items.py --suite DIR` binds it to a complete
+`run_qualification.py` capture, and `test_rejected_acceptance` (integration)
+checks the checker's refusals. The gate also verifies the final extracted bundle.
+See [G27.1 acceptance](REJECTED-ACCEPTANCE.md).
+
 ## DeepSeek examples and installation qualification (21.03)
 
 The [DeepSeek guide](PROVIDER-DEEPSEEK.md#documented-examples) documents 35 exact

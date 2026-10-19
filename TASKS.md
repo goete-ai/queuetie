@@ -2748,7 +2748,7 @@ Retain features not intended for implementation with explicit reasons and decisi
 
 <a id="todo-g27-1"></a>
 
-- [ ] **G27.1 — Accept rejection decisions and reversible reconsideration**
+- [x] **G27.1 — Accept rejection decisions and reversible reconsideration**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null} -->
 

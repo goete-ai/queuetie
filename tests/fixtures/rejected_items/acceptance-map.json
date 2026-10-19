@@ -1,0 +1,375 @@
+{
+  "schema_version": 1,
+  "task": "G27.1",
+  "implemented_tasks": [
+    "27.01",
+    "27.02",
+    "27.03",
+    "27.04",
+    "27.05"
+  ],
+  "boundaries": {
+    "not_closed": [
+      "07.01",
+      "G07.1"
+    ],
+    "platform_limits": [
+      "Only the operating system, interpreter and installation modes actually recorded are qualified. Provider-denial guards are not live model or service execution.",
+      "This gate closes only rejected-items. Rejected or unplanned example features are retained decisions, never implemented work; planning disposition stays separate from execution, deferral and retirement."
+    ]
+  },
+  "requirements": [
+    {
+      "id": "27.01",
+      "claim": "Explicit public rejection of planned and unplanned work and native rejected creation, with mandatory bounded reasons (inline, file, stdin or editor), named delivery effects, closed-gate reopen, idempotent retries and amendments, and recoverable publication. Rejection is never completion.",
+      "clauses": [
+        {
+          "path": "docs/REJECTED-AUTHORING.md",
+          "heading": "## Reject an existing planned or unplanned feature"
+        },
+        {
+          "path": "docs/REJECTED-AUTHORING.md",
+          "heading": "## Reconcile delivery commitments explicitly"
+        },
+        {
+          "path": "docs/REJECTED-AUTHORING.md",
+          "heading": "## Direct rejected creation"
+        },
+        {
+          "path": "docs/REJECTED-AUTHORING.md",
+          "heading": "## Bounded reasons, files and explicit editors"
+        },
+        {
+          "path": "docs/REJECTED-AUTHORING.md",
+          "heading": "## Idempotence, amendments and publication"
+        }
+      ],
+      "fixture_files": [
+        "tests/rejected_authoring_scenario.py",
+        "tests/fake_editor.py",
+        "tests/unplanned_commitment_support.py",
+        "tests/disposition_storage_support.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_rejected_authoring.RejectedAuthoringTests.test_active_deferral_is_cancelled_only_by_named_consent_not_relabelled",
+        "test_rejected_authoring.RejectedAuthoringTests.test_all_rejected_queue_and_review_never_assert_success_or_implicit_reconsideration",
+        "test_rejected_authoring.RejectedAuthoringTests.test_completed_cycle_and_closed_gate_require_named_reopen_and_keep_old_success",
+        "test_rejected_authoring.RejectedAuthoringTests.test_idempotent_repeats_and_explicit_reason_amendments_are_not_completion",
+        "test_rejected_authoring.RejectedAuthoringTests.test_invalid_rejected_creations_never_reserve_identity_or_write_a_subset",
+        "test_rejected_authoring.RejectedAuthoringTests.test_joint_unit_cannot_be_partially_rejected_and_batch_remains_one_decision",
+        "test_rejected_authoring.RejectedAuthoringTests.test_mixed_source_batch_retains_unchanged_rejection_reason",
+        "test_rejected_authoring.RejectedAuthoringTests.test_planned_dependents_require_complete_explicit_batch_and_keep_relationships",
+        "test_rejected_authoring.RejectedAuthoringTests.test_planned_rejection_preserves_complete_record_and_progress_without_providers",
+        "test_rejected_authoring.RejectedAuthoringTests.test_previews_do_not_allocate_decision_identity_or_recover_or_write",
+        "test_rejected_authoring.RejectedAuthoringTests.test_rejected_creation_preserves_raw_record_and_records_one_creation_event",
+        "test_rejected_authoring.RejectedAuthoringTests.test_rejected_creation_under_closed_group_and_parent_does_not_reopen_delivery",
+        "test_rejected_authoring.RejectedAuthoringTests.test_selected_sequence_rejection_requires_exact_explicit_effects_and_revision",
+        "test_rejected_authoring.RejectedAuthoringTests.test_unknown_aliases_duplicate_targets_and_gate_targets_are_atomic_refusals",
+        "test_rejected_authoring.RejectedAuthoringTests.test_unplanned_rejection_retains_capture_event_and_leaves_live_review",
+        "test_rejected_inputs.RejectedInputTests.test_completion_exposes_rejection_and_reason_editors_without_provider_or_implicit_placement",
+        "test_rejected_inputs.RejectedInputTests.test_contradictions_fail_before_file_editor_model_or_writer_activity",
+        "test_rejected_inputs.RejectedInputTests.test_human_output_escapes_terminal_controls_while_json_retains_exact_reason",
+        "test_rejected_inputs.RejectedInputTests.test_missing_blank_nul_and_surrogate_reasons_fail_for_creation_and_rejection",
+        "test_rejected_inputs.RejectedInputTests.test_reason_files_reject_managed_aliases_special_files_and_invalid_utf8_without_writes",
+        "test_rejected_inputs.RejectedInputTests.test_unicode_crlf_file_and_short_read_stdin_are_captured_once_without_provider",
+        "test_rejected_inputs.RejectedInputTests.test_utf8_reason_limit_for_both_commands_inline_file_and_stdin_is_before_trim",
+        "test_rejected_inputs.RejectedReasonEditorTests.test_cancelled_reason_editor_retains_private_draft_with_interrupted_envelope",
+        "test_rejected_inputs.RejectedReasonEditorTests.test_explicit_reason_editor_uses_private_empty_draft_and_publishes_only_rejection",
+        "test_rejected_inputs.RejectedReasonEditorTests.test_failed_blank_invalid_deleted_symlink_or_fifo_reason_drafts_never_publish",
+        "test_rejected_inputs.RejectedReasonEditorTests.test_real_editor_does_not_hold_writer_lock_and_concurrent_notes_are_preserved_on_refusal",
+        "test_rejected_inputs.RejectedReasonEditorTests.test_reason_amendment_editor_retains_the_prior_rejection_and_never_recycles_evidence",
+        "test_rejected_inputs.RejectedReasonEditorTests.test_reason_creation_editor_refuses_changed_configuration_or_catalogue_and_retains_draft",
+        "test_rejected_inputs.RejectedReasonEditorTests.test_reason_editor_size_is_exact_utf8_bytes_and_oversize_retains_unpublished_draft",
+        "test_rejected_inputs.RejectedReasonEditorTests.test_rejected_creation_reason_editor_and_description_editor_are_distinct_explicit_inputs",
+        "test_rejected_inputs.RejectedReasonEditorTests.test_rejected_description_editor_remains_bounded_independently_of_reason",
+        "test_rejected_integration.RejectedInstallationTests.test_connected_rejection_all_source_commands_with_provider_discovery_blocked",
+        "test_rejected_integration.RejectedInstallationTests.test_connected_rejection_from_fresh_and_reused_launcher",
+        "test_rejected_integration.RejectedInstallationTests.test_connected_rejection_from_offline_sdist_built_wheel",
+        "test_rejected_integration.RejectedInstallationTests.test_connected_rejection_from_source",
+        "test_rejected_recovery.RejectedRecoveryTests.test_affected_revision_refuses_changed_definition_but_preserves_unrelated_notes",
+        "test_rejected_recovery.RejectedRecoveryTests.test_before_and_after_each_creation_publication_boundary_retains_closed_history",
+        "test_rejected_recovery.RejectedRecoveryTests.test_before_and_after_each_rejection_boundary_applies_named_effects_once",
+        "test_rejected_recovery.RejectedRecoveryTests.test_changed_recovery_inputs_are_never_overwritten_for_capture_or_rejection",
+        "test_rejected_recovery.RejectedRecoveryTests.test_creation_recipe_and_event_cannot_disagree_after_recomputed_intent_hash",
+        "test_rejected_recovery.RejectedRecoveryTests.test_pending_rejection_refuses_another_intent_and_survives_repeated_recovery_loss",
+        "test_rejected_recovery.RejectedRecoveryTests.test_real_concurrent_identical_rejections_commit_exactly_once",
+        "test_rejected_recovery.RejectedRecoveryTests.test_real_killed_creation_and_transition_writers_recover_exact_original_event"
+      ],
+      "coverage": {
+        "explicit-rejection-and-effects": [
+          "test_rejected_authoring.RejectedAuthoringTests.test_active_deferral_is_cancelled_only_by_named_consent_not_relabelled",
+          "test_rejected_authoring.RejectedAuthoringTests.test_all_rejected_queue_and_review_never_assert_success_or_implicit_reconsideration",
+          "test_rejected_authoring.RejectedAuthoringTests.test_completed_cycle_and_closed_gate_require_named_reopen_and_keep_old_success",
+          "test_rejected_authoring.RejectedAuthoringTests.test_idempotent_repeats_and_explicit_reason_amendments_are_not_completion",
+          "test_rejected_authoring.RejectedAuthoringTests.test_invalid_rejected_creations_never_reserve_identity_or_write_a_subset",
+          "test_rejected_authoring.RejectedAuthoringTests.test_joint_unit_cannot_be_partially_rejected_and_batch_remains_one_decision",
+          "test_rejected_authoring.RejectedAuthoringTests.test_mixed_source_batch_retains_unchanged_rejection_reason",
+          "test_rejected_authoring.RejectedAuthoringTests.test_planned_dependents_require_complete_explicit_batch_and_keep_relationships",
+          "test_rejected_authoring.RejectedAuthoringTests.test_planned_rejection_preserves_complete_record_and_progress_without_providers",
+          "test_rejected_authoring.RejectedAuthoringTests.test_previews_do_not_allocate_decision_identity_or_recover_or_write",
+          "test_rejected_authoring.RejectedAuthoringTests.test_rejected_creation_preserves_raw_record_and_records_one_creation_event",
+          "test_rejected_authoring.RejectedAuthoringTests.test_rejected_creation_under_closed_group_and_parent_does_not_reopen_delivery",
+          "test_rejected_authoring.RejectedAuthoringTests.test_selected_sequence_rejection_requires_exact_explicit_effects_and_revision",
+          "test_rejected_authoring.RejectedAuthoringTests.test_unknown_aliases_duplicate_targets_and_gate_targets_are_atomic_refusals",
+          "test_rejected_authoring.RejectedAuthoringTests.test_unplanned_rejection_retains_capture_event_and_leaves_live_review"
+        ],
+        "bounded-reasons-and-editors": [
+          "test_rejected_inputs.RejectedInputTests.test_completion_exposes_rejection_and_reason_editors_without_provider_or_implicit_placement",
+          "test_rejected_inputs.RejectedInputTests.test_contradictions_fail_before_file_editor_model_or_writer_activity",
+          "test_rejected_inputs.RejectedInputTests.test_human_output_escapes_terminal_controls_while_json_retains_exact_reason",
+          "test_rejected_inputs.RejectedInputTests.test_missing_blank_nul_and_surrogate_reasons_fail_for_creation_and_rejection",
+          "test_rejected_inputs.RejectedInputTests.test_reason_files_reject_managed_aliases_special_files_and_invalid_utf8_without_writes",
+          "test_rejected_inputs.RejectedInputTests.test_unicode_crlf_file_and_short_read_stdin_are_captured_once_without_provider",
+          "test_rejected_inputs.RejectedInputTests.test_utf8_reason_limit_for_both_commands_inline_file_and_stdin_is_before_trim",
+          "test_rejected_inputs.RejectedReasonEditorTests.test_cancelled_reason_editor_retains_private_draft_with_interrupted_envelope",
+          "test_rejected_inputs.RejectedReasonEditorTests.test_explicit_reason_editor_uses_private_empty_draft_and_publishes_only_rejection",
+          "test_rejected_inputs.RejectedReasonEditorTests.test_failed_blank_invalid_deleted_symlink_or_fifo_reason_drafts_never_publish",
+          "test_rejected_inputs.RejectedReasonEditorTests.test_real_editor_does_not_hold_writer_lock_and_concurrent_notes_are_preserved_on_refusal",
+          "test_rejected_inputs.RejectedReasonEditorTests.test_reason_amendment_editor_retains_the_prior_rejection_and_never_recycles_evidence",
+          "test_rejected_inputs.RejectedReasonEditorTests.test_reason_creation_editor_refuses_changed_configuration_or_catalogue_and_retains_draft",
+          "test_rejected_inputs.RejectedReasonEditorTests.test_reason_editor_size_is_exact_utf8_bytes_and_oversize_retains_unpublished_draft",
+          "test_rejected_inputs.RejectedReasonEditorTests.test_rejected_creation_reason_editor_and_description_editor_are_distinct_explicit_inputs",
+          "test_rejected_inputs.RejectedReasonEditorTests.test_rejected_description_editor_remains_bounded_independently_of_reason"
+        ],
+        "publication-recovery-and-concurrency": [
+          "test_rejected_recovery.RejectedRecoveryTests.test_affected_revision_refuses_changed_definition_but_preserves_unrelated_notes",
+          "test_rejected_recovery.RejectedRecoveryTests.test_before_and_after_each_creation_publication_boundary_retains_closed_history",
+          "test_rejected_recovery.RejectedRecoveryTests.test_before_and_after_each_rejection_boundary_applies_named_effects_once",
+          "test_rejected_recovery.RejectedRecoveryTests.test_changed_recovery_inputs_are_never_overwritten_for_capture_or_rejection",
+          "test_rejected_recovery.RejectedRecoveryTests.test_creation_recipe_and_event_cannot_disagree_after_recomputed_intent_hash",
+          "test_rejected_recovery.RejectedRecoveryTests.test_pending_rejection_refuses_another_intent_and_survives_repeated_recovery_loss",
+          "test_rejected_recovery.RejectedRecoveryTests.test_real_concurrent_identical_rejections_commit_exactly_once",
+          "test_rejected_recovery.RejectedRecoveryTests.test_real_killed_creation_and_transition_writers_recover_exact_original_event"
+        ],
+        "installation-modes": [
+          "test_rejected_integration.RejectedInstallationTests.test_connected_rejection_all_source_commands_with_provider_discovery_blocked",
+          "test_rejected_integration.RejectedInstallationTests.test_connected_rejection_from_fresh_and_reused_launcher",
+          "test_rejected_integration.RejectedInstallationTests.test_connected_rejection_from_offline_sdist_built_wheel",
+          "test_rejected_integration.RejectedInstallationTests.test_connected_rejection_from_source"
+        ]
+      }
+    },
+    {
+      "id": "27.02",
+      "claim": "Rejected work returns to review or planned only by explicit reconsideration with fresh placement and every ordinary check; earlier reasons stay in history and stale holds, selections, positions and receipts are never revived.",
+      "clauses": [
+        {
+          "path": "docs/REJECTED-AUTHORING.md",
+          "heading": "## Reconsider a rejected feature"
+        }
+      ],
+      "fixture_files": [
+        "tests/planning_lifecycle_scenario.py",
+        "tests/unplanned_commitment_support.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher",
+        "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel",
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_every_lifecycle_command_under_positive_provider_guards",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_accompanying_move_reconsiders_into_an_explicit_sequence_position",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_batch_failures_publish_nothing",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_changed_target_or_configuration_refuses_a_reviewed_revision",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_direct_reconsideration_to_planned_requires_explicit_fresh_placement",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_holds_selections_and_completion_receipts_are_not_revived",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_note_edit_and_inspection_never_reconsider",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_rejected_to_unplanned_to_planned_keeps_history_and_commits_freshly",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_repeated_cycles_retain_every_reason_and_equivalent_repeats_are_safe",
+        "test_rejected_reconsideration.RejectedReconsiderationTests.test_retired_and_restored_rejected_items_need_explicit_reconsideration"
+      ],
+      "coverage": {
+        "explicit-reconsideration-and-fresh-placement": [
+          "test_rejected_reconsideration.RejectedReconsiderationTests.test_accompanying_move_reconsiders_into_an_explicit_sequence_position",
+          "test_rejected_reconsideration.RejectedReconsiderationTests.test_direct_reconsideration_to_planned_requires_explicit_fresh_placement",
+          "test_rejected_reconsideration.RejectedReconsiderationTests.test_rejected_to_unplanned_to_planned_keeps_history_and_commits_freshly"
+        ],
+        "history-and-no-revival": [
+          "test_rejected_reconsideration.RejectedReconsiderationTests.test_batch_failures_publish_nothing",
+          "test_rejected_reconsideration.RejectedReconsiderationTests.test_changed_target_or_configuration_refuses_a_reviewed_revision",
+          "test_rejected_reconsideration.RejectedReconsiderationTests.test_holds_selections_and_completion_receipts_are_not_revived",
+          "test_rejected_reconsideration.RejectedReconsiderationTests.test_note_edit_and_inspection_never_reconsider",
+          "test_rejected_reconsideration.RejectedReconsiderationTests.test_repeated_cycles_retain_every_reason_and_equivalent_repeats_are_safe",
+          "test_rejected_reconsideration.RejectedReconsiderationTests.test_retired_and_restored_rejected_items_need_explicit_reconsideration"
+        ],
+        "installation-modes": [
+          "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher",
+          "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel",
+          "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+          "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_every_lifecycle_command_under_positive_provider_guards"
+        ]
+      }
+    },
+    {
+      "id": "27.03",
+      "claim": "A separate, searchable, paged rejected register shows current and earlier reasons and never presents rejected work as review, pending implementation, delivery or archive; reading it is read-only and provider-free.",
+      "clauses": [
+        {
+          "path": "docs/REJECTED-AUTHORING.md",
+          "heading": "## Inspect rejected decisions"
+        }
+      ],
+      "fixture_files": [
+        "tests/planning_lifecycle_scenario.py",
+        "tests/unplanned_commitment_support.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher",
+        "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel",
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_every_lifecycle_command_under_positive_provider_guards",
+        "test_rejected_register.RejectedRegisterTests.test_archived_decisions_stay_out_of_the_register_until_restored",
+        "test_rejected_register.RejectedRegisterTests.test_current_reason_history_and_cycles_after_amendments_and_reconsideration",
+        "test_rejected_register.RejectedRegisterTests.test_empty_and_all_rejected_projects_have_honest_summaries",
+        "test_rejected_register.RejectedRegisterTests.test_error_contracts_and_read_only_provider_free_guards",
+        "test_rejected_register.RejectedRegisterTests.test_filters_compose_with_search_aliases_labels_parents_and_models",
+        "test_rejected_register.RejectedRegisterTests.test_mixed_dispositions_counts_pagination_and_id_output",
+        "test_rejected_register.RejectedRegisterTests.test_unicode_and_controls_are_safe_in_human_and_exact_in_json"
+      ],
+      "coverage": {
+        "separate-searchable-register": [
+          "test_rejected_register.RejectedRegisterTests.test_archived_decisions_stay_out_of_the_register_until_restored",
+          "test_rejected_register.RejectedRegisterTests.test_current_reason_history_and_cycles_after_amendments_and_reconsideration",
+          "test_rejected_register.RejectedRegisterTests.test_empty_and_all_rejected_projects_have_honest_summaries",
+          "test_rejected_register.RejectedRegisterTests.test_filters_compose_with_search_aliases_labels_parents_and_models",
+          "test_rejected_register.RejectedRegisterTests.test_mixed_dispositions_counts_pagination_and_id_output"
+        ],
+        "read-only-safe-output": [
+          "test_rejected_register.RejectedRegisterTests.test_error_contracts_and_read_only_provider_free_guards",
+          "test_rejected_register.RejectedRegisterTests.test_unicode_and_controls_are_safe_in_human_and_exact_in_json"
+        ],
+        "installation-modes": [
+          "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher",
+          "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel",
+          "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+          "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_every_lifecycle_command_under_positive_provider_guards"
+        ]
+      }
+    },
+    {
+      "id": "27.04",
+      "claim": "Edits, notes, removal/restore, comparisons, snapshots, clones and reopen keep rejections and every reason without planning the item, reusing its identity or inventing history; check and recovery refuse mismatched or rewritten decisions.",
+      "clauses": [
+        {
+          "path": "docs/REJECTED-AUTHORING.md",
+          "heading": "## Edits, archives, comparisons and recovery"
+        }
+      ],
+      "fixture_files": [
+        "tests/planning_lifecycle_scenario.py",
+        "tests/unplanned_lifecycle_support.py"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher",
+        "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel",
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_every_lifecycle_command_under_positive_provider_guards",
+        "test_rejected_lifecycle.RejectedCorruptionTests.test_archived_rejection_must_match_its_retained_decision",
+        "test_rejected_lifecycle.RejectedCorruptionTests.test_current_rejection_and_retained_history_must_agree",
+        "test_rejected_lifecycle.RejectedInterchangeTests.test_catalogue_only_adoption_keeps_rejection_but_has_unknown_history",
+        "test_rejected_lifecycle.RejectedInterchangeTests.test_compare_separates_disposition_changes_from_completion_and_prose",
+        "test_rejected_lifecycle.RejectedInterchangeTests.test_complete_custom_path_clone_and_archive_restore_in_the_clone_only",
+        "test_rejected_lifecycle.RejectedInterchangeTests.test_held_and_archived_snapshots_do_not_project_later_reconsideration",
+        "test_rejected_lifecycle.RejectedLifecycleTests.test_completed_then_rejected_keeps_success_and_reopen_cannot_reverse_the_decision",
+        "test_rejected_lifecycle.RejectedLifecycleTests.test_ordinary_metadata_edits_and_notes_keep_the_exact_rejection",
+        "test_rejected_lifecycle.RejectedLifecycleTests.test_rejecting_completed_work_requires_explicit_reopen_and_keeps_the_journal",
+        "test_rejected_lifecycle.RejectedLifecycleTests.test_remove_restore_cycles_keep_rejection_reasons_modes_and_identity",
+        "test_rejected_lifecycle.RejectedLifecycleTests.test_restore_never_plans_and_each_archive_keeps_its_own_reason",
+        "test_rejected_lifecycle_recovery.RejectedLifecycleRecoveryTests.test_changed_rejection_reason_during_interrupted_removal_is_refused",
+        "test_rejected_lifecycle_recovery.RejectedLifecycleRecoveryTests.test_conflicting_concurrent_reconsideration_during_pending_removal_publishes_nothing",
+        "test_rejected_lifecycle_recovery.RejectedLifecycleRecoveryTests.test_every_remove_restore_boundary_recovers_the_same_rejection"
+      ],
+      "coverage": {
+        "edits-archives-and-execution": [
+          "test_rejected_lifecycle.RejectedLifecycleTests.test_completed_then_rejected_keeps_success_and_reopen_cannot_reverse_the_decision",
+          "test_rejected_lifecycle.RejectedLifecycleTests.test_ordinary_metadata_edits_and_notes_keep_the_exact_rejection",
+          "test_rejected_lifecycle.RejectedLifecycleTests.test_rejecting_completed_work_requires_explicit_reopen_and_keeps_the_journal",
+          "test_rejected_lifecycle.RejectedLifecycleTests.test_remove_restore_cycles_keep_rejection_reasons_modes_and_identity",
+          "test_rejected_lifecycle.RejectedLifecycleTests.test_restore_never_plans_and_each_archive_keeps_its_own_reason"
+        ],
+        "interchange-and-snapshots": [
+          "test_rejected_lifecycle.RejectedInterchangeTests.test_catalogue_only_adoption_keeps_rejection_but_has_unknown_history",
+          "test_rejected_lifecycle.RejectedInterchangeTests.test_compare_separates_disposition_changes_from_completion_and_prose",
+          "test_rejected_lifecycle.RejectedInterchangeTests.test_complete_custom_path_clone_and_archive_restore_in_the_clone_only",
+          "test_rejected_lifecycle.RejectedInterchangeTests.test_held_and_archived_snapshots_do_not_project_later_reconsideration"
+        ],
+        "validation-and-recovery": [
+          "test_rejected_lifecycle.RejectedCorruptionTests.test_archived_rejection_must_match_its_retained_decision",
+          "test_rejected_lifecycle.RejectedCorruptionTests.test_current_rejection_and_retained_history_must_agree",
+          "test_rejected_lifecycle_recovery.RejectedLifecycleRecoveryTests.test_changed_rejection_reason_during_interrupted_removal_is_refused",
+          "test_rejected_lifecycle_recovery.RejectedLifecycleRecoveryTests.test_conflicting_concurrent_reconsideration_during_pending_removal_publishes_nothing",
+          "test_rejected_lifecycle_recovery.RejectedLifecycleRecoveryTests.test_every_remove_restore_boundary_recovers_the_same_rejection"
+        ],
+        "installation-modes": [
+          "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher",
+          "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel",
+          "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+          "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_every_lifecycle_command_under_positive_provider_guards"
+        ]
+      }
+    },
+    {
+      "id": "27.05",
+      "claim": "One connected public workflow spans moves, withdrawal, rejection, reconsideration, fresh placement, completion and history across source, guarded source, launchers and an offline wheel, with killed-writer and lock-barrier refusals, an all-planned differential and a requirement map.",
+      "clauses": [
+        {
+          "path": "docs/PLANNING-LIFECYCLE-QUALIFICATION.md",
+          "heading": "## One connected scenario"
+        },
+        {
+          "path": "docs/PLANNING-LIFECYCLE-QUALIFICATION.md",
+          "heading": "## Installations and provider boundaries"
+        },
+        {
+          "path": "docs/PLANNING-LIFECYCLE-QUALIFICATION.md",
+          "heading": "## Requirement map"
+        },
+        {
+          "path": "docs/PLANNING-LIFECYCLE.md",
+          "heading": "## A worked lifecycle"
+        },
+        {
+          "path": "docs/PLANNING-LIFECYCLE.md",
+          "heading": "## Guarantees"
+        }
+      ],
+      "fixture_files": [
+        "tests/planning_lifecycle_scenario.py",
+        "tests/fixtures/planning_lifecycle/acceptance-map.json"
+      ],
+      "contract_tests": [],
+      "runtime_tests": [
+        "test_planning_lifecycle_acceptance.PlanningLifecycleAcceptanceMapTests.test_missing_renamed_or_unconnected_evidence_is_refused",
+        "test_planning_lifecycle_acceptance.PlanningLifecycleAcceptanceMapTests.test_static_map_resolves_every_clause_without_running_or_claiming_passing_tests",
+        "test_planning_lifecycle_acceptance.PlanningLifecycleAcceptanceMapTests.test_tracker_allowance_and_absent_suite_cannot_claim_execution",
+        "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher",
+        "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel",
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source",
+        "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_every_lifecycle_command_under_positive_provider_guards"
+      ],
+      "coverage": {
+        "connected-workflow-and-real-refusals": [
+          "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher",
+          "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel",
+          "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source"
+        ],
+        "requirement-map": [
+          "test_planning_lifecycle_acceptance.PlanningLifecycleAcceptanceMapTests.test_missing_renamed_or_unconnected_evidence_is_refused",
+          "test_planning_lifecycle_acceptance.PlanningLifecycleAcceptanceMapTests.test_static_map_resolves_every_clause_without_running_or_claiming_passing_tests",
+          "test_planning_lifecycle_acceptance.PlanningLifecycleAcceptanceMapTests.test_tracker_allowance_and_absent_suite_cannot_claim_execution"
+        ],
+        "provider-free-positive-controls": [
+          "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_every_lifecycle_command_under_positive_provider_guards"
+        ],
+        "installation-modes": [
+          "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher",
+          "test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_offline_sdist_built_wheel",
+          "test_planning_lifecycle_qualification.PlanningLifecycleQualificationTests.test_connected_lifecycle_from_source"
+        ]
+      }
+    }
+  ]
+}

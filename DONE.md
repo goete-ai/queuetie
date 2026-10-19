@@ -4020,3 +4020,40 @@ Boundaries:
 - Provider guards are not live service execution.
 <!-- /task-completion: 27.05 cycle=83580e0d502f44b284a18571bbad331b df771d936bb7693a60c0bc5565e6ff35bf687bc91ceac66f3036c8cdc0cb7051 -->
 
+<a id="todo-g27-1"></a>
+## G27.1 — Accept rejection decisions and reversible reconsideration
+
+### Completion recorded 2026-10-19T01:29:13+00:00
+
+Canonical task: [G27.1](TASKS.md#todo-g27-1). Recorded at HEAD `4c9349b2c40a2d91f6ae8417539b137623b70932`.
+
+<!-- task-completion: G27.1 cycle=35e56709994e46b3b38a7c4ec8922a9b d7aa17b62309caeabfc2b9e2b0011bb2d09cef391f4a0351b415faa86c4c1cdd -->
+G27.1 accepts rejected-items (27.01-27.05) against their recorded contracts and regression ownership.
+
+Changes:
+- tests/fixtures/rejected_items/acceptance-map.json maps each member to its exact contract headings, native scenario and support files, and every runtime case in its owning modules (92 cases). Each coverage area has its own witnesses.
+- Every member keeps source, fresh/reused launcher and offline-wheel installation cases. 27.01 uses its rejection scenario; 27.02-27.05 use the connected lifecycle. 27.05 also keeps the run with providers blocked behind positive controls.
+- scripts/check_rejected_items.py validates the map. With --suite it binds the map to a complete recorded suite through the shared strict verifier.
+- tests/test_rejected_acceptance.py (integration, 16 tests) checks that the checker refuses omitted members, areas and installations, trimmed inventories, wrong-owner or oracle witnesses, out-of-scope tasks, malformed references, overwritten output, and incomplete, changed or stale evidence.
+- docs/REJECTED-ACCEPTANCE.md records the acceptance. Updated: docs index, planning plan, TESTING, CHANGELOG and tests/scopes.json.
+- No product behavior changed.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5, .venv/bin/python with setuptools 84.0.0, umask 022):
+- run_qualification.py --workers 4 --timeout 3600 -> verification/gate-G27.1/complete: passed, complete, exact accounting, source unchanged; 4394/4394 tests, 0 failures/errors/skips; 3755 s.
+- --suite binding on that capture: check_planning_foundations, check_sequence_moves, check_unplanned_intake, check_planning_lifecycle and check_rejected_items all exit 0.
+- test_rejected_acceptance (16), test_test_scopes and test_docs: OK.
+- Final artifact: build_bundle.py built /tmp/queuetie-g27/queuetie-source.zip (sha256 d45f130a9174c923df4c552d76e464f9aba79c9defb8a22d3491bd8fdae58ff9, 73,893,290 bytes) from the qualified tree.
+  - verify_bundle.py passed: 23,316 files and modes, fresh venv created and reused, self-tracker check, 45-command walkthrough with all canonical verbs, inputs unchanged.
+  - The extracted suite passed 4393/4394 in 14,372 s, with load average 27-46 from unrelated projects. The single failure was test_grok_provider_integration...test_conformance_suite_3: one fixture repetition hit the 5 s worker timeout, then the 110 s corpus limit.
+  - Diagnosed as a load-induced timing failure: the case passed in the complete in-tree suite and the 0.21.0 extracted run. Rerunning test_grok_provider_integration.py from a fresh extraction of the same ZIP passed 22/22 in 194.6 s.
+  - Evidence: verification/gate-G27.1/bundle/.
+- An earlier bundle verification was stopped by the 2-hour agent job limit after 1,042 passing cases; it is not counted.
+- ./queuetie check --generated: no warnings.
+
+Boundaries:
+- Closes only rejected-items. Does not close 07.01/G07.1 or any release task.
+- Rejected and unplanned example features are retained decisions, not implemented work. Planning disposition stays separate from execution, deferral and retirement.
+- Prior task identities and completion/decision history are unchanged.
+- Evidence is limited to the recorded platform; provider guards are not live service execution.
+<!-- /task-completion: G27.1 cycle=35e56709994e46b3b38a7c4ec8922a9b d7aa17b62309caeabfc2b9e2b0011bb2d09cef391f4a0351b415faa86c4c1cdd -->
+

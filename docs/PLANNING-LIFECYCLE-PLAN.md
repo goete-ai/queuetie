@@ -13,6 +13,7 @@ are accepted through G24.1 and [G25.1](SEQUENCE-MOVE-ACCEPTANCE.md).
 [27.03](REJECTED-AUTHORING.md#inspect-rejected-decisions) adds the rejected register;
 [27.04](REJECTED-AUTHORING.md#edits-archives-comparisons-and-recovery) keeps rejections through lifecycle changes;
 [27.05](PLANNING-LIFECYCLE-QUALIFICATION.md) qualifies the whole lifecycle and publishes the [user guide](PLANNING-LIFECYCLE.md);
+[G27.1](REJECTED-ACCEPTANCE.md) accepts the rejected-items sequence;
 later acceptance retains its sequence-27 ownership. The initial planning narrative below is retained as historical scope.
 
 This is **planned work**, not a claim that the runtime already supports sequence
