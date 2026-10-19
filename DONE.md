@@ -4325,3 +4325,36 @@ Resolved development diagnostics are recorded there: fixture construction order,
 Omitted: full suite/baseline, wrapper/platform/minimum-Python matrices, complete source bundle and exact release archive audit. The required sdist/wheel check establishes installed workflow coverage, not release packaging acceptance. Historical broad failures in docs/TESTING-PLAN.md, including the old 92-failure/792-error survey and path/stale-artifact findings, remain separately recorded and unaccepted wherever a broader scope includes them. Linux/other runtimes and G31.1 retain their own obligations. Completion is limited to 31.05; committing remains for the next hook.
 <!-- /task-completion: 31.05 cycle=d401475ce0c34a70b6f0166c65e1e9ee be9cf6435ff69105bcf34f5dcfdf16af532f13464e0f79430223bdf9e663e0a0 -->
 
+<a id="todo-g31-1"></a>
+## G31.1 — Accept milestone delivery scoped gates and release acceptance
+
+### Completion recorded 2026-10-19T05:24:26+00:00
+
+Canonical task: [G31.1](TASKS.md#todo-g31-1). Recorded at HEAD `81330c128b325689ad18ddfe13288f2d4cdd3e89`.
+
+<!-- task-completion: G31.1 cycle=c1461c3aaaa049bea2e52efdfe6ac6f0 14921208d05093d29c9a7707213ffd24a35c6031aa7374dce1a06831128773fc -->
+Accepted the Group 31 milestone, scoped-gate, bulk-reorganization, typed-prerequisite and release workflow after reviewing completed members 31.01, 31.02, 31.03, 31.06, 31.04, 31.07 and 31.05 in declared sequence. Added docs/DELIVERY-ACCEPTANCE.md with the requirement/evidence crosswalk, documentation navigation and changelog. This review changes no executable behavior or release version.
+
+The review verifies backward reading of supported formats, one authoritative unordered membership, zero-to-N verification prerequisites with separate gate evidence, independent graph ordering, explicit prospective ownership, whole-unit migration and obligation accounting, frozen acceptance/history, typed endpoint boundaries and release closure diagnostics. It acknowledges 31.05's repaired typed legacy final-gate replacement validation and its current regression coverage. No missing integration check, unresolved in-scope failure or external blocker remains.
+
+Current checks (macOS 26.6.2 arm64, CPython 3.14.5):
+
+- `python3 -B verification/gate-G31.1/audit.py`: PASS, exit 0. Verified all seven native member cycles, current recorded outcomes and all 123 feature cases in 12 modules; reconciled the 277-case affected regression scope. Checked the 881-entry qualification manifest, all 268 test-module classifications, four intended documents and 90 local links/fragments. Preserved 884 pre-existing files outside the intended documentation, including tracker files before completion, unrelated docs/BACKLOG.md and AGENTS.md.
+- `./queuetie check --generated --strict-evidence --json`: PASS before completion, exit 0; 190 tasks/units, 32 sequences, zero cycles, 180 managed journal records, no warnings.
+- `git diff --check`: PASS. `git diff --no-index --check /dev/null docs/DELIVERY-ACCEPTANCE.md`: no whitespace diagnostics; exit 1 denotes the new-file difference.
+- Completion-time hash verification: PASS; all accepted document/evidence hashes and relevant behavioral inputs remain unchanged. No behavioral tests rerun.
+
+Reused passing member checks with unchanged relevant inputs:
+
+- `python3 -B scripts/test.py --pattern test_milestone_workflow.py --json-report verification/task-31.05/source-development-4.json`: PASS, one connected source test in 6.625527s, seven phases, 33 native outcomes including four expected refusals, plus 32 retained compatibility cases.
+- `build/codette/31.05-build-env/bin/python -B scripts/test.py --pattern test_milestone_workflow_installation.py --json-report verification/task-31.05/installed-final.json`: PASS, one installed workflow test in 20.690020s plus the same 32 compatibility cases. The prior build installed requirements-dev.txt, verified sdist input hashes/modes, built from extraction, installed offline, confirmed isolated site-packages origin and preserved source inputs.
+- `python3 -B verification/task-31.05/run-regressions.py`: PASS, 244 cases in 98.174512s plus 33 individually completed passes reused under unchanged captured inputs, exactly 277 cases across twelve affected modules. This is composed evidence, not a fresh 277-case run; the interrupted stdin-based recorder itself is not a passing scope.
+- `python3 -B scripts/test.py --pattern 'test_entity_prerequisites*.py' --json-report verification/task-31.07/focused-final.json`: PASS, 21 cases in 16.376979s.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_entity_prerequisites_cli.EntityPrerequisiteCliTests.test_typed_acceptance_completion_recovers_exact_native_cycle test_entity_prerequisites_cli.EntityPrerequisiteCliTests.test_inspection_distinguishes_legacy_completion_from_accepted_boundary`: PASS, two cases in 2.049s; one overlaps the prior run, yielding 22 distinct feature cases.
+- Reused 309 unaffected non-batch passes from 31.07's recorded shared command; 31.05 replaces the old 24 reorganization/publication cases. The shared run's sole obsolete command-count failure was resolved by `PYTHONPATH=src:tests python3 -B -m unittest test_batch_edits test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_readme_public_vocabulary_and_count_match_the_actual_parser`: PASS, 30 cases in 6.225s. The original 362-case run remains failed, not relabelled passing. Exact shared commands and branch-specific reuse rationale remain in the members' native messages and verification/task-31.07/README.md.
+
+The gate's initial local audit omitted dynamically generated cases when counting literal AST methods. Identity-only unittest loading corrected that audit; the unchanged accounting assertion then passed for all 277 current identities. No tests or fixtures were executed by the audit. The initial unsupported `history` help spelling was corrected to native `status --history`; all actual history reads passed. Full audit receipts, hashes, per-case mappings and limitations are in verification/gate-G31.1/README.md and audit.json.
+
+No new behavioral tests were needed: only documentation changed and existing source/installed and focused integration evidence satisfies the explicit gate scope. No full suite, baseline, new packaging/build, wrapper/platform/minimum-Python matrix or exact release archive audit was run. These results do not establish broader release or unexecuted-platform acceptance. Historical failures in docs/TESTING-PLAN.md, including the old 92-failure/792-error survey and path/stale-artifact findings, remain separately recorded; broader acceptance including unresolved failures remains unaccepted. Only G31.1 is accepted: other gates, Group 28's general API and unplanned Group 32 work are unaffected. Committing remains for the next hook.
+<!-- /task-completion: G31.1 cycle=c1461c3aaaa049bea2e52efdfe6ac6f0 14921208d05093d29c9a7707213ffd24a35c6031aa7374dce1a06831128773fc -->
+

@@ -5,6 +5,9 @@ milestone, acceptance, reorganization, release and typed-reference operations in
 one disposable project. It runs through both source and installed entrypoints.
 It never migrates this repository's own completed gates or modifies its tracker.
 
+The [G31.1 acceptance review](DELIVERY-ACCEPTANCE.md) maps the required members
+to current evidence and records the integration decision and its limits.
+
 ## Adopt ownership and migrate deliberately
 
 Start by inspecting existing task definitions, joint units, actual sequences,

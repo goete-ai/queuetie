@@ -1,5 +1,14 @@
 # Changelog
 
+## Gate G31.1 — Milestone delivery acceptance review
+
+* Map all seven required members to current native completion evidence and
+  source/installed workflow qualification, including the typed legacy-gate
+  correction found during integration.
+* Record evidence reuse, requirement coverage and the boundary between Group 31
+  integration acceptance and outstanding full-suite, platform and release work.
+  This documentation review changes no executable behavior or release version.
+
 ## Task 31.05 — Connected milestone workflow qualification
 
 * Add a shared source/installed scenario for legacy final-gate conversion,

@@ -3254,7 +3254,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-g31-1"></a>
 
-- [ ] **G31.1 — Accept milestone delivery scoped gates and release acceptance**
+- [x] **G31.1 — Accept milestone delivery scoped gates and release acceptance**
 
 <!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "model_override": {"provider": "codex", "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"xhigh\"}"}} -->
 

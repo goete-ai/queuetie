@@ -9,26 +9,26 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 18.
+**Remaining required tasks:** 17.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 187 planned; 3 unplanned; 0 rejected.
-**Planned pending tasks:** 18.
+**Planned pending tasks:** 17.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [G31.1](TASKS.md#todo-g31-1) — Accept milestone delivery scoped gates and release acceptance [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>] (ready now). [unit model: <code>uniform; codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
-2. [28.01](TASKS.md#todo-28-01) — Define the supported Python API and bulk proposal contract (ready now).
-3. [28.02](TASKS.md#todo-28-02) — Expose supported query and single-operation Python interfaces (after earlier forecast work).
-4. [28.03](TASKS.md#todo-28-03) — Validate heterogeneous bulk catalogue and delivery proposals (after earlier forecast work).
-5. [28.04](TASKS.md#todo-28-04) — Publish bulk proposals with revision checks retries and recovery (after earlier forecast work).
-6. [28.05](TASKS.md#todo-28-05) — Document and qualify supported Python and bulk workflows (after earlier forecast work).
-7. [G28.1](TASKS.md#todo-g28-1) — Accept supported Python API and heterogeneous bulk changes (after earlier forecast work).
-8. [29.01](TASKS.md#todo-29-01) — Add incremental label changes to CLI and Python authoring (after earlier forecast work).
-9. [29.02](TASKS.md#todo-29-02) — Expose all-or-any label filters summaries and generated views (after earlier forecast work).
-10. [29.03](TASKS.md#todo-29-03) — Document and qualify incremental label and grouped review workflows (after earlier forecast work).
+1. [28.01](TASKS.md#todo-28-01) — Define the supported Python API and bulk proposal contract (ready now).
+2. [28.02](TASKS.md#todo-28-02) — Expose supported query and single-operation Python interfaces (after earlier forecast work).
+3. [28.03](TASKS.md#todo-28-03) — Validate heterogeneous bulk catalogue and delivery proposals (after earlier forecast work).
+4. [28.04](TASKS.md#todo-28-04) — Publish bulk proposals with revision checks retries and recovery (after earlier forecast work).
+5. [28.05](TASKS.md#todo-28-05) — Document and qualify supported Python and bulk workflows (after earlier forecast work).
+6. [G28.1](TASKS.md#todo-g28-1) — Accept supported Python API and heterogeneous bulk changes (after earlier forecast work).
+7. [29.01](TASKS.md#todo-29-01) — Add incremental label changes to CLI and Python authoring (after earlier forecast work).
+8. [29.02](TASKS.md#todo-29-02) — Expose all-or-any label filters summaries and generated views (after earlier forecast work).
+9. [29.03](TASKS.md#todo-29-03) — Document and qualify incremental label and grouped review workflows (after earlier forecast work).
+10. [G29.1](TASKS.md#todo-g29-1) — Accept incremental labels and cross-cutting inventory views (after earlier forecast work).
 
 ## Deferrals
 
@@ -238,9 +238,9 @@ No remaining items.
 
 ### release-scopes — Milestone delivery scoped gates and release acceptance
 
-7/8 complete.
+8/8 complete.
 
-- [G31.1](TASKS.md#todo-g31-1) — Accept milestone delivery scoped gates and release acceptance [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
+No remaining items.
 
 
 ## Organizational hierarchy
@@ -281,9 +281,3 @@ Retained items: 0. Retained decisions not to implement. Use `queuetie status ID 
 Inventory: `queuetie status --disposition rejected --state pending --state done`.
 
 None.
-
-## Explicit model requests
-
-Full raw requests for incomplete definitions, including retained off-plan identities and optional work. These requests do not authorize implementation. JSON string escapes are presentation only; these requests are not validation results or execution evidence.
-
-- [G31.1](TASKS.md#todo-g31-1) [planned]: Model request: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>. Requested settings, not execution evidence.

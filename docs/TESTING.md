@@ -1,5 +1,14 @@
 # Testing and verification
 
+## Milestone delivery gate review (G31.1)
+
+The [delivery acceptance review](DELIVERY-ACCEPTANCE.md) maps all seven members
+to their current focused and source/installed evidence. The gate reuses those
+results while their relevant inputs remain unchanged, checks native completion
+history and strict generated/evidence validation, and runs only missing
+integration checks. A documentation-only review needs structural verification;
+it does not create a new full-suite, platform or release-artifact claim.
+
 ## Connected milestone workflow qualification (31.05)
 
 `python3 -B scripts/test.py --pattern test_milestone_workflow.py` exercises the
