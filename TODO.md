@@ -9,26 +9,26 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 13.
+**Remaining required tasks:** 12.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 187 planned; 3 unplanned; 0 rejected.
-**Planned pending tasks:** 13.
+**Planned pending tasks:** 12.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [28.05](TASKS.md#todo-28-05) — Document and qualify supported Python and bulk workflows (ready now).
-2. [G28.1](TASKS.md#todo-g28-1) — Accept supported Python API and heterogeneous bulk changes (after earlier forecast work).
-3. [29.01](TASKS.md#todo-29-01) — Add incremental label changes to CLI and Python authoring (ready now).
-4. [29.02](TASKS.md#todo-29-02) — Expose all-or-any label filters summaries and generated views (after earlier forecast work).
-5. [29.03](TASKS.md#todo-29-03) — Document and qualify incremental label and grouped review workflows (after earlier forecast work).
-6. [G29.1](TASKS.md#todo-g29-1) — Accept incremental labels and cross-cutting inventory views (after earlier forecast work).
-7. [30.01](TASKS.md#todo-30-01) — Define and configure optional project sequence size policy (ready now).
-8. [30.02](TASKS.md#todo-30-02) — Apply sequence size policy through ordinary and bulk operations (after earlier forecast work).
-9. [30.03](TASKS.md#todo-30-03) — Document and qualify sequence size guidance and enforcement (after earlier forecast work).
-10. [G30.1](TASKS.md#todo-g30-1) — Accept optional project sequence size guidance and enforcement (after earlier forecast work).
+1. [G28.1](TASKS.md#todo-g28-1) — Accept supported Python API and heterogeneous bulk changes (ready now).
+2. [29.01](TASKS.md#todo-29-01) — Add incremental label changes to CLI and Python authoring (ready now).
+3. [29.02](TASKS.md#todo-29-02) — Expose all-or-any label filters summaries and generated views (after earlier forecast work).
+4. [29.03](TASKS.md#todo-29-03) — Document and qualify incremental label and grouped review workflows (after earlier forecast work).
+5. [G29.1](TASKS.md#todo-g29-1) — Accept incremental labels and cross-cutting inventory views (after earlier forecast work).
+6. [30.01](TASKS.md#todo-30-01) — Define and configure optional project sequence size policy (ready now).
+7. [30.02](TASKS.md#todo-30-02) — Apply sequence size policy through ordinary and bulk operations (after earlier forecast work).
+8. [30.03](TASKS.md#todo-30-03) — Document and qualify sequence size guidance and enforcement (after earlier forecast work).
+9. [G30.1](TASKS.md#todo-g30-1) — Accept optional project sequence size guidance and enforcement (after earlier forecast work).
+10. [33.01](TASKS.md#todo-33-01) — Expose native per-task test requirements to automation clients (ready now).
 
 ## Deferrals
 
@@ -209,9 +209,8 @@ No remaining items.
 
 ### python-api — Supported Python API and heterogeneous bulk changes
 
-4/6 complete.
+5/6 complete.
 
-- [28.05](TASKS.md#todo-28-05) — Document and qualify supported Python and bulk workflows
 - [G28.1](TASKS.md#todo-g28-1) — Accept supported Python API and heterogeneous bulk changes
 
 ### label-workflows — Incremental labels and cross-cutting inventory views

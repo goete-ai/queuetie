@@ -147,7 +147,19 @@ def apply(project, request, expected_revision, *, before):
     root = project._root
     if before.state.get('pending_transfer'):
         with state_lock(root):
-            return recover_transfer(root, _bulk_request=request, expected_revision=expected_revision)
+            tracker, _ = _load(root, allow_pending=True)
+            tracker.include_optional = project.include_optional
+            if tracker.state.get('pending_transfer'):
+                return recover_transfer(root, _bulk_request=request, expected_revision=expected_revision)
+            require(not any(tracker.state.get('pending_'+name) for name in ('completion','lifecycle','planning','removal')),
+                    'another native operation became pending; retry it or sync', code='recovery_pending',
+                    details={'reason':'recovery_pending'})
+            # A cooperating sync/retry may have finished our captured intent.
+            # Recheck its retained binding rather than attempting a new apply.
+            previous = retry(tracker, request)
+            require(previous is not None, 'captured bulk recovery is no longer pending; inspect the native history',
+                    code='recovery_pending', details={'reason':'recovery_pending'})
+            return tracker, result(previous, tracker=tracker, already=True)
     previous = retry(before, request)
     if previous is not None: return before, result(previous, tracker=before, already=True)
     final, report = prepare(before, request)

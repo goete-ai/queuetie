@@ -2878,7 +2878,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-28-05"></a>
 
-- [ ] **28.05 — Document and qualify supported Python and bulk workflows**
+- [x] **28.05 — Document and qualify supported Python and bulk workflows**
 
 <!-- task: {"requires": ["31.07"], "after": [], "priority": 120, "unit": null, "labels": ["python-api"]} -->
 

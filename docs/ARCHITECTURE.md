@@ -130,8 +130,9 @@ transfer graph/correction engine, then parse/render one final generation.
 [Bulk publication](BULK-PUBLICATION.md) extends the native transfer event/intent
 with bounded heterogeneous intent and retained allocation, and uses its existing
 compound children and semantic recovery. Model work precedes the writer lock;
-only captured host authority checks run at publication. Broader workflow
-qualification remains 28.05.
+only captured host authority checks run at publication. The
+[source/installed workflow](PYTHON-WORKFLOWS.md) exercises this supported boundary,
+including retained retry when another writer finishes recovery first.
 
 The CLI has no separate compatibility dispatcher. Its parser defines only the
 current verbs and options. Unknown inputs receive ordinary argument errors,

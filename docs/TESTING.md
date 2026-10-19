@@ -1,5 +1,22 @@
 # Testing and verification
 
+## Supported Python and bulk workflow checks (28.05)
+
+`python3 -B scripts/test.py --pattern test_python_bulk_workflow.py` runs the
+maintained public [Python example](examples/python_bulk.py), filtered CLI/API
+delivery equality, actual stale/identical cooperating writers and interrupted
+bulk recovery. A pending exact retry rechecks history if CLI sync finishes first;
+an edit after that sync yields a structured stale retry without overwriting it.
+`test_python_bulk_installation.py` repeats the same scenario from an offline
+sdist-built wheel with verified hashes/modes, installed import origins, no
+PYTHONPATH, no optional runtime dependencies and unchanged source. It also runs
+the maintained individual API scenario against that same wheel. Install
+requirements-dev.txt before this designated packaging check. Positive-control
+provider/UI import guards apply to workflow and CLI children. The
+[workflow guide](PYTHON-WORKFLOWS.md) maps promises to existing native regression
+owners and records reproduction/limits. Reuse applicable passing evidence;
+these checks establish no full-suite, platform matrix or release acceptance.
+
 ## Combined catalogue publication checks (28.04)
 
 `python3 -B scripts/test.py --pattern test_bulk_publication.py` checks bulk apply
@@ -13,7 +30,7 @@ content. The [publication guide](BULK-PUBLICATION.md) records boundary reports
 and an executable disposable script. Native transfer publication/composition/
 compatibility, milestone publication, preview and API checks retain regression
 ownership. Reuse current passing evidence; source/installed workflow qualification
-remains 28.05. This focused scope establishes no full-suite or release acceptance.
+is owned by 28.05 above. This focused scope establishes no full-suite or release acceptance.
 
 ## Combined catalogue proposal checks (28.03)
 

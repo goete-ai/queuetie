@@ -18,6 +18,8 @@
     }
   },
   "modules": {
+    "test_python_bulk_workflow": "integration",
+    "test_python_bulk_installation": "release",
     "test_bulk_publication": "integration",
     "test_bulk_preview": "integration",
     "test_python_api_installation": "release",

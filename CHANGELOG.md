@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 28.05 — Supported Python and bulk workflows
+
+* Maintain a public API script for heterogeneous task edits, typed prerequisites,
+  delivery coverage, outside-filter blockers, ownership transfer and explicit
+  acceptance correction while retaining IDs, dependencies and prior evidence.
+* Qualify the same example, CLI parity, real cooperating writers and interrupted
+  recovery from source and an offline sdist-built wheel without optional provider
+  or UI dependencies; document focused regression ownership and evidence limits.
+* Recheck native history under the writer lock when another writer finishes a
+  captured pending bulk intent first. Return the retained exact result, or a
+  structured stale retry after subsequent edits, instead of unpacking no result.
+* Keep API version 1 and development package 0.21.0. Release publishing and the
+  Group 28 acceptance decision remain separate work.
+
 ## Task 28.04 — Native heterogeneous publication
 
 * Add supported `Project.apply` and detached `BulkResult`, requiring reviewed

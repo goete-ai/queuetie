@@ -130,5 +130,8 @@ preserved byte for byte. Acknowledgement never accepts a gate.
 writer races, exact retries and all affected replacement boundaries. Affected
 native publication/composition/compatibility and preview/API checks retain their
 regression ownership. Follow [the testing scope policy](TESTING.md#choose-the-verification-scope).
-28.05 owns source/installed workflow qualification; focused results establish no
+[28.05's workflows](PYTHON-WORKFLOWS.md) exercise source/installed use and a retry
+whose pending intent is finished by a cooperating CLI sync while it waits for
+the lock. The retry rechecks retained native history and preserves later edits.
+These focused results establish no
 full-suite, packaging, supported-platform or release acceptance.

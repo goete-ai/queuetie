@@ -4529,3 +4529,66 @@ Evidence: verification/task-28.04/README.md, acceptance.json, inputs.json, struc
 No full suite, full baseline, packaging/install, minimum-Python runtime, supported-platform matrix or release-artifact checks were run; 28.05/G28.1 and designated platform/release work retain them. No build required requirements-dev.txt. Historical broader failures (92 failures/792 errors in the older partial survey) remain separately recorded in docs/TESTING-PLAN.md and are not claimed fixed. Focused results establish no full-suite or release acceptance. No external blocker remains for 28.04. Completion uses native queuetie only; no Markdown blocks moved and no other task completed.
 <!-- /task-completion: 28.04 cycle=6b135d90f4e44741ad466009ede2cb7c 0230f07a8d2ebbad2daa429a9b421e7cff1f12f7b8ed734ce3ae8b178ae45e44 -->
 
+<a id="todo-28-05"></a>
+## 28.05 — Document and qualify supported Python and bulk workflows
+
+### Completion recorded 2026-10-19T07:34:01+00:00
+
+Canonical task: [28.05](TASKS.md#todo-28-05). Recorded at HEAD `6a74447231e31d9480d0d46bbceb77e9c53af2e2`.
+
+<!-- task-completion: 28.05 cycle=9023eacff0d5445d973acaf1e71efd75 bfe4b41f8a6266f795e0229c46eab22c8b29525558f1cd32283b0b4bb9fec6cc -->
+Documented and qualified supported Python and heterogeneous bulk workflows.
+Added a maintained public-API example and guide covering explicit roots,
+snapshots, typed prerequisites, preview/apply, filtered coverage and external
+blockers, exact retries, explicit reconciliation and retained acceptance history.
+Source and installed workflows preserve IDs, ownership and execution dependencies.
+Fixed the pending-bulk race where another writer's sync finished recovery before
+the Python retry obtained its lock; it now returns retained identity or a
+structured stale retry while preserving subsequent edits. Mapped promises to
+focused regression owners. API_VERSION remains 1; development package is 0.21.0.
+
+Verified on macOS 26.6.2 arm64, CPython 3.14.5. Exact checks and results:
+
+- `.venv/bin/python -m pip install -r requirements-dev.txt`: exit 0; setuptools
+  84.0.0, wheel 0.48.0 and packaging 26.3 available before building.
+- `.venv/bin/python -B scripts/test.py --pattern test_python_bulk_workflow.py --json-report verification/task-28.05/source-final.json`:
+  exit 0; 1/1 passed, 8.467872583 s. Maintained example, CLI report equality,
+  actual stale/identical writers, exact recovery and competing sync/edit passed.
+- `.venv/bin/python -B verification/task-28.05/run-focused.py`:
+  exit 0; 5/5 passed, 19.618769042 s; no input changes. Exact methods in
+  `test_bulk_publication.BulkPublicationTests`: `test_every_publication_boundary_recovers_native_children_once`,
+  `test_pending_refuses_other_intent_changed_inputs_and_resigned_forged_edits`,
+  `test_ordinary_sequence_edit_and_removal_recover_localized_deletion`,
+  `test_provider_free_model_free_clear_skip_and_recovery`; plus
+  `test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve`.
+- `.venv/bin/python -B scripts/test.py --pattern test_python_bulk_installation.py --json-report verification/task-28.05/installed-portable-final.json`:
+  exit 0; 1/1 passed, 22.004845375 s. Verified 907 sdist source hashes/modes;
+  built wheel from extraction and installed offline without dependencies.
+  All 68 loaded queuetie modules came from site-packages, outside source without
+  PYTHONPATH. Provider/UI import guards, the same example/races/recovery, the
+  four-phase individual API scenario and console strict check passed. Source
+  unchanged; venv contained only pip and queuetie.
+- `.venv/bin/python -B verification/task-28.05/audit.py`: exit 0; UTF-8,
+  whitespace, Python 3.11 grammar and 276-module scope checks passed; 898 baseline
+  files outside intended edits preserved. Structural-only documentation/scope
+  edits need no additional behavioral tests. Grammar is not Python 3.11 execution.
+- `./queuetie check --generated --strict-evidence --json`: exit 0 before
+  completion; 190 tasks/work units, 32 sequences, 185 journal records, no warnings.
+
+All fresh checks had zero failures/errors/skips. Reused 276 current cases from
+28.04's unchanged preview/publication/native/API/state paths and 28.03's unchanged
+allocation/batch paths; affected pending recovery and links use fresh results.
+283 distinct passing cases comprise 7 fresh and 276 reused, not an aggregate
+full-suite rerun. Final implementation/source/report hashes were rechecked;
+no tests rerun for this completion hook. Detailed commands, per-case evidence,
+hashes, development diagnostics and reuse reasoning: `verification/task-28.05/`.
+
+No task-scoped unresolved failure or external blocker remains. Full suite/full
+baseline, minimum-Python/platform/wrapper matrices, live providers and final
+release artifacts were not qualified. Historical broad-survey failures in
+`docs/TESTING-PLAN.md` (92 failures, 792 errors at old dbb4d57) remain separate and
+unresolved; broader acceptance including them remains blocked by those failures.
+These focused source/installed results establish no full-suite or release pass.
+Preserved unrelated BACKLOG/AGENTS work; no other task completion is requested.
+<!-- /task-completion: 28.05 cycle=9023eacff0d5445d973acaf1e71efd75 bfe4b41f8a6266f795e0229c46eab22c8b29525558f1cd32283b0b4bb9fec6cc -->
+

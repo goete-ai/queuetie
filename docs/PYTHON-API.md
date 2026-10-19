@@ -10,8 +10,9 @@ The [version-1 contract](PYTHON-API-CONTRACT.md) owns compatibility. This increm
 implements its query and individual-operation boundary. [28.03's heterogeneous
 previews](BULK-PREVIEWS.md) add `Project.preview` and `BulkPreview`.
 [28.04's native publication](BULK-PUBLICATION.md) adds `Project.apply`, `BulkResult`,
-exact retries and recovery;
-28.05/G28.1 retain their broader workflow acceptance.
+exact retries and recovery. [28.05's connected workflows](PYTHON-WORKFLOWS.md)
+qualify the maintained example from source and an installed package; G28.1
+retains the group acceptance decision.
 
 ## A complete example
 
@@ -151,5 +152,5 @@ API version 1 preserves exported names, result meanings and error categories.
 Optional result fields can be added; clients tolerate them. Request parsers
 reject unknown intent. Native low-level APIs/CLI and legacy file formats retain
 their contracts. The package version remains 0.21.0 during these API increments;
-the complete API/workflow release decision belongs with qualification. Focused
+this workflow qualification does not publish a release. Focused
 results do not establish a full-suite, supported-platform or release-artifact pass.
