@@ -81,6 +81,9 @@ class Tracker:
             self.units.setdefault(task.key, []).append(task.id)
         self.sequences = read_sequences(self.catalogue_text)
         self.sequence_membership = validate_sequences(self.sequences, self.tasks)
+        from .milestones import read_milestones, index_milestones
+        self.milestones = read_milestones(self.catalogue_text)
+        index_milestones(self)
         # TASKS owns commitment in every readable state schema.  Older files do
         # not acquire invented planning history, but their stored off-plan
         # definitions must never become delivery obligations or recommendations.
@@ -337,6 +340,8 @@ class Tracker:
         return unit_model(self, key)
 
     def ready_units(self):
+        from .milestones import require_ownership
+        require_ownership(self)
         rows = []
         for key, members in self.pending_units().items():
             if not self.blockers(key):
@@ -349,6 +354,8 @@ class Tracker:
         return next_task(self)
 
     def plan(self, count=None):
+        from .milestones import require_ownership
+        require_ownership(self)
         from .planning import forecast
         return forecast(self, count)
 
@@ -393,8 +400,19 @@ class Tracker:
                     sequences[task_id] = {'sequence': name, 'position': position}
             cached = self._inspection_delivery = (self.tasks, self.sequences, groups, sequences)
         task = self.tasks[ident]
-        return {'group_gates': list(cached[2].get(task.group, ())) if not task.gate else [],
-                'sequence': deepcopy(cached[3].get(ident))}
+        result = {'group_gates': [gate for gate in cached[2].get(task.group, ())
+                                 if gate not in self.milestone_gates] if not task.gate else [],
+                  'sequence': deepcopy(cached[3].get(ident))}
+        if self.milestones or self.config.delivery['ownership'] != 'off':
+            result.update(milestones=list(self.milestone_membership.get(ident, ())),
+                          primary_owner=(self.milestone_membership.get(ident) or [None])[0]
+                          if not task.done and not task.gate else None,
+                          acceptance_milestone=self.milestone_gates.get(ident))
+        return result
+
+    def milestone_status(self, ident=None):
+        from .milestones import milestone_status
+        return milestone_status(self, ident)
 
     def _task_context(self, ident):
         require(ident in self.tasks, f'unknown task {ident}', code='unknown_identity')

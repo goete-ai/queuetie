@@ -1,5 +1,22 @@
 # Testing and verification
 
+## Milestone foundation checks (31.02)
+
+`python3 -B scripts/test.py --pattern 'test_milestone*.py'` exercises native
+CLI/callable parity, unordered independent work across numeric groups, complete
+joint units, ownership adoption/reporting, historical exemptions, ordinary
+authoring guards, explicit legacy conversion, current selection, stale previews,
+safe rendering and publication interruptions. Legacy state schemas 2–9 and
+retained ordinary/compound transfer fixtures are read without mutation; the
+unchanged Plymux input remains a legacy catalogue regression.
+
+Existing graph, sequence, planning, configuration, completion, state-storage,
+comparison and shell-completion tests retain their ownership. Use affected
+modules for shared-path regression checks; the later 31.05/G31.1 qualification
+still owns source/installed workflow acceptance. Local focused results do not
+establish full-suite, packaging, platform or release acceptance. See the
+[milestone guide](MILESTONES.md) for current runtime and later-task boundaries.
+
 ## Choose the verification scope
 
 During development, run the smallest checks that exercise changed behavior and

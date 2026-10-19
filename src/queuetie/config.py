@@ -26,6 +26,7 @@ class Config:
     defaults: dict = field(default_factory=lambda: dict(DEFAULTS))
     views: dict = field(default_factory=dict)
     providers: ProviderSettings = field(default_factory=ProviderSettings)
+    delivery: dict = field(default_factory=lambda: {'ownership': 'off'})
 
     def __post_init__(self):
         object.__setattr__(self, 'root', Path(self.root).resolve())
@@ -43,6 +44,11 @@ class Config:
         object.__setattr__(self, 'views', validate_settings(self.views))
         provider_data = self.providers.as_dict() if type(self.providers) is ProviderSettings else self.providers
         object.__setattr__(self, 'providers', parse_provider_settings(provider_data))
+        require(isinstance(self.delivery, dict) and set(self.delivery) <= {'ownership'}, 'unknown delivery policy fields')
+        delivery = {'ownership': 'off', **self.delivery}
+        require(isinstance(delivery['ownership'], str) and delivery['ownership'] in {'off', 'report', 'required'},
+                'delivery ownership must be off, report or required')
+        object.__setattr__(self, 'delivery', delivery)
         self.validate_paths()
 
     @classmethod
@@ -55,12 +61,13 @@ class Config:
         defaults = dict(DEFAULTS)
         views = {}
         providers = {}
+        delivery = {}
         if raw is not None:
             try:
                 data = tomllib.loads(raw.decode('utf-8'))
             except (ValueError, RecursionError) as error:
                 raise TaskError(f'{path}: invalid TOML configuration') from error
-            require(isinstance(data, dict) and set(data) <= {'schema', 'files', 'defaults', 'views', 'providers'},
+            require(isinstance(data, dict) and set(data) <= {'schema', 'files', 'defaults', 'views', 'providers', 'delivery'},
                     f'{path}: unknown configuration fields')
             require(type(data.get('schema')) is int and data['schema'] == 1,
                     f'{path}: unsupported configuration schema (expected 1)')
@@ -74,7 +81,8 @@ class Config:
             defaults.update(settings)
             views = data.get('views', {})
             providers = data.get('providers', {})
-        return cls(root, names, raw, defaults, views, parse_provider_settings(providers))
+            delivery = data.get('delivery', {})
+        return cls(root, names, raw, defaults, views, parse_provider_settings(providers), delivery)
 
     def path(self, key: str) -> Path:
         return self.root / self.names[key]
@@ -131,7 +139,9 @@ class Config:
                         for key, value in self.defaults.items()) +
                 ('\n[views]\n' + ''.join(f'{key} = {json.dumps(value, ensure_ascii=False)}\n'
                         for key, value in self.views.items()) if self.views else '') +
-                provider_settings_toml(self.providers))
+                provider_settings_toml(self.providers) +
+                ('\n[delivery]\nownership = ' + json.dumps(self.delivery['ownership']) + '\n'
+                 if self.delivery['ownership'] != 'off' else ''))
 
     def link(self, target: str, source: str) -> str:
         relative = os.path.relpath(self.path(target), self.path(source).parent)

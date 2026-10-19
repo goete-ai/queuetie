@@ -163,16 +163,17 @@ def gate_contexts(tracker):
     """Separate numeric obligations from ordered sequence acceptance context."""
     implementation, group_gates, closing = {}, {}, {}
     for ident, task in tracker.tasks.items():
-        if task.gate:
+        if task.gate and ident not in tracker.milestone_gates:
             group_gates.setdefault(task.group, []).append(ident)
-        elif task.disposition == 'planned':
+        elif not task.gate and task.disposition == 'planned':
             implementation.setdefault(task.group, []).append(ident)
     for name, sequence in tracker.sequences.items():
         if sequence.items and tracker.tasks[sequence.items[-1]].gate:
             closing.setdefault(sequence.items[-1], {})[name] = list(sequence.items[:-1])
-    return {ident: dict(group_members=list(implementation.get(task.group, [])),
+    return {ident: dict(group_members=(sorted(tracker.milestones[tracker.milestone_gates[ident]].items)
+                                      if ident in tracker.milestone_gates else list(implementation.get(task.group, []))),
                         earlier_gates=list(group_gates[task.group][:-1])
-                        if ident == group_gates[task.group][-1] else [],
+                        if ident not in tracker.milestone_gates and ident == group_gates[task.group][-1] else [],
                         closing_sequences=deepcopy(closing.get(ident, {})))
             for ident, task in tracker.tasks.items() if task.gate}
 

@@ -6,6 +6,20 @@ tracker setup and use. [Native models](NATIVE-MODELS.md) adds one narrow
 optional configuration area: local specification validation. There is no project
 default model, inherited task override or workflow-script configuration.
 
+## Prospective milestone ownership
+
+The optional `[delivery]` table has one field, `ownership`, with exact values
+`"off"` (default), `"report"` or `"required"`. Its scope is every live planned
+pending ordinary task in the configured catalogue, including optional/deferred
+commitments. Historical completed work and off-plan proposals remain outside
+required ownership. Unknown fields and invalid values are refused.
+
+Use `edit --milestone NAME --ownership report|required|off` to preview/apply policy
+with native validation while preserving unrelated configuration. Adoption of
+`required` succeeds only with complete ownership; missing owners are inspectable
+through `status --milestone`. See [milestones](MILESTONES.md) for placement,
+conversion, authoring and publication limits.
+
 ## A minimal first-party-only provider layer
 
 This layer adds no external providers and disables optional default user-directory

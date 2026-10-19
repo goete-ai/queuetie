@@ -60,6 +60,11 @@ def _updated(tracker, *, state=None, catalogue=None):
                      _head=tracker.head, _today=tracker.today)
     # Publication reflects one captured history identity even if HEAD moves meanwhile.
     result.head = tracker.head
+    from .milestones import require_ownership
+    require_ownership(result)
+    from .milestone_ops import validate_completed_scopes, validate_active_scope
+    validate_completed_scopes(tracker, result)
+    validate_active_scope(tracker, result)
     return result
 
 
@@ -72,6 +77,8 @@ def _require_planned(tracker, ident, *, operation):
     """
     require(ident in tracker.tasks, f'unknown task {ident}', code='unknown_identity')
     members = tracker.units[tracker.tasks[ident].key]
+    from .milestones import require_ownership
+    require_ownership(tracker, members)
     off_plan = [member for member in members if tracker.tasks[member].disposition != 'planned']
     require(not off_plan,
             f'{ident}: {operation} requires planned work; an explicit planning transition is required for ' +
@@ -122,14 +129,14 @@ def initialize(root, *, paths=None, optional_groups=None):
     names = {**existing.names, **paths}
     require(existing.raw is None or names == existing.names,
             'project is already initialized with different paths; edit queuetie.toml explicitly')
-    config = Config(root, names, existing.raw, existing.defaults, existing.views, existing.providers)
+    config = Config(root, names, existing.raw, existing.defaults, existing.views, existing.providers, existing.delivery)
     root.mkdir(parents=True, exist_ok=True)
     with state_lock(root):
         # Another initializer may have published its configuration while we waited.
         current = Config.load(root)
         require(current.raw is None or current.names == names,
                 'project was initialized with different paths; reload its configuration')
-        config = Config(root, names, current.raw, current.defaults, current.views, current.providers)
+        config = Config(root, names, current.raw, current.defaults, current.views, current.providers, current.delivery)
         files = snapshot(config.managed_paths())
         require(files[config.config_file] == config.raw, 'configuration changed during init; retry', code='conflict')
         require(files[config.tasks] is not None or
@@ -167,7 +174,7 @@ def _description(value):
     require(isinstance(value, str) and '\0' not in value, 'description must be UTF-8 text without NUL')
     visible = structure_text(value)
     require(not META.search(visible) and not HEADER.search(visible) and
-            not re.search(r'<!--\s*/?(?:task|sequence):|^<a id=|^## Sequence |^#{2,3} (?:G)?[0-9]{2} — ', visible, re.M),
+            not re.search(r'<!--\s*/?(?:task|sequence|milestone):|^<a id=|^## Sequence |^#{2,3} (?:G)?[0-9]{2} — ', visible, re.M),
             'description contains reserved task structure; put examples inside fenced code blocks')
     return value
 
@@ -392,7 +399,7 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
 
 def _prepare_task_add(tracker, ident, *, title, description, source, priority, requires, after, unit,
                       labels, aliases, in_sequence, group, parent, expected_revision, model_override, _model_input,
-                      disposition='planned', reason=None):
+                      disposition='planned', reason=None, in_milestone=None):
     """Build and validate an addition without reserving an ID or writing files."""
     automatic = ident is None
     if expected_revision is not None:
@@ -450,7 +457,8 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
         visible = structure_text(text)
         heading = re.search(r'^## ' + re.escape(group) + r' — .*$', visible, re.M)
         if heading:
-            following = re.search(r'^## (?:[0-9]{2} — |Sequence )', visible[heading.end():], re.M)
+            from .catalogue import MILESTONE_START
+            following = re.search(r'^## (?:[0-9]{2} — |Sequence )|' + MILESTONE_START, visible[heading.end():], re.M)
             offset = heading.end() + following.start() if following else len(text)
             before = text[:offset]
             separator = newline * max(0, 2 - (len(before) - len(before.rstrip('\r\n'))) // len(newline))
@@ -460,6 +468,9 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
     if in_sequence is not None:
         from .sequences import append_item
         text = append_item(text, in_sequence, ident)
+    if in_milestone is not None:
+        from .milestones import append_member
+        text = append_member(text, in_milestone, ident)
     if disposition in ('unplanned', 'rejected'):
         from .unplanned_creation import candidate_creation
         updated = candidate_creation(tracker, text, ident, disposition=disposition)
@@ -478,7 +489,7 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
 
 def add_task(root, ident=None, *, title, description='', description_file=None, priority=None,
              requires=(), after=(), unit=None, labels=(), aliases=(), in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False, model_override=None, _model_input=None, _model_validator=None,
-             disposition='planned', reason=None, reason_file=None):
+             disposition='planned', reason=None, reason_file=None, in_milestone=None):
     """Create planned work by default, or capture a native off-plan identity.
 
     Off-plan creation publishes a common planning intent and creation decision;
@@ -495,6 +506,8 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
     require(disposition == 'planned' or in_sequence is None,
             'off-plan capture cannot have delivery sequence placement', code='invalid_arguments',
             details={'reason': 'incompatible_placement'})
+    require(disposition == 'planned' or in_milestone is None,
+            'off-plan capture cannot have milestone placement', code='invalid_arguments')
     require(disposition == 'planned' or not isinstance(ident, str) or not ident.startswith('G'),
             'gate objects must remain planned', code='conflict', details={'reason': 'gate_target'})
     require(not (isinstance(description_file, str) and description_file == '-'
@@ -537,7 +550,8 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
     arguments = dict(title=title, description=description, source=source, priority=priority,
                      requires=tuple(requires), after=tuple(after), unit=unit, labels=labels, aliases=aliases,
                      in_sequence=in_sequence, group=group, parent=parent, expected_revision=expected_revision,
-                     model_override=model_override, _model_input=_model_input, disposition=disposition, reason=reason)
+                     model_override=model_override, _model_input=_model_input, disposition=disposition, reason=reason,
+                     in_milestone=in_milestone)
     prepared_revision = proposal = publication_receipt = None
     if _model_validator is not None:
         require(callable(_model_validator), 'model pre-publication hook must be callable', code='invalid_arguments')

@@ -79,6 +79,15 @@ def compare_catalogues(local, path):
         'task_order_changes': [{'local': local_order, 'incoming': incoming_order}] if local_order != incoming_order else [],
         'sequence_changes': sequence_changes,
     }
+    if local.milestones or incoming.milestones:
+        def milestone_definition(item):
+            return dict(title=item.title, description=_prose(item.description), items=sorted(item.items), gate=item.gate)
+        result['milestone_changes'] = []
+        for name in sorted(local.milestones.keys() | incoming.milestones.keys()):
+            left = milestone_definition(local.milestones[name]) if name in local.milestones else None
+            right = milestone_definition(incoming.milestones[name]) if name in incoming.milestones else None
+            if left != right:
+                result['milestone_changes'].append(dict(milestone=name, local=left, incoming=right))
     # Keep the established change-only result contract: every value remains
     # empty for equivalent catalogues, including absent versus explicit planned.
     # These are captured definitions, not the incoming project's decision log.

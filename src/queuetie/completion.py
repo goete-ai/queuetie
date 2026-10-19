@@ -139,6 +139,8 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
         require(ident in tracker.tasks, f'unknown task {ident}', code='unknown_identity', details={'task': ident})
         task = tracker.tasks[ident]
         _require_planned(tracker, ident, operation='done')
+        require(not no_message or ident not in tracker.milestone_gates,
+                'scoped gate completion requires nonblank acceptance evidence', code='invalid_arguments')
         require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work', code='conflict')
         blockers = {target for member in tracker.units[task.key] for target in tracker.edges[member]
                     if target not in tracker.done and target not in tracker.units[task.key]}

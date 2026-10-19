@@ -18,6 +18,7 @@ HEADER = re.compile(r'^- \[([ xX])\] \*\*(' + ID + r') — (.+?)\*\*[ \t]*\r?$',
 # Never scan through a literal comment terminator to find a later JSON brace.
 # An embedded delimiter must be JSON-escaped by serialize_metadata.
 META = re.compile(r'<!-- task:[ \t\r\n]*(\{(?:(?!-->).)*?\})[ \t\r\n]*-->', re.S)
+MILESTONE_START = r'^## Milestone [^\r\n]+(?=\r?\n(?:[ \t]*\r?\n)*<!-- milestone:)'
 FIELDS = {'requires', 'after', 'priority', 'unit'}
 
 
@@ -174,7 +175,7 @@ def read_tasks(path, *, metadata=True, text=None):
         end = headers[index + 1].start() if index + 1 < len(headers) else len(text)
         tail = visible[match.end():end]
         # A subsequent heading/anchor ends the body; metadata directly follows its header.
-        boundary = re.search(r'^<a id=|^## Sequence |^#{2,3} (?:G)?[0-9]{2} — ', tail, re.M)
+        boundary = re.search(r'^<a id=|^## Sequence |' + MILESTONE_START + r'|^#{2,3} (?:G)?[0-9]{2} — ', tail, re.M)
         end = match.end() + (boundary.start() if boundary else len(tail))
         body = text[match.start():end]
         anchor_index = bisect_right(anchor_ends, match.start()) - 1

@@ -1,5 +1,9 @@
 # Milestone membership and acceptance contract — 31.01
 
+Implementation update: [31.02's native foundation](MILESTONES.md) supplies
+membership, scoped gate edges and ownership policy. The acceptance, reorganization,
+reporting and typed-reference requirements below retain their later task owners.
+
 This is the normative design for Group 31, refining the
 [milestone plan](MILESTONES-PLAN.md) and [product decision](PRODUCT-EVOLUTION-PLAN.md).
 It defines requirements for subsequent implementation; it adds no working CLI

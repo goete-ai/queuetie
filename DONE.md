@@ -4106,3 +4106,28 @@ external blockers remain; historical unrelated results retain their own scope.
 Detailed review and input hashes are in verification/task-31.01/.
 <!-- /task-completion: 31.01 cycle=eee8f8b70c824b219af37b118b7e1f60 927544c90cf77763df02b3dcdaeb026e336ddf94b2d4a62f73b2e80729059a8c -->
 
+<a id="todo-31-02"></a>
+## 31.02 — Author milestones scoped gates and basic ownership validation
+
+### Completion recorded 2026-10-19T03:16:09+00:00
+
+Canonical task: [31.02](TASKS.md#todo-31-02). Recorded at HEAD `7468c549106a28e44518aa01e1787fd0f9101790`.
+
+<!-- task-completion: 31.02 cycle=44a283242d0b41529baf07cd3e950df5 707f21b4ad1d7da81fec616ca60b7d42611811660345462dbfcb81aa088c1990 -->
+Task 31.02: Author milestones, scoped gates and basic ownership validation.
+
+Implemented one authoritative unordered milestone definition with its gate association, native CLI/shared callable add/edit/status, previews, revision checks and ordinary publication safeguards. Explicit conversion changes opted-in gates to exact member scope; legacy gates retain numeric-group behavior. Actual sequence and explicit prerequisite edges remain graph-validated. Whole live joint units are supported; duplicate pending ownership and split units are refused. Catalogue-wide off/report/required ownership adoption covers prospective commitments with historical completed/off-plan exemptions. Ordinary authoring, active-work and completed-claim guards preserve identities, definitions and history. Supported legacy schemas 2–9 and retained catalogue/state fixtures remain readable without read mutation. Added runtime documentation and focused tests. Acceptance snapshots, bulk reorganization, reports, typed references and broad integration remain later tasks.
+
+Checks reused on macOS arm64 / Python 3.14.5, HEAD 7468c549106a28e44518aa01e1787fd0f9101790. All 30 implementation inputs still match verification/task-31.02/inputs.json; no behavioral tests were rerun for completion.
+
+- `python3 -B scripts/test.py --pattern 'test_milestone*.py' --json-report verification/task-31.02/milestones-acceptance.json`: PASS, 28 tests, zero failures/errors/skips, 12.079s. Covers native round trips and CLI/callable parity, unordered mixed groups, independent readiness, whole units, duplicate/missing owners, configured adoption, explicit conversion, active conflicts, legacy reads, stale previews and interrupted publication.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_sequences test_workflow test_disposition_transitions test_config_admission test_completion_cycles test_state_storage test_sequence_transfer_graph test_shell_completion test_comparison`: 289 tests, 288 passed and one shell flag-discovery failure, 64.330s. Fixed by restoring parser-derived flag discovery; original failure retained in verification/task-31.02/commands.json.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_shell_completion test_milestone_cli.MilestoneCliTests.test_completion_candidates_share_native_milestone_selector`: PASS, 20 tests, 9.655s, resolving that failure. Reused the 270 unaffected passing cases outside shell completion.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_catalogue_snapshot.CatalogueSnapshotTests.test_cooperating_writer_completes_before_comparison_capture test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve`: PASS, 2 tests, 1.725s.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_product.EditingTests.test_invalid_fields_and_structural_injection_fail_without_writes test_sequences.SequenceTests.test_description_cannot_inject_sequence_structure test_authoring.AuthoringTests.test_invalid_editor_output_and_nonregular_files_do_not_publish`: PASS, 3 tests, 6.806s.
+- `./queuetie check --generated --strict-evidence --json`: retained pre-completion PASS, exit 0; 190 tasks/units, 32 sequences, zero cycles, 174 journal records, no warnings.
+- `git diff --check`: PASS. Python structural audit: PASS for UTF-8, final newlines and compilation; scope manifest covers all 258 test modules. Preservation audit: protected user/tracker inputs and 834 unrelated pre-existing inputs unchanged during implementation.
+
+Initial test-helper/selector mistakes were corrected and replaced by passing real cases; no unresolved acceptance failure, unrelated baseline failure or external blocker remains. No full suite, full baseline, build/packaging, installed-wheel or platform matrix was run; requirements-dev.txt was not needed. Focused results establish task acceptance only, not full-suite or release acceptance. Later hooks own committing.
+<!-- /task-completion: 31.02 cycle=44a283242d0b41529baf07cd3e950df5 707f21b4ad1d7da81fec616ca60b7d42611811660345462dbfcb81aa088c1990 -->
+

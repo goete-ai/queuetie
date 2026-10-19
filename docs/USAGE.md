@@ -6,6 +6,12 @@ for setup. Examples use the installed `queuetie` command; from a source checkout
 use `./queuetie` instead. Commands operate on the discovered project unless you
 supply `--root PATH`.
 
+Unordered delivery uses [milestones](MILESTONES.md):
+`add/edit --milestone NAME`, `status --milestone [NAME]`, and task creation with
+`--in-milestone NAME`. Milestone membership, explicit gate conversion and
+prospective ownership policy use the ordinary graph and publisher; sequences
+remain execution order.
+
 ## One canonical verb per responsibility
 
 | Verb | Meaning |

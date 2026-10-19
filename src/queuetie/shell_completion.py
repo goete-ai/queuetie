@@ -96,12 +96,19 @@ def suggest(words):
             forbidden = {'priority','requires','after','unit','clear_unit','clear_parent','tree','in_sequence','group','parent',
                          'include_optional','context','history','impact','dependencies','all','review','id','search','state','disposition',
                          'model_provider','model_spec','model_spec_file','model_validation','clear_model','has_model',
-                         'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label','aliases'}
+                         'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label','aliases',
+                         'milestone','gate','convert_gate','ownership','expected_revision','in_milestone'}
             if command == 'add':
                 forbidden.update({'reason', 'reason_file', 'reason_editor'})
             if command == 'done':
                 forbidden.discard('include_optional')
             names = [n for n in names if options[n].dest not in forbidden]
+        elif values.get('milestone'):
+            allowed = {'help','root','json','title','description','description_file','items','gate',
+                       'convert_gate','ownership','expected_revision','requires','after','dry_run','milestone'}
+            if command == 'status':
+                allowed = {'help','root','json','milestone'}
+            names = [n for n in names if options[n].dest in allowed]
         else:
             names = [n for n in names if options[n].dest != 'items']
         if values.get('id') or command == 'select' and values.get('clear'):
@@ -110,7 +117,7 @@ def suggest(words):
             names = [n for n in names if options[n].dest not in {'id', 'clear', 'resolve_model'}]
         if command == 'add':
             if values.get('disposition') in ('unplanned', 'rejected'):
-                names = [n for n in names if options[n].dest != 'in_sequence']
+                names = [n for n in names if options[n].dest not in {'in_sequence', 'in_milestone'}]
             elif values.get('disposition') == 'planned':
                 names = [n for n in names if options[n].dest not in {'reason', 'reason_file', 'reason_editor'}]
             if values.get('reason') is not None:
@@ -223,7 +230,7 @@ def suggest(words):
         candidates = list(COMMANDS)
     else:
         dest = expected.dest if expected is not None else 'task'
-        identity_fields = {'task','items','also','requires','after','parent','in_sequence','unit','group','optional_group','labels','label'}
+        identity_fields = {'task','items','also','requires','after','parent','in_sequence','in_milestone','gate','unit','group','optional_group','labels','label'}
         if dest not in identity_fields: return []
         if dest == 'task' and command == 'add': return []  # A new identity, never an existing task/name.
         if dest == 'task' and command in {'init','plan','next','sync','check','compare'}: return []
@@ -232,7 +239,11 @@ def suggest(words):
                 ('all','review','search','state','disposition','parent','group','label','model_provider','has_model','min_priority','max_priority','sort','limit','offset')): return []
         root = Path(values['root']) if values.get('root') is not None else discover_root()
         tracker = Tracker(root, include_optional=bool(values.get('include_optional')))
-        if dest == 'in_sequence' or dest == 'task' and values.get('sequence'):
+        if dest == 'in_milestone' or dest == 'task' and values.get('milestone'):
+            candidates = list(tracker.milestones)
+        elif dest == 'gate':
+            candidates = [i for i,t in tracker.tasks.items() if t.gate and not t.done and i not in tracker.milestone_gates]
+        elif dest == 'in_sequence' or dest == 'task' and values.get('sequence'):
             candidates = list(tracker.sequences)
             if dest == 'task' and command == 'done':
                 candidates = [name for name in candidates if tracker.sequences[name].items
@@ -252,7 +263,7 @@ def suggest(words):
         elif dest in {'items','requires','after','parent'}:
             tasks = {**tracker.tasks, **tracker._archived_tasks} if dest == 'parent' and command == 'status' else tracker.tasks
             candidates = [i for i,t in tasks.items()
-                          if (dest != 'items' or t.disposition == 'planned') and
+                          if (dest != 'items' or t.disposition == 'planned' and (not values.get('milestone') or not t.gate)) and
                           (dest != 'parent' or command != 'add' or positional or not t.gate)]
             if dest == 'parent' and command == 'edit':
                 from .hierarchy import walk_tree

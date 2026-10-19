@@ -112,6 +112,8 @@
     "test_lifecycle_recovery": "integration",
     "test_lock_admission": "routine",
     "test_model_authoring": "integration",
+    "test_milestones": "routine",
+    "test_milestone_cli": "integration",
     "test_model_authoring_integration": "integration",
     "test_model_checks": "integration",
     "test_model_checks_integration": "integration",

@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 import re
-from .catalogue import ID, structure_text
+from .catalogue import ID, MILESTONE_START, structure_text
 from .storage import decode_json
 from .errors import TaskError, require
 
@@ -42,7 +42,7 @@ def read_sequences(text: str) -> dict[str, Sequence]:
         ident = match[1]
         require(ident not in sequences, f'duplicate sequence {ident}', code='conflict')
         # A sequence description cannot swallow the next task/group/sequence.
-        boundary = re.search(r'^<a id=|^## Sequence |^#{2,3} (?:G)?[0-9]{2} — ',
+        boundary = re.search(r'^<a id=|^## Sequence |' + MILESTONE_START + r'|^#{2,3} (?:G)?[0-9]{2} — ',
                              visible[match.end():], re.M)
         end = match.end() + boundary.start() if boundary else len(text)
         matches = list(SEQUENCE_META.finditer(visible, match.end(), end))

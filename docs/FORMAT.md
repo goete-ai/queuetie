@@ -124,6 +124,13 @@ IDs. The last gate in catalogue order also depends on all earlier gates in the
 same group. A completed gate cannot silently cover a newly added unfinished item;
 reopen the affected completed gate deliberately before adding that work.
 
+Explicit [milestone authoring](MILESTONES.md) can convert a pending gate to
+unordered exact membership stored once in a milestone block. Such gates derive
+only declared member edges plus explicit/sequence prerequisites. Remaining legacy
+gates retain numeric scope and final-gate order among legacy gates; conversion
+requires explicit replacement of lost final-gate obligations. Absent milestone
+metadata retains all legacy semantics. No new logical state schema is introduced.
+
 Tasks with the same non-null `unit` form a joint implementation unit, restricted
 to one group. Internal `requires` edges are allowed; internal `after` edges would
 contradict joint execution and are rejected. Gates cannot belong to multi-task

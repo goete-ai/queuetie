@@ -77,6 +77,13 @@ def describe(before, after, outputs, *, operation, tasks=(), sequence=None, comp
                   revalidate_on_apply=True, event_identity_reserved=False)
     if sequence is not None:
         result['sequence'] = sequence
+    if before.milestones or after.milestones:
+        def membership(tracker):
+            return {name: dict(title=m.title, description=m.description, items=sorted(m.items), gate=m.gate)
+                    for name, m in tracker.milestones.items()}
+        old, new = membership(before), membership(after)
+        result['milestones'] = {name: dict(before=old.get(name), after=new.get(name))
+                                for name in dict.fromkeys([*old, *new]) if old.get(name) != new.get(name)}
     if completion is not None:
         result['completion'] = completion
     return result

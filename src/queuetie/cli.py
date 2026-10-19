@@ -238,13 +238,25 @@ def build_parser(*, json_mode=False):
         if name in {'add', 'edit', 'remove', 'status', 'done'}:
             sub.add_argument('--sequence', '--series', '--epoch', dest='sequence', action='store_true',
                              help='address a named sequence instead of a task; status without an ID lists sequences')
+        if name in {'add', 'edit', 'status'}:
+            sub.add_argument('--milestone', action='store_true',
+                             help='address an unordered delivery milestone; status without an ID lists milestones and coverage')
         if name in {'add', 'edit'}:
-            sub.add_argument('--items', nargs='*', metavar='ID', help='ordered item IDs for --sequence; empty clears membership')
+            sub.add_argument('--gate', action=_Once, metavar='ID', help='existing acceptance gate for --milestone')
+            sub.add_argument('--convert-gate', action=_Once, nargs=0, const=True, default=False,
+                             help='explicitly convert a pending legacy gate to the new milestone scope')
+            sub.add_argument('--ownership', action=_Once, choices=('off', 'report', 'required'),
+                             help='with --milestone, set project-wide prospective ownership policy')
+            sub.add_argument('--expected-revision', action=_Once, metavar='SHA256',
+                             help='apply an unchanged --milestone proposal captured by --dry-run')
+        if name in {'add', 'edit'}:
+            sub.add_argument('--items', nargs='*', metavar='ID', help='member IDs for --sequence (ordered) or --milestone (unordered); empty clears membership')
         if name == 'add':
             location = sub.add_mutually_exclusive_group()
             location.add_argument('--group', metavar='NN', help='allocate in this two-digit group (project default, otherwise 01)')
             location.add_argument('--parent', metavar='ID', help='set organizational parent; omitted ID allocates a child of a non-gate parent; no dependency')
             sub.add_argument('--in-sequence', metavar='NAME', help='append the new task to this sequence atomically')
+            sub.add_argument('--in-milestone', action=_Once, metavar='NAME', help='assign a new planned task to this milestone atomically')
             sub.add_argument('--disposition', action=_Once, choices=('planned', 'unplanned', 'rejected'),
                              help='create a task with this planning disposition (default: planned); off-plan work has no delivery obligation')
             reason = sub.add_mutually_exclusive_group()
@@ -794,6 +806,9 @@ def _run(argv=None, *, parser=None):
     if command == 'check' and args.model_scope is not None and not (args.models or args.strict_models):
         parser.error('--model-scope requires --models or --strict-models')
     sequence = getattr(args, 'sequence', False)
+    milestone = getattr(args, 'milestone', False)
+    from .milestone_cli import validate_arguments as validate_milestone_arguments
+    validate_milestone_arguments(args, parser)
     if sequence and command != 'done' and getattr(args, 'include_optional', False):
         parser.error('--include-optional is a task operation/planning option, not a sequence option')
     if sequence and command == 'status' and args.tree:
@@ -806,8 +821,8 @@ def _run(argv=None, *, parser=None):
                 parser.error('add --sequence requires a sequence name')
             if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file', 'model_validation', 'disposition', 'reason', 'reason_file')) or getattr(args, 'reason_editor', False) or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
                 parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), and --items')
-        elif args.items is not None:
-            parser.error('--items requires --sequence')
+        elif args.items is not None and not milestone:
+            parser.error('--items requires --sequence or --milestone')
         if command == 'add':
             off_plan = args.disposition in ('unplanned', 'rejected')
             if not off_plan and (args.reason is not None or args.reason_file is not None or args.reason_editor):
@@ -891,6 +906,9 @@ def _run(argv=None, *, parser=None):
     model_validator = None
     try:
         root = (args.root or (Path.cwd() if command == 'init' else discover_root())).resolve()
+        if milestone:
+            from .milestone_cli import run_cli as milestone_cli
+            return milestone_cli(root, args)
         model_input = None
         if command in {'add', 'edit'} and not sequence:
             from .model_authoring import capture_model_input
@@ -987,7 +1005,7 @@ def _run(argv=None, *, parser=None):
         elif command == 'add':
             tracker = add_task(root, args.task, title=args.title, description=args.description or '',
                                description_file=args.description_file, priority=args.priority,
-                               in_sequence=args.in_sequence, group=args.group, parent=args.parent,
+                               in_sequence=args.in_sequence, in_milestone=args.in_milestone, group=args.group, parent=args.parent,
                                disposition=args.disposition or 'planned', reason=args.reason, reason_file=args.reason_file,
                                requires=args.requires or [], after=args.after or [], unit=args.unit, labels=args.labels or [], aliases=args.aliases or [],
                                include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run, _model_input=model_input, _model_validator=model_validator)

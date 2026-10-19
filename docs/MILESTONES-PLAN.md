@@ -9,11 +9,14 @@ second competing release system.
 
 The [31.01 contract](MILESTONE-CONTRACT.md) and its
 [worked examples](MILESTONE-EXAMPLES.md) specify the decisions below, including
-prospective project adoption and legacy compatibility. Runtime implementation
-remains pending. [TASKS.md](../TASKS.md) owns status.
+prospective project adoption and legacy compatibility. The
+[31.02 foundation](MILESTONES.md) implements native membership, scoped gates and
+basic ownership policy. Later increments remain planned; [TASKS.md](../TASKS.md)
+owns status.
 The existing numeric-group gate and ordered-sequence rules remain implemented
 behavior until the corresponding changes are delivered and a project explicitly
-adopts them. This document introduces no working command or configuration syntax.
+adopts them. This planning document is not the command reference; use the
+foundation guide for implemented commands and configuration.
 
 ## Execution order and delivery scope
 

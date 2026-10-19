@@ -58,6 +58,9 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
     for operation in ('removal', 'completion', 'lifecycle', 'planning', 'transfer'):
         require(not tracker.state.get('pending_' + operation),
                 f'interrupted {operation} is pending; run queuetie sync or retry the same command')
+    from .milestones import ownership_coverage, require_ownership
+    coverage = ownership_coverage(tracker)
+    require_ownership(tracker)
     journal = validate_journal(tracker, tracker.file_bytes('done'))
     from .lifecycle_state import evidence_cutoffs
     cutoffs = evidence_cutoffs(tracker.state)
@@ -67,6 +70,10 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
     warnings = [{'code': 'unmanaged-completion', 'task': ident,
                  'message': 'Completed checkbox has no machine-managed evidence; historical verification is unknown.'}
                 for ident in missing]
+    if coverage['policy'] == 'report':
+        warnings.extend(dict(code='unowned-commitment', task=ident,
+                             message='Pending commitment has no primary milestone owner.')
+                        for ident in coverage['unowned'])
     require(not strict_evidence or not missing,
             'strict evidence check: completed tasks have no managed evidence: ' + ', '.join(missing))
     if generated:
@@ -79,6 +86,8 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
             'sequences': len(tracker.sequences), 'head': tracker.head, 'cycles': 0,
             'journal': {'file': tracker.config.names['done'], 'managed_records': len(journal.records)},
             'warnings': warnings, 'strict_evidence': strict_evidence}
+    if tracker.milestones or coverage['policy'] != 'off':
+        result.update(milestones=len(tracker.milestones), ownership=coverage)
     if model_check_requested:
         from .model_checks import check_model_requests
         report = check_model_requests(tracker, models=models, strict_models=strict_models,

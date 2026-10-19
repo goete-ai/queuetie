@@ -25,16 +25,18 @@ def eligibility_fields(tracker, ident, *, detail=None):
     blockers = tracker.blockers(task.key) if detail is None else detail['blockers']
     deferrals = tracker.unit_deferrals(task.key) if detail is None else detail['deferrals']
     enabled = tracker.enabled(ident)
+    covered = (tracker.config.delivery['ownership'] != 'required' or task.gate or task.done or
+               bool(tracker.milestone_membership.get(ident)))
     current = tracker.active()
     active = bool(planned and not task.done and current and tracker.tasks[current['task']].key == task.key)
     deferred = planned and not task.done and any(d['state'] == 'deferred' for d in deferrals)
     label = (task.disposition if not planned else 'done' if task.done else 'excluded' if not enabled else
-             'blocked' if blockers else 'active' if active else 'deferred' if deferred else 'ready')
+             'blocked' if blockers or not covered else 'active' if active else 'deferred' if deferred else 'ready')
     return dict(state='done' if task.done else 'pending', status=label, complete=task.done,
                 current_complete=task.done, group=task.group, gate=task.gate,
                 optional=task.group in tracker.optional_groups, enabled=enabled, position=task.position,
                 active=active, deferred=deferred, prerequisite_ready=planned and not task.done and not blockers,
-                selectable=planned and not task.done and enabled and not blockers and not deferred)
+                selectable=planned and not task.done and enabled and covered and not blockers and not deferred)
 
 
 def task_id_key(ident: str) -> tuple:

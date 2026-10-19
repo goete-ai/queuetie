@@ -87,7 +87,13 @@ def planning_edges(tracker, *, sequence_edges=True):
     low-level ``Tracker.build_edges`` contract; membership is validated either
     way, and ordinary snapshots always include sequence ordering.
     """
+    from .milestones import index_milestones
+    index_milestones(tracker)
     edges = {ident: {} for ident in tracker.tasks}
+    legacy_gates = {}
+    for task in tracker.tasks.values():
+        if task.gate and task.id not in tracker.milestone_gates:
+            legacy_gates.setdefault(task.group, []).append(task.id)
 
     def add(owner, target, kind):
         require(owner != target, f'{owner}: self dependency ({kind})')
@@ -114,13 +120,18 @@ def planning_edges(tracker, *, sequence_edges=True):
                         add(task.id, target, kind)
         if task.gate:
             require(task.disposition == 'planned', f'{task.id}: gates must remain planned')
+            if task.id in tracker.milestone_gates:
+                milestone = tracker.milestones[tracker.milestone_gates[task.id]]
+                for member in sorted(milestone.items):
+                    add(task.id, member, 'milestone ' + milestone.id)
+                continue
             for member in tracker.tasks.values():
                 if member.group == task.group and not member.gate and member.disposition == 'planned':
                     add(task.id, member.id, 'group implementation')
-            gates = [t for t in tracker.tasks.values() if t.group == task.group and t.gate]
-            if task.id == gates[-1].id:
+            gates = legacy_gates[task.group]
+            if task.id == gates[-1]:
                 for earlier in gates[:-1]:
-                    add(task.id, earlier.id, 'final group gate')
+                    add(task.id, earlier, 'final group gate')
     for sequence in tracker.sequences.values():
         for ident in sequence.items:
             require(ident in tracker.tasks, f'{sequence.id}: unknown sequence task {ident}', code='unknown_identity')
@@ -155,6 +166,8 @@ def _view(tracker, *, tasks=None, sequences=None, state=None, check_completion=T
     view.edges = planning_edges(view)
     view.validate_graph()
     if check_completion:
+        from .milestones import require_ownership
+        require_ownership(view)
         view.sequence_membership = validate_sequences(view.sequences, view.tasks)
         # Match Tracker's existing input rules. Ordinary completed dependants
         # may sit beyond pending intermediates in retained lifecycle history;
@@ -181,6 +194,8 @@ def gate_scope(tracker, ident):
     task = tracker.tasks[ident]
     members = {i for i, t in tracker.tasks.items()
                if not t.gate and t.group == task.group and t.disposition == 'planned'}
+    if ident in tracker.milestone_gates:
+        members = set(tracker.milestones[tracker.milestone_gates[ident]].items)
     for sequence in tracker.sequences.values():
         if sequence.items and sequence.items[-1] == ident:
             members.update(sequence.items[:-1])

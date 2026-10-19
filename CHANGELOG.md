@@ -1,5 +1,23 @@
 # Changelog
 
+## Task 31.02 — Native milestones and ownership foundation
+
+* Added [milestone authoring](docs/MILESTONES.md) through native add/edit/status
+  selectors and shared callable operations, with one catalogue definition,
+  read-only previews, revision guards and ordinary publication safeguards.
+* Scoped gates derive unordered member edges and preserve explicit/sequence
+  prerequisites. Conversion is explicit and requires retained acceptance
+  obligations; legacy groups keep their existing behavior. Complete joint units,
+  pending-owner uniqueness, active work and completed claims remain validated.
+* Added off/report/required prospective ownership policy over the configured
+  catalogue, native coverage inspection/check diagnostics and atomic planned
+  creation with `--in-milestone`. Historical exemptions and off-plan capture stay
+  intact. Existing schemas 2–9 and retained evidence remain readable.
+* Retained parser-derived flag discovery when adding milestone completion;
+  conditional value/selector completion and authored human output remain safe.
+  Acceptance snapshots, compound reorganization and richer release work retain
+  their later task owners; this foundation does not qualify a full release.
+
 ## Task 31.01 — Milestone and release contract
 
 * Defined [milestone ownership and acceptance](docs/MILESTONE-CONTRACT.md),

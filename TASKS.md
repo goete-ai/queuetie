@@ -3122,7 +3122,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-31-02"></a>
 
-- [ ] **31.02 — Author milestones scoped gates and basic ownership validation**
+- [x] **31.02 — Author milestones scoped gates and basic ownership validation**
 
 <!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"]} -->
 

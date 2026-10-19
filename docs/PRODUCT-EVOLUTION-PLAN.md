@@ -20,7 +20,9 @@ acceptance for implementation.
 This is a planning record, not an announcement of working commands,
 configuration keys or Python interfaces. [TASKS.md](../TASKS.md) owns current
 status, [TODO.md](../TODO.md) is generated, and [DONE.md](../DONE.md) retains actual
-completion evidence. All implementation and gate items below remain pending.
+completion evidence. The [31.02 milestone foundation](MILESTONES.md) now supplies
+native membership, scoped gates and basic ownership policy; the tables below
+retain the overall plan rather than claiming later increments are implemented.
 
 | Idea | Decision | Tracker ownership |
 | --- | --- | --- |
