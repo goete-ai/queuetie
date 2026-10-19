@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 28.03 — Heterogeneous catalogue previews
+
+* Add supported `Project.preview`/`BulkPreview` over one captured generation,
+  bounded planned creates, per-item edits, sequences and native delivery intent.
+* Resolve captured aliases and provisional references, reserve explicit numeric
+  candidates before allocation, reject field conflicts, and inspect final-only
+  graph validity through shared transfer/delivery and typed-reference machinery.
+* Expose exact obligations, acceptance corrections, selection/holds, release
+  effects, model-policy reports and opaque review revisions without publication.
+* Share native allocation reservations and task edit spans; extend transfer impact
+  to new tasks/containers while retaining ordinary writer/recovery semantics.
+* Add focused contract/domain, bounds, constant-count and read-only checks plus
+  documentation. Bulk publication/retries remain 28.04; no version bump yet.
+
 ## Task 28.02 — Supported Python queries and individual operations
 
 * Add `queuetie.api` version 1 with explicit-root Projects, coherent Snapshots,

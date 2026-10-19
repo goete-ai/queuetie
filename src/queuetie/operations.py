@@ -200,7 +200,7 @@ def _edit_targets(ident, also=()):
     return ids
 
 
-def _edited_catalogue(tracker, ids, changes):
+def _task_replacements(tracker, ids, changes):
     """Build all replacements against one source, then validate only the final graph.
 
     Parsing intermediate members would incorrectly reject valid joint-unit or
@@ -246,6 +246,11 @@ def _edited_catalogue(tracker, ids, changes):
                 value = value.replace('\r\n', '\n').replace('\r', '\n').strip('\n')
                 value = value.replace('\n', newline)
                 replacements.append((start, task.end, newline * 2 + value + newline * 2))
+    return replacements
+
+
+def _edited_catalogue(tracker, ids, changes):
+    replacements = _task_replacements(tracker, ids, changes)
     text = tracker.catalogue_text
     if not replacements:
         return text

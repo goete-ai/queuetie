@@ -48,15 +48,15 @@ def _union_paths(before, after, roots):
     Internal requires edges are deliberately not peer-reopening instructions.
     """
     old, new = reverse_dependencies(before), reverse_dependencies(after)
-    paths = {i: dict(root=i, path=[]) for i in before.tasks if i in roots}
+    paths = {i: dict(root=i, path=[]) for i in dict.fromkeys([*before.tasks, *after.tasks]) if i in roots}
     queue = deque(paths)
     while queue:
         prerequisite = queue.popleft()
         edges = []
-        for edge in old[prerequisite]:
-            edges.append(dict(edge, graph='both' if edge in new[prerequisite] else 'before'))
-        edges.extend(dict(edge, graph='after') for edge in new[prerequisite]
-                     if edge not in old[prerequisite])
+        for edge in old.get(prerequisite, []):
+            edges.append(dict(edge, graph='both' if edge in new.get(prerequisite, []) else 'before'))
+        edges.extend(dict(edge, graph='after') for edge in new.get(prerequisite, [])
+                     if edge not in old.get(prerequisite, []))
         for edge in edges:
             ident = edge['task']
             if ident not in paths:
@@ -96,6 +96,9 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False,
     """
     definitions = copy(tracker)
     definitions.tasks = tracker.tasks if tasks is None else tasks
+    definitions.units = {}
+    for task in definitions.tasks.values():
+        definitions.units.setdefault(task.key, []).append(task.id)
     membership = _validate_structure(definitions, sequences)
     # The shared validator supplies typed cycle witnesses; never classify an
     # arbitrary invalid-data error by matching its human-readable message.
@@ -103,19 +106,19 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False,
         definitions.milestones = milestones
     staged = _view(definitions, tasks=definitions.tasks, sequences=sequences, check_completion=False)
     staged.sequence_membership = membership
-    old_edges = {i: effective_dependencies(tracker, i) for i in tracker.tasks}
-    new_edges = {i: effective_dependencies(staged, i) for i in tracker.tasks}
+    old_edges = {i: effective_dependencies(tracker, i) if i in tracker.tasks else [] for i in staged.tasks}
+    new_edges = {i: effective_dependencies(staged, i) for i in staged.tasks}
     dependency_changes = {
         i: dict(before=old_edges[i], after=new_edges[i],
                 removed=[e for e in old_edges[i] if e not in new_edges[i]],
                 added=[e for e in new_edges[i] if e not in old_edges[i]])
-        for i in tracker.tasks if old_edges[i] != new_edges[i]}
+        for i in staged.tasks if old_edges[i] != new_edges[i]}
     old_gates, new_gates = gate_contexts(tracker), gate_contexts(staged)
     if milestones is not None:
         from .milestone_reorganization import review_contexts
         old_gates, new_gates = review_contexts(tracker, old_gates), review_contexts(staged, new_gates)
-    gates = {i: dict(before=old_gates[i], after=new_gates[i]) for i in old_gates
-             if old_gates[i] != new_gates[i]}
+    gates = {i: dict(before=old_gates.get(i), after=new_gates[i]) for i in new_gates
+             if old_gates.get(i) != new_gates[i]}
 
     # Changed acceptance context is an impact root even at a pending gate.
     # Retained completed work beyond a pending intermediate is not invisible.
@@ -155,9 +158,8 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False,
     old_blockers, new_blockers, new_missing, clear = [], [], [], []
     if current is not None:
         ident = current['task']
-        key = tracker.tasks[ident].key
-        old_blockers = tracker.blockers(key)
-        new_blockers = staged.blockers(key, done=remaining)
+        old_blockers = tracker.blockers(tracker.tasks[ident].key)
+        new_blockers = staged.blockers(staged.tasks[ident].key, done=remaining)
         old_missing = {row['task'] for row in old_blockers}
         new_missing = [row for row in new_blockers if row['task'] not in old_missing]
         if ident in leaving or ident in reopened or (new_blockers if legacy_recovery else new_missing):
@@ -179,29 +181,30 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False,
     prefixes = {name: dict(before=_prefix(sequence.items, tracker.done),
                            after=_prefix(sequence.items, remaining))
                 for name, sequence in sequences.items()
-                if sequence.items != tracker.sequences[name].items or
+                if name not in tracker.sequences or sequence.items != tracker.sequences[name].items or
                 reopened.intersection(sequence.items)}
     completed_impact = {
         i: dict(before=True, after=False, **paths[i],
                 causes=deepcopy(roots.get(i, [])),
                 completion_records=deepcopy(tracker.state.get('completions', {}).get(i, [])))
         for i in tracker.tasks if i in reopened}
-    relevant_gates = {i for i in old_gates if i in gates or i in dependency_changes or i in reopened or
+    relevant_gates = {i for i in new_gates if i in gates or i in dependency_changes or i in reopened or
+                      i not in old_gates or
                       set(targets).intersection(old_gates[i]['group_members']) or
                       any(set(targets).intersection(items) for items in old_gates[i]['closing_sequences'].values()) or
                       any(set(targets).intersection(items) for items in new_gates[i]['closing_sequences'].values())}
     gate_effects = {
-        i: dict(before=old_gates[i], after=new_gates[i],
+        i: dict(before=old_gates.get(i), after=new_gates[i],
                 dependencies_before=old_edges[i], dependencies_after=new_edges[i],
                 context_changed=i in gates, acknowledge_required=i in gates,
                 complete_before=i in tracker.done, complete_after=i in remaining,
                 reopen_required=i in reopened,
                 closure_records=deepcopy(tracker.state.get('completions', {}).get(i, [])))
-        for i in old_gates if i in relevant_gates}
+        for i in new_gates if i in relevant_gates}
     target_contexts = {
-        i: dict(group=tracker.tasks[i].group, parent=tracker.tasks[i].parent,
-                requires=list(tracker.tasks[i].metadata['requires']),
-                after=list(tracker.tasks[i].metadata['after']),
+        i: dict(group=definitions.tasks[i].group, parent=definitions.tasks[i].parent,
+                requires=list(definitions.tasks[i].metadata['requires']),
+                after=list(definitions.tasks[i].metadata['after']),
                 effective_before=old_edges[i], effective_after=new_edges[i],
                 group_gates_before=[g for g in old_gates if i in old_gates[g]['group_members']],
                 group_gates_after=[g for g in new_gates if i in new_gates[g]['group_members']])

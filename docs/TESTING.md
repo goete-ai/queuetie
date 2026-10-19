@@ -1,5 +1,19 @@
 # Testing and verification
 
+## Combined catalogue proposal checks (28.03)
+
+`python3 -B scripts/test.py --pattern test_bulk_preview.py` checks the
+[heterogeneous preview](BULK-PREVIEWS.md) against actual native graph/delivery
+results: mixed creates/edits/memberships, captured alias rebinding, forward refs,
+final-only validity, exact obligations/consent, completed claims, units, ownership,
+model policy, read-only/custom-path/CRLF/pending behavior and strict limits. The
+1000-create/10,000-reference case counts capture, reservation scan, parsing and
+rendering rather than asserting host-dependent timings. Affected native allocation,
+batch, transfer graph/composition, milestone and API tests retain regression
+ownership. Reuse their results while relevant inputs remain unchanged. This task
+does not own the 28.04 publisher or 28.05 source/installed workflow qualification;
+no full suite, packaging or platform matrix is required for each proposal edit.
+
 ## Supported query and individual-operation API (28.02)
 
 `python3 -B scripts/test.py --pattern test_python_api.py` checks the

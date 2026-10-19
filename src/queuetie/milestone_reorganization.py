@@ -197,7 +197,7 @@ def review(before, after, delivery, leaving):
     removed_members = {(m.gate, i) for m in before.milestones.values()
                        for i in set(m.items) - set(after.milestones[after.milestone_gates[m.gate]].items)}
     removed_members.update((g, i) for g in delivery['convert_gates']
-                           for i, kinds in before.edges[g].items() if 'group implementation' in kinds
+                           for i, kinds in before.edges.get(g, {}).items() if 'group implementation' in kinds
                            and i not in after.milestones[after.milestone_gates[g]].items)
     # Conversion can remove direct numeric-group obligations while the same task
     # remains reachable elsewhere; account for that explicit ownership decision.
@@ -248,7 +248,7 @@ def review(before, after, delivery, leaving):
                 if 'final group gate' in kinds and 'final group gate' not in after.edges[g].get(i, ()) and
                 set(after.edges[g].get(i, ())).intersection({'requires', 'after'})]
     membership = {i: dict(before=sorted(before.milestone_membership.get(i, [])), after=sorted(after.milestone_membership.get(i, [])))
-                  for i in before.tasks if set(before.milestone_membership.get(i, [])) != set(after.milestone_membership.get(i, []))}
+                  for i in after.tasks if set(before.milestone_membership.get(i, [])) != set(after.milestone_membership.get(i, []))}
     return dict(version=1, milestones=dict(before=declarations(before), after=declarations(after)),
                 gate_prerequisites={g: {side: {kind: list(t.tasks[g].metadata[kind]) for kind in ('requires', 'after')}
                                         for side, t in (('before', before), ('after', after))} for g in gates},
@@ -259,7 +259,7 @@ def review(before, after, delivery, leaving):
                 acceptance_closure={g: dict(before=sorted(old[g]), after=sorted(new[g]),
                     gates_before=sorted(i for i in old[g] if before.tasks[i].gate),
                     gates_after=sorted(i for i in new[g] if after.tasks[i].gate)) for g in gates},
-                sequence_order={n: dict(before=list(s.items), after=list(after.sequences[n].items))
+                sequence_order={n: dict(before=list(s.items), after=list(after.sequences[n].items) if n in after.sequences else None)
                                 for n, s in before.sequences.items()},
                 holds={i: dict(before=deepcopy(v), after=deepcopy(after.state['deferrals'].get(i)))
                        for i, v in before.state['deferrals'].items()})

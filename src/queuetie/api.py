@@ -130,6 +130,30 @@ class OperationResult(QueryResult):
             'operation', 'changed', 'already_applied', 'publication', 'recovery')}}
 
 
+@dataclass(frozen=True, slots=True, init=False)
+class BulkPreview(QueryResult):
+    """Detached final-graph review; it reserves no IDs, keys or approval."""
+    @property
+    def request_id(self): return self.data['request_id']
+    @property
+    def created_ids(self): return self.data['created_ids']
+    @property
+    def can_apply(self): return self.data['can_apply']
+    @property
+    def required_actions(self): return self.data['required_actions']
+    @property
+    def missing_actions(self): return self.data['missing_actions']
+    @property
+    def unexpected_actions(self): return self.data['unexpected_actions']
+    @property
+    def effects(self): return self.data['effects']
+
+    def to_dict(self):
+        return {**QueryResult.to_dict(self), **{key: getattr(self, key) for key in (
+            'request_id', 'created_ids', 'can_apply', 'required_actions', 'missing_actions',
+            'unexpected_actions', 'effects')}}
+
+
 def _revision(tracker):
     files = tracker._files
     require(files is not None, 'native result lacks a captured generation')
@@ -306,6 +330,22 @@ class Project:
                 raise ApiError('snapshot optional policy differs', code='conflict', reason='policy_mismatch')
         return self.capture()
 
+    def preview(self, request: dict, *, snapshot: Snapshot | None = None) -> BulkPreview:
+        try:
+            from .bulk_requests import admit
+            from .bulk import prepare
+            request = admit(request)
+            if snapshot is None:
+                snapshot = self.capture()
+            if type(snapshot) is not Snapshot or snapshot.root != self.root:
+                raise ApiError('snapshot belongs to a different root', code='conflict', reason='root_mismatch')
+            if snapshot._tracker.include_optional != self.include_optional:
+                raise ApiError('snapshot optional policy differs', code='conflict', reason='policy_mismatch')
+            _, data = prepare(snapshot._tracker, request)
+            return BulkPreview(self.root, data['revision'], data)
+        except (TaskError, OSError, KeyboardInterrupt) as error:
+            raise _error(error) from error
+
     def command(self, name: str, arguments: dict | None = None, *,
                 expected_revision: str | None = None, dry_run: bool = False) -> OperationResult:
         before = None
@@ -391,4 +431,4 @@ class Project:
             raise _error(error, publication=publication) from error
 
 
-__all__ = ['API_VERSION', 'Project', 'Snapshot', 'QueryResult', 'OperationResult', 'ApiError']
+__all__ = ['API_VERSION', 'Project', 'Snapshot', 'QueryResult', 'OperationResult', 'BulkPreview', 'ApiError']

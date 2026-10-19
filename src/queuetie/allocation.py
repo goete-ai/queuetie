@@ -20,6 +20,35 @@ def _increment(value: str) -> str:
     return '1' + ''.join(digits)
 
 
+def reserved_ids(tracker):
+    """Capture native live/retired/anchor reservations once for one generation."""
+    reserved = set(tracker.tasks) | set(tracker.state.get('removed', {}))
+    anchors = re.findall(r'<a id="todo-((?:g)?[0-9]{2}-[0-9]+(?:-[0-9]+)*)"></a>',
+                         structure_text(tracker.catalogue_text))
+    reserved.update(a.replace('-', '.').replace('g', 'G', 1) for a in anchors)
+    return reserved
+
+
+class AllocationPool:
+    """Invocation-local native numeric reservations; never a durable ID lease."""
+    def __init__(self, reserved):
+        self.largest = {}
+        for ident in reserved:
+            self.reserve(ident)
+
+    def reserve(self, ident):
+        parts = ident.split('.')
+        for offset in range(1, len(parts)):
+            prefix, number = '.'.join(parts[:offset]), _decimal(parts[offset])
+            old = self.largest.get(prefix, '0')
+            self.largest[prefix] = max((old, number), key=lambda n: (len(n), n))
+
+    def allocate(self, prefix):
+        ident = prefix + '.' + _increment(self.largest.get(prefix, '0')).zfill(2)
+        self.reserve(ident)
+        return ident
+
+
 def allocate_id(tracker, *, group=None, parent=None) -> str:
     """Allocate above the largest reserved child, never fill numeric holes.
 
@@ -37,11 +66,4 @@ def allocate_id(tracker, *, group=None, parent=None) -> str:
         prefix = parent
     else:
         prefix = tracker.config.defaults['group'] if group is None else group
-    reserved = set(tracker.tasks) | set(tracker.state.get('removed', {}))
-    anchors = re.findall(r'<a id="todo-((?:g)?[0-9]{2}-[0-9]+(?:-[0-9]+)*)"></a>',
-                         structure_text(tracker.catalogue_text))
-    reserved.update(a.replace('-', '.').replace('g', 'G', 1) for a in anchors)
-    numbers = [_decimal(ident[len(prefix) + 1:].split('.')[0])
-               for ident in reserved if ident.startswith(prefix + '.')]
-    largest = max(numbers, key=lambda n: (len(n), n), default='0')
-    return prefix + '.' + _increment(largest).zfill(2)
+    return AllocationPool(reserved_ids(tracker)).allocate(prefix)

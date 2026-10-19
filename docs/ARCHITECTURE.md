@@ -124,7 +124,10 @@ individual operations with detached typed results and native model policy.
 An internal context-local concrete revision guard rechecks reviewed inputs after
 the existing writer acquires its lock; ordinary native callers have no guard.
 Snapshot comparison shares the native semantic implementation over captured text.
-Heterogeneous proposal/publication and broader qualification remain 28.03–28.05.
+[Heterogeneous previews](BULK-PREVIEWS.md) stage task/sequence fields once, reuse
+the native numeric reservation pool, delivery staging/obligation review and
+transfer graph/correction engine, then parse/render one final generation.
+Bulk publication and broader qualification remain 28.04/28.05.
 
 The CLI has no separate compatibility dispatcher. Its parser defines only the
 current verbs and options. Unknown inputs receive ordinary argument errors,

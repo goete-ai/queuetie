@@ -2834,7 +2834,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-28-03"></a>
 
-- [ ] **28.03 — Validate heterogeneous bulk catalogue and delivery proposals**
+- [x] **28.03 — Validate heterogeneous bulk catalogue and delivery proposals**
 
 <!-- task: {"requires": ["31.07"], "after": [], "priority": 120, "unit": null, "labels": ["python-api"]} -->
 

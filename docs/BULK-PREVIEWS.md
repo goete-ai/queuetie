@@ -1,0 +1,128 @@
+# Heterogeneous catalogue previews — 28.03
+
+`Project.preview(request, snapshot=None)` returns a frozen `BulkPreview` from the
+[supported Python API](PYTHON-API.md). It prepares one final catalogue from
+different task values, planned creations, ordinary sequence changes and the
+[native delivery proposal](MILESTONE-REORGANIZATION.md). It captures once, or uses
+the supplied Snapshot after checking root and optional policy. It writes nothing,
+reserves no candidate IDs or request/event keys, and never completes work.
+
+This increment supplies validation and review. `Project.apply`, native bulk
+receipts, publication and recovery are 28.04 work; the presence of `can_apply`
+does not imply that publisher is implemented. The
+[version-1 contract](PYTHON-API-CONTRACT.md) owns the complete request vocabulary
+and compatibility promises. Source/installed workflow qualification remains 28.05.
+
+## A complete read-only example
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from queuetie.api import Project
+
+with TemporaryDirectory() as folder:
+    project = Project(Path(folder).resolve() / "tasks")
+    project.command("initialize")
+    project.command("add_task", {"ident": "01.01", "title": "Existing"})
+    preview = project.preview({
+        "schema_version": 1,
+        "request_id": "review:parser",
+        "operations": [
+            {"kind": "create", "ref": "parser", "title": "Parse input",
+             "requires": ["task:$emitter:completion"]},
+            {"kind": "create", "ref": "emitter", "title": "Emit output"},
+            {"kind": "edit", "target": "01.01", "changes": {"priority": 7}},
+            {"kind": "sequence", "operation": "add", "id": "build",
+             "fields": {"title": "Build", "items": ["$emitter", "$parser"]}}
+        ]
+    })
+    assert preview.can_apply
+    assert preview.created_ids == {"parser": "01.02", "emitter": "01.03"}
+    assert project.capture().status("01.01").data["priority"] == 100
+```
+
+Use `preview.data["catalogue_diff"]`, `fields`, `dependencies`, `sequences`,
+`milestones`, `references` and `releases` to inspect the native before/after
+projection. `catalogue` contains the proposed Markdown and `files` names the
+configured outputs it would affect. `effects` explains dependency witnesses,
+selection, retained holds, completed prefixes, acceptance records and the old/new
+claim graphs. `delivery` includes exact obligation destinations, missing or
+invalid withdrawals, ownership, conversion and acceptance-closure review.
+Hypothetical correction effects are not durable lifecycle/planning events.
+
+`BulkPreview` has the QueryResult fields plus `request_id`, `created_ids`,
+`can_apply`, `required_actions`, `missing_actions`, `unexpected_actions` and
+`effects`; these also appear in `to_dict()`. All nested values are detached on
+access. The opaque 64-character revision binds canonical root, API/policy,
+captured files/path/configuration/evidence, Git/day, normalized intent, candidate
+allocation and final proposal. Explicit model validation additionally binds its
+native authority observations, excluding transient invocation IDs and timings.
+
+## Resolution and final validation
+
+Resolve existing aliases against the captured catalogue, even when another edit
+rebinds an alias in the same proposal. Newly declared aliases are usable only
+after publication; use unique local `$ref` names for creates. Substitute local
+references only in structured task positions, including forward task completion,
+parent, sequence and delivery references. Prose, labels and raw model specs remain
+literal. Each create owns its task's fields, including defaults. Two operations
+cannot write the same resolved field; disjoint edits can compose. Sequence edits
+and delivery transfers cannot both replace one container's items.
+
+Exclude every explicit ID before allocating automatic candidates, then allocate
+in create order using the native numeric reservation pool, including archived
+identities, descendant prefixes and retained anchors. As specified by the frozen
+bulk contract examples, automatic creates use the configured default group;
+parentage is an independent relationship and does not select child-number
+allocation. Use an explicit ID when a specific numeric hierarchy is wanted.
+Repeated previews reserve nothing. Another creation changes fresh allocation and
+its revision; an earlier Snapshot still produces its own captured proposal.
+
+Task fields use native title/prose/metadata validation. The combined final graph
+uses the existing typed resolver and transfer graph/correction engine, including
+whole units, unique ownership, scope/gates, sequence prefixes, optional policy,
+current selection and retained acceptance. Valid edge reversals, ownership swaps,
+unit edits or sequence changes do not need valid intermediate catalogues. A
+single invalid row rejects the proposal as a structured ApiError; no successful
+subset is reported. Input errors include operation/target or native graph
+witnesses where applicable.
+
+Only one `delivery` operation may compose the native exact `acknowledge_gates`,
+`reopen`, `clear_selection` and `cancel_deferrals` sets and reasoned withdrawal to
+unplanned/rejected. Missing, extra or invalid consent yields `can_apply=False`
+with exact diagnostics. Consent is never synthesized. Ordinary native edits may
+change pending implicit gate scope but cannot authorize a completion correction,
+selection clearing or hold cancellation. Without a delivery companion, explicitly
+reopen/reconcile such work first. Gate acknowledgement is not acceptance.
+Completion and unrelated planning/lifecycle operations remain separate commands.
+
+## Bounds, model policy and verification
+
+Input is an exact built-in JSON-shaped dictionary, detached before project work;
+no conversion hooks, paths, callbacks, streams or editors are admitted. The budget
+is 1,048,576 canonical UTF-8 JSON bytes, depth 32, 1–1000 operation/mutation rows
+(including nested milestone/gate edits and withdrawal targets), and 10,000 task
+reference occurrences. Explicit model specs retain their native 16,384 decoded
+UTF-8 byte limit. Cycles, custom objects, nonfinite values, lone surrogates,
+boolean priorities and unknown intent are refused. When decoding JSON yourself,
+use strict duplicate-key rejection; a dictionary cannot retain duplicate keys.
+
+Only explicit nonnull pairs use native `auto|required|skip` authoring validation,
+after the complete structural graph has passed, and outside reader/writer locks.
+Equal submitted pairs share one invocation's work; identical resubmissions still
+validate. Skip and model-free/clear operations remain provider-free. Detached
+reports describe validation, not model/task execution or stored approval. Native
+configuration/trust/artifact checks run again before returning a validated preview;
+changed authority is a `validation_changed` conflict. A later writer must validate
+afresh and recheck reviewed inputs, rather than treating this preview as consent.
+
+`test_bulk_preview.py` consumes relevant frozen request/reference cases against
+actual native domain validation and covers mixed previews, aliases, final-only
+validity, exact reconciliation, retained completion evidence, model policy,
+custom paths/CRLF, read-only/no-op/pending behavior, and request bounds. At the
+1000-create/10,000-reference boundary it counts one capture, two task parses
+(source and final), one reservation scan and one rendering pass. Shared allocation,
+batch authoring and transfer/milestone regression modules retain their ownership.
+Follow [the testing scope policy](TESTING.md#choose-the-verification-scope).
+Focused results establish no full-suite, installed-package, platform or release
+acceptance. No new packaging check is required by this validation-only increment.

@@ -4444,3 +4444,64 @@ these results do not establish broader acceptance. No task-scoped failures or
 external blockers remain. Unrelated work is preserved; no other task is completed.
 <!-- /task-completion: 28.02 cycle=c5b500c8cb944f05bfa101b3de208126 a240e8bd23575b4b8d4efca3630542b7a108723b47447e75b851fe0334be2714 -->
 
+<a id="todo-28-03"></a>
+## 28.03 — Validate heterogeneous bulk catalogue and delivery proposals
+
+### Completion recorded 2026-10-19T06:36:18+00:00
+
+Canonical task: [28.03](TASKS.md#todo-28-03). Recorded at HEAD `ce5db839eda640f22abd955055b99814d9b3a90b`.
+
+<!-- task-completion: 28.03 cycle=7c65db82a48d4c21be7ea457384371c1 ece0355dd475cdeb5c0b6f3f651ae23f9221181cb3b6bd1b4617bebe3e3fefab -->
+Implemented supported Project.preview and detached frozen BulkPreview for one
+combined catalogue: bounded planned creations, different task fields, ordinary
+sequences and one native delivery proposal. Captured aliases/provisional refs,
+explicit-before-auto allocation, duplicate-field checks, final graph/ownership/
+unit/gate/prefix/acceptance validation, exact reconciliation, per-item/diff/
+dependency/obligation/selection/hold/release effects and opaque revisions all reuse
+native machinery. Preview reserves and publishes nothing. Model policy remains
+explicit and unlocked. Shared native reservation/edit-span helpers preserve
+ordinary operations; bulk publication/retry/recovery remains 28.04 work. Added
+documentation and focused domain/bounds/read-only tests. API_VERSION stays 1 and
+package version stays 0.21.0 during staged delivery.
+
+Full native requirements and docs/TESTING.md acceptance were reviewed. Exact
+checks and results on macOS 26.6.2 arm64, CPython 3.14.5:
+
+- `python3 -B verification/task-28.03/run-focused.py > verification/task-28.03/focused-final.log 2>&1`: exit 1, 183 cases executed, 182 passed and one bulk CRLF staging error, zero skips, 86.929s, maintained inputs unchanged during execution. All 165 non-bulk cases passed: test_allocation 14, test_batch_edits 29, test_sequence_transfer_graph 43, test_sequence_transfer_composition 45, test_milestone_reorganization 19, test_python_api 14 and maintained local documentation links 1. The aggregate retains its failed status.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_bulk_preview.BulkPreviewTests.test_custom_paths_crlf_source_spans_and_true_noops_are_read_only`: exit 0, 1 passed, 0.566s after correcting staged prose to native source line endings.
+- `python3 -B scripts/test.py --pattern test_bulk_preview.py --json-report verification/task-28.03/bulk-final.json`: exit 0, 19 passed, zero failures/errors/skips, 10.592s on final bulk code, including legacy explicit planned defaults.
+- `./queuetie check --generated --strict-evidence --json`: exit 0, no warnings before completion; 190 tasks/work units, 32 sequences, 183 managed journal records. Reused after later bulk-only corrections because native check inputs/path were unchanged.
+- `git diff --check`: exit 0; new-file whitespace checks passed.
+- `python3 -B verification/task-28.03/audit.py > verification/task-28.03/structural-final.log 2>&1`: exit 0; 17 intended files, eight Python files parsed with Python 3.11 grammar, 216 local links, all 273 test modules classified, UTF-8/newline/whitespace/example syntax and source/evidence binding passed; no behavioral tests executed by the audit.
+
+Current evidence covers 184 distinct passing cases: final bulk 19 plus retained
+non-bulk 165. Only bulk.py and its tests changed after the stable combined run;
+all changed behavior was rerun in the final bulk module, while unaffected native/
+individual API/link outcomes were reused. Current file and result hashes match
+verification/task-28.03/inputs.json and acceptance.json. No behavioral tests were
+rerun for status or completion bookkeeping.
+
+Actual native cases cover mixed creation/edit/membership, captured alias rebinding,
+forward refs/parents, final-only edge reversal, cycles, ownership swaps, whole
+units/new gates, exact native obligations/withdrawal/consent, preserved completion
+evidence and active-work/release effects. The 1000-create/10,000-reference boundary
+passes with one capture, two task parses, one reservation scan and one render;
+one extra reference is rejected before graph analysis. Exact UTF-8 byte, depth,
+operation/nested mutation and hostile-data limits, real model auto/required/skip,
+CRLF/custom paths/no-op/missing-lock/pending recovery and the documented example
+are covered. Development reason/new-gate/CRLF assertion failures were corrected
+and passed affected checks; original failed reports remain explicit in
+verification/task-28.03/README.md.
+
+All 881 maintained baseline files outside intended edits retain bytes/mode/size;
+untracked AGENTS.md is separately verified. Unrelated docs/BACKLOG.md and native
+pre-existing selection changes are preserved. No other task is completed.
+No unresolved task-scoped failure or external blocker remains. Historical broad
+baseline failures (92 failures/792 errors, incomplete survey in docs/TESTING-PLAN.md)
+remain separately recorded and unresolved by this focused work. Full suite/
+baseline, packaging/installed-package, platform/minimum-interpreter matrices and
+release-artifact acceptance were omitted; no build check needed requirements-dev.txt.
+Python 3.11 syntax checks do not establish execution there. Focused results do
+not establish full-suite or release acceptance.
+<!-- /task-completion: 28.03 cycle=7c65db82a48d4c21be7ea457384371c1 ece0355dd475cdeb5c0b6f3f651ae23f9221181cb3b6bd1b4617bebe3e3fefab -->
+

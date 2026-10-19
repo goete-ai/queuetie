@@ -97,6 +97,7 @@ raw tracking remains independent of provider execution. Start with the
 | Connect delivery boundaries | [Typed entity prerequisites](docs/ENTITY-PREREQUISITES.md) |
 | Migrate delivery scopes and verify release workflows | [Source and installed milestone workflow](docs/MILESTONE-WORKFLOWS.md) |
 | Use Python queries and native operations | [Supported Python API](docs/PYTHON-API.md) |
+| Review heterogeneous catalogue changes | [Read-only combined proposals](docs/BULK-PREVIEWS.md) |
 | Review the planned heterogeneous bulk API | [API and proposal contract](docs/PYTHON-API-CONTRACT.md) |
 | Develop or verify queuetie | [Contributor workflow](docs/BACKLOG.md), [testing](docs/TESTING.md), [releasing](docs/RELEASING.md) |
 | Trace capabilities to tests and evidence | [Product coverage](docs/PRODUCT.md), [model coverage](docs/MODEL-COVERAGE.md), [release matrix](docs/MODEL-RELEASE-MATRIX.md) |

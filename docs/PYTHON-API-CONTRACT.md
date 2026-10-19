@@ -2,7 +2,9 @@
 
 Implementation update: [28.02's supported facade](PYTHON-API.md) now supplies
 explicit-root snapshots, typed results/errors and individual native commands.
-The heterogeneous proposal and publication portions remain 28.03/28.04 work.
+[28.03's heterogeneous previews](BULK-PREVIEWS.md) now stage and validate combined
+catalogues with native delivery impact and exact consent. Publication remains
+28.04 work.
 The design and original task ownership below remain the version-1 contract.
 
 This is the version-1 design contract for `queuetie.api`, to be implemented by
