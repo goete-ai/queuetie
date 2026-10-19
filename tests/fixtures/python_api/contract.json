@@ -1,0 +1,135 @@
+{
+  "fixture_schema": 1,
+  "owner_task": "28.01",
+  "api_version": 1,
+  "status": "test-only future facade and bulk protocol; no production API or writer",
+  "limits": {
+    "bytes": 1048576,
+    "depth": 32,
+    "operations": 1000,
+    "references": 10000,
+    "model_spec_bytes": 16384,
+    "request_id_characters": 128
+  },
+  "operation_kinds": [
+    "create",
+    "edit",
+    "sequence",
+    "delivery"
+  ],
+  "actions": [
+    "acknowledge_gates",
+    "reopen",
+    "clear_selection",
+    "cancel_deferrals"
+  ],
+  "individual_commands": [
+    "initialize",
+    "add_task",
+    "edit_task",
+    "done_task",
+    "change_sequence",
+    "change_milestone",
+    "change_release",
+    "change_prerequisites",
+    "move_tasks",
+    "disposition_tasks",
+    "remove_tasks",
+    "reopen_task",
+    "restore_task",
+    "note_task",
+    "select",
+    "defer",
+    "undefer",
+    "sync"
+  ],
+  "errors": {
+    "invalid_request": "invalid_arguments",
+    "unsupported_operation": "invalid_arguments",
+    "unsupported_field": "invalid_arguments",
+    "unsupported_combination": "invalid_arguments",
+    "duplicate_field": "invalid_arguments",
+    "duplicate_ref": "invalid_arguments",
+    "invalid_policy": "invalid_arguments",
+    "limit_exceeded": "invalid_arguments",
+    "unknown_identity": "unknown_identity",
+    "unresolved_reference": "unknown_identity",
+    "dependency_cycle": "invalid_data",
+    "invalid_model": "invalid_data",
+    "stale_revision": "conflict",
+    "root_mismatch": "conflict",
+    "policy_mismatch": "conflict",
+    "stale_retry": "conflict",
+    "request_id_conflict": "conflict",
+    "reconciliation_required": "conflict",
+    "validation_changed": "conflict",
+    "recovery_pending": "recovery_pending",
+    "model_validation_failed": "model_validation_failed"
+  },
+  "entrypoints": {
+    "tracker": [
+      "Tracker"
+    ],
+    "operations": [
+      "initialize",
+      "add_task",
+      "edit_task",
+      "done_task",
+      "change_state"
+    ],
+    "sequence_ops": [
+      "change_sequence"
+    ],
+    "milestone_ops": [
+      "change_milestone"
+    ],
+    "release_ops": [
+      "change_release"
+    ],
+    "prerequisite_ops": [
+      "change_prerequisites"
+    ],
+    "references": [
+      "inspect"
+    ],
+    "milestone_reorganization": [
+      "reorganize_milestones"
+    ],
+    "moves": [
+      "move_tasks"
+    ],
+    "commitments": [
+      "disposition_tasks"
+    ],
+    "removal": [
+      "remove_tasks"
+    ],
+    "lifecycle": [
+      "reopen_task",
+      "restore_task"
+    ],
+    "notes": [
+      "note_task"
+    ],
+    "validation": [
+      "check_project"
+    ],
+    "comparison": [
+      "compare_catalogues"
+    ],
+    "model_validation": [
+      "ModelAuthoringValidation"
+    ]
+  },
+  "test_only_domain_facts": [
+    "allocations",
+    "entities",
+    "graph_valid",
+    "required_actions",
+    "changed",
+    "postconditions_current",
+    "model_status",
+    "model_reason",
+    "validation_current"
+  ]
+}

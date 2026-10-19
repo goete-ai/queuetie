@@ -4358,3 +4358,30 @@ The gate's initial local audit omitted dynamically generated cases when counting
 No new behavioral tests were needed: only documentation changed and existing source/installed and focused integration evidence satisfies the explicit gate scope. No full suite, baseline, new packaging/build, wrapper/platform/minimum-Python matrix or exact release archive audit was run. These results do not establish broader release or unexecuted-platform acceptance. Historical failures in docs/TESTING-PLAN.md, including the old 92-failure/792-error survey and path/stale-artifact findings, remain separately recorded; broader acceptance including unresolved failures remains unaccepted. Only G31.1 is accepted: other gates, Group 28's general API and unplanned Group 32 work are unaffected. Committing remains for the next hook.
 <!-- /task-completion: G31.1 cycle=c1461c3aaaa049bea2e52efdfe6ac6f0 14921208d05093d29c9a7707213ffd24a35c6031aa7374dce1a06831128773fc -->
 
+<a id="todo-28-01"></a>
+## 28.01 — Define the supported Python API and bulk proposal contract
+
+### Completion recorded 2026-10-19T05:40:36+00:00
+
+Canonical task: [28.01](TASKS.md#todo-28-01). Recorded at HEAD `437c9745a41d67d5194bd10869697653711f7a8d`.
+
+<!-- task-completion: 28.01 cycle=28cb386303eb432ba0c503d968ba56b9 dbf09f761328e412d0591dca87f595ba985628ed8785b8e5aebc84fa5ff9c310 -->
+Defined the version-1 supported Python API and heterogeneous bulk proposal contract in docs/PYTHON-API-CONTRACT.md. Inventoried delivered query/mutation entrypoints and specified explicit roots, detached typed results, structured errors and compatibility. Defined planned creation, per-item edits, ordinary sequence changes and one native delivery proposal, including provisional references, final-graph validation, exact reconciliation consent, bounded work, revision/allocation binding, retained retry/recovery and native model-validation authority. Arbitrary completion and unrelated lifecycle operations remain separate commands; no second planner was added.
+
+Added the frozen vocabulary and 53 protocol cases, a pure test-only witness and 12 invariant checks; classified the new module as routine. Added documentation navigation and changelog. The witness consumes supplied domain facts and performs no graph planning, provider work or publication. This task qualifies the design; facade/writer implementation and source/installed qualification remain 28.02–28.05/G28.1. Runtime version remains 0.21.0.
+
+Acceptance review covered representative mixed proposals, conflicting generations, unsupported combinations, exact delivery consent and fresh requests versus proven retries against the delivered authoring, move, planning, milestone, typed-reference and model-publication contracts.
+
+Exact checks and results (macOS 26.6.2 arm64, CPython 3.14.5):
+
+- `python3 -B scripts/test.py --pattern test_python_api_contract.py --json-report verification/task-28.01/contract-development.json`: 64 passes and one error among 65 checks; exit 1, 0.230s unittest / 0.249109s report. All 53 frozen cases passed. The sole error was the budget test's positive fixture counting 10,000 prerequisites in addition to the edited target.
+- Corrected that fixture to target + 9999 prerequisites, retaining the over-limit refusal. `PYTHONPATH=tests python3 -B -m unittest test_python_api_contract.PythonApiContractInvariants.test_operation_reference_and_nested_mutation_budgets`: PASS, one check in 0.087s, exit 0. Reuse the other 64 passes: only this test method changed; the oracle, corpus and other tested inputs stayed unchanged. Exactly 65 distinct contract checks are qualified through composed evidence, not a second fresh 65-case run. The original failed run remains recorded.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve`: PASS, one structural link check in 0.228s, exit 0.
+- `./queuetie check --generated --strict-evidence --json`: PASS before completion, exit 0; 190 tasks/units, 32 sequences, zero cycles, 181 managed journal records, no warnings.
+- `python3 -B verification/task-28.01/audit.py`: PASS, exit 0; 11 intended files, two Python ASTs, three JSON files, UTF-8/newlines/whitespace/fences and the guide's JSON example; all 269 test modules classified exactly once. All 882 pre-existing inputs outside the intended changes preserve bytes, mode and size, including tracker files before completion and unrelated docs/BACKLOG.md and AGENTS.md. The audit enumerates identities only and executes no tests.
+- `git diff --check`: PASS. `git diff --no-index --check /dev/null FILE` for all five new files: no whitespace diagnostics; exit 1 denotes the new-file difference.
+- Completion-time input and receipt hash verification: PASS; accepted evidence remains current. No tests rerun for completion. Exact scope accounting, hashes, logs and review are in verification/task-28.01/README.md, acceptance.json, structural.json and inputs.json.
+
+No unresolved acceptance-scope failure or external blocker remains. No runtime regression suite was needed because no executable product behavior changed; the explicit design checks above did run. Omitted: full suite/baseline, package/build, installed workflow, wrapper/platform/minimum-Python matrix and release-artifact qualification. No build check needed requirements-dev.txt. These results establish contract acceptance, not implemented API, full-suite or release acceptance. Historical unrelated failures in docs/TESTING-PLAN.md, including the old 92-failure/792-error survey and path/stale-artifact findings, remain separately recorded; broader acceptance containing unresolved failures remains unaccepted. Completion is limited to 28.01; committing remains for the next hook.
+<!-- /task-completion: 28.01 cycle=28cb386303eb432ba0c503d968ba56b9 dbf09f761328e412d0591dca87f595ba985628ed8785b8e5aebc84fa5ff9c310 -->
+

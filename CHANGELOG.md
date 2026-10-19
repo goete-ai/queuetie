@@ -1,5 +1,16 @@
 # Changelog
 
+## Task 28.01 — Supported Python API and bulk proposal contract
+
+* Inventory delivered Python entrypoints and define the planned explicit-root
+  facade, detached typed results, structured errors and compatibility policy.
+* Specify heterogeneous planned creation, field edits, ordered sequence changes
+  and native delivery proposals with bounded final-graph validation, provisional
+  references, exact reconciliation consent and preserved model authority.
+* Add executable protocol witnesses for fresh requests, retained retries,
+  recovery and client-visible failures. Runtime implementation and release
+  qualification remain with subsequent Group 28 tasks; the version is unchanged.
+
 ## Gate G31.1 — Milestone delivery acceptance review
 
 * Map all seven required members to current native completion evidence and

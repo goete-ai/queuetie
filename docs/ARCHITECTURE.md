@@ -118,6 +118,11 @@ Plymux or Projector project.
 
 ## Canonical implementation entrypoints
 
+The [28.01 supported API contract](PYTHON-API-CONTRACT.md) inventories these
+delivered owners and defines the planned explicit-root facade and heterogeneous
+proposal boundary. Its executable protocol witnesses qualify the design;
+28.02–28.05 retain implementation and source/installed qualification.
+
 The CLI has no separate compatibility dispatcher. Its parser defines only the
 current verbs and options. Unknown inputs receive ordinary argument errors,
 before project discovery or file access.

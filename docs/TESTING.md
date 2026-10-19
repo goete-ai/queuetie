@@ -1,5 +1,15 @@
 # Testing and verification
 
+## Supported API contract checks (28.01)
+
+`python3 -B scripts/test.py --pattern test_python_api_contract.py` runs the
+test-only protocol cases for the [planned Python facade](PYTHON-API-CONTRACT.md).
+They distinguish mixed catalogue intent, provisional references, final-domain
+decisions, exact delivery consent, model policy, stale review and retained retry
+identity. Domain facts stand for native engine outputs; these checks do not
+implement or qualify a working facade, heterogeneous writer or installation.
+28.02–28.05 must consume the relevant cases against their actual implementation.
+
 ## Milestone delivery gate review (G31.1)
 
 The [delivery acceptance review](DELIVERY-ACCEPTANCE.md) maps all seven members

@@ -76,6 +76,11 @@ explicit; support for older binaries reading new formats is outside scope. See
 
 ## Python API and bulk updates
 
+The [28.01 API contract](PYTHON-API-CONTRACT.md) now specifies the facade, bounded
+proposal vocabulary, provisional references, explicit consent and retry/recovery
+decisions with executable design cases. The facade and general bulk publisher
+remain later Group 28 implementation work.
+
 [Python entrypoints](ARCHITECTURE.md#canonical-implementation-entrypoints) already
 support queries and individual operations. [Batch editing](BATCHES.md) applies
 the same fields to explicit task sets; [moves](SEQUENCE-MOVE-CLI.md) and

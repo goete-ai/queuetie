@@ -1,0 +1,1865 @@
+{
+  "fixture_schema": 1,
+  "owner_task": "28.01",
+  "default_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "context": {
+    "root": "/project",
+    "captured_root": "/project",
+    "include_optional": false,
+    "captured_optional": false,
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tasks": [
+      "01.01",
+      "01.02",
+      "02.01",
+      "G42.1",
+      "G43.1",
+      "G44.1"
+    ],
+    "gate_groups": [
+      "G42"
+    ],
+    "aliases": {
+      "compiler": "01.01"
+    },
+    "allocations": {
+      "parser": "01.03",
+      "emitter": "01.04"
+    },
+    "entities": {
+      "sequence:build": {
+        "gate": "G42.1"
+      },
+      "sequence:ungated": {
+        "gate": null
+      },
+      "milestone:red": {
+        "gate": "G42.1"
+      },
+      "milestone:blue": {
+        "gate": "G43.1"
+      },
+      "release:v1": {
+        "gate": "G44.1"
+      }
+    },
+    "required_actions": {},
+    "graph_valid": true,
+    "changed": true,
+    "postconditions_current": true,
+    "pending": null,
+    "receipt": null,
+    "policy": "auto",
+    "model_status": "valid",
+    "model_reason": null,
+    "validation_current": true
+  },
+  "cases": [
+    {
+      "id": "mixed_forward_create_edit_sequence_delivery",
+      "category": "catalogue",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "create",
+            "ref": "parser",
+            "title": "Parse",
+            "requires": [
+              "task:$emitter:completion"
+            ]
+          },
+          {
+            "kind": "create",
+            "ref": "emitter",
+            "title": "Emit"
+          },
+          {
+            "kind": "edit",
+            "target": "compiler",
+            "changes": {
+              "priority": 7
+            }
+          },
+          {
+            "kind": "sequence",
+            "operation": "edit",
+            "id": "build",
+            "fields": {
+              "items": [
+                "$emitter",
+                "$parser",
+                "G42.1"
+              ]
+            }
+          },
+          {
+            "kind": "delivery",
+            "request": {
+              "targets": [],
+              "source": {},
+              "destination": null,
+              "position": null,
+              "reason": "Add independent work.",
+              "delivery": {
+                "milestones": {
+                  "red": {
+                    "items": [
+                      "01.01",
+                      "$parser",
+                      "$emitter"
+                    ]
+                  }
+                }
+              },
+              "actions": {
+                "acknowledge_gates": [
+                  "G42.1"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "facts": {
+        "required_actions": {
+          "acknowledge_gates": [
+            "G42.1"
+          ]
+        }
+      },
+      "expected": {
+        "route": "new",
+        "can_apply": true,
+        "created_ids": {
+          "parser": "01.03",
+          "emitter": "01.04"
+        }
+      }
+    },
+    {
+      "id": "different_per_item_fields",
+      "category": "catalogue",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "compiler",
+            "changes": {
+              "priority": 7
+            }
+          },
+          {
+            "kind": "edit",
+            "target": "01.02",
+            "changes": {
+              "title": "Independent work",
+              "requires": [
+                "milestone:red:acceptance"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "route": "new",
+        "can_apply": true
+      }
+    },
+    {
+      "id": "disjoint_fields_same_target",
+      "category": "catalogue",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "compiler",
+            "changes": {
+              "priority": 7
+            }
+          },
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "description": "Exact café 雪\n"
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "route": "new",
+        "can_apply": true
+      }
+    },
+    {
+      "id": "alias_duplicate_field",
+      "category": "catalogue",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "compiler",
+            "changes": {
+              "priority": 7
+            }
+          },
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 8
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "duplicate_field",
+        "code": "invalid_arguments"
+      }
+    },
+    {
+      "id": "create_explicit_id_and_local_parent",
+      "category": "references",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "create",
+            "ref": "parser",
+            "id": "01.03",
+            "title": "Parent"
+          },
+          {
+            "kind": "create",
+            "ref": "emitter",
+            "title": "Child",
+            "parent": "$parser"
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "route": "new",
+        "can_apply": true,
+        "created_ids": {
+          "parser": "01.03",
+          "emitter": "01.04"
+        }
+      }
+    },
+    {
+      "id": "duplicate_local_ref",
+      "category": "references",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "create",
+            "ref": "parser",
+            "title": "A"
+          },
+          {
+            "kind": "create",
+            "ref": "parser",
+            "title": "B"
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "duplicate_ref",
+        "code": "invalid_arguments"
+      }
+    },
+    {
+      "id": "unresolved_local_ref",
+      "category": "references",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "requires": [
+                "$missing"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "unresolved_reference",
+        "code": "unknown_identity"
+      }
+    },
+    {
+      "id": "new_alias_not_preexisting",
+      "category": "references",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "create",
+            "ref": "parser",
+            "title": "New",
+            "aliases": [
+              "brand-new"
+            ]
+          },
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "requires": [
+                "brand-new"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "unknown_identity",
+        "code": "unknown_identity"
+      }
+    },
+    {
+      "id": "unguarded_container_is_unknown",
+      "category": "references",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "requires": [
+                "red"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "unknown_identity",
+        "code": "unknown_identity"
+      }
+    },
+    {
+      "id": "ungated_implementation_allowed",
+      "category": "references",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "requires": [
+                "sequence:ungated:implementation"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "route": "new",
+        "can_apply": true
+      }
+    },
+    {
+      "id": "ungated_acceptance_refused",
+      "category": "references",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "requires": [
+                "sequence:ungated:acceptance"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "unknown_identity",
+        "code": "unknown_identity"
+      }
+    },
+    {
+      "id": "wrong_task_boundary",
+      "category": "references",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "requires": [
+                "task:01.02:acceptance"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "invalid_request",
+        "code": "invalid_arguments"
+      }
+    },
+    {
+      "id": "atomic_edge_reversal",
+      "category": "final_graph",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "requires": [
+                "01.02"
+              ]
+            }
+          },
+          {
+            "kind": "edit",
+            "target": "01.02",
+            "changes": {
+              "requires": []
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "route": "new",
+        "can_apply": true
+      }
+    },
+    {
+      "id": "combined_cycle_refused",
+      "category": "final_graph",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "requires": [
+                "01.02"
+              ]
+            }
+          },
+          {
+            "kind": "edit",
+            "target": "01.02",
+            "changes": {
+              "requires": [
+                "01.01"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {
+        "graph_valid": false
+      },
+      "expected": {
+        "error": "dependency_cycle",
+        "code": "invalid_data"
+      }
+    },
+    {
+      "id": "delivery_exact_reconciliation",
+      "category": "consent",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "delivery",
+            "request": {
+              "targets": [],
+              "source": {},
+              "destination": null,
+              "position": null,
+              "reason": "Review this delivery explicitly.",
+              "delivery": {
+                "gates": {
+                  "G42.1": {
+                    "requires": [
+                      "task:02.01:completion"
+                    ]
+                  }
+                }
+              },
+              "actions": {
+                "acknowledge_gates": [
+                  "G42.1"
+                ],
+                "reopen": [
+                  "G42.1"
+                ],
+                "clear_selection": [
+                  "G42.1"
+                ],
+                "cancel_deferrals": [
+                  "G42.1"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "facts": {
+        "required_actions": {
+          "acknowledge_gates": [
+            "G42.1"
+          ],
+          "reopen": [
+            "G42.1"
+          ],
+          "clear_selection": [
+            "G42.1"
+          ],
+          "cancel_deferrals": [
+            "G42.1"
+          ]
+        }
+      },
+      "expected": {
+        "route": "new",
+        "can_apply": true
+      }
+    },
+    {
+      "id": "missing_consent_preview",
+      "category": "consent",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "delivery",
+            "request": {
+              "targets": [],
+              "source": {},
+              "destination": null,
+              "position": null,
+              "reason": "Review this delivery explicitly.",
+              "delivery": {
+                "gates": {
+                  "G42.1": {
+                    "requires": [
+                      "task:02.01:completion"
+                    ]
+                  }
+                }
+              },
+              "actions": {}
+            }
+          }
+        ]
+      },
+      "facts": {
+        "required_actions": {
+          "acknowledge_gates": [
+            "G42.1"
+          ],
+          "reopen": [
+            "G42.1"
+          ]
+        }
+      },
+      "expected": {
+        "route": "new",
+        "can_apply": false
+      }
+    },
+    {
+      "id": "missing_consent_apply",
+      "category": "consent",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "delivery",
+            "request": {
+              "targets": [],
+              "source": {},
+              "destination": null,
+              "position": null,
+              "reason": "Review this delivery explicitly.",
+              "delivery": {
+                "gates": {
+                  "G42.1": {
+                    "requires": [
+                      "task:02.01:completion"
+                    ]
+                  }
+                }
+              },
+              "actions": {}
+            }
+          }
+        ]
+      },
+      "facts": {
+        "required_actions": {
+          "acknowledge_gates": [
+            "G42.1"
+          ],
+          "reopen": [
+            "G42.1"
+          ]
+        }
+      },
+      "expected": {
+        "error": "reconciliation_required",
+        "code": "conflict"
+      },
+      "dry_run": false
+    },
+    {
+      "id": "extra_consent_apply",
+      "category": "consent",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "delivery",
+            "request": {
+              "targets": [],
+              "source": {},
+              "destination": null,
+              "position": null,
+              "reason": "Review this delivery explicitly.",
+              "delivery": {
+                "gates": {
+                  "G42.1": {
+                    "requires": [
+                      "task:02.01:completion"
+                    ]
+                  }
+                }
+              },
+              "actions": {
+                "reopen": [
+                  "G43.1"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "reconciliation_required",
+        "code": "conflict"
+      },
+      "dry_run": false
+    },
+    {
+      "id": "ordinary_edit_cannot_reopen",
+      "category": "consent",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ]
+      },
+      "facts": {
+        "required_actions": {
+          "reopen": [
+            "01.01"
+          ]
+        }
+      },
+      "expected": {
+        "error": "reconciliation_required",
+        "code": "conflict"
+      },
+      "dry_run": false
+    },
+    {
+      "id": "explicit_native_withdrawal",
+      "category": "consent",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "delivery",
+            "request": {
+              "targets": [],
+              "source": {},
+              "destination": null,
+              "position": null,
+              "reason": "Review this delivery explicitly.",
+              "delivery": {
+                "milestones": {
+                  "red": {
+                    "items": [
+                      "01.02"
+                    ]
+                  }
+                },
+                "obligations": [
+                  {
+                    "gate": "G42.1",
+                    "prerequisite": "01.01",
+                    "withdrawal": {
+                      "reason": "Outside this delivery.",
+                      "commitment": true
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "acknowledge_gates": [
+                  "G42.1"
+                ],
+                "cancel_deferrals": [
+                  "01.01"
+                ]
+              },
+              "planning": {
+                "targets": [
+                  "01.01"
+                ],
+                "disposition": "unplanned",
+                "reason": "Withdraw explicitly."
+              }
+            }
+          }
+        ]
+      },
+      "facts": {
+        "required_actions": {
+          "acknowledge_gates": [
+            "G42.1"
+          ],
+          "cancel_deferrals": [
+            "01.01"
+          ]
+        }
+      },
+      "expected": {
+        "route": "new",
+        "can_apply": true
+      }
+    },
+    {
+      "id": "delivery_cannot_fresh_plan",
+      "category": "unsupported",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "delivery",
+            "request": {
+              "targets": [],
+              "source": {},
+              "destination": null,
+              "position": null,
+              "reason": "Review this delivery explicitly.",
+              "delivery": {
+                "milestones": {
+                  "red": {
+                    "items": [
+                      "01.02"
+                    ]
+                  }
+                },
+                "obligations": [
+                  {
+                    "gate": "G42.1",
+                    "prerequisite": "01.01",
+                    "withdrawal": {
+                      "reason": "Outside this delivery.",
+                      "commitment": true
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "acknowledge_gates": [
+                  "G42.1"
+                ],
+                "cancel_deferrals": [
+                  "01.01"
+                ]
+              },
+              "planning": {
+                "targets": [
+                  "01.01"
+                ],
+                "disposition": "planned",
+                "reason": "Withdraw explicitly."
+              }
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "unsupported_combination",
+        "code": "invalid_arguments"
+      }
+    },
+    {
+      "id": "completion_in_bulk",
+      "category": "unsupported",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "done",
+            "target": "01.01",
+            "message": "Do not invent acceptance"
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "unsupported_operation",
+        "code": "invalid_arguments"
+      }
+    },
+    {
+      "id": "retirement_in_bulk",
+      "category": "unsupported",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "remove_tasks",
+            "targets": [
+              "01.01"
+            ]
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "unsupported_operation",
+        "code": "invalid_arguments"
+      }
+    },
+    {
+      "id": "disposition_field_is_not_consent",
+      "category": "unsupported",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "disposition": "unplanned"
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "unsupported_field",
+        "code": "invalid_arguments"
+      }
+    },
+    {
+      "id": "unknown_request_field",
+      "category": "unsupported",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ],
+        "callbacks": []
+      },
+      "facts": {},
+      "expected": {
+        "error": "invalid_request",
+        "code": "invalid_arguments"
+      }
+    },
+    {
+      "id": "two_delivery_proposals",
+      "category": "unsupported",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "delivery",
+            "request": {
+              "targets": [],
+              "source": {},
+              "destination": null,
+              "position": null,
+              "reason": "Review this delivery explicitly.",
+              "delivery": {
+                "gates": {
+                  "G42.1": {
+                    "requires": [
+                      "task:02.01:completion"
+                    ]
+                  }
+                }
+              },
+              "actions": {}
+            }
+          },
+          {
+            "kind": "delivery",
+            "request": {
+              "targets": [],
+              "source": {},
+              "destination": null,
+              "position": null,
+              "reason": "Review this delivery explicitly.",
+              "delivery": {
+                "gates": {
+                  "G42.1": {
+                    "requires": [
+                      "task:02.01:completion"
+                    ]
+                  }
+                }
+              },
+              "actions": {}
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "unsupported_combination",
+        "code": "invalid_arguments"
+      }
+    },
+    {
+      "id": "edit_and_delivery_same_gate_field",
+      "category": "unsupported",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "G42.1",
+            "changes": {
+              "requires": []
+            }
+          },
+          {
+            "kind": "delivery",
+            "request": {
+              "targets": [],
+              "source": {},
+              "destination": null,
+              "position": null,
+              "reason": "Review this delivery explicitly.",
+              "delivery": {
+                "gates": {
+                  "G42.1": {
+                    "requires": [
+                      "task:02.01:completion"
+                    ]
+                  }
+                }
+              },
+              "actions": {}
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "duplicate_field",
+        "code": "invalid_arguments"
+      }
+    },
+    {
+      "id": "ordinary_sequence_overlaps_transfer",
+      "category": "unsupported",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "sequence",
+            "operation": "edit",
+            "id": "build",
+            "fields": {
+              "items": [
+                "01.02",
+                "01.01"
+              ]
+            }
+          },
+          {
+            "kind": "delivery",
+            "request": {
+              "targets": [
+                "01.01"
+              ],
+              "source": {
+                "01.01": {
+                  "sequence": "build",
+                  "position": 0
+                }
+              },
+              "destination": "build",
+              "position": 1,
+              "reason": "Review this delivery explicitly.",
+              "delivery": {
+                "gates": {
+                  "G42.1": {
+                    "requires": [
+                      "task:02.01:completion"
+                    ]
+                  }
+                }
+              },
+              "actions": {}
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "duplicate_field",
+        "code": "invalid_arguments"
+      }
+    },
+    {
+      "id": "same_sequence_transfer_one_operation",
+      "category": "catalogue",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "delivery",
+            "request": {
+              "targets": [
+                "01.01"
+              ],
+              "source": {
+                "01.01": {
+                  "sequence": "build",
+                  "position": 0
+                }
+              },
+              "destination": "build",
+              "position": 1,
+              "reason": "Review this delivery explicitly.",
+              "delivery": {
+                "gates": {
+                  "G42.1": {
+                    "requires": [
+                      "task:02.01:completion"
+                    ]
+                  }
+                }
+              },
+              "actions": {}
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "route": "new",
+        "can_apply": true
+      }
+    },
+    {
+      "id": "sequence_add_and_remove",
+      "category": "catalogue",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "sequence",
+            "operation": "add",
+            "id": "new-build",
+            "fields": {
+              "title": "Independent chain",
+              "items": [
+                "01.01"
+              ]
+            }
+          },
+          {
+            "kind": "sequence",
+            "operation": "remove",
+            "id": "build",
+            "fields": {}
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "route": "new",
+        "can_apply": true
+      }
+    },
+    {
+      "id": "boolean_priority_refused",
+      "category": "bounds",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": true
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "invalid_request",
+        "code": "invalid_arguments"
+      }
+    },
+    {
+      "id": "model_skip_no_provider",
+      "category": "models",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "model_override": {
+                "provider": "example",
+                "spec": "model@high"
+              }
+            }
+          }
+        ],
+        "model_validation": "skip"
+      },
+      "facts": {
+        "model_status": "invalid"
+      },
+      "expected": {
+        "route": "new",
+        "can_apply": true,
+        "provider_work": false
+      }
+    },
+    {
+      "id": "model_auto_missing_warns",
+      "category": "models",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "model_override": {
+                "provider": "example",
+                "spec": "model@high"
+              }
+            }
+          }
+        ],
+        "model_validation": "auto"
+      },
+      "facts": {
+        "model_status": "unvalidated",
+        "model_reason": "provider_missing"
+      },
+      "expected": {
+        "route": "new",
+        "can_apply": true,
+        "provider_work": true,
+        "warning": true
+      }
+    },
+    {
+      "id": "model_required_missing_refused",
+      "category": "models",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "model_override": {
+                "provider": "example",
+                "spec": "model@high"
+              }
+            }
+          }
+        ],
+        "model_validation": "required"
+      },
+      "facts": {
+        "model_status": "unvalidated",
+        "model_reason": "provider_missing"
+      },
+      "expected": {
+        "error": "model_validation_failed",
+        "code": "model_validation_failed"
+      }
+    },
+    {
+      "id": "model_auto_invalid_refused",
+      "category": "models",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "model_override": {
+                "provider": "example",
+                "spec": "model@high"
+              }
+            }
+          }
+        ],
+        "model_validation": "auto"
+      },
+      "facts": {
+        "model_status": "invalid"
+      },
+      "expected": {
+        "error": "model_validation_failed",
+        "code": "model_validation_failed"
+      }
+    },
+    {
+      "id": "model_auto_broken_not_absence",
+      "category": "models",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "model_override": {
+                "provider": "example",
+                "spec": "model@high"
+              }
+            }
+          }
+        ],
+        "model_validation": "auto"
+      },
+      "facts": {
+        "model_status": "plugin_error",
+        "model_reason": "provider_trust_error"
+      },
+      "expected": {
+        "error": "model_validation_failed",
+        "code": "model_validation_failed"
+      }
+    },
+    {
+      "id": "model_authority_changed",
+      "category": "models",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "model_override": {
+                "provider": "example",
+                "spec": "model@high"
+              }
+            }
+          }
+        ],
+        "model_validation": "required"
+      },
+      "facts": {
+        "validation_current": false
+      },
+      "expected": {
+        "error": "validation_changed",
+        "code": "conflict"
+      }
+    },
+    {
+      "id": "model_clear_has_no_provider",
+      "category": "models",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "model_override": null
+            }
+          }
+        ]
+      },
+      "facts": {
+        "model_status": "invalid"
+      },
+      "expected": {
+        "route": "new",
+        "can_apply": true,
+        "provider_work": false
+      }
+    },
+    {
+      "id": "model_free_edit_no_provider",
+      "category": "models",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ]
+      },
+      "facts": {
+        "model_status": "invalid"
+      },
+      "expected": {
+        "route": "new",
+        "can_apply": true,
+        "provider_work": false
+      }
+    },
+    {
+      "id": "policy_without_pair",
+      "category": "models",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ],
+        "model_validation": "skip"
+      },
+      "facts": {},
+      "expected": {
+        "error": "invalid_policy",
+        "code": "invalid_arguments"
+      }
+    },
+    {
+      "id": "unchanged_pair_still_validates",
+      "category": "models",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "model_override": {
+                "provider": "example",
+                "spec": "model@high"
+              }
+            }
+          }
+        ],
+        "model_validation": "required"
+      },
+      "facts": {
+        "changed": false,
+        "model_status": "invalid"
+      },
+      "expected": {
+        "error": "model_validation_failed",
+        "code": "model_validation_failed"
+      }
+    },
+    {
+      "id": "changed_generation",
+      "category": "freshness",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ]
+      },
+      "facts": {},
+      "expected": {
+        "error": "stale_revision",
+        "code": "conflict"
+      },
+      "expected_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "id": "different_root",
+      "category": "freshness",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ]
+      },
+      "facts": {
+        "root": "/another-project"
+      },
+      "expected": {
+        "error": "root_mismatch",
+        "code": "conflict"
+      }
+    },
+    {
+      "id": "different_optional_policy",
+      "category": "freshness",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ]
+      },
+      "facts": {
+        "include_optional": true
+      },
+      "expected": {
+        "error": "policy_mismatch",
+        "code": "conflict"
+      }
+    },
+    {
+      "id": "exact_retained_retry_with_old_revision",
+      "category": "retry",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ]
+      },
+      "facts": {
+        "receipt": {
+          "request_id": "bulk:base",
+          "request": {
+            "schema_version": 1,
+            "request_id": "bulk:base",
+            "operations": [
+              {
+                "kind": "edit",
+                "target": "01.01",
+                "changes": {
+                  "priority": 5
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "route": "retry",
+        "already_applied": true,
+        "provider_work": false
+      },
+      "expected_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "dry_run": false
+    },
+    {
+      "id": "same_values_without_receipt_is_noop",
+      "category": "retry",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ]
+      },
+      "facts": {
+        "changed": false
+      },
+      "expected": {
+        "route": "noop",
+        "already_applied": false
+      }
+    },
+    {
+      "id": "same_key_different_intent",
+      "category": "retry",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 6
+            }
+          }
+        ]
+      },
+      "facts": {
+        "receipt": {
+          "request_id": "bulk:base",
+          "request": {
+            "schema_version": 1,
+            "request_id": "bulk:base",
+            "operations": [
+              {
+                "kind": "edit",
+                "target": "01.01",
+                "changes": {
+                  "priority": 5
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "error": "request_id_conflict",
+        "code": "conflict"
+      }
+    },
+    {
+      "id": "stale_retained_postconditions",
+      "category": "retry",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ]
+      },
+      "facts": {
+        "receipt": {
+          "request_id": "bulk:base",
+          "request": {
+            "schema_version": 1,
+            "request_id": "bulk:base",
+            "operations": [
+              {
+                "kind": "edit",
+                "target": "01.01",
+                "changes": {
+                  "priority": 5
+                }
+              }
+            ]
+          }
+        },
+        "postconditions_current": false
+      },
+      "expected": {
+        "error": "stale_retry",
+        "code": "conflict"
+      }
+    },
+    {
+      "id": "new_key_is_fresh_request",
+      "category": "retry",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:fresh",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ]
+      },
+      "facts": {
+        "receipt": {
+          "request_id": "bulk:base",
+          "request": {
+            "schema_version": 1,
+            "request_id": "bulk:base",
+            "operations": [
+              {
+                "kind": "edit",
+                "target": "01.01",
+                "changes": {
+                  "priority": 5
+                }
+              }
+            ]
+          }
+        },
+        "changed": false
+      },
+      "expected": {
+        "route": "noop",
+        "already_applied": false
+      }
+    },
+    {
+      "id": "fresh_key_needs_current_revision",
+      "category": "retry",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:fresh",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ]
+      },
+      "facts": {
+        "receipt": {
+          "request_id": "bulk:base",
+          "request": {
+            "schema_version": 1,
+            "request_id": "bulk:base",
+            "operations": [
+              {
+                "kind": "edit",
+                "target": "01.01",
+                "changes": {
+                  "priority": 5
+                }
+              }
+            ]
+          }
+        },
+        "changed": false
+      },
+      "expected": {
+        "error": "stale_revision",
+        "code": "conflict"
+      },
+      "expected_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "id": "exact_pending_apply_recovers",
+      "category": "recovery",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ]
+      },
+      "facts": {
+        "receipt": {
+          "request_id": "bulk:base",
+          "request": {
+            "schema_version": 1,
+            "request_id": "bulk:base",
+            "operations": [
+              {
+                "kind": "edit",
+                "target": "01.01",
+                "changes": {
+                  "priority": 5
+                }
+              }
+            ]
+          }
+        },
+        "pending": "bulk:base"
+      },
+      "expected": {
+        "route": "recover",
+        "already_applied": false
+      },
+      "expected_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "dry_run": false
+    },
+    {
+      "id": "preview_cannot_finish_intent",
+      "category": "recovery",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ]
+      },
+      "facts": {
+        "receipt": {
+          "request_id": "bulk:base",
+          "request": {
+            "schema_version": 1,
+            "request_id": "bulk:base",
+            "operations": [
+              {
+                "kind": "edit",
+                "target": "01.01",
+                "changes": {
+                  "priority": 5
+                }
+              }
+            ]
+          }
+        },
+        "pending": "bulk:base"
+      },
+      "expected": {
+        "error": "recovery_pending",
+        "code": "recovery_pending"
+      }
+    },
+    {
+      "id": "unrelated_pending_intent",
+      "category": "recovery",
+      "request": {
+        "schema_version": 1,
+        "request_id": "bulk:base",
+        "operations": [
+          {
+            "kind": "edit",
+            "target": "01.01",
+            "changes": {
+              "priority": 5
+            }
+          }
+        ]
+      },
+      "facts": {
+        "pending": "other:operation"
+      },
+      "expected": {
+        "error": "recovery_pending",
+        "code": "recovery_pending"
+      }
+    }
+  ]
+}

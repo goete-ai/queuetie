@@ -18,6 +18,7 @@
     }
   },
   "modules": {
+    "test_python_api_contract": "routine",
     "test_milestone_workflow": "integration",
     "test_milestone_workflow_installation": "release",
     "test_entity_prerequisites": "routine",

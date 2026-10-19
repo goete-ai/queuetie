@@ -2790,7 +2790,7 @@ Separate unordered delivery ownership and explicit acceptance from numeric IDs a
 
 <a id="todo-28-01"></a>
 
-- [ ] **28.01 — Define the supported Python API and bulk proposal contract**
+- [x] **28.01 — Define the supported Python API and bulk proposal contract**
 
 <!-- task: {"requires": ["31.01"], "after": [], "priority": 120, "unit": null, "labels": ["python-api"], "aliases": ["python-api-contract"]} -->
 
