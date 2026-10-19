@@ -28,7 +28,7 @@ claim is inferred from qualifying this concrete setup.
 
 ```bash
 umask 022
-python3.13 -B scripts/verify_platform.py --bash /bin/bash --workers 8 --timeout 3600 \
+python3.13 -B scripts/verify_platform.py --bash /bin/bash --workers 4 --timeout 10800 \
   --expect-python 3.13 --expect-system Linux --expect-machine x86_64 \
   --output /tmp/qt-model-platform-linux-newer
 ```
@@ -76,6 +76,9 @@ provider validation is not a live model invocation or account-access claim.
 
 ## Preserve unavailable rows and scope
 
+The following observations describe the initial 23.03 campaign. Current actual
+executions are recorded in docs/PLATFORMS.md; they do not relabel older evidence.
+
 The initial 23.03 environment provides Linux x86-64, CPython 3.13.5 and system
 Bash. No Python 3.11 executable or macOS host is supplied. An ordinary local
 Python 3.11 provisioning attempt using the available `uv` installer failed at
@@ -91,9 +94,9 @@ Apple Silicon macOS/Python 3.13 rows require actual Darwin hosts with matching
 architectures and system `/bin/bash`, not Linux compatibility parsing or a shell
 proxy. Run the [manual workflow](../.github/workflows/release-verification.yml)
 on legitimately available infrastructure, or the local runner on those hosts,
-and retain its complete reports. System Bash 3.2 behavior remains unverified
-without that actual shell. These missing rows do not block independently usable
-23.03 implementation; they do not satisfy 07.01/G07.1 either.
+and retain its complete reports. For that initial campaign, system Bash 3.2
+behavior remained unverified without the actual shell. Those missing rows did not
+block independently usable 23.03 implementation or satisfy 07.01/G07.1.
 
 No configuration, test filter or task requirement is relaxed to make an
 unavailable row pass. The source/fixture checks performed here do not replace

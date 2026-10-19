@@ -129,7 +129,7 @@ def manifest(root, *, evidence=False):
 
 
 def copy_sources(root, destination):
-    """Copy only source inputs into a fresh disposable checkout, preserving modes."""
+    """Copy source bytes/modes into a fresh checkout with fresh timestamps."""
     import shutil
     root, destination = Path(root).resolve(), Path(destination)
     before = manifest(root)
@@ -138,6 +138,10 @@ def copy_sources(root, destination):
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(root / relative, target)
+        # Archive timestamps can date to 1980. In a managed temporary folder,
+        # old access/birth times let host cleanup remove even a new copy during
+        # qualification. Timestamps are not part of the source manifest.
+        os.utime(target, None)
     if before != manifest(root) or before != manifest(destination):
         raise ValueError('source changed while copying; rerun on a stable checkout')
     return before

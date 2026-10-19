@@ -18,7 +18,7 @@ from test_product import ProductCase
 
 class CommandTests(ProductCase):
     def test_exact_public_vocabulary_has_no_aliases_or_duplicate_parsers(self):
-        commands = {'init', 'add', 'remove', 'edit', 'done', 'status', 'plan',
+        commands = {'prerequisites', 'init', 'add', 'remove', 'edit', 'done', 'status', 'plan',
                     'select', 'defer', 'undefer', 'sync', 'check', 'compare', 'reopen', 'restore', 'note', 'next', 'providers', 'model', 'move', 'disposition'}
         parser = build_parser()
         action, = [a for a in parser._actions if isinstance(a, argparse._SubParsersAction)]

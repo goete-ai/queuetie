@@ -22,6 +22,7 @@ from queuetie.provider_resolution import ProviderResolver
 from queuetie.provider_trust import UserTrustStore, AuthorizedArtifact
 from queuetie import provider_worker
 from path_fixtures import installation_directory
+from model_cli_workflow_support import harness_timeout
 
 
 class CodexProviderIntegrationTests(unittest.TestCase):
@@ -55,7 +56,8 @@ class CodexProviderIntegrationTests(unittest.TestCase):
                    XDG_CONFIG_HOME=str(home/'config'), XDG_STATE_HOME=str(home/'state'),
                    PYTHONDONTWRITEBYTECODE='1', PIP_NO_INDEX='1')
         result = subprocess.run([sys.executable,'-B','-m','queuetie',*map(str,args),'--json'],
-                                cwd=self.root,env=env,capture_output=True,text=True,timeout=180)
+                                cwd=self.root,env=env,capture_output=True,text=True,
+                                timeout=harness_timeout(args, default=180))
         self.assertEqual(result.returncode,expected,result.stdout+result.stderr)
         self.assertEqual(result.stderr if expected==0 else result.stdout,'')
         return json.loads(result.stdout if expected==0 else result.stderr)

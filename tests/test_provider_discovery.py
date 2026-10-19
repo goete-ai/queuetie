@@ -287,6 +287,10 @@ class BundledProviderDiscoveryTests(unittest.TestCase):
 
     def test_directory_membership_change_during_scan_is_reported(self):
         self.candidate()
+        # Consecutive writes can share an inode timestamp tick. Give the real
+        # injected addition an observable generation change without sleeping.
+        stamp = self.root.stat()
+        os.utime(self.root, ns=(stamp.st_atime_ns, stamp.st_mtime_ns - 86_400 * 1_000_000_000))
         real = os.scandir
         def change(fd):
             self.candidate('late')

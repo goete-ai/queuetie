@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -463,6 +464,32 @@ class PlatformRunnerTests(unittest.TestCase):
 
 
 class SourceSelectionTests(unittest.TestCase):
+    def test_copy_refreshes_timestamps_including_empty_markers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'source'
+            marker = root / 'src/queuetie/py.typed'
+            marker.parent.mkdir(parents=True)
+            marker.write_bytes(b'')
+            marker.chmod(0o640)
+            wrapper = root / 'queuetie'
+            wrapper.write_bytes(b'wrapper\n')
+            wrapper.chmod(0o755)
+            # Old enough to distinguish a retained timestamp without making
+            # the fixture itself eligible for the host's three-day cleanup.
+            old = time.time_ns() - 86_400 * 1_000_000_000
+            for path in (marker, wrapper):
+                os.utime(path, ns=(old, old))
+            before = support.manifest(root)
+            target = Path(directory) / 'copy'
+            support.copy_sources(root, target)
+            for relative in ('src/queuetie/py.typed', 'queuetie'):
+                copied = (target / relative).stat()
+                self.assertGreater(copied.st_atime_ns, old)
+                self.assertGreater(copied.st_mtime_ns, old)
+                self.assertEqual((root / relative).stat().st_mtime_ns, old)
+            self.assertEqual(support.manifest(target), before)
+            self.assertEqual(support.manifest(root), before)
+
     def test_copy_preserves_modes_and_rejects_symlinks(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)/'source'; root.mkdir()

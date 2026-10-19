@@ -32,7 +32,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix.outputs.rows) }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 40
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v7
         with:
@@ -52,7 +52,22 @@ jobs:
           ROW_SYSTEM: ${{ matrix.system }}
           ROW_MACHINE: ${{ matrix.machine }}
         run: |
-          python -B scripts/verify_platform.py --bash /bin/bash \
+          umask 022
+          qt_row_dir="$(mktemp -d "$RUNNER_TEMP/queuetie-private.XXXXXX")"
+          mkdir -m 700 "$qt_row_dir/home" "$qt_row_dir/config" "$qt_row_dir/state" \
+            "$qt_row_dir/cache" "$qt_row_dir/data" "$qt_row_dir/tmp"
+          qt_locale=C.UTF-8
+          qt_library_path=
+          if [ "$ROW_SYSTEM" = Darwin ]; then qt_locale=en_US.UTF-8; fi
+          if [ "$ROW_SYSTEM" = Linux ]; then
+            qt_library_path="${pythonLocation:?setup-python must provide pythonLocation}/lib"
+          fi
+          env -i PATH="$PATH" LD_LIBRARY_PATH="$qt_library_path" \
+            LANG="$qt_locale" LC_ALL="$qt_locale" TZ=UTC \
+            HOME="$qt_row_dir/home" XDG_CONFIG_HOME="$qt_row_dir/config" \
+            XDG_STATE_HOME="$qt_row_dir/state" XDG_CACHE_HOME="$qt_row_dir/cache" \
+            XDG_DATA_HOME="$qt_row_dir/data" TMPDIR="$qt_row_dir/tmp" \
+            python -B scripts/verify_platform.py --bash /bin/bash --workers 4 --timeout 10800 \
             --expect-python "$ROW_PYTHON" --expect-system "$ROW_SYSTEM" \
             --expect-machine "$ROW_MACHINE" --output "$RUNNER_TEMP/queuetie-row"
       - name: Retain evidence even when a check fails

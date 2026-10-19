@@ -14,7 +14,15 @@ checks; there are no runtime package requirements.
 ```bash
 python3.11 -m venv /tmp/queuetie-python311
 /tmp/queuetie-python311/bin/python -m pip install -r requirements-dev.txt
-/tmp/queuetie-python311/bin/python -B scripts/verify_platform.py \
+qt_row_dir="$(mktemp -d)"
+mkdir -m 700 "$qt_row_dir/home" "$qt_row_dir/config" "$qt_row_dir/state" \
+  "$qt_row_dir/cache" "$qt_row_dir/data" "$qt_row_dir/tmp"
+env -i PATH="$PATH" LANG=en_US.UTF-8 \
+  HOME="$qt_row_dir/home" XDG_CONFIG_HOME="$qt_row_dir/config" \
+  XDG_STATE_HOME="$qt_row_dir/state" XDG_CACHE_HOME="$qt_row_dir/cache" \
+  XDG_DATA_HOME="$qt_row_dir/data" TMPDIR="$qt_row_dir/tmp" \
+  /tmp/queuetie-python311/bin/python -B scripts/verify_platform.py \
+  --workers 4 --timeout 10800 \
   --expect-python 3.11 --expect-system Darwin --expect-machine x86_64 \
   --bash /bin/bash --output /tmp/queuetie-macos-intel-row
 ```
@@ -25,6 +33,15 @@ checks the requested identity against the executing Python rather than trusting
 a report label. Supplying a nonexistent interpreter to a shell command cannot
 produce a report; retain its shell error as a setup failure, not a test result.
 
+Use an installed UTF-8 locale: the macOS example uses `en_US.UTF-8`; the Linux
+campaign uses `C.UTF-8`. The recipe creates fresh user-owned mode-0700 HOME,
+XDG and temporary directories outside the project for reproducible isolation.
+An inherited group-writable state ancestor is a setup error: provider trust correctly rejects it, even when
+the final trust store does not exist. Prepare private directories rather than
+changing permissions on the user's existing home or relaxing trust validation.
+The per-command environment above also excludes ambient credentials and startup
+overrides. Keep the private directory until its execution evidence is collected.
+
 The runner does not download interpreters, install packages, enable services,
 change task state, or create credentials. Its full-suite subprocess uses a fresh
 source copy in a path containing spaces. All `bash` lookups, including child
@@ -32,12 +49,33 @@ source copy in a path containing spaces. All `bash` lookups, including child
 PATH entry. `/bin/bash` exercises the system shell rather than accidentally
 substituting a newer shell installed elsewhere.
 
+Disposable copies preserve source bytes and modes but refresh access/modification
+timestamps. Archive dates can be decades old; copying those dates into a managed
+temporary folder can let host cleanup remove files during qualification. The
+original source timestamps are not rewritten, and the byte/mode manifest still
+has to remain unchanged before and after the run.
+
 For the enlarged integrated suite, `--workers 2` through `--workers 8` reuses the
 maintained `run_qualification.py` fresh per-module recorder. The default remains
 one sequential process. Both modes discover the same complete `test*.py` suite;
 parallel mode is not a test filter and never resumes or merges old results.
 Choose a sufficient `--timeout` hang guard for the complete campaign. The bounded
-matrix and workflow are unchanged; configured jobs are still not execution evidence.
+matrix and manual trigger are unchanged; configured jobs are still not execution evidence.
+
+The manual workflow selects four module workers and a three-hour whole-row hang
+guard, with a four-hour job limit for setup and evidence upload. This avoids
+silently applying the sequential runner's shorter default to the enlarged suite.
+These limits bound a stalled run; they are not required execution durations.
+It prepares private HOME/XDG/TMP directories and an allowlisted environment before
+the row, using the host's UTF-8 locale and umask 022.
+For Linux, the allowlist also supplies the selected Python installation's library
+directory, as required by [setup-python's loader setup](https://github.com/actions/setup-python/blob/v7/src/find-python.ts).
+
+Match module concurrency to the available CPU and memory. Full provider-corpus
+fixtures keep every case and repetition, use the existing 300-second suite
+allowance, and give the parent process a longer watchdog via the shared test
+helper. This changes no production worker limit. A timeout or worker failure
+still fails the check; reducing concurrency is preferable to removing coverage.
 
 ## Prerequisites and evidence
 
@@ -47,6 +85,9 @@ vendored copy when provided by setuptools). Installation of test prerequisites i
 separate setup action; it may need a package index. Wrapper and wheel-install
 fixtures disable package-index access, so ordinary runtime use remains offline.
 Missing prerequisites are **setup errors**, not platform skips.
+The unreaped-worker regression also uses the system `ps` on macOS, where
+CPython does not expose `os.waitid`; it observes the real child rather than
+skipping cleanup coverage.
 
 `result.json` records actual OS/kernel, architecture, Python and executable,
 selected Bash path/version, Git, build dependencies, real/effective user IDs,
@@ -103,17 +144,65 @@ These external service choices were checked on September 16, 2026; actual job
 logs must record the resolved action revisions. The local runner needs none of
 these services.
 
+## Current campaign evidence (07.01)
+
+The October 19, 2026 campaign uses the available local ARM hosts. Its
+[execution record](../verification/task-07.01/README.md) retains exact commands,
+source manifests, per-case/module receipts, setup details and earlier failures.
+
+| Actual host | Python | System Bash | Module workers | Complete discovery | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| macOS 26.6.2, arm64 | CPython 3.11.17 | 3.2.57(1)-release | 6 | 4,710 cases / 288 modules | PASS |
+| Ubuntu 24.04.4 LTS / Linux 6.8.0-134-generic, aarch64 VM | CPython 3.13.16 | 5.2.21(1)-release | 3 | 4,710 cases / 288 modules | PASS |
+
+The macOS row exited successfully in 3,315.903153 seconds and the
+Linux row in 4,759.840725 seconds. Both recorded zero failures,
+errors, skips, expected failures or unexpected successes. An independent audit
+checked every unique case ID and module receipt, exact runtime identities, log
+hashes, supervisor groups and unchanged frozen/copy source inputs. The actual
+sdist-built offline installation, system-Bash wrappers in paths containing spaces,
+writer locks and file replacement are included.
+
+Each raw row retains its exact frozen inputs. After macOS qualification, the
+file-discovery and installed-entry-point root-mutation fixtures were made
+deterministic on coarse inode clocks. Every original assertion remains and
+production code is unchanged. Their current 30-case and 39-case modules
+separately passed on both actual runtimes, each with 100 successful Linux
+repetitions and a verified negative control. The macOS full result is reused
+with both current-fixture supplements; the final Linux full row contains both
+current fixtures. No failed raw row is merged or relabelled as passing.
+
+The current manual CI setup was subsequently aligned with the private-directory
+recipe. Its existing configuration case, system-Bash syntax and environment
+setup probes passed separately. Those checks bind the current workflow
+bytes without claiming hosted execution or changing the raw platform manifests.
+The final Linux snapshot includes this current workflow configuration.
+
+Both environments supplied setuptools 84.0.0 and wheel 0.48.0. The macOS command
+inherited its caller's HOME; the Linux row used fresh private HOME/XDG/TMP
+directories after an earlier inherited group-writable state ancestor was correctly
+rejected. A focused rerun of the complete installed-distribution case then passed.
+No ownership/trust checks, cases or repetitions were removed.
+
+These local ARM runs do not execute the configured hosted Linux x86-64 or Intel
+macOS rows, or Apple Silicon macOS/Python 3.13. Linux/Python 3.11 preflight and
+Python 3.14 environment setup are not full qualification. Other versions and
+architectures, native Windows, network-filesystem durability, live vendor services
+and the final exact source ZIP remain explicit limitations. G07.1 owns final
+release acceptance.
+
 ## Historical platform evidence
 
-The 0.16.0 review and test environment is Linux x86-64, Python 3.13.5 and
-Bash 5.2.37. No Python 3.11 binary is installed here; the earlier failed download
-attempts remain in their original verification records. No macOS or Bash 3.2
-runtime was executed for this delivery. Targeted query fixes and a configured CI
+The 0.16.0 review used Linux x86-64, Python 3.13.5 and Bash 5.2.37. That
+environment had no Python 3.11 binary; its failed download attempts remain in
+their original verification records. No macOS or Bash 3.2 runtime was executed
+for that delivery. Targeted query fixes and a configured CI
 matrix cannot establish those platform results.
 
-Task 07.01 and final release gate G07.1 remain open. The new required hardening
-gate G08.1 is also an explicit prerequisite of G07.1. Real runtime reports, not
-syntax parsing, Linux measurements or configured CI jobs, must close 07.01.
+Those historical observations cannot qualify current task 07.01 or release gate
+G07.1. The hardening gate G08.1 is also an explicit prerequisite of G07.1. Actual
+runtime reports are required for execution claims; syntax parsing, measurements
+on another host and configured CI jobs cannot substitute for them.
 
 ## Model/provider feature qualification (23.03)
 

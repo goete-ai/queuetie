@@ -34,6 +34,8 @@ def run_scenario(command, root, *, env=None):
                           for p in root.rglob('*') if p.is_file()}
     first=run('add','--title','First café'); assert first['task']=='01.01'
     run('edit','01.01','--priority','4')
+    assert run('prerequisites','task:01.01:completion')['targets']==['01.01']
+    assert run('disposition','01.01','--to','unplanned','--reason','Review','--dry-run')['can_apply']
     assert not run('move','01.01','--source','01.01=none','--detach')['changed']
     observed=run('note','01.01','-m','Observed, not completed','--request-id','contract-note')
     assert not observed['note']['completion_evidence']
@@ -51,5 +53,5 @@ def run_scenario(command, root, *, env=None):
     assert run('done','01.01','--message-file',message,expected=2)['code']=='invalid_data'
     incoming=root/'incoming.md';incoming.write_bytes((root/'TASKS.md').read_bytes().replace(b'"priority": 4',b'"priority": 7'))
     assert run('compare',incoming,expected=1)['metadata_changes']
-    assert seen=={'init','add','remove','edit','done','reopen','restore','status','plan','select','defer','undefer','sync','check','compare','note','next','providers','model','move'}
+    assert seen=={'init','add','remove','edit','done','reopen','restore','status','plan','select','defer','undefer','sync','check','compare','note','next','providers','model','move','prerequisites','disposition'}
     return dict(passed=True,records=records)

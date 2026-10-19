@@ -193,7 +193,7 @@ class DeepSeekProviderIntegrationTests(unittest.TestCase):
 
     def _check_conformance_suite(self, number):
         path = SUITES[number - 1]
-        report = check_provider(self.auth(), read_suite(path), repeats=2, timeout_seconds=110).to_dict()
+        report = check_provider(self.auth(), read_suite(path), repeats=2, timeout_seconds=300).to_dict()
         self.assertTrue(report['passed'], report)
         self.assertTrue(report['complete'])
         self.assertIsNone(report['stopped_reason'])

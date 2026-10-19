@@ -1284,7 +1284,7 @@ def _run(argv=None, *, parser=None):
             from .model_validation import human_validation
             for line in human_validation(model_validator.report):
                 print(line)
-        if not args.json and command != 'check':
+        if not args.json and command != 'check' and isinstance(result, dict):
             for warning in result.get('warnings', []):
                 if warning.get('code') == 'sequence-size':
                     print('Warning: ' + warning['message'])

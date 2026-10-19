@@ -1,14 +1,7 @@
 {
   "schema": 8,
   "current": null,
-  "deferrals": {
-    "07.01": {
-      "mode": "indefinite",
-      "reason": "Await independently executed Python 3.11 and real macOS release rows, including the system Bash. This environment only executes Linux x86-64/Python 3.13.5/Bash 5.2.37; external Python 3.11 downloads failed and no macOS runner was executed. The reusable local runner and manual CI matrix are delivered, but configuration is not evidence. Undefer when an actual required runtime/host is available, verify the delivered sources, and keep G07.1 open until acceptance is supported.",
-      "at_commit": null,
-      "history": []
-    }
-  },
+  "deferrals": {},
   "selections": [
     {
       "task": "01.01",
@@ -889,6 +882,11 @@
       "task": "33.01",
       "reason": "",
       "at_commit": "f6205cbc6e9b3f1c7aeef5c7af5aa46f89de660b"
+    },
+    {
+      "task": "07.01",
+      "reason": "",
+      "at_commit": "449b245b1e5782cdf2b0d17940a33a90ca00aa10"
     }
   ],
   "removed": {},
@@ -2407,6 +2405,14 @@
         "recorded_at": "2026-10-19T10:21:44+00:00",
         "head": "f6205cbc6e9b3f1c7aeef5c7af5aa46f89de660b"
       }
+    ],
+    "07.01": [
+      {
+        "cycle": "b3995565d2ff4b35a6235b2e22812584",
+        "digest": "f58fe6891e1c20ab74b5a9c92bdab4a39d634ae5d37f2eebbbb3080a55213ac1",
+        "recorded_at": "2026-10-19T18:41:36+00:00",
+        "head": "449b245b1e5782cdf2b0d17940a33a90ca00aa10"
+      }
     ]
   },
   "pending_completion": null,
@@ -2563,6 +2569,18 @@
       "operation": "defer",
       "recorded_at": "2026-09-16T15:03:29+00:00",
       "head": null,
+      "record": {
+        "mode": "indefinite",
+        "reason": "Await independently executed Python 3.11 and real macOS release rows, including the system Bash. This environment only executes Linux x86-64/Python 3.13.5/Bash 5.2.37; external Python 3.11 downloads failed and no macOS runner was executed. The reusable local runner and manual CI matrix are delivered, but configuration is not evidence. Undefer when an actual required runtime/host is available, verify the delivered sources, and keep G07.1 open until acceptance is supported.",
+        "at_commit": null,
+        "history": []
+      }
+    },
+    {
+      "task": "07.01",
+      "operation": "undefer",
+      "recorded_at": "2026-10-19T10:24:26+00:00",
+      "head": "449b245b1e5782cdf2b0d17940a33a90ca00aa10",
       "record": {
         "mode": "indefinite",
         "reason": "Await independently executed Python 3.11 and real macOS release rows, including the system Bash. This environment only executes Linux x86-64/Python 3.13.5/Bash 5.2.37; external Python 3.11 downloads failed and no macOS runner was executed. The reusable local runner and manual CI matrix are delivered, but configuration is not evidence. Undefer when an actual required runtime/host is available, verify the delivered sources, and keep G07.1 open until acceptance is supported.",

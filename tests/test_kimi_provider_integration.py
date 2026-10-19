@@ -28,6 +28,7 @@ from queuetie.provider_resolution import ProviderResolver
 from queuetie.provider_trust import UserTrustStore, AuthorizedArtifact
 from queuetie import provider_worker
 from path_fixtures import installation_directory
+from model_cli_workflow_support import harness_timeout
 
 
 class KimiProviderIntegrationTests(unittest.TestCase):
@@ -71,7 +72,8 @@ class KimiProviderIntegrationTests(unittest.TestCase):
         }
         result = subprocess.run(
             [sys.executable, '-B', '-S', '-m', 'queuetie', *map(str, args), '--json'],
-            cwd=self.root, env=environment, capture_output=True, text=True, timeout=115,
+            cwd=self.root, env=environment, capture_output=True, text=True,
+            timeout=harness_timeout(args, default=115),
         )
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         self.assertEqual(result.stderr if expected == 0 else result.stdout, '')
@@ -211,7 +213,7 @@ class KimiProviderIntegrationTests(unittest.TestCase):
 
     def _check_conformance_suite(self, number):
         path = SUITES[number - 1]
-        report = check_provider(self.auth(), read_suite(path), repeats=2, timeout_seconds=110).to_dict()
+        report = check_provider(self.auth(), read_suite(path), repeats=2, timeout_seconds=300).to_dict()
         self.assertTrue(report['passed'], report)
         self.assertTrue(report['complete'])
         self.assertIsNone(report['stopped_reason'])
@@ -446,7 +448,7 @@ class KimiProviderIntegrationTests(unittest.TestCase):
         result = self.cli(
             'providers', '--no-project', '--no-user-config', '--no-user-directory',
             '--no-entry-points', '--trust-store', self.store.directory,
-            'check', 'kimi', '--suite', SUITES[0], '--repeats', '2', '--timeout', '110',
+            'check', 'kimi', '--suite', SUITES[0], '--repeats', '2', '--timeout', '300',
         )
         self.assertTrue(result['data']['conformance']['passed'])
         self.assertTrue(result['data']['conformance']['complete'])

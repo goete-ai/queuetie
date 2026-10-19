@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import time
 import unittest
 from unittest.mock import patch
 
@@ -363,7 +364,20 @@ class WorkerCleanupTests(unittest.TestCase):
         process = subprocess.Popen([sys.executable, '-c', 'pass'], start_new_session=True,
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.addCleanup(lambda: process.poll())
-        os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOWAIT)  # exited, still unreaped
+        if hasattr(os, 'waitid'):
+            os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOWAIT)
+        else:
+            # CPython on macOS does not expose waitid. Observe the actual
+            # zombie with the system ps without poll()/wait() reaping it.
+            deadline = time.monotonic() + 10
+            while True:
+                state = subprocess.run(['ps', '-o', 'stat=', '-p', str(process.pid)],
+                                       check=True, capture_output=True, text=True,
+                                       timeout=10).stdout.strip()
+                if state.startswith('Z'):
+                    break
+                self.assertLess(time.monotonic(), deadline, 'child did not exit unreaped')
+                time.sleep(0.01)
         cleanup = _stop(process, WorkerLimits())
         self.assertEqual(cleanup.errors, ())
         self.assertTrue(cleanup.leader_reaped)

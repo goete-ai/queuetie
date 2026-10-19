@@ -22,11 +22,16 @@ modes matching Git (0644, or 0755 for executables). A restrictive umask such as
 become owner-only in the ZIP and sdist; the exact-mode checks then fail by design.
 Runtime requirements remain empty. Installing the build backend is distinct from
 testing the offline wrapper/installed package; those tests disable package indexes.
+Prepare private mode-0700 HOME/XDG/TMP directories and an allowlisted environment
+using the recipe in [platform verification](PLATFORMS.md) before invoking the
+qualification commands below. An unsafe inherited state directory is a setup
+failure; do not change the user's existing state permissions to make a row pass.
 
 ```bash
 python3 -m venv /tmp/queuetie-release-env
 /tmp/queuetie-release-env/bin/python -m pip install -r requirements-dev.txt
 /tmp/queuetie-release-env/bin/python -B scripts/verify_platform.py \
+  --workers 4 --timeout 10800 \
   --expect-system Linux --bash /bin/bash --output /tmp/queuetie-linux-check
 ```
 
@@ -143,6 +148,7 @@ need applicable new evidence instead of borrowing a result from a different sour
 Final `verify_bundle.py` executes the tests again from the actual delivered ZIP.
 
 Task 07.02 owns the distribution path and 07.03 the [product crosswalk](PRODUCT.md).
-Task 07.01 still owns the outstanding real minimum-Python/macOS rows; G07.1 cannot
-close until every required Group 07 item is complete. Optional Group 90 does not
-block core delivery or become implemented merely by being listed.
+Task 07.01 owns actual minimum-Python/macOS execution and records unexecuted rows
+as explicit limitations; G07.1 cannot close until every required Group 07 item is
+complete. Optional Group 90 does not block core delivery or become implemented
+merely by being listed.

@@ -411,8 +411,9 @@ When a test compares a reported project, root, prefix or policy path, compare
 canonical identities ([`tests/path_fixtures.py`](../tests/path_fixtures.py)).
 Substitutes for values production always derives canonically, such as the
 running package directory, must be canonical too. Qualification reports
-record the temporary root and policy they actually used. Unexecuted platform
-rows (Linux and the release matrix) remain separate evidence obligations.
+record the temporary root and policy they actually used. Unexecuted runtime,
+OS and architecture combinations remain separate evidence obligations; executed
+rows retain the scope recorded in docs/PLATFORMS.md.
 
 ## Full regression and release qualification
 
@@ -425,11 +426,16 @@ must actually run. Wrapper and installation tests disable package-index access.
 
 The maintained release entrypoints are:
 
+Platform campaigns assume the private HOME/XDG/TMP and allowlisted environment
+prepared in [platform verification](PLATFORMS.md). Missing prerequisites and
+unsafe inherited user-state ancestors are setup failures, not passing skips.
+
 ```bash
 # Individual test outcomes as well as the human log:
 python3 scripts/test.py --json-report /tmp/queuetie-tests.json
 # One real platform row, including clean source copy and full suite:
-python3 scripts/verify_platform.py --bash /bin/bash --output /tmp/queuetie-row
+python3 scripts/verify_platform.py --bash /bin/bash --workers 4 --timeout 10800 \
+  --output /tmp/queuetie-row
 # Build and verify exactly what will be delivered:
 python3 scripts/build_bundle.py --output /tmp/queuetie-source.zip
 python3 scripts/verify_bundle.py /tmp/queuetie-source.zip --output /tmp/queuetie-archive-check
@@ -646,9 +652,10 @@ examples against a freshly bootstrapped wrapper and checks maintained local link
 The isolated distribution test repeats those same examples against the installed
 wheel built from the sdist. All original scenarios and test methods remain.
 
-Bash completion is shipped for Bash only. The script uses Bash 3.2-compatible syntax,
-but this release's executable shell evidence is Bash 5.2 on Linux. macOS, Bash 3.2,
-zsh and fish are not claimed as tested; the latter two have no shipped asset.
+Bash completion is shipped for Bash only and uses Bash 3.2-compatible syntax.
+Earlier delivery evidence covered Bash 5.2 on Linux; the current campaign's actual
+OS, interpreter and system-shell results are recorded in [platform verification](PLATFORMS.md).
+The shipped asset does not support zsh or fish.
 
 
 ## UTC-date waiting (90.01)

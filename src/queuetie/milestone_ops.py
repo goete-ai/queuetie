@@ -76,6 +76,8 @@ def validate_completed_scopes(before, after):
     changed = scope_changes(before, after)
     from .references import changes
     changed.update(changes(before, after))
+    if not changed:
+        return
     affected = [i for i in _closure(before, after, changed) if i in after.done]
     require(not affected, 'reopen the completed scoped gate and affected claims before changing acceptance requirements: ' +
             ', '.join(affected), code='conflict', details={'reason': 'completed_claims', 'tasks': affected})

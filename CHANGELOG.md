@@ -1,5 +1,38 @@
 # Changelog
 
+## Task 07.01 — Supported-platform verification
+
+* Record actual CPython 3.11/macOS and CPython 3.13/Linux qualification with
+  the system Bash, isolated build dependencies and stable source snapshots.
+* Fix human `plan --ready` output crashing when sequence-size warning rendering
+  receives a list; retain existing plan and date-waiting regression assertions.
+* Avoid rescanning completion dependencies when an edit changes no acceptance
+  scope or typed reference; retain the organizational-edit regression and the
+  checks that reject changes to completed claims.
+* Exercise the exited, unreaped worker cleanup regression on macOS by observing
+  its real zombie state when Python does not expose `os.waitid`.
+* Give the directory-membership race fixture an observable initial mtime so its
+  real mutation remains deterministic on filesystems with coarse inode clocks.
+  Retain its changed-scan and empty-candidate assertions without adding sleeps.
+  Apply the same fixture precondition to installed entry-point root mutations.
+* Exercise typed prerequisites in the release walkthrough and JSON contract,
+  and retain explicit coverage of every canonical command, including disposition.
+  Actual platform outcomes and unexecuted rows remain separate evidence claims.
+* Refresh disposable source-copy timestamps while preserving bytes and modes,
+  so archived empty markers are not treated as stale temporary files by macOS
+  cleanup. Retain strict source-preservation failures and add regression coverage.
+* Keep the manually triggered CI matrix bounded with four module workers and
+  explicit whole-row/job hang guards sized for the enlarged release suite.
+  Prepare private user-state and temporary directories for each row rather than
+  inheriting an unsafe state ancestor; keep production trust validation unchanged.
+* Let the Claude/Codex integration harness wait for a command's requested
+  conformance timeout, using the shared watchdog helper. The public conformance
+  deadlines, fixture cases, repetitions and result assertions remain unchanged.
+* Size the complete Grok/Kimi CLI corpus checks to the existing 300-second
+  public allowance and give their parent watchdogs the same margin. Preserve
+  every literal expectation and worker attempt; these checks are not benchmarks.
+  Use that same allowance for the complete DeepSeek/Grok/Kimi callable corpora.
+
 ## Task 33.01 — Native per-task testing guidance
 
 * Add optional guidance with independent run/new-test decisions, inherited defaults

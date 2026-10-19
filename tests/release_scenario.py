@@ -54,6 +54,11 @@ def run_scenario(command, root, *, env=None, cwd=None, runner=None):
     assert first['task'] == '01.01'
     second = run('add', '--title', 'Review the change', '--in-sequence', 'delivery')
     assert second['task'] == '01.02'
+    before_prerequisites = bytes_()
+    prerequisites = run('prerequisites', 'sequence:delivery:implementation')
+    assert prerequisites['targets'] == ['01.01', '01.02']
+    assert prerequisites['prerequisites']['01.02']['01.01'] == ['sequence delivery']
+    assert not prerequisites['complete'] and before_prerequisites == bytes_()
     run('add', '02.01', '--title', 'Independent work')
     run('add', '90.01', '--title', 'Optional experiment')
     before_move = bytes_()

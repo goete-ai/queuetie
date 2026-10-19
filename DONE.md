@@ -5283,3 +5283,59 @@ and AGENTS.md are preserved. Completion is recorded only through ./queuetie;
 no other task, Markdown block move, commit or push is included in this hook.
 <!-- /task-completion: 33.01 cycle=44b850e0a80242cb93ddf45918c20220 526c34226f23fd610a7c50671d469ea13ad0eda9a80ee49ce97815a1da1735f6 -->
 
+<a id="todo-07-01"></a>
+## 07.01 — Run a modest supported-platform and minimum-Python verification matrix
+
+### Completion recorded 2026-10-19T18:41:36+00:00
+
+Canonical task: [07.01](TASKS.md#todo-07-01). Recorded at HEAD `449b245b1e5782cdf2b0d17940a33a90ca00aa10`.
+
+<!-- task-completion: 07.01 cycle=b3995565d2ff4b35a6235b2e22812584 f58fe6891e1c20ab74b5a9c92bdab4a39d634ae5d37f2eebbbb3080a55213ac1 -->
+# 07.01 completion evidence
+
+Implemented and verified the bounded supported-platform/minimum-Python campaign. Updated the manual Linux/macOS matrix, private environment prerequisites and actual-results documentation. Fixed the human ready-plan list renderer, unnecessary completed-scope dependency scans, disposable source-copy timestamps, obsolete command fixtures, macOS unreaped-child observation and coarse-clock race fixtures. Provider corpus watchdogs now respect the existing suite allowance; cases, repetitions, assertions and production worker limits remain intact. Unrelated BACKLOG.md and AGENTS.md work is preserved.
+
+## Actual acceptance rows (reused; no tests rerun for completion)
+
+* macOS 26.6.2 arm64, CPython 3.11.17, system Bash 3.2.57: PASS, 4710/4710 cases in 288 modules, 3315.903153s, exit 0.
+* Ubuntu 24.04.4 LTS / Linux 6.8.0-134-generic aarch64 VM, CPython 3.13.16, system Bash 5.2.21: PASS, 4710/4710 cases in 288 modules, 4759.840725s, exit 0.
+
+Both rows have zero failures, errors, skips, expected failures or unexpected successes, with unchanged source inputs. Both installed requirements-dev.txt into isolated environments (setuptools 84.0.0, wheel 0.48.0). Real writer locks, file replacement/recovery, offline wheel-from-sdist installation, fresh/reused system Bash wrappers and paths containing spaces actually executed.
+
+Exact macOS command:
+```sh
+/Users/nate/project/queuetie/build/task-07.01/python311/bin/python -B /Users/nate/project/queuetie/build/task-07.01/source-current-macos/scripts/verify_platform.py --bash /bin/bash --expect-python 3.11 --expect-system Darwin --expect-machine arm64 --workers 6 --timeout 10800 --output /Users/nate/project/queuetie/build/task-07.01/macos311-current
+```
+Exact Linux command (fresh private mode-0700 HOME/XDG/TMP; no existing user permissions changed):
+```sh
+limactl shell irkplace-linux -- env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC HOME=/tmp/queuetie-07.01.nRMZIY/private-clock-fixed/home XDG_CONFIG_HOME=/tmp/queuetie-07.01.nRMZIY/private-clock-fixed/config XDG_STATE_HOME=/tmp/queuetie-07.01.nRMZIY/private-clock-fixed/state XDG_CACHE_HOME=/tmp/queuetie-07.01.nRMZIY/private-clock-fixed/cache XDG_DATA_HOME=/tmp/queuetie-07.01.nRMZIY/private-clock-fixed/data TMPDIR=/tmp/queuetie-07.01.nRMZIY/private-clock-fixed/tmp /bin/bash --noprofile --norc -c 'umask 022; exec "$@"' queuetie-row /tmp/queuetie-07.01.nRMZIY/env313/bin/python -B /tmp/queuetie-07.01.nRMZIY/source-clock-fixed/scripts/verify_platform.py --bash /bin/bash --expect-python 3.13 --expect-system Linux --expect-machine aarch64 --workers 3 --timeout 21600 --output /tmp/queuetie-07.01.nRMZIY/linux313-clock-fixed
+```
+
+Raw byte-identical results/logs/module receipts are in verification/task-07.01/macos311/ and linux313/. qualified-row-audit.json independently validates actual runtime/source/supervisor identities, all case IDs, module receipts, hashes and required acceptance owners. Mac inherited caller HOME; Linux used the recorded env -i allowlist.
+
+## Focused and structural evidence
+
+Exact focused argv, logs, counts and timings are retained in verification/task-07.01/README.md and its named command/report files. P denotes build/task-07.01/python311/bin/python. All listed positive checks passed with exit 0:
+
+* P -B scripts/test.py --pattern test_release_tools.py --json-report build/task-07.01/release-tools-fresh-times-311.json: 34/34, 15.186564s; new timestamp regression also 1/1 on Linux. Old implementation negative control failed as expected.
+* PYTHONPATH=src:tests P -B -m unittest -v test_bundles.ReleaseWalkthroughTests.test_documented_source_workflow_uses_all_current_verbs: 1/1, 51.626s. Five affected CLI/contract/date methods: 5/5, 20.260s (exact methods in README and initial-repairs-311.log).
+* P -B scripts/test.py --pattern test_parent_audit.py --json-report build/task-07.01/parent-audit-repair-311.json: 24/24, 15.791087s. PYTHONPATH=src:tests P -B -m unittest -v test_milestones test_milestone_acceptance test_entity_prerequisites: 60/60, 45.898s.
+* Worker module: 28/28 on each actual OS (11.628s Mac / 60.772s Linux). Grok CLI corpus: 1/1, 112.960s; private Linux installed-distribution module: 1/1, 748.501265s. Exact argv/receipts: provider-worker-linux-repair-command.json, linux-grok-current-command.json, linux-private-distribution-command.json and corresponding process/log files; Mac module command is in README.
+* Current discovery module: 30/30 on Mac and Linux; current entry-point module: 39/39 on Mac and Linux. Each repaired Linux race passed 100/100 repetitions and its negative control failed as expected. Exact argv: provider-discovery-clock-linux-command.json, entrypoints-clock-linux-command.json; Mac scripts/test.py commands and report paths in README. AST/hash reuse proofs retain every original assertion and bind unchanged production code. These current Mac fixture supplements preserve the original full-row identity; final Linux contains both current fixtures.
+* Current CI configuration case: 1/1, 0.001s; system Bash 3.2 syntax and private setup probes on both actual platforms: PASS (ci-private-environment-final-check.json / ci-private-environment-final-structure.json). Hosted CI execution is not inferred.
+* .venv/bin/python -B build/task-07.01/audit_rows.py build/task-07.01/macos311-current build/task-07.01/linux313-clock-fixed: strict pair audit PASS.
+* PYTHONPATH=src:tests P -B -m unittest -v test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve: 1/1, 0.313s; all 1823 parsed targets remain identical. Private environment recipe Bash syntax: PASS.
+* Prior ./queuetie check --generated --strict-evidence: PASS, 190 tasks / 196 managed journal records, no warnings (native-check-current.log). The required post-completion strict check is a separate invocation after this message is recorded.
+* Final structural evidence: strict UTF-8, git diff --check, source applicability, unchanged link inventory and protected unrelated hashes/modes: PASS. This completion hook reconfirmed all 934 current source inputs and all 1919 retained evidence files against final-structural-checks.json / EVIDENCE-MANIFEST.json before native mutation.
+
+Per docs/TESTING.md, final result prose and native bookkeeping introduce no executable behavior; existing passing checks retain their relevant inputs. No full suite, packaging campaign or duplicate baseline was run solely for completion.
+
+## Failures, limitations and native scope
+
+Ten earlier failed/interrupted development rows retain original status/logs in development-attempts.json, development-case-findings.json and build/task-07.01. Each affected case is mapped to both actual passing rows; no failed report was relabelled or merged. Historical dbb4d57 baseline failures in docs/TESTING-PLAN.md remain separate evidence for their original source/platform.
+
+Only the two actual ARM/runtime rows above are qualified. Configured Linux x86-64 / Intel macOS combinations, macOS arm64 Python 3.13, other runtimes, Windows, network filesystems, live vendor services and the exact final source ZIP are not accepted here. G07.1 remains open for final release acceptance. No external blockers or unresolved failures remain within 07.01 acceptance.
+
+Native status/context and history confirmed 07.01 selected/incomplete with no previous completion cycle and all prerequisites complete. Complete only 07.01 through ./queuetie; leave other tasks and committing to later hooks.
+<!-- /task-completion: 07.01 cycle=b3995565d2ff4b35a6235b2e22812584 f58fe6891e1c20ab74b5a9c92bdab4a39d634ae5d37f2eebbbb3080a55213ac1 -->
+

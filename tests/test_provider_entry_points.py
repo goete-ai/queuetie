@@ -248,7 +248,12 @@ class InstalledEntryPointTests(unittest.TestCase):
         self.assertIn('metadata_changed', self.codes(result))
 
     def test_changed_root_discards_its_partial_scan(self):
-        self.dist(); original=ep._candidates
+        self.dist()
+        # Make the real injected addition observable even when consecutive
+        # directory writes share an inode timestamp tick.
+        stamp = self.site.stat()
+        os.utime(self.site, ns=(stamp.st_atime_ns, stamp.st_mtime_ns - 86_400 * 1_000_000_000))
+        original=ep._candidates
         def capture(*args):
             result=original(*args); (self.site/'new-file').touch();return result
         with patch.object(ep, '_candidates', side_effect=capture): result=ep.capture_entry_points()
