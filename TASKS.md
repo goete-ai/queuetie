@@ -2968,7 +2968,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-29-03"></a>
 
-- [ ] **29.03 — Document and qualify incremental label and grouped review workflows**
+- [x] **29.03 — Document and qualify incremental label and grouped review workflows**
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["label-workflows"]} -->
 

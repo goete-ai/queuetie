@@ -1,5 +1,18 @@
 # Changelog
 
+## Task 29.03 — Connected label navigation qualification
+
+* Maintain runnable incremental-edit, compatible replacement/OR, explicit all/any,
+  grouped-count and generated-view examples using the supported Python API.
+* Qualify identical source/installed CLI/Python/bulk workflows, delivery blockers,
+  real cooperating writers and native interrupted publication/view recovery.
+* Demonstrate current classification of completed implementation preserves its
+  original cycle while a newly declared milestone still awaits acceptance; keep
+  ownership, planning and execution relationships unchanged.
+* Document observed outcomes, regression ownership and historical-membership
+  limits. Reuse valid focused evidence; no runtime/version change or full-suite,
+  platform matrix, release or native gate acceptance is implied.
+
 ## Task 29.02 — Label filters, summaries and reading views
 
 * Add explicit all/any label matching across inventory, review/rejected and

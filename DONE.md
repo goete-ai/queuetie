@@ -4839,3 +4839,94 @@ Broader acceptance including them still requires resolution. Unrelated BACKLOG/
 AGENTS changes are preserved; local evidence/build/Codette output stays local.
 <!-- /task-completion: 29.02 cycle=43053acc979b441c90facbbff67424aa 91760a815ec89c57102f2006175b02f4293a61202e3fcd1d2075d7fc3d46d9be -->
 
+<a id="todo-29-03"></a>
+## 29.03 — Document and qualify incremental label and grouped review workflows
+
+### Completion recorded 2026-10-19T08:51:21+00:00
+
+Canonical task: [29.03](TASKS.md#todo-29-03). Recorded at HEAD `8968e438d7d162dff06c0a6ac6710ce2eb12ed05`.
+
+<!-- task-completion: 29.03 cycle=f15fdcfc22c34732a3cc16bda370989d 5ec3c8f0f6550964bb63324348ab481a2c8684ef3c1ff363b0910de5955852b5 -->
+29.03 — Connected label navigation workflows
+
+Added docs/LABEL-WORKFLOWS.md and runnable docs/examples/label_workflows.py using
+only supported queuetie.api imports and ordinary configuration authoring. The
+example demonstrates incremental edits preserving unrelated labels, compatible
+replacement/OR defaults, explicit all/any, grouped summaries, generated views,
+archive/off-plan scope, milestone/release filtering and outside-filter blockers.
+Completed 01.03 keeps its original cycle, captured definition, message and journal
+while newly declared milestone review/G43.1 remains acceptance-pending. Ownership,
+planning and real execution relationships stay unchanged. Documented current-state
+versus historical membership limits and linked usage/API/testing/product guidance.
+
+Added one shared source/installed scenario: actual CLI/Python/generated equality,
+real cooperating stale/identical writers with explicit process barriers, native
+bulk interruption after catalogue replacement, CLI sync/view recovery and exact
+retry without another history record. Positive-control provider/UI guards cover
+scenario and CLI children. New source/installed owners are classified integration/
+release. No runtime src or version changed; API_VERSION 1/package 0.21.0 remain.
+Optional 90.04's scope/evidence and unplanned interfaces remain untouched.
+
+Acceptance: 168 distinct current passing cases, 163 reused from 29.02 and five
+fresh. Relevant existing source/tests/fixtures/config/dependencies are unchanged;
+the old documentation-link result is replaced by the current pass. Final hashes
+match 926 qualification inputs and 12 intended files; 914 unrelated baseline
+files remain preserved. No tests rerun for completion bookkeeping. Host: macOS
+26.6.2 arm64, CPython 3.14.5; HEAD 8968e438d7d162dff06c0a6ac6710ce2eb12ed05.
+
+Exact executed checks and results (full case IDs/logs/hashes/reuse rationale are
+in verification/task-29.03/README.md and acceptance.json):
+
+- .venv/bin/python -m pip install -r requirements-dev.txt
+  — exit 0 before build checks; setuptools 84.0.0, wheel 0.48.0 and packaging
+  26.3 already satisfied. No optional runtime dependencies installed.
+- .venv/bin/python -B scripts/test.py --pattern test_label_workflow.py --json-report verification/task-29.03/source-development.json
+  — exit 0, 1/1 passed, 10.988290958 s; no failures/errors/skips. Six connected
+  phases/six example phases, 30 actual CLI commands, 71 maintained-src module
+  origins. Any matched 4/all matched 2; planned live review groups matched 5,
+  displayed 1, distinct tasks 3. Completed labels café/kept/review, original
+  cycle preserved, new milestone acceptance pending. Writer races, recovery and
+  CLI/Python/generated/blocker parity passed. Prose changes after this run left
+  every relevant example/runtime/test/dependency input unchanged.
+- .venv/bin/python -B verification/task-29.03/run-selected.py focused
+  — exit 0, 3/3 passed, 15.166940625 s; zero failures/errors/skips and
+  input_changes: []. Exact cases:
+  test_bulk_publication.BulkPublicationTests.test_every_publication_boundary_recovers_native_children_once;
+  test_bulk_publication.BulkPublicationTests.test_settled_retry_does_not_repair_views_or_reapply_fields_after_later_work;
+  test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve.
+- .venv/bin/python -B scripts/test.py --pattern test_label_workflow_installation.py --json-report verification/task-29.03/installed-final.json
+  — exit 0, 1/1 passed, 20.333499208 s; zero failures/errors/skips. Verified
+  all 920 curated sdist input hashes/modes, safely extracted, built the wheel
+  from extraction, installed offline with --no-index --no-deps in a fresh venv,
+  and ran the identical scenario outside source without PYTHONPATH. Six phases,
+  six example phases, 30 CLI commands, all 71 runtime origins in site-packages;
+  installed console strict check passed. No runtime requirements; only pip and
+  queuetie installed on this host. Maintained source unchanged.
+  Temporary tested sdist SHA-256:
+  44ffc34ba8e76c973bba5f22d364dc48d50431b291d773ff5fb6c21323dc9792;
+  wheel: 520fa64ad2f785f986079cc5839d3562ce3fb8ad39e0f883ce5b3d80c613a830.
+- ./queuetie check --generated --strict-evidence --json
+  — prior exit 0, result ok; 190 tasks/work units, 32 sequences, 189 managed
+  journal records, strict evidence true, zero warnings.
+- .venv/bin/python -B verification/task-29.03/audit.py
+  — exit 0, zero behavioral tests. Verified current inputs/168 passing receipts,
+  upstream reuse, source/installed observations, UTF-8/whitespace, git diff
+  --check, Python 3.11 grammar for four new Python files/documented snippets,
+  public-only example imports, all 283 test classifications and unrelated/native
+  baseline preservation. Prose needs structural/link/snippet checks, not extra
+  behavioral execution; executable examples and explicit acceptance actually ran.
+
+No failures occurred in the five fresh checks; upstream failed aggregates remain
+failed with passing replacements, not relabelled as successful runs. No unresolved
+task-scoped failure or external prerequisite remains. Full suite/baseline, broad
+packaging/platform/wrapper/minimum-Python runtime matrices, live model/provider
+and final release-artifact qualification were omitted. This task explicitly
+required one connected installed workflow; it establishes no full-suite or release
+acceptance. G29.1 retains its native gate decision. Grammar is not Python 3.11
+execution. Historical unrelated findings stay separate in docs/TESTING-PLAN.md:
+92 failures/792 errors in 4,193 of 4,326 cases at old HEAD dbb4d57, plus path,
+recursive-harness/stale-release findings; not rerun or claimed fixed. Broader
+acceptance including them still needs resolution. Unrelated BACKLOG/AGENTS are
+preserved; evidence, logs, build output and Codette state stay local.
+<!-- /task-completion: 29.03 cycle=f15fdcfc22c34732a3cc16bda370989d 5ec3c8f0f6550964bb63324348ab481a2c8684ef3c1ff363b0910de5955852b5 -->
+

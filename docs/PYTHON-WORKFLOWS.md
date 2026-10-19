@@ -1,5 +1,9 @@
 # Supported Python and bulk workflows — 28.05
 
+For incremental labels, explicit all/any matching and current grouped views,
+see the [connected label workflow](LABEL-WORKFLOWS.md) and its maintained public
+example. It preserves completed cycles while new milestone acceptance is pending.
+
 The maintained [python_bulk.py example](examples/python_bulk.py) uses only
 `queuetie.api` to create a disposable backlog, inspect filtered delivery reports,
 apply heterogeneous edits, transfer accepted work and explicitly requalify gates.

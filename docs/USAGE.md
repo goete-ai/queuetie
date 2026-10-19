@@ -36,6 +36,9 @@ final graph, with `--dry-run` and `--expected-revision` for reviewed application
 
 ## One canonical verb per responsibility
 
+The [runnable label workflow](LABEL-WORKFLOWS.md) combines CLI/Python edits, bulk,
+grouped reading views and completed-work classification with actual outcomes.
+
 `status --label a --label b` matches either label by default. Add `--label-mode all`
 to require both. `status --labels --label-scope live` discovers used labels and
 grouped counts; `--label-scope archived` inspects removed definitions. Label-group

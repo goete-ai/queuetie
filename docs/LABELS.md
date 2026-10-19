@@ -1,5 +1,8 @@
 # Labels: small cross-cutting review sets
 
+The [runnable workflow guide](LABEL-WORKFLOWS.md) combines incremental CLI/Python
+edits, bulk requests, all/any groups, generated views and completed-work review.
+
 Labels classify tasks; they do not schedule them. They have no effect on identity,
 priority, prerequisites, sequences, gates, selection, deferrals, completion or
 note provenance. A label named `ready` or `done` has no special meaning.
@@ -277,8 +280,8 @@ python3 scripts/test.py --pattern 'test_labels*.py' \
 The [accepted product plan](PRODUCT-EVOLUTION-PLAN.md#labels-and-grouping) reuses
 this label field for the requested tags. 29.01 supplies incremental edits and
 29.02 supplies explicit all/any filters, used-label discovery, summaries and
-generated views. Repeated `--label` still defaults to OR. 29.03 and G29.1 retain
-their own workflow qualification and acceptance requirements.
+generated views. Repeated `--label` still defaults to OR. 29.03 maintains runnable
+source/installed workflows; G29.1 retains the native acceptance decision.
 
 Labels are conveniences after the [milestone foundation](MILESTONES-PLAN.md).
 They never set ownership, dependencies or gate scope, promote unplanned work,

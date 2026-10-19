@@ -9,24 +9,23 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 9.
+**Remaining required tasks:** 8.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 187 planned; 3 unplanned; 0 rejected.
-**Planned pending tasks:** 9.
+**Planned pending tasks:** 8.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [29.03](TASKS.md#todo-29-03) — Document and qualify incremental label and grouped review workflows (ready now).
-2. [G29.1](TASKS.md#todo-g29-1) — Accept incremental labels and cross-cutting inventory views (after earlier forecast work).
-3. [30.01](TASKS.md#todo-30-01) — Define and configure optional project sequence size policy (ready now).
-4. [30.02](TASKS.md#todo-30-02) — Apply sequence size policy through ordinary and bulk operations (after earlier forecast work).
-5. [30.03](TASKS.md#todo-30-03) — Document and qualify sequence size guidance and enforcement (after earlier forecast work).
-6. [G30.1](TASKS.md#todo-g30-1) — Accept optional project sequence size guidance and enforcement (after earlier forecast work).
-7. [33.01](TASKS.md#todo-33-01) — Expose native per-task test requirements to automation clients (ready now).
-8. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (still deferred; until explicitly undeferred; shown to fill the requested list).
+1. [G29.1](TASKS.md#todo-g29-1) — Accept incremental labels and cross-cutting inventory views (ready now).
+2. [30.01](TASKS.md#todo-30-01) — Define and configure optional project sequence size policy (ready now).
+3. [30.02](TASKS.md#todo-30-02) — Apply sequence size policy through ordinary and bulk operations (after earlier forecast work).
+4. [30.03](TASKS.md#todo-30-03) — Document and qualify sequence size guidance and enforcement (after earlier forecast work).
+5. [G30.1](TASKS.md#todo-g30-1) — Accept optional project sequence size guidance and enforcement (after earlier forecast work).
+6. [33.01](TASKS.md#todo-33-01) — Expose native per-task test requirements to automation clients (ready now).
+7. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (still deferred; until explicitly undeferred; shown to fill the requested list).
 
 Forecast stops: all ready work deferred. Reconsider deferred ready work; this is not completion.
 
@@ -215,9 +214,8 @@ No remaining items.
 
 ### label-workflows — Incremental labels and cross-cutting inventory views
 
-2/4 complete.
+3/4 complete.
 
-- [29.03](TASKS.md#todo-29-03) — Document and qualify incremental label and grouped review workflows
 - [G29.1](TASKS.md#todo-g29-1) — Accept incremental labels and cross-cutting inventory views
 
 ### sequence-size-policy — Optional project sequence size guidance and enforcement

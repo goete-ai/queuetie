@@ -1,5 +1,20 @@
 # Testing and verification
 
+## Connected label navigation qualification (29.03)
+
+`test_label_workflow.py` executes the maintained public
+[label example](examples/label_workflows.py), real CLI/Python/generated equality,
+milestone/release outside-filter blockers, actual competing writers and native
+bulk/view recovery. It checks completed classification preserves original cycles
+while a newly declared milestone's acceptance stays pending.
+`test_label_workflow_installation.py` repeats the identical scenario from an
+offline sdist-built wheel with verified input hashes/modes, installed origins,
+no PYTHONPATH/optional runtime dependencies and unchanged source. Install
+requirements-dev.txt before this explicitly required build. Reuse current label,
+inventory, view and lifecycle results; run only missing/affected bulk and example
+checks. The [workflow guide](LABEL-WORKFLOWS.md) records meanings, outcomes and
+current-versus-historical limits. No full-suite/platform/release pass is implied.
+
 ## Label filtering and grouped reading checks (29.02)
 
 `test_label_reports.py` exercises all/any defaults, Unicode/empty/unknown input,
