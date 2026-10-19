@@ -5122,3 +5122,46 @@ reuse and omissions: verification/task-30.02/README.md and acceptance.json.
 No commit or push in this completion hook.
 <!-- /task-completion: 30.02 cycle=3ae347a0ffb740b9b66488141b6be691 67d2378a4a5ad9630d98338c8f483597cff35084ef632158e0bf9545d2b455d0 -->
 
+<a id="todo-30-03"></a>
+## 30.03 — Document and qualify sequence size guidance and enforcement
+
+### Completion recorded 2026-10-19T09:45:30+00:00
+
+Canonical task: [30.03](TASKS.md#todo-30-03). Recorded at HEAD `e5a6252e9ae5ea98f788986f3ac418d4176f01a1`.
+
+<!-- task-completion: 30.03 cycle=1aa55a9857e74b35bca12b91e1274295 bd00a27d24ba9101c27ca3cf704b6623a4d236ff63a6b09b3b035a0389be80b1 -->
+30.03: Documented and qualified sequence size guidance and enforcement.
+
+Added a runnable public API example and repair guide covering disabled defaults,
+both count bases, warning/enforcement, lowered caps, no-growth/reducing edits,
+atomic append/planning/bulk refusal and truthful correction. Independent labels,
+milestone/release scope, prerequisites and original completion claims remain
+intact. Qualified identical source/installed CLI/Python workflows, real stale
+configuration admission, interrupted bulk recovery, CLI sync and exact retry.
+No runtime, API/version or automatic scheduling changes.
+
+Recorded checks on macOS arm64, CPython 3.14.5 (reused; no test reruns here):
+- .venv/bin/python -m pip install -r requirements-dev.txt: exit 0; build requirements already satisfied before packaging.
+- .venv/bin/python -B verification/task-30.03/run-selected.py source: exit 0, 1/1 passed, 4.005828375 s.
+- .venv/bin/python -B verification/task-30.03/run-selected.py installed: exit 0, 1/1 passed, 9.486443459 s. Offline verified sdist-built wheel; 929 curated inputs preserved, 70 installed runtime origins, no runtime dependencies/PYTHONPATH; installed console strict check passed.
+- .venv/bin/python -B verification/task-30.03/run-selected.py links: exit 0, 1/1 passed, 0.241986666 s.
+- .venv/bin/python -B verification/task-30.03/audit.py: exit 0; 935 stable inputs, 923 baseline files preserved, 12 intended files, exact 287-module scope coverage, UTF-8/whitespace, git diff --check and four Python 3.11 grammar checks passed (not runtime qualification).
+- ./queuetie check --generated --strict-evidence --json: exit 0, result ok, zero warnings; 190 tasks, 32 sequences, 193 managed records before completion.
+
+Reused 106 unchanged passing cases from 30.02 for configuration, sequence, move,
+planning, bulk, API, publication/recovery and compatibility; with three fresh
+checks, 109 distinct attributable passes, not a newly executed 109-case suite.
+Two initial source runs failed on example assumptions (gate acknowledgement and
+prospective ownership after reopening); corrected and superseded by passing
+source/installed checks. Failed aggregates remain recorded. No unresolved
+acceptance failure or external blocker. All inputs/receipt hashes reverified.
+
+Exact commands, results, hashes and limits: verification/task-30.03/README.md and
+acceptance.json. Historical unrelated dbb4d57 survey failures remain separate
+(92 failures/792 errors in 4,193 of 4,326 cases); no broad acceptance including
+them is claimed. No full suite/baseline, wrapper/platform matrices, minimum-Python
+runtime, live model/provider or final release-artifact qualification. Unrelated
+BACKLOG.md/AGENTS.md preserved; no other task or gate completed. Commit remains
+for the later hook. Native strict generated/evidence validation follows completion.
+<!-- /task-completion: 30.03 cycle=1aa55a9857e74b35bca12b91e1274295 bd00a27d24ba9101c27ca3cf704b6623a4d236ff63a6b09b3b035a0389be80b1 -->
+

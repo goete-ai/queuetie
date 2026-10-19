@@ -335,6 +335,10 @@ and completion. Read the [sequence contract and examples](SEQUENCES.md)
 for order, gates, removal guards, validation and recovery. No top-level verb
 or alias was added.
 
+Optional project [sequence size policy](SEQUENCE-SIZE.md) defaults to disabled.
+Its runnable source/installed CLI/Python example shows warnings, enforcement,
+lowered caps and explicit repair without changing what execution order means.
+
 ## Validation and tests
 
 ```bash

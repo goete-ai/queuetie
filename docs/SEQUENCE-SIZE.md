@@ -1,4 +1,4 @@
-# Optional project sequence size policy — 30.01
+# Optional project sequence size policy
 
 A sequence asserts execution order. Labels classify independent work; milestones
 own delivery scope and gates record acceptance. A size threshold does not decide
@@ -32,8 +32,9 @@ nondefault selectors even when disabled and preserves unrelated settings.
 decision contract. 30.02 applies that decision to native appends, sequence
 authoring, atomic moves, explicit planning placement and heterogeneous bulk
 proposals. Configured enforcement now refuses authoring growth above the cap.
-30.03 retains connected source/installed workflow qualification. Native task
-status and completion evidence own the delivered claims.
+The runnable workflow below connects those decisions through source and installed
+CLI/Python use (30.03). Native task status and completion evidence own the
+delivered claims.
 
 ## Counts and current diagnostics
 
@@ -135,8 +136,104 @@ files, intent and native children. A changed cap during recovery is a bound-inpu
 conflict: preserve and reconcile those inputs rather than treating the size
 exception as permission to rewrite a receipt. Existing per-file atomicity remains.
 
-See [configuration](CONFIG.md), [the product plan](PRODUCT-EVOLUTION-PLAN.md#sequence-size-policy)
-and [verification scope](TESTING.md#choose-the-verification-scope). Focused 30.01
-checks establish configuration/diagnostics and 30.02 checks cover native mutation
-admission/recovery. These focused results establish neither full-suite nor release
-acceptance; connected installed workflow qualification remains 30.03.
+## Run a complete example
+
+The maintained [public Python example](examples/sequence_size.py) creates a fresh
+disposable project. It uses only `queuetie.api` for tracker operations and edits
+its own authored configuration. It refuses an existing or relative root. From
+this source root:
+
+```bash
+size_demo_parent="$(mktemp -d)"
+PYTHONPATH=src .venv/bin/python -B docs/examples/sequence_size.py "$size_demo_parent/project"
+./queuetie --root "$size_demo_parent/project" status --sequence steps --json
+./queuetie --root "$size_demo_parent/project" check --generated --strict-evidence
+./queuetie --root "$size_demo_parent/project" status --release v1 --json
+```
+
+For an installed package, run the example from the extracted sdist with that
+installation's Python, without `PYTHONPATH`; use its `queuetie` command for the
+reads. Python 3.11 or newer is required. Completion messages in this demonstration
+are the caller's claims, not tests executed or certified by queuetie.
+
+The script prints JSON with six phases and the following observations:
+
+| Observation | Basis / maximum / mode | Total / unfinished / chosen count | Result |
+| --- | --- | --- | --- |
+| Initial project | Disabled | 3 / 2 / no policy row | Existing report shape; no universal cap. |
+| `at-cap` | unfinished / 2 / warn | 3 / 2 / 2 | Completed prefix excluded; the unchecked gate counts. |
+| `warn-growth` | unfinished / 2 / warn | 4 / 3 / 3 | Explicit append succeeds with a warning. |
+| `lowered-cap` | unfinished / 1 / enforce | 4 / 3 / 3 | Readable; metadata edits and no-growth exchange remain possible. New append refuses before allocating an ID. |
+| `reduced-still-oversized` | unfinished / 1 / enforce | 3 / 2 / 2 | Explicit reducing move succeeds with gate acknowledgement, still warns. |
+| `total-basis` | total / 1 / enforce | 3 / 2 / 3 | Changing basis does not invent growth or erase the completed prefix. |
+| `truthful-reopen` | unfinished / 1 / enforce | 3 / 3 / 3 | Explicit correction succeeds; the original DONE record/cycle remains. |
+
+The same script previews/refuses explicit planning placement and a create-plus-
+sequence bulk proposal, preserves the unplanned idea, and retries a successful
+no-growth exchange without duplicating it. It never infers lifecycle consent.
+Its reducing move names `G41.1` explicitly after reviewing the required actions.
+
+All five ordinary `01.*` tasks carry label `v1`, but only listed IDs contribute
+to sequence size. Independent `01.03` stays outside execution order while its
+milestone owns it alongside `01.01` and `01.02`. Release `v1` commits that milestone
+and requires its gate; neither labels nor the size policy supplies acceptance.
+The release's own `G43.1` remains pending. `01.02` also retains its explicit
+`09.01` prerequisite. Sequence order still blocks work even with no threshold.
+After reopening the completed prefix, current prospective ownership includes it
+again; milestone membership and the original historical claim are unchanged.
+
+## Inspect and repair an existing oversized sequence
+
+1. Edit only `[sequence_size]` in `queuetie.toml`, preserving other project
+   configuration. Lowering the threshold changes diagnostics immediately; it
+   does not rewrite the catalogue, generated views or completion claims.
+2. Inspect `status --sequence NAME --json` and `check --generated --strict-evidence`.
+   Compare `total`, `unfinished`, `count`, `basis` and `excess`. A size warning
+   alone is compatible with a successful integrity check. Other check errors
+   still require repair under their own rules.
+3. Retain genuine order. Choose a suitable threshold, warning mode or no threshold
+   if the ordering is correct. Use labels for independent classification and
+   milestones/releases for delivery membership. Size never authorizes silently
+   splitting work or dropping prerequisites.
+4. If membership really must change, preview the complete final proposal. For
+   example, `edit --sequence NAME --items ID ... --dry-run` replaces the whole
+   list; `move --request-file move.json --dry-run`, explicit `disposition` placement
+   and supported Python `preview()` retain their normal review/consent rules.
+   Supply exactly the reviewed gate/reopen/selection/deferral actions, then apply
+   against that revision. A no-growth exchange or reducing edit can succeed above
+   the cap; extra growth cannot. Check `can_apply` and the size rows together.
+5. Complete only verified work or explicitly reopen a false claim. Completion
+   reduces unfinished count, not total. Preserve DONE history rather than editing
+   it to satisfy a size limit. If publication was interrupted, use native `sync`
+   or exact retry. Changed bound configuration must first be reconciled with the
+   retained inputs; do not alter pending state or receipts by hand.
+
+## Qualification ownership and limits
+
+`test_sequence_size.py` owns configuration/counts and lifecycle diagnostics;
+`test_sequence_size_admission.py` owns append/sequence/move/planning/bulk decisions,
+stale reviews, final membership, correction and recovery. Their current passing
+30.02 evidence is reused when relevant production and fixture inputs are unchanged.
+
+`test_sequence_size_workflow.py` executes this example, actual CLI/Python read and
+refusal parity, warning publication, a real writer with stale configuration and
+interrupted native bulk recovery. It verifies changed recovery configuration is
+refused, restoring the original bound inputs permits CLI sync, and exact retry
+allocates once. `test_sequence_size_installation.py` repeats the same scenario
+from a hash/mode-verified sdist-built wheel in a fresh venv, with installed import
+origins, no `PYTHONPATH` or optional runtime dependencies and unchanged source.
+Install `requirements-dev.txt` before that designated build check:
+
+```bash
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -B scripts/test.py --pattern test_sequence_size_workflow.py
+.venv/bin/python -B scripts/test.py --pattern test_sequence_size_installation.py
+```
+
+See [configuration](CONFIG.md), [the product plan](PRODUCT-EVOLUTION-PLAN.md#sequence-size-policy),
+[verification scope](TESTING.md#choose-the-verification-scope) and the
+[30.03 execution record](../verification/task-30.03/README.md) for exact inputs,
+commands, results and reused evidence. Source/installed workflow passes establish
+this scope on the recorded host, not full-suite, minimum-Python runtime, platform
+matrix or final release-artifact acceptance. Original historical evidence remains
+unchanged; current grouping/count diagnostics do not retroactively certify it.

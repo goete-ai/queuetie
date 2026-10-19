@@ -4,6 +4,10 @@ For incremental labels, explicit all/any matching and current grouped views,
 see the [connected label workflow](LABEL-WORKFLOWS.md) and its maintained public
 example. It preserves completed cycles while new milestone acceptance is pending.
 
+The [sequence size workflow](SEQUENCE-SIZE.md#run-a-complete-example) connects
+disabled defaults, both bases, warning/enforcement, final-count authoring and
+truthful correction through the same supported API and installed CLI.
+
 The maintained [python_bulk.py example](examples/python_bulk.py) uses only
 `queuetie.api` to create a disposable backlog, inspect filtered delivery reports,
 apply heterogeneous edits, transfer accepted work and explicitly requalify gates.

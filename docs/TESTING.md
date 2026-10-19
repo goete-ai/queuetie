@@ -1,5 +1,22 @@
 # Testing and verification
 
+## Sequence size workflow qualification (30.03)
+
+`test_sequence_size_workflow.py` runs the maintained public
+[size policy example](examples/sequence_size.py), actual CLI/Python read/refusal
+parity, warning publication, a real writer invalidated by changed configuration
+and native interrupted bulk/sync/exact-retry recovery. It preserves independent
+labels, milestone/release scope, explicit prerequisites and original DONE claims.
+`test_sequence_size_installation.py` repeats the same scenario from an offline
+sdist-built wheel with verified input hashes/modes, installed origins, no
+PYTHONPATH/optional runtime dependencies and unchanged source. Install
+requirements-dev.txt before this explicitly required build. Reuse unchanged
+30.01/30.02 configuration, sequence, move, planning, bulk and recovery results;
+run only missing/affected integration checks. The
+[workflow and repair guide](SEQUENCE-SIZE.md#run-a-complete-example) records
+reproduction, predicted counts and integrity limits. This scope establishes no
+full-suite, platform matrix, minimum-Python runtime or final release acceptance.
+
 ## Sequence size admission checks (30.02)
 
 `test_sequence_size_admission.py` exercises actual append, sequence, explicit
@@ -10,7 +27,7 @@ truthful standalone/composed reopening, interrupted native transfer/bulk recover
 exact retry and retained-input conflicts. Existing size/configuration, API,
 batch, planning/transfer publication and retained legacy receipts own affected
 regressions. Reuse applicable passing results; source/installed connected
-qualification remains 30.03. These checks establish no full-suite or release pass.
+qualification is owned by 30.03 above. These checks establish no full-suite or release pass.
 
 ## Sequence size configuration and diagnostic checks (30.01)
 
@@ -22,7 +39,7 @@ and interrupted completion/sync/exact retry without losing evidence. The
 [contract](SEQUENCE-SIZE.md) records the evaluator and 30.02's native mutation
 integration. Configuration/default/native sequence checks
 retain regression ownership. Reuse current results and run only affected paths;
-30.03 retains connected source/installed qualification. No full-suite/platform
+30.03 above owns connected source/installed qualification. No full-suite/platform
 or release acceptance follows from these focused checks.
 
 ## Label workflow gate review (G29.1)

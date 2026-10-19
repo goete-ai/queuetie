@@ -169,8 +169,11 @@ Omitting the threshold disables the policy, with no universal maximum. Count all
 member IDs including gates and report both counts/the chosen basis. Current read
 diagnostics and a shared final-count evaluator are implemented. 30.02 now applies
 that evaluator across ordinary and bulk authoring with CLI/Python diagnostics,
-configuration freshness and preserved correction/recovery. Connected source/
-installed workflow qualification remains 30.03.
+configuration freshness and preserved correction/recovery. The
+[30.03 runnable workflow](SEQUENCE-SIZE.md#run-a-complete-example) connects
+source/installed CLI/Python qualification, independent labels and declared release
+scope. Native completion evidence records actual checks and limits; this does
+not assert full-suite, platform or release acceptance.
 
 Check final membership for appends, sequence edits, moves, explicit planning
 placement and bulk changes. Enforcement refuses growth above the threshold,

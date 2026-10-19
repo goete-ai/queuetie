@@ -18,6 +18,8 @@
     }
   },
   "modules": {
+    "test_sequence_size_workflow": "integration",
+    "test_sequence_size_installation": "release",
     "test_sequence_size_admission": "integration",
     "test_sequence_size": "routine",
     "test_incremental_labels_workflow": "integration",

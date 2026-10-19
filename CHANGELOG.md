@@ -1,5 +1,17 @@
 # Changelog
 
+## Task 30.03 — Sequence size workflow guidance and qualification
+
+* Maintain a runnable public API example for disabled defaults, both bases,
+  warning/enforcement, lowered caps, no-growth/reducing authoring and truthful
+  correction. Preserve independent labels, release scope and original claims.
+* Document predicted counts, CLI inspection and explicit repair under existing
+  gate, revision and recovery rules. Sequence size never supplies acceptance or
+  decides whether real execution order is appropriate.
+* Qualify the same source/installed CLI/Python workflow, real stale configuration
+  writer and native interrupted recovery; reuse current focused member evidence.
+  No runtime/version change or full-suite, platform or release acceptance follows.
+
 ## Task 30.02 — Native sequence size admission
 
 * Apply one final-count policy across appends, sequence authoring, moves, explicit

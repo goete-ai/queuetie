@@ -3056,7 +3056,7 @@ Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.m
 
 <a id="todo-30-03"></a>
 
-- [ ] **30.03 — Document and qualify sequence size guidance and enforcement**
+- [x] **30.03 — Document and qualify sequence size guidance and enforcement**
 
 <!-- task: {"requires": [], "after": [], "priority": 140, "unit": null, "labels": ["sequence-size-policy"]} -->
 

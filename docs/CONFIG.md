@@ -17,6 +17,8 @@ defines configuration, read diagnostics, lowered caps and final-count decisions.
 authoring and reports resulting warnings. Completion, truthful correction and
 retained recovery preserve their integrity rules. User provider configuration
 cannot override this project policy.
+The [runnable workflow and repair steps](SEQUENCE-SIZE.md#run-a-complete-example)
+show both bases, lowering a threshold and explicit authoring/correction outcomes.
 
 ## Prospective milestone ownership
 
