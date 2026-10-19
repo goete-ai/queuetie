@@ -1,5 +1,17 @@
 # Changelog
 
+## Task 31.01 — Milestone and release contract
+
+* Defined [milestone ownership and acceptance](docs/MILESTONE-CONTRACT.md),
+  with [worked examples](docs/MILESTONE-EXAMPLES.md) for independent work,
+  complete joint units, prospective adoption, historical completions, typed
+  prerequisites, explicit legacy-gate conversion and releases requiring earlier
+  acceptance. This is a design contract; runtime authoring and acceptance remain
+  subsequent Group 31 work. Existing catalogue/state/journal formats retain their
+  meaning, including schemas 2–9 and compact planning evidence.
+* Corrected the format guide's stale supported-state range and documented the
+  already implemented schema-9 transfer fields and their existing guides.
+
 ## Gate G27.1 — Rejected items accepted
 
 * [G27.1 acceptance](docs/REJECTED-ACCEPTANCE.md) maps 27.01–27.05 to their

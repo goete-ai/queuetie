@@ -222,7 +222,7 @@ prose/historical anchors are valid. Explicit dependency metadata must not refere
 a removed ID; group membership edges are rebuilt from the remaining live tasks.
 `status ID` returns `status: "removed"`, the archived `definition`, historical
 `complete`, removal time/commit, previous deferral, and matching selections. Its
-shape is deliberately different from a live item's status. State schemas 2 through 8 are validated strictly; unknown fields are not silently ignored.
+shape is deliberately different from a live item's status. State schemas 2 through 9 are validated strictly; unknown fields are not silently ignored.
 
 
 ## Completion cycles and state schema 4
@@ -422,3 +422,16 @@ any pending operation through its ordinary recovery contract. Compaction alone
 preserves TASKS, DONE, selections and all logical state; it neither appends an event
 nor clears a receipt. An invalid/stale receipt still blocks recovery and must not
 be legitimized by a storage rewrite. Repeating a settled request remains read-only.
+
+
+## Sequence transfers and state schema 9
+
+The first recorded sequence transfer retains schema-8 fields and adds
+`sequence_transfers`, `pending_transfer` and `sequence_epochs`. Ordinary transfer
+events and receipts retain exact source/destination membership and retry context;
+composed transfers additionally retain explicitly linked planning and lifecycle
+decisions. Epochs distinguish reused sequence names. Reads never upgrade state.
+See the [transfer engine](SEQUENCE-TRANSFER-ENGINE.md) and
+[composition contract](SEQUENCE-TRANSFER-COMPOSITION.md) for strict event/receipt
+validation, freshness and native recovery. Compact planning evidence above is a
+storage representation, not another logical state schema.

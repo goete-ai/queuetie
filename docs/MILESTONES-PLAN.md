@@ -7,7 +7,10 @@ task IDs and execution order, with explicit acceptance**. It refines Group 31
 of the [product evolution plan](PRODUCT-EVOLUTION-PLAN.md); it does not create a
 second competing release system.
 
-Everything proposed here remains pending. [TASKS.md](../TASKS.md) owns status.
+The [31.01 contract](MILESTONE-CONTRACT.md) and its
+[worked examples](MILESTONE-EXAMPLES.md) specify the decisions below, including
+prospective project adoption and legacy compatibility. Runtime implementation
+remains pending. [TASKS.md](../TASKS.md) owns status.
 The existing numeric-group gate and ordered-sequence rules remain implemented
 behavior until the corresponding changes are delivered and a project explicitly
 adopts them. This document introduces no working command or configuration syntax.

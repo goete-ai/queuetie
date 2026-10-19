@@ -12,7 +12,10 @@ The subsequent delivery-model review refines Group 31 around unordered
 milestones, explicitly scoped gates, safe bulk reorganization and release
 coverage. Sequences remain ordered. Typed entity references connect tasks and
 declared sequence/milestone/release acceptance boundaries through the existing
-graph. The [milestone plan](MILESTONES-PLAN.md) records the detailed contract.
+graph. The [milestone plan](MILESTONES-PLAN.md) records delivery scope and order;
+the [31.01 contract](MILESTONE-CONTRACT.md) and
+[examples](MILESTONE-EXAMPLES.md) define membership, ownership, compatibility and
+acceptance for implementation.
 
 This is a planning record, not an announcement of working commands,
 configuration keys or Python interfaces. [TASKS.md](../TASKS.md) owns current

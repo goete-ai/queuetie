@@ -3100,7 +3100,7 @@ Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.m
 
 <a id="todo-31-01"></a>
 
-- [ ] **31.01 — Define milestone membership scoped gates and release acceptance**
+- [x] **31.01 — Define milestone membership scoped gates and release acceptance**
 
 <!-- task: {"requires": ["25.05", "26.02"], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "aliases": ["release-scope-contract", "milestone-scope-contract"], "model_override": {"provider": "codex", "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"xhigh\"}"}} -->
 

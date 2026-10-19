@@ -4057,3 +4057,52 @@ Boundaries:
 - Evidence is limited to the recorded platform; provider guards are not live service execution.
 <!-- /task-completion: G27.1 cycle=35e56709994e46b3b38a7c4ec8922a9b d7aa17b62309caeabfc2b9e2b0011bb2d09cef391f4a0351b415faa86c4c1cdd -->
 
+<a id="todo-31-01"></a>
+## 31.01 — Define milestone membership scoped gates and release acceptance
+
+### Completion recorded 2026-10-19T02:47:37+00:00
+
+Canonical task: [31.01](TASKS.md#todo-31-01). Recorded at HEAD `e1b4fcba7cb492590b324d4e2a4fa7dac0113adb`.
+
+<!-- task-completion: 31.01 cycle=eee8f8b70c824b219af37b118b7e1f60 927544c90cf77763df02b3dcdaeb026e336ddf94b2d4a62f73b2e80729059a8c -->
+Defined the milestone and release contract in docs/MILESTONE-CONTRACT.md and
+reviewed examples in docs/MILESTONE-EXAMPLES.md. The design specifies stable,
+unordered membership; derived gate prerequisites; prospective primary ownership;
+complete joint units; zero-to-N verification prerequisites; typed completion and
+acceptance boundaries; explicit legacy-gate migration; frozen acceptance scope
+and evidence; and releases requiring explicitly named earlier acceptance.
+Linked the contract from the plans/index and changelog, and corrected FORMAT.md's
+supported state range to schemas 2–9, documenting existing transfer fields.
+
+Acceptance review covered independent tasks, cross-milestone prerequisites,
+complete units with completed partners, historical completions and reopening,
+unplanned/rejected proposals, explicit final-group-edge replacement, release
+coverage and later-release prerequisites. The compatibility inventory preserves
+current catalogue/journal formats, schemas 2–9 and expanded/compact evidence.
+Task identities, block locations and unrelated work were preserved. Runtime
+implementation remains with subsequent Group 31 tasks.
+
+Verified results, reused with unchanged relevant inputs:
+
+- `PYTHONPATH=src:tests python3 -B -m unittest test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve`
+  — PASS: 1 test, 0.233 seconds.
+- `./queuetie check --generated --strict-evidence --json`
+  — PASS before completion: 190 tasks, 190 units, 32 sequences, zero graph cycles,
+  173 managed journal records, no warnings.
+- `python3 -B /tmp/queuetie-31.01-structure.py`
+  — PASS: 7 documentation files, 38 local links, 3 fragment links; UTF-8,
+  whitespace, newlines and fences valid; 851 pre-existing files unchanged.
+- `git diff --check` — PASS, no output.
+- Completion preflight: `./queuetie status 31.01 --context --json` and
+  `./queuetie status 31.01 --history --json` both succeeded; task pending with
+  no prior completion cycle. Hash comparison against retained verification
+  confirmed all seven document inputs and other relevant inputs unchanged.
+
+No behavioral tests were needed: only documentation changed. No full/baseline
+suite, packaging, installed workflow, platform matrix or legacy-reader runtime
+matrix was run. These results establish this contract task's acceptance only,
+not runtime, full-suite or release acceptance. No acceptance-scope failures or
+external blockers remain; historical unrelated results retain their own scope.
+Detailed review and input hashes are in verification/task-31.01/.
+<!-- /task-completion: 31.01 cycle=eee8f8b70c824b219af37b118b7e1f60 927544c90cf77763df02b3dcdaeb026e336ddf94b2d4a62f73b2e80729059a8c -->
+
