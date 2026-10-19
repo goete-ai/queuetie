@@ -1,5 +1,20 @@
 # Testing and verification
 
+## Combined catalogue publication checks (28.04)
+
+`python3 -B scripts/test.py --pattern test_bulk_publication.py` checks bulk apply
+against actual native storage: final-only graph changes, mixed task/sequence/
+milestone intent, retained allocation and exact keys, no-ops, stale review,
+competing CLI/Python writers, unlocked model policy and late authority changes.
+It injects failures before/after intent, catalogue, settled state, TODO and
+configured-view replacements, checks exact retry/sync with native children,
+refuses changed/forged recovery inputs and preserves original source/journal
+content. The [publication guide](BULK-PUBLICATION.md) records boundary reports
+and an executable disposable script. Native transfer publication/composition/
+compatibility, milestone publication, preview and API checks retain regression
+ownership. Reuse current passing evidence; source/installed workflow qualification
+remains 28.05. This focused scope establishes no full-suite or release acceptance.
+
 ## Combined catalogue proposal checks (28.03)
 
 `python3 -B scripts/test.py --pattern test_bulk_preview.py` checks the

@@ -1,0 +1,207 @@
+"""Bulk admission and projections into the native transfer writer protocol.
+
+There is one pending_transfer, one catalogue replacement and the same native
+planning/correction children. Providers run only during unlocked preparation.
+"""
+from __future__ import annotations
+
+from copy import copy, deepcopy
+from datetime import date
+
+from .bulk import Resolution, prepare
+from .completion_state import digest
+from .errors import TaskError, require
+from .sequence_transfers import ACTIONS, affected_sequences, fail, membership
+from .sequence_transfer_state import hash_data
+
+
+def normalized_retry(tracker, request, bulk):
+    """Resolve original bindings/allocation without allocating or validating models."""
+    context = copy(tracker)
+    context.aliases = bulk['aliases']
+    context.tasks = dict(tracker.tasks)
+    from .bulk import _new
+    for ident in bulk['created_ids'].values():
+        if ident not in context.tasks:
+            context.tasks[ident] = _new(ident, len(context.tasks), {'title':'Bulk candidate'},
+                                       tracker.config.defaults['priority'], '\n')
+    resolution = Resolution(context, request, created=bulk['created_ids'])
+    result = deepcopy(request)
+    for row in result['operations']:
+        kind = row['kind']
+        if kind == 'create':
+            from .bulk_requests import FIELDS
+            row.update(resolution.fields({k:v for k,v in row.items() if k in FIELDS}))
+        elif kind == 'edit':
+            row.update(target=resolution.task(row['target']), changes=resolution.fields(row['changes']))
+        elif kind == 'sequence':
+            from .operations import _description, _title
+            fields = row['fields']
+            if 'title' in fields: fields['title'] = _title(fields['title'])
+            if 'description' in fields: fields['description'] = _description(fields['description'])
+            if 'items' in fields: fields['items'] = resolution.ids(fields['items'])
+        else:
+            native = resolution.delivery(row['request'], context)
+            row['request'] = {k:v for k,v in native.items() if k not in ('request_id','include_optional')}
+    return result
+
+
+def post_revision(tracker, request, key):
+    """Conservative definition/claim binding; notes and generated views may advance."""
+    from .sequence_transfer_operations import _signature
+    native = dict(targets=list(tracker.tasks), source={}, destination=None, position=None,
+                  reason=None, planning=None, actions={k:[] for k in ACTIONS},
+                  request_id=key, include_optional=tracker.include_optional)
+    if 'delivery' in request: native['delivery'] = request['delivery']
+    history = [row['operation_id'] for row in tracker.state.get('sequence_transfers', [])
+               if row['request_id'] != key]
+    return hash_data(dict(root=str(tracker.root), include_optional=tracker.include_optional,
+        catalogue=digest(tracker.catalogue_text.encode('utf-8')), native=_signature(tracker, native), history=history))
+
+
+def retry(tracker, request):
+    key = request['request_id']
+    for row in [*tracker.state.get('notes', []), *tracker.state.get('planning_events', [])]:
+        if row['request_id'] == key: fail('request_id_conflict', request_id=key)
+    previous = next((row for row in tracker.state.get('sequence_transfers', []) if row['request_id'] == key), None)
+    if previous is None: return None
+    if 'bulk' not in previous: fail('request_id_conflict', request_id=key)
+    bulk = previous['bulk']
+    # Identical submitted data remains comparable even if a later generation
+    # removed a referenced identity. Other spellings use the captured bindings.
+    try:
+        matches = hash_data(normalized_retry(tracker, request, bulk)) == bulk['intent']
+    except TaskError:
+        if request == bulk['request']: fail('stale_retry', request_id=key)
+        matches = False
+    if not matches: fail('request_id_conflict', request_id=key)
+    if post_revision(tracker, previous['request'], key) != previous['post_revision']:
+        fail('stale_retry', request_id=key, operation_id=previous['operation_id'])
+    return previous
+
+
+def native_proposal(before, final, report):
+    """Supply the existing compound builder with the combined generation's facts."""
+    request = final._bulk_transfer
+    if request is None: return {}, dict(tracker=final, catalogue=final.catalogue_text)
+    from .disposition_transitions import _task_context
+    effects = report['effects']
+    actions = request['actions']
+    context = dict(
+        acknowledge_gates={i:deepcopy(effects['gates'][i]) for i in actions['acknowledge_gates']},
+        reopen={i:dict(before=True, after=False) for i in actions['reopen']},
+        clear_selection={i:dict(before=deepcopy(before.state['current']), after=None) for i in actions['clear_selection']},
+        cancel_deferrals={i:dict(before=deepcopy(before.state['deferrals'][i]), after=None) for i in actions['cancel_deferrals']})
+    return request, dict(tracker=final, catalogue=final.catalogue_text,
+        sequences={n:dict(before=list(before.sequences[n].items), after=list(final.sequences[n].items))
+                   for n in affected_sequences(request)},
+        memberships={i:dict(before=membership(before,i), after=membership(final,i)) for i in request['targets']},
+        planning_changes=report['planning_changes'], action_context=context,
+        planning_context={i:dict(before=_task_context(before,i), after=_task_context(final,i))
+                          for i in report['planning_changes']},
+        dependency_changes=effects['dependency_changes'], delivery=report['delivery'],
+        correction_reason=(request['reason'] or (request['planning']['reason'] if request['planning'] else None))
+                          if actions['reopen'] else None)
+
+
+def result(event, *, tracker, already=False, recovered=False):
+    bulk = event['bulk']
+    from .views import render_views
+    outputs = {tracker.config.todo:tracker.markdown(), **render_views(tracker, tracker._files)}
+    stale = sorted(str(path.relative_to(tracker.root)) for path,text in outputs.items()
+                   if tracker._files.get(path) != text.encode('utf-8'))
+    return dict(operation='bulk', result='ok', request_id=event['request_id'],
+        created_ids=deepcopy(bulk['created_ids']), operations=deepcopy(bulk['request']['operations']),
+        operation_id=event['operation_id'], revision=event['revision'],
+        changed=not already, already_applied=already, recovered=recovered,
+        publication='authoritative' if stale else 'complete', recovery='sync' if stale else 'none',
+        stale_views=stale, completion_evidence=False, done_preserved=True)
+
+
+def rebuild(before, event):
+    """Reproduce durable intent without a provider or a second allocation policy."""
+    bulk = event['bulk']
+    require(str(before.root) == bulk['root'], 'bulk recovery root changed', code='conflict')
+    before.today = date.fromisoformat(bulk['today'])
+    before.include_optional = bulk['include_optional']
+    final, report = prepare(before, bulk['request'], _snapshot_revision=bulk['snapshot_revision'],
+                            _validation=(None, bulk['validation'], None))
+    require(report['can_apply'] and report['changed'] and report['revision'] == event['revision'] and
+            report['created_ids'] == bulk['created_ids'] and hash_data(report['request']) == bulk['intent'] and
+            before.aliases == bulk['aliases'], 'bulk receipt differs from reproduced intent', code='conflict')
+    request, proposal = native_proposal(before, final, report)
+    require(request == event['request'], 'bulk delivery projection differs from retained intent', code='conflict')
+    return proposal, final._bulk_edits
+
+
+def apply(project, request, expected_revision, *, before):
+    from .api import _revision
+    from .api_revision import CommandRevision
+    from .operations import _load, _publish
+    from .sequence_transfer_operations import _build, recover_transfer
+    from .sequence_transfer_state import upgrade, state_digest, intent_digest
+    from .state_storage import dumps_state
+    from .storage import state_lock
+    from .validation import validate_journal
+
+    root = project._root
+    if before.state.get('pending_transfer'):
+        with state_lock(root):
+            return recover_transfer(root, _bulk_request=request, expected_revision=expected_revision)
+    previous = retry(before, request)
+    if previous is not None: return before, result(previous, tracker=before, already=True)
+    final, report = prepare(before, request)
+    require(report['revision'] == expected_revision, 'bulk review changed; preview again', code='conflict',
+            details={'reason':'stale_revision','publication':'not-started'})
+    require(report['can_apply'], 'bulk proposal needs exact reconciliation consent', code='conflict',
+            details=dict(reason='reconciliation_required', publication='not-started',
+                         required_actions=report['required_actions'], missing_actions=report['missing_actions'],
+                         unexpected_actions=report['unexpected_actions'], delivery=report['delivery']))
+    observation = getattr(final, '_bulk_validation', None)
+    generation = CommandRevision(root, tuple(before._files.items()), before.head, before.today)
+    if not report['changed']:
+        generation.validate(root)
+        return before, dict(operation='bulk', result='ok', request_id=request['request_id'], created_ids={},
+            operations=deepcopy(request['operations']), operation_id=None, revision=report['revision'],
+            changed=False, already_applied=False, recovered=False, publication='not-started', recovery='none',
+            completion_evidence=False, done_preserved=True,
+            **({'model_validation':observation[0]} if observation else {}))
+    with state_lock(root):
+        tracker, files = _load(root, allow_pending=True)
+        tracker.include_optional = project.include_optional
+        if tracker.state.get('pending_transfer'):
+            return recover_transfer(root, _bulk_request=request, expected_revision=expected_revision)
+        require(not any(tracker.state.get('pending_'+name) for name in ('completion','lifecycle','planning','removal')),
+                'another native operation became pending; retry it or sync', code='recovery_pending',
+                details={'reason':'recovery_pending'})
+        # An identical cooperating writer can have published while we waited.
+        previous = retry(tracker, request)
+        if previous is not None: return tracker, result(previous, tracker=tracker, already=True)
+        generation.validate(root)
+        final, reviewed = prepare(tracker, request, _validation=observation)
+        require(reviewed['revision'] == expected_revision and reviewed['can_apply'],
+                'bulk review changed under the writer lock', code='conflict',
+                details={'reason':'stale_revision','publication':'not-started'})
+        native, proposal = native_proposal(tracker, final, reviewed)
+        bulk = dict(version=1, request=deepcopy(request), intent=hash_data(reviewed['request']),
+                    created_ids=reviewed['created_ids'], aliases=deepcopy(tracker.aliases),
+                    root=str(root), include_optional=project.include_optional, today=tracker.today.isoformat(),
+                    snapshot_revision=_revision(tracker), validation=reviewed.get('model_validation_revision'))
+        updated, event = _build(tracker, files, native, proposal, bulk=bulk, bulk_revision=expected_revision)
+        state = upgrade(tracker, validate_journal(tracker, files[tracker.config.done]))
+        receipt = dict(schema=3, event=event, edits=deepcopy(final._bulk_edits),
+            inputs={str(p.relative_to(root)):digest(raw) for p,raw in files.items() if p != tracker.config.state},
+            files=dict(tracker.config.names), state_sha256=state_digest(state))
+        receipt['intent_sha256'] = intent_digest(receipt)
+        state['pending_transfer'] = receipt
+        try:
+            _publish(updated, files, [(tracker.config.state, dumps_state(state))],
+                     _model_receipt=observation[2] if observation else None)
+        except TaskError as error:
+            if error.code == 'conflict' and error.details.get('reason') == 'model_validation_stale':
+                error.details.update(reason='validation_changed', native_reason='model_validation_stale')
+            raise
+        updated, data = recover_transfer(root, _bulk_request=request, expected_revision=expected_revision)
+        data['recovered'] = False
+        if observation: data['model_validation'] = observation[0]
+        return updated, data

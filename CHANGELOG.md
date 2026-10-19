@@ -1,5 +1,18 @@
 # Changelog
 
+## Task 28.04 — Native heterogeneous publication
+
+* Add supported `Project.apply` and detached `BulkResult`, requiring reviewed
+  revisions and revalidating complete proposals under the native writer lock.
+* Extend native transfer intent/receipts with bulk allocation and retry identity;
+  retain real delivery/planning/correction children, prior evidence and unrelated
+  bytes through interruption recovery. Publish one catalogue replacement.
+* Keep model validation outside locks and check native authority before intent.
+  Exact retries do no provider work or writes; report authoritative results with
+  stale views and explicit sync recovery. True no-ops reserve nothing.
+* Add focused concurrency, fault-boundary, policy, preservation and script checks.
+  28.05 retains source/installed qualification; no version bump yet.
+
 ## Task 28.03 — Heterogeneous catalogue previews
 
 * Add supported `Project.preview`/`BulkPreview` over one captured generation,

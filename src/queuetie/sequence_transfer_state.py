@@ -94,7 +94,8 @@ def _ids(value, known):
 
 
 def validate_event(event, known):
-    require(isinstance(event, dict) and set(event) in (EVENT_FIELDS, EVENT_FIELDS | {'composition'}), 'invalid sequence-transfer event fields')
+    require(isinstance(event, dict) and set(event) in (EVENT_FIELDS, EVENT_FIELDS | {'composition'},
+            EVENT_FIELDS | {'bulk'}, EVENT_FIELDS | {'bulk','composition'}), 'invalid sequence-transfer event fields')
     require(event['operation'] == 'sequence_transfer' and _hex(event['operation_id'], 32) and
             event['completion_evidence'] is False, 'invalid sequence-transfer event identity or evidence')
     stamp = event['recorded_at']
@@ -108,6 +109,10 @@ def validate_event(event, known):
     require(all(_hex(event[key]) for key in ('before_tasks', 'after_tasks', 'revision', 'post_revision')) and
             event['before_tasks'] != event['after_tasks'], 'invalid sequence-transfer generation identities')
     request = event['request']
+    if 'bulk' in event:
+        from .bulk_state import validate_event as validate_bulk
+        validate_bulk(event, known)
+        if not request: return
     def resolve(ident):
         require(isinstance(ident, str) and re.fullmatch(ID, ident) and ident in known,
                 'invalid retained sequence-transfer target')
@@ -176,8 +181,8 @@ def validate_state(state, known):
     seen.update(row['operation_id'] for row in state.get('planning_events', []))
     keys = {row['request_id'] for row in [*state.get('notes', []), *state.get('planning_events', [])]
             if row['request_id'] is not None}
-    def event_check(event):
-        validate_event(event, known)
+    def event_check(event, pending_known=known):
+        validate_event(event, pending_known)
         require(event['operation_id'] not in seen, 'duplicate sequence-transfer operation ID')
         seen.add(event['operation_id'])
         key = event['request_id']
@@ -194,10 +199,16 @@ def validate_state(state, known):
     if pending is None:
         return
     require(isinstance(pending, dict) and set(pending) == PENDING_FIELDS and
-            type(pending['schema']) is int and pending['schema'] in (1, 2), 'invalid pending sequence-transfer fields')
-    event_check(pending['event'])
+            type(pending['schema']) is int and pending['schema'] in (1, 2, 3), 'invalid pending sequence-transfer fields')
+    pending_known = known
+    if pending['schema'] == 3:
+        from .bulk_state import validate as validate_bulk
+        require(isinstance(pending['event'], dict) and 'bulk' in pending['event'], 'bulk receipt omits its intent')
+        validate_bulk(pending['event']['bulk'])
+        pending_known = set(known) | set(pending['event']['bulk']['created_ids'].values())
+    event_check(pending['event'], pending_known)
     delivery = 'delivery' in pending['event']['request']
-    require(pending['schema'] == (2 if delivery else 1), 'transfer receipt schema differs from its intent')
+    require(pending['schema'] == (3 if 'bulk' in pending['event'] else 2 if delivery else 1), 'transfer receipt schema differs from its intent')
     require(isinstance(pending['files'], dict) and
             set(pending['files']) == {'tasks', 'todo', 'done', 'state', 'policy'} and
             all(isinstance(v, str) for v in pending['files'].values()), 'invalid sequence-transfer path bindings')
@@ -214,10 +225,10 @@ def validate_state(state, known):
                 type(edit['start']) is int and edit['start'] >= end, 'invalid sequence-transfer edit offset')
         _text(edit['before'])
         _text(edit['after'])
-        require((delivery or bool(edit['before']) and bool(edit['after'])) and edit['before'] != edit['after'],
+        require((delivery or pending['schema'] == 3 or bool(edit['before']) and bool(edit['after'])) and edit['before'] != edit['after'],
                 'invalid sequence-transfer edit text')
         end = edit['start'] + len(edit['before'])
     require(intent_digest(pending) == pending['intent_sha256'], 'sequence-transfer intent digest mismatch')
     require(state_digest(state) == pending['state_sha256'], 'state changed after interrupted sequence transfer', code='conflict')
 
-    validate_associations(state, known, seen)
+    validate_associations(state, pending_known, seen)

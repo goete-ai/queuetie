@@ -151,6 +151,8 @@ def _retry(tracker, request):
     previous = next((e for e in tracker.state.get('sequence_transfers', []) if e['request_id'] == key), None)
     if previous is None:
         return None
+    if 'bulk' in previous:
+        fail('request_id_conflict', 'request ID belongs to a heterogeneous bulk proposal', request_id=key)
     if previous['request'] != request:
         fail('request_id_conflict', request_id=key)
     if not _matches_revision(tracker, request, previous['post_revision']):
@@ -191,12 +193,12 @@ def _event_report(event, *, already=False, recovered=False, dry_run=False, propo
 
 
 def _build(tracker, files, request, proposal, *, identity=None, legacy_signature=False,
-           composition_contract=True, retained_composition=None):
+           composition_contract=True, retained_composition=None, bulk=None, bulk_revision=None):
     journal = validate_journal(tracker, files[tracker.config.done])
     identity = identity or dict(operation_id=uuid.uuid4().hex,
                                 recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'), head=tracker.head)
     composition = None
-    if 'delivery' in request or request['planning'] is not None or any(request['actions'].values()):
+    if request and ('delivery' in request or request['planning'] is not None or any(request['actions'].values())):
         from .sequence_transfer_composition import build_compound
         updated, composition = build_compound(tracker, files, request, proposal, journal,
                                              identity=identity, retained=retained_composition)
@@ -205,14 +207,20 @@ def _build(tracker, files, request, proposal, *, identity=None, legacy_signature
         state = advance_epochs(upgrade(tracker, journal), tracker, proposal['tracker'])
         updated = _updated(proposal['tracker'], state=state)
     updated._files = {**files, updated.config.tasks: updated.catalogue_text.encode('utf-8')}
-    event = dict(operation='sequence_transfer', **identity, request_id=request['request_id'],
-                 request=deepcopy(request), sequences=deepcopy(proposal['sequences']),
-                 memberships=deepcopy(proposal['memberships']),
+    event = dict(operation='sequence_transfer', **identity, request_id=bulk['request']['request_id'] if bulk else request['request_id'],
+                 request=deepcopy(request), sequences=deepcopy(proposal.get('sequences', {})),
+                 memberships=deepcopy(proposal.get('memberships', {})),
                  before_tasks=digest(tracker.catalogue_text.encode('utf-8')),
                  after_tasks=digest(updated.catalogue_text.encode('utf-8')),
-                 revision=_signature(tracker, request, legacy=legacy_signature, composition_contract=composition_contract),
-                 post_revision=_signature(updated, request, legacy=legacy_signature, composition_contract=composition_contract),
+                 revision=bulk_revision if bulk else _signature(tracker, request, legacy=legacy_signature, composition_contract=composition_contract),
+                 post_revision='',
                  completion_evidence=False)
+    if bulk is not None:
+        from .bulk_publication import post_revision
+        event['bulk'] = deepcopy(bulk)
+        event['post_revision'] = post_revision(updated, request, event['request_id'])
+    else:
+        event['post_revision'] = _signature(updated, request, legacy=legacy_signature, composition_contract=composition_contract)
     if composition is not None:
         event['composition'] = composition
     state['sequence_transfers'].append(event)
@@ -251,7 +259,7 @@ def _preview_generation(tracker, files, request, proposal, revision):
     return _build(tracker, files, hypothetical, proposal, identity=identity, retained_composition=retained)[0]
 
 
-def recover_transfer(root, *, requested=None, count=None, include_optional=False, expected_revision=None):
+def recover_transfer(root, *, requested=None, count=None, include_optional=False, expected_revision=None, _bulk_request=None):
     """Finish only the semantically reproduced intent under a held writer lock."""
     root = Path(root).resolve()
     config = Config.load(root)
@@ -267,6 +275,22 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
                         catalogue_text=files[config.tasks].decode('utf-8'), _allow_pending_transfer=True,
                         include_optional=include_optional)
     event, request = receipt['event'], receipt['event']['request']
+    bulk = event.get('bulk')
+    if bulk is not None:
+        from .bulk_publication import normalized_retry
+        require(requested is None, 'bulk publication is pending; retry its exact request or sync', code='recovery_pending')
+        if _bulk_request is not None:
+            try:
+                matches = hash_data(normalized_retry(published, _bulk_request, bulk)) == bulk['intent']
+            except TaskError:
+                matches = False
+            require(matches,
+                    'another bulk request is pending; retry its exact intent or sync', code='recovery_pending',
+                    details={'reason':'recovery_pending'})
+        require(expected_revision is None or expected_revision == event['revision'],
+                'pending bulk review differs from retained revision', code='conflict', details={'reason':'stale_revision'})
+    else:
+        require(_bulk_request is None, 'another native transfer is pending; retry it or sync', code='recovery_pending')
     if 'delivery' in request:
         require(expected_revision is None or expected_revision == event['revision'],
                 'pending delivery review differs from its recorded revision', code='conflict')
@@ -290,6 +314,17 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
                       _head=event['head'], _today=published.today)
     before_files = {**files, config.tasks: before_text.encode('utf-8')}
     tracker._files = before_files
+    if bulk is not None:
+        from .bulk_publication import rebuild, result
+        proposal, edits = rebuild(tracker, event)
+        require(edits == receipt['edits'], 'bulk receipt edits differ from reproduced proposal', code='conflict')
+        identity = {key:event[key] for key in ('operation_id','recorded_at','head')}
+        updated, rebuilt = _build(tracker, before_files, request, proposal, identity=identity,
+            retained_composition=event.get('composition'), bulk=bulk, bulk_revision=event['revision'])
+        require(rebuilt == event, 'bulk native event differs from reproduced proposal', code='conflict')
+        _publish(updated, files, [(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
+                                 (config.todo, updated.markdown(count))])
+        return updated, result(event, tracker=updated, recovered=True)
     require(canonical_request(tracker, request) == request, 'transfer receipt has noncanonical bindings')
     legacy = (event['revision'] != _signature(tracker, request) and
               event['revision'] == _signature(tracker, request, legacy=True))
@@ -381,6 +416,8 @@ def transfer_tasks(root, request, *, dry_run=False, _text_input=None):
                 _text_input.validate(pending.config)
             if pending.state.get('pending_transfer') is None:
                 fail('recovery_pending', 'another operation is pending; run sync or retry that operation')
+            if 'bulk' in pending.state['pending_transfer']['event']:
+                fail('recovery_pending', 'bulk publication is pending; retry its exact request or sync')
             canonical = canonical_request(pending, raw)
             return recover_transfer(root, requested=canonical, expected_revision=expected)
         if _text_input is not None:

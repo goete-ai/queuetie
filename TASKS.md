@@ -2856,7 +2856,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-28-04"></a>
 
-- [ ] **28.04 — Publish bulk proposals with revision checks retries and recovery**
+- [x] **28.04 — Publish bulk proposals with revision checks retries and recovery**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["python-api"]} -->
 

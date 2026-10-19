@@ -471,3 +471,13 @@ receipt admits localized definition insertions; recovery reconstructs and valida
 the complete request. Ordinary and earlier compound transfers retain version-1
 receipts/composition and their original meanings. No separate delivery state store
 or new logical state schema is introduced.
+
+[Heterogeneous publication](BULK-PUBLICATION.md) uses version 3 of that same
+pending receipt and a version-1 `bulk` attachment on its native transfer event.
+It retains bounded original intent, a normalized digest, allocation and captured
+alias/root/policy/day/revision bindings, plus an optional model observation
+fingerprint. Ordinary bulk changes have an empty native transfer projection;
+delivery changes retain their canonical projection and version-2 native children.
+Pending created IDs are admitted only for that receipt's prospective event,
+never for earlier history. Recovery reproduces the combined semantics and exact
+localized spans before publishing; settled retries preserve native identities.

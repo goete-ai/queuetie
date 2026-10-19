@@ -1,15 +1,16 @@
 # Supported Python queries and individual commands — 28.02
 
 `queuetie.api` exposes `API_VERSION = 1`, `Project`, `Snapshot`, `QueryResult`,
-`OperationResult`, `BulkPreview` and `ApiError`. It uses the same native validators, graph,
+`OperationResult`, `BulkPreview`, `BulkResult` and `ApiError`. It uses the same native validators, graph,
 writers and evidence as the CLI. No CLI process or human-output parser sits
 between a Python caller and the domain operations. Install the ordinary package;
 there are no UI or optional runtime dependencies.
 
 The [version-1 contract](PYTHON-API-CONTRACT.md) owns compatibility. This increment
 implements its query and individual-operation boundary. [28.03's heterogeneous
-previews](BULK-PREVIEWS.md) add `Project.preview` and `BulkPreview`. Publication
-through `Project.apply` and `BulkResult` remains 28.04 work;
+previews](BULK-PREVIEWS.md) add `Project.preview` and `BulkPreview`.
+[28.04's native publication](BULK-PUBLICATION.md) adds `Project.apply`, `BulkResult`,
+exact retries and recovery;
 28.05/G28.1 retain their broader workflow acceptance.
 
 ## A complete example

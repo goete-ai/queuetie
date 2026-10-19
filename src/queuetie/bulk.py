@@ -53,9 +53,9 @@ def _allocations(before, rows):
 
 
 class Resolution:
-    def __init__(self, before, request):
+    def __init__(self, before, request, *, created=None):
         self.before, self.request = before, request
-        self.created = _allocations(before, request['operations'])
+        self.created = _allocations(before, request['operations']) if created is None else created
         self.known = set(before.tasks) | set(self.created.values())
         self.count, self.writes, self.index = 0, {}, 0
 
@@ -208,10 +208,10 @@ def _model_review(final, ids, policy):
             snapshot=provenance.get('invocation', {}).get('snapshot_fingerprint')))
     binding = hashlib.sha256(canonical(dict(configuration=configuration, policy=report['policy'],
         origin=report['policy_source'], observations=observations)).encode('utf-8')).hexdigest()
-    return report, binding
+    return report, binding, receipt
 
 
-def _render(before, after, delivery_edits):
+def _render(before, after, delivery_edits, *, _edits=None):
     """Splice one immutable source, grouping creations at native insertion points."""
     source = before.catalogue_text
     nl = '\r\n' if '\r\n' in source else '\n'
@@ -266,12 +266,14 @@ def _render(before, after, delivery_edits):
     for start, end, text in sorted(edits, key=lambda e: (e[0], e[1])):
         require(cursor <= start <= end <= len(source), 'overlapping bulk catalogue spans', code='conflict')
         parts.extend((source[cursor:start], text))
+        if _edits is not None and source[start:end] != text:
+            _edits.append(dict(start=start, before=source[start:end], after=text))
         cursor = end
     parts.append(source[cursor:])
     return ''.join(parts)
 
 
-def prepare(before, request):
+def prepare(before, request, *, _validation=None, _snapshot_revision=None):
     """Return the internal final candidate and detached review; no I/O or writes."""
     from .hierarchy import index_parents
     from .identities import alias_index
@@ -398,7 +400,8 @@ def prepare(before, request):
     if required['reopen']: reason_text(correction_reason, required=True)
     delivery_review = review(before, final, body, leaving) if transfer is not None or appends else None
     can_apply = not any(missing.values()) and not any(extra.values()) and (delivery_review is None or delivery_review['decisions_valid'])
-    text = _render(before, final, delivery_edits)
+    edits = []
+    text = _render(before, final, delivery_edits, _edits=edits)
     from .tracker import Tracker
     # One final parse verifies the rendered structure as well as the staged
     # graph. It never reloads project files, and its count is independent of rows.
@@ -409,8 +412,12 @@ def prepare(before, request):
             {i:(t.title,t.description,t.metadata,t.done) for i,t in final.tasks.items()},
             'rendered proposal differs from staged task definitions', code='invalid_data')
     final = rendered
+    final._bulk_edits = edits
+    final._bulk_transfer = transfer
     from .preview import describe
-    outputs = [(before.config.tasks, text), (before.config.todo, final.markdown())]
+    from .operations import _state_text
+    outputs = [(before.config.tasks, text), (before.config.state, _state_text(final, before._files)),
+               (before.config.todo, final.markdown())]
     report = describe(before, final, outputs, operation='bulk',
                       tasks=list(dict.fromkeys(entity for entity, field in resolution.writes if entity in tasks)))
     report.update(request=normalized, request_id=request['request_id'], created_ids=resolution.created,
@@ -418,9 +425,11 @@ def prepare(before, request):
                   missing_actions=missing, unexpected_actions=extra, effects=impact, delivery=delivery_review,
                   planning_changes=changes, catalogue=text, publication='not-started', recovery='none')
     if models:
-        report['model_validation'], report['model_validation_revision'] = _model_review(final, models, request.get('model_validation'))
+        observation = _model_review(final, models, request.get('model_validation')) if _validation is None else _validation
+        report['model_validation'], report['model_validation_revision'], _ = observation
+        final._bulk_validation = observation
     from .api import _revision
-    report['revision'] = hashlib.sha256(canonical(dict(snapshot=_revision(before), request=normalized,
+    report['revision'] = hashlib.sha256(canonical(dict(snapshot=_snapshot_revision or _revision(before), request=normalized,
         allocation=resolution.created, catalogue=text, required_actions=required, delivery=delivery_review,
         validation=report.get('model_validation_revision'))).encode('utf-8')).hexdigest()
     return final, report

@@ -127,7 +127,11 @@ Snapshot comparison shares the native semantic implementation over captured text
 [Heterogeneous previews](BULK-PREVIEWS.md) stage task/sequence fields once, reuse
 the native numeric reservation pool, delivery staging/obligation review and
 transfer graph/correction engine, then parse/render one final generation.
-Bulk publication and broader qualification remain 28.04/28.05.
+[Bulk publication](BULK-PUBLICATION.md) extends the native transfer event/intent
+with bounded heterogeneous intent and retained allocation, and uses its existing
+compound children and semantic recovery. Model work precedes the writer lock;
+only captured host authority checks run at publication. Broader workflow
+qualification remains 28.05.
 
 The CLI has no separate compatibility dispatcher. Its parser defines only the
 current verbs and options. Unknown inputs receive ordinary argument errors,

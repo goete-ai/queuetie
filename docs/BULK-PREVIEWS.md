@@ -7,9 +7,8 @@ different task values, planned creations, ordinary sequence changes and the
 the supplied Snapshot after checking root and optional policy. It writes nothing,
 reserves no candidate IDs or request/event keys, and never completes work.
 
-This increment supplies validation and review. `Project.apply`, native bulk
-receipts, publication and recovery are 28.04 work; the presence of `can_apply`
-does not imply that publisher is implemented. The
+This increment supplies validation and review. [28.04's publisher](BULK-PUBLICATION.md)
+now supplies `Project.apply`, `BulkResult` and native exact retry/recovery. The
 [version-1 contract](PYTHON-API-CONTRACT.md) owns the complete request vocabulary
 and compatibility promises. Source/installed workflow qualification remains 28.05.
 

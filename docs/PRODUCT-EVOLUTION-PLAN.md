@@ -81,7 +81,8 @@ proposal vocabulary, provisional references, explicit consent and retry/recovery
 decisions with executable design cases. [28.02's facade](PYTHON-API.md) now
 supports captured queries and individual native operations. [28.03's combined
 previews](BULK-PREVIEWS.md) validate heterogeneous intent through the native graph
-and delivery engines. Bulk publication remains 28.04 work.
+and delivery engines. [28.04's publisher](BULK-PUBLICATION.md) now supplies
+revision-checked bulk apply with native exact retry and recovery.
 
 [Python entrypoints](ARCHITECTURE.md#canonical-implementation-entrypoints) already
 support queries and individual operations. [Batch editing](BATCHES.md) applies

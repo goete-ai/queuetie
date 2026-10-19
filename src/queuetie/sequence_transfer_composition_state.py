@@ -47,7 +47,9 @@ def validate_composition(event, known):
             before, after = pair['before'], pair['after']
             if key == 'acknowledge_gates':
                 require(ident.startswith('G') and before != after, 'invalid compound gate acknowledgement')
-                _gate(before, known, delivery=delivery); _gate(after, known, delivery=delivery)
+                created = event.get('bulk', {}).get('created_ids', {}).values()
+                if ident not in created or before is not None: _gate(before, known, delivery=delivery)
+                _gate(after, known, delivery=delivery)
             elif key == 'reopen':
                 require(before is True and after is False, 'invalid compound reopen effect')
             elif key == 'clear_selection':

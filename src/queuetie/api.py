@@ -1,6 +1,6 @@
-"""Supported version-1 explicit-root queries and individual native operations.
+"""Supported version-1 explicit-root queries, native commands and bulk proposals.
 
-Bulk proposal validation/publication remains separately owned by 28.03/28.04.
+Bulk validation and publication reuse the shared graph and native writer.
 No command is executed through the CLI or by parsing human output.
 """
 from __future__ import annotations
@@ -152,6 +152,18 @@ class BulkPreview(QueryResult):
         return {**QueryResult.to_dict(self), **{key: getattr(self, key) for key in (
             'request_id', 'created_ids', 'can_apply', 'required_actions', 'missing_actions',
             'unexpected_actions', 'effects')}}
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class BulkResult(OperationResult):
+    """Detached native bulk publication or exact-retry acknowledgement."""
+    @property
+    def request_id(self): return self.data['request_id']
+    @property
+    def created_ids(self): return self.data['created_ids']
+
+    def to_dict(self):
+        return {**OperationResult.to_dict(self), 'request_id':self.request_id, 'created_ids':self.created_ids}
 
 
 def _revision(tracker):
@@ -341,10 +353,42 @@ class Project:
                 raise ApiError('snapshot belongs to a different root', code='conflict', reason='root_mismatch')
             if snapshot._tracker.include_optional != self.include_optional:
                 raise ApiError('snapshot optional policy differs', code='conflict', reason='policy_mismatch')
+            from .bulk_publication import retry, result
+            previous = retry(snapshot._tracker, request)
+            if previous is not None:
+                from .sequence_transfers import ACTIONS
+                empty = {key:[] for key in ACTIONS}
+                data = dict(result(previous, tracker=snapshot._tracker, already=True),
+                    can_apply=True, required_actions=previous['request'].get('actions',empty),
+                    missing_actions=empty, unexpected_actions=empty, effects={}, files=[], catalogue_diff='',
+                    catalogue=snapshot._tracker.catalogue_text)
+                return BulkPreview(self.root, data['revision'], data)
             _, data = prepare(snapshot._tracker, request)
             return BulkPreview(self.root, data['revision'], data)
         except (TaskError, OSError, KeyboardInterrupt) as error:
             raise _error(error) from error
+
+    def apply(self, request: dict, *, expected_revision: str) -> BulkResult:
+        before, entered = None, False
+        try:
+            from .bulk_requests import admit
+            from .bulk_publication import apply
+            request = admit(request)
+            require(type(expected_revision) is str and re.fullmatch(r'[0-9a-f]{64}',expected_revision),
+                    'apply requires a preview revision', code='invalid_arguments')
+            before = Tracker(self._root, include_optional=self.include_optional, _allow_pending_transfer=True)
+            entered = True
+            _, data = apply(self, request, expected_revision, before=before)
+            return BulkResult(self.root, data['revision'], data, operation='bulk', changed=data['changed'],
+                already_applied=data['already_applied'], publication=data['publication'], recovery=data['recovery'])
+        except (TaskError, OSError, KeyboardInterrupt) as error:
+            known = getattr(error,'details',{}).get('publication')
+            publication = 'not-started' if not entered or known == 'not-started' else _publication(before)
+            if before is not None and before.state.get('pending_transfer') and publication == 'not-started':
+                event = before.state['pending_transfer']['event']
+                publication = ('authoritative' if hashlib.sha256(before.catalogue_text.encode('utf-8')).hexdigest()
+                               == event['after_tasks'] else 'intent-recorded')
+            raise _error(error, publication=publication) from error
 
     def command(self, name: str, arguments: dict | None = None, *,
                 expected_revision: str | None = None, dry_run: bool = False) -> OperationResult:
@@ -431,4 +475,4 @@ class Project:
             raise _error(error, publication=publication) from error
 
 
-__all__ = ['API_VERSION', 'Project', 'Snapshot', 'QueryResult', 'OperationResult', 'BulkPreview', 'ApiError']
+__all__ = ['API_VERSION', 'Project', 'Snapshot', 'QueryResult', 'OperationResult', 'BulkPreview', 'BulkResult', 'ApiError']

@@ -4505,3 +4505,27 @@ Python 3.11 syntax checks do not establish execution there. Focused results do
 not establish full-suite or release acceptance.
 <!-- /task-completion: 28.03 cycle=7c65db82a48d4c21be7ea457384371c1 ece0355dd475cdeb5c0b6f3f651ae23f9221181cb3b6bd1b4617bebe3e3fefab -->
 
+<a id="todo-28-04"></a>
+## 28.04 — Publish bulk proposals with revision checks retries and recovery
+
+### Completion recorded 2026-10-19T07:11:05+00:00
+
+Canonical task: [28.04](TASKS.md#todo-28-04). Recorded at HEAD `7ad5cc70ba30f8666c63d1288ff28b6dc0d56ee4`.
+
+<!-- task-completion: 28.04 cycle=6b135d90f4e44741ad466009ede2cb7c 0230f07a8d2ebbad2daa429a9b421e7cff1f12f7b8ed734ce3ae8b178ae45e44 -->
+Implemented revision-checked heterogeneous publication through `Project.apply` and frozen, detached `BulkResult`. Reuses the native transfer writer, schema-9 state, one catalogue replacement, version-3 pending intent and original delivery/planning/correction child identities. Exact retries retain allocation and captured aliases, reject changed intent or stale postconditions, execute no provider and preserve files. Settled retries report authoritative changes/stale views and explicit sync recovery. True no-ops reserve nothing. Explicit model validation runs outside locks with final native authority checks before intent. Added recovery-boundary documentation, an executable mixed field/create/sequence/milestone script, and configured-view preview correction. Unrelated source, modes, CRLF and prior journal/cycle evidence are preserved.
+
+Acceptance verified against the full native definition and docs/TESTING.md. Reused current results on macOS 26.6.2 arm64, CPython 3.14.5:
+
+- `python3 -B scripts/test.py --pattern 'test_bulk_*.py' --json-report verification/task-28.04/bulk-final.json`: exit 0, 37/37 passed, zero failures/errors/skips, 50.165 s (19 preview + 18 publication). Covers real final-only graphs, mixed workflow, consent, exact retries, competing CLI/Python writers, model policy/authority, 1,000 creates, forged/changed inputs and before/after all six publication replacements with native children and preserved evidence.
+- `python3 -B verification/task-28.04/run-regressions.py`: exit 0, 198/198 passed, zero failures/errors/skips, 145.657 s, input_changes=[]; affected native transfer engine/publication/composition/compatibility, milestone/publication, API, state-storage and one documentation-link check. Explicitly not full-suite scope.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_bulk_publication.BulkPublicationTests.test_native_completion_becomes_pending_while_bulk_writer_waits test_bulk_publication.BulkPublicationTests.test_rebound_alias_and_canonical_spellings_keep_original_retry_identity test_bulk_publication.BulkPublicationTests.test_ordinary_sequence_edit_and_removal_recover_localized_deletion`: exit 0, 3/3 passed, 2.826 s. Qualifies the final pending-native-operation race guard and alias/deletion recovery.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_bulk_publication.BulkPublicationTests.test_frozen_mixed_workflow_publishes_once_and_retry_retains_allocation`: exit 0, 1/1 passed, 0.905 s after correcting its preparation tripwire target. Replaces that earlier case result, adding no distinct case.
+- `./queuetie check --generated --strict-evidence --json`: exit 0, result ok, 190 tasks/work units, 32 sequences, 184 managed journal records before this completion, zero warnings.
+- `python3 -B verification/task-28.04/audit.py`: exit 0; final hashes, preservation, nine changed Python files under Python 3.11 grammar only, scope membership for all 274 modules, UTF-8/whitespace and `git diff --check` passed. Zero tests executed by this structural audit. Later source changes are exactly reconstructed against qualified hashes: only the pending-operation guard, three added tests and the rerun test-only mock correction. Relevant earlier passing results remain valid; 238 distinct current passing cases total.
+
+Evidence: verification/task-28.04/README.md, acceptance.json, inputs.json, structural.json, actual reports/logs and qualification-inputs.json. Development failures remain recorded with diagnoses and repaired-scope passing results; none remains unresolved within this acceptance scope. Unrelated AGENTS/BACKLOG work and all other baseline files were preserved.
+
+No full suite, full baseline, packaging/install, minimum-Python runtime, supported-platform matrix or release-artifact checks were run; 28.05/G28.1 and designated platform/release work retain them. No build required requirements-dev.txt. Historical broader failures (92 failures/792 errors in the older partial survey) remain separately recorded in docs/TESTING-PLAN.md and are not claimed fixed. Focused results establish no full-suite or release acceptance. No external blocker remains for 28.04. Completion uses native queuetie only; no Markdown blocks moved and no other task completed.
+<!-- /task-completion: 28.04 cycle=6b135d90f4e44741ad466009ede2cb7c 0230f07a8d2ebbad2daa429a9b421e7cff1f12f7b8ed734ce3ae8b178ae45e44 -->
+

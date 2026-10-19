@@ -16,6 +16,7 @@ and the [changelog](../CHANGELOG.md).
 | Search, filters, dependencies, and inventory | [Discovery](DISCOVERY.md) |
 | Strict automation selection, aliases, and generated reading views | [Native workflows](NATIVE-WORKFLOW.md) |
 | Structured results, errors, and exit codes | [CLI contract](CLI-CONTRACT.md) |
+| Python snapshots, commands and heterogeneous updates | [Supported API](PYTHON-API.md), [bulk preview](BULK-PREVIEWS.md), [publication and recovery](BULK-PUBLICATION.md) |
 | Previews and project preferences | [Safe previews](PREVIEWS.md), [defaults](DEFAULTS.md), [Bash completion](SHELL-COMPLETION.md) |
 | Completion evidence, correction, and recovery | [Journal](JOURNAL.md), [lifecycle](LIFECYCLE.md) |
 | Organizational parents and independent labels | [Hierarchy](HIERARCHY.md), [labels](LABELS.md) |

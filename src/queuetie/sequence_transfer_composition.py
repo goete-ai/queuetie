@@ -35,7 +35,7 @@ def planning_projection(before, after, request, proposal):
     companion = request['planning']
     effects = deepcopy(proposal['action_context'])
     gates = {i: dict(before=gate_scope(before, i), after=gate_scope(after, i))
-             for i in request['actions']['acknowledge_gates'] if gate_scope(before, i) != gate_scope(after, i)}
+             for i in request['actions']['acknowledge_gates'] if i in before.tasks and gate_scope(before, i) != gate_scope(after, i)}
     effects['acknowledge_gates'] = gates
     effects['detach'] = {i: dict(before=proposal['memberships'][i]['before'], after=None)
                          for i, change in proposal['planning_changes'].items()
@@ -80,10 +80,13 @@ def build_compound(tracker, files, request, proposal, journal, *, identity, reta
         state['planning_events'].append(child)
     correction = state['lifecycle'][-1] if correction_id is not None else None
     subjects = involved(request)
+    cycles = cycle_context(tracker, journal, [i for i in subjects if i in tracker.tasks])
+    cycles.update({i:dict(completion_count=0, cycles=[], lifecycle_count=0, complete=False)
+                   for i in subjects if i not in tracker.tasks})
     composition = dict(version=1, actions=deepcopy(proposal['action_context']),
                        planning_changes=deepcopy(proposal['planning_changes']),
                        planning_event=deepcopy(child), correction_event=deepcopy(correction),
-                       cycle_context=cycle_context(tracker, journal, subjects),
+                       cycle_context=cycles,
                        postconditions=postconditions(staged, journal, subjects))
     if 'delivery' in request:
         composition.update(version=2, delivery=deepcopy(proposal['delivery']))
