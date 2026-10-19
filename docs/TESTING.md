@@ -1,5 +1,17 @@
 # Testing and verification
 
+## Sequence size admission checks (30.02)
+
+`test_sequence_size_admission.py` exercises actual append, sequence, explicit
+planning, move and bulk paths with CLI/Python diagnostics, atomic refusal,
+final-only exchanges, allocation/no-op behavior, completed prefixes, both bases,
+lowered caps and configuration changes before/under the writer lock. It checks
+truthful standalone/composed reopening, interrupted native transfer/bulk recovery,
+exact retry and retained-input conflicts. Existing size/configuration, API,
+batch, planning/transfer publication and retained legacy receipts own affected
+regressions. Reuse applicable passing results; source/installed connected
+qualification remains 30.03. These checks establish no full-suite or release pass.
+
 ## Sequence size configuration and diagnostic checks (30.01)
 
 `test_sequence_size.py` owns disabled/project-only settings, strict configuration
@@ -7,8 +19,8 @@ and round-trip/init preservation, gate/completed counts, lowered limits and
 CLI/Python read diagnostics. It exercises final-count warning/enforcement decisions,
 no-growth/reducing edits and new scopes, plus actual completion, truthful reopening
 and interrupted completion/sync/exact retry without losing evidence. The
-[contract](SEQUENCE-SIZE.md) distinguishes this evaluator from 30.02's pending
-mutation-entrypoint integration. Configuration/default/native sequence checks
+[contract](SEQUENCE-SIZE.md) records the evaluator and 30.02's native mutation
+integration. Configuration/default/native sequence checks
 retain regression ownership. Reuse current results and run only affected paths;
 30.03 retains connected source/installed qualification. No full-suite/platform
 or release acceptance follows from these focused checks.

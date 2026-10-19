@@ -279,7 +279,7 @@ def _render(before, after, delivery_edits, *, _edits=None):
     return ''.join(parts)
 
 
-def prepare(before, request, *, _validation=None, _snapshot_revision=None):
+def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size_kind='authoring'):
     """Return the internal final candidate and detached review; no I/O or writes."""
     from .hierarchy import index_parents
     from .identities import alias_index
@@ -420,6 +420,8 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None):
     final = rendered
     final._bulk_edits = edits
     final._bulk_transfer = transfer
+    from .sequence_size import review as size_review
+    assessment = size_review(before, final, kind=_size_kind, reopened=required['reopen'])
     from .preview import describe
     from .operations import _state_text
     outputs = [(before.config.tasks, text), (before.config.state, _state_text(final, before._files)),
@@ -427,7 +429,7 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None):
     report = describe(before, final, outputs, operation='bulk',
                       tasks=list(dict.fromkeys(entity for entity, field in resolution.writes if entity in tasks)))
     report.update(request=normalized, request_id=request['request_id'], created_ids=resolution.created,
-                  changed=text != before.catalogue_text, can_apply=can_apply, required_actions=required,
+                  changed=text != before.catalogue_text, can_apply=can_apply and assessment['can_apply'], required_actions=required,
                   missing_actions=missing, unexpected_actions=extra, effects=impact, delivery=delivery_review,
                   planning_changes=changes, catalogue=text, publication='not-started', recovery='none')
     if models:

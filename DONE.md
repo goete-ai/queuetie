@@ -5054,3 +5054,71 @@ preserved. Detailed checks, selections, receipts, reuse rationale and omissions:
 verification/task-30.01/README.md and acceptance.json. No commit or push here.
 <!-- /task-completion: 30.01 cycle=e2e395dbb18e470bae1feaad8747a095 a59a6cbcf7d91226c597a72ef93bfcae06461f61cddb7f48ff29435d3947ce50 -->
 
+<a id="todo-30-02"></a>
+## 30.02 — Apply sequence size policy through ordinary and bulk operations
+
+### Completion recorded 2026-10-19T09:31:48+00:00
+
+Canonical task: [30.02](TASKS.md#todo-30-02). Recorded at HEAD `f6993326874cc0c00297d0d2863485fd8f9d75a1`.
+
+<!-- task-completion: 30.02 cycle=3ae347a0ffb740b9b66488141b6be691 67d2378a4a5ad9630d98338c8f483597cff35084ef632158e0bf9545d2b455d0 -->
+Implemented 30.02's full native definition under docs/TESTING.md's scope policy.
+Apply one final-count decision across appends, sequence authoring, atomic moves,
+explicit planning placement and heterogeneous bulk proposals. Enforcement refuses
+growth above the threshold before publication; oversized no-growth/reducing edits
+remain available. Native CLI/Python previews/results expose equivalent diagnostics
+and resulting warnings with existing configuration/revision checks. Truthful
+standalone/composed reopening adjusts only the unfinished admission baseline;
+actual before counts remain visible. Completion and retained receipt recovery
+preserve original history, consent, bound-input conflicts and per-file atomicity.
+Documented contracts/limits across 20 intended files. Connected source/installed
+qualification remains 30.03; unrelated gates/interfaces are outside scope.
+
+Exact executed checks/results, reused with unchanged relevant inputs:
+
+- .venv/bin/python -B scripts/test.py --pattern test_sequence_size_admission.py --json-report verification/task-30.02/development.json
+  Exit 1: 13 tests, 10 passed/3 fixture errors, zero failures/skips, 6.284062333 s.
+  Corrected supported $new reference syntax, optional old-schema pending field
+  lookup and explicit CLI --also syntax. Failed aggregate remains failed; ten
+  unchanged passing methods/shared helpers and production inputs are reused.
+- .venv/bin/python -B verification/task-30.02/run-selected.py repairs
+  Exit 0: 3/3 corrected cases passed, 1.383901667 s, input_changes: [].
+- .venv/bin/python -B verification/task-30.02/run-selected.py focused
+  Final guarded run exit 0: 94/94 passed, 44.340879792 s, input_changes: [].
+  Existing size cases 11, supported API 14, transfer publication 34, retained
+  composition compatibility 6, planning publication 19, selected batches 5,
+  selected bulk publication 4 and maintained documentation links 1. Includes
+  actual cooperating writers, every selected publication boundary, native
+  correction/recovery and stale/forged-input conflicts. Exact IDs in focused.json.
+  An initial attempt exited 143 after stopping its process group: the local
+  helper lacked a __main__ guard, so spawn workers re-entered selection. Preserved
+  focused-unguarded.log, excluded all its cases, guarded the helper and qualified
+  the same affected selection successfully. No invalid attempt is counted passing.
+- .venv/bin/python -B verification/task-30.02/audit.py
+  Exit 0: 107 distinct passing receipts, all 24 size-feature cases, relevant
+  hashes, unchanged method/shared-helper ASTs, UTF-8/whitespace/git diff --check,
+  all 285 module classifications and Python 3.11 grammar for 14 changed/new Python
+  files. Grammar is not minimum-Python runtime evidence. No behavioral tests run.
+- ./queuetie check --generated --strict-evidence --json
+  Exit 0, result ok, zero warnings; pre-completion 190 tasks/work units,
+  32 sequences, 192 managed journal records. Native context/history exit 0:
+  28.04/30.01 complete; 30.02 active/incomplete, no prior cycle or blockers.
+
+Host: macOS 26.6.2 arm64, CPython 3.14.5; HEAD f6993326874cc0c00297d0d2863485fd8f9d75a1.
+Completion hook reverified all 931 maintained input hashes/modes and receipt hashes
+without rerunning tests. No unresolved acceptance-scoped failure or external
+prerequisite remains. The 107-case map is composed evidence, not a new aggregate
+run or relabelling of failed development/invalid helper attempts.
+
+No full suite/baseline, packaging/install build, platform/wrapper/minimum-Python
+runtime matrix, live provider/model or final release-artifact audit. No build
+check ran, so requirements-dev installation was unnecessary. Focused results
+establish no full-suite or release acceptance. Historical TESTING-PLAN findings
+remain separate: 92 failures/792 errors in 4,193 of 4,326 cases at dbb4d57 plus
+path/recursive-harness/stale-release issues. Broader acceptance including them
+still requires repair and current qualification. Unrelated BACKLOG/AGENTS and
+prior tracker/evidence are preserved. Detailed commands, selections, receipts,
+reuse and omissions: verification/task-30.02/README.md and acceptance.json.
+No commit or push in this completion hook.
+<!-- /task-completion: 30.02 cycle=3ae347a0ffb740b9b66488141b6be691 67d2378a4a5ad9630d98338c8f483597cff35084ef632158e0bf9545d2b455d0 -->
+

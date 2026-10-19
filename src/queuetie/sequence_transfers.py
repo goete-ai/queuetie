@@ -204,7 +204,7 @@ def gate_contexts(tracker):
             for ident, task in tracker.tasks.items() if task.gate}
 
 
-def _propose(tracker, request, *, legacy_recovery=False):
+def _propose(tracker, request, *, legacy_recovery=False, _size_kind='authoring'):
     """One captured generation for membership, planning and exact consent."""
     from .sequence_transfer_impact import analyze_graph
     from .disposition_transitions import (transition_definitions, _latest_reason,
@@ -332,6 +332,10 @@ def _propose(tracker, request, *, legacy_recovery=False):
         result['reference_changes'] = reference_changes(tracker, updated)
         result['references'] = {owner: [dict(inspect(updated, row['reference']), relation=row['relation'])
                                        for row in rows] for owner, rows in typed.items()}
+    from .sequence_size import review, annotate
+    assessment = review(tracker, updated, kind=_size_kind, reopened=required['reopen'])
+    result['can_apply'] = result['can_apply'] and assessment['can_apply']
+    annotate(updated, result)
     return result
 
 

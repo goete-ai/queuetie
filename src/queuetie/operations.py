@@ -314,6 +314,8 @@ def _prepare_task_edit(tracker, requested_ids, changes, *, source=None, expected
             missing = (after - before) - updated.done
             require(not missing, f'{done}: edit would invalidate a completed claim; reopen affected work first',
                     code='unmet_prerequisites', details={'task': done, 'blockers': sorted(missing)})
+    from .sequence_size import admit
+    admit(tracker, updated)
     return updated, ids
 
 
@@ -489,6 +491,8 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
         updated = track_sequence_edit(tracker, updated)
     require(ident in updated.tasks and len(updated.tasks) == len(tracker.tasks) + 1,
             'new task was not parsed as a distinct canonical block')
+    from .sequence_size import admit
+    admit(tracker, updated)
     return updated, ident
 
 

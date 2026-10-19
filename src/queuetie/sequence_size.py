@@ -1,7 +1,7 @@
 """Project sequence-size settings and side-effect-free diagnostic decisions.
 
-30.01 defines the contract and read diagnostics. Mutation entrypoint admission
-is integrated by 30.02; this evaluator itself never publishes a proposal.
+Native authoring checks one final proposal; recovery retains its original input
+bindings. These helpers never publish a proposal or replace integrity checks.
 """
 from __future__ import annotations
 import json
@@ -60,7 +60,7 @@ def warnings(tracker):
             for row in rows if row['over_limit']]
 
 
-def assess_change(before, after, *, kind='authoring'):
+def assess_change(before, after, *, kind='authoring', reopened=()):
     """Evaluate final snapshots; callers retain all integrity/freshness checks.
 
     Only authoring growth above the cap can be refused. Read/completion/truthful
@@ -70,14 +70,54 @@ def assess_change(before, after, *, kind='authoring'):
     require(isinstance(kind, str) and kind in KINDS,
             'invalid sequence-size assessment kind', code='invalid_arguments')
     settings = dict(after.config.sequence_size)
+    reopened = set(reopened)
+    require(reopened <= before.done, 'sequence-size corrections must name previously completed tasks',
+            code='invalid_arguments')
     rows = []
     if settings['max_members'] is not None:
         for ident in after.sequences:
             row = diagnostic(after, ident)
             previous = counts(before, ident, settings['basis'])['count']
+            corrections = (sum(item in reopened for item in before.sequences[ident].items)
+                           if settings['basis'] == 'unfinished' and ident in before.sequences else 0)
             growth = row['count'] > previous
             refused = (kind == 'authoring' and settings['mode'] == 'enforce'
-                       and row['over_limit'] and growth)
-            rows.append(dict(row, before_count=previous, growth=growth, refused=refused))
+                       and row['over_limit'] and row['count'] > previous + corrections)
+            row.update(before_count=previous, growth=growth, refused=refused)
+            if corrections:
+                row.update(correction_count=corrections, admission_before_count=previous + corrections)
+            rows.append(row)
     return {'policy': settings, 'kind': kind, 'sequences': rows,
             'can_apply': not any(row['refused'] for row in rows)}
+
+
+def annotate(tracker, report):
+    """Attach detached current/projected diagnostics without changing defaults."""
+    if tracker.config.sequence_size['max_members'] is not None:
+        from copy import deepcopy
+        assessment = getattr(tracker, '_sequence_size', None)
+        report.setdefault('sequence_size', deepcopy(assessment if assessment is not None else
+                                                   assess_change(tracker, tracker, kind='read')))
+        if 'warnings' not in report:
+            report['warnings'] = warnings(tracker)
+    return report
+
+
+def review(before, after, *, kind='authoring', reopened=()):
+    assessment = assess_change(before, after, kind=kind, reopened=reopened)
+    after._sequence_size = assessment
+    return assessment
+
+
+def require_admission(assessment):
+    violations = [row for row in assessment['sequences'] if row['refused']]
+    message = '; '.join(f"{row['sequence']}: {row['count']} {row['basis']} members exceeds maximum "
+                        f"{row['max_members']} (before {row.get('admission_before_count', row['before_count'])})"
+                        for row in violations)
+    require(assessment['can_apply'], 'sequence size policy refuses authoring growth: ' + message,
+            code='conflict', details={'reason': 'sequence_size_exceeded', 'publication': 'not-started',
+                                      'sequence_size': assessment})
+
+
+def admit(before, after):
+    require_admission(review(before, after))

@@ -121,7 +121,8 @@ def recover_lifecycle(root, *, requested=None, count=None, include_optional=Fals
     validate_journal(updated, files[config.done])
     _publish(updated, files, [(config.tasks, catalogue), (config.state, dumps_state(updated.state)),
                              (config.todo, updated.markdown(count))])
-    return updated, _report(event, recovered=True)
+    from .sequence_size import annotate
+    return updated, annotate(updated, _report(event, recovered=True))
 
 
 def _report(event, *, dry_run=False, already=False, recovered=False):
@@ -184,7 +185,8 @@ def _correct(root, operation, ident, *, reason, also=(), dry_run=False, include_
                 from .preview import describe
                 report.update(describe(tracker, tracker, [(tracker.config.todo, tracker.markdown())],
                                        operation=operation, tasks=previous['tasks']))
-            return tracker, report
+            from .sequence_size import annotate
+            return tracker, annotate(tracker, report)
         impact = tracker.reopen_impact(ident) if operation == 'reopen' else None
         if dry_run and impact is not None:
             choices = decisions(impact, also)

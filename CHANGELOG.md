@@ -1,5 +1,18 @@
 # Changelog
 
+## Task 30.02 — Native sequence size admission
+
+* Apply one final-count policy across appends, sequence authoring, moves, explicit
+  planning placement and heterogeneous bulk proposals; refuse enforcement growth
+  before publication while retaining no-growth/reducing edits to oversized work.
+* Report enabled diagnostics and warnings through native CLI/Python previews and
+  results; keep configuration bound to existing revision/publication checks.
+* Preserve truthful standalone/composed reopening and retained receipt recovery
+  without changing frozen evidence, consent or stale-input checks. Keep actual
+  before counts visible when authorized reopening adjusts the admission baseline.
+* Qualify focused native and compatibility paths. Connected source/installed
+  workflow qualification remains 30.03; no full-suite or release claim is made.
+
 ## Task 30.01 — Optional project sequence size contract
 
 * Parse and preserve disabled-by-default project thresholds, warning/enforcement

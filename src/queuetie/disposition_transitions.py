@@ -303,7 +303,7 @@ def transition_definitions(before, targets, disposition):
 
 
 def propose_transition(tracker, targets, disposition, *, reason=None, actions=None, placement=None,
-                       amend_reason=False):
+                       amend_reason=False, _size_kind='authoring'):
     """Return a complete detached proposal, including exact missing decisions.
 
     Sequence insertion positions are zero-based positions in the final combined
@@ -435,4 +435,8 @@ def propose_transition(tracker, targets, disposition, *, reason=None, actions=No
                   impact=dict(targets={i: dict(before=_task_context(before, i), after=_task_context(after, i))
                                        for i in targets}, gates=gates, sequences=sequence_changes,
                               reopen=reopened, dependency_changes=dependencies))
+    from .sequence_size import review, annotate
+    assessment = review(before, after, kind=_size_kind, reopened=reopened)
+    result['can_apply'] = result['can_apply'] and assessment['can_apply']
+    annotate(after, result)
     return result

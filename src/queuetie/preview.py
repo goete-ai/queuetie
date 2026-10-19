@@ -101,4 +101,8 @@ def describe(before, after, outputs, *, operation, tasks=(), sequence=None, comp
         old,new = releases(before),releases(after)
         result['releases'] = {name:dict(before=old.get(name),after=new.get(name))
                               for name in dict.fromkeys([*old,*new]) if old.get(name) != new.get(name)}
-    return result
+    from .sequence_size import review, annotate
+    if not hasattr(after, '_sequence_size'):
+        kind = 'completion' if operation == 'done' else 'correction' if operation in {'reopen','restore'} else 'authoring'
+        review(before, after, kind=kind, reopened=before.done-after.done)
+    return annotate(after, result)

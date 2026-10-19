@@ -83,12 +83,14 @@ def _canonical(tracker, targets, disposition, *, reason, actions, placement, ame
                 request_id=request_id, include_optional=include_optional)
 
 
-def _propose(tracker, request):
+def _propose(tracker, request, *, _size_kind='authoring'):
     from .disposition_transitions import propose_transition
     tracker.include_optional = request['include_optional']
-    return propose_transition(tracker, request['targets'], request['disposition'],
+    proposal = propose_transition(tracker, request['targets'], request['disposition'],
                               reason=request['reason'], actions=request['actions'],
-                              placement=request['placement'], amend_reason=request['amend_reason'])
+                              placement=request['placement'], amend_reason=request['amend_reason'], _size_kind=_size_kind)
+    from .sequence_size import annotate
+    return annotate(tracker, proposal)
 
 
 def _involved(request, proposal=None):
@@ -196,7 +198,8 @@ def _retry(tracker, journal, request):
 def _report(proposal, event=None, *, dry_run=False, already=False, recovered=False):
     result = {key: deepcopy(proposal[key]) for key in
               ('targets', 'changes', 'unchanged_targets', 'actions', 'placement', 'required_actions',
-               'missing_actions', 'unexpected_actions', 'impact', 'reason', 'action_context') if key in proposal}
+               'missing_actions', 'unexpected_actions', 'impact', 'reason', 'action_context',
+               'sequence_size', 'warnings') if key in proposal}
     result.update(operation='planning', tasks=list(proposal['targets']), result='ok',
                   changed=proposal['kind'] is not None and not already,
                   can_apply=proposal['can_apply'], dry_run=dry_run, already_applied=already,
@@ -209,13 +212,15 @@ def _report(proposal, event=None, *, dry_run=False, already=False, recovered=Fal
     return result
 
 
-def _event_report(event, *, already=False, recovered=False, dry_run=False):
+def _event_report(event, *, already=False, recovered=False, dry_run=False, tracker=None):
     proposal = dict(targets=event['targets'], changes=event['changes'], kind=event['kind'],
                     reason=event['reason'], action_context=event['actions']['effects'],
                     impact=event['source_context']['impact'],
                     actions=event['actions']['requested'], placement=event['placement'], can_apply=True,
                     unchanged_targets=[i for i, c in event['changes'].items() if not c['changed']])
-    return _report(proposal, event, already=already, recovered=recovered, dry_run=dry_run)
+    report = _report(proposal, event, already=already, recovered=recovered, dry_run=dry_run)
+    from .sequence_size import annotate
+    return annotate(tracker, report) if tracker is not None else report
 
 
 def apply_actions(state, journal, actions, *, identity, reason):
@@ -329,7 +334,7 @@ def recover_planning(root, *, requested=None, count=None, include_optional=False
                       include_optional=request['include_optional'], _head=event['head'], _today=published.today)
     before_files = {**files, config.tasks: before_text.encode('utf-8')}
     tracker._files = before_files
-    proposal = _propose(tracker, request)
+    proposal = _propose(tracker, request, _size_kind='recovery')
     require(proposal['can_apply'] and proposal['kind'] is not None and proposal['edits'] == receipt['edits'],
             'planning receipt differs from the validated proposal')
     require(digest(proposal['catalogue'].encode('utf-8')) == receipt['after_tasks'],
@@ -340,7 +345,7 @@ def recover_planning(root, *, requested=None, count=None, include_optional=False
     require(rebuilt == event, 'planning event differs from the validated proposal')
     _publish(updated, files, [(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
                              (config.todo, updated.markdown(count))])
-    return updated, _event_report(event, recovered=True)
+    return updated, _event_report(event, recovered=True, tracker=updated)
 
 
 def transition_tasks(root, targets, disposition, *, reason=None, actions=None, placement=None,
@@ -382,7 +387,7 @@ def transition_tasks(root, targets, disposition, *, reason=None, actions=None, p
         journal = validate_journal(captured, files[captured.config.done])
         previous = _retry(captured, journal, request)
         if previous is not None:
-            return captured, _event_report(previous, already=True, dry_run=dry_run)
+            return captured, _event_report(previous, already=True, dry_run=dry_run, tracker=captured)
         proposal = _propose(captured, request)
         signature = _signature(captured, request, proposal)
         if isinstance(expected_revision, DispositionRevision):
@@ -431,9 +436,12 @@ def transition_tasks(root, targets, disposition, *, reason=None, actions=None, p
         journal = validate_journal(tracker, files[tracker.config.done])
         previous = _retry(tracker, journal, request)
         if previous is not None:
-            return tracker, _event_report(previous, already=True)
+            return tracker, _event_report(previous, already=True, tracker=tracker)
         proposal = _propose(tracker, request)
         revision.validate(tracker, request, proposal)
+        from .sequence_size import require_admission
+        if 'sequence_size' in proposal:
+            require_admission(proposal['sequence_size'])
         require(proposal['can_apply'], 'planning transition requires exact explicit reconciliation', code='conflict',
                 details={'reason': 'reconciliation_required', 'missing_actions': proposal['missing_actions'],
                          'unexpected_actions': proposal['unexpected_actions'], 'publication': 'not-started'})
@@ -453,4 +461,6 @@ def transition_tasks(root, targets, disposition, *, reason=None, actions=None, p
         _publish(updated, files, [(config.state, dumps_state(state))])
         result, report = recover_planning(root, requested=request, include_optional=include_optional)
         report['recovered'] = False
+        if 'sequence_size' in proposal:
+            report.update(sequence_size=deepcopy(proposal['sequence_size']), warnings=deepcopy(proposal['warnings']))
         return result, report

@@ -173,7 +173,7 @@ def _report(proposal, *, revision=None, dry_run=False, event=None, already=False
     return report
 
 
-def _event_report(event, *, already=False, recovered=False, dry_run=False, proposal=None):
+def _event_report(event, *, already=False, recovered=False, dry_run=False, proposal=None, tracker=None):
     pairs = event['memberships']
     proposal = proposal or dict(request=event['request'], targets=event['request']['targets'], memberships=pairs,
                     sequences=event['sequences'], changed=True, can_apply=True,
@@ -188,8 +188,10 @@ def _event_report(event, *, already=False, recovered=False, dry_run=False, propo
                         correction_reason=compound['correction_event']['reason'] if compound['correction_event'] else None)
         if 'delivery' in compound:
             proposal['delivery'] = deepcopy(compound['delivery'])
-    return _report(proposal, revision=event['revision'], event=event, already=already,
-                   recovered=recovered, dry_run=dry_run)
+    report = _report(proposal, revision=event['revision'], event=event, already=already,
+                     recovered=recovered, dry_run=dry_run)
+    from .sequence_size import annotate
+    return annotate(tracker, report) if tracker is not None else report
 
 
 def _build(tracker, files, request, proposal, *, identity=None, legacy_signature=False,
@@ -329,7 +331,7 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
     legacy = (event['revision'] != _signature(tracker, request) and
               event['revision'] == _signature(tracker, request, legacy=True))
     composition_contract = event['revision'] == _signature(tracker, request)
-    proposal = _propose(tracker, request, legacy_recovery=legacy)
+    proposal = _propose(tracker, request, legacy_recovery=legacy, _size_kind='recovery')
     require(proposal['can_apply'] and proposal['changed'] and proposal['edits'] == receipt['edits'],
             'sequence-transfer receipt differs from the validated proposal')
     identity = {key: event[key] for key in ('operation_id', 'recorded_at', 'head')}
@@ -339,7 +341,7 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
     require(rebuilt == event, 'sequence-transfer event differs from the reproduced proposal')
     _publish(updated, files, [(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
                              (config.todo, updated.markdown(count))])
-    return updated, _event_report(event, recovered=True, proposal=proposal)
+    return updated, _event_report(event, recovered=True, proposal=proposal, tracker=updated)
 
 
 def _canonical_review(tracker, raw, expected):
@@ -379,7 +381,7 @@ def transfer_tasks(root, request, *, dry_run=False, _text_input=None):
         canonical = _canonical_review(captured, raw, expected)
         previous = _retry(captured, canonical)
         if previous is not None:
-            return captured, _event_report(previous, already=True, dry_run=dry_run)
+            return captured, _event_report(previous, already=True, dry_run=dry_run, tracker=captured)
         revision = _signature(captured, canonical)
         if expected is not None and not _matches_revision(captured, canonical, expected):
             fail('stale_revision', publication='not-started')
@@ -393,7 +395,8 @@ def transfer_tasks(root, request, *, dry_run=False, _text_input=None):
                 # Unresolved obligation destinations cannot be invented even for
                 # preview event validation. Expose the final catalogue and exact
                 # missing decisions; native events are validated once supplied.
-                incomplete = 'delivery' in proposal and not proposal['delivery']['decisions_valid']
+                incomplete = ('delivery' in proposal and not proposal['delivery']['decisions_valid'] or
+                              not proposal.get('sequence_size', {}).get('can_apply', True))
                 updated = proposal['tracker'] if incomplete else _preview_generation(captured, files, canonical, proposal, revision)
                 preview = describe(captured, updated, [(updated.config.tasks, updated.catalogue_text),
                                    (updated.config.state, dumps_state(updated.state)),
@@ -427,15 +430,18 @@ def transfer_tasks(root, request, *, dry_run=False, _text_input=None):
             canonical = _canonical_review(tracker, raw, expected)
             previous = _retry(tracker, canonical)
             if previous is not None:
-                return tracker, _event_report(previous, already=True)
+                return tracker, _event_report(previous, already=True, tracker=tracker)
             fail('recovery_pending', 'pending operation changed while acquiring the writer lock; inspect and retry')
         fresh = _canonical_review(tracker, raw, revision)
         previous = _retry(tracker, fresh)
         if previous is not None:
-            return tracker, _event_report(previous, already=True)
+            return tracker, _event_report(previous, already=True, tracker=tracker)
         if fresh != canonical or _signature(tracker, fresh) != revision:
             fail('stale_revision', publication='not-started')
         proposal = _propose(tracker, fresh)
+        from .sequence_size import require_admission
+        if 'sequence_size' in proposal:
+            require_admission(proposal['sequence_size'])
         if not proposal['can_apply']:
             fail('reconciliation_required', 'transfer requires the exact explicitly approved associated actions',
                  required_actions=proposal['required_actions'], missing_actions=proposal['missing_actions'],
@@ -454,4 +460,6 @@ def transfer_tasks(root, request, *, dry_run=False, _text_input=None):
         _publish(updated, files, [(tracker.config.state, dumps_state(state))])
         result, report = recover_transfer(root, requested=fresh)
         report['recovered'] = False
+        if 'sequence_size' in proposal:
+            report.update(sequence_size=deepcopy(proposal['sequence_size']), warnings=deepcopy(proposal['warnings']))
         return result, report

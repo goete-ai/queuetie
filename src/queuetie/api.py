@@ -283,7 +283,8 @@ def _outcome(name, arguments, returned, dry_run):
             data = dict(operation='done', task=ident, result='ok', current=tracker.state['current'], head=tracker.head)
         else:
             data = dict(operation=name, result='ok', head=tracker.head, current=tracker.state['current'])
-    return tracker, data
+    from .sequence_size import annotate
+    return tracker, annotate(tracker, data)
 
 
 def _publication(before):

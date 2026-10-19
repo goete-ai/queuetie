@@ -84,6 +84,8 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
                 'sequence authoring must not alter task definitions')
         from .sequence_transfer_state import track_sequence_edit
         updated = track_sequence_edit(tracker, updated)
+        from .sequence_size import admit, annotate
+        admit(tracker, updated)
         active = updated.active()
         if active:
             require(not updated.blockers(updated.tasks[active['task']].key),
@@ -103,4 +105,4 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
             report.update(describe(tracker, updated, outputs, operation=operation, sequence=ident,
                           tasks=list(dict.fromkeys([*(tracker.sequences[ident].items if ident in tracker.sequences else ()),
                                                    *(updated.sequences[ident].items if ident in updated.sequences else ())]))))
-        return updated, report
+        return updated, annotate(updated, report)

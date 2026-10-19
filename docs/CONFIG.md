@@ -13,8 +13,10 @@ The project-only `[sequence_size]` table accepts positive `max_members`, exact
 (default warn). Omitting the threshold disables it. Count all listed IDs including
 gates; existing oversized catalogues remain readable. The [30.01 contract](SEQUENCE-SIZE.md)
 defines configuration, read diagnostics, lowered caps and final-count decisions.
-Mutation admission integration remains 30.02 work; setting enforce does not yet
-block writes. User provider configuration cannot override this project policy.
+30.02 now enforces final-count admission across append/sequence/move/planning/bulk
+authoring and reports resulting warnings. Completion, truthful correction and
+retained recovery preserve their integrity rules. User provider configuration
+cannot override this project policy.
 
 ## Prospective milestone ownership
 

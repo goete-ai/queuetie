@@ -1145,6 +1145,10 @@ def _run(argv=None, *, parser=None):
             result = tracker.preview
         if model_validator is not None and model_validator.report is not None:
             result['model_validation'] = model_validator.report
+        if command in {'init','add','edit','done','sync','select','defer','undefer','note',
+                       'move','disposition','reopen','restore','remove'}:
+            from .sequence_size import annotate
+            annotate(tracker, result)
         if getattr(args, 'resolve_model', False):
             from .model_inspection import resolve_model_report
             result = resolve_model_report(tracker, result)
@@ -1263,6 +1267,10 @@ def _run(argv=None, *, parser=None):
             from .model_validation import human_validation
             for line in human_validation(model_validator.report):
                 print(line)
+        if not args.json and command != 'check':
+            for warning in result.get('warnings', []):
+                if warning.get('code') == 'sequence-size':
+                    print('Warning: ' + warning['message'])
         return exit_code
     except KeyboardInterrupt:
         message = 'interrupted; inspect task status and run sync if publication had begun'

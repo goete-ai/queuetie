@@ -28,12 +28,12 @@ configuration validation before publication. An omitted threshold has no TOML
 null value; remove `max_members` to disable it. Configuration serialization keeps
 nondefault selectors even when disabled and preserves unrelated settings.
 
-**Implementation boundary:** 30.01 delivers configuration, current read
-diagnostics and the shared final-count decision contract. Wiring admission and
-mutation warnings across append/edit/move/planning/bulk operations belongs to
-30.02. Configuring `mode = "enforce"` alone does **not yet block those writes**.
-30.03 owns connected source/installed workflow qualification. Native task status
-and completion evidence determine delivery, not the presence of this guide.
+30.01 delivers configuration, current read diagnostics and the final-count
+decision contract. 30.02 applies that decision to native appends, sequence
+authoring, atomic moves, explicit planning placement and heterogeneous bulk
+proposals. Configured enforcement now refuses authoring growth above the cap.
+30.03 retains connected source/installed workflow qualification. Native task
+status and completion evidence own the delivered claims.
 
 ## Counts and current diagnostics
 
@@ -67,7 +67,7 @@ warning. Reads never rewrite a catalogue, migrate evidence or refresh views.
 
 ## Final-count admission contract
 
-The internal shared `sequence_size.assess_change(before, after, kind=...)`
+The internal shared `sequence_size.assess_change(before, after, kind=..., reopened=...)`
 evaluator compares validated final snapshots, using the final project's mode,
 threshold and basis for both generations. It performs no I/O or publication and
 does not replace freshness, ownership, graph, consent or receipt validation.
@@ -81,9 +81,9 @@ size decision; unrelated validation remains mandatory.
 Only `kind="authoring"` with `mode="enforce"`, a final count **above** the cap
 and a count **greater than before** is refused. The decision uses complete final
 membership, not an intermediate append or per-item publication. Warning mode
-permits the same proposal. All violations must be resolved before publication
-when 30.02 integrates the evaluator. A configuration change invalidates a held
-preview through the existing native captured-config/revision checks.
+permits the same proposal. All violations must be resolved before publication.
+Configuration is captured and checked again at the writer lock and publication;
+changing a threshold or mode invalidates a held revision under existing rules.
 
 | Change with cap 3 | Size decision in enforcement mode |
 | --- | --- |
@@ -104,7 +104,39 @@ assessment kinds do not refuse size growth. They grant no other integrity or
 authority exemption and cannot be supplied as arbitrary task workflows.
 Stale configuration, forged receipts and conflicting recovery inputs still fail.
 
+Composed native moves/planning/bulk can explicitly reopen existing claims as part
+of an authorized correction. For the unfinished basis, their required reopen set
+also counts as unfinished in the original sequence's admission baseline. Rows
+with this adjustment retain the truthful `before_count`/`growth` and add
+`correction_count` and `admission_before_count`. Thus a reorder that reopens an
+existing member can proceed; adding unfinished membership beyond that corrected
+baseline is still subject to enforcement. Missing/excess correction consent
+remains independently refused. Total-member admission needs no such adjustment.
+
+## Mutation reports and recovery
+
+Enabled native CLI/Python mutation reports and previews include `sequence_size`
+with the assessment above, plus ordered `sequence-size` entries in `warnings` for
+the resulting oversized sequences. Human mutation output prints those warnings.
+Raw field edits, batches, completion and truthful reopening remain available and
+report current oversize conditions. Disabled policy preserves prior report shapes.
+
+Append/ordinary sequence admission errors and refused applications use native
+`conflict`, reason `sequence_size_exceeded`, `publication="not-started"` and
+`details.sequence_size`. The message names each refused sequence, final count,
+basis, maximum and admission baseline. Move/planning/bulk previews retain their
+normal `can_apply=false` review shape with size diagnostics; they reserve no ID,
+event or successful subset. Generic edits cannot authorize lifecycle consent.
+
+Fresh successful publication retains the reviewed assessment in its result.
+Exact retry and sync report current conditions without reapplying size admission
+to a retained event. Interrupted recovery still validates its original config,
+files, intent and native children. A changed cap during recovery is a bound-input
+conflict: preserve and reconcile those inputs rather than treating the size
+exception as permission to rewrite a receipt. Existing per-file atomicity remains.
+
 See [configuration](CONFIG.md), [the product plan](PRODUCT-EVOLUTION-PLAN.md#sequence-size-policy)
 and [verification scope](TESTING.md#choose-the-verification-scope). Focused 30.01
-checks establish configuration/diagnostics and this decision contract; they do
-not establish integrated mutation enforcement, full-suite or release acceptance.
+checks establish configuration/diagnostics and 30.02 checks cover native mutation
+admission/recovery. These focused results establish neither full-suite nor release
+acceptance; connected installed workflow qualification remains 30.03.

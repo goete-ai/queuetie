@@ -110,12 +110,14 @@ def result(event, *, tracker, already=False, recovered=False):
     outputs = {tracker.config.todo:tracker.markdown(), **render_views(tracker, tracker._files)}
     stale = sorted(str(path.relative_to(tracker.root)) for path,text in outputs.items()
                    if tracker._files.get(path) != text.encode('utf-8'))
-    return dict(operation='bulk', result='ok', request_id=event['request_id'],
+    data = dict(operation='bulk', result='ok', request_id=event['request_id'],
         created_ids=deepcopy(bulk['created_ids']), operations=deepcopy(bulk['request']['operations']),
         operation_id=event['operation_id'], revision=event['revision'],
         changed=not already, already_applied=already, recovered=recovered,
         publication='authoritative' if stale else 'complete', recovery='sync' if stale else 'none',
         stale_views=stale, completion_evidence=False, done_preserved=True)
+    from .sequence_size import annotate
+    return annotate(tracker, data)
 
 
 def rebuild(before, event):
@@ -125,7 +127,7 @@ def rebuild(before, event):
     before.today = date.fromisoformat(bulk['today'])
     before.include_optional = bulk['include_optional']
     final, report = prepare(before, bulk['request'], _snapshot_revision=bulk['snapshot_revision'],
-                            _validation=(None, bulk['validation'], None))
+                            _validation=(None, bulk['validation'], None), _size_kind='recovery')
     require(report['can_apply'] and report['changed'] and report['revision'] == event['revision'] and
             report['created_ids'] == bulk['created_ids'] and hash_data(report['request']) == bulk['intent'] and
             before.aliases == bulk['aliases'], 'bulk receipt differs from reproduced intent', code='conflict')
@@ -165,6 +167,9 @@ def apply(project, request, expected_revision, *, before):
     final, report = prepare(before, request)
     require(report['revision'] == expected_revision, 'bulk review changed; preview again', code='conflict',
             details={'reason':'stale_revision','publication':'not-started'})
+    from .sequence_size import require_admission, annotate
+    if 'sequence_size' in report:
+        require_admission(report['sequence_size'])
     require(report['can_apply'], 'bulk proposal needs exact reconciliation consent', code='conflict',
             details=dict(reason='reconciliation_required', publication='not-started',
                          required_actions=report['required_actions'], missing_actions=report['missing_actions'],
@@ -173,11 +178,12 @@ def apply(project, request, expected_revision, *, before):
     generation = CommandRevision(root, tuple(before._files.items()), before.head, before.today)
     if not report['changed']:
         generation.validate(root)
-        return before, dict(operation='bulk', result='ok', request_id=request['request_id'], created_ids={},
+        data = dict(operation='bulk', result='ok', request_id=request['request_id'], created_ids={},
             operations=deepcopy(request['operations']), operation_id=None, revision=report['revision'],
             changed=False, already_applied=False, recovered=False, publication='not-started', recovery='none',
             completion_evidence=False, done_preserved=True,
             **({'model_validation':observation[0]} if observation else {}))
+        return before, annotate(before, data)
     with state_lock(root):
         tracker, files = _load(root, allow_pending=True)
         tracker.include_optional = project.include_optional
@@ -215,5 +221,7 @@ def apply(project, request, expected_revision, *, before):
             raise
         updated, data = recover_transfer(root, _bulk_request=request, expected_revision=expected_revision)
         data['recovered'] = False
+        if 'sequence_size' in reviewed:
+            data.update(sequence_size=deepcopy(reviewed['sequence_size']), warnings=deepcopy(reviewed['warnings']))
         if observation: data['model_validation'] = observation[0]
         return updated, data

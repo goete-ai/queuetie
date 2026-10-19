@@ -3035,7 +3035,7 @@ Planning decision: [product evolution, 2026-10-17](docs/PRODUCT-EVOLUTION-PLAN.m
 
 <a id="todo-30-02"></a>
 
-- [ ] **30.02 — Apply sequence size policy through ordinary and bulk operations**
+- [x] **30.02 — Apply sequence size policy through ordinary and bulk operations**
 
 <!-- task: {"requires": ["28.04"], "after": [], "priority": 140, "unit": null, "labels": ["sequence-size-policy"]} -->
 
