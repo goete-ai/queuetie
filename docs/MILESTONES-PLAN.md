@@ -14,7 +14,10 @@ prospective project adoption and legacy compatibility. The
 basic ownership policy. [31.03 acceptance](MILESTONE-ACCEPTANCE.md) adds frozen
 scope/evidence, current-claim inspection and explicit corrections through native
 completion and recovery. [31.06 reorganization](MILESTONE-REORGANIZATION.md) adds
-combined membership, obligation and native correction proposals. Later increments remain planned; [TASKS.md](../TASKS.md)
+combined membership, obligation and native correction proposals.
+[31.04 delivery reports](DELIVERY-REPORTS.md) add declared releases, acceptance
+coverage, filtered blocker explanations and generated reading views.
+Later increments remain planned; [TASKS.md](../TASKS.md)
 owns status.
 The existing numeric-group gate and ordered-sequence rules remain implemented
 behavior until the corresponding changes are delivered and a project explicitly

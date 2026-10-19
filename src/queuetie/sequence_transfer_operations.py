@@ -107,6 +107,9 @@ def _signature(tracker, request, *, legacy=False, composition_contract=True):
         value['transfer_graph_contract'] = 1
     if composition_contract and not legacy:
         value['transfer_composition_contract'] = 1
+    if tracker.releases:
+        value['releases'] = {name:dict(gate=r.gate,description=r.description,commitments=list(r.commitments))
+                             for name,r in tracker.releases.items()}
     if 'delivery' in request:
         from .milestone_reorganization import declarations
         value['delivery_contract'] = 1

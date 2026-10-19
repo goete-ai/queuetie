@@ -5,8 +5,10 @@ Milestones provide unordered delivery ownership with one acceptance gate.
 work. These native operations implement the foundation of the
 [31.01 contract](MILESTONE-CONTRACT.md). [Acceptance snapshots and corrections
 (31.03)](MILESTONE-ACCEPTANCE.md) and [combined reorganization
-(31.06)](MILESTONE-REORGANIZATION.md) extend this foundation. Richer reports/releases (31.04) and typed prerequisite
-selectors (31.07) remain later work. [TASKS.md](../TASKS.md#todo-31-02) owns status.
+(31.06)](MILESTONE-REORGANIZATION.md) extend this foundation.
+[Delivery reports and release coverage (31.04)](DELIVERY-REPORTS.md) add filtered
+reading views and declared releases. Typed prerequisite selectors (31.07) remain
+later work. [TASKS.md](../TASKS.md#todo-31-02) owns status.
 
 ## Create and inspect
 

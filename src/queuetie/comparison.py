@@ -88,6 +88,24 @@ def compare_catalogues(local, path):
             right = milestone_definition(incoming.milestones[name]) if name in incoming.milestones else None
             if left != right:
                 result['milestone_changes'].append(dict(milestone=name, local=left, incoming=right))
+    if local.releases or incoming.releases:
+        from .releases import coverage
+        result['release_changes'] = []
+        for name in sorted(local.releases.keys() | incoming.releases.keys()):
+            def release_definition(tracker):
+                item = tracker.releases.get(name)
+                return None if item is None else dict(title=item.title,description=_prose(item.description),
+                    gate=item.gate,commitments=deepcopy(list(item.commitments)))
+            left,right = release_definition(local),release_definition(incoming)
+            if left != right: result['release_changes'].append(dict(release=name,local=left,incoming=right))
+        result['release_coverage_changes'] = []
+        for name in sorted(local.releases.keys() | incoming.releases.keys()):
+            left = coverage(local,name) if name in local.releases else None
+            right = coverage(incoming,name) if name in incoming.releases else None
+            if left != right:result['release_coverage_changes'].append(dict(release=name,local=left,incoming=right))
+    if local.scoped_gates or incoming.scoped_gates:
+        from .acceptance import scope_changes
+        result['acceptance_scope_changes'] = [dict(gate=gate,**row) for gate,row in sorted(scope_changes(local,incoming).items())]
     # Keep the established change-only result contract: every value remains
     # empty for equivalent catalogues, including absent versus explicit planned.
     # These are captured definitions, not the incoming project's decision log.

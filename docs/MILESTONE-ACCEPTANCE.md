@@ -153,5 +153,6 @@ Focused source coverage is in `test_milestone_acceptance.py` and
 `test_milestone_acceptance_cli.py`, alongside existing milestone, journal,
 completion/recovery and lifecycle suites. Follow [the testing scope policy](TESTING.md).
 These checks do not establish full-suite, installed-package, platform or release
-acceptance. Release definitions/coverage, typed references
-and broader integration retain their subsequent Group 31 task owners.
+acceptance. [Release definitions and coverage](DELIVERY-REPORTS.md) extend native
+acceptance in 31.04; typed references and broader integration retain their
+subsequent Group 31 task owners.

@@ -131,6 +131,13 @@ gates retain numeric scope and final-gate order among legacy gates; conversion
 requires explicit replacement of lost final-gate obligations. Absent milestone
 metadata retains all legacy semantics. No new logical state schema is introduced.
 
+[Release declarations](DELIVERY-REPORTS.md) use `## Release NAME — TITLE` followed
+by one `<!-- release: {"commitments": [...], "gate": "Gxx.n"} -->` comment.
+Commitments name milestones or ordinary tasks (with an optional milestone
+acceptance context); they create no edges or duplicate ownership. The associated
+gate uses explicit prerequisites and is excluded from implicit numeric scope.
+Coverage audits those prerequisites against the declaration before acceptance.
+
 Tasks with the same non-null `unit` form a joint implementation unit, restricted
 to one group. Internal `requires` edges are allowed; internal `after` edges would
 contradict joint execution and are rejected. Gates cannot belong to multi-task
@@ -240,7 +247,11 @@ of event identities: `cycle`, `digest`, `recorded_at`, and `head`, with optional
 `acceptance_digest` for new scoped milestone claims. The frozen snapshot is a
 version-1 `task-acceptance` journal comment bound to that event and its exact
 payload; new scoped completion receipts use version 2, while ordinary/legacy
-receipts retain version 1. See [scoped acceptance](MILESTONE-ACCEPTANCE.md).
+receipts retain version 1. Release-bearing acceptance snapshots use version 2,
+retaining release declarations and coverage in the same native journal; coverage
+is recomputed from captured contracts/graph on read. Schema-1 milestone snapshots
+retain their existing structure and meaning. No state schema is added.
+See [scoped acceptance](MILESTONE-ACCEPTANCE.md) and [releases](DELIVERY-REPORTS.md).
 This is historical
 provenance, not another authority for the current checkbox. Removal retains this
 ledger and does not downgrade the schema. Readers never upgrade state as a side

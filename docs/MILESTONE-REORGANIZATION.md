@@ -132,9 +132,10 @@ decision. Conversion analyzes remaining legacy gates and downstream consumers:
 new implicit final-gate edges are visible and require acknowledgement as well.
 Unrelated groups and actual sequence ordering retain their meaning.
 
-Release entities and declared-commitment coverage are owned by 31.04. This
-operation already validates the concrete gate acceptance closure used by those
-future declarations, including release gates authored as ordinary explicit gates.
+[31.04 release declarations and coverage](DELIVERY-REPORTS.md) use this same gate
+acceptance closure. Reorganization preview includes affected release coverage;
+changing a referenced scope also revises the affected release's acceptance context.
+Release declarations themselves use explicit add/edit operations.
 
 ## Explicit companion actions
 

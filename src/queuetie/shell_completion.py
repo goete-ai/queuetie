@@ -97,17 +97,20 @@ def suggest(words):
                          'include_optional','context','history','impact','dependencies','all','review','id','search','state','disposition',
                          'model_provider','model_spec','model_spec_file','model_validation','clear_model','has_model',
                          'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','label','aliases',
-                         'milestone','gate','convert_gate','ownership','expected_revision','in_milestone'}
+                         'milestone','release','delivery','commitments_file','gate','convert_gate','ownership','expected_revision','in_milestone'}
             if command == 'add':
                 forbidden.update({'reason', 'reason_file', 'reason_editor'})
             if command == 'done':
                 forbidden.discard('include_optional')
             names = [n for n in names if options[n].dest not in forbidden]
-        elif values.get('milestone'):
+        elif values.get('milestone') or values.get('release') or values.get('delivery'):
             allowed = {'help','root','json','title','description','description_file','items','gate',
                        'convert_gate','ownership','expected_revision','requires','after','dry_run','milestone'}
             if command == 'status':
-                allowed = {'help','root','json','milestone'}
+                allowed = {'help','root','json','milestone','release','delivery','search','state','disposition','parent','group',
+                           'label','model_provider','has_model','min_priority','max_priority','sort','limit','offset'}
+            elif values.get('release'):
+                allowed = (allowed - {'milestone','items','ownership'}) | {'release','commitments_file'}
             names = [n for n in names if options[n].dest in allowed]
         else:
             names = [n for n in names if options[n].dest != 'items']
@@ -235,14 +238,17 @@ def suggest(words):
         if dest == 'task' and command == 'add': return []  # A new identity, never an existing task/name.
         if dest == 'task' and command in {'init','plan','next','sync','check','compare'}: return []
         if dest == 'task' and positional and (command != 'remove' or values.get('sequence')): return []
-        if dest == 'task' and command == 'status' and any(k in values for k in
+        if dest == 'task' and values.get('delivery'): return []
+        if dest == 'task' and command == 'status' and not (values.get('milestone') or values.get('release')) and any(k in values for k in
                 ('all','review','search','state','disposition','parent','group','label','model_provider','has_model','min_priority','max_priority','sort','limit','offset')): return []
         root = Path(values['root']) if values.get('root') is not None else discover_root()
         tracker = Tracker(root, include_optional=bool(values.get('include_optional')))
         if dest == 'in_milestone' or dest == 'task' and values.get('milestone'):
             candidates = list(tracker.milestones)
+        elif dest == 'task' and values.get('release'):
+            candidates = list(tracker.releases)
         elif dest == 'gate':
-            candidates = [i for i,t in tracker.tasks.items() if t.gate and not t.done and i not in tracker.milestone_gates]
+            candidates = [i for i,t in tracker.tasks.items() if t.gate and not t.done and i not in tracker.scoped_gates]
         elif dest == 'in_sequence' or dest == 'task' and values.get('sequence'):
             candidates = list(tracker.sequences)
             if dest == 'task' and command == 'done':

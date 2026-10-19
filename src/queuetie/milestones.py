@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import json
 import re
 
-from .catalogue import ID, MILESTONE_START, structure_text
+from .catalogue import ID, MILESTONE_START, SCOPE_START, structure_text
 from .errors import require
 from .sequences import SEQUENCE_ID
 from .storage import decode_json
@@ -46,7 +46,7 @@ def read_milestones(text):
             continue
         ident = header[1]
         require(ident not in result, f'duplicate milestone {ident}', code='conflict')
-        boundary = re.search(r'^<a id=|^## Sequence |' + MILESTONE_START +
+        boundary = re.search(r'^<a id=|^## Sequence |' + SCOPE_START +
                              r'|^#{2,3} (?:G)?[0-9]{2} — ', visible[header.end():], re.M)
         end = header.end() + boundary.start() if boundary else len(text)
         matches = list(META.finditer(visible, header.end(), end))
@@ -129,25 +129,6 @@ def append_member(text, name, ident):
     return text[:item.metadata_start] + metadata([*item.items, ident], item.gate) + text[item.metadata_end:]
 
 
-def milestone_status(tracker, ident=None):
-    coverage = ownership_coverage(tracker)
-    if ident is None:
-        return dict(milestones=[milestone_status(tracker, name) for name in tracker.milestones], ownership=coverage)
-    require(ident in tracker.milestones, f'unknown milestone {ident}', code='unknown_identity')
-    milestone = tracker.milestones[ident]
-    members = sorted(milestone.items)
-    done = [i for i in members if i in tracker.done]
-    gate = tracker.tasks[milestone.gate]
-    from .acceptance import status as acceptance_status
-    from .validation import validate_journal
-    accepted = acceptance_status(tracker, validate_journal(tracker, tracker.file_bytes('done')), gate.id)
-    return dict(milestone=ident, title=milestone.title, description=milestone.description,
-                items=members, total=len(members), done=len(done), pending=len(members)-len(done),
-                implementation_complete=len(done) == len(members),
-                status='empty' if not members else 'done' if len(done) == len(members) else 'pending',
-                members=[tracker.status(i) for i in members], ownership=coverage,
-                acceptance=accepted,
-                gate=dict(task=gate.id, complete=gate.done, prerequisite_ready=not tracker.blockers(gate.key),
-                          selectable=tracker.status(gate.id)['selectable'],
-                          dependencies=[dict(task=i, kinds=list(kinds), complete=i in tracker.done)
-                                        for i, kinds in tracker.edges[gate.id].items()]))
+def milestone_status(tracker, ident=None, **filters):
+    from .delivery_reports import milestone_status as report
+    return report(tracker, ident, **filters)

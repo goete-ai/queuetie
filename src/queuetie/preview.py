@@ -86,4 +86,13 @@ def describe(before, after, outputs, *, operation, tasks=(), sequence=None, comp
                                 for name in dict.fromkeys([*old, *new]) if old.get(name) != new.get(name)}
     if completion is not None:
         result['completion'] = completion
+    if before.releases or after.releases:
+        from .releases import coverage
+        def releases(tracker):
+            return {name:dict(title=r.title,description=r.description,gate=r.gate,
+                    commitments=deepcopy(list(r.commitments)),coverage=coverage(tracker,name))
+                    for name,r in tracker.releases.items()}
+        old,new = releases(before),releases(after)
+        result['releases'] = {name:dict(before=old.get(name),after=new.get(name))
+                              for name in dict.fromkeys([*old,*new]) if old.get(name) != new.get(name)}
     return result

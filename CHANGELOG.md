@@ -1,5 +1,22 @@
 # Changelog
 
+## Task 31.04 — Delivery reports and release acceptance coverage
+
+* Add declared release commitments and explicit gate prerequisites using the
+  native catalogue, graph and authoring publisher. Audit omitted acceptance
+  gates, ownership ambiguity, split units and additional prerequisites without
+  changing ownership or inferring version order.
+* Share filtered CLI/callable delivery reports with an opt-in generated reading
+  view. Keep full coverage and outside-filter blocker paths visible; distinguish
+  implementation, gate/unit counts, readiness, acceptance and off-plan inventory.
+* Freeze release commitments/coverage in version-2 native acceptance snapshots,
+  recompute them against retained contracts, and preserve prior scope/evidence
+  through correction and archival. Existing milestone snapshots remain readable.
+* Add semantic release/acceptance-scope comparison, native completion candidates
+  and focused domain/CLI/view checks. Typed references and broad workflow
+  qualification remain 31.07 and 31.05/G31.1; no release version is changed by
+  this implementation increment.
+
 ## Task 31.06 — Combined milestone reorganization
 
 * Extend the native move/transfer proposal with exact milestone and gate edits,

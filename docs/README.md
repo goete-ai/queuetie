@@ -23,6 +23,7 @@ and the [changelog](../CHANGELOG.md).
 | Unordered delivery ownership and explicitly scoped gates | [Milestones and ownership policy](MILESTONES.md) |
 | Frozen milestone acceptance evidence and corrections | [Scoped acceptance](MILESTONE-ACCEPTANCE.md) |
 | Combined ownership, gate and planning changes | [Milestone reorganization](MILESTONE-REORGANIZATION.md) |
+| Filtered delivery reports, declared releases and acceptance coverage | [Delivery and release reports](DELIVERY-REPORTS.md) |
 | Planning commitment and delivery eligibility | [Dispositions](PLANNING-DISPOSITIONS.md), [inspections](PLANNING-INSPECTIONS.md), [scheduling](PLANNING-SCHEDULING.md) |
 | Capture ideas and decide what to commit to | [Unplanned capture](UNPLANNED-CAPTURE.md), [commitment changes](UNPLANNED-COMMITMENTS.md), [review](UNPLANNED-REVIEW.md), [preserved history](UNPLANNED-LIFECYCLE.md) |
 | Record explicit rejection decisions | [Rejection authoring](REJECTED-AUTHORING.md), [G27.1 acceptance](REJECTED-ACCEPTANCE.md) |

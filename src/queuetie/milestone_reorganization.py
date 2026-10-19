@@ -161,6 +161,10 @@ def review_contexts(tracker, contexts):
             contracts={i: tracker.tasks[i].description for i in sorted(reached) if tracker.tasks[i].gate},
             milestones={name: dict(gate=m.gate, items=sorted(m.items), description=m.description)
                         for name, m in tracker.milestones.items() if m.gate in reached}))
+        if reached.intersection(tracker.release_gates):
+            from .acceptance import scope
+            context['scope_revision'] = fingerprint(dict(base=context['scope_revision'],
+                releases={g:scope(tracker,g)['release'] for g in sorted(reached.intersection(tracker.release_gates))}))
     return result
 
 

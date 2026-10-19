@@ -131,6 +131,13 @@ adapter and existing transfer proposal/writer. Delivery semantics extend that
 proposal; native planning/lifecycle children and `pending_transfer` own recovery.
 See [milestone reorganization](MILESTONE-REORGANIZATION.md).
 
+`release_ops.change_release` authors explicit release commitments through the
+same captured catalogue, validation, lock and publication path. `delivery_reports`
+shares current milestone/release/project reports with native status and opt-in
+generated views; filtering never rewrites graph scope. `releases.coverage` resolves
+commitment ownership against that graph and native acceptance freezes the result.
+See [delivery and release reports](DELIVERY-REPORTS.md).
+
 `Tracker.status(ID)` inspects a live or archived item. Its `context=True` option
 returns the live item's full joint-work-unit context, while archived items always
 return their historical record. `Tracker.ready_units()` provides prerequisite-ready

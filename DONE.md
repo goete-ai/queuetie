@@ -4209,3 +4209,61 @@ Release entities, typed references and broader qualification remain with
 31.04, 31.07 and 31.05/G31.1. This completion is solely for 31.06.
 <!-- /task-completion: 31.06 cycle=4d9b1ff70367424b990ce60ca52346c6 8ddedc14eb7c26f2de706964526500dc41d5f4415f1d5e3a9fe2c549913f4733 -->
 
+<a id="todo-31-04"></a>
+## 31.04 — Report milestone coverage blockers and release acceptance
+
+### Completion recorded 2026-10-19T04:34:04+00:00
+
+Canonical task: [31.04](TASKS.md#todo-31-04). Recorded at HEAD `7234faa3983176033a98de06bba2f76501e95b84`.
+
+<!-- task-completion: 31.04 cycle=218637078ffd4208a47f5e15973257b7 98296ba5a0ba768f7e70f7d96e3d0093c1f5412d6f26ba906ce94c0b0d8f0b40 -->
+Implemented delivery and release reports using the existing graph, catalogue,
+writer and acceptance journal. CLI/callable/generated views distinguish planning,
+implementation, gate/unit counts, readiness and acceptance; filters retain full
+coverage and outside-filter blocker paths. Explicit release commitments audit
+owner acceptance without creating edges, duplicating ownership or inferring
+version order. Native release acceptance freezes coverage/contracts and preserves
+historical evidence through correction and archival. Added safe rendering,
+semantic comparison, documentation and focused checks.
+
+Verified the full native 31.04 acceptance scope under docs/TESTING.md. Reused
+current results after confirming qualification input hashes remain unchanged:
+
+- `python3 -B scripts/test.py --pattern 'test_delivery_reports*.py' --json-report verification/task-31.04/delivery-final-v2.json`
+  PASS: 21 tests, zero failures/errors/skips, 17.311s. Exercises omitted gates,
+  external dependencies, mixed ready/blocked members, whole units, overlapping
+  references, owner ambiguity, archived evidence, pagination, hostile text,
+  detached/read-only results, CLI/callable parity and generated-view consistency.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_delivery_reports_cli.DeliveryReportCliTests.test_appended_release_preserves_existing_crlf_and_trailing_source_bytes test_delivery_reports_cli.DeliveryReportCliTests.test_release_completion_recovers_the_native_snapshot_and_cycle_once`
+  PASS: 2 tests, 1.571s after the final trailing-source preservation repair.
+  Covers CRLF/source preservation and native interrupted acceptance recovery with
+  one snapshot/cycle and exact retry. Previous fixtures ended with two newlines
+  and retain identical append output; their 21 passing results are reused.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_milestones test_milestone_cli test_milestone_acceptance test_milestone_acceptance_cli test_milestone_reorganization test_milestone_reorganization_publication test_comparison test_unplanned_review_views test_sequence_transfer_composition_compatibility test_shell_completion test_completion_recovery test_product`
+  PASS: 169 tests, 143.065s; no input changes during the run. Reused after
+  delivery-only handling of off-plan/empty scope and trailing newlines, covered
+  by the final 21+2 cases. Verified legacy/shared behavior remains unchanged.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve`
+  PASS: 1 test, 0.210s. Subsequent prose clarification changed no links or
+  behavior and needs no behavioral test.
+- `./queuetie check --generated --strict-evidence --json`
+  PASS before completion: exit 0, 190 tasks/units, 32 sequences, zero cycles,
+  177 managed journal records and no warnings.
+- `python3 -B verification/task-31.04/audit.py` and `git diff --check`
+  PASS: 36 intended UTF-8 files, 23 Python files compile, all 264 test modules
+  classified, guide JSON valid, tracked/new-file whitespace clean and 842
+  unrelated baseline files preserved, including prior selection and user work.
+
+No acceptance-scope failure or external blocker remains. Historical broad
+failures remain separately recorded in docs/TESTING-PLAN.md and were not declared
+passing; they still prevent broader acceptance where applicable. No full suite,
+full baseline, build/packaging, installed-package or platform matrix was run.
+Standard-library source checks needed no build dependencies. These focused
+results do not establish full-suite or release qualification. Exact evidence,
+reuse rationale and hashes are in verification/task-31.04/README.md,
+commands.json, inputs.json and qualification-inputs.json.
+
+Typed references and broader qualification remain 31.07 and 31.05/G31.1.
+This completion is solely for 31.04.
+<!-- /task-completion: 31.04 cycle=218637078ffd4208a47f5e15973257b7 98296ba5a0ba768f7e70f7d96e3d0093c1f5412d6f26ba906ce94c0b0d8f0b40 -->
+

@@ -52,6 +52,8 @@
     "test_deepseek_provider_integration": "integration",
     "test_defaults": "routine",
     "test_deferrals": "integration",
+    "test_delivery_reports": "routine",
+    "test_delivery_reports_cli": "integration",
     "test_dependencies": "routine",
     "test_discovery": "integration",
     "test_discovery_integration": "integration",

@@ -83,7 +83,7 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
     from .acceptance import status as acceptance_status
     warnings.extend(dict(code='unknown-scoped-acceptance', task=gate,
                          message='Historical completed gate has no frozen acceptance scope; provenance remains unknown.')
-                    for gate in tracker.milestone_gates if gate in tracker.done and
+                    for gate in tracker.scoped_gates if gate in tracker.done and
                     acceptance_status(tracker, journal, gate)['state'] == 'unknown')
     if coverage['policy'] == 'report':
         warnings.extend(dict(code='unowned-commitment', task=ident,
@@ -103,6 +103,12 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
             'warnings': warnings, 'strict_evidence': strict_evidence}
     if tracker.milestones or coverage['policy'] != 'off':
         result.update(milestones=len(tracker.milestones), ownership=coverage)
+    if tracker.releases:
+        from .releases import coverage as release_coverage
+        reports = {name: release_coverage(tracker,name) for name in tracker.releases}
+        result.update(releases=len(tracker.releases),release_coverage=reports)
+        warnings.extend(dict(code='release-coverage',release=name,problems=value['problems'])
+                        for name,value in reports.items() if not value['valid'])
     if model_check_requested:
         from .model_checks import check_model_requests
         report = check_model_requests(tracker, models=models, strict_models=strict_models,

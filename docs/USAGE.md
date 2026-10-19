@@ -22,6 +22,12 @@ preview with `--dry-run --json`, then apply with `--expected-acceptance SHA256`
 to bind the reviewed scope and prerequisite evidence. `status --milestone` shows
 current acceptance and `status GATE --history` retains each frozen claim.
 
+[Delivery reports and releases](DELIVERY-REPORTS.md) use `status --delivery`,
+`status --milestone [NAME]` and `status --release [NAME]` with inventory filters
+and pagination. `add/edit --release NAME --commitments-file FILE` declares
+coverage separately from the gate's explicit prerequisites. Missing coverage
+prevents release acceptance; generated `[views] delivery` uses the same report.
+
 ## One canonical verb per responsibility
 
 | Verb | Meaning |

@@ -241,7 +241,12 @@ def build_parser(*, json_mode=False):
         if name in {'add', 'edit', 'status'}:
             sub.add_argument('--milestone', action='store_true',
                              help='address an unordered delivery milestone; status without an ID lists milestones and coverage')
+            sub.add_argument('--release', action='store_true', help='address a declared release acceptance scope')
+        if name == 'status':
+            sub.add_argument('--delivery', action='store_true', help='report delivery coverage, blockers and acceptance')
         if name in {'add', 'edit'}:
+            sub.add_argument('--commitments-file', action=_Once, metavar='FILE',
+                             help='with --release, UTF-8 JSON commitment list; - reads stdin')
             sub.add_argument('--gate', action=_Once, metavar='ID', help='existing acceptance gate for --milestone')
             sub.add_argument('--convert-gate', action=_Once, nargs=0, const=True, default=False,
                              help='explicitly convert a pending legacy gate to the new milestone scope')
@@ -811,6 +816,8 @@ def _run(argv=None, *, parser=None):
         parser.error('--model-scope requires --models or --strict-models')
     sequence = getattr(args, 'sequence', False)
     milestone = getattr(args, 'milestone', False)
+    release = getattr(args, 'release', False)
+    delivery = getattr(args, 'delivery', False)
     from .milestone_cli import validate_arguments as validate_milestone_arguments
     validate_milestone_arguments(args, parser)
     if sequence and command != 'done' and getattr(args, 'include_optional', False):
@@ -825,7 +832,7 @@ def _run(argv=None, *, parser=None):
                 parser.error('add --sequence requires a sequence name')
             if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file', 'model_validation', 'disposition', 'reason', 'reason_file')) or getattr(args, 'reason_editor', False) or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
                 parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), and --items')
-        elif args.items is not None and not milestone:
+        elif args.items is not None and not milestone and not release:
             parser.error('--items requires --sequence or --milestone')
         if command == 'add':
             off_plan = args.disposition in ('unplanned', 'rejected')
@@ -868,7 +875,7 @@ def _run(argv=None, *, parser=None):
         parser.error('explicit ID cannot be combined with --group')
     if sequence and command == 'remove' and (len(args.tasks) != 1 or args.allow_done):
         parser.error('remove --sequence takes one sequence ID and does not accept --allow-done')
-    inventory_view = command == 'status' and (args.all or args.review or args.rejected or any(
+    inventory_view = command == 'status' and not (milestone or release or delivery) and (args.all or args.review or args.rejected or any(
         getattr(args, name) is not None for name in
         ('search', 'state', 'disposition', 'parent', 'group', 'label', 'model_provider', 'has_model', 'min_priority', 'max_priority', 'sort', 'limit', 'offset')))
     if inventory_view and (args.task or sequence or args.context or args.history or args.impact or args.dependencies or args.tree):
@@ -910,7 +917,7 @@ def _run(argv=None, *, parser=None):
     model_validator = None
     try:
         root = (args.root or (Path.cwd() if command == 'init' else discover_root())).resolve()
-        if milestone:
+        if milestone or release or delivery:
             from .milestone_cli import run_cli as milestone_cli
             return milestone_cli(root, args)
         model_input = None

@@ -1,5 +1,20 @@
 # Testing and verification
 
+## Delivery and release report checks (31.04)
+
+`python3 -B scripts/test.py --pattern 'test_delivery_reports*.py'` exercises
+declared release coverage, omitted gates, external blocker paths outside filters,
+mixed ready/blocked work, units/shared references, historical ownership contexts,
+separate planning inventories, pagination, detached read-only results, native
+CLI/callable parity, hostile text, generated-view consistency/recovery, semantic
+comparison and frozen evidence after implementation archival. Shared milestone,
+acceptance, transfer, parser, comparison, view and CLI modules retain regression
+ownership. Reuse current results under the scope policy below.
+
+See [delivery reports](DELIVERY-REPORTS.md) for the implemented boundary. Focused
+source checks do not establish full-suite, installed-package, platform or release
+acceptance; 31.05/G31.1 retain broader qualification.
+
 ## Combined milestone reorganization checks (31.06)
 
 `python3 -B scripts/test.py --pattern 'test_milestone_reorganization*.py'`

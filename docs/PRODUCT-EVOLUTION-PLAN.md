@@ -24,7 +24,9 @@ completion evidence. The [31.02 milestone foundation](MILESTONES.md) now supplie
 native membership, scoped gates and basic ownership policy. [31.03 acceptance](MILESTONE-ACCEPTANCE.md)
 adds frozen scope/evidence and explicit native corrections.
 [31.06 reorganization](MILESTONE-REORGANIZATION.md) composes memberships, gate
-obligations and explicit corrections through the transfer writer. The tables below
+obligations and explicit corrections through the transfer writer.
+[31.04 delivery reports](DELIVERY-REPORTS.md) add declared release commitments,
+coverage diagnostics and shared CLI/callable/generated reading views. The tables below
 retain the overall plan rather than claiming later increments are implemented.
 
 | Idea | Decision | Tracker ownership |

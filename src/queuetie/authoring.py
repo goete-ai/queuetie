@@ -53,7 +53,7 @@ def _signature(tracker, ident, sequence):
 
 
 def _acceptance_signature(tracker, ident):
-    if ident not in tracker.milestone_gates:
+    if ident not in tracker.scoped_gates:
         return None
     from .acceptance import proposal
     from .validation import validate_journal

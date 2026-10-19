@@ -10,6 +10,19 @@ from .tracker import Tracker
 
 def validate_arguments(args, parser):
     milestone = getattr(args, 'milestone', False)
+    release = getattr(args, 'release', False)
+    delivery = getattr(args, 'delivery', False)
+    if sum((milestone, release, delivery, getattr(args, 'sequence', False))) > 1:
+        parser.error('choose one task, sequence, milestone, release or delivery view')
+    if getattr(args, 'commitments_file', None) is not None and not release:
+        parser.error('--commitments-file requires --release')
+    if release and (getattr(args, 'ownership', None) is not None or getattr(args, 'items', None) is not None):
+        parser.error('release uses --commitments-file; ownership and items belong to milestones')
+    if release and getattr(args, 'description_file', None) == '-' and getattr(args, 'commitments_file', None) == '-':
+        parser.error('description and commitments cannot share stdin')
+    if delivery and getattr(args, 'task', None):
+        parser.error('--delivery is a project view; address --milestone or --release for one scope')
+    milestone = milestone or release or delivery
     if not milestone:
         if any(getattr(args, key, None) is not None for key in ('gate', 'ownership', 'expected_revision')) or getattr(args, 'convert_gate', False):
             # Other command families own their own expected-revision operands.
@@ -24,10 +37,8 @@ def validate_arguments(args, parser):
         parser.error('--milestone cannot combine with --sequence or --include-optional')
     if args.command == 'status':
         flags = ('tree', 'all', 'review', 'rejected', 'id', 'dependencies', 'history', 'impact', 'context', 'resolve_model')
-        values = ('search', 'state', 'disposition', 'parent', 'group', 'label', 'model_provider', 'has_model',
-                  'min_priority', 'max_priority', 'sort', 'limit', 'offset')
-        if any(getattr(args, key, False) for key in flags) or any(getattr(args, key, None) is not None for key in values):
-            parser.error('status --milestone accepts only an optional milestone ID, --root and --json')
+        if any(getattr(args, key, False) for key in flags):
+            parser.error('delivery scope views accept inventory filters, not task history/tree/context modes')
     else:
         if not args.task:
             parser.error('--milestone requires a milestone ID')
@@ -40,7 +51,20 @@ def validate_arguments(args, parser):
 
 def run_cli(root, args):
     if args.command == 'status':
-        result = Tracker(root).milestone_status(args.task)
+        names = dict(search='search', state='states', disposition='dispositions', parent='parents', group='groups',
+                     label='labels', model_provider='providers', has_model='has_model', min_priority='min_priority',
+                     max_priority='max_priority', sort='sort', limit='limit', offset='offset')
+        filters = {dest:getattr(args, key) for key,dest in names.items() if getattr(args,key,None) is not None}
+        tracker = Tracker(root)
+        result = (tracker.delivery_status(**filters) if getattr(args,'delivery',False) else
+                  tracker.release_status(args.task,**filters) if getattr(args,'release',False) else
+                  tracker.milestone_status(args.task,**filters))
+    elif getattr(args, 'release', False):
+        from .release_ops import change_release
+        _, result = change_release(root,args.command,args.task,title=args.title,description=args.description,
+            description_file=args.description_file,commitments_file=args.commitments_file,gate=args.gate,
+            convert_gate=args.convert_gate,requires=args.requires,after=args.after,dry_run=args.dry_run,
+            expected_revision=args.expected_revision)
     else:
         _, result = change_milestone(root, args.command, args.task, title=args.title,
             description=args.description, description_file=args.description_file, items=args.items,

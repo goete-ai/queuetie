@@ -83,7 +83,7 @@ def validate_active_scope(before, after):
     active = before.active()
     if not active:
         return
-    scoped = set(before.milestone_gates) | set(after.milestone_gates)
+    scoped = before.scoped_gates | after.scoped_gates
     if not any(before.edges.get(gate) != after.edges.get(gate) for gate in scoped):
         return
     key = before.tasks[active['task']].key

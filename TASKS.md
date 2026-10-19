@@ -3166,7 +3166,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-31-04"></a>
 
-- [ ] **31.04 — Report milestone coverage blockers and release acceptance**
+- [x] **31.04 — Report milestone coverage blockers and release acceptance**
 
 <!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"]} -->
 

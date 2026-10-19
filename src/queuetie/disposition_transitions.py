@@ -89,10 +89,12 @@ def planning_edges(tracker, *, sequence_edges=True):
     """
     from .milestones import index_milestones
     index_milestones(tracker)
+    from .releases import index_releases
+    index_releases(tracker)
     edges = {ident: {} for ident in tracker.tasks}
     legacy_gates = {}
     for task in tracker.tasks.values():
-        if task.gate and task.id not in tracker.milestone_gates:
+        if task.gate and task.id not in tracker.scoped_gates:
             legacy_gates.setdefault(task.group, []).append(task.id)
 
     def add(owner, target, kind):
@@ -124,6 +126,8 @@ def planning_edges(tracker, *, sequence_edges=True):
                 milestone = tracker.milestones[tracker.milestone_gates[task.id]]
                 for member in sorted(milestone.items):
                     add(task.id, member, 'milestone ' + milestone.id)
+                continue
+            if task.id in tracker.release_gates:
                 continue
             for member in tracker.tasks.values():
                 if member.group == task.group and not member.gate and member.disposition == 'planned':
@@ -196,6 +200,9 @@ def gate_scope(tracker, ident):
                if not t.gate and t.group == task.group and t.disposition == 'planned'}
     if ident in tracker.milestone_gates:
         members = set(tracker.milestones[tracker.milestone_gates[ident]].items)
+    elif ident in tracker.release_gates:
+        from .releases import coverage
+        members = set(coverage(tracker, tracker.release_gates[ident])['implementation'])
     for sequence in tracker.sequences.values():
         if sequence.items and sequence.items[-1] == ident:
             members.update(sequence.items[:-1])
