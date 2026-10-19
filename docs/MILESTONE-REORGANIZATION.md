@@ -93,7 +93,7 @@ constraints still apply.
 | Field | Meaning |
 | --- | --- |
 | `milestones` | Map of milestone ID to changed `items`, `gate`, `title`, or `description`. Omitted fields retain their current values. A new milestone requires `title`, `items`, and an existing `gate`. |
-| `gates` | Map of existing gate ID to complete replacement `requires` and/or `after` lists. This increment uses concrete task/gate identities or aliases; typed entity selectors remain 31.07. |
+| `gates` | Map of existing gate ID/alias or typed acceptance boundary to complete replacement `requires` and/or `after` lists. [Typed references](ENTITY-PREREQUISITES.md) preserve boundary intent and resolve proposed milestone bindings in the final graph. |
 | `convert_gates` | Exact list of legacy gates newly acquiring milestone associations. No implicit conversion. Existing scoped gates must retain one explicit association; simultaneous gate reassignment is allowed. |
 | `obligations` | Exact decisions for removed gate obligations, including lost transitive requirements and implementation membership. Each pair of `gate` and `prerequisite` occurs once. |
 

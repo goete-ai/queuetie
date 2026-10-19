@@ -1,5 +1,20 @@
 # Testing and verification
 
+## Typed prerequisite checks (31.07)
+
+`python3 -B scripts/test.py --pattern 'test_entity_prerequisites*.py'` exercises
+every endpoint pair in both directions, gated/ungated/empty sequences, exact
+implementation scope, aliases, whole units, cycles, external blockers, final-graph
+assignments and delivery composition, stale previews, completed consumers,
+retargeted acceptance bindings, frozen evidence and native CLI/callable parity.
+Boundary tests cover custom paths, CRLF, derived-view interruption and native
+completion recovery. Shared graph, acceptance, transfer, model-authoring,
+comparison and completion modules retain regression ownership.
+
+These focused source checks do not establish full-suite, installed-package,
+platform or release acceptance. Follow the scope policy below; 31.05/G31.1 retain
+broader qualification. See [typed prerequisites](ENTITY-PREREQUISITES.md).
+
 ## Delivery and release report checks (31.04)
 
 `python3 -B scripts/test.py --pattern 'test_delivery_reports*.py'` exercises

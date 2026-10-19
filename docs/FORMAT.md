@@ -251,6 +251,10 @@ receipts retain version 1. Release-bearing acceptance snapshots use version 2,
 retaining release declarations and coverage in the same native journal; coverage
 is recomputed from captured contracts/graph on read. Schema-1 milestone snapshots
 retain their existing structure and meaning. No state schema is added.
+Typed boundary claims use version-3 acceptance snapshots with frozen reference
+intent, exact scope/expansion and prerequisite provenance; sequence root contracts
+can be captured without converting their existing numeric gate behavior. See
+[typed prerequisites](ENTITY-PREREQUISITES.md) for string grammar and validation.
 See [scoped acceptance](MILESTONE-ACCEPTANCE.md) and [releases](DELIVERY-REPORTS.md).
 This is historical
 provenance, not another authority for the current checkbox. Removal retains this

@@ -50,7 +50,14 @@ def normalize(value, resolve):
         gate = ids([raw], gates=True)[0]
         require(gate not in gates and isinstance(row, dict) and row and not set(row) - {'requires', 'after'},
                 'gate edits must name unique gates and requires/after fields', code='invalid_arguments')
-        gates[gate] = {key: ids(items) for key, items in row.items()}
+        from .references import normalize as reference
+        values = {}
+        for key, items in row.items():
+            require(isinstance(items, list), 'gate prerequisites must be lists', code='invalid_arguments')
+            refs = [reference(i, resolve) for i in items]
+            require(len(refs) == len(set(refs)), 'duplicate gate prerequisite', code='invalid_arguments')
+            values[key] = sorted(refs)
+        gates[gate] = values
     conversions = ids(value.get('convert_gates', []), gates=True)
     obligations, seen = [], set()
     require(isinstance(value.get('obligations', []), list), 'obligations must be a list', code='invalid_arguments')
@@ -86,7 +93,12 @@ def subjects(delivery):
         result.update(row.get('items', []))
         if 'gate' in row: result.add(row['gate'])
     for row in delivery['gates'].values():
-        for items in row.values(): result.update(items)
+        from .references import parse
+        for items in row.values():
+            for item in items:
+                parts = parse(item)
+                if parts is None: result.add(item)
+                elif parts[0] == 'task': result.add(parts[1])
     for row in delivery['obligations']:
         result.update((row['gate'], row['prerequisite']))
         if 'gate' in row.get('destination', {}): result.add(row['destination']['gate'])
@@ -165,6 +177,10 @@ def review_contexts(tracker, contexts):
             from .acceptance import scope
             context['scope_revision'] = fingerprint(dict(base=context['scope_revision'],
                 releases={g:scope(tracker,g)['release'] for g in sorted(reached.intersection(tracker.release_gates))}))
+        from .references import bindings
+        typed = {i: rows for i, rows in bindings(tracker).items() if i in reached}
+        if typed:
+            context['scope_revision'] = fingerprint(dict(base=context['scope_revision'], references=typed))
     return result
 
 

@@ -9,26 +9,26 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 20.
+**Remaining required tasks:** 19.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 187 planned; 3 unplanned; 0 rejected.
-**Planned pending tasks:** 20.
+**Planned pending tasks:** 19.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [31.07](TASKS.md#todo-31-07) — Support typed task sequence milestone and release prerequisites [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>] (ready now). [unit model: <code>uniform; codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
-2. [31.05](TASKS.md#todo-31-05) — Qualify and document milestone migration and release workflows (after earlier forecast work).
-3. [G31.1](TASKS.md#todo-g31-1) — Accept milestone delivery scoped gates and release acceptance [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>] (after earlier forecast work). [unit model: <code>uniform; codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
-4. [28.01](TASKS.md#todo-28-01) — Define the supported Python API and bulk proposal contract (ready now).
-5. [28.02](TASKS.md#todo-28-02) — Expose supported query and single-operation Python interfaces (after earlier forecast work).
-6. [28.03](TASKS.md#todo-28-03) — Validate heterogeneous bulk catalogue and delivery proposals (after earlier forecast work).
-7. [28.04](TASKS.md#todo-28-04) — Publish bulk proposals with revision checks retries and recovery (after earlier forecast work).
-8. [28.05](TASKS.md#todo-28-05) — Document and qualify supported Python and bulk workflows (after earlier forecast work).
-9. [G28.1](TASKS.md#todo-g28-1) — Accept supported Python API and heterogeneous bulk changes (after earlier forecast work).
-10. [29.01](TASKS.md#todo-29-01) — Add incremental label changes to CLI and Python authoring (after earlier forecast work).
+1. [31.05](TASKS.md#todo-31-05) — Qualify and document milestone migration and release workflows (ready now).
+2. [G31.1](TASKS.md#todo-g31-1) — Accept milestone delivery scoped gates and release acceptance [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>] (after earlier forecast work). [unit model: <code>uniform; codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
+3. [28.01](TASKS.md#todo-28-01) — Define the supported Python API and bulk proposal contract (ready now).
+4. [28.02](TASKS.md#todo-28-02) — Expose supported query and single-operation Python interfaces (after earlier forecast work).
+5. [28.03](TASKS.md#todo-28-03) — Validate heterogeneous bulk catalogue and delivery proposals (after earlier forecast work).
+6. [28.04](TASKS.md#todo-28-04) — Publish bulk proposals with revision checks retries and recovery (after earlier forecast work).
+7. [28.05](TASKS.md#todo-28-05) — Document and qualify supported Python and bulk workflows (after earlier forecast work).
+8. [G28.1](TASKS.md#todo-g28-1) — Accept supported Python API and heterogeneous bulk changes (after earlier forecast work).
+9. [29.01](TASKS.md#todo-29-01) — Add incremental label changes to CLI and Python authoring (after earlier forecast work).
+10. [29.02](TASKS.md#todo-29-02) — Expose all-or-any label filters summaries and generated views (after earlier forecast work).
 
 ## Deferrals
 
@@ -238,9 +238,8 @@ No remaining items.
 
 ### release-scopes — Milestone delivery scoped gates and release acceptance
 
-5/8 complete.
+6/8 complete.
 
-- [31.07](TASKS.md#todo-31-07) — Support typed task sequence milestone and release prerequisites [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
 - [31.05](TASKS.md#todo-31-05) — Qualify and document milestone migration and release workflows
 - [G31.1](TASKS.md#todo-g31-1) — Accept milestone delivery scoped gates and release acceptance [model: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>]
 
@@ -288,5 +287,4 @@ None.
 
 Full raw requests for incomplete definitions, including retained off-plan identities and optional work. These requests do not authorize implementation. JSON string escapes are presentation only; these requests are not validation results or execution evidence.
 
-- [31.07](TASKS.md#todo-31-07) [planned]: Model request: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>. Requested settings, not execution evidence.
 - [G31.1](TASKS.md#todo-g31-1) [planned]: Model request: <code>codex &#34;&#123;&#92;&#34;model&#92;&#34;:&#92;&#34;gpt-6-astra&#92;&#34;,&#92;&#34;model&#95;reasoning&#95;effort&#92;&#34;:&#92;&#34;xhigh&#92;&#34;&#125;&#34;</code>. Requested settings, not execution evidence.

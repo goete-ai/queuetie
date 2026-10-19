@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 31.07 — Typed entity prerequisites
+
+* Resolve explicit task completion, sequence implementation/acceptance and
+  milestone/release acceptance through the existing graph, preserving typed
+  intent and every distinct edge reason. Container dependents address their gate.
+* Add native CLI/callable inspection and bounded prerequisite-only bulk edits,
+  validating one final graph under captured revisions and the native publisher.
+  Compose typed references and proposed milestone bindings in delivery transfers.
+* Bind exact scope, units and transitive prerequisites to previews, correction
+  impact and schema-3 native acceptance evidence. Guard completed consumers and
+  stale aliases/bindings; retain legacy formats and exact completion recovery.
+* Cover endpoint combinations, scope changes, CLI parity and publication recovery
+  with focused source checks. The runtime version stays unchanged for this
+  implementation increment; 31.05/G31.1 retain broader release qualification.
+
 ## Task 31.04 — Delivery reports and release acceptance coverage
 
 * Add declared release commitments and explicit gate prerequisites using the

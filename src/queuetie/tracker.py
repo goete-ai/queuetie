@@ -112,7 +112,13 @@ class Tracker:
 
     def resolve_reference(self, ident):
         # Preserve existing gate-group shorthand and unknown-reference diagnostics.
-        return self.aliases.get(ident, ident)
+        from .references import normalize
+        return normalize(ident, lambda value: self.aliases.get(value, value))
+
+    @property
+    def acceptance_gates(self):
+        from .references import acceptance_gates
+        return acceptance_gates(self)
 
     def reopen_impact(self, ident):
         from .impact import reopen_impact
@@ -217,6 +223,9 @@ class Tracker:
         validate_record(ident, entry, history=history, tagged=self.state['schema'] >= 6)
 
     def expand(self, reference):
+        from .references import parse, binding
+        if parse(reference):
+            return binding(self, reference)['targets']
         if reference in self.tasks:
             return [reference]
         if re.fullmatch(r'G\d{2}', reference):

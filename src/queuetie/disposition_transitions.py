@@ -109,7 +109,9 @@ def planning_edges(tracker, *, sequence_edges=True):
                 f'{owner}: required work cannot depend on optional {target}',
                 code='invalid_data' if tracker.state['schema'] < 8 else 'unmet_prerequisites',
                 details={'reason': 'optional_dependency', 'task': owner, 'prerequisite': target})
-        edges[owner].setdefault(target, []).append(kind)
+        kinds = edges[owner].setdefault(target, [])
+        if kind not in kinds:
+            kinds.append(kind)
 
     for task in tracker.tasks.values():
         for kind in ('requires', 'after'):
@@ -120,6 +122,9 @@ def planning_edges(tracker, *, sequence_edges=True):
                             f'{task.id}: durable ordering inside joint unit conflicts with {target}', code='conflict')
                     if task.disposition == 'planned':
                         add(task.id, target, kind)
+                        from .references import parse
+                        if parse(reference):
+                            add(task.id, target, 'typed ' + kind + ' ' + reference)
         if task.gate:
             require(task.disposition == 'planned', f'{task.id}: gates must remain planned')
             if task.id in tracker.milestone_gates:

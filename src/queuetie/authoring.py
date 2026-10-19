@@ -22,6 +22,7 @@ from .tracker import Tracker
 
 
 def _signature(tracker, ident, sequence):
+    from .references import bindings
     if sequence:
         item = tracker.sequences.get(ident)
         return None if item is None else (item.title, item.description, item.items,
@@ -36,6 +37,7 @@ def _signature(tracker, ident, sequence):
     return deepcopy({
         'body': None if item is None else item.body,
         'edges': tracker.edges.get(ident),
+        'references': bindings(tracker).get(ident),
         'members': None if item is None else tracker.units[item.key],
         'sequence': tracker.sequence_membership.get(ident),
         # A managed transfer away and back is a new reviewed generation, even
@@ -53,7 +55,7 @@ def _signature(tracker, ident, sequence):
 
 
 def _acceptance_signature(tracker, ident):
-    if ident not in tracker.scoped_gates:
+    if ident not in tracker.acceptance_gates:
         return None
     from .acceptance import proposal
     from .validation import validate_journal

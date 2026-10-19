@@ -152,9 +152,9 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
         require(ident in tracker.tasks, f'unknown task {ident}', code='unknown_identity', details={'task': ident})
         task = tracker.tasks[ident]
         _require_planned(tracker, ident, operation='done')
-        require(not no_message or ident not in tracker.scoped_gates,
+        require(not no_message or ident not in tracker.acceptance_gates,
                 'scoped gate completion requires nonblank acceptance evidence', code='invalid_arguments')
-        require(expected_acceptance is None or ident in tracker.scoped_gates,
+        require(expected_acceptance is None or ident in tracker.acceptance_gates,
                 'expected acceptance requires a scoped gate', code='invalid_arguments')
         require(tracker.enabled(ident), f'{ident} is optional; explicitly enable optional work', code='conflict')
         blockers = {target for member in tracker.units[task.key] for target in tracker.edges[member]
@@ -165,9 +165,11 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
         # Existing uninitialized/import fixtures may have no journal yet. Never
         # recreate one when the ledger says previous managed cycles must exist.
         journal = validate_journal(tracker, b'' if raw is None and not tracker.state.get('completions') else raw)
+        from .references import require_acceptance
+        require_acceptance(tracker, journal, ident)
         from .acceptance import proposal, freeze, fingerprint, require_current
         require_current(tracker, journal)
-        scoped = ident in tracker.scoped_gates
+        scoped = ident in tracker.acceptance_gates
         if scoped:
             from .task_history import OMITTED_MESSAGE
             require(payload.strip() != OMITTED_MESSAGE, 'scoped gate completion requires supporting acceptance evidence', code='invalid_arguments')

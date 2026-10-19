@@ -67,7 +67,7 @@ def _report(tracker, kind, ident, *, journal=None, **filters):
     gates = sorted(i for i in paths if tracker.tasks[i].gate)
     from .acceptance import status as acceptance_status
     accepted = acceptance_status(tracker, journal, entity.gate)
-    accepted_gates = {g: acceptance_status(tracker, journal, g) for g in gates if g in tracker.scoped_gates}
+    accepted_gates = {g: acceptance_status(tracker, journal, g) for g in gates if g in tracker.acceptance_gates}
     implementation = _counts(tracker, members)
     units = {tracker.tasks[i].key for i in members if i in tracker.tasks}
     unit_rows = [dict(unit=key, members=list(tracker.units[key]),
@@ -127,7 +127,7 @@ def delivery_status(tracker, *, journal=None, **filters):
     from .acceptance import status as acceptance_status
     gates = {i for i,t in tracker.tasks.items() if t.gate}
     return dict(view='delivery', counts=dict(implementation=_counts(tracker,members),
-                gates={**_counts(tracker,gates), 'accepted':sum(acceptance_status(tracker,journal,g)['accepted'] for g in tracker.scoped_gates)},
+                gates={**_counts(tracker,gates), 'accepted':sum(acceptance_status(tracker,journal,g)['accepted'] for g in tracker.acceptance_gates)},
                 units=dict(total=len(units),done=sum(all(i in tracker.done for i in tracker.units[k]) for k in units),
                            runnable=sum(any(tracker.status(i)['selectable'] for i in tracker.units[k]) for k in units))),
                 matched_counts=_counts(tracker,[r['task'] for r in matches]), members=page, pagination=pagination,

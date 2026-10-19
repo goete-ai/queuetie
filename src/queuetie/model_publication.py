@@ -19,6 +19,12 @@ if TYPE_CHECKING:
 from .errors import TaskError, require
 
 
+def _reference_signature(tracker, token):
+    canonical = tracker.resolve_reference(token)
+    from .references import parse, inspect
+    return json.dumps(inspect(tracker, canonical), sort_keys=True) if parse(canonical) else canonical
+
+
 def _field_signature(tracker, ident, fields):
     task = tracker.tasks.get(ident)
     if task is None:
@@ -57,7 +63,7 @@ class ModelPublicationRevision:
             require(ident in tracker.tasks, f'{ident}: model edit requires a live task',
                     code='conflict' if ident in tracker.state.get('removed', {}) else 'unknown_identity')
         bindings = [('task', token, ident) for token, ident in zip(targets, resolved)]
-        bindings.extend(('reference', token, tracker.resolve_reference(token)) for token in references)
+        bindings.extend(('reference', token, _reference_signature(tracker, token)) for token in references)
         fields = tuple(sorted(fields))
         return cls(tracker.root, operation, tuple(targets), tracker.config.raw, tracker.policy_bytes,
                    fields, tuple((ident, _field_signature(tracker, ident, fields)) for ident in resolved),
@@ -70,7 +76,7 @@ class ModelPublicationRevision:
                 'project configuration or policy changed during model authoring; review and retry', code='conflict')
         for kind, token, expected in self.references:
             try:
-                actual = tracker.resolve_id(token) if kind == 'task' else tracker.resolve_reference(token)
+                actual = tracker.resolve_id(token) if kind == 'task' else _reference_signature(tracker, token)
             except TaskError:
                 actual = None
             require(actual == expected, f'{token}: reference changed during model authoring; review and retry',

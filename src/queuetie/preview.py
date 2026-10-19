@@ -86,6 +86,12 @@ def describe(before, after, outputs, *, operation, tasks=(), sequence=None, comp
                                 for name in dict.fromkeys([*old, *new]) if old.get(name) != new.get(name)}
     if completion is not None:
         result['completion'] = completion
+    from .references import changes, bindings, inspect
+    typed = bindings(after)
+    if typed or bindings(before):
+        result['reference_changes'] = changes(before, after)
+        result['references'] = {owner: [dict(inspect(after, row['reference']), relation=row['relation'])
+                                       for row in rows] for owner, rows in typed.items()}
     if before.releases or after.releases:
         from .releases import coverage
         def releases(tracker):

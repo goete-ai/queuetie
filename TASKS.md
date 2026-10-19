@@ -3232,7 +3232,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-31-07"></a>
 
-- [ ] **31.07 — Support typed task sequence milestone and release prerequisites**
+- [x] **31.07 — Support typed task sequence milestone and release prerequisites**
 
 <!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"], "aliases": ["entity-prerequisites"], "model_override": {"provider": "codex", "spec": "{\"model\":\"gpt-6-astra\",\"model_reasoning_effort\":\"xhigh\"}"}} -->
 

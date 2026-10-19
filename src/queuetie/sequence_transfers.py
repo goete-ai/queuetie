@@ -10,7 +10,7 @@ from copy import copy, deepcopy
 from dataclasses import replace
 import re
 
-from .errors import TaskError
+from .errors import TaskError, require
 from .sequences import SEQUENCE_ID
 
 ACTIONS = ('acknowledge_gates', 'reopen', 'clear_selection', 'cancel_deferrals')
@@ -126,6 +126,23 @@ def normalize_request(request, resolve, sequence):
 
 
 def canonical_request(tracker, request):
+    # Container-facing gate edits still author the one task metadata record.
+    # A simultaneous milestone retarget resolves against its proposed binding.
+    from .references import parse, dependent
+    if isinstance(request, dict) and isinstance(request.get('delivery'), dict) and isinstance(request['delivery'].get('gates'), dict):
+        request = deepcopy(request)
+        gates = {}
+        for raw, row in request['delivery']['gates'].items():
+            parts = parse(raw)
+            proposed = request['delivery'].get('milestones', {})
+            definition = proposed.get(parts[1], {}) if parts and isinstance(proposed, dict) else {}
+            if parts and parts[0] == 'milestone' and isinstance(definition, dict) and 'gate' in definition:
+                key = tracker.resolve_id(definition['gate'])
+            else:
+                key = dependent(tracker, raw) if parts else raw
+            require(key not in gates, 'duplicate dependent gate boundary', code='invalid_arguments')
+            gates[key] = row
+        request['delivery']['gates'] = gates
     def resolve(value):
         if not isinstance(value, str):
             fail('invalid_request')
@@ -309,6 +326,12 @@ def _propose(tracker, request, *, legacy_recovery=False):
                 changed=bool(edits), can_apply=decisions_valid, edits=edits, catalogue=text, tracker=updated)
     if delivery_review is not None:
         result['delivery'] = delivery_review
+    from .references import changes as reference_changes, bindings, inspect
+    typed = bindings(updated)
+    if typed or bindings(tracker):
+        result['reference_changes'] = reference_changes(tracker, updated)
+        result['references'] = {owner: [dict(inspect(updated, row['reference']), relation=row['relation'])
+                                       for row in rows] for owner, rows in typed.items()}
     return result
 
 

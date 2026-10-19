@@ -109,7 +109,8 @@ other release gates. For example, `edit --release v2 --requires G44.1 G45.1`
 requires exactly those concrete boundaries. Names such as `v2` and `v1` introduce
 no ordering; an unrelated future milestone never expands an earlier release.
 The existing sequence named `release` and `--epoch`/`--series` keep their meanings.
-Typed entity prerequisite syntax is owned by 31.07; this increment names gates.
+[Typed entity prerequisites](ENTITY-PREREQUISITES.md), delivered in 31.07, can
+name these acceptance boundaries directly; concrete gate IDs remain supported.
 
 ## Coverage and acceptance
 

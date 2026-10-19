@@ -184,6 +184,7 @@ def _model_commands(parser, *, json_mode=False):
 
 # This is the complete public command vocabulary. No aliases or hidden verbs.
 COMMANDS = {
+    'prerequisites': 'inspect typed boundaries or edit their native prerequisite graph',
     'init': 'create missing tracker files or adopt an existing catalogue',
     'add': 'create a pending item, or a named ordered sequence with --sequence',
     'remove': 'retire items, or remove a sequence container while retaining its items',
@@ -225,6 +226,9 @@ def build_parser(*, json_mode=False):
                           'requests where supported; check --models checks the catalogue. '
                           'See docs/MODEL-PRESENTATION.md for status meanings and safe completion.')
         _common(sub, suppress=True)
+        if name == 'prerequisites':
+            from .prerequisite_ops import add_arguments
+            add_arguments(sub, once=_Once)
         if name == 'disposition':
             from .commitments import add_arguments
             add_arguments(sub, once=_Once)
@@ -917,6 +921,9 @@ def _run(argv=None, *, parser=None):
     model_validator = None
     try:
         root = (args.root or (Path.cwd() if command == 'init' else discover_root())).resolve()
+        if command == 'prerequisites':
+            from .prerequisite_ops import run_cli
+            return run_cli(root, args)
         if milestone or release or delivery:
             from .milestone_cli import run_cli as milestone_cli
             return milestone_cli(root, args)

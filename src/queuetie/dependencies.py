@@ -52,6 +52,10 @@ def dependency_status(tracker, ident):
         return report
 
     task = tracker.tasks[ident]
+    from .references import bindings, inspect
+    typed = bindings(tracker).get(ident, [])
+    if typed:
+        report['references'] = [dict(inspect(tracker, row['reference']), relation=row['relation']) for row in typed]
     done_after = tracker.done | {ident}
     report['sequence_detail'] = _sequence_detail(tracker, ident, done_after)
     report['prerequisites'] = [dict(edge, complete=edge['prerequisite'] in tracker.done,

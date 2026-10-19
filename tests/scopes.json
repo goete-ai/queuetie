@@ -18,6 +18,8 @@
     }
   },
   "modules": {
+    "test_entity_prerequisites": "routine",
+    "test_entity_prerequisites_cli": "integration",
     "test_allocation": "routine",
     "test_authoring": "routine",
     "test_backlog": "routine",

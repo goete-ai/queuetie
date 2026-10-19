@@ -4267,3 +4267,30 @@ Typed references and broader qualification remain 31.07 and 31.05/G31.1.
 This completion is solely for 31.04.
 <!-- /task-completion: 31.04 cycle=218637078ffd4208a47f5e15973257b7 98296ba5a0ba768f7e70f7d96e3d0093c1f5412d6f26ba906ce94c0b0d8f0b40 -->
 
+<a id="todo-31-07"></a>
+## 31.07 — Support typed task sequence milestone and release prerequisites
+
+### Completion recorded 2026-10-19T05:00:22+00:00
+
+Canonical task: [31.07](TASKS.md#todo-31-07). Recorded at HEAD `6892acbc42b294757bc4e8ae936212864d4da88d`.
+
+<!-- task-completion: 31.07 cycle=ab8c05aac73b48048a3fe953595e5077 bcc5d56c4e2c540dea2019f2aed73063039c093367cb06788a0a994b59358374 -->
+Implemented typed task completion, sequence implementation/acceptance, and milestone/release acceptance prerequisites through the existing graph. Added native CLI/shared callable inspection and bounded final-graph bulk assignments; integrated existing authoring and delivery proposals. Preserved exact scope, edge provenance, units, freshness, explicit completed-claim correction, and frozen acceptance evidence with native recovery. Missing/ambiguous/ungated acceptance targets are rejected; entity prerequisites constrain acceptance gates without member start barriers. Updated documentation and completion candidates; no runtime version bump for this implementation increment.
+
+Acceptance review covered all 32 directed endpoint pairs, gated/ungated/empty sequences, aliases, completion versus acceptance, cross-entity cycles, external blockers, exact implementation expansion, stale references, completed claims, final-graph edits, and CLI/callable parity. All 37 intended file hashes still match the verified inputs. Existing tests were reused under docs/TESTING.md; no tests were rerun solely for completion.
+
+Exact checks and results (macOS arm64, CPython 3.14.5):
+
+- `python3 -B scripts/test.py --pattern 'test_entity_prerequisites*.py' --json-report verification/task-31.07/focused-final.json`: PASS, 21 tests in 16.376979s, no failures/errors/skips.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_entity_prerequisites_cli.EntityPrerequisiteCliTests.test_typed_acceptance_completion_recovers_exact_native_cycle test_entity_prerequisites_cli.EntityPrerequisiteCliTests.test_inspection_distinguishes_legacy_completion_from_accepted_boundary`: PASS, 2 tests in 2.049s, qualifying the final published-inspection change. One strengthened existing case and one new case; 22 distinct feature cases overall, not one 23-case run.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_milestones test_milestone_acceptance test_milestone_acceptance_cli test_milestone_reorganization test_milestone_reorganization_publication test_delivery_reports test_delivery_reports_cli test_dependencies test_sequences test_workflow test_completion_recovery test_sequence_transfer_composition_compatibility test_sequence_transfer_graph test_model_publication test_authoring test_batch_edits test_comparison test_shell_completion`: 362 tests in 143.307s, 361 passed and one obsolete public-command-count assertion failed (21 expected, 22 now provided). Updated the assertion and explicitly checked the new command; other assertions retained.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_batch_edits test_unplanned_commitment_inputs.UnplannedCommitmentInputTests.test_readme_public_vocabulary_and_count_match_the_actual_parser`: PASS, 30 tests in 6.225s; resolves that failure. Reused the other 333 passing shared cases. Later runtime changes affect typed off-plan ownership and published typed inspection, covered by the focused checks above; legacy exercised branches and fixtures remain unchanged.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve`: PASS, 1 test in 0.232s. Later prose/count edits do not change links.
+- `./queuetie check --generated --strict-evidence --json`: PASS before completion, 190 tasks/units, 32 sequences, zero cycles, 178 managed evidence records, no warnings.
+- `git diff --check` and `git diff --no-index --check /dev/null FILE` for each new file: no whitespace diagnostics (new-file exit 1 is expected). UTF-8/AST checks: 37 intended files and 23 Python files passed; all 266 test modules classified exactly once. SHA-256 preservation audit: 846 other baseline files unchanged, including unrelated docs/BACKLOG.md and AGENTS.md. Native selection was preserved before completion.
+
+Full commands, logs, input hashes, reuse rationale and acceptance crosswalk are retained locally in verification/task-31.07/README.md and adjacent artifacts. Resolved development fixture/import diagnostics are recorded there. No unresolved acceptance-scope failure or external blocker remains.
+
+Omitted: full suite/baseline, packaging/build, installed artifacts, platform matrices and release qualification. No build required requirements-dev.txt. Historical broad failures recorded in docs/TESTING-PLAN.md (including the 92-failure/792-error survey and path/stale-artifact issues) remain separate and unresolved; they still block any broader acceptance that includes them. These focused results do not establish full-suite or release acceptance. 31.05/G31.1 retain their qualification requirements. Completion is limited to 31.07; committing remains for the next hook.
+<!-- /task-completion: 31.07 cycle=ab8c05aac73b48048a3fe953595e5077 bcc5d56c4e2c540dea2019f2aed73063039c093367cb06788a0a994b59358374 -->
+

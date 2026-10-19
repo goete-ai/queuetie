@@ -154,5 +154,6 @@ Focused source coverage is in `test_milestone_acceptance.py` and
 completion/recovery and lifecycle suites. Follow [the testing scope policy](TESTING.md).
 These checks do not establish full-suite, installed-package, platform or release
 acceptance. [Release definitions and coverage](DELIVERY-REPORTS.md) extend native
-acceptance in 31.04; typed references and broader integration retain their
-subsequent Group 31 task owners.
+acceptance in 31.04. [Typed references](ENTITY-PREREQUISITES.md) add schema-3
+scope bindings and sequence acceptance through the same journal and recovery.
+Broader integration retains its subsequent Group 31 task owner.

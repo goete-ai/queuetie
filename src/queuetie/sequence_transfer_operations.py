@@ -110,10 +110,18 @@ def _signature(tracker, request, *, legacy=False, composition_contract=True):
     if tracker.releases:
         value['releases'] = {name:dict(gate=r.gate,description=r.description,commitments=list(r.commitments))
                              for name,r in tracker.releases.items()}
+    from .references import bindings
+    typed = bindings(tracker)
+    if typed:
+        value['references'] = typed
     if 'delivery' in request:
         from .milestone_reorganization import declarations
         value['delivery_contract'] = 1
         value['milestones'] = declarations(tracker)
+        from .references import parse
+        if any(parse(ref) for row in request['delivery']['gates'].values() for refs in row.values() for ref in refs):
+            value['typed_proposal_sequences'] = {name: dict(items=list(seq.items), description=seq.description,
+                epoch=epochs['sequences'].get(name, 0)) for name, seq in tracker.sequences.items()}
         value['delivery_history'] = [e['operation_id'] for e in tracker.state.get('sequence_transfers', [])
             if 'delivery' in e['request'] and (request['request_id'] is None or e['request_id'] != request['request_id'])]
     return hash_data(value)

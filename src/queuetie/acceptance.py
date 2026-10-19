@@ -27,7 +27,7 @@ def scope(tracker, gate):
     """Canonical effective closure; unordered source order and labels are inert."""
     name = tracker.milestone_gates.get(gate)
     release_name = tracker.release_gates.get(gate)
-    require(name is not None or release_name is not None, f'{gate}: no scoped acceptance contract', code='invalid_arguments')
+    require(gate in tracker.acceptance_gates, f'{gate}: no scoped acceptance contract', code='invalid_arguments')
     milestone = tracker.milestones.get(name)
     reached, pending = set(), [gate]
     while pending:
@@ -54,7 +54,8 @@ def scope(tracker, gate):
             if extended:
                 contracts[ident]['release'] = release_contract(ident) if ident in tracker.release_gates else None
     result = dict(milestone=name, gate=gate,
-        members=sorted(milestone.items) if milestone else release_contract(gate)['coverage']['implementation'],
+        members=(sorted(milestone.items) if milestone else release_contract(gate)['coverage']['implementation']
+                 if release_name is not None else sorted(i for i in reached if not tracker.tasks[i].gate)),
         units={i: sorted(tracker.units[tracker.tasks[i].key]) for i in sorted(reached)},
         edges={i: {t: sorted(k) for t, k in sorted(tracker.edges[i].items())} for i in sorted(reached)},
         sequences={name: [i for i in seq.items if i in reached]
@@ -62,14 +63,21 @@ def scope(tracker, gate):
         contracts=contracts)
     if extended:
         result['release'] = release_contract(gate) if release_name is not None else None
+    from .references import bindings
+    references = {i: rows for i, rows in bindings(tracker).items() if i in reached}
+    if references or gate not in tracker.scoped_gates:
+        result['references'] = references
+        result['boundary'] = (None if gate in tracker.scoped_gates else dict(
+            sequences={n: dict(items=list(s.items), description=s.description)
+                       for n, s in tracker.sequences.items() if s.items and s.items[-1] == gate}))
     return result
 
 
 def scope_changes(before, after):
     result = {}
-    for gate in before.scoped_gates | after.scoped_gates:
-        old = scope(before, gate) if gate in before.scoped_gates else None
-        new = scope(after, gate) if gate in after.scoped_gates else None
+    for gate in before.acceptance_gates | after.acceptance_gates:
+        old = scope(before, gate) if gate in before.acceptance_gates else None
+        new = scope(after, gate) if gate in after.acceptance_gates else None
         if old != new:
             result[gate] = dict(before=fingerprint(old) if old else None, after=fingerprint(new) if new else None)
     return result
@@ -99,7 +107,8 @@ def proposal(tracker, journal, gate):
     references = evidence(tracker, journal, set(captured['edges']) - {gate})
     history = dict(records=[dict(cycle=r.cycle, digest=r.digest) for r in journal.by_task.get(gate, ())],
                    cutoff=evidence_cutoff(tracker.state, gate))
-    result = dict(schema=2 if 'release' in captured else 1, scope=captured, scope_revision=fingerprint(captured),
+    result = dict(schema=3 if 'references' in captured else 2 if 'release' in captured else 1,
+                  scope=captured, scope_revision=fingerprint(captured),
                   evidence=references, gate_history=history)
     result['revision'] = fingerprint(dict(scope_revision=result['scope_revision'],
                                           evidence=references, gate_history=history))
@@ -108,11 +117,13 @@ def proposal(tracker, journal, gate):
 
 def freeze(tracker, journal, gate, event):
     result = proposal(tracker, journal, gate)
+    from .references import require_acceptance
+    require_acceptance(tracker, journal, gate)
     if gate in tracker.release_gates:
         covered = result['scope']['release']['coverage']
         require(covered['valid'], f'{gate}: release acceptance coverage is incomplete',
                 code='conflict', details={'reason': 'release_coverage', 'coverage': covered})
-        unaccepted = [i for i in result['scope']['edges'] if i != gate and i in tracker.scoped_gates and
+        unaccepted = [i for i in result['scope']['edges'] if i != gate and i in tracker.acceptance_gates and
                       not status(tracker, journal, i)['accepted']]
         require(not unaccepted, f'{gate}: prerequisite acceptance is pending or unknown: {unaccepted}',
                 code='unmet_prerequisites', details={'reason': 'acceptance_pending', 'gates': unaccepted})
@@ -126,16 +137,18 @@ def freeze(tracker, journal, gate, event):
 def validate_snapshot(value):
     """Validate frozen structure without interpreting today's changed definitions."""
     fields = {'schema', 'scope', 'scope_revision', 'evidence', 'gate_history', 'revision', 'event'}
-    require(isinstance(value, dict) and set(value) == fields and type(value['schema']) is int and value['schema'] in (1, 2),
+    require(isinstance(value, dict) and set(value) == fields and type(value['schema']) is int and value['schema'] in (1, 2, 3),
             'invalid acceptance snapshot fields')
     s = value['scope']
-    extended = value['schema'] == 2
+    typed = value['schema'] == 3
+    extended = value['schema'] == 2 or typed and isinstance(s, dict) and 'release' in s
     require(isinstance(s, dict) and set(s) == ({'milestone', 'gate', 'members', 'units', 'edges', 'sequences', 'contracts'} |
-                                             ({'release'} if extended else set())),
+                                             ({'release'} if extended else set()) |
+                                             ({'references', 'boundary'} if typed else set())),
             'invalid acceptance scope fields')
     def ids(items):
         return isinstance(items, list) and all(isinstance(i, str) and re.fullmatch(ID, i) for i in items) and len(items) == len(set(items))
-    require((s['milestone'] is None and extended and s['release'] is not None or
+    require((s['milestone'] is None and (extended and s['release'] is not None or typed and s['boundary'] is not None) or
              isinstance(s['milestone'], str) and re.fullmatch(r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*', s['milestone'])) and
             isinstance(s['gate'], str) and re.fullmatch(ID, s['gate']) and s['gate'].startswith('G') and ids(s['members']),
             'invalid acceptance identities')
@@ -173,6 +186,9 @@ def validate_snapshot(value):
         require(s['release'] == s['contracts'][s['gate']]['release'] and
                 (s['release'] is None or s['release']['coverage']['implementation'] == s['members']),
                 'release acceptance association differs')
+    if typed:
+        from .references import validate_frozen
+        validate_frozen(s)
     refs = value['evidence']
     require(isinstance(refs, dict) and refs.keys() == s['edges'].keys() - {s['gate']}, 'invalid acceptance evidence closure')
     for row in refs.values():
@@ -224,7 +240,7 @@ def status(tracker, journal, gate):
 
 
 def require_current(tracker, journal):
-    for gate in tracker.scoped_gates:
+    for gate in tracker.acceptance_gates:
         if gate in tracker.done:
             value = status(tracker, journal, gate)
             require(value['state'] != 'stale', f'{gate}: accepted scope or completion evidence changed; explicitly reopen affected claims',

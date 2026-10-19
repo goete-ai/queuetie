@@ -28,10 +28,17 @@ and pagination. `add/edit --release NAME --commitments-file FILE` declares
 coverage separately from the gate's explicit prerequisites. Missing coverage
 prevents release acceptance; generated `[views] delivery` uses the same report.
 
+[Typed prerequisites](ENTITY-PREREQUISITES.md) use explicit
+`kind:identity:boundary` strings in `requires`/`after`. `prerequisites REFERENCE`
+inspects exact expansion; adding `--requires`/`--after` edits that dependent
+boundary. `--request-file` stages different prerequisite assignments in one
+final graph, with `--dry-run` and `--expected-revision` for reviewed application.
+
 ## One canonical verb per responsibility
 
 | Verb | Meaning |
 | --- | --- |
+| `prerequisites REFERENCE` | Inspect a typed boundary; assign its requires/after lists, or compose a prerequisite-only JSON proposal. |
 | `init` | Create missing tracker files or adopt a catalogue without resetting it. |
 | `add [ID] --title TEXT` | Create a pending item; allocate its stable ID when omitted. |
 | `remove ID [ID ...]` | Remove explicitly named definitions, retaining history and retired IDs. |
@@ -54,7 +61,7 @@ prevents release acceptance; generated `[views] delivery` uses the same report.
 | `providers ACTION` | Explicit provider discovery, inspection, checking and user-local approval/revocation. |
 | `model describe --provider ID (--spec TEXT \| --spec-file PATH)` | Locally interpret one specification without creating a tracker; `--strict` requires a valid resolution. |
 
-There are **21 public verbs and no command aliases** (19 tracker verbs, the
+There are **22 public verbs and no command aliases** (20 tracker verbs, the
 provider-administration family, and standalone `model` inspection). `note` appends an observation
 without changing definitions, scheduling, or completion. See [progress notes](NOTES.md). In particular, `done` is not
 `remove`: completion keeps the definition and checks its box; removal retires an

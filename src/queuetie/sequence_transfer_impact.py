@@ -121,6 +121,9 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False,
     # Retained completed work beyond a pending intermediate is not invisible.
     roots = {i: [dict(kind='gate_context_changed')] for i in gates}
     roots.update({i: [dict(kind='planning_commitment_changed')] for i in planning_roots})
+    from .references import changes as reference_changes
+    for ident, change in reference_changes(tracker, staged).items():
+        roots.setdefault(ident, []).append(dict(kind='typed_reference_changed', **change))
     # Existing pre-acceptance receipts keep their original reconstruction. Once
     # frozen claims exist, semantic ordering/contract changes must also expose
     # their consumers even when all new prerequisites are already complete.

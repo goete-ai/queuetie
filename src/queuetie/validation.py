@@ -83,7 +83,7 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
     from .acceptance import status as acceptance_status
     warnings.extend(dict(code='unknown-scoped-acceptance', task=gate,
                          message='Historical completed gate has no frozen acceptance scope; provenance remains unknown.')
-                    for gate in tracker.scoped_gates if gate in tracker.done and
+                    for gate in tracker.acceptance_gates if gate in tracker.done and
                     acceptance_status(tracker, journal, gate)['state'] == 'unknown')
     if coverage['policy'] == 'report':
         warnings.extend(dict(code='unowned-commitment', task=ident,

@@ -28,6 +28,8 @@ obligations and explicit corrections through the transfer writer.
 [31.04 delivery reports](DELIVERY-REPORTS.md) add declared release commitments,
 coverage diagnostics and shared CLI/callable/generated reading views. The tables below
 retain the overall plan rather than claiming later increments are implemented.
+[31.07 typed prerequisites](ENTITY-PREREQUISITES.md) now supplies native boundary
+resolution, prerequisite-only bulk assignments and frozen reference scope.
 
 | Idea | Decision | Tracker ownership |
 | --- | --- | --- |

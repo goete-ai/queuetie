@@ -103,9 +103,13 @@ def compare_catalogues(local, path):
             left = coverage(local,name) if name in local.releases else None
             right = coverage(incoming,name) if name in incoming.releases else None
             if left != right:result['release_coverage_changes'].append(dict(release=name,local=left,incoming=right))
-    if local.scoped_gates or incoming.scoped_gates:
+    if local.acceptance_gates or incoming.acceptance_gates:
         from .acceptance import scope_changes
         result['acceptance_scope_changes'] = [dict(gate=gate,**row) for gate,row in sorted(scope_changes(local,incoming).items())]
+    from .references import changes as reference_changes
+    references = reference_changes(local, incoming)
+    if references:
+        result['reference_changes'] = [dict(task=i, **row) for i, row in references.items()]
     # Keep the established change-only result contract: every value remains
     # empty for equivalent catalogues, including absent versus explicit planned.
     # These are captured definitions, not the incoming project's decision log.

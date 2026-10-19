@@ -243,7 +243,12 @@ def suggest(words):
                 ('all','review','search','state','disposition','parent','group','label','model_provider','has_model','min_priority','max_priority','sort','limit','offset')): return []
         root = Path(values['root']) if values.get('root') is not None else discover_root()
         tracker = Tracker(root, include_optional=bool(values.get('include_optional')))
-        if dest == 'in_milestone' or dest == 'task' and values.get('milestone'):
+        if command == 'prerequisites' or dest in {'requires', 'after'} and ':' in current:
+            from .references import candidates as reference_candidates
+            candidates = reference_candidates(tracker, dependent=command == 'prerequisites' and
+                                               dest not in {'requires', 'after'} and
+                                               any(k in values for k in ('requires', 'after')))
+        elif dest == 'in_milestone' or dest == 'task' and values.get('milestone'):
             candidates = list(tracker.milestones)
         elif dest == 'task' and values.get('release'):
             candidates = list(tracker.releases)

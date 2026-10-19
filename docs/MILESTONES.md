@@ -7,8 +7,9 @@ work. These native operations implement the foundation of the
 (31.03)](MILESTONE-ACCEPTANCE.md) and [combined reorganization
 (31.06)](MILESTONE-REORGANIZATION.md) extend this foundation.
 [Delivery reports and release coverage (31.04)](DELIVERY-REPORTS.md) add filtered
-reading views and declared releases. Typed prerequisite selectors (31.07) remain
-later work. [TASKS.md](../TASKS.md#todo-31-02) owns status.
+reading views and declared releases. [Typed prerequisite selectors (31.07)](ENTITY-PREREQUISITES.md)
+address task, sequence, milestone and release boundaries through the same graph.
+[TASKS.md](../TASKS.md#todo-31-02) owns status.
 
 ## Create and inspect
 

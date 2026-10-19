@@ -17,6 +17,8 @@ completion and recovery. [31.06 reorganization](MILESTONE-REORGANIZATION.md) add
 combined membership, obligation and native correction proposals.
 [31.04 delivery reports](DELIVERY-REPORTS.md) add declared releases, acceptance
 coverage, filtered blocker explanations and generated reading views.
+[31.07 typed prerequisites](ENTITY-PREREQUISITES.md) resolve explicit completion
+and acceptance boundaries through the native graph and evidence machinery.
 Later increments remain planned; [TASKS.md](../TASKS.md)
 owns status.
 The existing numeric-group gate and ordered-sequence rules remain implemented
@@ -232,8 +234,8 @@ previews and acceptance evidence so renaming, membership changes or retargeting
 cannot silently alter an accepted claim or escape stale-input checks. A scope
 change uses the same impact review and reconciliation as a direct gate edit.
 
-This is a pending convenience over the existing graph. Today, cross-sequence
-relationships must name the member tasks or gates themselves.
+This convenience is implemented by [31.07](ENTITY-PREREQUISITES.md). Direct
+task/gate references retain their existing meanings alongside typed references.
 
 ## Releases and useful views
 

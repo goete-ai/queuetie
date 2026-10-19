@@ -2,6 +2,13 @@
 
 ## Responsibilities
 
+`references.py` resolves explicit task/sequence/milestone/release boundaries into
+the native graph, retains typed provenance and captures exact scope for previews,
+correction impact and schema-3 acceptance evidence. `prerequisite_ops.py` stages
+bounded prerequisite-only assignments through the native lossless metadata editor,
+final graph validator, writer lock and publisher. Delivery proposals reuse the
+same resolver through the transfer engine. See [typed prerequisites](ENTITY-PREREQUISITES.md).
+
 `src/queuetie/catalogue.py` owns Markdown parsing, stable task identities,
 metadata validation, and exact source spans for localized edits.
 `config.py` owns project discovery, configurable paths, link construction, and

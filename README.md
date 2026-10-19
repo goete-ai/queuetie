@@ -94,6 +94,7 @@ raw tracking remains independent of provider execution. Start with the
 | Find a guide by topic | [Documentation index](docs/README.md) |
 | Learn commands and workflows | [Command guide](docs/USAGE.md), [executable examples](docs/PRODUCT.md#executable-newcomer-workflow) |
 | Understand implementation and durability | [Architecture](docs/ARCHITECTURE.md), [file format](docs/FORMAT.md) |
+| Connect delivery boundaries | [Typed entity prerequisites](docs/ENTITY-PREREQUISITES.md) |
 | Develop or verify queuetie | [Contributor workflow](docs/BACKLOG.md), [testing](docs/TESTING.md), [releasing](docs/RELEASING.md) |
 | Trace capabilities to tests and evidence | [Product coverage](docs/PRODUCT.md), [model coverage](docs/MODEL-COVERAGE.md), [release matrix](docs/MODEL-RELEASE-MATRIX.md) |
 | Read release and implementation history | [Changelog](CHANGELOG.md), [development notes](docs/DEVELOPMENT-NOTES.md) |
