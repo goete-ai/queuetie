@@ -2900,7 +2900,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-g28-1"></a>
 
-- [ ] **G28.1 — Accept supported Python API and heterogeneous bulk changes**
+- [x] **G28.1 — Accept supported Python API and heterogeneous bulk changes**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["python-api"]} -->
 

@@ -1,5 +1,14 @@
 # Testing and verification
 
+## Supported Python API gate review (G28.1)
+
+The [API acceptance review](PYTHON-API-ACCEPTANCE.md) maps all five members to
+current design, native behavior and source/installed evidence. Review native
+completion histories and bind relevant inputs/reports before reuse. Run only
+missing integration checks; unchanged member results need no new suite or build.
+This documentation-only gate uses structural link/evidence/preservation checks
+and native strict validation. It creates no full-suite, platform or release claim.
+
 ## Supported Python and bulk workflow checks (28.05)
 
 `python3 -B scripts/test.py --pattern test_python_bulk_workflow.py` runs the

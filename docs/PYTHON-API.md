@@ -11,8 +11,9 @@ implements its query and individual-operation boundary. [28.03's heterogeneous
 previews](BULK-PREVIEWS.md) add `Project.preview` and `BulkPreview`.
 [28.04's native publication](BULK-PUBLICATION.md) adds `Project.apply`, `BulkResult`,
 exact retries and recovery. [28.05's connected workflows](PYTHON-WORKFLOWS.md)
-qualify the maintained example from source and an installed package; G28.1
-retains the group acceptance decision.
+qualify the maintained example from source and an installed package. The
+[G28.1 review](PYTHON-API-ACCEPTANCE.md) maps the group requirements to current
+evidence; native gate completion remains the acceptance decision.
 
 ## A complete example
 

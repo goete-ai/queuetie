@@ -142,4 +142,5 @@ regressions retain their owners and applicable prior evidence under the
 installed workflow passes do not establish a full-suite, Python 3.11 runtime,
 other-platform or release-artifact pass. API_VERSION remains 1 and the development
 package remains 0.21.0; this task does not publish a release or replace the
-historical 0.21.0 release evidence. G28.1 retains the Group 28 acceptance decision.
+historical 0.21.0 release evidence. The [G28.1 review](PYTHON-API-ACCEPTANCE.md)
+maps Group 28 evidence; its own native completion retains the acceptance decision.

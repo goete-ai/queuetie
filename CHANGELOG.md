@@ -1,5 +1,15 @@
 # Changelog
 
+## Gate G28.1 — Supported Python API acceptance review
+
+* Map all five members to native completion evidence, actual CLI/Python parity,
+  bounded final-graph validation, explicit consent and native retry/recovery.
+* Bind current source/installed workflows and focused regression ownership,
+  including the competing-recovery fix, without repeating unchanged tests/builds.
+* Record structural review, evidence limits and unresolved broader baseline
+  findings. This documentation review changes no executable behavior or version;
+  native gate completion remains separate.
+
 ## Task 28.05 — Supported Python and bulk workflows
 
 * Maintain a public API script for heterogeneous task edits, typed prerequisites,

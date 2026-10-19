@@ -98,6 +98,7 @@ raw tracking remains independent of provider execution. Start with the
 | Migrate delivery scopes and verify release workflows | [Source and installed milestone workflow](docs/MILESTONE-WORKFLOWS.md) |
 | Use Python queries and native operations | [Supported Python API](docs/PYTHON-API.md) |
 | Run a complete bulk/delivery script from source or an installed package | [Python workflows](docs/PYTHON-WORKFLOWS.md) |
+| Review supported API and bulk acceptance evidence | [Group 28 review](docs/PYTHON-API-ACCEPTANCE.md) |
 | Review heterogeneous catalogue changes | [Read-only combined proposals](docs/BULK-PREVIEWS.md) |
 | Apply reviewed heterogeneous changes and recover publication | [Bulk publication](docs/BULK-PUBLICATION.md) |
 | Review the planned heterogeneous bulk API | [API and proposal contract](docs/PYTHON-API-CONTRACT.md) |

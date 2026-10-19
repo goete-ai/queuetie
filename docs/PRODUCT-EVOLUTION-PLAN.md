@@ -85,7 +85,8 @@ and delivery engines. [28.04's publisher](BULK-PUBLICATION.md) now supplies
 revision-checked bulk apply with native exact retry and recovery.
 [28.05's workflows](PYTHON-WORKFLOWS.md) qualify the maintained public script,
 filtered native report parity and cooperating writers from source and an offline
-installed package. G28.1 retains the group acceptance review.
+installed package. The [G28.1 review](PYTHON-API-ACCEPTANCE.md) maps current
+evidence to the group contract; its native completion records acceptance.
 
 [Python entrypoints](ARCHITECTURE.md#canonical-implementation-entrypoints) already
 support queries and individual operations. [Batch editing](BATCHES.md) applies

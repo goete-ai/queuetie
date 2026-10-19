@@ -4592,3 +4592,77 @@ These focused source/installed results establish no full-suite or release pass.
 Preserved unrelated BACKLOG/AGENTS work; no other task completion is requested.
 <!-- /task-completion: 28.05 cycle=9023eacff0d5445d973acaf1e71efd75 bfe4b41f8a6266f795e0229c46eab22c8b29525558f1cd32283b0b4bb9fec6cc -->
 
+<a id="todo-g28-1"></a>
+## G28.1 — Accept supported Python API and heterogeneous bulk changes
+
+### Completion recorded 2026-10-19T07:44:10+00:00
+
+Canonical task: [G28.1](TASKS.md#todo-g28-1). Recorded at HEAD `ca088db3978e095fbee4b37e878be676e50624d9`.
+
+<!-- task-completion: G28.1 cycle=c60bb2cde0944ae2a6cbaaac317a527a 13fb5d35763e6726158f7fb80392467ffea1b435c6568f8694f59acb053d5845 -->
+Accepted the supported Python facade and heterogeneous proposal contract over
+the shared native operations. Reviewed all five required members (28.01-28.05),
+their full definitions, intact completion cycles and actual evidence. Added
+docs/PYTHON-API-ACCEPTANCE.md with the requirement/evidence crosswalk and linked
+it from API, workflow, product, testing and navigation guidance. No runtime,
+test, fixture, configuration or version changes: API_VERSION is 1 and the
+development package remains 0.21.0.
+
+Acceptance covers CLI/Python parity, coherent detached snapshots/results,
+bounded final-graph validation, explicit reconciliation consent, one native
+catalogue publication, exact request/allocation identity, model authority and
+preserved interruption recovery and acceptance history. Source/installed
+workflows cover actual competing writers, provider/UI independence and the
+28.05 fix for a pending retry whose intent is finished by CLI sync first.
+
+Exact gate checks and results, reused without new behavioral execution:
+
+- `./queuetie status G28.1 --context --json` and
+  `./queuetie status G28.1 --history --json`: exit 0; prerequisites satisfied,
+  no blocker/deferral, no earlier gate completion. Context/history for each of
+  28.01, 28.02, 28.03, 28.04 and 28.05 also exited 0; each member has exactly
+  one intact native completion and nonempty recorded evidence.
+- `.venv/bin/python -B verification/task-G28.1/audit.py`: exit 0. Bound
+  379 actual passing case results/report hashes, all 123 API/bulk feature case
+  identities, member cycles, unchanged individual facade method ASTs and shared
+  inputs. Validated 1,760 documentation links, UTF-8/whitespace, git diff --check
+  and all 276 test-module scope assignments. Preserved 906 baseline files outside
+  intended documentation edits, including unrelated BACKLOG/AGENTS and tracker.
+- `./queuetie check --generated --strict-evidence --json`: exit 0 before gate
+  completion; result ok, 190 tasks/work units, 32 sequences, 186 managed journal
+  records, strict evidence true, zero warnings.
+
+No missing integration check was identified. No new tests/build were needed:
+this review changes prose/navigation only; explicit behavioral acceptance
+already ran with unchanged relevant inputs. Current results include:
+
+- `.venv/bin/python -B scripts/test.py --pattern test_python_bulk_workflow.py --json-report verification/task-28.05/source-final.json`:
+  exit 0, 1/1 passed, 8.467872583 s.
+- `.venv/bin/python -B verification/task-28.05/run-focused.py`:
+  exit 0, 5/5 passed, 19.618769042 s, no input changes.
+- `.venv/bin/python -B scripts/test.py --pattern test_python_bulk_installation.py --json-report verification/task-28.05/installed-portable-final.json`:
+  exit 0, 1/1 passed, 22.004845375 s; 907 sdist hashes/modes verified,
+  offline wheel, 68 module origins in site-packages, no PYTHONPATH/runtime
+  dependencies, individual API scenario and installed console check passed.
+
+The composed 379 results comprise 282 applicable non-documentation cases from
+28.05's map, 65 design witnesses and 32 shared/source cases from 28.02; they are
+not a new aggregate suite pass. The older individual installation identity is
+covered by the current equivalent packaging/scenario owner, not claimed rerun.
+Design facts are not runtime evidence; failed development aggregates retain
+their status and repaired cases use subsequent passing results. All input/report
+hashes were rechecked for this hook; no tests rerun for completion. Full exact
+commands, member cycles, case ownership and reuse reasoning are recorded in
+verification/task-G28.1/ and the linked member evidence.
+
+Actual execution host: macOS 26.6.2 arm64, CPython 3.14.5. Prior package builds
+installed requirements-dev.txt before qualification; this review builds nothing.
+No task-scoped unresolved failure or external prerequisite remains. Full suite,
+full baseline, new builds, platform/minimum-Python/wrapper matrices, live
+providers and exact release artifacts were not qualified. Historical broad
+failures in docs/TESTING-PLAN.md (92 failures, 792 errors at old dbb4d57) remain
+separate and unresolved; broader acceptance including them requires repair.
+No full-suite/release acceptance or other gate closure is implied. Unplanned
+interfaces and later label/sequence-policy work remain outside this acceptance.
+<!-- /task-completion: G28.1 cycle=c60bb2cde0944ae2a6cbaaac317a527a 13fb5d35763e6726158f7fb80392467ffea1b435c6568f8694f59acb053d5845 -->
+
