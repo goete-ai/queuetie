@@ -4385,3 +4385,62 @@ Exact checks and results (macOS 26.6.2 arm64, CPython 3.14.5):
 No unresolved acceptance-scope failure or external blocker remains. No runtime regression suite was needed because no executable product behavior changed; the explicit design checks above did run. Omitted: full suite/baseline, package/build, installed workflow, wrapper/platform/minimum-Python matrix and release-artifact qualification. No build check needed requirements-dev.txt. These results establish contract acceptance, not implemented API, full-suite or release acceptance. Historical unrelated failures in docs/TESTING-PLAN.md, including the old 92-failure/792-error survey and path/stale-artifact findings, remain separately recorded; broader acceptance containing unresolved failures remains unaccepted. Completion is limited to 28.01; committing remains for the next hook.
 <!-- /task-completion: 28.01 cycle=28cb386303eb432ba0c503d968ba56b9 dbf09f761328e412d0591dca87f595ba985628ed8785b8e5aebc84fa5ff9c310 -->
 
+<a id="todo-28-02"></a>
+## 28.02 — Expose supported query and single-operation Python interfaces
+
+### Completion recorded 2026-10-19T06:05:35+00:00
+
+Canonical task: [28.02](TASKS.md#todo-28-02). Recorded at HEAD `8cf28966ee9dff781cef97abf5f0963ee89b3a32`.
+
+<!-- task-completion: 28.02 cycle=c5b500c8cb944f05bfa101b3de208126 a240e8bd23575b4b8d4efca3630542b7a108723b47447e75b851fe0334be2714 -->
+Implemented supported version-1 `queuetie.api` queries and individual operations:
+explicit-root coherent snapshots, detached frozen typed results and structured
+errors, refresh/no-op behavior, all 18 native command adapters, milestone/release
+membership and acceptance, captured comparison, reviewed-generation checks under
+the native writer lock, explicit model policy and native retry/recovery. Ordinary
+tracking stays provider-free. Added supported API/compatibility documentation and
+paired source/installed workflows. Retained package version 0.21.0 during staged
+API delivery; heterogeneous proposals and broader qualification remain later work.
+
+Acceptance evidence was reviewed against the full native definition and
+docs/TESTING.md. Exact checks, all passing without skips unless stated otherwise:
+
+- `python3 -B scripts/test.py --pattern test_python_api.py --json-report verification/task-28.02/api-final.json`: 14 passed, 8.706s. Covers detachment, captured reads, CLI parity, all adapters, stale/concurrent edits, model policy and interrupted completion recovery.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_python_api.PythonApiTests.test_ordinary_tracking_and_skip_are_provider_free_including_noop_pair`: 1 passed, 0.781s, after strengthening absolute/relative import tripwires; overlaps one of the 14 cases.
+- `python3 -B verification/task-28.02/run-shared.py`: 31 passed, 9.447s, selecting only test_lock_admission, test_config_admission, test_catalogue_snapshot and test_comparison; pre/post maintained inputs unchanged.
+- `python3 -B scripts/test.py --pattern test_python_api_workflow.py --json-report verification/task-28.02/workflow-development.json`: 1 passed, 9.928s.
+- `python3 -m venv build/codette/28.02-build-env` and `build/codette/28.02-build-env/bin/python -m pip install -r requirements-dev.txt`: exit 0; setuptools 84.0.0, wheel 0.48.0, packaging 26.3.
+- `build/codette/28.02-build-env/bin/python -B scripts/test.py --pattern test_python_api_installation.py --json-report verification/task-28.02/installed-final.json`: 1 passed, 15.296s; verified sdist input hashes/modes, wheel built from extraction, fresh offline installation and delivered example outside checkout without PYTHONPATH.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve`: 1 passed, 0.287s.
+- `./queuetie check --generated --strict-evidence --json`: exit 0, no warnings before completion; 190 tasks/work units, 32 sequences, 182 managed journal records.
+- `python3 -B verification/task-28.02/audit.py`: exit 0; 16 intended files, eight Python files parsed with Python 3.11 grammar, 208 local links, all 272 test modules classified, whitespace/UTF-8/example checks and existing evidence binding passed; zero behavioral tests executed by this audit. All 884 baseline files outside intended edits preserved.
+
+Combined evidence covers 48 distinct passing cases. Each paired source/installed
+workflow has four phases and 19 successful actual CLI commands plus equivalent
+Python operations: definitions, readiness, prospective ownership, evidence-required
+acceptance, reopen/reaccept and retained snapshots/history, with empty final
+semantic comparison. Recorded source origin:
+`/Users/nate/project/queuetie/src/queuetie/api.py`; installed origin:
+`/private/var/folders/v6/2fhkww7s3wn997y2kvj6p7n80000gn/T/qt API installed s7yxhtgv/venv/lib/python3.14/site-packages/queuetie/api.py`.
+Host: macOS 26.6.2 arm64, CPython 3.14.5.
+
+Reused results: all current intended file hashes and result hashes still match
+verification/task-28.02/inputs.json and acceptance.json. The only post-qualification
+maintained change was the strengthened test import guard, whose affected case
+passed separately. The earlier source workflow's exercised branches are unchanged;
+later note-retry/error mapping fixes passed final API checks and the installed
+workflow qualified the final runtime. No behavioral tests were rerun for status
+or completion bookkeeping because implementation inputs remain unchanged.
+
+Development assertion/adapter issues were corrected and passed the affected
+checks. Ambient installed-provider metadata was incomplete; the missing-provider
+fixture now explicitly isolates optional discovery while retaining bundled
+discovery and native fail-closed behavior. Detailed diagnostics remain in
+verification/task-28.02/README.md. Historical broad baseline results (92 failures,
+792 errors, incomplete survey in docs/TESTING-PLAN.md) remain separate and
+unresolved by this focused work. Full suite/baseline, platform/interpreter matrices,
+optional UI/model integrations and exact release-artifact acceptance were omitted;
+these results do not establish broader acceptance. No task-scoped failures or
+external blockers remain. Unrelated work is preserved; no other task is completed.
+<!-- /task-completion: 28.02 cycle=c5b500c8cb944f05bfa101b3de208126 a240e8bd23575b4b8d4efca3630542b7a108723b47447e75b851fe0334be2714 -->
+

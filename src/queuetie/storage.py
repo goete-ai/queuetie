@@ -142,6 +142,8 @@ def state_lock(root: Path):
             raise TaskError('writer lock disappeared while waiting; retry the operation', code='conflict') from error
         require((held.st_dev, held.st_ino) == (current.st_dev, current.st_ino),
                 'writer lock changed while waiting; retry the operation', code='conflict')
+        from .api_revision import check_locked
+        check_locked(root)
         yield
     finally:
         os.close(fd)

@@ -1,0 +1,394 @@
+"""Supported version-1 explicit-root queries and individual native operations.
+
+Bulk proposal validation/publication remains separately owned by 28.03/28.04.
+No command is executed through the CLI or by parsing human output.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from importlib import import_module
+import hashlib
+import inspect
+import json
+import math
+from pathlib import Path
+import re
+from typing import ClassVar
+
+from .errors import TaskError, require
+from .tracker import Tracker
+
+API_VERSION = 1
+
+
+def _plain(value, active=None, depth=0):
+    """Detach explicit Python data without invoking custom conversion hooks."""
+    active = set() if active is None else active
+    require(depth <= 32, 'API argument nesting exceeds 32', code='invalid_arguments')
+    kind = type(value)
+    require(kind in (str, int, float, bool, type(None), dict, list, tuple),
+            'API arguments must contain ordinary data', code='invalid_arguments')
+    if kind is str:
+        require(not any(0xD800 <= ord(c) <= 0xDFFF for c in value),
+                'API text must contain Unicode scalars', code='invalid_arguments')
+    if kind is float:
+        require(math.isfinite(value), 'API numbers must be finite', code='invalid_arguments')
+    if kind not in (dict, list, tuple):
+        return value
+    require(id(value) not in active, 'API arguments cannot contain cycles', code='invalid_arguments')
+    active.add(id(value))
+    try:
+        if kind is dict:
+            require(all(type(k) is str for k in value), 'API argument keys must be strings', code='invalid_arguments')
+            return {_plain(k, active, depth + 1): _plain(v, active, depth + 1) for k, v in value.items()}
+        return [_plain(v, active, depth + 1) for v in value]
+    finally:
+        active.remove(id(value))
+
+
+def _encoded(value):
+    return json.dumps(value, ensure_ascii=True, allow_nan=False, separators=(',', ':'))
+
+
+class ApiError(TaskError):
+    """Stable native error category plus detached reason/publication/recovery."""
+    def __init__(self, message, *, code='invalid_data', reason=None, details=None,
+                 publication='not-started', recovery='none'):
+        data = dict(details or {})
+        data.update(reason=reason or data.get('reason', code), publication=publication, recovery=recovery)
+        super().__init__(message, code=code, details=data)
+
+    @property
+    def details(self):
+        return json.loads(self._details_json)
+
+    @details.setter
+    def details(self, value):
+        self._details_json = _encoded(value)
+
+    @property
+    def reason(self): return self.details['reason']
+    @property
+    def publication(self): return self.details['publication']
+    @property
+    def recovery(self): return self.details['recovery']
+
+    def to_dict(self):
+        return dict(code=self.code, reason=self.reason, message=str(self), details=self.details,
+                    publication=self.publication, recovery=self.recovery)
+
+
+def _error(error, *, publication='not-started', recovery=None):
+    if isinstance(error, ApiError):
+        return error
+    details = getattr(error, 'details', {})
+    code = getattr(error, 'code', 'interrupted' if isinstance(error, KeyboardInterrupt) else 'io_error')
+    if recovery is None:
+        recovery = ('sync' if code == 'recovery_pending' or publication in ('intent-recorded', 'authoritative')
+                    else 'inspect' if publication != 'not-started' else 'none')
+    return ApiError(str(error) or code, code=code, details=details,
+                    publication=publication, recovery=recovery)
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class QueryResult:
+    root: str
+    revision: str
+    _data_json: str
+    api_version: ClassVar[int] = API_VERSION
+
+    def __init__(self, root, revision, data):
+        object.__setattr__(self, 'root', str(root))
+        object.__setattr__(self, 'revision', revision)
+        object.__setattr__(self, '_data_json', _encoded(data))
+
+    @property
+    def data(self):
+        return json.loads(self._data_json)
+
+    def to_dict(self):
+        return dict(api_version=self.api_version, root=self.root, revision=self.revision, data=self.data)
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class OperationResult(QueryResult):
+    operation: str
+    changed: bool
+    already_applied: bool
+    publication: str
+    recovery: str
+
+    def __init__(self, root, revision, data, *, operation, changed, already_applied=False,
+                 publication='complete', recovery='none'):
+        QueryResult.__init__(self, root, revision, data)
+        for key, value in dict(operation=operation, changed=changed, already_applied=already_applied,
+                               publication=publication, recovery=recovery).items():
+            object.__setattr__(self, key, value)
+
+    def to_dict(self):
+        return {**QueryResult.to_dict(self), **{key: getattr(self, key) for key in (
+            'operation', 'changed', 'already_applied', 'publication', 'recovery')}}
+
+
+def _revision(tracker):
+    files = tracker._files
+    require(files is not None, 'native result lacks a captured generation')
+    body = dict(api_version=API_VERSION, root=str(tracker.root), include_optional=tracker.include_optional,
+                head=tracker.head, today=tracker.today.isoformat(),
+                files={str(path.relative_to(tracker.root)): None if raw is None else hashlib.sha256(raw).hexdigest()
+                       for path, raw in sorted(files.items())})
+    return hashlib.sha256(_encoded(body).encode('utf-8')).hexdigest()
+
+
+def _bind(function, *args, **kwargs):
+    try:
+        inspect.signature(function).bind(*args, **kwargs)
+    except TypeError as error:
+        raise ApiError(str(error), code='invalid_arguments', reason='invalid_arguments') from error
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class Snapshot:
+    root: str
+    revision: str
+    _tracker: Tracker
+
+    @classmethod
+    def _from_tracker(cls, tracker):
+        # Commit waits use captured HEAD; eagerly freeze ancestry so subsequent
+        # snapshot queries cannot consult a changed or removed repository.
+        for ident in tracker.state['deferrals']:
+            tracker.deferral(ident)
+        result = object.__new__(cls)
+        object.__setattr__(result, 'root', str(tracker.root))
+        object.__setattr__(result, 'revision', _revision(tracker))
+        object.__setattr__(result, '_tracker', tracker)
+        return result
+
+    def _query(self, name, *args, **kwargs):
+        try:
+            arguments = _plain(kwargs)
+            function = getattr(self._tracker, name)
+            positional = _plain(args)
+            _bind(function, *positional, **arguments)
+            return QueryResult(self.root, self.revision, function(*positional, **arguments))
+        except (TaskError, OSError, KeyboardInterrupt) as error:
+            raise _error(error) from error
+
+    def status(self, ident, **options): return self._query('status', ident, **options)
+    def tree(self, root=None): return self._query('tree', root)
+    def inventory(self, **filters): return self._query('inventory', **filters)
+    def review(self, **filters): return self._query('review', **filters)
+    def rejected(self, **filters): return self._query('rejected', **filters)
+    def ready_units(self): return self._query('ready_units')
+    def next_task(self): return self._query('next_task')
+    def plan(self, count=None): return self._query('plan', count)
+    def sequence_status(self, ident=None): return self._query('sequence_status', ident)
+    def milestone_status(self, ident=None, **filters): return self._query('milestone_status', ident, **filters)
+    def release_status(self, ident=None, **filters): return self._query('release_status', ident, **filters)
+    def delivery_status(self, **filters): return self._query('delivery_status', **filters)
+
+    def prerequisite(self, reference):
+        try:
+            from .references import inspect as inspect_reference
+            return QueryResult(self.root, self.revision, inspect_reference(self._tracker, reference))
+        except (TaskError, OSError, KeyboardInterrupt) as error:
+            raise _error(error) from error
+
+    def check(self, **options):
+        try:
+            from .validation import check_project
+            options = _plain(options)
+            _bind(check_project, self._tracker, **options)
+            return QueryResult(self.root, self.revision, check_project(self._tracker, **options))
+        except (TaskError, OSError, KeyboardInterrupt) as error:
+            raise _error(error) from error
+
+    def compare(self, incoming):
+        try:
+            require(type(incoming) is Snapshot, 'compare requires another Snapshot', code='invalid_arguments')
+            from .comparison import compare_captured
+            return QueryResult(self.root, self.revision,
+                               compare_captured(self._tracker, incoming._tracker.catalogue_text))
+        except (TaskError, OSError, KeyboardInterrupt) as error:
+            raise _error(error) from error
+
+
+_COMMANDS = {
+    'initialize': ('operations', 'initialize'),
+    'add_task': ('operations', 'add_task'), 'edit_task': ('operations', 'edit_task'),
+    'done_task': ('operations', 'done_task'), 'change_sequence': ('sequence_ops', 'change_sequence'),
+    'change_milestone': ('milestone_ops', 'change_milestone'), 'change_release': ('release_ops', 'change_release'),
+    'change_prerequisites': ('prerequisite_ops', 'change_prerequisites'), 'move_tasks': ('moves', 'move_tasks'),
+    'disposition_tasks': ('commitments', 'disposition_tasks'), 'remove_tasks': ('removal', 'remove_tasks'),
+    'reopen_task': ('lifecycle', 'reopen_task'), 'restore_task': ('lifecycle', 'restore_task'),
+    'note_task': ('notes', 'note_task'),
+    **{name: ('operations', 'change_state') for name in ('select', 'defer', 'undefer', 'sync')},
+}
+
+
+def _outcome(name, arguments, returned, dry_run):
+    if isinstance(returned, tuple):
+        tracker, data = returned
+    else:
+        tracker = returned
+        if dry_run:
+            data = tracker.preview
+        elif name == 'add_task':
+            data = dict(operation='add', result='ok', **tracker.status(tracker.added_task))
+        elif name == 'edit_task':
+            ids = tracker.edited_tasks
+            data = (dict(operation='edit', result='ok', **tracker.status(ids[0])) if len(ids) == 1 else
+                    dict(operation='edit', result='ok', tasks=ids, items=[tracker.status(i) for i in ids]))
+        elif name == 'done_task':
+            ident = (tracker.closing_gate(arguments['ident']) if arguments.get('sequence')
+                     else tracker.resolve_id(arguments['ident']))
+            data = dict(operation='done', task=ident, result='ok', current=tracker.state['current'], head=tracker.head)
+        else:
+            data = dict(operation=name, result='ok', head=tracker.head, current=tracker.state['current'])
+    return tracker, data
+
+
+def _publication(before):
+    """Conservative error observation after native locks have been released."""
+    if before is None:
+        return 'unknown'
+    try:
+        from .snapshots import capture_project
+        from .state_storage import decode_state
+        captured = capture_project(before.root)
+        if captured.files == before._files:
+            return 'not-started'
+        if captured.files.get(before.config.tasks) != before._files.get(before.config.tasks):
+            return 'authoritative'
+        raw = captured.files[captured.config.state]
+        if raw is not None:
+            state = decode_state(raw, 'API recovery observation')
+            if any(state.get('pending_' + name) for name in ('completion', 'lifecycle', 'planning', 'transfer', 'removal')):
+                return 'intent-recorded'
+        if captured.files != before._files:
+            return 'unknown'
+        return 'not-started'
+    except (TaskError, OSError):
+        return 'unknown'
+
+
+class Project:
+    """An explicit canonical root and optional policy; construction writes nothing."""
+    __slots__ = ('_root', '_include_optional')
+
+    def __init__(self, root: str | Path, *, include_optional: bool = False):
+        try:
+            require(type(root) is str or isinstance(root, Path), 'root must be an absolute str or Path', code='invalid_arguments')
+            require(Path(root).is_absolute(), 'root must be absolute; cwd discovery is not part of this API', code='invalid_arguments')
+            require(type(include_optional) is bool, 'include_optional must be boolean', code='invalid_arguments')
+            self._root = Path(root).resolve()
+            self._include_optional = include_optional
+        except (TaskError, OSError) as error:
+            raise _error(error) from error
+
+    @property
+    def root(self): return str(self._root)
+    @property
+    def include_optional(self): return self._include_optional
+
+    def capture(self) -> Snapshot:
+        try:
+            return Snapshot._from_tracker(Tracker(self._root, include_optional=self._include_optional))
+        except (TaskError, OSError, KeyboardInterrupt) as error:
+            raise _error(error) from error
+
+    def refresh(self, snapshot: Snapshot | None = None) -> Snapshot:
+        if snapshot is not None:
+            if type(snapshot) is not Snapshot or snapshot.root != self.root:
+                raise ApiError('snapshot belongs to a different root or optional policy', code='conflict', reason='root_mismatch')
+            if snapshot._tracker.include_optional != self.include_optional:
+                raise ApiError('snapshot optional policy differs', code='conflict', reason='policy_mismatch')
+        return self.capture()
+
+    def command(self, name: str, arguments: dict | None = None, *,
+                expected_revision: str | None = None, dry_run: bool = False) -> OperationResult:
+        before = None
+        entered = False
+        try:
+            require(type(name) is str and name in _COMMANDS, 'unsupported API command', code='invalid_arguments',
+                    details={'reason': 'unsupported_operation'})
+            require(type(dry_run) is bool, 'dry_run must be boolean', code='invalid_arguments')
+            require(expected_revision is None or type(expected_revision) is str and re.fullmatch(r'[0-9a-f]{64}', expected_revision),
+                    'expected_revision must be a snapshot revision', code='invalid_arguments')
+            args = _plain({} if arguments is None else arguments)
+            require(type(args) is dict, 'command arguments must be an object', code='invalid_arguments')
+            require(not any(k.startswith('_') or k.endswith('_file') or k in
+                    ('root', 'include_optional', 'dry_run', 'expected_revision') for k in args),
+                    'private hooks, streams, files and command context are not argument fields', code='invalid_arguments')
+            module, attr = _COMMANDS[name]
+            function = getattr(import_module('.' + module, __package__), attr)
+            original = dict(args)
+            policy = args.pop('model_validation', None)
+            require(name != 'edit_task' or type(args.get('changes', {})) is dict,
+                    'edit changes must be an object', code='invalid_arguments')
+            pair = args.get('model_override') if name == 'add_task' else args.get('changes', {}).get('model_override') if name == 'edit_task' else None
+            require(policy is None or pair is not None and policy in ('auto', 'required', 'skip'),
+                    'model_validation requires an explicit nonnull pair', code='invalid_arguments')
+            if pair is not None:
+                from .model_validation import ModelAuthoringValidation
+                validator = ModelAuthoringValidation(policy)
+                args['_model_validator'] = validator
+            else:
+                validator = None
+            parameters = inspect.signature(function).parameters
+            if 'include_optional' in parameters:
+                args['include_optional'] = self.include_optional
+            if 'dry_run' in parameters:
+                args['dry_run'] = dry_run
+            else:
+                require(not dry_run, 'this native command has no preview mode', code='invalid_arguments')
+            if attr == 'change_state':
+                args['operation'] = name
+            _bind(function, self._root, **args)
+            if name != 'initialize':
+                # Public capture diagnoses pending publication. A native command
+                # must still reach its own exact-retry/sync admission rules.
+                captured = Snapshot._from_tracker(Tracker(self._root, include_optional=self.include_optional,
+                    _allow_pending_completion=True, _allow_pending_lifecycle=True,
+                    _allow_pending_removal=True, _allow_pending_planning=True, _allow_pending_transfer=True))
+                before = captured._tracker
+                require(expected_revision is None or expected_revision == captured.revision,
+                        'API snapshot changed; capture again', code='conflict', details={'reason': 'stale_revision'})
+            else:
+                require(expected_revision is None, 'initialize has no existing snapshot revision', code='invalid_arguments')
+            from .api_revision import CommandRevision, guard
+            revision = (CommandRevision(self._root, tuple(before._files.items()), before.head, before.today)
+                        if expected_revision is not None or dry_run else None)
+            entered = True
+            with guard(revision):
+                returned = function(self._root, **args)
+            tracker, data = _outcome(name, original, returned, dry_run)
+            if validator is not None:
+                data = {**data, 'model_validation': validator.report}
+            if dry_run:
+                # A native preview is built from coherent inputs but can race our
+                # earlier capture. Never attach an earlier revision to that diff.
+                revision.validate(self._root)
+                changed = any(row.get('changed') for row in data.get('files', [])) or bool(data.get('changed', False))
+                return OperationResult(self.root, captured.revision, data, operation=name,
+                                       changed=changed, publication='not-started')
+            if tracker._files is None:
+                # Native operations with a staged return omit the captured bytes;
+                # use a coherent refreshed generation, never piecemeal disk reads.
+                tracker = Tracker(self._root, include_optional=self.include_optional)
+            tracker.include_optional = self.include_optional
+            changed = before is None or tracker._files != before._files
+            already = bool(data.get('already_applied', data.get('already_recorded', False)))
+            if name == 'done_task' and not changed:
+                already = True
+            return OperationResult(self.root, _revision(tracker), data, operation=name,
+                                   changed=changed, already_applied=already)
+        except (TaskError, OSError, KeyboardInterrupt) as error:
+            known = getattr(error, 'details', {}).get('publication')
+            publication = ('not-started' if known == 'not-started' or not entered or dry_run
+                           else _publication(before))
+            raise _error(error, publication=publication) from error
+
+
+__all__ = ['API_VERSION', 'Project', 'Snapshot', 'QueryResult', 'OperationResult', 'ApiError']

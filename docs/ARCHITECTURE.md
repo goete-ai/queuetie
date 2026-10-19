@@ -119,9 +119,12 @@ Plymux or Projector project.
 ## Canonical implementation entrypoints
 
 The [28.01 supported API contract](PYTHON-API-CONTRACT.md) inventories these
-delivered owners and defines the planned explicit-root facade and heterogeneous
-proposal boundary. Its executable protocol witnesses qualify the design;
-28.02–28.05 retain implementation and source/installed qualification.
+delivered owners. [28.02's facade](PYTHON-API.md) wraps coherent queries and
+individual operations with detached typed results and native model policy.
+An internal context-local concrete revision guard rechecks reviewed inputs after
+the existing writer acquires its lock; ordinary native callers have no guard.
+Snapshot comparison shares the native semantic implementation over captured text.
+Heterogeneous proposal/publication and broader qualification remain 28.03–28.05.
 
 The CLI has no separate compatibility dispatcher. Its parser defines only the
 current verbs and options. Unknown inputs receive ordinary argument errors,

@@ -2812,7 +2812,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-28-02"></a>
 
-- [ ] **28.02 — Expose supported query and single-operation Python interfaces**
+- [x] **28.02 — Expose supported query and single-operation Python interfaces**
 
 <!-- task: {"requires": ["31.03"], "after": [], "priority": 120, "unit": null, "labels": ["python-api"]} -->
 

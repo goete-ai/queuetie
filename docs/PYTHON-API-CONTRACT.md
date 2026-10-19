@@ -1,5 +1,10 @@
 # Supported Python API and heterogeneous proposals — 28.01
 
+Implementation update: [28.02's supported facade](PYTHON-API.md) now supplies
+explicit-root snapshots, typed results/errors and individual native commands.
+The heterogeneous proposal and publication portions remain 28.03/28.04 work.
+The design and original task ownership below remain the version-1 contract.
+
 This is the version-1 design contract for `queuetie.api`, to be implemented by
 28.02–28.04 and qualified by 28.05/G28.1. It is not an announcement that the
 facade or heterogeneous writer exists. The [product decision](PRODUCT-EVOLUTION-PLAN.md#python-api-and-bulk-updates),

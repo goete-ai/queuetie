@@ -78,8 +78,9 @@ explicit; support for older binaries reading new formats is outside scope. See
 
 The [28.01 API contract](PYTHON-API-CONTRACT.md) now specifies the facade, bounded
 proposal vocabulary, provisional references, explicit consent and retry/recovery
-decisions with executable design cases. The facade and general bulk publisher
-remain later Group 28 implementation work.
+decisions with executable design cases. [28.02's facade](PYTHON-API.md) now
+supports captured queries and individual native operations. General bulk
+validation/publication remains 28.03/28.04 work.
 
 [Python entrypoints](ARCHITECTURE.md#canonical-implementation-entrypoints) already
 support queries and individual operations. [Batch editing](BATCHES.md) applies

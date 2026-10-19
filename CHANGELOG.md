@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 28.02 — Supported Python queries and individual operations
+
+* Add `queuetie.api` version 1 with explicit-root Projects, coherent Snapshots,
+  frozen detached query/operation results and structured native errors.
+* Wrap delivered task, sequence, milestone/release, planning, lifecycle and
+  acceptance operations through the existing validators, locks and recovery.
+  Normalize retained note retries into the uniform `already_applied` result.
+* Recheck optional reviewed generations at the native writer-lock boundary,
+  preserve captured query bytes/ancestry, and share semantic snapshot comparison.
+  Keep native model validation outside locks with final authority checks.
+* Add paired CLI/Python source and installed-wheel workflows, boundary/concurrent
+  edit checks and documentation. Bulk validation/publication remains later work;
+  the package version stays unchanged until complete API qualification.
+
 ## Task 28.01 — Supported Python API and bulk proposal contract
 
 * Inventory delivered Python entrypoints and define the planned explicit-root

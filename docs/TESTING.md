@@ -1,5 +1,18 @@
 # Testing and verification
 
+## Supported query and individual-operation API (28.02)
+
+`python3 -B scripts/test.py --pattern test_python_api.py` checks the
+[supported facade](PYTHON-API.md): explicit roots, detached/captured reports,
+native query and operation parity, revision guards with actual cooperating
+writers, provider-free ordinary tracking, model policy and exact native recovery.
+`test_python_api_workflow.py` owns the paired source CLI/API delivery scenario;
+`test_python_api_installation.py` repeats it from an offline sdist-built wheel
+with recorded origins and source/input preservation. Install requirements-dev.txt
+for that build check. Shared lock/admission/captured-read/comparison tests retain
+their regression ownership. These focused checks establish their recorded scope,
+not full-suite, cross-platform or release acceptance; bulk remains later work.
+
 ## Supported API contract checks (28.01)
 
 `python3 -B scripts/test.py --pattern test_python_api_contract.py` runs the
