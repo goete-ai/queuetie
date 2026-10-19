@@ -378,6 +378,12 @@ and exits 124. An interrupt (Ctrl-C) likewise publishes completed cases with
 cleanup, and `progress.json` lists running modules with their start times and the
 seconds of each completed module while the run continues.
 
+Known cancellation limitation: a nested qualification helper can consume
+`KeyboardInterrupt`, report its own interruption and let the outer suite continue.
+[35.05](../TASKS.md#todo-35-05) records that runner issue and its small reproducer.
+Keep such attempts unpassing and retain their cancellation records; do not infer
+successful qualification from an interrupted helper or partial case collection.
+
 Timings are diagnostics. Behavioral tests do not assert speed limits; tier changes
 and consolidations cite before/after measurements from the same host (see
 [testing follow-ups](TESTING-PLAN.md)).

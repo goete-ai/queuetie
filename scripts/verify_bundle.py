@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import math
 import os
 import signal
 from pathlib import Path, PurePosixPath
@@ -18,7 +19,7 @@ import zipfile
 
 from build_bundle import MANIFEST_NAME, REQUIRED
 from release_support import digest, manifest, save_json, run_process, selected_bash, unique_object
-from verify_platform import preflight, suite_passed
+from verify_platform import preflight, suite_identity_matches, suite_passed
 
 
 def safe_name(name):
@@ -100,12 +101,14 @@ def extract_verified(archive, destination):
 DEFAULT_TIMEOUT = 6 * 3600
 
 
-def verify(archive, output, *, bash='/bin/bash', timeout=DEFAULT_TIMEOUT):
+def verify(archive, output, *, bash='/bin/bash', timeout=DEFAULT_TIMEOUT, workers=1):
+    if type(workers) is not int or not 1 <= workers <= 8:
+        raise ValueError('workers must be an integer in 1..8')
     archive, output = Path(archive).resolve(), Path(output).resolve()
     if not archive.is_file():
         raise ValueError('archive does not exist')
     output.mkdir(parents=True, exist_ok=False)
-    report = dict(schema_version=1, passed=False, status='running', archive=str(archive),
+    report = dict(schema_version=1, passed=False, status='running', workers=workers, archive=str(archive),
                   archive_sha256=digest(archive.read_bytes()))
     save_json(output / 'result.json', report)
     try:
@@ -146,15 +149,32 @@ def verify(archive, output, *, bash='/bin/bash', timeout=DEFAULT_TIMEOUT):
                 scenario = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(scenario)
                 report['workflow'] = scenario.run_scenario([wrapper], Path(directory)/'walkthrough project', env=env)
-                report['suite_execution'] = run_process(
-                    [sys.executable, '-B', str(root/'scripts/test.py'), '--json-report', str(output/'unittest.json')],
-                    cwd=root, env=env, log=output/'unittest.log', timeout=timeout)
+                if workers == 1:
+                    argv = [sys.executable, '-B', str(root/'scripts/test.py'),
+                            '--json-report', str(output/'unittest.json')]
+                else:
+                    # The same full discovery and fresh module recorder used by
+                    # platform rows, bounded by this owning process group.
+                    argv = [sys.executable, '-B', str(root/'scripts/run_qualification.py'),
+                            '--root', str(root), '--output', str(output/'modules'),
+                            '--workers', str(workers), '--timeout', str(math.ceil(timeout)),
+                            '--platform-supervised']
+                report['suite_execution'] = run_process(argv, cwd=root, env=env,
+                    log=output/'unittest.log', timeout=timeout)
+                if workers > 1 and (output/'modules/report.json').is_file():
+                    # Keep both raw locations; no partial runs are merged.
+                    suite = json.loads((output/'modules/report.json').read_text(encoding='utf-8'))
+                    save_json(output/'unittest.json', suite)
             result_path = output/'unittest.json'
             report['suite'] = json.loads(result_path.read_text(encoding='utf-8')) if result_path.exists() else None
             if result_path.exists(): report['suite_report_sha256'] = digest(result_path.read_bytes())
             report['inputs_unchanged'] = before == manifest(root, evidence=True)
             result = report['suite_execution']
+            report['suite_identity_matches'] = suite_identity_matches(report['suite'], identity)
+            report['supervision_matches'] = (workers == 1 or
+                isinstance(report['suite'], dict) and report['suite'].get('process_group') == result['pid'])
             report['passed'] = (report['inputs_unchanged'] and result['exit_code'] == 0
+                                and report['suite_identity_matches'] and report['supervision_matches']
                                 and result['outcome'] == 'exited' and suite_passed(report['suite'] or {})
                                 and report['workflow']['passed'])
             report['status'] = 'passed' if report['passed'] else result['outcome'] if result['outcome'] != 'exited' else 'failed'
@@ -176,12 +196,14 @@ def main(argv=None):
     parser.add_argument('archive', type=Path)
     parser.add_argument('--output', type=Path, required=True, help='new directory for reports; existing paths are refused')
     parser.add_argument('--bash', default='/bin/bash')
+    parser.add_argument('--workers', type=int, choices=range(1, 9), default=1,
+                        help='1 keeps sequential discovery; 2..8 reuse fresh per-module processes for the full extracted suite')
     parser.add_argument('--timeout', type=float, default=DEFAULT_TIMEOUT,
                         help='seconds for the complete extracted suite (default: six hours)')
     args = parser.parse_args(argv)
     if not 0 < args.timeout < float('inf'): parser.error('--timeout must be positive and finite')
     try:
-        report = verify(args.archive, args.output, bash=args.bash, timeout=args.timeout)
+        report = verify(args.archive, args.output, bash=args.bash, timeout=args.timeout, workers=args.workers)
     except (OSError, ValueError) as error:
         print(f'verify_bundle: {error}', file=sys.stderr)
         return 2

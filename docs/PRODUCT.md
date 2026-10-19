@@ -2,9 +2,11 @@
 
 Queuetie is a local, file-based task tracker for people and scripts. It captures,
 organizes, inspects, completes and safely revises work; it does not execute that
-work. The core feature sequences are delivered. **Platform acceptance remains
-open** under [07.01](../TASKS.md#todo-07-01), and the final
-[G07.1 gate](../TASKS.md#todo-g07-1) is not claimed complete by this document.
+work. The core feature sequences are delivered. [07.01](../TASKS.md#todo-07-01)
+records actual minimum-Python/macOS and newer-Python/Linux qualification.
+The [G07.1 execution record](../verification/task-G07.1/README.md) binds the
+release workflow and exact source archive to their results and limitations;
+the [native gate](../TASKS.md#todo-g07-1) owns completion.
 
 ## Capability crosswalk
 
@@ -33,7 +35,7 @@ executable coverage; [DONE.md](../DONE.md) retains the actual recorded evidence.
 | Safe previews with the same validation as application | `--dry-run` | [06.02](../TASKS.md#todo-06-02) | [Previews](../tests/test_previews.py) |
 | Small persistent defaults and optional Bash completion | TOML defaults; packaged shell asset | [06.03–06.04](../TASKS.md#todo-06-03) | [Defaults](../tests/test_defaults.py), [completion](../tests/test_shell_completion.py) |
 | Reproducible source bundles and source-free installation | Developer release scripts, ordinary installed `queuetie` | [07.02](../TASKS.md#todo-07-02) | [Bundles](../tests/test_bundles.py), [distribution](../tests/test_distribution.py) |
-| Honest platform acceptance | Developer platform runner; manual CI matrix | [07.01.1](../TASKS.md#todo-07-01-1), [07.01](../TASKS.md#todo-07-01) | [Runner](../tests/test_release_tools.py); real missing platform rows remain open |
+| Honest platform acceptance | Developer platform runner; manual CI matrix | [07.01.1](../TASKS.md#todo-07-01-1), [07.01](../TASKS.md#todo-07-01) | [Runner](../tests/test_release_tools.py); [actual rows and unexecuted combinations](PLATFORMS.md#current-campaign-evidence-0701) |
 
 The syntax slashes in this table separate choices, not combined flag spellings.
 `status` describes what exists. `plan` recommends pending work. `edit` changes
@@ -70,7 +72,7 @@ For an actual project, use `plan` and `status ID --context` before selecting wor
 Completion messages must describe actual implementation and verification results.
 A preview is not a reservation; execution rechecks current inputs. A failed or
 unexecuted check is not passing evidence. The [release walkthrough fixture](../tests/release_scenario.py)
-additionally asserts all 16 verbs, configured paths, byte-preserving previews,
+additionally asserts all 22 canonical verbs, configured paths, byte-preserving previews,
 Unicode stdin, same-message completion cycles, explicit dependency failure,
 semantic comparison and unchanged handwritten notes through public commands.
 
@@ -99,7 +101,7 @@ not universal database transactions. See [architecture](ARCHITECTURE.md).
 
 ## Deliberate boundary
 
-The [2026-10-17 product decision](PRODUCT-EVOLUTION-PLAN.md) plans a supported
+The [2026-10-17 product decision](PRODUCT-EVOLUTION-PLAN.md) led to a supported
 Python application API and heterogeneous bulk proposals, incremental label
 workflows, optional project sequence-size policy, and [milestone delivery](MILESTONES-PLAN.md)
 with scoped gates, safe reorganization and release coverage. Typed references
@@ -108,8 +110,11 @@ through the existing graph. Sequences stay ordered; milestones supply unordered
 membership. Gates remain single acceptance records with zero to N additional
 verification-task prerequisites. New versions must read all currently supported
 legacy formats with their existing meaning; adopting scoped gates is explicit.
-Groups 28–31 own that pending implementation and their separate acceptance gates.
-The current capability descriptions do not imply those extensions already exist.
+Groups 28–31 retain their completed implementation and separate acceptance
+records: [Python API](PYTHON-API-ACCEPTANCE.md),
+[labels](LABEL-ACCEPTANCE.md),
+[sequence size](SEQUENCE-SIZE-ACCEPTANCE.md) and
+[milestones](MILESTONE-ACCEPTANCE.md).
 Progress visualizations, a local browser portal and a terminal interface remain
 unplanned review items 32.01–32.03, outside delivery obligations.
 
@@ -129,7 +134,7 @@ provider-free. This does not add model/task execution, credential management,
 live service checks, automatic provider installation/update or arbitrary workflow
 scripting. The [model coverage crosswalk](MODEL-COVERAGE.md) names implementation
 and test owners; it is not a ledger transition or closure of G22.1/group 23.
-The development package still reports 0.20.1; the unmodified old release is not
+The current package reports 0.21.0; the unmodified 0.20.1 release is not
 a supported reader/writer for native model fields.
 
 Group 90 remains explicitly optional. Date-based deferral is delivered in 0.12.0;

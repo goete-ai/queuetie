@@ -5339,3 +5339,38 @@ Only the two actual ARM/runtime rows above are qualified. Configured Linux x86-6
 Native status/context and history confirmed 07.01 selected/incomplete with no previous completion cycle and all prerequisites complete. Complete only 07.01 through ./queuetie; leave other tasks and committing to later hooks.
 <!-- /task-completion: 07.01 cycle=b3995565d2ff4b35a6235b2e22812584 f58fe6891e1c20ab74b5a9c92bdab4a39d634ae5d37f2eebbbb3080a55213ac1 -->
 
+<a id="todo-g07-1"></a>
+## G07.1 — Accept the verified small-product release without optional scope creep
+
+### Completion recorded 2026-10-19T23:46:21+00:00
+
+Canonical task: [G07.1](TASKS.md#todo-g07-1). Recorded at HEAD `f9062b102c64da8e2f50e63790c00f6e5043e596`.
+
+<!-- task-completion: G07.1 cycle=dbea22f9429c44c4852cb8487315053a 5eb041cd7ec9b040a3b47def9f0b59a43fabcde94f539aa2a599685567165348 -->
+Accepted the bounded G07.1 small-product integration scope. All Group 07 implementation items (07.01, 07.01.1, 07.02, 07.03) and G08.1/G09.1 are complete. Reconciled product/version/planning prose; repaired the spaced editor-command fixture and first offline-bootstrap setup guard without removing assertions; added optional bounded workers to exact-archive verification with complete discovery, runtime/supervisor checks and four real execution regressions. Runtime and literal corpora are unchanged.
+
+Tested build: HEAD f9062b102c64da8e2f50e63790c00f6e5043e596 plus the recorded G07.1 changes. Exact 0.21.0 ZIP SHA-256: 70f258bfb05f95f22c4bb5735083210c17cb894555735f09fa323f4cb9565379 (87,232,890 bytes; 25,838 manifested files).
+
+Exact build and verification commands, both exit 0:
+
+```sh
+/Users/nate/project/queuetie/build/task-07.01/python311/bin/python -B '/private/tmp/queuetie G07.1 nr69ry5e/source with spaces/scripts/build_bundle.py' --output '/private/tmp/queuetie G07.1 nr69ry5e/artifacts/queuetie-0.21.0-G07.1.zip'
+/Users/nate/project/queuetie/build/task-07.01/python311/bin/python -B '/private/tmp/queuetie G07.1 nr69ry5e/source with spaces/scripts/verify_bundle.py' '/private/tmp/queuetie G07.1 nr69ry5e/artifacts/queuetie-0.21.0-G07.1.zip' --bash /bin/bash --workers 6 --timeout 21600 --output '/private/tmp/queuetie G07.1 nr69ry5e/exact-archive-check'
+```
+
+On macOS 26.6.2 arm64, CPython 3.11.17, system Bash 3.2.57, private HOME/XDG/TMP and installed requirements-dev.txt tools (setuptools 84.0.0/wheel 0.48.0): all 4,714 discovered cases / 288 modules PASS in 5,190.622085s; zero failures, errors, skips, expected failures or unexpected successes. Every prior 4,710 case ID is retained. The exact archive's real fresh/reused wrapper, supplied-tracker strict check and 46-command fresh/populated workflow covering all 22 verbs PASS. Manifest bytes/modes/membership, case/process/log identities and extracted/frozen/current source preservation PASS. No partial results were merged.
+
+Focused checks reused with unchanged relevant inputs:
+
+- `PYTHONPATH=src:tests build/task-07.01/python311/bin/python -B -m unittest -v test_bundles.BundleExecutionTests`: three parallel/refusal cases PASS (129.303s); `PYTHONPATH=src:tests build/task-07.01/python311/bin/python -B -m unittest -v test_bundles.BundleExecutionTests.test_sequential_default_executes_complete_fixture_suite` PASS separately (87.308s). Actual Linux/Python 3.13.16 whole module (exact launch: verification/task-G07.1/bundle-tools-linux-command.json): 26/26 PASS (154.769842s); exact env/argv in bundle-tools-linux-command.json.
+- Whole current epoch-editor module 12/12 and input-integrity module 2/2 PASS on actual Mac 3.11 and Linux 3.13. Exact argv, reports, AST/assertion-preservation and source hashes are retained in the epoch-editor/input-integrity receipts and reuse proofs.
+- `PYTHONPATH=src:tests build/task-07.01/python311/bin/python -B -m unittest -v test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve`: 1/1 PASS (0.757s); UTF-8, Python parsing and `git diff --check` PASS.
+- `./queuetie check --generated --strict-evidence`: pre-completion PASS, 191 tasks / 197 managed journal records, no warnings. Native ownership, historical messages/cycles and no unresolved publication receipt verified.
+
+07.01's actual Mac 3.11/Linux 3.13 full rows (4,710 cases each) retain their original identities; current changed fixtures/tooling have supplements above. Rehashed all 966 current evidence files and compared current qualification inputs before completion: PASS. No tests were rerun for completion bookkeeping, per docs/TESTING.md; prose-only changes needed structural checks.
+
+Evidence: verification/task-G07.1/README.md, acceptance.json, EVIDENCE-MANIFEST.json and raw per-module receipts. Earlier failed/interrupted archives remain unpassing and separately preserved (1,107/4,710 with one error; 1,454/4,710 with two failures/two errors). Their editor/setup issues were repaired; cancellation-induced outcomes remain intact. Planned 35.05 owns the nonblocking nested-runner cancellation defect. Historical dbb4d57 baseline failures retain their original scope. No unresolved acceptance failure or external blocker remains.
+
+Limits: no repeated platform matrix/baseline, hosted x86/Intel or extra runtime rows, Windows/network filesystems, live vendors or publication. Unplanned 32.01–32.03 remain excluded; no optional planned work remains pending. This evidence binds the frozen pre-completion ZIP, not a rebuilt post-hook artifact. Unrelated BACKLOG/AGENTS bytes and modes are preserved; the archive used committed BACKLOG prose. Committing remains for a later hook.
+<!-- /task-completion: G07.1 cycle=dbea22f9429c44c4852cb8487315053a 5eb041cd7ec9b040a3b47def9f0b59a43fabcde94f539aa2a599685567165348 -->
+

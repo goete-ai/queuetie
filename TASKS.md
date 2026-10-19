@@ -721,7 +721,7 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 <a id="todo-g07-1"></a>
 
-- [ ] **G07.1 — Accept the verified small-product release without optional scope creep**
+- [x] **G07.1 — Accept the verified small-product release without optional scope creep**
 
 <!-- task: {"requires": ["07.03", "G08.1", "G09.1"], "after": [], "priority": 80, "unit": null} -->
 
@@ -3441,4 +3441,25 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 **Verification and completion evidence:** Run the focused checker logic and command-contract cases with fresh and deliberately stale data; demonstrate the real release audit's expected refusal before a deliberate refresh. Coordinate complete regression evidence with 35.03. Do not rerun unrelated provider corpora solely to test matrix bookkeeping.
 
 **Dependencies and boundaries:** Independent planned verification repair, priority 85. Preserve the historical matrix and completion claims, and retain 23.04/23.05/G23.1 release responsibilities. Do not silently auto-refresh evidence to bless current code or weaken release completeness. References: [testing findings](docs/TESTING-PLAN.md), [release matrix contract](docs/MODEL-RELEASE-MATRIX.md), [checker tests](tests/test_model_release_matrix.py), [release workflow](docs/RELEASING.md).
+
+<a id="todo-35-05"></a>
+
+- [ ] **35.05 — Preserve full-suite cancellation through nested qualification helpers**
+
+<!-- task: {"requires": ["35.03"], "after": [], "priority": 150, "unit": null, "labels": ["cancellation", "qualification", "testing"]} -->
+
+**Outcome:** A requested full-suite cancellation stops after owned child cleanup and retains a truthful interrupted partial report even when nested qualification helpers catch KeyboardInterrupt.
+
+**Observed failure:** During G07.1 exact-archive qualification on macOS 26.6.2 arm64 / CPython 3.11.17, an intentional SIGINT to the owned scripts/test.py process group was consumed by verify_kimi_provider.verify and release_support.run_process. Nested helpers returned status=interrupted, their launcher assertions became failures, and the outer suite continued into subsequent expensive cases instead of promptly publishing its partial report. Repeated parent interrupts were needed. The original unrelated case was a fresh-wrapper init timeout at 30 seconds; the resulting Kimi failures/setup error were induced by cancellation, not independent product defects. build/task-G07.1/interrupt-02*.json and verification/task-G07.1/development/attempt-02 retain the actual evidence. A small fresh-process diagnostic using run_suite(capture_interrupt=True), a case catching signal.raise_signal(SIGINT), and a following sentinel case reproduces a passed two-case report with no interrupted marker and the sentinel still executed; see nested-cancellation-reproducer.json.
+
+**Implementation scope:**
+1. Give the outer full-suite owner an interruption request that nested helper exception handling cannot erase, with correct restoration of prior signal handlers and isolation of nested runner contexts.
+2. Stop discovering/executing further cases after the interrupted case/fixture cleanup, cancel/reap owned process groups, and publish the real partial case/error records with interrupted=true and exit 130. Preserve standalone qualification helpers' truthful interrupted reports and ordinary test failures.
+3. Add focused real-signal subprocess regressions covering a nested helper that consumes KeyboardInterrupt, fixture/class cancellation, cleanup and handler restoration; keep expensive provider corpora out of these negative controls.
+
+**Acceptance criteria:** One cancellation ends the full-suite owner promptly after cleanup without executing the sentinel next case, losing completed case records or reporting success. No child process is left running. A caught intentional KeyboardInterrupt in an ordinary synthetic test must not automatically imply an OS cancellation; define and test the distinction.
+
+**Verification and completion evidence:** Reuse the tiny recorded reproducer, run the affected test-runner/entrypoint module and a bounded real child-process cleanup test. No full baseline, platform matrix or provider corpus is needed solely for this cancellation repair unless actual shared behavior changes justify it. Keep the original G07.1 interrupted archive reports unchanged.
+
+**Dependencies and boundaries:** Test infrastructure maintenance after 35.03, priority 150. This does not block G07.1's uninterrupted functional/archive acceptance and is not a core-product feature or a new task execution/certification engine. Do not reopen historical product gates or turn interrupted qualification into passing evidence.
 

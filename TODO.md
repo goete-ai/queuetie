@@ -11,7 +11,7 @@ Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed 
 
 **Remaining required tasks:** 1.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 187 planned; 3 unplanned; 0 rejected.
+**Planning dispositions (live):** 188 planned; 3 unplanned; 0 rejected.
 **Planned pending tasks:** 1.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -19,7 +19,7 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (ready now).
+1. [35.05](TASKS.md#todo-35-05) — Preserve full-suite cancellation through nested qualification helpers (ready now).
 
 ## Deferrals
 
@@ -73,9 +73,9 @@ No remaining items.
 
 ### release — Verify and document a complete small product
 
-4/5 complete.
+5/5 complete.
 
-- [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep
+No remaining items.
 
 ### followups — Optional, demand-led improvements
 
@@ -234,6 +234,10 @@ Parentage is organization only, not dependency or execution order. Completed par
 ## All remaining planned unsequenced tasks by group
 
 The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.
+
+### Group 35
+
+- [35.05](TASKS.md#todo-35-05) — Preserve full-suite cancellation through nested qualification helpers
 
 
 ## Unplanned review

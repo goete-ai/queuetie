@@ -20,7 +20,9 @@ def run_scenario(command, root, *, env):
     def files():
         return {str(p.relative_to(root)):(p.read_bytes(),p.stat().st_mtime_ns) for p in root.rglob('*')
                 if p.is_file() and p.name!='.task-state.lock'}
-    run('init')
+    # A fresh source wrapper may create its offline virtual environment here.
+    # Keep setup separate from ordinary-command and special-file hang guards.
+    run('init', timeout=120)
     run('add','01.01','--title','First')
     run('add','01.02','--title','Second')
     run('note','01.01','--message','Retained observation')

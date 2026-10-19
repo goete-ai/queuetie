@@ -84,7 +84,7 @@ change afterwards, the audit fails again and the refresh is repeated.
 ```bash
 python3 scripts/build_bundle.py --output /tmp/queuetie-source.zip
 python3 scripts/verify_bundle.py /tmp/queuetie-source.zip \
-  --bash /bin/bash --output /tmp/queuetie-source-check
+  --bash /bin/bash --workers 4 --output /tmp/queuetie-source-check
 ```
 
 The first command creates the ZIP and its `.zip.sha256` sidecar. It refuses an
@@ -110,12 +110,19 @@ untrusted author. Use the executing verifier only on trusted source bundles.
 The second command verifies the exact archive before executing it. It rejects
 unsafe/duplicate/case-colliding paths, special files and symlinks, missing/unlisted
 members, altered payloads, invalid/duplicate manifest fields and permission drift.
-The complete extracted suite runs sequentially and takes hours; `--timeout`
+The complete extracted suite runs sequentially by default and takes hours; `--timeout`
 (default six hours) bounds a hung run, and a timeout is reported as `timeout`, never
 as a pass. It extracts into a private temporary directory, preserves executable permissions,
 bootstraps/reuses the real wrapper, checks the supplied self-tracker, executes the
 all-verb walkthrough, and runs the **complete extracted test suite**, including
 source-distribution/wheel installation. Original source inputs must remain intact.
+For bounded concurrency, `--workers 2` through `--workers 8` use the same fresh
+per-module recorder as platform rows. This still discovers every test and
+retains all case/process/log receipts under `modules/`; no scope filter, resume
+or result merging is introduced. The outer verifier owns the whole-suite process
+group and hang guard. Complete case accounting, unchanged inputs and matching
+runtime/supervisor identities are required in either mode.
+
 Its external report binds the exact ZIP hash; keeping it outside the ZIP avoids
 a circular report/archive identity.
 

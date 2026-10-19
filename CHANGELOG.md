@@ -1,5 +1,26 @@
 # Changelog
 
+## Gate G07.1 — Small-product release acceptance
+
+* Reconcile completed prerequisites and current platform/distribution evidence
+  with the public product crosswalk, preserving original completion history.
+* Qualify a frozen source archive through its real system-Bash bootstrap,
+  public-command workflow and complete extracted suite; retain exact manifests,
+  commands, outcomes and unexecuted platform limitations outside that archive.
+* Correct stale product/version/planning descriptions without changing runtime
+  behavior, expanding the three unplanned interfaces or publishing a release.
+  Native gate completion and committing remain separate operations.
+* Quote the epoch-editor fixture's command arguments and exercise a filename
+  containing spaces. Preserve its stale-revision, explicit closure and history
+  assertions; the private temporary path exposed the unquoted fixture command.
+* Give the first input-integrity initialization a separate offline-bootstrap
+  allowance, preserving ordinary-command, FIFO and closed-pipe checks.
+  Record nested qualification cancellation under [35.05](TASKS.md#todo-35-05)
+  without expanding this gate into a test-runner redesign.
+* Let exact-archive qualification reuse the platform runner's bounded module
+  recorder with `--workers`, preserving sequential defaults, full discovery,
+  actual per-case receipts, source preservation and runtime/group identity checks.
+
 ## Task 07.01 — Supported-platform verification
 
 * Record actual CPython 3.11/macOS and CPython 3.13/Linux qualification with

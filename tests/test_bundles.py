@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import shutil
 import stat
 import subprocess
 import sys
@@ -308,3 +309,74 @@ class ReleaseWalkthroughTests(unittest.TestCase):
             verbs={row['argv'][row['argv'].index('--root')+2] for row in result['records']}
             self.assertEqual(verbs,set(COMMANDS))
             self.assertGreater(result['commands'],30)
+
+
+class BundleExecutionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temporary = tempfile.TemporaryDirectory(prefix='queuetie exact fixture ')
+        cls.addClassCleanup(cls.temporary.cleanup)
+        cls.base = Path(cls.temporary.name)
+        source = cls.base / 'source with spaces'
+        release_support.copy_sources(ROOT, source)
+        shutil.rmtree(source / 'tests')
+        (source / 'tests').mkdir()
+        for name in ('test_workflow', 'test_second'):
+            (source / 'tests' / (name + '.py')).write_text(
+                'import unittest\nclass Example(unittest.TestCase):\n'
+                '    def test_example(self): self.assertEqual(2 + 2, 4)\n')
+        shutil.copy2(ROOT / 'tests/release_scenario.py', source / 'tests/release_scenario.py')
+        cls.archive = cls.base / 'fixture.zip'
+        build_bundle.build(source, cls.archive)
+        cls.observed = verify_bundle.verify(cls.archive, cls.base / 'success', workers=2, timeout=60)
+
+    def test_parallel_archive_executes_complete_cases_and_binds_owner_and_runtime(self):
+        report = self.observed
+        self.assertTrue(report['passed'], report.get('message', report))
+        self.assertTrue(report['fresh_venv_created_and_reused'])
+        self.assertTrue(report['workflow']['passed'])
+        self.assertTrue(report['inputs_unchanged'])
+        self.assertTrue(report['suite_identity_matches'])
+        self.assertTrue(report['supervision_matches'])
+        self.assertEqual(report['suite']['process_group'], report['suite_execution']['pid'])
+        self.assertEqual(report['suite']['workers'], 2)
+        self.assertEqual(report['suite']['counts']['tests'], 2)
+        self.assertEqual({c['id'] for c in report['suite']['cases']}, {
+            'test_workflow.Example.test_example', 'test_second.Example.test_example'})
+        for run in report['suite']['runs']:
+            self.assertTrue((self.base / 'success/modules' / run['report']).is_file())
+        self.assertEqual(json.loads((self.base / 'success/unittest.json').read_text()),
+                         json.loads((self.base / 'success/modules/report.json').read_text()))
+
+    def test_successful_cases_cannot_hide_foreign_runtime_or_supervisor(self):
+        wrong = dict(self.observed['environment'], python='0.0.0')
+        with mock.patch.object(verify_bundle, 'preflight', return_value=(wrong, [])):
+            report = verify_bundle.verify(self.archive, self.base / 'wrong-runtime', workers=2, timeout=60)
+        self.assertTrue(verify_bundle.suite_passed(report['suite']))
+        self.assertFalse(report['suite_identity_matches'])
+        self.assertFalse(report['passed'])
+        original = verify_bundle.run_process
+        def wrong_owner(*args, **kwargs):
+            receipt = original(*args, **kwargs)
+            receipt['pid'] += 1
+            return receipt
+        with mock.patch.object(verify_bundle, 'run_process', side_effect=wrong_owner):
+            report = verify_bundle.verify(self.archive, self.base / 'wrong-owner', workers=2, timeout=60)
+        self.assertTrue(verify_bundle.suite_passed(report['suite']))
+        self.assertFalse(report['supervision_matches'])
+        self.assertFalse(report['passed'])
+
+    def test_invalid_workers_preserve_new_evidence_paths(self):
+        for workers in (0, 9, True, '2', None):
+            with self.subTest(workers=workers), self.assertRaisesRegex(ValueError, 'workers'):
+                verify_bundle.verify(self.archive, self.base / 'invalid', workers=workers)
+            self.assertFalse((self.base / 'invalid').exists())
+
+    def test_sequential_default_executes_complete_fixture_suite(self):
+        report = verify_bundle.verify(self.archive, self.base / 'sequential', timeout=60)
+        self.assertTrue(report['passed'], report.get('message', report))
+        self.assertEqual(report['workers'], 1)
+        self.assertNotIn('workers', report['suite'])
+        self.assertEqual(report['suite']['counts']['tests'], 2)
+        self.assertTrue(report['suite_identity_matches'])
+        self.assertTrue(report['inputs_unchanged'])

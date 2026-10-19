@@ -112,9 +112,11 @@ regressions in [`tests/`](tests/), and developer tooling in [`scripts/`](scripts
 
 Version **0.21.0** is the native model/provider feature release, built and
 verified as exact artifacts by task 23.04; see the
-[release summary](docs/RELEASE-0.21.0.md). Final evidence reconciliation (23.05,
-G23.1) and the independent platform matrix (07.01) remain open; the live
-catalogue owns their status. No license
+[release summary](docs/RELEASE-0.21.0.md). Subsequent work retains its own
+completion evidence in the live catalogue. The current
+[platform record](docs/PLATFORMS.md#current-campaign-evidence-0701) and
+[small-product acceptance record](verification/task-G07.1/README.md) distinguish
+executed checks from untested combinations; the live catalogue owns gate status. No license
 has been selected. See [source provenance](docs/PROVENANCE.md).
 
 The [integrated native-model acceptance guide](docs/MODEL-INTEGRATION-ACCEPTANCE.md)

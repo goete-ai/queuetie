@@ -1,6 +1,7 @@
 """Epochs retain one gate identity and the existing completion/recovery semantics."""
 import json
 import os
+import shlex
 import sys
 import tempfile
 from pathlib import Path
@@ -129,9 +130,9 @@ class EpochClosureTests(ProductCase):
 
     def test_editor_commentary_and_sequence_conflict(self):
         self.setup_epoch()
-        editor = self.root/'editor.py'
+        editor = self.root/'editor with spaces.py'
         editor.write_text('import pathlib,sys\npathlib.Path(sys.argv[1]).write_text("Editor gate evidence")\n')
-        env = {'VISUAL': f'{sys.executable} {editor}'}
+        env = {'VISUAL': shlex.join([sys.executable, str(editor)])}
         with mock.patch.dict(os.environ, env):
             draft = prepare_editor(self.root, 'done', 'delivery', sequence=True)
         self.addCleanup(draft.discard)
