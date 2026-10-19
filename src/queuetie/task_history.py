@@ -33,7 +33,7 @@ def task_history(tracker, ident):
             row.update(complete_before=old['complete'], disposition=captured.disposition,
                        archived_definition=old['block'],
                        archived_deferral=deepcopy(old['deferral']),
-                       model_override=captured.model_override, metadata=deepcopy(captured.metadata))
+                       model_override=captured.model_override, test_guidance=captured.test_guidance, metadata=deepcopy(captured.metadata))
             row.update(captured_planning(tracker, ident, lifecycle_count=lifecycle_count,
                                          disposition=captured.disposition))
         buckets.setdefault(event['completion_counts'][ident], []).append(row)
@@ -61,7 +61,7 @@ def task_history(tracker, ident):
         chunks.append(journal.text[cursor:section.end])
         context = ''.join(chunks)
     return dict(task=ident, title=detail['title'], status=detail['status'], live=ident in tracker.tasks,
-                model_override=detail['model_override'], disposition=detail['disposition'],
+                model_override=detail['model_override'], test_guidance=detail['test_guidance'], disposition=detail['disposition'],
                 complete=ident in tracker.done, archived_complete=detail['complete'] if archive is not None else None,
                 history=history, journal_context=context, journal=tracker.config.names['done'],
                 **planning,

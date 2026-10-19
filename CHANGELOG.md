@@ -1,5 +1,17 @@
 # Changelog
 
+## Task 33.01 — Native per-task testing guidance
+
+* Add optional guidance with independent run/new-test decisions, inherited defaults
+  and required rationale for not_needed; validate/expose it through task CLI,
+  Python, bulk, status/context/history and semantic comparison.
+* Preserve guidance through edits, lifecycle and publication/recovery, retaining
+  completion/acceptance claims and freshness checks.
+* Maintain a representative consumer and concrete separately pending Codette
+  handoff. Local prompts read advisory guidance; they do not enable the legacy
+  no-tests branch. No test execution, workflow engine, scheduling or automatic
+  completion/acceptance exemption is introduced.
+
 ## Gate G30.1 — Sequence size acceptance review
 
 * Map all three completed members to current configuration/count, native final

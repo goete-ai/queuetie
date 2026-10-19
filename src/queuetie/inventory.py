@@ -61,7 +61,7 @@ def item_record(tracker, ident: str) -> dict:
                 'current_complete': None, 'group': task.group, 'gate': task.gate,
                 'parent': task.parent, 'children': [], 'depth': None,
                 'priority': task.metadata['priority'], 'metadata': deepcopy(task.metadata), 'labels': task.labels,
-                'model_override': task.model_override, 'disposition': task.disposition,
+                'model_override': task.model_override, 'test_guidance': task.test_guidance, 'disposition': task.disposition,
                 **inspection_planning(tracker, ident),
                 'delivery_membership': {'group_gates': [], 'sequence': None},
                 'unit': task.key, 'members': [], 'sequence': None, 'position': None,

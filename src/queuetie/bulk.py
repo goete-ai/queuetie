@@ -161,7 +161,7 @@ def _task(task, fields, newline):
     data = deepcopy(task.metadata)
     for key, value in fields.items():
         if key in ('title','description'): continue
-        if key in ('model_override','parent') and value is None or key in ('labels','aliases') and not value:
+        if key in ('model_override','parent','test_guidance') and value is None or key in ('labels','aliases') and not value:
             data.pop(key, None)
         else: data[key] = value
     task = replace(task, metadata=validate_metadata(data, ident=task.id), title=fields.get('title', task.title))

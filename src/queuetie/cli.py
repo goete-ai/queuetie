@@ -58,6 +58,11 @@ def _fields(parser, *, add=False):
                             help='add normalized labels on each explicit task; preserve unrelated labels')
         parser.add_argument('--remove-labels', nargs='*', action=_Once, metavar='LABEL',
                             help='remove normalized labels on each explicit task; absent labels are a no-op')
+    guidance = parser.add_mutually_exclusive_group()
+    guidance.add_argument('--test-guidance', action=_Once, metavar='JSON',
+                          help='testing guidance object: run_tests/new_tests inherit|required|not_needed; not_needed requires rationale')
+    guidance.add_argument('--clear-test-guidance', action=_Once, nargs=0, const=True, default=False,
+                          help='remove task testing guidance and inherit runner defaults')
     parser.add_argument('--aliases', nargs='*', metavar='TOKEN',
                         help='replace explicit alternate task IDs; pass no tokens to clear')
     parser.add_argument('--model-provider', action=_Once, metavar='PROVIDER',
@@ -607,6 +612,7 @@ def _human_status(result):
     print('Planning disposition:', result['disposition'], '(independent of lifecycle and readiness)')
     _human_planning_decision(result)
     print('Model request:', model_text(result['model_override']), '(requested, not execution evidence)')
+    print('Test guidance:', json.dumps(result['test_guidance'], ensure_ascii=True))
     print('Parent:', result['parent'] or 'none', '(organization only)')
     print('Children:', ', '.join(result['children']) or 'none')
     if result.get('labels'):
@@ -749,6 +755,7 @@ def _human_context(result):
         print('Planning disposition:', member['disposition'], '; lifecycle:', 'done' if member['complete'] else 'pending')
         _human_planning_decision(member)
         print('Model request:', model_text(member['model_override']))
+        print('Test guidance:', json.dumps(member['test_guidance'], ensure_ascii=True))
         print('\nPrerequisite status for', member['task'] + ':')
         for dependency in member['dependencies']:
             state = 'complete' if dependency['complete'] else 'pending'
@@ -866,7 +873,7 @@ def _run(argv=None, *, parser=None):
         if sequence:
             if not args.task:
                 parser.error('add --sequence requires a sequence name')
-            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'add_labels', 'remove_labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file', 'model_validation', 'disposition', 'reason', 'reason_file')) or getattr(args, 'reason_editor', False) or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
+            if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'add_labels', 'remove_labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file', 'model_validation', 'disposition', 'reason', 'reason_file', 'test_guidance')) or getattr(args, 'reason_editor', False) or args.clear_test_guidance or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
                 parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), and --items')
         elif args.items is not None and not milestone and not release:
             parser.error('--items requires --sequence or --milestone')
@@ -897,6 +904,13 @@ def _run(argv=None, *, parser=None):
             parser.error(str(error))
         if args.model_validation is not None and args.model_provider is None:
             parser.error('--model-validation requires an explicitly supplied provider/specification pair')
+    if command in {'add', 'edit'} and args.test_guidance is not None:
+        from .storage import decode_json
+        from .test_guidance import validate
+        try:
+            args.test_guidance = validate(decode_json(args.test_guidance, 'test guidance'), code='invalid_arguments')
+        except TaskError as error:
+            parser.error(str(error))
     if command == 'edit' and args.also:
         if sequence:
             parser.error('--also addresses tasks, not sequence containers')
@@ -972,12 +986,13 @@ def _run(argv=None, *, parser=None):
                                               description_file=args.description_file,
                                               edit_targets=(args.task, *args.also) if command == "edit" else (),
                                               edit_fields=([key for key in ('title', 'priority', 'description', 'requires',
-                                                                           'after', 'unit', 'labels', 'aliases', 'parent')
+                                                                           'after', 'unit', 'labels', 'aliases', 'parent', 'test_guidance')
                                                             if getattr(args, key, None) is not None]
                                                            + (['description'] if args.description_file is not None else [])
                                                            + (['labels'] if any(getattr(args,key,None) is not None for key in ('add_labels','remove_labels')) else [])
                                                            + (['parent'] if getattr(args, 'clear_parent', False) else [])
-                                                           + (['unit'] if getattr(args, 'clear_unit', False) else [])),
+                                                           + (['unit'] if getattr(args, 'clear_unit', False) else [])
+                                                           + (['test_guidance'] if args.clear_test_guidance else [])),
                                               references=[*(args.requires or ()), *(args.after or ()),
                                                           *([args.parent] if args.parent is not None else [])])
         if model_input is not None and model_input.value is not None:
@@ -1049,6 +1064,8 @@ def _run(argv=None, *, parser=None):
         elif command == 'edit':
             changes = {key: getattr(args, key) for key in ('title', 'priority', 'description', 'requires', 'after', 'unit', 'labels', 'add_labels', 'remove_labels', 'aliases', 'parent')
                        if getattr(args, key) is not None}
+            if args.test_guidance is not None or args.clear_test_guidance:
+                changes['test_guidance'] = args.test_guidance
             if args.clear_parent:
                 changes['parent'] = None
             if args.clear_unit:
@@ -1063,7 +1080,7 @@ def _run(argv=None, *, parser=None):
             tracker = add_task(root, args.task, title=args.title, description=args.description or '',
                                description_file=args.description_file, priority=args.priority,
                                in_sequence=args.in_sequence, in_milestone=args.in_milestone, group=args.group, parent=args.parent,
-                               disposition=args.disposition or 'planned', reason=args.reason, reason_file=args.reason_file,
+                               disposition=args.disposition or 'planned', reason=args.reason, reason_file=args.reason_file, test_guidance=args.test_guidance,
                                requires=args.requires or [], after=args.after or [], unit=args.unit, labels=args.labels or [], aliases=args.aliases or [],
                                include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run, _model_input=model_input, _model_validator=model_validator)
             result = {'operation': 'add', 'result': 'ok', **tracker.status(tracker.added_task)}

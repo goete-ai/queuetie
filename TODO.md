@@ -9,18 +9,17 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 3.
+**Remaining required tasks:** 2.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 187 planned; 3 unplanned; 0 rejected.
-**Planned pending tasks:** 3.
+**Planned pending tasks:** 2.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [33.01](TASKS.md#todo-33-01) — Expose native per-task test requirements to automation clients (ready now).
-2. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (still deferred; until explicitly undeferred; shown to fill the requested list).
+1. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (still deferred; until explicitly undeferred; shown to fill the requested list).
 
 Forecast stops: all ready work deferred. Reconsider deferred ready work; this is not completion.
 
@@ -238,10 +237,6 @@ Parentage is organization only, not dependency or execution order. Completed par
 ## All remaining planned unsequenced tasks by group
 
 The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.
-
-### Group 33
-
-- [33.01](TASKS.md#todo-33-01) — Expose native per-task test requirements to automation clients
 
 
 ## Unplanned review

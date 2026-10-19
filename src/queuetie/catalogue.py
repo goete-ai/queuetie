@@ -85,6 +85,11 @@ class Task:
         return None if value is None else dict(value)
 
     @property
+    def test_guidance(self):
+        from .test_guidance import report
+        return report(self.metadata.get('test_guidance'))
+
+    @property
     def parent(self):
         return self.metadata.get('parent')
 
@@ -111,11 +116,14 @@ def validate_metadata(value, *, ident: str = 'task metadata') -> dict:
     The returned top-level mapping is new; existing label/alias normalization
     retains its established behavior without changing a serializer caller.
     """
-    require(isinstance(value, dict) and FIELDS <= set(value) <= FIELDS | {'labels', 'aliases', 'parent', 'model_override', 'disposition'},
-            f'{ident}: metadata fields must be {sorted(FIELDS)} with optional labels, aliases, parent, model_override and disposition')
+    require(isinstance(value, dict) and FIELDS <= set(value) <= FIELDS | {'labels', 'aliases', 'parent', 'model_override', 'disposition', 'test_guidance'},
+            f'{ident}: metadata fields must be {sorted(FIELDS)} with optional labels, aliases, parent, model_override, disposition and test_guidance')
     value = dict(value)
     if 'disposition' in value:
         validate_disposition(value['disposition'], name=f'{ident}: disposition')
+    if 'test_guidance' in value:
+        from .test_guidance import validate
+        value['test_guidance'] = validate(value['test_guidance'], name=f'{ident}: test_guidance')
     if 'model_override' in value:
         validate_model_override(value['model_override'], name=f'{ident}: model_override')
     parent = value.get('parent')

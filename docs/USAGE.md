@@ -36,6 +36,11 @@ final graph, with `--dry-run` and `--expected-revision` for reviewed application
 
 ## One canonical verb per responsibility
 
+[Testing guidance](TEST-GUIDANCE.md) uses task `add/edit --test-guidance JSON`
+and `edit --clear-test-guidance`. Status/context expose inherited or explicit
+run/new-test decisions with rationale; guidance never runs tests or replaces
+acceptance evidence.
+
 The [runnable label workflow](LABEL-WORKFLOWS.md) combines CLI/Python edits, bulk,
 grouped reading views and completed-work classification with actual outcomes.
 

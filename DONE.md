@@ -5213,3 +5213,73 @@ repair/current qualification. No other gate, optional work or unplanned Group 32
 interface is accepted. Commit remains for the later hook.
 <!-- /task-completion: G30.1 cycle=3d95846cea734d7ebdc9a71a5b2b56a0 a5c1d370ffca7cdc5304cb3e2686c25bec159c8bf2b0e4db6792714069f770fb -->
 
+<a id="todo-33-01"></a>
+## 33.01 — Expose native per-task test requirements to automation clients
+
+### Completion recorded 2026-10-19T10:21:44+00:00
+
+Canonical task: [33.01](TASKS.md#todo-33-01). Recorded at HEAD `f6205cbc6e9b3f1c7aeef5c7af5aa46f89de660b`.
+
+<!-- task-completion: 33.01 cycle=44b850e0a80242cb93ddf45918c20220 526c34226f23fd610a7c50671d469ea13ad0eda9a80ee49ce97815a1da1735f6 -->
+33.01 — Native per-task testing guidance
+
+Implemented optional test_guidance metadata with independent run_tests/new_tests
+selectors (inherit|required|not_needed) and a bounded rationale required for either
+not_needed decision. Unset guidance preserves runner defaults. Native CLI, JSON,
+callable, bulk, inventory and history interfaces expose and preserve guidance
+through edits, completion/reopening, archival, recovery and stale/model-authoring
+checks. Guidance does not execute tests, alter scheduling, fabricate evidence or
+waive explicit acceptance. Added documentation, a qualified public consumer
+example and advisory Codette prompts.
+
+Verified against the full native definition and docs/TESTING.md scope policy.
+Reused unchanged results; 940 maintained input hashes/modes and both result
+receipt hashes still match. Exact executed checks (all paths below are relative
+to verification/task-33.01/):
+
+- .venv/bin/python -B verification/task-33.01/run-selected.py feature
+  > verification/task-33.01/feature.log 2>&1 — exit 0; 13/13 passed,
+  zero failures/errors/skips; input_changes: [].
+- .venv/bin/python -B verification/task-33.01/run-selected.py focused
+  > verification/task-33.01/focused.log 2>&1 — exit 0; 122/122 passed,
+  zero failures/errors/skips; input_changes: []. Exact selected cases/modules
+  are retained in focused.selection.json and focused.json. Total: 135 distinct
+  current passing cases, without double-counting earlier repair results.
+- .venv/bin/python -B verification/task-33.01/audit.py
+  > verification/task-33.01/structural.log 2>&1 — exit 0; structural/evidence
+  verification only, no behavioral tests. Verified 21 intended files, 919
+  preserved baseline files, 288-module scope coverage, 1,820 local links,
+  Python 3.11 grammar for 14 files, UTF-8/whitespace, git diff --check,
+  unchanged non-prompt runner settings and read-only Codette handoff inputs.
+- ./queuetie check --generated --strict-evidence --json
+  > verification/task-33.01/native-check.json — exit 0; result ok,
+  strict evidence true, zero warnings; 190 tasks/work units, 32 sequences,
+  195 managed journal records before this completion.
+- ./queuetie status 33.01 --context --json
+  > verification/task-33.01/status-final.json — exit 0; active/incomplete,
+  inherited defaults and no blockers before this completion.
+
+Development history is retained, not relabelled: the same run-selected.py helper
+with development (development.log) exited 1: 10 passes/one fixture error among
+11 cases, missing explicit fresh planning placement. Fixed the fixture with
+group_only=True. The repairs selection (repairs.log) passed 3/3 and comparison
+selection (comparison.log) passed 1/1, both exit 0. Final feature results above
+supersede these historical runs; no unresolved acceptance failure remains.
+
+Codette's native prompt-router/checkpoint integration remains separately pending
+in that project. docs/TEST-GUIDANCE.md and codette-handoff.json identify both
+legacy classifier paths, native fields, joint-member/default behavior and required
+consumer tests. Metadata and local prompts do not claim that branch is enabled.
+The representative native consumer passes; no external Codette source was changed.
+
+No full suite/full baseline, packaging/install, wrapper/platform/minimum-Python
+runtime matrix, live-provider/model or final release-artifact qualification ran.
+No build check required requirements-dev installation. Focused results establish
+neither full-suite nor release acceptance. Historical unrelated TESTING-PLAN
+survey failures at dbb4d57 (92 failures/792 errors in 4,193 of 4,326 cases) remain
+separate, unrerun and unresolved for any broader acceptance that includes them.
+No external blocker to this task's native scope remains. Unrelated BACKLOG.md
+and AGENTS.md are preserved. Completion is recorded only through ./queuetie;
+no other task, Markdown block move, commit or push is included in this hook.
+<!-- /task-completion: 33.01 cycle=44b850e0a80242cb93ddf45918c20220 526c34226f23fd610a7c50671d469ea13ad0eda9a80ee49ce97815a1da1735f6 -->
+

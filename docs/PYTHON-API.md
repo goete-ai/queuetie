@@ -15,6 +15,11 @@ qualify the maintained example from source and an installed package. The
 [G28.1 review](PYTHON-API-ACCEPTANCE.md) maps the group requirements to current
 evidence; native gate completion remains the acceptance decision.
 
+[Native testing guidance](TEST-GUIDANCE.md) is an optional `test_guidance` field
+for add/edit/bulk and an additive detached status/context/history report. Separate
+run_tests/new_tests selectors inherit consumer defaults unless explicitly authored;
+guidance neither executes tests nor changes ordinary acceptance or scheduling.
+
 ## A complete example
 
 This example uses only supported imports and a disposable project:

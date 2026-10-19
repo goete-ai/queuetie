@@ -49,9 +49,9 @@ def compare_captured(local, text):
     metadata_changes = []
     for ident in shared:
         fields = {}
-        for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent', 'model_override', 'disposition'):
+        for field in ('priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent', 'model_override', 'disposition', 'test_guidance'):
             default = (DEFAULT_DISPOSITION if field == 'disposition' else
-                       None if field in ('parent', 'model_override') else [])
+                       None if field in ('parent', 'model_override', 'test_guidance') else [])
             left = local.tasks[ident].metadata.get(field, default)
             right = incoming.tasks[ident].metadata.get(field, default)
             if field in ('requires', 'after'):

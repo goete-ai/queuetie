@@ -44,6 +44,8 @@ turn can explain the blocker. Tracker errors are not an empty queue.
 initial = """
 Complete queuetie task {task_id}. Read ./queuetie status {task_id} --context --json,
 its referenced docs, docs/TESTING.md and applicable repository instructions.
+Use native test_guidance as advisory input: inherit preserves runner defaults;
+run_tests and new_tests are separate, and explicit acceptance still applies.
 Implement its full requirements, preserve unrelated work, and leave completion
 and committing to the later hooks. Run the smallest relevant checks for changed
 behavior and explicit task acceptance. Reuse passing results while their relevant
@@ -60,7 +62,8 @@ establish full-suite or release acceptance.
 
 is_done = """
 Check task {task_id}'s full native definition, actual changes and verification
-results using the scope policy in docs/TESTING.md. A reasoned no-tests decision
+results using the scope policy in docs/TESTING.md and advisory native
+test_guidance. Guidance never waives explicit acceptance. A reasoned no-tests decision
 can satisfy routine verification when no behavior changed; explicit acceptance
 checks still apply. Reply exactly y if all requirements are met, n if useful work remains,
 or blocked if an explained external prerequisite prevents further progress.
@@ -73,6 +76,8 @@ to the next hook. The blocked token stops Codette through its error path.
 
 keep_going = """
 Continue task {task_id} using its native context and the actual working tree.
+Use native test_guidance as advisory input, preserving inherited runner defaults
+and separate run/new-test decisions without waiving explicit acceptance.
 Finish the remaining requirements or fix the demonstrated failure. Follow
 docs/TESTING.md: run only checks relevant to new changes or unresolved failures,
 plus missing explicit acceptance checks. Reuse valid passing results; do not

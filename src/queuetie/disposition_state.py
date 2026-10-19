@@ -170,7 +170,7 @@ def validate_creation(value):
     from .catalogue import validate_metadata
     from .operations import _description, _title
     from .text_input import CAPTURE_DESCRIPTION_MAX_BYTES
-    require(isinstance(value, dict) and set(value) == CREATION_FIELDS,
+    require(isinstance(value, dict) and CREATION_FIELDS <= set(value) <= CREATION_FIELDS | {'test_guidance'},
             'invalid off-plan creation fields')
     _text(value['title'], 'creation title')
     _text(value['description'], 'creation description')
@@ -187,6 +187,8 @@ def validate_creation(value):
     for key in ('labels', 'aliases'):
         if value[key]:
             metadata[key] = deepcopy(value[key])
+    if 'test_guidance' in value:
+        metadata['test_guidance'] = deepcopy(value['test_guidance'])
     for key in ('parent', 'model_override'):
         if value[key] is not None:
             metadata[key] = deepcopy(value[key])

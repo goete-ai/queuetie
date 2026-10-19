@@ -13,7 +13,7 @@ MAX_DEPTH = 32
 MAX_OPERATIONS = 1000
 MAX_REFERENCES = 10_000
 FIELDS = frozenset({'title', 'description', 'priority', 'requires', 'after', 'unit',
-                    'parent', 'labels', 'aliases', 'model_override'})
+                    'parent', 'labels', 'aliases', 'model_override', 'test_guidance'})
 
 
 def need(condition, reason='invalid_request', **details):

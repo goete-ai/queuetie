@@ -3325,7 +3325,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-33-01"></a>
 
-- [ ] **33.01 — Expose native per-task test requirements to automation clients**
+- [x] **33.01 — Expose native per-task test requirements to automation clients**
 
 <!-- task: {"requires": [], "after": [], "priority": 140, "unit": null, "labels": ["automation", "testing-policy"], "aliases": ["task-test-guidance"]} -->
 

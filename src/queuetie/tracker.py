@@ -382,7 +382,7 @@ class Tracker:
                 'delivery_membership': self.delivery_membership(ident),
                 'metadata': deepcopy(task.metadata),
                 'enabled': self.enabled(ident), 'priority': task.metadata['priority'],
-                'model_override': task.model_override,
+                'model_override': task.model_override, 'test_guidance': task.test_guidance,
                 'parent': task.parent, 'children': list(self.children[ident]), 'depth': self.depths[ident],
                 'unit': task.key, 'members': list(self.units[task.key]),
                 'dependencies': [{'task': target, 'kinds': list(kinds), 'complete': target in self.done}
@@ -465,7 +465,7 @@ class Tracker:
                       'disposition': gate.disposition, **inspection_planning(self, gate.id),
                       'model_override': gate.model_override}}
         return {**detail, 'task': ident, 'head': self.head, 'catalogue': str(self.config.tasks),
-                'model_override': task.model_override,
+                'model_override': task.model_override, 'test_guidance': task.test_guidance,
                 'parent': task.parent, 'children': list(self.children[ident]), 'depth': self.depths[ident],
                 'sequence_context': epoch, 'unit_model': self.unit_model(task.key),
                 'unit': task.key, 'members': members, 'group_context': context,

@@ -216,6 +216,11 @@ def _task_replacements(tracker, ids, changes):
         for field in ('priority', 'requires', 'after', 'unit'):
             if field in changes:
                 metadata[field] = changes[field]
+        if 'test_guidance' in changes:
+            if changes['test_guidance'] is None:
+                metadata.pop('test_guidance', None)
+            else:
+                metadata['test_guidance'] = deepcopy(changes['test_guidance'])
         if 'model_override' in changes:
             if changes['model_override'] is None:
                 metadata.pop('model_override', None)
@@ -336,7 +341,10 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
     if changes.get('model_override') is not None:
         from .model_overrides import validate_model_override
         validate_model_override(changes['model_override'])
-    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent', 'model_override'} | LABEL_DELTAS,
+    if changes.get('test_guidance') is not None:
+        from .test_guidance import validate
+        changes['test_guidance'] = validate(changes['test_guidance'], code='invalid_arguments')
+    require(set(changes) <= {'title', 'description', 'priority', 'requires', 'after', 'unit', 'labels', 'aliases', 'parent', 'model_override', 'test_guidance'} | LABEL_DELTAS,
             'unknown editable field')
     if 'aliases' in changes:
         changes['aliases'] = normalize_aliases(changes['aliases'])
@@ -406,7 +414,7 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
 
 def _prepare_task_add(tracker, ident, *, title, description, source, priority, requires, after, unit,
                       labels, aliases, in_sequence, group, parent, expected_revision, model_override, _model_input,
-                      disposition='planned', reason=None, in_milestone=None):
+                      disposition='planned', reason=None, in_milestone=None, test_guidance=None):
     """Build and validate an addition without reserving an ID or writing files."""
     automatic = ident is None
     if expected_revision is not None:
@@ -434,6 +442,8 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
     metadata = {'requires': list(requires), 'after': list(after), 'priority': priority, 'unit': unit}
     if disposition in ('unplanned', 'rejected'):
         metadata['disposition'] = disposition
+    if test_guidance is not None:
+        metadata['test_guidance'] = deepcopy(test_guidance)
     if model_override is not None:
         metadata['model_override'] = model_override
     if parent is not None:
@@ -483,7 +493,8 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
         updated = candidate_creation(tracker, text, ident, disposition=disposition)
         updated.creation_arguments = dict(title=title, description=description, priority=priority,
             requires=list(requires), after=list(after), unit=unit, labels=list(labels), aliases=list(aliases),
-            parent=parent, model_override=deepcopy(model_override), disposition=disposition)
+            parent=parent, model_override=deepcopy(model_override), disposition=disposition,
+            **({'test_guidance': deepcopy(test_guidance)} if test_guidance is not None else {}))
     else:
         updated = _updated(tracker, catalogue=text)
     if in_sequence is not None:
@@ -498,7 +509,7 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
 
 def add_task(root, ident=None, *, title, description='', description_file=None, priority=None,
              requires=(), after=(), unit=None, labels=(), aliases=(), in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False, model_override=None, _model_input=None, _model_validator=None,
-             disposition='planned', reason=None, reason_file=None, in_milestone=None):
+             disposition='planned', reason=None, reason_file=None, in_milestone=None, test_guidance=None):
     """Create planned work by default, or capture a native off-plan identity.
 
     Off-plan creation publishes a common planning intent and creation decision;
@@ -524,6 +535,9 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
             'description and reason cannot both consume stdin', code='invalid_arguments')
     require(disposition == 'planned' or type(include_optional) is bool,
             'include_optional must be a boolean', code='invalid_arguments')
+    if test_guidance is not None:
+        from .test_guidance import validate
+        test_guidance = validate(test_guidance, code='invalid_arguments')
     labels = normalize_labels(labels)
     aliases = normalize_aliases(aliases)
     if _model_input is not None:
@@ -560,7 +574,7 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
                      requires=tuple(requires), after=tuple(after), unit=unit, labels=labels, aliases=aliases,
                      in_sequence=in_sequence, group=group, parent=parent, expected_revision=expected_revision,
                      model_override=model_override, _model_input=_model_input, disposition=disposition, reason=reason,
-                     in_milestone=in_milestone)
+                     in_milestone=in_milestone, test_guidance=test_guidance)
     prepared_revision = proposal = publication_receipt = None
     if _model_validator is not None:
         require(callable(_model_validator), 'model pre-publication hook must be callable', code='invalid_arguments')

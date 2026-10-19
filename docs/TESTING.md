@@ -1,5 +1,17 @@
 # Testing and verification
 
+## Native per-task testing guidance (33.01)
+
+The [guidance contract and Codette handoff](TEST-GUIDANCE.md) distinguish running
+existing tests, adding tests and explicit acceptance/non-test validation. Omission
+inherits the runner's defaults; guidance is advisory. `test_test_guidance.py` owns
+create/edit/inspect, dotted/gate IDs, invalid data, detached reads, batch/bulk,
+history/lifecycle, recovery, stale/model authoring, comparison and a representative
+consumer. API, catalogue, inventory, completion, retained creation/transfer, batch
+and bulk owners retain affected regression coverage. Run relevant checks and reuse
+valid results. Codette's native prompt-router change remains separately pending;
+metadata/local prompts do not prove that branch executes.
+
 ## Sequence size gate review (G30.1)
 
 The [sequence size acceptance review](SEQUENCE-SIZE-ACCEPTANCE.md) maps all three
@@ -301,9 +313,10 @@ Documentation, tracker and other changes without executable behavior may need
 only relevant structural checks, such as TOML parsing, local-link validation or
 `./queuetie check --generated --strict-evidence`. Record why no tests are needed.
 This does not waive an explicit task acceptance requirement or require adding
-tests for every change. Native machine-readable guidance remains planned in
-[33.01](../TASKS.md#todo-33-01); this policy works through contributor judgment and
-Codette prompts today.
+tests for every change. [Native machine-readable guidance](TEST-GUIDANCE.md) from
+[33.01](../TASKS.md#todo-33-01) makes advisory decisions explicit; full task
+acceptance and this scope policy still apply. Codette's downstream consumer
+integration remains separately pending as described in that handoff.
 
 Aim for seconds to a few minutes of routine feedback. That is a scope target,
 not a deadline that makes unfinished verification pass. Broaden checks when a
