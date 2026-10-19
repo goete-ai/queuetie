@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 31.05 — Connected milestone workflow qualification
+
+* Add a shared source/installed scenario for legacy final-gate conversion,
+  explicit ownership adoption, typed prerequisites, whole-unit transfers,
+  withdrawal, release closure and retained acceptance through native recovery.
+* Qualify the delivered scenario from an offline sdist-built wheel, with source
+  input preservation and 32 retained legacy-format cases in each interpreter.
+  Document reproduction, regression ownership and the later Python facade.
+* Fix retained legacy final-gate replacement validation to resolve typed task,
+  milestone and sequence acceptance bindings from captured definitions instead
+  of comparing authored strings with gate IDs. Wrong bindings remain refused.
+* Keep the runtime version unchanged for this qualification increment. Actual
+  host/runtime evidence remains distinct from full-suite, platform and release
+  acceptance; this task does not migrate this project's completed gates.
+
 ## Task 31.07 — Typed entity prerequisites
 
 * Resolve explicit task completion, sequence implementation/acceptance and

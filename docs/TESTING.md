@@ -1,5 +1,18 @@
 # Testing and verification
 
+## Connected milestone workflow qualification (31.05)
+
+`python3 -B scripts/test.py --pattern test_milestone_workflow.py` exercises the
+connected source CLI/callable migration, explicit ownership adoption, typed
+prerequisites, withdrawal, release acceptance and accepted-unit transfer with
+native correction/recovery. `test_milestone_workflow_installation.py` runs the
+same delivered scenario from an offline sdist-built wheel in an isolated venv;
+install `requirements-dev.txt` before that build check. Both run 32 retained
+legacy-format cases in their selected interpreter. The
+[workflow guide](MILESTONE-WORKFLOWS.md) records reproduction, regression owners,
+Group 28 coordination and evidence limits. Reuse applicable member results;
+this integration task does not require a platform matrix or full-suite claim.
+
 ## Typed prerequisite checks (31.07)
 
 `python3 -B scripts/test.py --pattern 'test_entity_prerequisites*.py'` exercises

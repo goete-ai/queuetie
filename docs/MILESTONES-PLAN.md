@@ -21,6 +21,9 @@ coverage, filtered blocker explanations and generated reading views.
 and acceptance boundaries through the native graph and evidence machinery.
 Later increments remain planned; [TASKS.md](../TASKS.md)
 owns status.
+The [31.05 connected workflow](MILESTONE-WORKFLOWS.md) documents source/installed
+qualification and retained backward-reading compatibility; G31.1 remains its
+own acceptance decision.
 The existing numeric-group gate and ordered-sequence rules remain implemented
 behavior until the corresponding changes are delivered and a project explicitly
 adopts them. This planning document is not the command reference; use the

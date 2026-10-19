@@ -18,6 +18,8 @@
     }
   },
   "modules": {
+    "test_milestone_workflow": "integration",
+    "test_milestone_workflow_installation": "release",
     "test_entity_prerequisites": "routine",
     "test_entity_prerequisites_cli": "integration",
     "test_allocation": "routine",

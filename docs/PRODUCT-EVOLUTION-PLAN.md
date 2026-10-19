@@ -30,6 +30,8 @@ coverage diagnostics and shared CLI/callable/generated reading views. The tables
 retain the overall plan rather than claiming later increments are implemented.
 [31.07 typed prerequisites](ENTITY-PREREQUISITES.md) now supplies native boundary
 resolution, prerequisite-only bulk assignments and frozen reference scope.
+The [31.05 workflow guide](MILESTONE-WORKFLOWS.md) covers connected migration,
+source/installed qualification, legacy compatibility and the Group 28 boundary.
 
 | Idea | Decision | Tracker ownership |
 | --- | --- | --- |

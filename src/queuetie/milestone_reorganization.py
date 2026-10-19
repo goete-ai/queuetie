@@ -330,10 +330,30 @@ def validate_record(record, request, known):
         require(ident in known and isinstance(pair, dict) and set(pair) == {'before', 'after'}, 'invalid retained hold')
         validate_hold(ident, pair['before'], history=True, tagged=True)
         require(pair['after'] is None or pair['after'] == pair['before'], 'delivery cannot replace a retained hold')
+    def retained_endpoint(reference, target):
+        # Final-group replacements name concrete gate endpoints in the review.
+        # Typed authoring retains its string, so resolve it from the captured
+        # declarations/order, never today's possibly renamed containers.
+        from .references import parse
+        parts = parse(reference)
+        if parts is None:
+            return reference == target
+        kind, name, boundary = parts
+        if kind == 'task':
+            return name == target
+        if kind == 'milestone':
+            return scopes['after'].get(name, {}).get('gate') == target
+        if kind == 'sequence' and boundary == 'acceptance':
+            items = record['sequence_order'].get(name, {}).get('after', [])
+            return bool(items) and items[-1] == target
+        # A declared release gate was already scoped before this operation;
+        # it cannot be the legacy final-group edge being replaced here.
+        return False
     for row in record['explicit_replacements']:
         require(isinstance(row, dict) and set(row) == {'gate', 'prerequisite'} and
                 row['gate'] in record['gate_prerequisites'] and row['prerequisite'] in known and
-                any(row['prerequisite'] in values for values in record['gate_prerequisites'][row['gate']]['after'].values()),
+                any(retained_endpoint(ref, row['prerequisite'])
+                    for values in record['gate_prerequisites'][row['gate']]['after'].values() for ref in values),
                 'invalid retained explicit replacement')
 
 

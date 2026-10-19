@@ -1,5 +1,7 @@
 """One native proposal for delivery ownership, obligations and corrections."""
 from copy import deepcopy
+from pathlib import Path
+import tempfile
 
 from queuetie.errors import TaskError
 from queuetie.journal import read_journal
@@ -147,6 +149,37 @@ class MilestoneReorganizationTests(ProductCase):
         self.assertIn({'gate':'G12.2','prerequisite':'G12.1'}, report['delivery']['explicit_replacements'])
         self.assertEqual(after.milestone_membership['12.01'], ['first'])
         check_project(after, generated=True)
+
+    def test_typed_legacy_final_replacement_uses_retained_boundary_binding(self):
+        from queuetie.milestone_reorganization import validate_record
+        references = ['task:G12.1:completion', 'milestone:first:acceptance', 'sequence:checks:acceptance']
+        for reference in references:
+            with self.subTest(reference=reference), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                initialize(root)
+                for ident in ('12.01', '12.02', 'G12.1', 'G12.2'):
+                    add_task(root, ident, title=ident)
+                change_sequence(root, 'add', 'checks', title='Checks', items=['12.01', 'G12.1'])
+                raw = request(dict(milestones={
+                    'first': dict(title='First', items=['12.01'], gate='G12.1'),
+                    'second': dict(title='Second', items=['12.02'], gate='G12.2')},
+                    convert_gates=['G12.1', 'G12.2'], gates={'G12.2': dict(requires=[reference])},
+                    obligations=[decision('G12.1', '12.02', 'second'), decision('G12.2', '12.01', 'first')]),
+                    request_id='typed:legacy-final')
+                _, preview = reorganize_milestones(root, raw, dry_run=True)
+                raw['actions'] = preview['required_actions']
+                tracker, applied = reorganize_milestones(root, raw)
+                self.assertIn('typed requires ' + reference, tracker.edges['G12.2']['G12.1'])
+                saved = managed(root)
+                self.assertTrue(reorganize_milestones(root, raw)[1]['already_applied'])
+                self.assertEqual(saved, managed(root))
+                retained = deepcopy(applied['event']['composition']['delivery'])
+                intent = deepcopy(applied['event']['request']['delivery'])
+                retained['gate_prerequisites']['G12.2']['after']['requires'] = ['milestone:second:acceptance']
+                intent['gates']['G12.2']['requires'] = ['milestone:second:acceptance']
+                with self.assertRaisesRegex(TaskError, 'invalid retained explicit replacement'):
+                    validate_record(retained, intent, set(tracker.tasks))
+                check_project(tracker, generated=True, strict_evidence=True)
 
     def test_new_historical_association_is_ready_but_not_accepted_and_noop_is_readonly(self):
         self.world(complete=True)

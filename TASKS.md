@@ -3188,7 +3188,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 <a id="todo-31-05"></a>
 
-- [ ] **31.05 — Qualify and document milestone migration and release workflows**
+- [x] **31.05 — Qualify and document milestone migration and release workflows**
 
 <!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["milestones", "release-scopes"]} -->
 
