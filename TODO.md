@@ -9,17 +9,22 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 0.
+**Remaining required tasks:** 6.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 193 planned; 3 unplanned; 0 rejected.
-**Planned pending tasks:** 0.
+**Planning dispositions (live):** 199 planned; 0 unplanned; 3 rejected.
+**Planned pending tasks:** 6.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-No selectable recommendation: no-planned-work.
+1. [38.01](TASKS.md#todo-38-01) — Specify scope history, observation start and review baselines (ready now).
+2. [38.02](TASKS.md#todo-38-02) — Retain label, sequence, milestone and release membership history (after earlier forecast work).
+3. [38.03](TASKS.md#todo-38-03) — Record and manage explicit review baselines (after earlier forecast work).
+4. [38.04](TASKS.md#todo-38-04) — Report progress and scope changes since a baseline (after earlier forecast work).
+5. [38.05](TASKS.md#todo-38-05) — Document and qualify scope history and baseline reports (after earlier forecast work).
+6. [G38.1](TASKS.md#todo-g38-1) — Accept scope history and review baseline reports (after earlier forecast work).
 
 ## Deferrals
 
@@ -221,6 +226,17 @@ No remaining items.
 
 No remaining items.
 
+### scope-history — Scope history and review baselines
+
+0/6 complete.
+
+- [38.01](TASKS.md#todo-38-01) — Specify scope history, observation start and review baselines
+- [38.02](TASKS.md#todo-38-02) — Retain label, sequence, milestone and release membership history
+- [38.03](TASKS.md#todo-38-03) — Record and manage explicit review baselines
+- [38.04](TASKS.md#todo-38-04) — Report progress and scope changes since a baseline
+- [38.05](TASKS.md#todo-38-05) — Document and qualify scope history and baseline reports
+- [G38.1](TASKS.md#todo-g38-1) — Accept scope history and review baseline reports
+
 
 ## Organizational hierarchy
 
@@ -238,21 +254,21 @@ The grouped catalogue below is not a promised execution order. Use `queuetie sta
 
 ## Unplanned review
 
-Retained items: 3. Retained for an explicit planning decision; these items are outside implementation scope.
+Retained items: 0. Retained for an explicit planning decision; these items are outside implementation scope.
 Inventory: `queuetie status --disposition unplanned --state pending --state done`.
 
 Review page: `queuetie status --review --limit 50 --offset 0`. Inventory order, not delivery.
 
-- [32.01](TASKS.md#todo-32-01) — <code>Visualize progress against explicit review baselines</code>
-  Planning reason: <code>Owner decision on 2026-10-17: defer this idea for now and retain it as unplanned review work without an implementation commitment.</code>. Recorded decision ac108e39e7194cacb45da2d5301581b4 at 2026-10-17T22:15:02+00:00; provenance: 943091450e65c0f7fe22435219e2f42086831422. Not completion evidence.
-- [32.02](TASKS.md#todo-32-02) — <code>Provide a local browser frontend for queuetie</code>
-  Planning reason: <code>Owner decision on 2026-10-17: defer this idea for now and retain it as unplanned review work without an implementation commitment.</code>. Recorded decision d3072ec2ffda443c8d613e8821fcc102 at 2026-10-17T22:15:03+00:00; provenance: 943091450e65c0f7fe22435219e2f42086831422. Not completion evidence.
-- [32.03](TASKS.md#todo-32-03) — <code>Provide an interactive terminal interface for queuetie</code>
-  Planning reason: <code>Owner decision on 2026-10-17: defer this idea for now and retain it as unplanned review work without an implementation commitment.</code>. Recorded decision d5227d37ee904275be47704b4cfdd81b at 2026-10-17T22:15:05+00:00; provenance: 943091450e65c0f7fe22435219e2f42086831422. Not completion evidence.
+None.
 
 ## Rejected decisions
 
-Retained items: 0. Retained decisions not to implement. Use `queuetie status ID --history` to inspect each identity and its history.
+Retained items: 3. Retained decisions not to implement. Use `queuetie status ID --history` to inspect each identity and its history.
 Inventory: `queuetie status --disposition rejected --state pending --state done`.
 
-None.
+- [32.01](TASKS.md#todo-32-01) — <code>Visualize progress against explicit review baselines</code>
+  Planning reason: <code>Split on 2026-10-20: recording scope history, baselines and progress reports is planned in queuetie as sequence scope-history &#40;38.01-38.05, G38.1&#41;; charts move to queuetie-tui and queuetie-web as their progress milestones.</code>. Recorded decision 730600e665444e6aa56b2d0d4cde3248 at 2026-10-20T18:24:32+00:00; provenance: 45d176cc555f18b00a97ea8ec7af4544aa5fd1fa. Not completion evidence.
+- [32.02](TASKS.md#todo-32-02) — <code>Provide a local browser frontend for queuetie</code>
+  Planning reason: <code>Moved on 2026-10-20 to its own project, queuetie-web &#40;gitgud.com/name.natechan/tool/queuetie-web&#41;, and planned there as milestones. It is a separate client of the queuetie API.</code>. Recorded decision a68f9dbb11634394a2e78c4866f3ab11 at 2026-10-20T18:24:41+00:00; provenance: 45d176cc555f18b00a97ea8ec7af4544aa5fd1fa. Not completion evidence.
+- [32.03](TASKS.md#todo-32-03) — <code>Provide an interactive terminal interface for queuetie</code>
+  Planning reason: <code>Moved on 2026-10-20 to its own project, queuetie-tui &#40;gitgud.com/name.natechan/tool/queuetie-tui&#41;, and planned there as milestones. It is a separate client of the queuetie API.</code>. Recorded decision 2e1e9843ca1b495fa73e63db859f8110 at 2026-10-20T18:24:35+00:00; provenance: 45d176cc555f18b00a97ea8ec7af4544aa5fd1fa. Not completion evidence.

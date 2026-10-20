@@ -288,5 +288,6 @@ source/installed workflows; G29.1 retains the native acceptance decision.
 Labels are conveniences after the [milestone foundation](MILESTONES-PLAN.md).
 They never set ownership, dependencies or gate scope, promote unplanned work,
 or reopen completed tasks. Filtered delivery views must still explain blockers
-outside the filter. Historical visualization is separately unplanned under
-[32.01](../TASKS.md#todo-32-01).
+outside the filter. Historical label membership and progress over time are
+planned separately as the `scope-history` sequence
+([38.01](../TASKS.md#todo-38-01)).

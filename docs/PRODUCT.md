@@ -123,8 +123,9 @@ records: [Python API](PYTHON-API-ACCEPTANCE.md),
 [labels](LABEL-ACCEPTANCE.md),
 [sequence size](SEQUENCE-SIZE-ACCEPTANCE.md) and
 [milestones](MILESTONE-ACCEPTANCE.md).
-Progress visualizations, a local browser portal and a terminal interface remain
-unplanned review items 32.01–32.03, outside delivery obligations.
+Scope history, review baselines and progress reports are planned as Group 38.
+The browser and terminal interfaces are separate client projects, [queuetie-web](https://gitgud.com/name.natechan/tool/queuetie-web) and
+[queuetie-tui](https://gitgud.com/name.natechan/tool/queuetie-tui).
 
 Readable files and a dependable CLI are the extension mechanism. Core scope does
 not include hosted accounts, authentication/permissions, cloud synchronization,

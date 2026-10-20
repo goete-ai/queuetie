@@ -267,8 +267,10 @@ accepted scope distinct, deduplicate referenced tasks, and report implementation
 gate and unit counts separately. CLI, callable and generated reading views use
 the same graph and safe rendering rules.
 
-These are current-state reports and retained acceptance history. Progress charts,
-review baselines, browser portal and TUI remain the unplanned Group 32 work.
+These are current-state reports and retained acceptance history. Scope history,
+review baselines and progress reports are planned as the `scope-history` sequence
+(Group 38); charts and the browser and terminal interfaces belong to the separate
+queuetie-web and queuetie-tui projects.
 
 ## Delivery order and verification
 

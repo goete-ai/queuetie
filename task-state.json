@@ -4632,6 +4632,460 @@
         "correction_id": null
       },
       "completion_evidence": false
+    },
+    {
+      "operation": "planning",
+      "kind": "transition",
+      "operation_id": "730600e665444e6aa56b2d0d4cde3248",
+      "request_id": null,
+      "recorded_at": "2026-10-20T18:24:32+00:00",
+      "head": "45d176cc555f18b00a97ea8ec7af4544aa5fd1fa",
+      "targets": [
+        "32.01"
+      ],
+      "changes": {
+        "32.01": {
+          "before": "unplanned",
+          "after": "rejected",
+          "changed": true
+        }
+      },
+      "reason": "Split on 2026-10-20: recording scope history, baselines and progress reports is planned in queuetie as sequence scope-history (38.01-38.05, G38.1); charts move to queuetie-tui and queuetie-web as their progress milestones.",
+      "actions": {
+        "requested": {
+          "clear_selection": [],
+          "cancel_deferrals": [],
+          "detach": [],
+          "acknowledge_gates": [],
+          "reopen": []
+        },
+        "effects": {
+          "clear_selection": {},
+          "cancel_deferrals": {},
+          "detach": {},
+          "acknowledge_gates": {},
+          "reopen": {}
+        }
+      },
+      "placement": {},
+      "cycle_context": {
+        "32.01": {
+          "completion_count": 0,
+          "cycles": [],
+          "lifecycle_count": 0,
+          "complete": false
+        }
+      },
+      "source_context": {
+        "before_tasks": "9e323e8c7d73501c4471872086e9fc7db47a54dc0ce3355ada317f4a6d912523",
+        "after_tasks": "781bbc8332dda6d35bb6fb811d0aaa9a4251d4666674a262e818835a798e859c",
+        "revision": "43da3c992064ffb6df0b182b153a5d9f5ddaadbcf68fb1405de50dd8f0975e61",
+        "request": {
+          "targets": [
+            "32.01"
+          ],
+          "disposition": "rejected",
+          "reason": "Split on 2026-10-20: recording scope history, baselines and progress reports is planned in queuetie as sequence scope-history (38.01-38.05, G38.1); charts move to queuetie-tui and queuetie-web as their progress milestones.",
+          "actions": {
+            "clear_selection": [],
+            "cancel_deferrals": [],
+            "detach": [],
+            "acknowledge_gates": [],
+            "reopen": []
+          },
+          "placement": {},
+          "amend_reason": false,
+          "request_id": null,
+          "include_optional": false,
+          "resolution": {
+            "kind": "superseded-by",
+            "target": "38.01"
+          }
+        },
+        "impact": {
+          "targets": {
+            "32.01": {
+              "before": {
+                "disposition": "unplanned",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              },
+              "after": {
+                "disposition": "rejected",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              }
+            }
+          },
+          "gates": {},
+          "sequences": {},
+          "reopen": [],
+          "dependency_changes": {}
+        },
+        "postconditions": {
+          "32.01": {
+            "complete": false,
+            "selection": null,
+            "deferral": null,
+            "membership": null,
+            "selection_count": 0,
+            "deferral_count": 0,
+            "lifecycle_count": 0,
+            "completion_cycles": []
+          }
+        },
+        "correction_id": null
+      },
+      "completion_evidence": false,
+      "resolutions": {
+        "32.01": {
+          "kind": "superseded-by",
+          "target": "38.01"
+        }
+      }
+    },
+    {
+      "operation": "planning",
+      "kind": "transition",
+      "operation_id": "05fcd1afa4a0463b84337e00bae646d4",
+      "request_id": null,
+      "recorded_at": "2026-10-20T18:24:34+00:00",
+      "head": "45d176cc555f18b00a97ea8ec7af4544aa5fd1fa",
+      "targets": [
+        "32.02"
+      ],
+      "changes": {
+        "32.02": {
+          "before": "unplanned",
+          "after": "rejected",
+          "changed": true
+        }
+      },
+      "reason": "Moved on 2026-10-20 to its own project, queuetie-tui's sibling queuetie-web (gitgud.com/name.natechan/tool/queuetie-web), and planned there as milestones. It is a separate client of the queuetie API.",
+      "actions": {
+        "requested": {
+          "clear_selection": [],
+          "cancel_deferrals": [],
+          "detach": [],
+          "acknowledge_gates": [],
+          "reopen": []
+        },
+        "effects": {
+          "clear_selection": {},
+          "cancel_deferrals": {},
+          "detach": {},
+          "acknowledge_gates": {},
+          "reopen": {}
+        }
+      },
+      "placement": {},
+      "cycle_context": {
+        "32.02": {
+          "completion_count": 0,
+          "cycles": [],
+          "lifecycle_count": 0,
+          "complete": false
+        }
+      },
+      "source_context": {
+        "before_tasks": "781bbc8332dda6d35bb6fb811d0aaa9a4251d4666674a262e818835a798e859c",
+        "after_tasks": "b54e4b1ee66a6b642d0fc75afd52186099996c8e0809d2bd23320aac43667294",
+        "revision": "2e1f20c050419d788398a986e39da4bed94d6fbf5fa22dfb138a1e35c13dc9d1",
+        "request": {
+          "targets": [
+            "32.02"
+          ],
+          "disposition": "rejected",
+          "reason": "Moved on 2026-10-20 to its own project, queuetie-tui's sibling queuetie-web (gitgud.com/name.natechan/tool/queuetie-web), and planned there as milestones. It is a separate client of the queuetie API.",
+          "actions": {
+            "clear_selection": [],
+            "cancel_deferrals": [],
+            "detach": [],
+            "acknowledge_gates": [],
+            "reopen": []
+          },
+          "placement": {},
+          "amend_reason": false,
+          "request_id": null,
+          "include_optional": false
+        },
+        "impact": {
+          "targets": {
+            "32.02": {
+              "before": {
+                "disposition": "unplanned",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              },
+              "after": {
+                "disposition": "rejected",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              }
+            }
+          },
+          "gates": {},
+          "sequences": {},
+          "reopen": [],
+          "dependency_changes": {}
+        },
+        "postconditions": {
+          "32.02": {
+            "complete": false,
+            "selection": null,
+            "deferral": null,
+            "membership": null,
+            "selection_count": 0,
+            "deferral_count": 0,
+            "lifecycle_count": 0,
+            "completion_cycles": []
+          }
+        },
+        "correction_id": null
+      },
+      "completion_evidence": false
+    },
+    {
+      "operation": "planning",
+      "kind": "transition",
+      "operation_id": "2e1e9843ca1b495fa73e63db859f8110",
+      "request_id": null,
+      "recorded_at": "2026-10-20T18:24:35+00:00",
+      "head": "45d176cc555f18b00a97ea8ec7af4544aa5fd1fa",
+      "targets": [
+        "32.03"
+      ],
+      "changes": {
+        "32.03": {
+          "before": "unplanned",
+          "after": "rejected",
+          "changed": true
+        }
+      },
+      "reason": "Moved on 2026-10-20 to its own project, queuetie-tui (gitgud.com/name.natechan/tool/queuetie-tui), and planned there as milestones. It is a separate client of the queuetie API.",
+      "actions": {
+        "requested": {
+          "clear_selection": [],
+          "cancel_deferrals": [],
+          "detach": [],
+          "acknowledge_gates": [],
+          "reopen": []
+        },
+        "effects": {
+          "clear_selection": {},
+          "cancel_deferrals": {},
+          "detach": {},
+          "acknowledge_gates": {},
+          "reopen": {}
+        }
+      },
+      "placement": {},
+      "cycle_context": {
+        "32.03": {
+          "completion_count": 0,
+          "cycles": [],
+          "lifecycle_count": 0,
+          "complete": false
+        }
+      },
+      "source_context": {
+        "before_tasks": "b54e4b1ee66a6b642d0fc75afd52186099996c8e0809d2bd23320aac43667294",
+        "after_tasks": "13708f223b42d2928c426d0be9948e2c07a63dd1685d94ce857d9c283c9e8162",
+        "revision": "81e0af2e5a67ec1884c67404c971f5fe722eca3381a43556605f3057a9d29ac7",
+        "request": {
+          "targets": [
+            "32.03"
+          ],
+          "disposition": "rejected",
+          "reason": "Moved on 2026-10-20 to its own project, queuetie-tui (gitgud.com/name.natechan/tool/queuetie-tui), and planned there as milestones. It is a separate client of the queuetie API.",
+          "actions": {
+            "clear_selection": [],
+            "cancel_deferrals": [],
+            "detach": [],
+            "acknowledge_gates": [],
+            "reopen": []
+          },
+          "placement": {},
+          "amend_reason": false,
+          "request_id": null,
+          "include_optional": false
+        },
+        "impact": {
+          "targets": {
+            "32.03": {
+              "before": {
+                "disposition": "unplanned",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              },
+              "after": {
+                "disposition": "rejected",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              }
+            }
+          },
+          "gates": {},
+          "sequences": {},
+          "reopen": [],
+          "dependency_changes": {}
+        },
+        "postconditions": {
+          "32.03": {
+            "complete": false,
+            "selection": null,
+            "deferral": null,
+            "membership": null,
+            "selection_count": 0,
+            "deferral_count": 0,
+            "lifecycle_count": 0,
+            "completion_cycles": []
+          }
+        },
+        "correction_id": null
+      },
+      "completion_evidence": false
+    },
+    {
+      "operation": "planning",
+      "kind": "reason_amendment",
+      "operation_id": "a68f9dbb11634394a2e78c4866f3ab11",
+      "request_id": null,
+      "recorded_at": "2026-10-20T18:24:41+00:00",
+      "head": "45d176cc555f18b00a97ea8ec7af4544aa5fd1fa",
+      "targets": [
+        "32.02"
+      ],
+      "changes": {
+        "32.02": {
+          "before": "rejected",
+          "after": "rejected",
+          "changed": false
+        }
+      },
+      "reason": "Moved on 2026-10-20 to its own project, queuetie-web (gitgud.com/name.natechan/tool/queuetie-web), and planned there as milestones. It is a separate client of the queuetie API.",
+      "actions": {
+        "requested": {
+          "clear_selection": [],
+          "cancel_deferrals": [],
+          "detach": [],
+          "acknowledge_gates": [],
+          "reopen": []
+        },
+        "effects": {
+          "clear_selection": {},
+          "cancel_deferrals": {},
+          "detach": {},
+          "acknowledge_gates": {},
+          "reopen": {}
+        }
+      },
+      "placement": {},
+      "cycle_context": {
+        "32.02": {
+          "completion_count": 0,
+          "cycles": [],
+          "lifecycle_count": 0,
+          "complete": false
+        }
+      },
+      "source_context": {
+        "before_tasks": "13708f223b42d2928c426d0be9948e2c07a63dd1685d94ce857d9c283c9e8162",
+        "after_tasks": "13708f223b42d2928c426d0be9948e2c07a63dd1685d94ce857d9c283c9e8162",
+        "revision": "f137ccfd115c44739787851bc3b37fe8d3ebd0cb83841f77f4e535feabb34b9c",
+        "request": {
+          "targets": [
+            "32.02"
+          ],
+          "disposition": "rejected",
+          "reason": "Moved on 2026-10-20 to its own project, queuetie-web (gitgud.com/name.natechan/tool/queuetie-web), and planned there as milestones. It is a separate client of the queuetie API.",
+          "actions": {
+            "clear_selection": [],
+            "cancel_deferrals": [],
+            "detach": [],
+            "acknowledge_gates": [],
+            "reopen": []
+          },
+          "placement": {},
+          "amend_reason": true,
+          "request_id": null,
+          "include_optional": false
+        },
+        "impact": {
+          "targets": {
+            "32.02": {
+              "before": {
+                "disposition": "rejected",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              },
+              "after": {
+                "disposition": "rejected",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              }
+            }
+          },
+          "gates": {},
+          "sequences": {},
+          "reopen": [],
+          "dependency_changes": {}
+        },
+        "postconditions": {
+          "32.02": {
+            "complete": false,
+            "selection": null,
+            "deferral": null,
+            "membership": null,
+            "selection_count": 0,
+            "deferral_count": 0,
+            "lifecycle_count": 0,
+            "completion_cycles": []
+          }
+        },
+        "correction_id": null
+      },
+      "completion_evidence": false
     }
   ],
   "pending_planning": null

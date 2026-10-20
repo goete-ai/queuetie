@@ -38,10 +38,10 @@ source/installed qualification, legacy compatibility and the Group 28 boundary.
 | 01: independent tags/grouping | Reuse labels; add incremental edits, explicit all/any filters, summaries and generated views. | [Group 29](../TASKS.md#todo-29-01) |
 | 02: local maximum sequence length | Plan independent optional project guidance and explicit admission enforcement. | [Group 30](../TASKS.md#todo-30-01) |
 | 03: Python bindings for bulk updates | Support a public API and heterogeneous proposals over shared domain operations. | [Group 28](../TASKS.md#todo-28-01) |
-| 04: progress visualizations | Unplanned; retain scope-change and historical-data requirements for review. | [32.01](../TASKS.md#todo-32-01), alias `progress-visualizations` |
+| 04: progress visualizations | Split on 2026-10-20: core scope history, baselines and reports planned here; charts in the UI projects. 32.01 rejected as superseded. | [Group 38](../TASKS.md#todo-38-01) (`scope-history`); was [32.01](../TASKS.md#todo-32-01) |
 | 05: releases, refined by the milestone review | Plan unordered delivery ownership, scoped gates, typed entity prerequisites and releases over the same graph. | [Group 31](../TASKS.md#todo-31-01) |
-| 06: browser portal | Unplanned; a future optional client of the shared API. | [32.02](../TASKS.md#todo-32-02), alias `web-portal` |
-| 07: terminal UI | Unplanned; a future optional client of the shared API. | [32.03](../TASKS.md#todo-32-03), alias `terminal-ui` |
+| 06: browser portal | Moved on 2026-10-20 to a separate client project with its own milestones; 32.02 rejected here. | [queuetie-web](https://gitgud.com/name.natechan/tool/queuetie-web); was [32.02](../TASKS.md#todo-32-02) |
+| 07: terminal UI | Moved on 2026-10-20 to a separate client project with its own milestones; 32.03 rejected here. | [queuetie-tui](https://gitgud.com/name.natechan/tool/queuetie-tui); was [32.03](../TASKS.md#todo-32-03) |
 | 08: releases (repeat of 05) | Already delivered by Group 31; no new item. | [Group 31](../TASKS.md#todo-31-01) |
 | 09: close items without success (won't fix, etc.) | Implemented optional typed resolutions with validated duplicate/superseded links; `done` stays success-only. See the [Group 36 review](RESOLUTIONS-CLAIMS-ACCEPTANCE.md); gate completion is separate. | [36.01](../TASKS.md#todo-36-01), alias `typed-resolutions` |
 | 10: claimed/in-progress states for multi-agent work | Implemented a separate claim axis with named claimants, expiring leases, atomic claiming and retained history. See the [Group 36 review](RESOLUTIONS-CLAIMS-ACCEPTANCE.md). | [36.02](../TASKS.md#todo-36-02), alias `task-claims` |
@@ -253,36 +253,35 @@ The existing sequence named `release` and `--epoch`/`--series` keep their meanin
 | [31.05](../TASKS.md#todo-31-05) | Qualify and document milestone migration and release workflows |
 | [G31.1](../TASKS.md#todo-g31-1) | Accept milestone delivery scoped gates and release acceptance |
 
-## Unplanned human interfaces and visualizations
+<a id="unplanned-human-interfaces-and-visualizations"></a>
 
-[32.01](../TASKS.md#todo-32-01) retains progress views showing completed work and
-committed scope together, and changes since explicit observations. Distinguish
-additions, withdrawals, reopening and repeated completion cycles. Historical
-label/release membership needs snapshots or retained events; current membership
-does not establish the past. Named/shared baselines versus personal last-review
-state remains a later design decision.
+## Human interfaces and visualizations
 
-[32.02](../TASKS.md#todo-32-02) retains a local browser frontend, potentially
-starting with read-only inspection. Later edits would use the shared API,
-previews and stale-view conflicts. Keep dependencies optional; hosting, accounts
-and synchronization need separate product decisions.
+These ideas were retained as unplanned items 32.01-32.03 on 2026-10-17 and
+decided on 2026-10-20.
 
-[32.03](../TASKS.md#todo-32-03) retains terminal capture, filtering, inspection,
-selection, notes and reviewed edits using the same API. Preserve CLI scripting
-and optional dependencies. Reconsider priority from actual daily terminal need,
-independently of the browser interface.
+The browser frontend and terminal interface are separate projects, [queuetie-web](https://gitgud.com/name.natechan/tool/queuetie-web) and
+[queuetie-tui](https://gitgud.com/name.natechan/tool/queuetie-tui). Each is a client of the supported Python API (version 1) and documented
+CLI JSON, with its own dependencies, tests, release cadence and queuetie-tracked
+milestones: foundation, read-only browsing, authoring, progress views and a first
+release. Keeping them out of this repository preserves queuetie's
+dependency-free core and its qualification scope. Capabilities the clients need
+from queuetie are tracked here as core items. 32.02 and 32.03 are rejected here
+with reasons naming their new projects.
 
-All three retain their native unplanned decisions, rationale, aliases and labels.
-They have no delivery sequence, gate, selection or timed/indefinite hold.
-Inspect them with existing commands:
+Progress visualization is split. Recording scope history cannot be done later:
+label, sequence, milestone and release membership changes are not retained today,
+and current membership cannot establish the past. So the core part is planned
+here as the `scope-history` sequence: specify history and baselines (38.01),
+retain membership history (38.02), record review baselines (38.03), report
+progress and scope changes (38.04), and qualify (38.05), accepted by G38.1.
+Charts are the clients' progress milestones. 32.01 is rejected as superseded by
+38.01, keeping its considerations: distinguish additions, withdrawals, reopening
+and repeated completion cycles; never invent history before observation; and
+decide named versus personal baselines.
 
-- `./queuetie status --review`
-- `./queuetie status progress-visualizations --history`
-- `./queuetie status web-portal --history`
-- `./queuetie status terminal-ui --history`
-
-Fresh commitment requires a deliberate planning transition and explicit placement.
-No planned task depends on these unplanned ideas.
+Inspect the decisions with `./queuetie status --rejected` and
+`./queuetie status progress-visualizations --history`.
 
 ## Scheduling and verification
 
@@ -300,7 +299,7 @@ No Group 31 task depends on Group 28 or its gate.
 
 Priorities are 110 for milestone delivery, 120 for the API, 130 for labels and
 140 for optional sequence-size policy. Other task priorities, completed claims
-and sequence identities are preserved. Group 32 remains unplanned, 33.01 remains
+and sequence identities are preserved. Group 32 remained unplanned (decided later; see above), 33.01 remained
 pending, and Group 90 policy is unchanged. This refinement expands only pending
 work and does not select a task or migrate an existing gate.
 

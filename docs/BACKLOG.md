@@ -9,9 +9,11 @@ The [2026-10-17 product evolution plan](PRODUCT-EVOLUTION-PLAN.md) records the
 accepted API, label, sequence-policy and delivery work in Groups 28–31. The
 [milestone refinement](MILESTONES-PLAN.md) gives Group 31 unordered membership,
 scoped acceptance gates, safe reorganization, coverage and typed entity
-prerequisites over the existing graph. Group 32 retains progress visualizations,
-the browser portal and the terminal UI as native unplanned review items. Use
-`status --review` to inspect those ideas; their presence does not authorize
+prerequisites over the existing graph. Group 32's progress visualizations,
+browser portal and terminal UI were rejected here on 2026-10-20: the interfaces
+moved to their own projects, and the core of 32.01 became the planned
+`scope-history` sequence (Group 38). Use `status --review` to inspect any
+unplanned ideas; their presence does not authorize
 delivery or add obligations to existing gates.
 
 ## Inspect and continue
@@ -194,9 +196,12 @@ changing their meaning or writing on read. Legacy gate scope changes only throug
 explicit adoption. Ordered sequences, unordered milestones and single-record
 gates remain distinct; gates can depend on zero to N extra verification tasks.
 
-Group 32 has no delivery sequence or gate. Its three unplanned items are retained
-for future review, with aliases `progress-visualizations`, `web-portal` and
-`terminal-ui`. They are not implemented, selected, rejected or indefinitely deferred.
+Group 32's three items (aliases `progress-visualizations`, `web-portal` and
+`terminal-ui`) are rejected here with their reasons retained. The browser and
+terminal interfaces continue as separate clients of the queuetie API in
+[queuetie-web](https://gitgud.com/name.natechan/tool/queuetie-web) and [queuetie-tui](https://gitgud.com/name.natechan/tool/queuetie-tui), each tracking its own milestones. 32.01 is superseded by the
+planned `scope-history` sequence (38.01-38.05, G38.1), which records scope
+history, review baselines and progress reports for those clients to render.
 
 Sequence membership is executable ordering, not just prose. Cross-sequence
 `requires` edges name the smallest usable prerequisite; independent work can
@@ -253,7 +258,7 @@ productivity analytics, automatic task/test execution, AI agents, issue-service
 synchronization, general-purpose plugins or arbitrary workflow scripting is planned as core work.
 The implemented model-specification providers are the narrow plugin exception;
 they do not execute models or tasks. The accepted product extensions in Groups
-28–31 and unplanned review items in Group 32 are described separately in the
+28–31, the Group 32 decisions and the Group 38 scope history are described in the
 [product evolution plan](PRODUCT-EVOLUTION-PLAN.md).
 Due dates and general checkbox import remain outside scope pending concrete need.
 Readable files and a dependable CLI are the extensibility mechanism.

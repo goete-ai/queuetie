@@ -1,5 +1,15 @@
 # Changelog
 
+## Planning — 2026-10-20
+
+* Moved the browser frontend and terminal interface to separate client
+  projects, [queuetie-web](https://gitgud.com/name.natechan/tool/queuetie-web) and [queuetie-tui](https://gitgud.com/name.natechan/tool/queuetie-tui), each with its own queuetie-tracked milestones.
+  Rejected 32.02 and 32.03 here with reasons naming the new projects.
+* Split progress visualization: planned the `scope-history` sequence (38.01-38.05,
+  G38.1) to record membership history, review baselines and progress reports, and
+  rejected 32.01 as superseded by 38.01. Charts belong to the client projects.
+  No behavior changed.
+
 ## Gate G37.1 — Container start barrier acceptance review
 
 * Map 37.01 to its native criteria, regression ownership and retained evidence,

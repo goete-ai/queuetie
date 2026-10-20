@@ -3280,7 +3280,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 - [ ] **32.01 — Visualize progress against explicit review baselines**
 
-<!-- task: {"requires": [], "after": [], "priority": 200, "unit": null, "disposition": "unplanned", "labels": ["future-review", "visualization"], "aliases": ["progress-visualizations"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 200, "unit": null, "disposition": "rejected", "labels": ["future-review", "visualization"], "aliases": ["progress-visualizations"]} -->
 
 **Retained intent:** Show completed and committed work over time and changes since an explicit review baseline, separately for sequences, releases and labels.
 
@@ -3295,7 +3295,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 - [ ] **32.02 — Provide a local browser frontend for queuetie**
 
-<!-- task: {"requires": [], "after": [], "priority": 200, "unit": null, "disposition": "unplanned", "labels": ["future-review", "human-interface"], "aliases": ["web-portal"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 200, "unit": null, "disposition": "rejected", "labels": ["future-review", "human-interface"], "aliases": ["web-portal"]} -->
 
 **Retained intent:** Offer humans a browser interface for inspecting and eventually editing the same file-backed tracker used by agents and the CLI.
 
@@ -3310,7 +3310,7 @@ Planning decision: [product evolution](docs/PRODUCT-EVOLUTION-PLAN.md) and [mile
 
 - [ ] **32.03 — Provide an interactive terminal interface for queuetie**
 
-<!-- task: {"requires": [], "after": [], "priority": 200, "unit": null, "disposition": "unplanned", "labels": ["future-review", "human-interface"], "aliases": ["terminal-ui"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 200, "unit": null, "disposition": "rejected", "labels": ["future-review", "human-interface"], "aliases": ["terminal-ui"]} -->
 
 **Retained intent:** Make frequent terminal capture, filtering, inspection, selection, notes and reviewed edits convenient for humans.
 
@@ -3614,4 +3614,126 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 **Verification and completion evidence:** Reuse current member evidence and run missing integration checks. Never fabricate a full-suite or platform claim.
 
 **Dependencies and boundaries:** This gate does not close other gates or plan the deferred ideas (32.01–32.03).
+
+## 38 — Tasks
+
+<a id="todo-38-01"></a>
+
+- [ ] **38.01 — Specify scope history, observation start and review baselines**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["scope-history"]} -->
+
+**Outcome:** One contract for what scope history queuetie records, from when, and how review baselines are defined and compared.
+
+**Implementation scope:**
+1. Define the recorded scope events: task creation, disposition changes, completion and reopening (already retained), plus label, sequence, milestone and release membership changes (not retained today).
+2. Define the observation start: history before recording began is reported as unknown, never reconstructed from current membership.
+3. Decide named shared baselines versus personal last-review positions, how a baseline is identified, and what it captures.
+4. Define report semantics: task versus gate counts, overlapping scopes, additions, withdrawals, reopening and repeated completion cycles.
+
+**Acceptance criteria:** Contract examples cover each event kind, a project adopted mid-history, overlapping label/release scopes and a baseline compared across scope changes, without changing existing file meanings.
+
+**Verification and completion evidence:** Review the examples against the current storage and API contracts.
+
+**Dependencies and boundaries:** Carries forward the retained intent of 32.01. Clients such as queuetie-tui and queuetie-web render these reports; this sequence provides the recorded data and reports, not charts.
+
+<a id="todo-38-02"></a>
+
+- [ ] **38.02 — Retain label, sequence, milestone and release membership history**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["scope-history"]} -->
+
+**Outcome:** Every change to label, sequence, milestone and release membership is recorded as a durable, append-only event.
+
+**Implementation scope:**
+1. Record membership events through every authoring path: add, edit (including incremental labels), move, bulk proposals, milestone reorganization, removal and restore.
+2. Record the observation start for existing projects at first adoption; never backfill earlier events.
+3. Validate the event history against current membership in `check`, with the existing recovery model for interrupted publication.
+
+**Acceptance criteria:** Replaying recorded events from the observation start reproduces current membership exactly; projects that never change membership see no behavior change.
+
+**Verification and completion evidence:** Tests through each authoring path, interrupted publication at each boundary, legacy adoption and corruption detection.
+
+**Dependencies and boundaries:** Builds on the planning-event and lifecycle storage. No retroactive history and no multi-file transaction claims.
+
+<a id="todo-38-03"></a>
+
+- [ ] **38.03 — Record and manage explicit review baselines**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["scope-history"]} -->
+
+**Outcome:** Users and clients can record a review baseline and later compare against it.
+
+**Implementation scope:**
+1. Add commands and API calls to record, list, inspect and retire baselines as specified in 38.01.
+2. Bind each baseline to the recorded history position, not to wall-clock time alone.
+3. Use the existing preview, request-ID retry and revision conventions.
+
+**Acceptance criteria:** A baseline recorded before scope changes still compares correctly afterwards; retiring one never alters history.
+
+**Verification and completion evidence:** Tests for each command, retries, stale revisions and recovery.
+
+**Dependencies and boundaries:** Depends on 38.02.
+
+<a id="todo-38-04"></a>
+
+- [ ] **38.04 — Report progress and scope changes since a baseline**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["scope-history"]} -->
+
+**Outcome:** Users and clients can see completed and committed work over time, and what changed since a baseline, per sequence, milestone, release and label.
+
+**Implementation scope:**
+1. Add CLI reports and API queries that list additions, withdrawals, reopenings, repeated completion cycles and completions since a baseline or between two history positions.
+2. Report time series of completed versus committed scope from the observation start, marking where history begins.
+3. Keep task and gate counts separate and show overlapping scopes honestly; provide stable JSON for clients.
+
+**Acceptance criteria:** Reports match a replay of recorded events exactly and never invent history before observation began.
+
+**Verification and completion evidence:** Tests over fixture projects with recorded history, including overlapping scopes and reopened work.
+
+**Dependencies and boundaries:** Depends on 38.02 and 38.03. Clients such as queuetie-tui and queuetie-web render these reports; this sequence provides the recorded data and reports, not charts.
+
+<a id="todo-38-05"></a>
+
+- [ ] **38.05 — Document and qualify scope history and baseline reports**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["scope-history"]} -->
+
+**Outcome:** Scope history, baselines and reports are documented and qualified end to end.
+
+**Implementation scope:**
+1. Document the feature, its limits and how clients consume the reports.
+2. Run a connected scenario through source, launcher and installed wheel, including legacy adoption and interrupted publication.
+
+**Acceptance criteria:** The connected scenario and all affected regressions pass; documentation states the observation-start limit plainly.
+
+**Verification and completion evidence:** Focused modules plus the connected scenario in every installation mode.
+
+**Dependencies and boundaries:** Completes the core part of 32.01.
+
+<a id="todo-g38-1"></a>
+
+- [ ] **G38.1 — Accept scope history and review baseline reports**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["scope-history"]} -->
+
+**Outcome:** Accept only the implemented and verified scope of 38.01-38.05.
+
+**Implementation scope:**
+1. Review each member outcome and its evidence against its acceptance criteria.
+2. Check documentation, client-facing JSON stability and preservation of existing history.
+3. Record actual acceptance commentary only after every member is complete, with limitations stated.
+
+**Acceptance criteria:** Every member is implemented with passing applicable checks and no unacknowledged regression. Gate completion is explicit.
+
+**Verification and completion evidence:** Reuse current member evidence and run missing integration checks. Never fabricate a full-suite or platform claim.
+
+**Dependencies and boundaries:** Does not plan or implement the client visualizations, which belong to queuetie-tui and queuetie-web.
+
+## Sequence scope-history — Scope history and review baselines
+
+<!-- sequence: {"items": ["38.01", "38.02", "38.03", "38.04", "38.05", "G38.1"]} -->
+
+
 
