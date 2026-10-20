@@ -41,12 +41,12 @@ def run_module(root, directory, module):
         raise ValueError('refusing to replace module evidence: ' + str(path))
     sys.path[:0] = [str(root / 'src'), str(root / 'tests')]
     suite = unittest.TestLoader().loadTestsFromNames(identifiers)
-    report = run_suite(suite)
+    report = run_suite(suite, capture_interrupt=True)
     report['module'] = module
     report['uid'] = os.getuid() if hasattr(os, 'getuid') else None
     report['process_group'] = os.getpgrp()
     save_json(path, report)
-    return 0 if report['complete'] else 1
+    return 130 if report.get('interrupted') else 0 if report['complete'] else 1
 
 
 def qualify(root, directory, *, workers=2, timeout=1200, platform_supervised=False):

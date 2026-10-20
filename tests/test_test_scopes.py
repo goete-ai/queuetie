@@ -9,9 +9,11 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -201,7 +203,8 @@ class FixtureRunnerTests(unittest.TestCase):
         # interrupt tests fail falsely (observed in the 0.21.0 release run).
         body = ('    def test_interrupts_deliverable(self):\n'
                 '        import signal\n'
-                '        self.assertIs(signal.getsignal(signal.SIGINT), signal.default_int_handler)\n')
+                '        self.assertNotEqual(signal.getsignal(signal.SIGINT), signal.SIG_IGN)\n'
+                '        self.assertTrue(callable(signal.getsignal(signal.SIGINT)))\n')
         root = self.tree({'test_signal': body})
         report = root.parent / 'ignored-sigint.json'
         import signal as signals
@@ -219,6 +222,349 @@ class FixtureRunnerTests(unittest.TestCase):
         with self.assertRaises(KeyboardInterrupt):
             with open(os.devnull, 'w') as stream:
                 runner.run_suite(suite, stream=stream, verbosity=0)
+
+
+class CancellationTests(unittest.TestCase):
+    """Real signals live in bounded subprocesses, never in the owning suite."""
+
+    def tree(self, modules):
+        temporary = tempfile.TemporaryDirectory(prefix='qt cancellation ')
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name) / 'source'
+        (root / 'scripts').mkdir(parents=True)
+        (root / 'tests').mkdir()
+        for name in ('test.py', 'release_support.py'):
+            (root / 'scripts' / name).write_bytes((ROOT / 'scripts' / name).read_bytes())
+        for name, code in modules.items():
+            (root / 'tests' / (name + '.py')).write_text(code, encoding='utf-8')
+        return root
+
+    def run_tree(self, root, *, expected=130):
+        report = root.parent / 'result.json'
+        process = subprocess.run([sys.executable, '-B', str(root / 'scripts/test.py'),
+                                  '--json-report', str(report), '--heartbeat', '0'],
+                                 cwd=root.parent, capture_output=True, text=True, timeout=30)
+        self.assertEqual(process.returncode, expected, process.stdout + process.stderr)
+        value = json.loads(report.read_text())
+        self.assertFalse(value['passed'])
+        self.assertFalse(value['complete'])
+        self.assertFalse(platform_runner.suite_passed(value))
+        self.assertEqual(bool(value.get('interrupted')), expected == 130)
+        return value
+
+    def run_code(self, code):
+        process = subprocess.run([sys.executable, '-B', '-c', code, str(ROOT / 'scripts')],
+                                 capture_output=True, text=True, timeout=30)
+        self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+
+    def test_consumed_signal_preserves_completed_and_failed_cases_without_sentinel(self):
+        root = self.tree({'test_signal': '''import signal, unittest
+class Case(unittest.TestCase):
+    def test_a_pass(self): pass
+    def test_b_cancel(self):
+        try: signal.raise_signal(signal.SIGINT)
+        except KeyboardInterrupt: pass
+        self.fail('nested helper reported its interruption')
+    def test_z_sentinel(self): raise AssertionError('must not run')
+'''})
+        report = self.run_tree(root)
+        self.assertEqual([c['outcome'] for c in report['cases']], ['passed', 'failed'])
+        self.assertEqual(report['counts']['tests'], 2)
+        self.assertEqual(report['counts']['discovered'], 3)
+        self.assertEqual(report['counts']['failures'], 1)
+        self.assertIn('nested helper reported', report['cases'][1]['detail'])
+
+    def test_fixture_boundaries_and_registered_cleanup_survive_one_signal(self):
+        template = '''import signal, unittest
+from pathlib import Path
+LOG = Path(__file__).parents[2] / 'events'
+PHASE = {phase!r}
+CONSUME = {consume!r}
+def mark(name):
+    with LOG.open('a') as stream: stream.write(name + '\\n')
+def cancel(name):
+    mark(name)
+    if name == PHASE:
+        try: signal.raise_signal(signal.SIGINT)
+        except KeyboardInterrupt:
+            mark('caught')
+            if not CONSUME: raise
+def register(add, name):
+    mark('registered:' + name)
+    add(mark, 'remaining:' + name)
+    add(cancel, name)
+def setUpModule():
+    register(unittest.addModuleCleanup, 'module-cleanup')
+    cancel('module-setup')
+def tearDownModule(): cancel('module-teardown')
+class Case(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        register(cls.addClassCleanup, 'class-cleanup')
+        cancel('class-setup')
+    @classmethod
+    def tearDownClass(cls): cancel('class-teardown')
+    def setUp(self):
+        register(self.addCleanup, 'case-cleanup')
+        cancel('case-setup')
+    def tearDown(self): cancel('case-teardown')
+    def test_body(self): cancel('case')
+'''
+        sentinel = "from test_signal import mark\nimport unittest\nclass Sentinel(unittest.TestCase):\n    def test_next(self): mark('SENTINEL')\n"
+        for phase in ('case', 'case-setup', 'case-teardown', 'case-cleanup',
+                      'class-setup', 'class-teardown', 'class-cleanup',
+                      'module-setup', 'module-teardown', 'module-cleanup'):
+            for consume in (False, True):
+                with self.subTest(phase=phase, consume=consume):
+                    root = self.tree({'test_signal': template.format(phase=phase, consume=consume),
+                                      'test_zz_sentinel': sentinel})
+                    report = self.run_tree(root)
+                    events = (root.parent / 'events').read_text().splitlines()
+                    self.assertNotIn('SENTINEL', events)
+                    self.assertEqual(events.count(phase), 1, events)
+                    for event in events:
+                        if event.startswith('registered:'):
+                            name = event.split(':', 1)[1]
+                            self.assertEqual(events.count(name), 1, events)
+                            self.assertEqual(events.count('remaining:' + name), 1, events)
+                    if phase in ('class-setup', 'module-setup'):
+                        self.assertNotIn('case', events)
+                    self.assertFalse(any('sentinel' in c['id'] for c in report['cases']))
+
+    def test_cleanup_errors_are_retained_after_a_consumed_signal(self):
+        root = self.tree({'test_signal': '''import signal, unittest
+class Case(unittest.TestCase):
+    def test_cancel(self):
+        def cleanup(): raise ValueError('actual cleanup error')
+        self.addCleanup(cleanup)
+        try: signal.raise_signal(signal.SIGINT)
+        except KeyboardInterrupt: pass
+    def test_z_sentinel(self): raise AssertionError('must not run')
+'''})
+        report = self.run_tree(root)
+        self.assertEqual(report['counts']['errors'], 1)
+        self.assertEqual([c['outcome'] for c in report['cases']], ['error'])
+        self.assertIn('actual cleanup error', report['cases'][0]['detail'])
+
+    def test_nested_owners_restore_handlers_and_do_not_leak_cancellation(self):
+        self.run_code('''import importlib.util, io, signal, sys, unittest
+sys.path.insert(0, sys.argv[1])
+import test as runner
+spec = importlib.util.spec_from_file_location('separate_runner', sys.argv[1] + '/test.py')
+nested = importlib.util.module_from_spec(spec);spec.loader.exec_module(nested)
+events = []
+def previous(signum, frame): events.append('handler')
+signal.signal(signal.SIGINT, previous)
+class Inner(unittest.TestCase):
+    def test_a_cancel(self): signal.raise_signal(signal.SIGINT)
+    def test_z_sentinel(self): events.append('inner-sentinel')
+class Outer(unittest.TestCase):
+    def test_a_nested(self):
+        owner = signal.getsignal(signal.SIGINT)
+        report = nested.run_suite(unittest.defaultTestLoader.loadTestsFromTestCase(Inner),
+                                  stream=io.StringIO(), capture_interrupt=True)
+        assert report['interrupted'] and not report['passed']
+        assert signal.getsignal(signal.SIGINT) is owner
+    def test_z_sentinel(self): events.append('outer-sentinel')
+report = runner.run_suite(unittest.defaultTestLoader.loadTestsFromTestCase(Outer),
+                          stream=io.StringIO(), capture_interrupt=True)
+assert report['interrupted'] and report['counts']['tests'] == 1
+assert events == ['handler'], events
+assert signal.getsignal(signal.SIGINT) is previous
+class Synthetic(unittest.TestCase):
+    def test_a_caught_exception(self):
+        try: raise KeyboardInterrupt
+        except KeyboardInterrupt: pass
+    def test_z_runs(self): events.append('synthetic-sentinel')
+try: raise KeyboardInterrupt
+except KeyboardInterrupt:
+    # A nested run started inside a synthetic exception handler must not
+    # mistake the caller's handled exception for its own cancellation.
+    report = runner.run_suite(unittest.defaultTestLoader.loadTestsFromTestCase(Synthetic),
+                              stream=io.StringIO(), capture_interrupt=True)
+assert report['passed'] and report['counts']['tests'] == 2 and not report.get('interrupted')
+assert events == ['handler', 'synthetic-sentinel']
+assert signal.getsignal(signal.SIGINT) is previous
+''')
+
+    def test_cleanup_errors_on_both_sides_of_signal_remain_visible(self):
+        for scope in ('case', 'class', 'module'):
+            with self.subTest(scope=scope):
+                code = '''import signal, unittest
+def error(): raise ValueError('retained cleanup failure')
+def register(add):
+    add(error)
+    add(signal.raise_signal, signal.SIGINT)
+    add(error)
+'''
+                if scope == 'module':
+                    code += 'def setUpModule(): register(unittest.addModuleCleanup)\n'
+                code += 'class Case(unittest.TestCase):\n'
+                if scope == 'class':
+                    code += '    @classmethod\n    def setUpClass(cls): register(cls.addClassCleanup)\n'
+                code += '    def test_body(self): ' + ('register(self.addCleanup)' if scope == 'case' else 'pass') + '\n'
+                root = self.tree({'test_signal': code})
+                report = self.run_tree(root)
+                errors = [c for c in report['cases'] if c['outcome'] == 'error']
+                self.assertEqual(report['counts']['errors'], 2, report)
+                self.assertEqual(len(errors), 2)
+                self.assertTrue(all('retained cleanup failure' in c['detail'] for c in errors))
+
+    def test_default_propagation_exception_and_thread_runs_restore_previous_handler(self):
+        self.run_code('''import io, signal, sys, threading, unittest
+sys.path.insert(0, sys.argv[1])
+import test as runner
+previous = signal.getsignal(signal.SIGINT)
+cleaned = []
+class Cancel(unittest.TestCase):
+    def test_cancel(self):
+        self.addCleanup(cleaned.append, 'cleaned')
+        try: signal.raise_signal(signal.SIGINT)
+        except KeyboardInterrupt: pass
+try:
+    runner.run_suite(unittest.defaultTestLoader.loadTestsFromTestCase(Cancel), stream=io.StringIO())
+except KeyboardInterrupt: pass
+else: raise AssertionError('library interrupt did not propagate')
+assert cleaned == ['cleaned'] and signal.getsignal(signal.SIGINT) is previous
+class Explodes(unittest.TestSuite):
+    def run(self, result): raise ValueError('custom suite error')
+try: runner.run_suite(Explodes(), stream=io.StringIO())
+except ValueError: pass
+else: raise AssertionError('suite error hidden')
+assert signal.getsignal(signal.SIGINT) is previous
+class Pass(unittest.TestCase):
+    def test_pass(self): pass
+reports = []
+def run():
+    reports.append(runner.run_suite(unittest.defaultTestLoader.loadTestsFromTestCase(Pass), stream=io.StringIO()))
+thread = threading.Thread(target=run); thread.start(); thread.join(5)
+assert not thread.is_alive() and len(reports) == 1 and reports[0]['passed']
+assert signal.getsignal(signal.SIGINT) is previous
+signal.signal(signal.SIGINT, signal.SIG_IGN)
+run()
+assert signal.getsignal(signal.SIGINT) == signal.SIG_IGN
+''')
+
+    def test_ordinary_fixture_errors_remain_failures_and_run_following_module(self):
+        for phase in ('setUpModule', 'tearDownModule', 'setUpClass', 'tearDownClass'):
+            with self.subTest(phase=phase):
+                method = "def %s(%s): raise ValueError('ordinary fixture error')\n" % (phase, 'cls' if phase.endswith('Class') else '')
+                if phase.endswith('Class'):
+                    code = 'import unittest\nclass Case(unittest.TestCase):\n    @classmethod\n    ' + method + '    def test_body(self): pass\n'
+                else:
+                    code = 'import unittest\n' + method + 'class Case(unittest.TestCase):\n    def test_body(self): pass\n'
+                root = self.tree({'test_error': code, 'test_zz_following': CASE.format(body=PASS)})
+                report = self.run_tree(root, expected=1)
+                self.assertEqual(report['counts']['errors'], 1)
+                self.assertTrue(any(c['id'] == 'test_zz_following.Case.test_ok' and c['outcome'] == 'passed'
+                                    for c in report['cases']))
+                self.assertTrue(any('ordinary fixture error' in c.get('detail', '') for c in report['cases']))
+
+    def test_module_entrypoint_records_interrupted_partial_report(self):
+        root = self.tree({'test_signal': '''import signal, unittest
+class Case(unittest.TestCase):
+    def test_a_pass(self): pass
+    def test_b_cancel(self):
+        try: signal.raise_signal(signal.SIGINT)
+        except KeyboardInterrupt: pass
+    def test_z_sentinel(self): raise AssertionError('must not run')
+'''})
+        output = root.parent / 'module';output.mkdir()
+        identifiers = ['test_signal.Case.test_' + name for name in ('a_pass', 'b_cancel', 'z_sentinel')]
+        (output / 'plan.json').write_text(json.dumps({'expected': identifiers}))
+        process = subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/run_qualification.py'),
+            '--root', str(root), '--output', str(output), '--module', 'test_signal'],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(process.returncode, 130, process.stdout + process.stderr)
+        report = json.loads((output / 'test_signal.json').read_text())
+        self.assertTrue(report['interrupted'])
+        self.assertFalse(report['passed'])
+        self.assertEqual([c['id'] for c in report['cases']], identifiers[:2])
+        self.assertEqual(report['module'], 'test_signal')
+
+    def test_nested_and_standalone_helpers_reap_owned_groups_after_one_signal(self):
+        control = '''import json, os, signal, subprocess, sys, threading, time
+from pathlib import Path
+import release_support as support
+BASE = Path(__file__).parents[2]
+def control():
+    ready, child_ready = BASE / 'ready', BASE / 'child-ready'
+    leader = """import json, os, subprocess, sys, time
+from pathlib import Path
+child = subprocess.Popen([sys.executable, '-c',
+    "import os,sys,time;from pathlib import Path;Path(sys.argv[1]).write_text(str(os.getpid()));time.sleep(60)", sys.argv[2]])
+Path(sys.argv[1]).write_text(json.dumps(dict(leader=os.getpid(), child=child.pid)))
+while not Path(sys.argv[2]).exists(): time.sleep(.01)
+Path(sys.argv[3]).touch()
+time.sleep(60)
+"""
+    errors = []
+    def interrupt_once():
+        deadline = time.monotonic() + 10
+        while not ready.exists():
+            if time.monotonic() > deadline:
+                errors.append('child never reached readiness');return
+            time.sleep(.01)
+        os.kill(os.getpid(), signal.SIGINT)
+    thread = threading.Thread(target=interrupt_once);thread.start()
+    try:
+        receipt = support.run_process([sys.executable, '-B', '-c', leader,
+            str(BASE / 'owned.json'), str(child_ready), str(ready)], cwd=BASE,
+            env=support.clean_environment(), log=BASE / 'child.log', timeout=15)
+    finally: thread.join(12)
+    assert not thread.is_alive() and not errors, errors
+    assert receipt['exit_code'] == 130 and receipt['outcome'] == 'interrupted', receipt
+    try: os.waitpid(receipt['pid'], os.WNOHANG)
+    except ChildProcessError: pass
+    else: raise AssertionError('owned leader not reaped')
+    assert receipt['log_sha256'] == support.digest((BASE / 'child.log').read_bytes())
+    (BASE / 'receipt.json').write_text(json.dumps(receipt))
+'''
+        fixture = '''import unittest
+from control import control
+class Case(unittest.TestCase):
+    def test_a_pass(self): pass
+    def test_b_cancel(self): control()
+    def test_z_sentinel(self): raise AssertionError('must not run')
+'''
+        for nested in (True, False):
+            with self.subTest(nested=nested):
+                root = self.tree({'test_signal': fixture})
+                (root / 'tests/control.py').write_text(control)
+                owned = None
+                try:
+                    if nested:
+                        report = self.run_tree(root)
+                        self.assertEqual(report['counts']['tests'], 2)
+                        self.assertEqual([c['outcome'] for c in report['cases']], ['passed', 'passed'])
+                    else:
+                        process = subprocess.run([sys.executable, '-B', '-c',
+                            'import sys;sys.path[:0]=sys.argv[1:];from control import control;control()',
+                            str(root / 'scripts'), str(root / 'tests')],
+                            capture_output=True, text=True, timeout=30)
+                        self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+                    owned = json.loads((root.parent / 'owned.json').read_text())
+                    receipt = json.loads((root.parent / 'receipt.json').read_text())
+                    self.assertEqual(receipt['pid'], owned['leader'])
+                    self.assertEqual(receipt['process_group'], owned['leader'])
+                    self.assertEqual(receipt['exit_code'], 130)
+                    self.assertEqual(receipt['outcome'], 'interrupted')
+                    def running(pid):
+                        state = subprocess.run(['ps', '-o', 'stat=', '-p', str(pid)],
+                                               capture_output=True, text=True, timeout=5).stdout.strip()
+                        return bool(state and not state.startswith('Z'))
+                    deadline = time.monotonic() + 5
+                    while any(running(pid) for pid in owned.values()) and time.monotonic() < deadline:
+                        time.sleep(.02)
+                    self.assertFalse(any(running(pid) for pid in owned.values()), owned)
+                finally:
+                    marker = root.parent / 'owned.json'
+                    if owned is None and marker.exists():
+                        owned = json.loads(marker.read_text())
+                    if owned:
+                        self.assertNotEqual(owned['leader'], os.getpgrp())
+                        try: os.killpg(owned['leader'], signal.SIGKILL)
+                        except ProcessLookupError: pass
 
 
 if __name__ == '__main__':

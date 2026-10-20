@@ -5374,3 +5374,34 @@ Evidence: verification/task-G07.1/README.md, acceptance.json, EVIDENCE-MANIFEST.
 Limits: no repeated platform matrix/baseline, hosted x86/Intel or extra runtime rows, Windows/network filesystems, live vendors or publication. Unplanned 32.01–32.03 remain excluded; no optional planned work remains pending. This evidence binds the frozen pre-completion ZIP, not a rebuilt post-hook artifact. Unrelated BACKLOG/AGENTS bytes and modes are preserved; the archive used committed BACKLOG prose. Committing remains for a later hook.
 <!-- /task-completion: G07.1 cycle=dbea22f9429c44c4852cb8487315053a 5eb041cd7ec9b040a3b47def9f0b59a43fabcde94f539aa2a599685567165348 -->
 
+<a id="todo-35-05"></a>
+## 35.05 — Preserve full-suite cancellation through nested qualification helpers
+
+### Completion recorded 2026-10-20T00:03:09+00:00
+
+Canonical task: [35.05](TASKS.md#todo-35-05). Recorded at HEAD `06db8383c5a073a780405124cd62b3947cdf1708`.
+
+<!-- task-completion: 35.05 cycle=ee88420f3aad41ff8a2940ec53f324cc 3f2d88035578b4890ffdb8dea67016e37343b07bab8e749cde79dffaff6d81f4 -->
+Implemented 35.05: actual OS SIGINT requests remain retained by active suite owners when nested helpers catch KeyboardInterrupt. Following cases/fixtures stop after registered cleanup; partial case/error records and interrupted status remain truthful. Nested owners restore prior signal handlers and do not contaminate subsequent runs. Caught synthetic exceptions, including a nested run inside its caller's handled exception, remain distinct from OS cancellation. Module workers save partial reports and exit 130; standalone helper interruption receipts retain their meaning. Isolated the existing provider-worker host-interrupt control in a subprocess with its entire original assertion/body AST preserved. Updated testing guidance and changelog; runtime/provider code and version are unchanged.
+
+Verified HEAD 06db8383c5a073a780405124cd62b3947cdf1708 plus these changes on macOS 26.6.2 arm64 / CPython 3.11.17. Exact focused commands, all exit 0:
+
+```sh
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/bin/python3.11 -B scripts/test.py --pattern test_test_scopes.py --json-report build/task-35.05/final-focused/test_test_scopes.json
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/bin/python3.11 -B scripts/test.py --pattern test_release_tools.py --json-report build/task-35.05/final-focused/test_release_tools.json
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/bin/python3.11 -B scripts/test.py --pattern test_provider_worker_bounds.py --json-report build/task-35.05/final-focused/test_provider_worker_bounds.json
+```
+
+Results: test_test_scopes: 21/21 PASS (17.124151s); test_release_tools: 34/34 PASS (12.644829s); test_provider_worker_bounds: 25/25 PASS (19.534375s). All 80 cases passed, zero failures/errors/skips/expected failures/unexpected successes; source manifest remained unchanged. Raw reports, argv, process exits and log hashes are under verification/task-35.05/final-focused/.
+
+Explicit acceptance uses real signal subprocesses: twenty consumed/unhandled case/class/module fixture and cleanup controls; stopped sentinels; completed cases and cleanup errors retained; nested separately imported owners; previous/default/ignored handler restoration; ordinary failures and synthetic exceptions; actual module-entrypoint partial report/exit130. Bounded nested and standalone helper controls each receive one SIGINT after child readiness, reap the owned leader, leave its descendant nonrunning, preserve interrupted/130 receipts and validate log hashes. No expensive provider corpus is used.
+
+Reused the original tiny reproducer baseline with identical pre-change runner bytes. Its current exact argv/output are in reproducer-current-process.json: interrupted=true, passed=false, complete=false, one of two cases executed, events=['caught']; the sentinel is absent. The successful driver asserts expected cancellation and does not count the partial suite as passing.
+
+PYTHONPATH=src:tests build/task-07.01/python311/bin/python -B -m unittest -v test_docs.DocumentationTests.test_maintained_local_documentation_links_resolve: 1/1 PASS (0.289s). UTF-8/Python parsing and git diff --check PASS. ./queuetie check --generated --strict-evidence: pre-completion PASS, 191 tasks / 198 managed journal records, no warnings. Rehashed all 33 current evidence files and compared qualification inputs before completion: PASS. No tests rerun for bookkeeping; documentation-only changes need structural checks under docs/TESTING.md.
+
+Evidence and limits: verification/task-35.05/README.md, acceptance.json and EVIDENCE-MANIFEST.json. Earlier new-fixture signature failures and the synthetic-handler regression were repaired and remain separately described in development/observations.json; final affected modules pass. All 966 G07.1 evidence files, including failed/interrupted archive records, are preserved. Historical dbb4d57 baseline failures retain their original scope. Unrelated BACKLOG/AGENTS bytes and modes are preserved. No unresolved acceptance failure or external blocker remains.
+
+No full suite, full baseline, platform matrix, packaging/release artifacts or expensive provider-corpus qualification was run; these focused results do not establish current full-suite/release acceptance or requalify the historical G07.1 ZIP. Native completion uses this evidence; committing remains for a later hook.
+<!-- /task-completion: 35.05 cycle=ee88420f3aad41ff8a2940ec53f324cc 3f2d88035578b4890ffdb8dea67016e37343b07bab8e749cde79dffaff6d81f4 -->
+

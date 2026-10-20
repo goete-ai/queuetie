@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 35.05 — Retain cancellation through nested qualification
+
+* Keep an actual SIGINT requested by active suite owners when a nested helper
+  catches its exception, stop subsequent cases/fixtures, and restore prior
+  handlers after nested or exceptional runs. Caught synthetic exceptions remain
+  ordinary test behavior.
+* Run registered case/class/module cleanup before publishing interrupted partial
+  results, preserving completed cases and real cleanup failures. Module workers
+  save those results and exit 130; standalone helper interruption receipts retain
+  their existing meaning.
+* Exercise real signals and owned child-group cleanup in bounded subprocesses.
+  Isolate the existing provider-worker host-interrupt control while preserving
+  every pipe, descriptor and reaping assertion. Historical G07.1 failed and
+  interrupted archive evidence remains unchanged.
+
 ## Gate G07.1 — Small-product release acceptance
 
 * Reconcile completed prerequisites and current platform/distribution evidence

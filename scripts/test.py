@@ -9,6 +9,7 @@ Every case records monotonic timings; progress and heartbeat lines go to stderr.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import faulthandler
 import hashlib
@@ -42,6 +43,7 @@ class RecordingResult(unittest.TextTestResult):
         self.current = None
         self.case_started = None
         self.events = None
+        self.interrupted = False
 
     def startTest(self, test):
         now = time.monotonic()
@@ -54,6 +56,20 @@ class RecordingResult(unittest.TextTestResult):
         super().startTest(test)
 
     def stopTest(self, test):
+        if self.interrupted:
+            # TestCase.run normally skips doCleanups when KeyboardInterrupt
+            # escapes a method or fixture. Keep registered cleanup and its
+            # errors in this result before publishing the partial report.
+            previous = test._outcome
+            test._outcome = unittest.case._Outcome(self)
+            try:
+                while test._cleanups:
+                    try:
+                        test.doCleanups()
+                    except KeyboardInterrupt:
+                        self.stop()
+            finally:
+                test._outcome = previous
         super().stopTest(test)
         self.previous_end = time.monotonic()
         self.current = None
@@ -97,6 +113,182 @@ class RecordingResult(unittest.TextTestResult):
         if err is not None:
             outcome = 'failed' if issubclass(err[0], test.failureException) else 'error'
             self.record(subtest, outcome, self._exc_info_to_string(err, test))
+
+
+def interrupted(result):
+    result.interrupted = True
+    result.stop()
+
+
+@contextmanager
+def interrupt_request(holder):
+    """Retain OS SIGINT even when a nested helper catches KeyboardInterrupt.
+
+    Chain active owners (including separately imported runners), then restore
+    exactly the previous handler. A caught synthetic exception never calls this
+    handler. A library run on another thread cannot own Python signal delivery.
+    """
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    previous = signal.getsignal(signal.SIGINT)
+
+    def request(signum, frame):
+        holder['interrupted'] = True
+        if 'result' in holder:
+            interrupted(holder['result'])
+        if callable(previous):
+            previous(signum, frame)
+        elif previous != signal.SIG_IGN:
+            signal.default_int_handler(signum, frame)
+
+    signal.signal(signal.SIGINT, request)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+
+class RecordingSuite(unittest.TestSuite):
+    """Keep unittest fixtures/cleanups while stopping at cancellation boundaries.
+
+    unittest's default suite only checks shouldStop before fixtures, and bypasses
+    final class/module cleanup if KeyboardInterrupt escapes. Use its class
+    fixture/error machinery, adding boundaries and finally-based cleanup.
+    """
+
+    def class_cleanups(self, cls, result, phase):
+        # doClassCleanups may already have collected real errors before SIGINT
+        # escaped. Publish them before draining the remaining callbacks.
+        for info in getattr(cls, 'tearDown_exceptions', ()):
+            self._createClassOrModuleLevelException(
+                result, info[1], phase, unittest.util.strclass(cls), info=info)
+        cls.tearDown_exceptions = []
+        while getattr(cls, '_class_cleanups', None):
+            function, args, kwargs = cls._class_cleanups.pop()
+            try:
+                function(*args, **kwargs)
+            except KeyboardInterrupt:
+                interrupted(result)
+            except Exception as error:
+                self._createClassOrModuleLevelException(
+                    result, error, phase, unittest.util.strclass(cls))
+
+    def module_cleanups(self, result, phase, module):
+        # Record each error immediately: unittest's deferred local error list
+        # would be lost if a later module cleanup receives KeyboardInterrupt.
+        while unittest.case._module_cleanups:
+            function, args, kwargs = unittest.case._module_cleanups.pop()
+            try:
+                function(*args, **kwargs)
+            except KeyboardInterrupt:
+                interrupted(result)
+            except Exception as error:
+                self._createClassOrModuleLevelException(result, error, phase, module)
+
+    def _handleClassSetUp(self, test, result):
+        if test.__class__ != getattr(result, '_previousTestClass', None):
+            test.__class__.tearDown_exceptions = []
+        try:
+            super()._handleClassSetUp(test, result)
+        except KeyboardInterrupt:
+            interrupted(result)
+            test.__class__._classSetupFailed = True
+            self.class_cleanups(test.__class__, result, 'setUpClass')
+
+    def _tearDownPreviousClass(self, test, result):
+        previous = getattr(result, '_previousTestClass', None)
+        if previous is None or previous == test.__class__:
+            return
+        try:
+            super()._tearDownPreviousClass(test, result)
+        except KeyboardInterrupt:
+            interrupted(result)
+            self.class_cleanups(previous, result, 'tearDownClass')
+        finally:
+            result._previousTestClass = None
+
+    def _handleModuleFixture(self, test, result):
+        module = test.__class__.__module__
+        if module == getattr(result, '_recording_module', None):
+            return
+        self._handleModuleTearDown(result)
+        if result.shouldStop:
+            return
+        result._recording_module = module
+        result._moduleSetUpFailed = False
+        setup = getattr(sys.modules.get(module), 'setUpModule', None)
+        if setup is not None:
+            try:
+                setup()
+            except KeyboardInterrupt:
+                interrupted(result)
+                result._moduleSetUpFailed = True
+            except Exception as error:
+                result._moduleSetUpFailed = True
+                self._createClassOrModuleLevelException(result, error, 'setUpModule', module)
+            if result._moduleSetUpFailed:
+                self.module_cleanups(result, 'setUpModule', module)
+
+    def _handleModuleTearDown(self, result):
+        module = getattr(result, '_recording_module', None)
+        result._recording_module = None
+        if module is None or getattr(result, '_moduleSetUpFailed', False):
+            return
+        teardown = getattr(sys.modules.get(module), 'tearDownModule', None)
+        try:
+            if teardown is not None:
+                teardown()
+        except KeyboardInterrupt:
+            interrupted(result)
+        except Exception as error:
+            self._createClassOrModuleLevelException(result, error, 'tearDownModule', module)
+        finally:
+            self.module_cleanups(result, 'tearDownModule', module)
+
+    def run(self, result, debug=False):
+        top = not getattr(result, '_testRunEntered', False)
+        result._testRunEntered = True
+        try:
+            for index, test in enumerate(self):
+                if result.shouldStop:
+                    break
+                if unittest.suite._isnotsuite(test):
+                    self._tearDownPreviousClass(test, result)
+                    if result.shouldStop:
+                        break
+                    self._handleModuleFixture(test, result)
+                    if result.shouldStop:
+                        break
+                    self._handleClassSetUp(test, result)
+                    result._previousTestClass = test.__class__
+                    if result.shouldStop:
+                        break
+                    if (getattr(test.__class__, '_classSetupFailed', False)
+                            or getattr(result, '_moduleSetUpFailed', False)):
+                        continue
+                if debug:
+                    test.debug()
+                else:
+                    test(result)
+                if self._cleanup:
+                    self._removeTestAtIndex(index)
+        except KeyboardInterrupt:
+            interrupted(result)
+        finally:
+            if top:
+                self._tearDownPreviousClass(None, result)
+                self._handleModuleTearDown(result)
+                result._testRunEntered = False
+        return result
+
+
+def recording_suite(suite):
+    # Keep custom suite implementations; standard loader suites use the guarded
+    # fixture boundaries recursively, without changing the cases or their IDs.
+    if type(suite) is unittest.TestSuite:
+        return RecordingSuite(recording_suite(test) for test in suite)
+    return suite
 
 
 def module_timings(cases):
@@ -188,8 +380,11 @@ def run_suite(suite, *, stream=None, verbosity=2, heartbeat=None, hang_timeout=N
 
     The defaults keep the historical behavior (an interrupt propagates). With
     capture_interrupt, an interrupt returns a partial report marked interrupted.
+    An OS cancellation remains requested even if a nested helper consumes its
+    exception; caught synthetic KeyboardInterrupt exceptions are ordinary tests.
     """
     discovered = suite.countTestCases()
+    suite = recording_suite(suite)
     runner = unittest.TextTestRunner(stream=stream, verbosity=verbosity, resultclass=RecordingResult)
     holder = {}
     original = runner._makeResult
@@ -197,26 +392,33 @@ def run_suite(suite, *, stream=None, verbosity=2, heartbeat=None, hang_timeout=N
     def make_result():
         result = holder['result'] = original()
         result.events = events
+        if holder.get('interrupted'):
+            interrupted(result)
         return result
     runner._makeResult = make_result
     start = time.monotonic()
-    try:
-        if heartbeat or hang_timeout:
-            # The result exists only once run() starts; observe it lazily.
-            proxy = _LazyResult(holder)
-            def hang(kind, name, seconds):
-                if on_hang and 'result' in holder:
-                    on_hang(summarize(holder['result'], discovered, start, interrupted=True), kind, name, seconds)
-            with Monitor(proxy, heartbeat=heartbeat, hang_timeout=hang_timeout,
-                         emit=events or stderr_events, on_hang=hang):
+    with interrupt_request(holder):
+        try:
+            if heartbeat or hang_timeout:
+                # The result exists only once run() starts; observe it lazily.
+                proxy = _LazyResult(holder)
+                def hang(kind, name, seconds):
+                    if on_hang and 'result' in holder:
+                        on_hang(summarize(holder['result'], discovered, start, interrupted=True), kind, name, seconds)
+                with Monitor(proxy, heartbeat=heartbeat, hang_timeout=hang_timeout,
+                             emit=events or stderr_events, on_hang=hang):
+                    result = runner.run(suite)
+            else:
                 result = runner.run(suite)
-        else:
-            result = runner.run(suite)
-    except KeyboardInterrupt:
-        if not capture_interrupt or 'result' not in holder:
-            raise
-        return summarize(holder['result'], discovered, start, interrupted=True)
-    return summarize(result, discovered, start)
+        except KeyboardInterrupt:
+            if not capture_interrupt or 'result' not in holder:
+                raise
+            interrupted(holder['result'])
+            result = holder['result']
+        cancelled = result.interrupted or holder.get('interrupted', False)
+        if cancelled and not capture_interrupt:
+            raise KeyboardInterrupt
+        return summarize(result, discovered, start, interrupted=cancelled)
 
 
 class _LazyResult:

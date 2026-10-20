@@ -198,6 +198,17 @@ class ProviderWorkerBoundsTests(unittest.TestCase):
         self.assertEqual(open_fds(),before)
 
     def test_real_host_sigint_propagates_after_reaping_and_closing_pipes(self):
+        # An actual SIGINT is a cancellation request to the enclosing suite.
+        # Exercise this intentional host interrupt in its own interpreter while
+        # retaining every worker, pipe, descriptor and reaping assertion below.
+        result = subprocess.run([sys.executable, '-B', '-m', 'unittest', '-v',
+            'test_provider_worker_bounds.ProviderWorkerBoundsTests._check_host_sigint_cleanup'],
+            env=dict(os.environ, PYTHONPATH=os.pathsep.join(str(Path(__file__).resolve().parents[1] / name)
+                                                           for name in ('src', 'tests'))),
+            capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def _check_host_sigint_cleanup(self):
         marker=self.root/'interrupt-ready';processes=[];before=open_fds()
         original=subprocess.Popen
         def start(*args,**kwargs):

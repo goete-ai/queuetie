@@ -3444,7 +3444,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-35-05"></a>
 
-- [ ] **35.05 — Preserve full-suite cancellation through nested qualification helpers**
+- [x] **35.05 — Preserve full-suite cancellation through nested qualification helpers**
 
 <!-- task: {"requires": ["35.03"], "after": [], "priority": 150, "unit": null, "labels": ["cancellation", "qualification", "testing"]} -->
 

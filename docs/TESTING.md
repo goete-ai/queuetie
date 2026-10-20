@@ -378,11 +378,25 @@ and exits 124. An interrupt (Ctrl-C) likewise publishes completed cases with
 cleanup, and `progress.json` lists running modules with their start times and the
 seconds of each completed module while the run continues.
 
-Known cancellation limitation: a nested qualification helper can consume
-`KeyboardInterrupt`, report its own interruption and let the outer suite continue.
-[35.05](../TASKS.md#todo-35-05) records that runner issue and its small reproducer.
-Keep such attempts unpassing and retain their cancellation records; do not infer
-successful qualification from an interrupted helper or partial case collection.
+Cancellation ownership ([35.05](../TASKS.md#todo-35-05)): an actual OS SIGINT
+remains requested by each active suite owner even if a nested helper catches its
+`KeyboardInterrupt`. The current case may finish after that catch; no following
+case or class/module setup starts. Registered case/class/module cleanups run,
+completed outcomes and cleanup errors remain visible, and the owner publishes an
+interrupted partial report with exit 130. Module workers retain partial reports
+too. Prior signal handlers are restored on return or exception; nested runs do
+not carry cancellation into later runs. Library calls outside the main thread
+cannot install Python signal handlers and retain exception-based cancellation.
+
+A caught synthetic `raise KeyboardInterrupt` is an ordinary test event, not an
+OS cancellation request. Tests that deliberately signal their own interpreter
+must use a subprocess, so their control cannot cancel the surrounding suite.
+`test_test_scopes.CancellationTests` exercises real signals, fixture boundaries,
+nested owners, handler restoration and bounded child-group cleanup without
+provider corpora. Run it and the affected runner/entrypoint modules for changes
+here; routine cancellation repair does not require a full qualification campaign.
+Keep the original interrupted G07.1 archives and their cancellation records
+unpassing; these focused checks do not qualify those historical artifacts.
 
 Timings are diagnostics. Behavioral tests do not assert speed limits; tier changes
 and consolidations cite before/after measurements from the same host (see
