@@ -5572,3 +5572,42 @@ task). No full suite, installed-package, platform or release qualification was
 run.
 <!-- /task-completion: 37.01 cycle=933a8974983942469adbb944a0586f27 9491920916a2430bd6b053f6ef8e7a7f00effd6b11022906804350f448dc34c5 -->
 
+<a id="todo-g37-1"></a>
+## G37.1 — Accept container start barriers
+
+### Completion recorded 2026-10-20T04:25:43+00:00
+
+Canonical task: [G37.1](TASKS.md#todo-g37-1). Recorded at HEAD `5fccfba9017f524d6e8749f6d460ad9a7a12f1cb`.
+
+<!-- task-completion: G37.1 cycle=eadce21d7b6a4ac98e9b374a764a94e6 3cbdd51a4109b03714b4f06aeaf526c29ecaaabec81a8ccce374d3ca97dc69ab -->
+G37.1 container start barrier acceptance review
+
+Changes:
+- New docs/START-BARRIERS-ACCEPTANCE.md covering 37.01's evidence, a crosswalk
+  from each requirement to its regression owners, the decision and its limits.
+- Navigation and testing entries: docs/README.md, docs/ENTITY-PREREQUISITES.md
+  (link to the review), docs/TESTING.md (G37.1 section) and CHANGELOG.md.
+  No runtime, test or version change.
+- Local, git-ignored evidence: verification/task-G37.1/review.py, README.md and
+  review-results.json.
+
+Checks and results:
+- python3 -B verification/task-G37.1/review.py: exit 0.
+  - 37.01 has exactly one native cycle, 933a8974983942469adbb944a0586f27.
+    src, tests and dependency inputs are unchanged since its completion commit
+    5fccfba, so its results are reused: test_start_barriers 10 OK,
+    test_start_barriers_cli 6 OK, and an 869-test affected-module run OK.
+  - Published start-barrier examples from ENTITY-PREREQUISITES.md ran literally
+    in a disposable project: 10 receipts, all exit 0, with no completion
+    evidence created.
+  - Real-catalogue differential against pre-feature 671ed56 source: 14/14 views
+    identical (exit code, stdout, stderr) and the copies were left unmodified.
+- test_docs: OK. git diff --check: clean. Local doc links resolve.
+- ./queuetie check --generated --strict-evidence: ok.
+- No new behavioral tests: this gate changes prose and navigation only.
+
+Limits: test_model_documentation.test_verbatim_source_and_sdist_installed_examples
+fails only because setuptools is not installed (unrelated packaging test). No
+full-suite, installed-package, platform or release qualification is claimed.
+<!-- /task-completion: G37.1 cycle=eadce21d7b6a4ac98e9b374a764a94e6 3cbdd51a4109b03714b4f06aeaf526c29ecaaabec81a8ccce374d3ca97dc69ab -->
+

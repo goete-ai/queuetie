@@ -1,5 +1,14 @@
 # Changelog
 
+## Gate G37.1 — Container start barrier acceptance review
+
+* Map 37.01 to its native criteria, regression ownership and retained evidence,
+  with limits stated and gate completion left to the later hook.
+* Reuse the member's focused and regression results, bound to unchanged inputs.
+  Execute the published start-barrier examples, and check 14 real-catalogue
+  views against the pre-feature commit. No runtime or version change, and no
+  full-suite, platform or release claim.
+
 ## Task 37.01 — Container start barriers
 
 * Add an explicit dependent-only `start` boundary for sequences, milestones and

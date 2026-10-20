@@ -3598,7 +3598,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-g37-1"></a>
 
-- [ ] **G37.1 — Accept container start barriers**
+- [x] **G37.1 — Accept container start barriers**
 
 <!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["delivery-scope"]} -->
 

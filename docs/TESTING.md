@@ -1,5 +1,16 @@
 # Testing and verification
 
+## Container start barrier gate review (G37.1)
+
+The [Group 37 acceptance review](START-BARRIERS-ACCEPTANCE.md) maps 37.01 to its
+current evidence. `verification/task-G37.1/review.py` binds runtime/test inputs to
+the member's completion commit, so its focused and 869-test regression results
+are reused. It also executes the published start-barrier commands literally and
+compares 14 views of the repository's real catalogue byte for byte against
+pre-feature `671ed56`. The prose review needs structural link/whitespace and
+native strict checks, with no new behavioral tests or builds. No full-suite,
+platform or release acceptance follows.
+
 ## Container start barrier checks (37.01)
 
 `test_start_barriers.py` exercises each container kind through the shared

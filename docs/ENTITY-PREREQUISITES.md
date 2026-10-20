@@ -39,6 +39,9 @@ no implicit barrier. Copied member prerequisites do not reach members added late
 
 ## Container start barriers (37.01)
 
+The [Group 37 acceptance review](START-BARRIERS-ACCEPTANCE.md) maps this
+contract to its verification evidence.
+
 A sequence, milestone or release can declare that none of its members may start
 until prerequisites are met, for example "release r2 work waits for release r1
 acceptance":

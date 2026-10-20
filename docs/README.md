@@ -30,6 +30,7 @@ and the [changelog](../CHANGELOG.md).
 | Capture ideas and decide what to commit to | [Unplanned capture](UNPLANNED-CAPTURE.md), [commitment changes](UNPLANNED-COMMITMENTS.md), [review](UNPLANNED-REVIEW.md), [preserved history](UNPLANNED-LIFECYCLE.md) |
 | Record explicit rejection decisions | [Rejection authoring](REJECTED-AUTHORING.md), [G27.1 acceptance](REJECTED-ACCEPTANCE.md) |
 | Close work without success and coordinate local agents | [Typed resolutions](REJECTED-AUTHORING.md#typed-non-success-resolutions-3601), [claims and leases](CLAIMS.md), [Group 36 acceptance review](RESOLUTIONS-CLAIMS-ACCEPTANCE.md) |
+| Block every member of a container until a prerequisite is met | [Container start barriers](ENTITY-PREREQUISITES.md#container-start-barriers-3701), [Group 37 acceptance review](START-BARRIERS-ACCEPTANCE.md) |
 | Follow work through planned, unplanned and rejected states | [Lifecycle guide](PLANNING-LIFECYCLE.md), [qualification](PLANNING-LIFECYCLE-QUALIFICATION.md) |
 | Postponement, progress observations, and shared edits | [Waiting](WAITING.md), [notes](NOTES.md), [batches](BATCHES.md) |
 | Adopt the supplied historical tracker format | [Existing projects](EXISTING-PROJECTS.md) |
