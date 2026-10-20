@@ -38,6 +38,14 @@ executable coverage; [DONE.md](../DONE.md) retains the actual recorded evidence.
 | Honest platform acceptance | Developer platform runner; manual CI matrix | [07.01.1](../TASKS.md#todo-07-01-1), [07.01](../TASKS.md#todo-07-01) | [Runner](../tests/test_release_tools.py); [actual rows and unexecuted combinations](PLATFORMS.md#current-campaign-evidence-0701) |
 
 The syntax slashes in this table separate choices, not combined flag spellings.
+
+Group 36 adds [typed non-success resolutions](REJECTED-AUTHORING.md#typed-non-success-resolutions-3601)
+and [cooperative claims/leases](CLAIMS.md). Their CLI/Python, history, atomic
+publication and compatibility regression ownership is mapped in the
+[acceptance review](RESOLUTIONS-CLAIMS-ACCEPTANCE.md). It reuses actual connected
+source/launcher/wheel evidence and preserves the distinction between reviewing
+acceptance and recording native gate completion.
+
 `status` describes what exists. `plan` recommends pending work. `edit` changes
 fields; it does not complete, remove, restore, or rename identities. Use the canonical verbs, with no command aliases; see the
 [command contract](CLI-CONTRACT.md).

@@ -101,6 +101,10 @@ refusals, evidence, amendments/retries/revisions, legacy records, register pagin
 snapshot warnings and creation/transition/amendment recovery boundaries. These
 focused checks do not establish full-suite, platform or release acceptance.
 
+The [Group 36 acceptance review](RESOLUTIONS-CLAIMS-ACCEPTANCE.md) records current
+typed-resolution and claim integration evidence, legacy compatibility and public
+examples. Native gate completion remains separate from that review.
+
 ## Reject an existing planned or unplanned feature
 
 For a live task with no affected delivery obligations:

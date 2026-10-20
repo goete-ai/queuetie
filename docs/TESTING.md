@@ -1,5 +1,19 @@
 # Testing and verification
 
+## Typed resolution and task claim gate review (G36.1)
+
+The [Group 36 acceptance review](RESOLUTIONS-CLAIMS-ACCEPTANCE.md) maps both native
+definitions and completed cycles to current resolution, claim, legacy and combined
+workflow evidence. Bind relevant inputs and original receipts before reusing
+36.02's integrated resolution/claim tests and connected source, fresh/reused
+launcher and installed-wheel scenarios; the failed initial launcher aggregate
+retains its status alongside the later successful repair. Run only missing checks.
+The gate's additional ten-row pre-feature next/plan differential and literal public
+examples address compatibility and documentation. Prose-only acceptance commentary
+uses structural UTF-8/links/anchors, evidence/preservation and strict native checks;
+it requires no new behavioral test or build. Inherited native guidance remains
+advisory. These results establish no full-suite/platform or release acceptance.
+
 ## Cooperative claims qualification (36.02)
 
 `test_claims.py` exercises command/CLI/supported Python parity, joint units,

@@ -180,3 +180,7 @@ off-plan cases. `claims_scenario.py` connects real CLI/API/race/SIGKILL workflow
 and an offline sdist-built wheel with manifest/origin checks. Install
 requirements-dev.txt for that explicitly required build. Focused qualification
 does not establish full-suite, platform-matrix or release acceptance.
+
+The [Group 36 acceptance review](RESOLUTIONS-CLAIMS-ACCEPTANCE.md) maps claim and
+typed-resolution requirements to current member evidence, public examples and
+the additional pre-feature compatibility audit. Native gate completion is explicit.

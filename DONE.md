@@ -5497,3 +5497,27 @@ Exact checks and results:
 Detailed evidence, exact receipts, hashes and resolved development failures: verification/task-36.02/README.md, focused-1.log, installation-report.json, launcher-2.log, acceptance-results.json and input manifests. No acceptance failures or external blockers remain. Full-suite/full-baseline, provider/platform/minimum-Python matrices and release qualification were omitted under docs/TESTING.md; broader historical failures/audits remain recorded separately in docs/TESTING-PLAN.md. Focused results do not establish full-suite or release acceptance.
 <!-- /task-completion: 36.02 cycle=cff9e0dac5ad4a8abd5e0c8a16827385 726f43258164a7d4296df3c62f3bc49bae25d91de7310131e6de84c5e1cd5465 -->
 
+<a id="todo-g36-1"></a>
+## G36.1 — Accept typed resolutions and multi-agent task claims
+
+### Completion recorded 2026-10-20T03:41:11+00:00
+
+Canonical task: [G36.1](TASKS.md#todo-g36-1). Recorded at HEAD `0b3753367f2d3015827407632ec289a92a469455`.
+
+<!-- task-completion: G36.1 cycle=0db0d01a0084488d8423b62f01a164d6 cc301e9ba4e6a47fa3fb710b29d5bd9cb40c7512d154a6ccc27fc77901c68442 -->
+Accepted Group 36's verified scope: optional typed non-success rejection resolutions (36.01) and cooperative task claims with leases (36.02). Both members are natively complete with intact recorded cycles. Added docs/RESOLUTIONS-CLAIMS-ACCEPTANCE.md, mapping native requirements, public examples, regression ownership, scheduling/history/evidence preservation and limitations; updated navigation, product-plan status, testing guidance and changelog. This is prose-only acceptance work, with no runtime/version change.
+
+Reused current member evidence after verifying 763 executable/test/fixture/script/configuration/dependency inputs and original receipt hashes. The integrated 36.02 scope contains 368 passing focused cases, including all 16 final resolution cases, plus three passing installation cases (371 distinct cases). Source, installed wheel and fresh/reused launcher scenarios each retain 40 actual CLI receipts, real contention with one winner and a typed zero-write loser, killed-claimant expiry/reclaim, joint work, lifecycle retention and final strict checks. The original failed launcher aggregate remains recorded separately from its successful affected-method repair; no failed result was relabelled.
+
+Exact gate checks and results (macOS arm64, Python 3.14.5):
+
+- `python3 -B verification/task-G36.1/review.py > verification/task-G36.1/review-2.log 2>&1`: exit 0. Verified native definitions/completion cycles/messages, input/provenance bindings and all 160 connected launch receipts. Ten complete next/plan rows match pre-feature commit ce9a0b76286fc855f996d3012bb2f6a67ff7c852, where neither new feature is used. Both published Python examples and five typed-resolution CLI examples executed successfully in disposable projects without adding DONE evidence. The first local audit helper attempt failed only on canonical versus /var temporary-path comparison; canonicalizing its temporary root fixed that assertion, and the passing audit supersedes it.
+- `python3 -B verification/task-G36.1/structural.py`: exit 0. Eight UTF-8 documents, 375 local links/anchors, complete scope classification, current evidence/input hashes, four explicit combined failed-attempt-resolution/claim-termination receipt checks and unchanged root TASKS/DONE passed.
+- `./queuetie check --generated --strict-evidence > verification/task-G36.1/native-check.json`: exit 0 before gate completion; 196 tasks/work units, 32 sequences, 201 managed journal records, no warnings. A strict native check follows this completion command.
+- `git diff --check`: exit 0.
+
+No new permanent behavioral test or build is needed for documentary changes; the small additional differential/example audits close the specific gate review questions and unchanged member qualifications satisfy explicit acceptance. No unresolved acceptance failure or external blocker remains. Full-suite/full-baseline, provider/platform/minimum-Python matrices and final release-artifact qualification were omitted under docs/TESTING.md. Historical broader failures/audits in docs/TESTING-PLAN.md remain separate; these focused results do not establish broader acceptance.
+
+Detailed evidence: verification/task-G36.1/README.md, review-results.json, structural-results.json, original input/report bindings and member DONE messages. Member cycles remain a37caf110bf747bd822bd6b50a70a883 (36.01) and cff9e0dac5ad4a8abd5e0c8a16827385 (36.02). This explicit gate record accepts no other gate, container start barrier, release scope or unplanned Group 32 interface.
+<!-- /task-completion: G36.1 cycle=0db0d01a0084488d8423b62f01a164d6 cc301e9ba4e6a47fa3fb710b29d5bd9cb40c7512d154a6ccc27fc77901c68442 -->
+

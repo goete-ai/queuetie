@@ -1,5 +1,18 @@
 # Changelog
 
+## Gate G36.1 — Typed resolution and task claim acceptance review
+
+* Map both completed native members, public examples, regression ownership and
+  retained evidence to the Group 36 criteria, with explicit limits and native
+  gate completion left to the later hook.
+* Reuse current integrated and source/launcher/wheel results with input/receipt
+  bindings. Check ten complete next/plan results against the commit before both
+  features and execute the published resolution/claim examples in disposable
+  projects, preserving task definitions, rejection history and completion evidence.
+* Add acceptance/navigation/testing guidance without runtime or version changes.
+  No full-suite, platform or final release acceptance is asserted; historical
+  broader failures and audits remain separately recorded.
+
 ## Task 36.02 — Cooperative claims and expiring leases
 
 * Add atomic `claim`, `renew`, `release` and `takeover` commands and Python

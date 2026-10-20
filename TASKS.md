@@ -3541,7 +3541,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-g36-1"></a>
 
-- [ ] **G36.1 — Accept typed resolutions and multi-agent task claims**
+- [x] **G36.1 — Accept typed resolutions and multi-agent task claims**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "labels": ["lifecycle", "multi-agent"]} -->
 

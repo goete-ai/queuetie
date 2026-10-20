@@ -43,8 +43,8 @@ source/installed qualification, legacy compatibility and the Group 28 boundary.
 | 06: browser portal | Unplanned; a future optional client of the shared API. | [32.02](../TASKS.md#todo-32-02), alias `web-portal` |
 | 07: terminal UI | Unplanned; a future optional client of the shared API. | [32.03](../TASKS.md#todo-32-03), alias `terminal-ui` |
 | 08: releases (repeat of 05) | Already delivered by Group 31; no new item. | [Group 31](../TASKS.md#todo-31-01) |
-| 09: close items without success (won't fix, etc.) | Planned 2026-10-19 as an optional typed resolution on rejection decisions, with validated duplicate/superseded links. `done` stays success-only. | [36.01](../TASKS.md#todo-36-01), alias `typed-resolutions` |
-| 10: claimed/in-progress states for multi-agent work | Planned 2026-10-19 as a separate claim axis with named claimants, expiring leases, atomic claiming and retained history. | [36.02](../TASKS.md#todo-36-02), alias `task-claims` |
+| 09: close items without success (won't fix, etc.) | Implemented optional typed resolutions with validated duplicate/superseded links; `done` stays success-only. See the [Group 36 review](RESOLUTIONS-CLAIMS-ACCEPTANCE.md); gate completion is separate. | [36.01](../TASKS.md#todo-36-01), alias `typed-resolutions` |
+| 10: claimed/in-progress states for multi-agent work | Implemented a separate claim axis with named claimants, expiring leases, atomic claiming and retained history. See the [Group 36 review](RESOLUTIONS-CLAIMS-ACCEPTANCE.md). | [36.02](../TASKS.md#todo-36-02), alias `task-claims` |
 | Follow-up: container start barriers | Planned 2026-10-19: an explicit `start` boundary inherited by every current and future container member. | [37.01](../TASKS.md#todo-37-01), alias `start-barriers` |
 
 There are 18 implementation items and four acceptance gates in four planned
