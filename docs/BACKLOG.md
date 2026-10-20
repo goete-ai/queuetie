@@ -44,6 +44,90 @@ Inspect the next sequence member only after prerequisites are satisfied. Use
 and `edit --sequence NAME --items ...` to change sequence order deliberately.
 Do not hand-edit TODO or erase completion messages.
 
+## Decide and repair; don't block
+
+A task is blocked only when its next step needs something no agent can provide:
+hardware or a platform that isn't available (for example the real macOS and
+minimum-Python rows of 07.01), credentials, paid or live services, or explicit
+human approval for an outward-facing or irreversible action such as publishing
+or pushing. Everything else is work to do:
+
+- **Failing tests are work, not blockers.** If acceptance needs a passing suite,
+  diagnose and repair the failures, including pre-existing ones, as described in
+  [handling issues you encounter](#handling-issues-you-encounter). When the
+  current task depends on a repair you record as a new item, complete that item
+  first. Never weaken assertions or hide failures to get a pass.
+- **Tests that need unavailable software may stay unpassing.** When a test
+  genuinely requires software, a vendor client or a service that isn't installed
+  or reachable, leave it failing or skipped, record the reason with the evidence,
+  and don't count it against the task. First confirm the dependency is real: the
+  bundled providers interpret specifications offline and need no vendor SDK, so
+  their failures are usually ordinary defects to fix.
+- **Make reasonable decisions and record them.** Choose release version numbers
+  following the existing scheme: a minor bump (`0.20.1` → `0.21.0`) for a feature
+  release and a patch bump for fixes only. The same applies to names, defaults and
+  other choices with a sensible conventional answer. State each decision and its
+  reason in the change and the completion notes so it can be reviewed later.
+- **Ask only when the answer changes the work** and no reasonable default exists.
+  Otherwise proceed and report what you chose.
+
+When something is genuinely external, report exactly what is missing and what has
+already been verified; don't defer, select or close tasks to hide it.
+
+## Handling issues you encounter
+
+Work regularly turns up problems outside the current task: a failing or flaky
+test, a defect in a script, stale documentation, a confusing error. Don't ignore
+them, and don't let them quietly grow the current change. Choose one of two paths.
+
+### Fix it in place when it's quick
+
+Fix the issue as part of the current work when all of these hold:
+
+- the cause is understood and the fix is small and local (roughly minutes, a few
+  lines, or a mechanical repeat of one pattern);
+- it can be verified with the smallest relevant check, per
+  [TESTING.md](TESTING.md#choose-the-verification-scope);
+- it doesn't need a design decision or change a public contract in a way that
+  deserves its own review.
+
+Mention the fix in the completion notes and changelog entry, so the current
+task's evidence shows what else changed and why. Examples from Group 35: a
+fixture comparing a canonical path with a `/var` spelling, or a checker reading a
+macOS-injected environment variable as unexpected.
+
+### Otherwise investigate briefly, record it and add an item
+
+When the fix is larger, uncertain, unrelated, or needs a decision:
+
+1. **Investigate briefly while the context is fresh.** Spend a short, bounded
+   effort finding the scope and likely cause: reproduce it with the affected test
+   or module, check whether it also happens on unchanged HEAD, and note how often
+   it happens if it's intermittent. Stop once you can describe it well enough
+   for someone else to pick it up; don't turn the investigation into the fix.
+2. **Record the evidence** in the new item's description: exact symptoms and
+   error text, the failing tests or commands, environment (OS, Python, `TMPDIR`
+   and similar), whether HEAD is affected, the suspected cause and what you ruled
+   out. Use the usual Outcome / Observed failure / Implementation scope /
+   Acceptance / Verification / Boundaries structure, as in Group 35.
+3. **Add a planned item** with `./queuetie add`, setting:
+   - `--priority` relative to existing work (lower is more urgent; the default
+     is 100). Rank it above the current task's successors when it blocks them,
+     near related work when it doesn't, and low (for example 150 or more) for
+     cosmetic issues;
+   - `--requires`/`--after` for real ordering, and `--labels` (such as `bug`,
+     `testing` or the area) so the item can be found;
+   - `--disposition unplanned` instead when it is an idea or suggestion that
+     needs a planning decision rather than a defect to fix.
+4. **Connect it to the current task.** If the current task cannot meet its
+   acceptance without the repair, complete the new item first and then resume.
+   Otherwise finish the current task and name the new item in its completion
+   notes. Either way, keep the failure visible in reports; don't skip, weaken or
+   delete the affected tests.
+
+Batch closely related issues into one item when they share a cause; split them
+when they would be fixed or verified independently.
+
 ## Codette
 
 [codette.toml](../codette.toml) configures this checkout's development runner.
