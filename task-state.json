@@ -947,6 +947,11 @@
       "task": "G40.1",
       "reason": "",
       "at_commit": "aeb7b1a3cc3555ba991b2ab7413402e38ee1ddff"
+    },
+    {
+      "task": "41.01",
+      "reason": "",
+      "at_commit": "c309b26864d7228028eaf4a0a37fb56504599565"
     }
   ],
   "removed": {},
@@ -2568,6 +2573,14 @@
         "digest": "e510cf8cccda6656c0f8ad383c53ecac6f9b30640ce0fc4c73b26a5ba5da32a7",
         "recorded_at": "2026-10-20T20:07:24+00:00",
         "head": "aeb7b1a3cc3555ba991b2ab7413402e38ee1ddff"
+      }
+    ],
+    "41.01": [
+      {
+        "cycle": "da3a9ec2f500438198595853ebcd5dec",
+        "digest": "d96f114cd8bffe502606907b3a17d29122d22e6c8f936f037609ad90a9661a81",
+        "recorded_at": "2026-10-20T20:29:31+00:00",
+        "head": "c309b26864d7228028eaf4a0a37fb56504599565"
       }
     ]
   },

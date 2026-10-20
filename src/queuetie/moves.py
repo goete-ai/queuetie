@@ -47,11 +47,15 @@ def add_arguments(parser, *, once) -> None:
     parser.add_argument('--request-id', action=once, metavar='KEY', help='project-wide exact retry key; never reuse for another intent')
     parser.add_argument('--expected-revision', action=once, metavar='SHA256', help='opaque affected-input token returned by --dry-run')
     parser.add_argument('--dry-run', action='store_true', help='review the complete proposal without writes, recovery or identity reservation')
+    parser.add_argument('--summary', action='store_true',
+                        help='with --dry-run on a milestone reorganization (--request-file with delivery), print only the '
+                             'compact impact summary; JSON always includes it')
 
 
 def request_from_arguments(args) -> dict[str, Any] | None:
     """Reject ambiguous/mixed CLI modes before root discovery or input reads."""
     revision = args.expected_revision
+    require(not args.summary or args.dry_run, '--summary requires --dry-run', code='invalid_arguments')
     require(revision is None or re.fullmatch(r'[0-9a-f]{64}', revision) is not None,
             '--expected-revision must be a captured 64-character lowercase SHA-256 token', code='invalid_arguments')
     if args.request_file is not None:

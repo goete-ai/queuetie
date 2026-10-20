@@ -64,6 +64,39 @@ cancelled holds, active selection, affected completed claims, and exact catalogu
 changes. An incomplete obligation decision still exposes the proposed catalogue;
 it does not allocate hypothetical native child events.
 
+## Impact summary
+
+Every reorganization preview (a request with `delivery`) also carries a compact
+`summary` (41.01), so a large migration can be reviewed at a glance. It restates
+the full preview; it adds no validation and changes nothing about what a
+preview permits or refuses:
+
+| Field | Content | Agrees with |
+| --- | --- | --- |
+| `ownership_changes` | Each task whose milestone ownership changes, before and after | `delivery.ownership` |
+| `gate_obligations` | For each gate, prerequisites its acceptance scope gains and loses | `delivery.acceptance_closure` |
+| `newly_blocked`, `newly_unblocked` | Pending planned work whose blockers appear or disappear in the proposed generation | Both generations' prerequisites |
+| `reopened` | Work the required corrections reopen | `required_actions.reopen` |
+| `active_task` | The selected task, whether it stays selected or must be cleared, whether it is blocked before and after, and its new blockers | `current_selection` |
+| `forecast` | The next 25 recommended tasks before and after, with entering, leaving and moved tasks | `plan` on the current and proposed generations |
+| `can_apply` | Whether the request can be applied as written | `can_apply` |
+
+The "after" forecast comes from the proposed generation; nothing is published.
+If a forecast cannot be computed (for example, required ownership is violated by
+an invalid proposal), its side is `null` with the reason in `unavailable`.
+
+Print just the summary while reviewing:
+
+```sh
+queuetie move --request-file proposal.json --dry-run --summary
+```
+
+`--summary` requires `--dry-run`. JSON previews (`--json`) and the Python API
+(`reorganize_milestones(..., dry_run=True)` or
+`Project.command("move_tasks", dict(request=...), dry_run=True)`) always include
+`summary`. Applying with the preview's `revision` is unchanged, and the summary is
+never stored in the transfer event or receipt.
+
 The same complete JSON-shaped request works through Python:
 
 ```python

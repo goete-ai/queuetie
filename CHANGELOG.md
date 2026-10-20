@@ -1,5 +1,17 @@
 # Changelog
 
+## Task 41.01 — Migration impact summaries
+
+* Milestone reorganization previews now include a compact `summary`: ownership
+  changes, gate obligations gained and lost, newly blocked and unblocked work,
+  reopened work, impact on the active task, and the before and after next-25
+  forecast. It restates the full preview, which stays authoritative, and adds
+  no validation. `queuetie move --request-file FILE --dry-run --summary` prints
+  just the summary; JSON and the Python API always include it. See
+  [impact summary](docs/MILESTONE-REORGANIZATION.md#impact-summary).
+* Fixed `docs/examples/python_bulk.py`, which still read per-member report
+  blocker rows that 39.01 moved to the explicit `frontier` level.
+
 ## Gate G40.1 — Roadmap views accepted
 
 * [Acceptance review](docs/ROADMAP-ACCEPTANCE.md) of 40.01-40.03 against

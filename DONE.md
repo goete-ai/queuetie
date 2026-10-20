@@ -5806,3 +5806,35 @@ Limits:
 - No roadmap was generated from Plymux's real catalogue.
 <!-- /task-completion: G40.1 cycle=9d68f43a5333436990c159eca487e293 e510cf8cccda6656c0f8ad383c53ecac6f9b30640ce0fc4c73b26a5ba5da32a7 -->
 
+<a id="todo-41-01"></a>
+## 41.01 — Summarize migration impact in reorganization previews
+
+### Completion recorded 2026-10-20T20:29:31+00:00
+
+Canonical task: [41.01](TASKS.md#todo-41-01). Recorded at HEAD `c309b26864d7228028eaf4a0a37fb56504599565`.
+
+<!-- task-completion: 41.01 cycle=da3a9ec2f500438198595853ebcd5dec d96f114cd8bffe502606907b3a17d29122d22e6c8f936f037609ad90a9661a81 -->
+Compact migration-impact summaries in milestone reorganization previews.
+
+Changes:
+- milestone_reorganization.impact_summary: every reorganization preview (request with `delivery`) carries `summary`:
+  - ownership changes; gate obligations gained and lost; newly blocked and unblocked work; reopened work;
+  - the active task (kept or cleared, blocked before and after, new blockers);
+  - the before and after next-25 forecast with entering, leaving and moved tasks;
+  - `can_apply`.
+- Each field restates an existing preview field (delivery.ownership, delivery.acceptance_closure, current_selection, required_actions, can_apply), so the summary agrees with the full preview. It is computed last so `can_apply` is final, and it adds no validation.
+- The after forecast comes from the proposed, unpublished generation; an uncomputable side reports its reason. The summary is never stored in the transfer event or receipt.
+- `move --request-file FILE --dry-run --summary` prints a plain summary (`--summary` requires `--dry-run`). JSON and the Python API (reorganize_milestones, Project.command('move_tasks', ...)) always include it.
+- Docs: an "Impact summary" section in MILESTONE-REORGANIZATION.md; CHANGELOG; tests/scopes.json.
+- Fixed in place: docs/examples/python_bulk.py still read per-member report blocker rows that 39.01 moved to the `frontier` level, failing test_python_bulk_workflow. It now requests `frontier`, like the label example. A sweep found no other affected readers.
+
+Checks:
+- tests/test_reorganization_summary.py (routine, 6 tests): agreement with the preview; read-only preview; apply with the reviewed revision unchanged and no summary stored; API parity; gate conversion; a sequence move that newly unblocks 01.02 and blocks 02.01; active-task clear; CLI rendering and validation; a 600-task, 20-milestone size check (summary under 20 KB and at most a tenth of the preview). OK.
+- Regression run, 49 modules and 852 tests (milestone reorganization, bulk, Python API, sequence move and transfer, milestone workflow, sequence size, label workflow, start barriers, delivery, CLI contract, commands, completion, polish, product, docs, scopes): 846 passed, 6 failed:
+  - five offline-wheel installation tests failed only because the system Python lacks setuptools; rerun with .venv/bin/python, all 5 OK;
+  - test_python_bulk_workflow failed on the 39.01 example regression; after the fix, it and test_python_bulk_installation pass.
+- ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run: the full suite, per the focused-change policy.
+<!-- /task-completion: 41.01 cycle=da3a9ec2f500438198595853ebcd5dec d96f114cd8bffe502606907b3a17d29122d22e6c8f936f037609ad90a9661a81 -->
+

@@ -362,3 +362,100 @@ def reorganize_milestones(root, request=None, *, request_file=None, expected_rev
     from .moves import move_tasks
     return move_tasks(root, request, request_file=request_file, expected_revision=expected_revision,
                       dry_run=dry_run, _require_delivery=True)
+
+
+FORECAST_LENGTH = 25
+
+
+def _forecast_ids(tracker, length):
+    """The next `length` recommended task IDs, or the reason none can be computed."""
+    from .errors import TaskError
+    try:
+        units = tracker.plan(length)['forecast']
+    except TaskError as error:
+        return None, str(error)
+    return [ident for unit in units for ident in unit['tasks']][:length], None
+
+
+def impact_summary(before, after, proposal, *, length=FORECAST_LENGTH):
+    """41.01: a compact digest of a reorganization preview; no new validation.
+
+    Ownership and gate obligations restate the preview's own `delivery`
+    fields, and the active-task entry restates `current_selection`, so the
+    summary always agrees with the full preview. Blocking and forecasts compare
+    the current tracker with the proposed, unpublished one.
+    """
+    review_row = proposal['delivery']
+    ownership = [dict(task=ident, before=row['before'], after=row['after'])
+                 for ident, row in sorted(review_row['ownership'].items())]
+    obligations = []
+    for gate, row in sorted(review_row['acceptance_closure'].items()):
+        added = sorted(set(row['after']) - set(row['before']))
+        removed = sorted(set(row['before']) - set(row['after']))
+        if added or removed:
+            obligations.append(dict(gate=gate, added=added, removed=removed))
+    pending = [i for i, task in after.tasks.items() if not task.done and after.planned(i)
+               and i in before.tasks and before.planned(i) and not before.tasks[i].done]
+    blocked_before = {i for i in pending if before.blockers(before.tasks[i].key)}
+    blocked_after = {i for i in pending if after.blockers(after.tasks[i].key)}
+    selection = proposal['current_selection']
+    current = selection['before']['task'] if selection['before'] else None
+    forecast_before, before_reason = _forecast_ids(before, length)
+    forecast_after, after_reason = _forecast_ids(after, length)
+    forecast = dict(length=length, before=forecast_before, after=forecast_after,
+                    unavailable=dict(before=before_reason, after=after_reason))
+    if forecast_before is not None and forecast_after is not None:
+        old, new = {t: n for n, t in enumerate(forecast_before)}, {t: n for n, t in enumerate(forecast_after)}
+        forecast.update(added=[t for t in forecast_after if t not in old],
+                        removed=[t for t in forecast_before if t not in new],
+                        moved=[dict(task=t, before=old[t] + 1, after=new[t] + 1)
+                               for t in forecast_after if t in old and old[t] != new[t]])
+    return dict(
+        ownership_changes=ownership, gate_obligations=obligations,
+        newly_blocked=[i for i in pending if i in blocked_after and i not in blocked_before],
+        newly_unblocked=[i for i in pending if i in blocked_before and i not in blocked_after],
+        reopened=list(proposal['required_actions']['reopen']),
+        active_task=dict(task=current, kept=selection['after'] is not None, clear_required=selection['requires_clear'],
+                         blocked_before=bool(selection['before_blockers']),
+                         blocked_after=bool(selection['after_blockers']),
+                         new_blockers=[row['task'] for row in selection['new_blockers']]),
+        forecast=forecast, can_apply=proposal['can_apply'],
+        notice='Summary of this preview; the full preview remains authoritative and nothing has been published.')
+
+
+def summary_lines(summary):
+    """Plain-text rendering of an impact summary for terminals."""
+    lines = ['Reorganization impact summary (preview; nothing published):', '']
+    lines.append(f'Ownership changes: {len(summary["ownership_changes"])}')
+    for row in summary['ownership_changes']:
+        lines.append(f'  {row["task"]}: {", ".join(row["before"]) or "unowned"} -> {", ".join(row["after"]) or "unowned"}')
+    lines.append(f'Gate obligation changes: {len(summary["gate_obligations"])}')
+    for row in summary['gate_obligations']:
+        parts = ([('+' + ', +'.join(row['added']))] if row['added'] else []) + \
+                ([('-' + ', -'.join(row['removed']))] if row['removed'] else [])
+        lines.append(f'  {row["gate"]}: {"; ".join(parts)}')
+    lines.append('Newly blocked: ' + (', '.join(summary['newly_blocked']) or 'none'))
+    lines.append('Newly unblocked: ' + (', '.join(summary['newly_unblocked']) or 'none'))
+    if summary['reopened']:
+        lines.append('Reopened by required corrections: ' + ', '.join(summary['reopened']))
+    active = summary['active_task']
+    if active['task'] is None:
+        lines.append('Active task: none')
+    else:
+        state = 'cleared (required)' if active['clear_required'] else 'kept'
+        blocked = 'blocked' if active['blocked_after'] else 'not blocked'
+        lines.append(f'Active task: {active["task"]} — {state}; {blocked} after'
+                     + (f'; new blockers: {", ".join(active["new_blockers"])}' if active['new_blockers'] else ''))
+    forecast = summary['forecast']
+    lines.append(f'Next {forecast["length"]} forecast:')
+    for side in ('before', 'after'):
+        if forecast[side] is None:
+            lines.append(f'  {side}: unavailable ({forecast["unavailable"][side]})')
+        else:
+            lines.append(f'  {side}: ' + (' '.join(forecast[side]) or 'no planned work'))
+    if 'added' in forecast:
+        lines.append('  entering: ' + (', '.join(forecast['added']) or 'none'))
+        lines.append('  leaving: ' + (', '.join(forecast['removed']) or 'none'))
+        lines.append('  moved: ' + (', '.join(f'{m["task"]} {m["before"]}->{m["after"]}' for m in forecast['moved']) or 'none'))
+    lines += ['', 'Can apply: ' + ('yes' if summary['can_apply'] else 'no; see the full preview for required decisions')]
+    return lines

@@ -3880,7 +3880,7 @@ The displayed groups stay around 15 KB; essentially all bytes are in `blockers`.
 
 <a id="todo-41-01"></a>
 
-- [ ] **41.01 — Summarize migration impact in reorganization previews**
+- [x] **41.01 — Summarize migration impact in reorganization previews**
 
 <!-- task: {"requires": [], "after": [], "priority": 70, "unit": null, "labels": ["milestones", "plymux-adoption"]} -->
 

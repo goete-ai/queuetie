@@ -1306,6 +1306,12 @@ def _run(argv=None, *, parser=None):
         elif command == 'disposition':
             from .commitments import human_disposition
             print(human_disposition(result), end='')
+        elif command == 'move' and getattr(args, 'summary', False):
+            from .milestone_reorganization import summary_lines
+            if 'summary' not in result:
+                print('No impact summary: this preview is not a milestone reorganization (no delivery section).')
+            else:
+                print('\n'.join(summary_lines(result['summary'])))
         elif command == 'move':
             from .sequence_transfer_presentation import human_transfer
             print(human_transfer(result), end='')

@@ -336,6 +336,10 @@ def _propose(tracker, request, *, legacy_recovery=False, _size_kind='authoring')
     assessment = review(tracker, updated, kind=_size_kind, reopened=required['reopen'])
     result['can_apply'] = result['can_apply'] and assessment['can_apply']
     annotate(updated, result)
+    if delivery_review is not None:
+        # 41.01: computed last so it reports the final can_apply.
+        from .milestone_reorganization import impact_summary
+        result['summary'] = impact_summary(tracker, updated, result)
     return result
 
 

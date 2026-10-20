@@ -62,7 +62,9 @@ def execute(project):
     captured = project.capture()
     retained = {i:captured.status(i).data for i in
                 ('09.01','01.01','01.02','02.01','G41.1','G42.1','G43.1','G44.1')}
-    filtered = captured.release_status('v1', labels=['visible'], limit=1).data
+    # Per-member rows with paths are the explicit frontier level (39.01); the
+    # default summary lists each outside blocker once.
+    filtered = captured.release_status('v1', labels=['visible'], limit=1, blocker_detail='frontier').data
     assert filtered['coverage']['missing_gates']==['G43.1']
     blocker = next(row for row in filtered['blockers'] if row['member']=='01.02' and row['task']=='09.01')
     assert blocker['outside_filter'] and blocker['outside_scope']
