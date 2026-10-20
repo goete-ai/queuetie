@@ -1,5 +1,25 @@
 # Testing and verification
 
+## Container start barrier checks (37.01)
+
+`test_start_barriers.py` exercises each container kind through the shared
+callables: stored-once declarations, member/gate edges and provenance, and container
+`add`/`edit` fields. It covers later members through add placement, container
+edit, move, bulk and milestone reorganization; member removal; and sequence
+first-item completion, reordering and removal. It also covers simultaneous
+unblocking, overlapping containers, joint units, self-reference/cycle/misuse
+refusals, stale revisions and 31.07 recorded-acceptance meaning.
+`test_start_barriers_cli.py` checks CLI/callable parity, flag validation, shell
+completion, `next`/`Project` facade provenance for a barrier-blocked selection,
+filtered delivery reports with outside-filter barriers,
+interrupted publication with `sync` repair, and a no-barrier differential.
+That differential compares fifteen CLI views (including dry-run previews)
+byte for byte against pre-feature commit `671ed56` extracted with `git archive`.
+Existing entity-prerequisite, milestone, release, sequence, transfer, bulk,
+preview, delivery-report, completion, API and shell-completion modules own
+affected regressions. These focused checks establish no full-suite, installed
+package, platform or release acceptance.
+
 ## Typed resolution and task claim gate review (G36.1)
 
 The [Group 36 acceptance review](RESOLUTIONS-CLAIMS-ACCEPTANCE.md) maps both native

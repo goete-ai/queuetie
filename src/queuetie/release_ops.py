@@ -14,7 +14,7 @@ from .tracker import Tracker
 
 def change_release(root, operation, ident, *, title=None, description=None, description_file=None,
                    commitments=None, commitments_file=None, gate=None, convert_gate=False,
-                   requires=None, after=None, dry_run=False, expected_revision=None):
+                   requires=None, after=None, dry_run=False, expected_revision=None, start_requires=None, start_after=None):
     """One explicit declaration; no inferred edges, completion or reconciliation."""
     require(operation in ('add', 'edit') and isinstance(ident, str) and re.fullmatch(SEQUENCE_ID, ident),
             'release operation needs add/edit and a lowercase kebab-case ID', code='invalid_arguments')
@@ -22,7 +22,7 @@ def change_release(root, operation, ident, *, title=None, description=None, desc
     require(commitments is None or commitments_file is None, 'choose one commitments source', code='invalid_arguments')
     require(description is None or description_file is None, 'choose one description source', code='invalid_arguments')
     require(operation != 'edit' or any(v is not None for v in (title, description, description_file, commitments,
-            commitments_file, gate, requires, after)), 'edit release requires a change', code='invalid_arguments')
+            commitments_file, gate, requires, after, start_requires, start_after)), 'edit release requires a change', code='invalid_arguments')
     from .text_input import acquire_text
     from .storage import decode_json
     source = acquire_text(root, description_file, 'description') if description_file is not None else None
@@ -48,12 +48,16 @@ def change_release(root, operation, ident, *, title=None, description=None, desc
         require(convert_gate == converting and (old is not None or converting),
                 'new release needs an unassociated gate and explicit --convert-gate', code='conflict')
         require(not converting or not tracker.tasks[gate].done, 'reopen a completed legacy gate before release conversion', code='conflict')
-        for name, values in (('requires', requires), ('after', after)):
+        for name, values in (('requires', requires), ('after', after), ('start_requires', start_requires), ('start_after', start_after)):
             require(values is None or isinstance(values, (list, tuple)) and all(isinstance(i, str) for i in values),
                     name + ' must be a list of references', code='invalid_arguments')
         request = dict(operation=operation, release=ident, title=title, description=description,
                        commitments=rows, gate=gate, convert_gate=convert_gate, requires=requires, after=after)
+        if start_requires is not None or start_after is not None:
+            request.update(start_requires=start_requires, start_after=start_after)
         revision = _revision(tracker, request)
+        from .barriers import assign
+        start = assign(tracker, old.start_barrier if old else {}, start_requires, start_after)
         require(expected_revision is None or expected_revision == revision, 'release proposal changed; preview again',
                 code='conflict', details={'reason':'stale_revision'})
         text = tracker.catalogue_text
@@ -62,11 +66,12 @@ def change_release(root, operation, ident, *, title=None, description=None, desc
         if old is None:
             ending = (len(text) - len(text.rstrip('\r\n'))) // len(newline)
             text = text + newline * max(0, 2 - ending) + (
-                f'## Release {ident} — {title}\n\n<!-- release: {metadata(rows, gate)} -->\n\n' +
+                f'## Release {ident} — {title}\n\n<!-- release: {metadata(rows, gate, start)} -->\n\n' +
                 description.replace('\r\n', '\n').replace('\r', '\n').strip('\n') + '\n\n').replace('\n', newline)
         else:
             if title != old.title: edits.append((old.title_start, old.title_end, title))
-            if rows != list(old.commitments): edits.append((old.metadata_start, old.metadata_end, metadata(rows, gate)))
+            if rows != list(old.commitments) or start != old.start_barrier:
+                edits.append((old.metadata_start, old.metadata_end, metadata(rows, gate, start)))
             if description != old.description:
                 value = description.replace('\r\n', '\n').replace('\r', '\n').strip('\n').replace('\n', newline)
                 edits.append((old.description_start, old.end, newline * 2 + value + newline * 2))

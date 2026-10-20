@@ -56,6 +56,10 @@ def dependency_status(tracker, ident):
     typed = bindings(tracker).get(ident, [])
     if typed:
         report['references'] = [dict(inspect(tracker, row['reference']), relation=row['relation']) for row in typed]
+    from .barriers import inherited
+    barriers = inherited(tracker).get(ident)
+    if barriers:
+        report['start_barriers'] = barriers
     done_after = tracker.done | {ident}
     report['sequence_detail'] = _sequence_detail(tracker, ident, done_after)
     report['prerequisites'] = [dict(edge, complete=edge['prerequisite'] in tracker.done,

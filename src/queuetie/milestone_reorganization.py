@@ -127,7 +127,7 @@ def stage(tracker, tasks, delivery):
         else:
             if title != old.title: edit(old.title_start, old.title_end, title)
             if set(items) != set(old.items) or gate != old.gate:
-                edit(old.metadata_start, old.metadata_end, metadata(items, gate))
+                edit(old.metadata_start, old.metadata_end, metadata(items, gate, old.start_barrier))
             if description != old.description:
                 value = description.replace('\r\n', '\n').replace('\r', '\n').strip('\n').replace('\n', newline)
                 edit(old.description_start, old.end, newline * 2 + value + newline * 2)

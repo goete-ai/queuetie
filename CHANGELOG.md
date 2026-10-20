@@ -1,5 +1,25 @@
 # Changelog
 
+## Task 37.01 — Container start barriers
+
+* Add an explicit dependent-only `start` boundary for sequences, milestones and
+  releases (`KIND:NAME:start`). Author it with `prerequisites`, container
+  `add`/`edit --start-requires/--start-after`, or the matching Python
+  `start_requires`/`start_after` arguments. Dependent containers named with
+  `acceptance` keep their 31.07 gate meaning, and no barrier is implicit.
+* Store each barrier once in the container's catalogue metadata and derive
+  `requires`/`after` edges for every current implementation member at snapshot
+  time. Joint units inherit whole, overlapping containers take the union, and the
+  closing gate is reached through its members. Members added later through any
+  authoring path inherit with no per-task edit. Removing the declaration unblocks
+  all members at once.
+* Refuse self-referencing barriers (own acceptance, implementation, members or
+  gate) with `barrier_self_reference`, and other cycles through the existing
+  detector. Show `start barrier of KIND NAME` provenance in dependencies, `next`,
+  plan, delivery reports, inspection and the Python API. Previews report `start_barriers` and
+  `barrier_changes` only when barriers exist. Catalogues without barriers are
+  unchanged, verified against the pre-feature commit.
+
 ## Gate G36.1 — Typed resolution and task claim acceptance review
 
 * Map both completed native members, public examples, regression ownership and

@@ -118,7 +118,7 @@ for link validation, evidence, legacy compatibility and native recovery semantic
 | `claim_task`, `renew_claim`, `release_claim`, `takeover_claim` | `ident`, `claimant`, optional `lease` except release, reason/retry key; live takeover needs `force=True` and a reason. |
 | `initialize` | `paths`, `optional_groups`; creates only missing native files. |
 | `add_task`, `edit_task` | `ident`, creation fields or `changes`; edit accepts `also`. Planned/off-plan capture, aliases, units, parentage and owner placement retain native rules. |
-| `change_sequence`, `change_milestone`, `change_release` | `operation`, `ident`, native declarations; milestone conversion and ownership adoption remain explicit. |
+| `change_sequence`, `change_milestone`, `change_release` | `operation`, `ident`, native declarations and optional `start_requires`/`start_after` barrier lists; milestone conversion and ownership adoption remain explicit. |
 | `change_prerequisites`, `move_tasks` | Complete `request` object, with native exact sources, obligations and consent. |
 | `disposition_tasks` | `targets`, `disposition`, reason, explicit placement/actions and optional retry key; native reconsideration is retained. |
 | `done_task` | `ident` and exactly one of `message` or `no_message`; scoped acceptance still needs nonblank evidence. `sequence` and `expected_acceptance` retain native meaning. |

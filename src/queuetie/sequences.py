@@ -4,7 +4,7 @@ A sequence is not a task group or a joint work unit. It contributes ordinary
 ordering edges to the same dependency graph; it does not execute any work.
 """
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 import re
 from .catalogue import ID, SCOPE_START, structure_text
@@ -29,6 +29,13 @@ class Sequence:
     description_start: int
     title_start: int
     title_end: int
+    start_barrier: dict = field(default_factory=dict)
+
+
+def metadata(items, start=None, *, ensure_ascii=True) -> str:
+    """Serialize a declaration; ``start`` is present only when barriers exist."""
+    from .barriers import field as barrier
+    return json.dumps({'items': list(items), **barrier(start)}, ensure_ascii=ensure_ascii)
 
 
 def read_sequences(text: str) -> dict[str, Sequence]:
@@ -54,8 +61,8 @@ def read_sequences(text: str) -> dict[str, Sequence]:
             value = decode_json(text[metadata.start(1):metadata.end(1)], f'{ident}: sequence metadata')
         except TaskError as error:
             raise TaskError(f'{ident}: malformed sequence metadata: {error}') from error
-        require(isinstance(value, dict) and set(value) == {'items'},
-                f'{ident}: sequence metadata must contain only items')
+        require(isinstance(value, dict) and {'items'} <= set(value) <= {'items', 'start'},
+                f'{ident}: sequence metadata must contain items and optional start barriers')
         items = value['items']
         require(isinstance(items, list) and all(isinstance(i, str) and re.fullmatch(ID, i) for i in items),
                 f'{ident}: sequence items must be a list of numbered task IDs')
@@ -63,12 +70,19 @@ def read_sequences(text: str) -> dict[str, Sequence]:
         sequences[ident] = Sequence(ident, text[match.start(2):match.end(2)], tuple(items),
                                    text[metadata.end():end].strip(), match.start(), end,
                                    metadata.start(1), metadata.end(1), metadata.end(),
-                                   match.start(2), match.end(2))
+                                   match.start(2), match.end(2), _start(value, ident))
         consumed += 1
     require(len(SEQUENCE_META.findall(visible)) == consumed and
             len(re.findall(r'<!--\s*sequence:', visible)) == consumed,
             'orphan sequence metadata outside a sequence block')
     return sequences
+
+
+def _start(value, ident):
+    if 'start' not in value:
+        return {}
+    from .barriers import validate
+    return validate(value['start'], ident)
 
 
 def validate_sequences(sequences, tasks) -> dict[str, str]:
@@ -98,7 +112,7 @@ def replace_items(text: str, ident: str, items) -> str:
     sequences = read_sequences(text)
     require(ident in sequences, f'unknown sequence {ident}', code='unknown_identity')
     sequence = sequences[ident]
-    return (text[:sequence.metadata_start] + json.dumps({'items': list(items)}, ensure_ascii=False) +
+    return (text[:sequence.metadata_start] + metadata(items, sequence.start_barrier, ensure_ascii=False) +
             text[sequence.metadata_end:])
 
 

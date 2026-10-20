@@ -131,7 +131,7 @@ These details are diagnostics, not authorization or transactional rollback.
 | `remove` | Object with requested/removed/already-removed IDs, current-selection consequence and retained-history flags. |
 | `reopen`, `restore` | Object with addressed/affected IDs, reason, can-apply/already-applied/recovered flags and nullable operation identity. |
 | `move` | Atomic `sequence_transfer` report: canonical request, ordered targets, old/new memberships, gate effects, explicit associated actions, no-op/retry/recovery status and evidence basis. See [public moves](SEQUENCE-MOVE-CLI.md). |
-| Sequence operations | Object with sequence identity, title, description, ordered members and progress; removal preserves members. |
+| Sequence operations | Object with sequence identity, title, description, ordered members and progress; removal preserves members. `add`/`edit` with `--sequence`, `--milestone` or `--release` accept `--start-requires`/`--start-after`. |
 | `status --sequence` | Object with `sequences` array in catalogue order. |
 | Task `status` | Live eligibility/definition object or explicitly archived `status: removed` object. |
 | `status --review` | Live unplanned inventory, with `inventory_scope`, full `review_count`, existing filters and a default 50-row page. See [live review](UNPLANNED-REVIEW.md). |
@@ -140,7 +140,8 @@ These details are diagnostics, not authorization or transactional rollback.
 | `status ID --context` | Object with full joint definitions, group prose, document links, prerequisites, selection and nullable `sequence_context`. |
 | `status ID --history` | Object with retained event/message history, provenance and separately ordered deferral history. |
 | `status ID --impact` | Object with affected completed claims, explanatory paths and required explicit decisions. |
-| `status ID --dependencies` | Object with prerequisite/dependant paths, sequence position and hypothetical completion consequences. |
+| `status ID --dependencies` | Object with prerequisite/dependant paths, sequence position and hypothetical completion consequences; inherited container barriers add `start_barriers` rows with `provenance`. |
+| `prerequisites REF` | Detached inspection of one boundary. A `KIND:NAME:start` boundary reports `start`, `members`, `barriers` and `blocked_members`. With `--requires`/`--after`, a preview/apply report with `edits`, `revision`, and, when any barrier exists, `start_barriers` and `barrier_changes`. See [start barriers](ENTITY-PREREQUISITES.md#container-start-barriers-3701). |
 | `next`, `next --id` | Strict selection with `selection_status`, canonical `task` or null, and explicit optional-policy scope. |
 | `plan`, `plan --id` | Object with forecast, deferrals, counts, current work, policy and advisory flags. |
 | `plan --ready` | Array of prerequisite-ready units with deferrals. Empty is `[]`. |

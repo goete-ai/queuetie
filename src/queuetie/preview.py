@@ -92,6 +92,10 @@ def describe(before, after, outputs, *, operation, tasks=(), sequence=None, comp
         result['reference_changes'] = changes(before, after)
         result['references'] = {owner: [dict(inspect(after, row['reference']), relation=row['relation'])
                                        for row in rows] for owner, rows in typed.items()}
+    from .barriers import preview as barriers
+    # Absent unless either generation declares a barrier: membership changes
+    # through any authoring path show exactly which barriers members gain/lose.
+    result.update(barriers(before, after))
     if before.releases or after.releases:
         from .releases import coverage
         def releases(tracker):

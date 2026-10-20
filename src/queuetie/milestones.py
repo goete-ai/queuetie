@@ -1,7 +1,7 @@
 """Exact unordered delivery membership over the ordinary task/gate graph."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 import re
 
@@ -28,11 +28,13 @@ class Milestone:
     description_start: int
     title_start: int
     title_end: int
+    start_barrier: dict = field(default_factory=dict)
 
 
-def metadata(items, gate):
+def metadata(items, gate, start=None):
     """One comment-safe authority; serialized order has no graph meaning."""
-    return json.dumps(dict(items=sorted(items), gate=gate), ensure_ascii=True).replace('<', r'\u003c').replace('>', r'\u003e')
+    from .barriers import field as barrier
+    return json.dumps(dict(items=sorted(items), gate=gate, **barrier(start)), ensure_ascii=True).replace('<', r'\u003c').replace('>', r'\u003e')
 
 
 def read_milestones(text):
@@ -56,8 +58,8 @@ def read_milestones(text):
         raw = text[marker.start(1):marker.end(1)]
         require('<!--' not in raw, f'{ident}: nested milestone comment; escape angle brackets')
         data = decode_json(raw, f'{ident}: milestone metadata')
-        require(isinstance(data, dict) and set(data) == {'items', 'gate'},
-                f'{ident}: milestone metadata fields must be items and gate')
+        require(isinstance(data, dict) and {'items', 'gate'} <= set(data) <= {'items', 'gate', 'start'},
+                f'{ident}: milestone metadata fields must be items, gate and optional start barriers')
         items, gate = data['items'], data['gate']
         require(isinstance(items, list) and all(isinstance(i, str) and re.fullmatch(ID, i) for i in items),
                 f'{ident}: milestone items must be canonical task IDs')
@@ -66,10 +68,17 @@ def read_milestones(text):
                 f'{ident}: milestone gate must be a canonical gate ID')
         result[ident] = Milestone(ident, text[header.start(2):header.end(2)], tuple(items), gate,
             text[marker.end():end].strip(), header.start(), end, marker.start(1), marker.end(1),
-            marker.end(), header.start(2), header.end(2))
+            marker.end(), header.start(2), header.end(2), _start(data, ident))
     require(len(META.findall(visible)) == len(result) == len(re.findall(r'<!--\s*milestone:', visible)),
             'orphan or malformed milestone metadata')
     return result
+
+
+def _start(data, ident):
+    if 'start' not in data:
+        return {}
+    from .barriers import validate
+    return validate(data['start'], ident)
 
 
 def validate_milestones(milestones, tasks):
@@ -126,7 +135,7 @@ def append_member(text, name, ident):
     require(name in milestones, f'unknown milestone {name}', code='unknown_identity')
     item = milestones[name]
     require(ident not in item.items, f'{ident}: already a milestone member', code='conflict')
-    return text[:item.metadata_start] + metadata([*item.items, ident], item.gate) + text[item.metadata_end:]
+    return text[:item.metadata_start] + metadata([*item.items, ident], item.gate, item.start_barrier) + text[item.metadata_end:]
 
 
 def milestone_status(tracker, ident=None, **filters):

@@ -1,7 +1,6 @@
 """Sequence authoring through the ordinary add/edit/remove verbs and writer lock."""
 from __future__ import annotations
 from contextlib import nullcontext
-import json
 from pathlib import Path
 import re
 from .errors import require
@@ -12,7 +11,8 @@ from .storage import state_lock
 
 
 def change_sequence(root, operation, ident, *, title=None, description=None,
-                    description_file=None, items=None, dry_run=False, expected_revision=None):
+                    description_file=None, items=None, dry_run=False, expected_revision=None,
+                    start_requires=None, start_after=None):
     """Validate the complete graph before publishing TASKS then regenerating TODO.
 
     Empty sequences are permitted. Removing a sequence only removes its container
@@ -25,10 +25,10 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
     require(description is None or description_file is None, 'choose description or description file, not both')
     require(items is None or isinstance(items, (list, tuple)), 'sequence items must be a list of task IDs')
     if operation == 'remove':
-        require(all(v is None for v in (title, description, description_file, items)),
+        require(all(v is None for v in (title, description, description_file, items, start_requires, start_after)),
                 'remove sequence does not accept editable fields')
     if operation == 'edit':
-        require(any(v is not None for v in (title, description, description_file, items)),
+        require(any(v is not None for v in (title, description, description_file, items, start_requires, start_after)),
                 'edit sequence requires at least one field change')
     from .text_input import acquire_text
     source = acquire_text(root, description_file, 'description') if description_file is not None else None
@@ -54,10 +54,14 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
         if description is not None:
             description = _description(description)
         newline = '\r\n' if '\r\n' in text else '\n'
+        from .barriers import assign
+        from .sequences import metadata
+        start = (assign(tracker, tracker.sequences[ident].start_barrier if exists else {}, start_requires, start_after)
+                 if operation != 'remove' else {})
         if operation == 'add':
             require(title is not None, 'add sequence requires a title')
             block = (f'## Sequence {ident} — {title}\n\n' +
-                     '<!-- sequence: ' + json.dumps({'items': [] if items is None else list(items)}) + ' -->\n\n' +
+                     '<!-- sequence: ' + metadata([] if items is None else items, start) + ' -->\n\n' +
                      (description or '').replace('\r\n', '\n').strip('\n') + '\n\n').replace('\n', newline)
             text = text.rstrip('\r\n') + newline * 2 + block
         else:
@@ -68,9 +72,9 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
             else:
                 if title is not None:
                     replacements.append((sequence.title_start, sequence.title_end, title))
-                if items is not None and tuple(items) != sequence.items:
+                if items is not None and tuple(items) != sequence.items or start != sequence.start_barrier:
                     replacements.append((sequence.metadata_start, sequence.metadata_end,
-                                         json.dumps({'items': list(items)})))
+                                         metadata(sequence.items if items is None else items, start)))
                 if description is not None and description.strip() != sequence.description:
                     value = description.replace('\r\n', '\n').replace('\r', '\n').strip('\n')
                     replacements.append((sequence.description_start, sequence.end,

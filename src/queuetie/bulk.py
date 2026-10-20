@@ -17,7 +17,7 @@ from .errors import TaskError, require
 from .labels import LABEL_DELTAS, label_edit, normalize_label_changes
 from .operations import _description, _title, _task_replacements
 from .references import normalize as reference, parse
-from .sequences import SEQUENCE_ID, Sequence
+from .sequences import SEQUENCE_ID, Sequence, metadata as sequence_metadata
 from .sequence_transfers import ACTIONS, canonical_request, membership, membership_lists, affected_sequences, reason_text
 
 
@@ -260,12 +260,12 @@ def _render(before, after, delivery_edits, *, _edits=None):
         if new is None: edits.append((old.start, old.end, ''))
         else:
             if old.title != new.title: edits.append((old.title_start, old.title_end, new.title))
-            if old.items != new.items: edits.append((old.metadata_start, old.metadata_end, json.dumps(dict(items=list(new.items)))))
+            if old.items != new.items: edits.append((old.metadata_start, old.metadata_end, sequence_metadata(new.items, new.start_barrier)))
             if old.description != new.description: edits.append((old.description_start, old.end, paragraph(new.description)))
     for name, seq in after.sequences.items():
         if name not in before.sequences:
             insert(len(source), nl * 2 + f'## Sequence {name} — {seq.title}' + nl * 2 +
-                   '<!-- sequence: ' + json.dumps(dict(items=list(seq.items))) + ' -->' + paragraph(seq.description))
+                   '<!-- sequence: ' + sequence_metadata(seq.items, seq.start_barrier) + ' -->' + paragraph(seq.description))
     for offset, blocks in insertions.items(): edits.append((offset, offset, ''.join(blocks)))
     parts, cursor = [], 0
     # At shared boundaries insertions precede replacements, never overwrite one.

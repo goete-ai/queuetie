@@ -5521,3 +5521,54 @@ No new permanent behavioral test or build is needed for documentary changes; the
 Detailed evidence: verification/task-G36.1/README.md, review-results.json, structural-results.json, original input/report bindings and member DONE messages. Member cycles remain a37caf110bf747bd822bd6b50a70a883 (36.01) and cff9e0dac5ad4a8abd5e0c8a16827385 (36.02). This explicit gate record accepts no other gate, container start barrier, release scope or unplanned Group 32 interface.
 <!-- /task-completion: G36.1 cycle=0db0d01a0084488d8423b62f01a164d6 cc301e9ba4e6a47fa3fb710b29d5bd9cb40c7512d154a6ccc27fc77901c68442 -->
 
+<a id="todo-37-01"></a>
+## 37.01 — Declare container start barriers inherited by every member
+
+### Completion recorded 2026-10-20T04:21:11+00:00
+
+Canonical task: [37.01](TASKS.md#todo-37-01). Recorded at HEAD `671ed5676b042d7ceb29a615f7020a0093fc624f`.
+
+<!-- task-completion: 37.01 cycle=933a8974983942469adbb944a0586f27 9491920916a2430bd6b053f6ef8e7a7f00effd6b11022906804350f448dc34c5 -->
+Container start barriers (37.01)
+
+Changes:
+- New dependent-only `KIND:NAME:start` boundary for sequences, milestones and
+  releases, authored via `prerequisites`, container add/edit
+  `--start-requires/--start-after`, and Python `start_requires`/`start_after`.
+  Refused as a prerequisite, in task fields and as a reorganization gate key.
+- Barrier stored once as an optional `start` field in the container's catalogue
+  metadata (src/queuetie/barriers.py). Edges are derived from current
+  membership at snapshot time for planned implementation members. Joint units
+  inherit whole and overlapping containers take the union. The closing or
+  acceptance gate is not a member; it is reached through its members (documented).
+- Every container metadata writer preserves the field: bulk, moves/transitions,
+  reorganization, add placement, and sequence/milestone/release edit.
+- Self-reference refusals (`barrier_self_reference`); other cycles go through the
+  existing detector. Typed acceptance targets keep the 31.07 recorded-acceptance
+  meaning.
+- Provenance `start barrier of KIND NAME` shows in status --dependencies
+  (`start_barriers`), next refusal details, plan (JSON and human text), delivery
+  reports (filtered views flag outside_filter), inspection and the Python API.
+  Previews add `start_barriers`/`barrier_changes` only when barriers exist.
+  Revisions bind all inputs, so stale applies are refused.
+- Docs: ENTITY-PREREQUISITES.md, MILESTONES.md, CLI-CONTRACT.md, PYTHON-API.md,
+  TESTING.md, CHANGELOG.md.
+
+Checks and results:
+- PYTHONPATH=src:tests python3 -m unittest test_start_barriers: 10 tests OK.
+- PYTHONPATH=src:tests python3 -m unittest test_start_barriers_cli: 6 tests OK.
+  Includes CLI/API parity, next/Project provenance, filtered reports, interrupted
+  publication with sync repair, and a 15-view byte-identical no-barrier
+  differential against pre-feature commit 671ed56.
+- Regression run over 43 affected modules plus the new ones (entity
+  prerequisites, milestones, releases, sequences, transfers, bulk, previews,
+  delivery/label reports, completion, claims, Python API, shell completion,
+  validation): 869 tests OK.
+- test_docs: OK. git diff --check: clean.
+
+Omissions: test_model_documentation.test_verbatim_source_and_sdist_installed_examples
+fails because setuptools is not installed (packaging test, unrelated to this
+task). No full suite, installed-package, platform or release qualification was
+run.
+<!-- /task-completion: 37.01 cycle=933a8974983942469adbb944a0586f27 9491920916a2430bd6b053f6ef8e7a7f00effd6b11022906804350f448dc34c5 -->
+

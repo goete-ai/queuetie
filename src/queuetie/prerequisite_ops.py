@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .errors import require
 from .operations import _edited_catalogue, _load, _publish, _updated
-from .references import dependent, inspect, normalize
+from .references import dependent, inspect, normalize, parse
 from .storage import state_lock, decode_json
 
 
@@ -24,7 +24,7 @@ def prepare(tracker, request):
     for row in request['edits']:
         require(isinstance(row, dict) and 'dependent' in row and set(row) <= {'dependent', 'requires', 'after'}
                 and len(row) > 1, 'each edit requires dependent and requires/after assignments', code='invalid_arguments')
-        ident = dependent(tracker, row['dependent'])
+        ident = dependent(tracker, row['dependent'], start=True)
         require(ident not in resolved, f'duplicate dependent boundary {ident}', code='invalid_arguments')
         resolved.add(ident)
         fields = {}
@@ -32,6 +32,15 @@ def prepare(tracker, request):
             if kind in row:
                 require(isinstance(row[kind], list), kind + ' must be a list', code='invalid_arguments')
                 fields[kind] = [tracker.resolve_reference(ref) for ref in row[kind]]
+        if parse(ident):
+            # A start barrier is stored once in its container's declaration.
+            from .barriers import assign, entity, members
+            kind, name, _ = parse(ident)
+            container = entity(tracker, kind, name)
+            start = assign(tracker, container.start_barrier, fields.get('requires'), fields.get('after'))
+            spans.append((container.metadata_start, container.metadata_end, _declaration(kind, container, start)))
+            edits.append(dict(dependent=ident, task=None, members=members(tracker, kind, name), **fields))
+            continue
         candidate = _edited_catalogue(tracker, [ident], fields)
         task = tracker.tasks[ident]
         # _edited_catalogue is the native lossless metadata editor. Only the
@@ -43,11 +52,28 @@ def prepare(tracker, request):
     for start, end, value in sorted(spans, reverse=True):
         text = text[:start] + value + text[end:]
     updated = _updated(tracker, catalogue=text)
+    from .barriers import members
+    for edit in edits:
+        if edit['task'] is None:
+            # Report membership in the proposed generation, after every edit.
+            kind, name, _ = parse(edit['dependent'])
+            edit['members'] = members(updated, kind, name)
     active = updated.active()
     if active:
         require(not updated.blockers(updated.tasks[active['task']].key),
                 'prerequisite edit would block active work; clear selection first', code='conflict')
     return updated, edits
+
+
+def _declaration(kind, container, start):
+    if kind == 'sequence':
+        from .sequences import metadata
+        return metadata(container.items, start)
+    if kind == 'milestone':
+        from .milestones import metadata
+        return metadata(container.items, container.gate, start)
+    from .releases import metadata
+    return metadata(container.commitments, container.gate, start)
 
 
 def change_prerequisites(root, request=None, *, request_file=None, expected_revision=None, dry_run=False):
@@ -71,7 +97,8 @@ def change_prerequisites(root, request=None, *, request_file=None, expected_revi
         updated, edits = prepare(tracker, request)
         outputs = [(updated.config.tasks, updated.catalogue_text), (updated.config.todo, updated.markdown())]
         from .preview import describe
-        report = describe(tracker, updated, outputs, operation='prerequisites', tasks=[e['task'] for e in edits])
+        tasks = [i for e in edits for i in ([e['task']] if e['task'] else e['members'])]
+        report = describe(tracker, updated, outputs, operation='prerequisites', tasks=list(dict.fromkeys(tasks)))
         report.update(result='ok', dry_run=dry_run, revision=revision, edits=edits,
                       changed=updated.catalogue_text != tracker.catalogue_text)
         if not dry_run and report['changed']:
@@ -80,7 +107,7 @@ def change_prerequisites(root, request=None, *, request_file=None, expected_revi
 
 
 def add_arguments(parser, *, once):
-    parser.add_argument('reference', nargs='?', help='task ID/alias or kind:identity:boundary')
+    parser.add_argument('reference', nargs='?', help='task ID/alias or kind:identity:boundary (container start barriers: kind:name:start)')
     parser.add_argument('--requires', nargs='*', help='replace the dependent boundary\'s capability prerequisites')
     parser.add_argument('--after', nargs='*', help='replace its durable ordering prerequisites')
     parser.add_argument('--request-file', action=once, help='UTF-8 JSON edits, or - for stdin (maximum 1 MiB)')

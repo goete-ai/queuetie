@@ -48,7 +48,7 @@ def validate_arguments(args, parser):
                      'model_provider', 'model_spec', 'model_spec_file', 'model_validation', 'disposition', 'reason', 'reason_file', 'test_guidance')
         flags = ('clear_test_guidance', 'editor', 'reason_editor', 'clear_model', 'clear_unit', 'clear_parent', 'also')
         if any(getattr(args, key, None) is not None for key in forbidden) or any(getattr(args, key, False) for key in flags):
-            parser.error('milestone fields are title, description, items, gate, explicit gate requires/after, conversion and ownership policy')
+            parser.error('milestone fields are title, description, items, gate, explicit gate requires/after, start barriers, conversion and ownership policy')
 
 
 def run_cli(root, args):
@@ -66,12 +66,13 @@ def run_cli(root, args):
         _, result = change_release(root,args.command,args.task,title=args.title,description=args.description,
             description_file=args.description_file,commitments_file=args.commitments_file,gate=args.gate,
             convert_gate=args.convert_gate,requires=args.requires,after=args.after,dry_run=args.dry_run,
-            expected_revision=args.expected_revision)
+            expected_revision=args.expected_revision,start_requires=args.start_requires,start_after=args.start_after)
     else:
         _, result = change_milestone(root, args.command, args.task, title=args.title,
             description=args.description, description_file=args.description_file, items=args.items,
             gate=args.gate, convert_gate=args.convert_gate, requires=args.requires, after=args.after,
-            ownership=args.ownership, dry_run=args.dry_run, expected_revision=args.expected_revision)
+            ownership=args.ownership, dry_run=args.dry_run, expected_revision=args.expected_revision,
+            start_requires=args.start_requires, start_after=args.start_after)
     if args.json:
         write_json(success(args.command, result))
     else:

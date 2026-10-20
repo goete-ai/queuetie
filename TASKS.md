@@ -3562,7 +3562,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-37-01"></a>
 
-- [ ] **37.01 — Declare container start barriers inherited by every member**
+- [x] **37.01 — Declare container start barriers inherited by every member**
 
 <!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["delivery-scope"], "aliases": ["start-barriers"]} -->
 

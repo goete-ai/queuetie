@@ -10,13 +10,12 @@ from __future__ import annotations
 from collections import deque
 from copy import copy, deepcopy
 from dataclasses import replace
-import json
 
 from .catalogue import serialize_metadata
 from .dispositions import DISPOSITIONS
 from .errors import require
 from .impact import effective_dependencies, reverse_dependencies
-from .sequences import validate_sequences
+from .sequences import metadata as sequence_metadata, validate_sequences
 
 
 ACTIONS = ('clear_selection', 'cancel_deferrals', 'detach', 'acknowledge_gates', 'reopen')
@@ -149,6 +148,9 @@ def planning_edges(tracker, *, sequence_edges=True):
         if sequence_edges:
             for earlier, later in zip(sequence.items, sequence.items[1:]):
                 add(later, earlier, 'sequence ' + sequence.id)
+    # Container start barriers are stored once and derived for current members.
+    from .barriers import derive
+    derive(tracker, add)
     return edges
 
 
@@ -258,7 +260,7 @@ def _catalogue_edits(tracker, tasks, sequences, changed, reopened, *, extra=()):
         old = tracker.sequences[name]
         if old.items != sequence.items:
             edits.append(dict(start=old.metadata_start, before=source[old.metadata_start:old.metadata_end],
-                              after=json.dumps({'items': list(sequence.items)}, ensure_ascii=True)))
+                              after=sequence_metadata(sequence.items, old.start_barrier)))
     edits.sort(key=lambda edit: edit['start'])
     parts, cursor = [], 0
     for edit in edits:

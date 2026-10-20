@@ -272,11 +272,11 @@ def suggest(words):
                 ('all','review','search','state','disposition','parent','group','label','model_provider','has_model','min_priority','max_priority','sort','limit','offset')): return []
         root = Path(values['root']) if values.get('root') is not None else discover_root()
         tracker = Tracker(root, include_optional=bool(values.get('include_optional')))
-        if command == 'prerequisites' or dest in {'requires', 'after'} and ':' in current:
+        if command == 'prerequisites' or dest in {'requires', 'after', 'start_requires', 'start_after'} and ':' in current:
             from .references import candidates as reference_candidates
-            candidates = reference_candidates(tracker, dependent=command == 'prerequisites' and
-                                               dest not in {'requires', 'after'} and
-                                               any(k in values for k in ('requires', 'after')))
+            boundary = command == 'prerequisites' and dest not in {'requires', 'after'}
+            candidates = reference_candidates(tracker, dependent=boundary and any(k in values for k in ('requires', 'after')),
+                                               start=boundary)
         elif dest == 'in_milestone' or dest == 'task' and values.get('milestone'):
             candidates = list(tracker.milestones)
         elif dest == 'task' and values.get('release'):
@@ -302,7 +302,7 @@ def suggest(words):
                           tracker.reopen_impact(positional[0])['required_also'] if positional else [])
         elif dest == 'resolution_target':
             candidates = [i for i,t in tracker.tasks.items() if not t.gate and i not in positional]
-        elif dest in {'items','requires','after','parent'}:
+        elif dest in {'items','requires','after','start_requires','start_after','parent'}:
             tasks = {**tracker.tasks, **tracker._archived_tasks} if dest == 'parent' and command == 'status' else tracker.tasks
             candidates = [i for i,t in tasks.items()
                           if (dest != 'items' or t.disposition == 'planned' and (not values.get('milestone') or not t.gate)) and

@@ -279,6 +279,10 @@ def build_parser(*, json_mode=False):
                              help='apply an unchanged --milestone proposal captured by --dry-run')
         if name in {'add', 'edit'}:
             sub.add_argument('--items', nargs='*', metavar='ID', help='member IDs for --sequence (ordered) or --milestone (unordered); empty clears membership')
+            for relation in ('requires', 'after'):
+                sub.add_argument('--start-' + relation, nargs='*', action=_Once, metavar='REF',
+                                 help=f'with --sequence/--milestone/--release, replace the start barrier {relation} list '
+                                      'inherited by every member; pass no references to clear')
         if name == 'add':
             location = sub.add_mutually_exclusive_group()
             location.add_argument('--group', metavar='NN', help='allocate in this two-digit group (project default, otherwise 01)')
@@ -768,7 +772,9 @@ def _human_plan(result):
         if row['fallback']:
             availability = f'still deferred; {wait_label(row)}'
         if row['blockers']:
-            availability += '; waiting for ' + ', '.join(x['task'] for x in row['blockers'])
+            availability += '; waiting for ' + ', '.join(
+                x['task'] + ''.join(f' ({k})' for k in x['kinds'] if k.startswith('start barrier of '))
+                for x in row['blockers'])
         if any(x['state'] == 'reconsider now' for x in row['deferrals']):
             availability += '; deferral expired — reconsider now'
         print(f'{index}. {label} [{availability}]' + unit_model_indicator(row['unit_model']))
@@ -918,9 +924,11 @@ def _run(argv=None, *, parser=None):
             if not args.task:
                 parser.error('add --sequence requires a sequence name')
             if any(getattr(args, field, None) is not None for field in ('priority', 'requires', 'after', 'unit', 'labels', 'add_labels', 'remove_labels', 'aliases', 'in_sequence', 'group', 'parent', 'model_provider', 'model_spec', 'model_spec_file', 'model_validation', 'disposition', 'reason', 'reason_file', 'test_guidance')) or getattr(args, 'reason_editor', False) or args.clear_test_guidance or args.clear_model or getattr(args, 'clear_unit', False) or getattr(args, 'clear_parent', False):
-                parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), and --items')
+                parser.error('sequence fields are --title, a description source (--description/--description-file/--editor), --items and start barriers')
         elif args.items is not None and not milestone and not release:
             parser.error('--items requires --sequence or --milestone')
+        if not (sequence or milestone or release) and (args.start_requires is not None or args.start_after is not None):
+            parser.error('--start-requires/--start-after require --sequence, --milestone or --release')
         if command == 'add':
             if (sequence or milestone or release) and (args.resolution is not None or args.resolution_target is not None or
                     args.evidence_note or args.evidence_message is not None or args.request_id is not None):
@@ -1074,7 +1082,8 @@ def _run(argv=None, *, parser=None):
                 root, command, args.tasks[0] if command == 'remove' else args.task,
                 title=getattr(args, 'title', None), description=getattr(args, 'description', None),
                 description_file=getattr(args, 'description_file', None), items=getattr(args, 'items', None),
-                dry_run=getattr(args, 'dry_run', False), expected_revision=revision)
+                dry_run=getattr(args, 'dry_run', False), expected_revision=revision,
+                start_requires=getattr(args, 'start_requires', None), start_after=getattr(args, 'start_after', None))
         elif command in {'claim', 'renew', 'release', 'takeover'}:
             from .claim_operations import claim_task
             tracker, result = claim_task(root, args.task, claimant=args.claimant, operation=command,

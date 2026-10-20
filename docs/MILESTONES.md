@@ -127,7 +127,11 @@ still enlarges those legacy scopes, not milestone membership.
 on its gate task. They are explicit additional requirements rather than a second
 member list. They can name zero to N verification tasks or external gates.
 External prerequisites do not transfer ownership. An acceptance prerequisite on
-the gate does not create a start barrier on every member.
+the gate does not create a start barrier on every member. To block member starts,
+declare an explicit barrier with `--start-requires`/`--start-after` or
+`prerequisites milestone:NAME:start`. It is stored once on the milestone and
+inherited by current and future members; see
+[container start barriers](ENTITY-PREREQUISITES.md#container-start-barriers-3701).
 
 The foundation shows graph changes and refuses lost acceptance obligations.
 Every removed implicit final-group-gate edge requires an explicit `requires` or

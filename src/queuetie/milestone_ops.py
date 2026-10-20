@@ -99,7 +99,7 @@ def validate_active_scope(before, after):
 
 def change_milestone(root, operation, ident, *, title=None, description=None, description_file=None,
                      items=None, gate=None, convert_gate=False, requires=None, after=None,
-                     ownership=None, dry_run=False, expected_revision=None):
+                     ownership=None, dry_run=False, expected_revision=None, start_requires=None, start_after=None):
     """Create/edit one unordered scope; no completion or implicit reconciliation.
 
     A conservative foundation refuses lost acceptance obligations and affected
@@ -111,11 +111,12 @@ def change_milestone(root, operation, ident, *, title=None, description=None, de
     require(isinstance(ident, str) and re.fullmatch(SEQUENCE_ID, ident), 'milestone ID must be lowercase kebab-case', code='invalid_arguments')
     require(type(dry_run) is bool and type(convert_gate) is bool, 'milestone flags must be booleans', code='invalid_arguments')
     require(items is None or isinstance(items, (list, tuple)), 'milestone items must be a list', code='invalid_arguments')
-    for name, values in (('requires', requires), ('after', after)):
+    for name, values in (('requires', requires), ('after', after), ('start_requires', start_requires), ('start_after', start_after)):
         require(values is None or isinstance(values, (list, tuple)) and all(isinstance(i, str) for i in values),
                 name + ' must be a list of references', code='invalid_arguments')
     require(description is None or description_file is None, 'choose one description source', code='invalid_arguments')
-    require(operation != 'edit' or any(v is not None for v in (title, description, description_file, items, gate, requires, after, ownership)),
+    require(operation != 'edit' or any(v is not None for v in (title, description, description_file, items, gate, requires, after, ownership,
+                                                               start_requires, start_after)),
             'edit milestone requires at least one change', code='invalid_arguments')
     from .text_input import acquire_text
     source = acquire_text(root, description_file, 'description') if description_file is not None else None
@@ -143,7 +144,11 @@ def change_milestone(root, operation, ident, *, title=None, description=None, de
         request = dict(operation=operation, milestone=ident, title=title, description=description,
                        items=sorted(members), gate=gate, convert_gate=convert_gate,
                        requires=requires, after=after, ownership=ownership)
+        if start_requires is not None or start_after is not None:
+            request.update(start_requires=start_requires, start_after=start_after)
         revision = _revision(tracker, request)
+        from .barriers import assign
+        start = assign(tracker, old.start_barrier if old else {}, start_requires, start_after)
         require(expected_revision is None or isinstance(expected_revision, str) and expected_revision == revision,
                 'milestone proposal changed; preview again before applying', code='conflict', details={'reason': 'stale_revision'})
         text = tracker.catalogue_text
@@ -152,13 +157,13 @@ def change_milestone(root, operation, ident, *, title=None, description=None, de
         if old is None:
             ending = (len(text) - len(text.rstrip('\r\n'))) // len(newline)
             text = text + newline * max(0, 2 - ending) + (
-                f'## Milestone {ident} — {title}\n\n<!-- milestone: {metadata(members, gate)} -->\n\n' +
+                f'## Milestone {ident} — {title}\n\n<!-- milestone: {metadata(members, gate, start)} -->\n\n' +
                 description.replace('\r\n', '\n').replace('\r', '\n').strip('\n') + '\n\n').replace('\n', newline)
         else:
             if title != old.title:
                 replacements.append((old.title_start, old.title_end, title))
-            if set(members) != set(old.items):
-                replacements.append((old.metadata_start, old.metadata_end, metadata(members, gate)))
+            if set(members) != set(old.items) or start != old.start_barrier:
+                replacements.append((old.metadata_start, old.metadata_end, metadata(members, gate, start)))
             if description != old.description:
                 value = description.replace('\r\n', '\n').replace('\r', '\n').strip('\n').replace('\n', newline)
                 replacements.append((old.description_start, old.end, newline * 2 + value + newline * 2))

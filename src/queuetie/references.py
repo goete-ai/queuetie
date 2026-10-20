@@ -12,14 +12,16 @@ from .catalogue import ID
 from .errors import require
 from .sequences import SEQUENCE_ID
 
-BOUNDARIES = {'task': {'completion'}, 'sequence': {'implementation', 'acceptance'},
-              'milestone': {'acceptance'}, 'release': {'acceptance'}}
+BOUNDARIES = {'task': {'completion'}, 'sequence': {'implementation', 'acceptance', 'start'},
+              'milestone': {'acceptance', 'start'}, 'release': {'acceptance', 'start'}}
 
 
-def candidates(tracker, *, dependent=False):
+def candidates(tracker, *, dependent=False, start=False):
     result = [f'task:{i}:completion' for i in tracker.tasks]
     for kind in ('sequence', 'milestone', 'release'):
         for name, entity in getattr(tracker, kind + 's').items():
+            if start:
+                result.append(f'{kind}:{name}:start')
             if kind == 'sequence':
                 if not dependent:
                     result.append(f'sequence:{name}:implementation')
@@ -36,7 +38,7 @@ def parse(value):
     parts = value.split(':')
     require(len(parts) == 3 and parts[0] in BOUNDARIES and parts[2] in BOUNDARIES[parts[0]],
             'typed reference requires kind:identity:boundary (task completion; sequence implementation or acceptance; '
-            'milestone/release acceptance)', code='invalid_arguments')
+            'milestone/release acceptance; container start only as a dependent)', code='invalid_arguments')
     kind, ident, boundary = parts
     require(bool(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*' if kind == 'task' else SEQUENCE_ID, ident)),
             'invalid typed reference identity', code='invalid_arguments')
@@ -60,6 +62,8 @@ def binding(tracker, reference):
     parts = parse(reference)
     require(parts is not None, 'expected a typed reference', code='invalid_arguments')
     kind, ident, boundary = parts
+    require(boundary != 'start', f'{reference}: a start boundary is valid only as a dependent', code='invalid_arguments',
+            details={'reason': 'start_not_prerequisite', 'reference': reference})
     if kind == 'task':
         # Persisted references must be canonical: alias reassignment must never
         # retarget a stored obligation. Authoring resolves aliases before storage.
@@ -84,10 +88,18 @@ def binding(tracker, reference):
                 targets=expanded, scope=scope)
 
 
-def dependent(tracker, value):
+def dependent(tracker, value, *, start=False):
+    """Resolve a dependent to its gate/task, or a ``start`` boundary when allowed."""
     canonical = normalize(value, tracker.resolve_id)
-    if parse(canonical) is None:
+    parts = parse(canonical)
+    if parts is None:
         require(canonical in tracker.tasks, f'unknown live task {canonical}', code='unknown_identity')
+        return canonical
+    if parts[2] == 'start':
+        require(start, f'{canonical}: name the container acceptance here; start barriers are edited with prerequisites',
+                code='invalid_arguments')
+        from .barriers import entity
+        entity(tracker, parts[0], parts[1])
         return canonical
     row = binding(tracker, canonical)
     require(row['boundary'] != 'implementation', 'a dependent container must name acceptance', code='invalid_arguments')
@@ -127,6 +139,9 @@ def closure(tracker, targets):
 
 def inspect(tracker, reference):
     canonical = normalize(reference, tracker.resolve_reference)
+    if (parse(canonical) or (None, None, None))[2] == 'start':
+        from .barriers import inspect as barrier
+        return barrier(tracker, canonical)
     row = binding(tracker, canonical) if parse(canonical) else dict(reference=canonical, targets=tracker.expand(canonical))
     reached = closure(tracker, row['targets'])
     result = dict(row, closure=reached, empty=not row['targets'],
@@ -153,6 +168,9 @@ def acceptance_gates(tracker):
                  if i in tracker.tasks and tracker.tasks[i].gate and any(r.get('acceptance_digest') for r in records))
     for values in rows.values():
         gates.update(i for row in values if row['boundary'] == 'acceptance' for i in row['targets'])
+    from .barriers import acceptance_targets
+    for values in acceptance_targets(tracker).values():
+        gates.update(values)
     if rows:
         gates.update(i for i, task in tracker.tasks.items() if task.gate and set(closure(tracker, [i])).intersection(rows))
     return gates
@@ -163,6 +181,8 @@ def require_acceptance(tracker, journal, ident):
     reached = closure(tracker, [ident])
     targets = {i for owner, rows in bindings(tracker, graph=False).items() if owner in reached
                for row in rows if row['boundary'] == 'acceptance' for i in row['targets']}
+    from .barriers import acceptance_targets
+    targets.update(i for owner, values in acceptance_targets(tracker).items() if owner in reached for i in values)
     missing = sorted(i for i in targets if not status(tracker, journal, i)['accepted'])
     require(not missing, f'{ident}: typed prerequisite acceptance is pending or unknown: {missing}',
             code='unmet_prerequisites', details={'reason': 'acceptance_pending', 'gates': missing})

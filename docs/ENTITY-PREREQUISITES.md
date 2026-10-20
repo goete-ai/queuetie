@@ -13,6 +13,7 @@ completion journal. No providers, tests or task descriptions are executed.
 | `sequence:build:acceptance` | The final declared gate in that sequence. Ungated/empty sequences cannot supply acceptance. |
 | `milestone:foundation:acceptance` | That milestone's associated gate and exact scope. |
 | `release:v1:acceptance` | That release's associated gate and explicit scope. |
+| `sequence:build:start`, `milestone:r2:start`, `release:v2:start` | Dependent only: a [start barrier](#container-start-barriers-3701) inherited by every current and future implementation member. Never valid as a prerequisite. |
 
 All three components are required; boundaries have no implicit default. Names
 are lowercase kebab-case, in separate typed namespaces. Titles are display text.
@@ -30,12 +31,94 @@ report proposed scope and impact without treating a proposal as recorded evidenc
 Earlier gates in an ordered sequence remain actual prerequisites when later
 implementation members depend on them.
 
-A dependent container always means **its acceptance gate**. It does not add
-prerequisites to all implementation members. An ungated sequence cannot be a
-dependent container. To constrain implementation starts, name member tasks.
-Copied member prerequisites do not reach members added later. An explicit
-`start` boundary, stored once and inherited by every current and future member,
-is planned as [37.01](../TASKS.md#todo-37-01). It is not implemented yet.
+A dependent container named with `acceptance` always means **its acceptance
+gate**. It does not add prerequisites to implementation members. An ungated
+sequence cannot be a dependent acceptance boundary. To constrain implementation
+starts, name the container's explicit `start` boundary as the dependent; there is
+no implicit barrier. Copied member prerequisites do not reach members added later.
+
+## Container start barriers (37.01)
+
+A sequence, milestone or release can declare that none of its members may start
+until prerequisites are met, for example "release r2 work waits for release r1
+acceptance":
+
+```bash
+./queuetie prerequisites milestone:r2:start --requires release:r1:acceptance --dry-run --json
+./queuetie prerequisites milestone:r2:start --requires release:r1:acceptance \
+  --expected-revision REVISION --json
+./queuetie prerequisites milestone:r2:start --json        # inspect the barrier
+./queuetie edit build --sequence --start-after task:09.01:completion
+./queuetie add v2 --release --title "Version two" --gate G45.1 --convert-gate \
+  --start-requires release:v1:acceptance
+```
+
+`--requires`/`--after` (and `--start-requires`/`--start-after` on container
+`add`/`edit`) replace that list; an empty list clears it. Values use the same
+grammar as task prerequisites: task IDs/aliases (stored canonically), `G12`
+shorthand and typed acceptance, completion or implementation boundaries.
+A `start` boundary is valid only as a dependent. It is refused in task fields,
+container `requires`/`after` fields and delivery reorganization gate keys.
+Python callers use `change_prerequisites` with a `KIND:NAME:start` dependent, or
+`start_requires`/`start_after` on `change_sequence`, `change_milestone` and
+`change_release`.
+
+**Storage.** The barrier is stored once, as an optional `start` object
+(`{"requires": [...], "after": [...]}`, empty lists omitted) in the container's
+own catalogue metadata. No member task definition changes. Catalogues without
+barriers are byte-for-byte unchanged and older readers are not asked to read
+the new field until a barrier is declared.
+
+**Derivation.** Each snapshot derives `requires`/`after` edges for every current
+implementation member, the way sequence order is derived from the item list.
+Implementation members are: a sequence's non-gate items; a milestone's items; and
+a release's task commitments plus its committed milestones' items. Joint units
+inherit as a whole, so a release task commitment naming one joint member brings
+its partners. Only planned members inherit; off-plan release commitments stay
+dormant. A task in several containers receives the union of their barriers.
+
+**The closing gate is not a member.** A sequence's final gate and a milestone's or
+release's acceptance gate are not given barrier edges. They already depend on
+their implementation members, so the barrier reaches them through those members.
+An empty container blocks nothing until members are added.
+
+**Membership changes.** Members added later through `add --in-sequence`,
+`add --in-milestone`, container `edit`, `move`, bulk requests or milestone
+reorganization inherit the barrier with no per-task edit. Removing a member drops
+exactly its inherited barriers. Moving, reordering or completing a sequence's
+first item does not lift the barrier from the others. Removing the declaration
+unblocks every member at once.
+
+**Refusals.** A barrier cannot require its own container's acceptance or
+implementation boundary, its members, its closing/acceptance gate, or (for a
+release) a committed milestone's gate. These fail with
+`details.reason = "barrier_self_reference"`, including when a later membership
+change would pull a barrier target into the container. Any other cycle is
+reported by the existing cycle detection after expansion. Barrier targets must be
+planned, and required work cannot depend on optional work.
+
+**Provenance.** Derived edges carry the relation plus a
+`start barrier of KIND NAME` kind. They appear in `status ID --dependencies`
+(also under `start_barriers`), `plan` blockers (and its human "waiting for"
+text), the blocked `next` refusal's `details.blockers`, delivery/milestone/release
+report blocker paths, inspection, and the Python API (`Tracker` and the `Project`
+snapshot `status`/`plan`/`next_task` results and `ApiError.details`). Filtered delivery reports still list barrier blockers outside the
+filter with `outside_filter: true`.
+
+**Previews and freshness.** Every authoring preview includes `start_barriers`
+(declaration changes) and `barrier_changes` (per-member inherited rows before and
+after) whenever either generation declares a barrier, and omits both otherwise.
+Review tokens bind all managed inputs, so a changed barrier or membership refuses
+a stale apply with `stale_revision`. Publication is the ordinary prerequisite
+authoring path below: an interrupted derived-view write leaves the authoritative
+barrier in place for `sync`, and an exact retry is a no-op.
+
+**Acceptance meaning.** A barrier naming an `acceptance` boundary keeps the 31.07
+meaning: a member's completion requires current recorded acceptance of that gate,
+and an unscoped historical checkbox is not retroactively accepted (adding such a
+barrier is refused until the gate is explicitly reopened and accepted). Frozen
+acceptance snapshots retain derived barrier edges, with their provenance kinds,
+as part of the captured graph; barrier declarations are not separately frozen.
 
 ## CLI and shared callables
 
@@ -146,6 +229,7 @@ not a repair of stale generated views. Native multi-file atomicity limits remain
 Focused tests cover all endpoint pairs in both directions, gated/ungated/empty
 sequences, units, aliases, cycles, final-graph bulk edits, stale reviews, completed
 claims, scope retargeting, frozen evidence, CLI parity, CRLF/custom paths and
-native interruption/recovery. Follow [the verification scope policy](TESTING.md).
+native interruption/recovery. Start barriers are covered by `test_start_barriers.py`
+and `test_start_barriers_cli.py`. Follow [the verification scope policy](TESTING.md).
 Full-suite, installed-package, platform and release qualification remain separate
 31.05/G31.1 obligations. No runtime release version is changed by this increment.
