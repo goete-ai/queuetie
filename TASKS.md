@@ -3743,7 +3743,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <!-- task: {"requires": [], "after": [], "priority": 50, "unit": null, "labels": ["bug", "delivery-reports", "labels", "performance"], "aliases": ["report-blowup"]} -->
 
-**Outcome:** Label and delivery reports stay small enough for routine navigation and agent use on large catalogues. Global counts stay accurate, and complete blocker explanations stay available on request.
+**Outcome:** Label, milestone, release and delivery reports stay small enough for routine navigation and agent use on large catalogues. Ordinary queries return concise counts and paginated results; member details and dependency explanations are explicitly requested or separately paginated. Global counts stay accurate, and complete blocker explanations stay available on request.
 
 **Observed failure:** Reported on 2026-10-20 by the Plymux architect. At queuetie `45d176c`, `status --labels --label-scope live --disposition planned --state pending --limit 5 --json` on Plymux's catalogue (1,287 live tasks, 106 labels, 77 matching labels, 675 matching tasks) produced 99,903,354 bytes of JSON while displaying 5 groups.
 
@@ -3766,18 +3766,21 @@ The displayed groups stay around 15 KB; essentially all bytes are in `blockers`.
 
 **Contract constraint:** this size is currently documented behavior. `docs/LABELS.md` says label reports "retain prerequisite paths for matching live tasks before group pagination". `docs/DELIVERY-REPORTS.md` promises "all unfinished prerequisite paths" computed before pagination, so a hidden member's external blocker stays visible. Any fix changes a published JSON contract and must follow the API version-1 compatibility rules (`docs/PYTHON-API-CONTRACT.md`).
 
+**Follow-up request (2026-10-20):** before a wholesale cutover, the Plymux architect asked that ordinary queries return concise counts and paginated results, with member details and dependency explanations explicitly requested or separately paginated, for both human review and agents.
+
 **Implementation scope:**
-1. Decide and document a compact default blocker representation that keeps the useful guarantee: blockers outside the filter or scope remain visible. For example:
-   - deduplicate by blocking task, each listed once with the members it blocks, counts and one representative or shortest path;
-   - or report only nearest unfinished prerequisites;
-   - plus totals for everything omitted.
-2. Make complete per-member transitive paths explicitly requested (an opt-in flag or a separate paginated blocker query), so existing consumers have a compatible path.
-3. Bound or paginate member `items` within displayed label groups. Keep each group's total counts.
+1. Offer three blocker detail levels through one `blocker_detail` option, named in every report:
+   - `summary` (the default): blocker counts, plus the distinct blocking tasks outside the filter or scope, deduplicated, each listed once with the number of members it blocks and without paths. This keeps the guarantee that a hidden blocker stays visible.
+   - `frontier` (opt-in): each member's nearest unfinished prerequisites with shortest paths.
+   - `paths` (opt-in, CLI `--blocker-paths`): every unfinished transitive prerequisite of every member, the content reported before this change.
+2. Keep row fields stable within each level, and document the default change as an explicit, versioned migration.
+3. Bound member listings: label groups list at most 50 members by default (`member_limit`, `--member-limit N`, `--all-members`) with complete totals, and the delivery report's `members` page defaults to 50 rows like `--review` and `--rejected`.
 4. Remove the repeated per-row `tracker.status()` cost and avoid recomputing shared path prefixes.
 5. Apply the same representation to milestone, release and delivery reports and to the configured generated views that embed these reports.
 
 **Acceptance criteria:**
-- On a 1,300-task catalogue with long sequences, the Plymux query returns a response bounded by the page (well under 1 MB) in about a second.
+- On a 1,300-task catalogue with long sequences, the Plymux query returns a response bounded by the page (well under 1 MB, and much smaller at the default `summary` level) in about a second.
+- Ordinary label and delivery queries return counts and bounded pages; member details and dependency explanations appear only when requested.
 - Distinct global counts and outside-filter or outside-scope blocker visibility are unchanged.
 - Complete explanations are still reachable through the documented opt-in.
 - Existing JSON consumers either keep working or get a documented, versioned migration.
@@ -3787,5 +3790,111 @@ The displayed groups stay around 15 KB; essentially all bytes are in `blockers`.
 - Existing label, delivery-report and generated-view tests updated only where the documented contract deliberately changes.
 - The Plymux query rerun, if access is available, with the size and time recorded.
 
-**Dependencies and boundaries:** A defect affecting an active user's routine navigation and agent consumption, priority 50. Do not drop blocker information silently, weaken outside-filter diagnostics, or change completed history.
+**Dependencies and boundaries:** A defect affecting an active user's routine navigation and agent consumption, and a prerequisite for Plymux's cutover, priority 50. Do not drop blocker information silently, weaken outside-filter diagnostics, or change completed history.
+
+## 40 — Tasks
+
+<a id="todo-40-01"></a>
+
+- [ ] **40.01 — Specify release and milestone roadmap views**
+
+<!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "labels": ["plymux-adoption", "roadmap-views"]} -->
+
+**Outcome:** One contract for readable roadmap views organized as release, then milestone, then member tasks and acceptance gate.
+
+**Implementation scope:**
+1. Requested on 2026-10-20 by the Plymux architect as a prerequisite for adopting milestones: generated work views group tasks only by sequence, then put everything else under "Unsequenced work", and the delivery view is a summary table followed by the complete JSON report.
+2. Define the structure: releases with their milestone commitments; each milestone with its members, acceptance gate, implementation progress and acceptance state as separate columns; planned work owned by no milestone in its own section; unplanned and rejected work in separate inventories.
+3. Define display ordering as presentation only (catalogue or ID order) and state that it implies no dependency. Show real ordering only where a sequence or explicit prerequisite exists, labelled with its provenance.
+4. Define links to canonical task definitions, filters (release, milestone, label, state, disposition) as view configuration, and size bounds (one file per release, or pages) so large catalogues stay readable.
+5. Define how tasks in several milestones, archived members and accepted-then-changed scopes appear without double counting.
+
+**Acceptance criteria:** Contract examples cover a release with several milestones, overlapping and unowned work, a sequence crossing milestones, an accepted milestone whose scope later changed, and a large catalogue, without changing stored formats.
+
+**Verification and completion evidence:** Review the examples against the delivery-report and milestone contracts.
+
+**Dependencies and boundaries:** Builds on milestones, releases and delivery reports (31.x) and the bounded reports of 39.01. No physical rearrangement of TASKS.md and no automatic classification or scheduling.
+
+<a id="todo-40-02"></a>
+
+- [ ] **40.02 — Render navigable roadmap views by release and milestone**
+
+<!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "labels": ["plymux-adoption", "roadmap-views"]} -->
+
+**Outcome:** Generated roadmap views show the release, milestone, task and gate structure with links, filters and clearly separated implementation and acceptance.
+
+**Implementation scope:**
+1. Add a `roadmap` view kind to `[views]` configuration with the 40.01 filters and bounds.
+2. Render releases, milestones, members and gates with links to TASKS.md anchors, separate unowned, unplanned and rejected sections, and per-scope counts.
+3. Expose the same structure as bounded JSON through `status` and the Python API so agents and the client projects can consume it.
+4. Escape all authored text as the existing views do; reads change no files and load no providers.
+
+**Acceptance criteria:** Views match the delivery and milestone reports for the same project; display order never adds or implies dependencies; output stays bounded on large catalogues.
+
+**Verification and completion evidence:** Focused tests over fixture projects, including hostile text, overlapping scopes, unowned work and a large synthetic catalogue with size bounds.
+
+**Dependencies and boundaries:** Depends on 40.01 and 39.01.
+
+<a id="todo-40-03"></a>
+
+- [ ] **40.03 — Document and qualify roadmap views**
+
+<!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "labels": ["plymux-adoption", "roadmap-views"]} -->
+
+**Outcome:** Roadmap views are documented and qualified end to end.
+
+**Implementation scope:**
+1. Document configuration, structure, ordering semantics and limits, with an example project.
+2. Qualify through source, launcher and installed wheel, including generated-view checks.
+
+**Acceptance criteria:** The connected example and all affected view and report regressions pass.
+
+**Verification and completion evidence:** Focused modules plus the connected example in every installation mode.
+
+**Dependencies and boundaries:** Completes the roadmap-views sequence.
+
+<a id="todo-g40-1"></a>
+
+- [ ] **G40.1 — Accept release and milestone roadmap views**
+
+<!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "labels": ["plymux-adoption", "roadmap-views"]} -->
+
+**Outcome:** Accept only the implemented and verified scope of 40.01-40.03.
+
+**Implementation scope:**
+1. Review each member outcome and its evidence against its acceptance criteria.
+2. Check documentation, bounded output and preservation of existing views and history.
+3. Record actual acceptance commentary only after every member is complete, with limitations stated.
+
+**Acceptance criteria:** Every member is implemented with passing applicable checks and no unacknowledged regression. Gate completion is explicit.
+
+**Verification and completion evidence:** Reuse current member evidence and run missing integration checks. Never fabricate a full-suite or platform claim.
+
+**Dependencies and boundaries:** Does not accept other gates or the impact summary (41.01).
+
+## Sequence roadmap-views — Release and milestone roadmap views
+
+<!-- sequence: {"items": ["40.01", "40.02", "40.03", "G40.1"]} -->
+
+## 41 — Tasks
+
+<a id="todo-41-01"></a>
+
+- [ ] **41.01 — Summarize migration impact in reorganization previews**
+
+<!-- task: {"requires": [], "after": [], "priority": 70, "unit": null, "labels": ["milestones", "plymux-adoption"]} -->
+
+**Outcome:** Reorganization previews include a compact impact summary that makes a large migration easy to review.
+
+**Implementation scope:**
+1. Requested on 2026-10-20 by the Plymux architect. The existing preview (docs/MILESTONE-REORGANIZATION.md) already contains the safety information; this adds a readable summary, not another validation mechanism.
+2. Add a `summary` section to the preview: ownership changes, gate obligations added or removed, newly blocked and newly unblocked work, impact on the active task, and the before and after `plan` forecast for the next 25 tasks as a diff.
+3. Compute the after forecast from the proposed generation without publishing anything.
+4. Add a human `--summary` rendering for the CLI and expose the same data through the Python API.
+
+**Acceptance criteria:** The summary agrees with the full preview for every field it reports; previews remain read-only; applying with the same revision is unchanged.
+
+**Verification and completion evidence:** Focused tests over reorganizations that move ownership, convert gates, block and unblock work and change the active task, plus a large catalogue size check.
+
+**Dependencies and boundaries:** Builds on milestone reorganization (31.06). No change to what a preview permits or refuses.
 

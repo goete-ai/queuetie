@@ -1,5 +1,17 @@
 # Changelog
 
+## Planning — Plymux adoption requests
+
+* Revised 39.01 so ordinary report queries return counts and bounded pages:
+  blockers default to a deduplicated `summary`, with `frontier` and complete
+  `paths` opt-in, and label groups and the delivery `members` page default to
+  50 rows.
+* Planned the `roadmap-views` sequence (40.01-40.03, G40.1) for navigable
+  release, milestone, task and gate views, and 41.01 for a compact
+  migration-impact summary in reorganization previews. See the
+  [product evolution plan](docs/PRODUCT-EVOLUTION-PLAN.md#plymux-adoption-requests).
+  No behavior changed.
+
 ## Planning — 2026-10-20
 
 * Moved the browser frontend and terminal interface to separate client

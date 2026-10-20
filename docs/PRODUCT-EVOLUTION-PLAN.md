@@ -283,6 +283,24 @@ decide named versus personal baselines.
 Inspect the decisions with `./queuetie status --rejected` and
 `./queuetie status progress-visualizations --history`.
 
+## Plymux adoption requests
+
+On 2026-10-20 the Plymux architect named three usability improvements to make
+before Plymux cuts over to milestones and releases:
+
+| Request | Decision | Tracker ownership |
+| --- | --- | --- |
+| Compact, scalable reports | Ordinary queries return counts and bounded pages. Blockers default to a deduplicated `summary` that still shows blockers outside the filter or scope; `frontier` and complete `paths` are opt-in. Label groups and the delivery `members` page default to 50 rows. | [39.01](../TASKS.md#todo-39-01), priority 50 |
+| Readable roadmap views by release and milestone | A `roadmap` view kind and bounded JSON: release, milestone, member tasks and gate, with links, filters, separate unowned/unplanned/rejected sections, and implementation separate from acceptance. Display order is presentation only and implies no dependency. | Sequence `roadmap-views`: [40.01](../TASKS.md#todo-40-01)-40.03, G40.1, priority 60 |
+| Migration-impact summary | A compact `summary` section in reorganization previews: ownership, gate obligations, newly blocked/unblocked work, active-task impact, and the before/after next-25 forecast. It summarizes; it adds no validation. | [41.01](../TASKS.md#todo-41-01), priority 70 |
+
+These rank ahead of the `scope-history` sequence (priority 120) because Plymux's
+adoption depends on them. The architect explicitly does not need physical
+rearrangement of TASKS.md (generated views provide the readable organization and
+keep history untouched), automatic classification or scheduling, or joint work
+units as sequence steps (milestones already hold whole units, and explicit
+prerequisites express ordering).
+
 ## Scheduling and verification
 
 The sequence identities remain `python-api` (28), `label-workflows` (29),

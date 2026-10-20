@@ -1,6 +1,10 @@
 {
   "schema": 8,
-  "current": null,
+  "current": {
+    "task": "39.01",
+    "reason": "",
+    "at_commit": "bdef38d70d83f30ef26c9828bf9c29b8823c92d1"
+  },
   "deferrals": {},
   "selections": [
     {
@@ -922,6 +926,11 @@
       "task": "G37.1",
       "reason": "",
       "at_commit": "5fccfba9017f524d6e8749f6d460ad9a7a12f1cb"
+    },
+    {
+      "task": "39.01",
+      "reason": "",
+      "at_commit": "bdef38d70d83f30ef26c9828bf9c29b8823c92d1"
     }
   ],
   "removed": {},
