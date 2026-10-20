@@ -1621,6 +1621,21 @@ modules. `scripts/check_rejected_items.py --suite DIR` binds it to a complete
 checks the checker's refusals. The gate also verifies the final extracted bundle.
 See [G27.1 acceptance](REJECTED-ACCEPTANCE.md).
 
+## Roadmap views qualification (40.03)
+
+`docs/examples/roadmap_views.py` is the maintained roadmap example, and
+`roadmap_workflow_scenario.py` runs it together with CLI parity, filters,
+refusals, read-only reads and generated-view stale detection and repair:
+
+- `test_roadmap_workflow` (integration): from source.
+- `test_roadmap_workflow_installation` (release): from a fresh and a reused
+  launcher, and from an isolated offline wheel built from a hash-verified sdist.
+  Needs `requirements-dev.txt`.
+
+The report and view regressions are `test_roadmap` (routine), `test_roadmap_contract`
+(routine) and `test_roadmap_scale` (integration). See
+[roadmap views](ROADMAP-VIEWS.md#example-project-and-qualification).
+
 ## DeepSeek examples and installation qualification (21.03)
 
 The [DeepSeek guide](PROVIDER-DEEPSEEK.md#documented-examples) documents 35 exact

@@ -1,9 +1,9 @@
 # Release and milestone roadmap views
 
 Roadmap views show delivery scope as release, then milestone, then member tasks
-and acceptance gate. Task 40.01 specified them and
-[40.02](../TASKS.md#todo-40-02) implements them; [40.03](../TASKS.md#todo-40-03)
-qualifies them. They change no stored format: the roadmap is a generated reading
+and acceptance gate. Task 40.01 specified them, [40.02](../TASKS.md#todo-40-02)
+implemented them and [40.03](../TASKS.md#todo-40-03) documented and qualified
+them; see the [example project](#example-project-and-qualification). They change no stored format: the roadmap is a generated reading
 view and a read-only report over the existing graph, like the
 [delivery reports](DELIVERY-REPORTS.md).
 
@@ -36,6 +36,45 @@ roadmap_filters = { releases = ["v1"], labels = ["core"], member_limit = 20 }
 
 On a 1,290-task catalogue with 40 milestones in 3 releases, the report takes
 about 0.7 s and the generated document is about 265 KB.
+
+## Example project and qualification
+
+[`docs/examples/roadmap_views.py`](examples/roadmap_views.py) builds a small
+project through the public Python API and walks six phases:
+
+1. **The tree:** release `v1` commits to `parser` and `adapter`; `extra` is in
+   no release; `04.01` is owned by no milestone; one unplanned and one rejected
+   item sit in their own sections.
+2. **Display order implies no dependency:** only `02.01` shows a constraint,
+   `after 01.02 (sequence flow)`, and reordering `parser`'s members changes no
+   constraint.
+3. **Implementation is not acceptance:** completing every member leaves
+   acceptance `pending` until the gate itself is completed.
+4. **Changed accepted scope:** adding work to the accepted `adapter` requires
+   reopening its gate; the roadmap then shows `pending` with
+   "Last accepted scope: 02.01 (added since: 02.02)".
+5. **Filters and bounds:** a milestone filter and `member_limit` select rows,
+   while counts still describe the whole milestone.
+6. **The generated document** in `views/Roadmap.md` follows every native write.
+
+Run it against a fresh absolute directory:
+
+```sh
+python docs/examples/roadmap_views.py /tmp/roadmap-example
+```
+
+Its qualification runs the example, then checks through the CLI that
+`status --roadmap --json` equals the API report, that filters and refusals
+behave, that reads write nothing, and that `check --generated` detects a
+hand-edited roadmap which `sync` repairs. It runs from source
+(`tests/test_roadmap_workflow.py`), and from a fresh and a reused launcher and an
+isolated offline wheel built from a hash-verified sdist
+(`tests/test_roadmap_workflow_installation.py`, which needs the build backend
+from `requirements-dev.txt`):
+
+```sh
+python3 -B scripts/test.py --pattern 'test_roadmap*.py'
+```
 
 ## Why
 

@@ -3837,7 +3837,7 @@ The displayed groups stay around 15 KB; essentially all bytes are in `blockers`.
 
 <a id="todo-40-03"></a>
 
-- [ ] **40.03 — Document and qualify roadmap views**
+- [x] **40.03 — Document and qualify roadmap views**
 
 <!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "labels": ["plymux-adoption", "roadmap-views"]} -->
 

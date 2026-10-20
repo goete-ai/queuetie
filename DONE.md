@@ -5730,3 +5730,42 @@ Checks:
 Not run: the full suite, per the focused-change policy.
 <!-- /task-completion: 40.02 cycle=ba3b919e590a4a71be567787ebfcbddd 0adc2be762cfaed32eeb703f160ecdedae2b8e894436b739cbbddf2c94fd6a00 -->
 
+<a id="todo-40-03"></a>
+## 40.03 — Document and qualify roadmap views
+
+### Completion recorded 2026-10-20T20:03:03+00:00
+
+Canonical task: [40.03](TASKS.md#todo-40-03). Recorded at HEAD `8e0bd6754b882a8e80addd2084c1dd53f4f7baa3`.
+
+<!-- task-completion: 40.03 cycle=0ed7df43ebd14c2ba70b81f86b4bce77 d3833a3f62828ae4a65a946cc4ffc9d213c298cf2f34f4733f88fb2c2b427608 -->
+Roadmap views documented and qualified end to end.
+
+Changes:
+- docs/examples/roadmap_views.py: a maintained public-API example project walking six phases:
+  - the release, milestone and member tree with unowned, unplanned and rejected sections;
+  - display order implying no dependency, with real order shown with provenance;
+  - implementation separate from acceptance;
+  - changed accepted scope ("Last accepted scope: 02.01 (added since: 02.02)");
+  - filters and bounds;
+  - the generated document following every write.
+- tests/roadmap_workflow_scenario.py: runs the example in the installation under test, then checks through the CLI:
+  - `status --roadmap --json` equals the API report;
+  - filters and refusals behave;
+  - reads write nothing;
+  - `check --generated` detects a hand-edited roadmap, which `sync` repairs.
+  It records which installation's modules ran.
+- tests/test_roadmap_workflow.py (integration): the source run.
+- tests/test_roadmap_workflow_installation.py (release): a fresh and a reused launcher (bootstrap marker unchanged on reuse) and an isolated offline wheel built from a hash-verified sdist (modules only from its site-packages).
+- Docs: an "Example project and qualification" section in ROADMAP-VIEWS.md; configuration, structure, ordering and limits were documented in 40.02. Also a TESTING.md section, CHANGELOG and tests/scopes.json.
+- No product code changed.
+
+Checks:
+- PYTHONPATH=src:tests python3 -m unittest test_roadmap_workflow: OK (1 test).
+- PYTHONPATH=src:tests .venv/bin/python -m unittest test_roadmap_workflow_installation (setuptools build backend): OK (2 tests, 42 s).
+- On final inputs: test_roadmap, test_roadmap_contract and test_roadmap_workflow OK; test_docs and test_test_scopes OK.
+- Reused unchanged-source results from 40.02: 30 view and report regression modules (429 tests, including test_roadmap_scale) passed; src/ is unchanged since.
+- ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run: the full suite, per the focused-change policy.
+<!-- /task-completion: 40.03 cycle=0ed7df43ebd14c2ba70b81f86b4bce77 d3833a3f62828ae4a65a946cc4ffc9d213c298cf2f34f4733f88fb2c2b427608 -->
+

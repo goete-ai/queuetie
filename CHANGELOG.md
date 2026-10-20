@@ -1,5 +1,16 @@
 # Changelog
 
+## Task 40.03 — Roadmap views documented and qualified
+
+* Added the maintained example [roadmap_views.py](docs/examples/roadmap_views.py)
+  and documented it in [roadmap views](docs/ROADMAP-VIEWS.md#example-project-and-qualification):
+  the release and milestone tree, display order without dependencies,
+  implementation separate from acceptance, changed accepted scope, filters, and
+  the generated document.
+* Qualified the example with CLI parity, read-only reads and generated-view
+  stale detection and repair, from source, a fresh and a reused launcher, and an
+  isolated offline wheel built from a hash-verified sdist.
+
 ## Task 40.02 — Roadmap views by release and milestone
 
 * New `queuetie status --roadmap` (JSON and human), `snapshot.roadmap_status()`
