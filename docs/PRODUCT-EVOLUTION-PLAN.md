@@ -291,7 +291,7 @@ before Plymux cuts over to milestones and releases:
 | Request | Decision | Tracker ownership |
 | --- | --- | --- |
 | Compact, scalable reports | Ordinary queries return counts and bounded pages. Blockers default to a deduplicated `summary` that still shows blockers outside the filter or scope; `frontier` and complete `paths` are opt-in. Label groups and the delivery `members` page default to 50 rows. | [39.01](../TASKS.md#todo-39-01), priority 50 |
-| Readable roadmap views by release and milestone | A `roadmap` view kind and bounded JSON: release, milestone, member tasks and gate, with links, filters, separate unowned/unplanned/rejected sections, and implementation separate from acceptance. Display order is presentation only and implies no dependency. | Sequence `roadmap-views`: [40.01](../TASKS.md#todo-40-01)-40.03, G40.1, priority 60 |
+| Readable roadmap views by release and milestone | A `roadmap` view kind and bounded JSON: release, milestone, member tasks and gate, with links, filters, separate unowned/unplanned/rejected sections, and implementation separate from acceptance. Display order is presentation only and implies no dependency. | Sequence `roadmap-views`: [40.01](../TASKS.md#todo-40-01)-40.03, G40.1, priority 60; [contract](ROADMAP-VIEWS.md) |
 | Migration-impact summary | A compact `summary` section in reorganization previews: ownership, gate obligations, newly blocked/unblocked work, active-task impact, and the before/after next-25 forecast. It summarizes; it adds no validation. | [41.01](../TASKS.md#todo-41-01), priority 70 |
 
 These rank ahead of the `scope-history` sequence (priority 120) because Plymux's

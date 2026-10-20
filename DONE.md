@@ -5657,3 +5657,37 @@ Not run:
 - The rerun on the real Plymux catalogue (conditional on access; not attempted without permission).
 <!-- /task-completion: 39.01 cycle=b5cd7253a4764926a76599dc4e00e19f e2532cb854d4bb9141301f7aa2a0bc3739bfe82658f69833a26df2c4ecd4b2bc -->
 
+<a id="todo-40-01"></a>
+## 40.01 — Specify release and milestone roadmap views
+
+### Completion recorded 2026-10-20T19:33:22+00:00
+
+Canonical task: [40.01](TASKS.md#todo-40-01). Recorded at HEAD `39e28fd2555bf922b5e481218ac216755d85628f`.
+
+<!-- task-completion: 40.01 cycle=322aa00631b44dc8a777160b9e013e70 e9e7fbbb0877cb20837d8131a5cd50a0229ed540f8d5c2d519d4673ba2f14510 -->
+Specified release and milestone roadmap views (design contract).
+
+Changes:
+- docs/ROADMAP-VIEWS.md, the 40.01 contract:
+  - Structure: release (gate, acceptance, milestone commitments with coverage errors in place), then milestone (members, then gate). Separate sections for milestones in no release, unowned planned work, unplanned review and rejected decisions.
+  - Implementation, gate readiness, acceptance and last-accepted scope are separate fields, each mapped to an existing report field.
+  - Display order is catalogue order and implies no dependency. Real order appears only as each member's nearest unfinished prerequisites, with provenance.
+  - Overlap is completed-work only; release totals count each task once; archived members are pointers; a changed accepted scope reads pending with the change since the last snapshot; stale is a hand-edit error.
+  - Links to TASKS anchors; `roadmap_filters` (releases, milestones, labels, states, sort, member_limit, split); size bounds (50 members per milestone, 39.01 blocker summary, optional file per release, no embedded raw JSON).
+  - Five examples (a multi-milestone release; overlapping, unowned, unplanned and rejected work; a sequence crossing milestones; an accepted milestone whose scope changed; a large catalogue) and a review-coverage table against the delivery-report, milestone, acceptance and typed-prerequisite contracts.
+  - No stored-format change, rearrangement or automatic scheduling.
+- tests/test_roadmap_contract.py (routine): an executable review that builds examples 1-4 through the current API and asserts that the existing milestone, release, delivery and dependency reports supply every fact the contract cites. It found two corrections, now in the contract:
+  - pending tasks cannot have two milestone owners, so only completed work overlaps;
+  - two legacy gates in one numeric group keep their final-group-gate edge.
+- Links from docs/README.md and docs/PRODUCT-EVOLUTION-PLAN.md; CHANGELOG entry; tests/scopes.json entry.
+
+Checks:
+- PYTHONPATH=src:tests python3 -m unittest test_docs test_test_scopes test_roadmap_contract: OK (test_roadmap_contract: 4 tests).
+- ./queuetie check --generated --strict-evidence: no warnings.
+- No other tests: no executable behavior changed.
+
+Limits:
+- Example 5's size bound is a requirement on 40.02's renderer and its scaling test, not verified here.
+- This contract is not a renderer; 40.02 implements it and 40.03 qualifies it.
+<!-- /task-completion: 40.01 cycle=322aa00631b44dc8a777160b9e013e70 e9e7fbbb0877cb20837d8131a5cd50a0229ed540f8d5c2d519d4673ba2f14510 -->
+

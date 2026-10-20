@@ -9,26 +9,26 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 11.
+**Remaining required tasks:** 10.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 205 planned; 0 unplanned; 3 rejected.
-**Planned pending tasks:** 11.
+**Planned pending tasks:** 10.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [40.01](TASKS.md#todo-40-01) — Specify release and milestone roadmap views (ready now).
-2. [40.02](TASKS.md#todo-40-02) — Render navigable roadmap views by release and milestone (after earlier forecast work).
-3. [40.03](TASKS.md#todo-40-03) — Document and qualify roadmap views (after earlier forecast work).
-4. [G40.1](TASKS.md#todo-g40-1) — Accept release and milestone roadmap views (after earlier forecast work).
-5. [41.01](TASKS.md#todo-41-01) — Summarize migration impact in reorganization previews (ready now).
-6. [38.01](TASKS.md#todo-38-01) — Specify scope history, observation start and review baselines (ready now).
-7. [38.02](TASKS.md#todo-38-02) — Retain label, sequence, milestone and release membership history (after earlier forecast work).
-8. [38.03](TASKS.md#todo-38-03) — Record and manage explicit review baselines (after earlier forecast work).
-9. [38.04](TASKS.md#todo-38-04) — Report progress and scope changes since a baseline (after earlier forecast work).
-10. [38.05](TASKS.md#todo-38-05) — Document and qualify scope history and baseline reports (after earlier forecast work).
+1. [40.02](TASKS.md#todo-40-02) — Render navigable roadmap views by release and milestone (ready now).
+2. [40.03](TASKS.md#todo-40-03) — Document and qualify roadmap views (after earlier forecast work).
+3. [G40.1](TASKS.md#todo-g40-1) — Accept release and milestone roadmap views (after earlier forecast work).
+4. [41.01](TASKS.md#todo-41-01) — Summarize migration impact in reorganization previews (ready now).
+5. [38.01](TASKS.md#todo-38-01) — Specify scope history, observation start and review baselines (ready now).
+6. [38.02](TASKS.md#todo-38-02) — Retain label, sequence, milestone and release membership history (after earlier forecast work).
+7. [38.03](TASKS.md#todo-38-03) — Record and manage explicit review baselines (after earlier forecast work).
+8. [38.04](TASKS.md#todo-38-04) — Report progress and scope changes since a baseline (after earlier forecast work).
+9. [38.05](TASKS.md#todo-38-05) — Document and qualify scope history and baseline reports (after earlier forecast work).
+10. [G38.1](TASKS.md#todo-g38-1) — Accept scope history and review baseline reports (after earlier forecast work).
 
 ## Deferrals
 
@@ -243,9 +243,8 @@ No remaining items.
 
 ### roadmap-views — Release and milestone roadmap views
 
-0/4 complete.
+1/4 complete.
 
-- [40.01](TASKS.md#todo-40-01) — Specify release and milestone roadmap views
 - [40.02](TASKS.md#todo-40-02) — Render navigable roadmap views by release and milestone
 - [40.03](TASKS.md#todo-40-03) — Document and qualify roadmap views
 - [G40.1](TASKS.md#todo-g40-1) — Accept release and milestone roadmap views

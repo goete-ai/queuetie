@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 40.01 — Roadmap view contract
+
+* Specified release and milestone roadmap views in
+  [ROADMAP-VIEWS.md](docs/ROADMAP-VIEWS.md): a release, milestone, member and
+  gate tree with separate unowned, unplanned and rejected sections; display order
+  that implies no dependency, with real order shown with its provenance;
+  implementation separate from acceptance; links, filters and size bounds.
+  Design only: no stored format or behavior changed.
+* `tests/test_roadmap_contract.py` builds the contract's examples through the
+  current API and checks that existing reports supply every fact the views will
+  render. It caught two corrections now in the contract: only completed work may
+  belong to several milestones, and two legacy gates in one numeric group keep
+  their final-group-gate edge until it is explicitly replaced.
+
 ## Task 39.01 — Bounded label and delivery reports
 
 * **Changed defaults (migration):** ordinary label, milestone, release and
