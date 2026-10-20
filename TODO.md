@@ -9,21 +9,20 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 5.
+**Remaining required tasks:** 4.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 193 planned; 3 unplanned; 0 rejected.
-**Planned pending tasks:** 5.
+**Planned pending tasks:** 4.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [36.01](TASKS.md#todo-36-01) — Close items with typed non-success resolutions (ready now).
-2. [36.02](TASKS.md#todo-36-02) — Claim and lease tasks for multi-agent work (ready now).
-3. [G36.1](TASKS.md#todo-g36-1) — Accept typed resolutions and multi-agent task claims (after earlier forecast work).
-4. [37.01](TASKS.md#todo-37-01) — Declare container start barriers inherited by every member (ready now).
-5. [G37.1](TASKS.md#todo-g37-1) — Accept container start barriers (after earlier forecast work).
+1. [36.02](TASKS.md#todo-36-02) — Claim and lease tasks for multi-agent work (ready now).
+2. [G36.1](TASKS.md#todo-g36-1) — Accept typed resolutions and multi-agent task claims (after earlier forecast work).
+3. [37.01](TASKS.md#todo-37-01) — Declare container start barriers inherited by every member (ready now).
+4. [G37.1](TASKS.md#todo-g37-1) — Accept container start barriers (after earlier forecast work).
 
 ## Deferrals
 
@@ -241,7 +240,6 @@ The grouped catalogue below is not a promised execution order. Use `queuetie sta
 
 ### Group 36
 
-- [36.01](TASKS.md#todo-36-01) — Close items with typed non-success resolutions
 - [36.02](TASKS.md#todo-36-02) — Claim and lease tasks for multi-agent work
 - [G36.1](TASKS.md#todo-g36-1) — Accept typed resolutions and multi-agent task claims
 

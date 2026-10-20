@@ -5,7 +5,101 @@ its definition, defer implementation, or assert successful delivery. The public
 `disposition` command now exposes the shared rejection transition, and `add`
 can create an explicitly rejected feature. Stable IDs, descriptions, labels,
 aliases, model requests, organizational parents and prior history are retained.
-The existing version-1 JSON envelope and package version 0.20.1 are unchanged.
+The existing version-1 JSON envelope is unchanged.
+
+## Typed non-success resolutions (36.01)
+
+Rejection can optionally record a resolution: `wont-fix`, `infeasible`,
+`failed-attempt`, `duplicate-of` or `superseded-by`. This is decision data, not
+a new task state. Every rejection still needs its own nonblank reason. `done`
+continues to mean successful delivery; resolutions never add completion evidence,
+DONE entries, gate membership or implementation recommendations.
+
+```sh
+queuetie disposition idea --to rejected --reason "The newer design covers this" \
+  --resolution superseded-by --resolution-target replacement --dry-run
+queuetie disposition idea --to rejected --reason "The newer design covers this" \
+  --resolution superseded-by --resolution-target replacement
+queuetie add --title "Retain the failed experiment" --disposition rejected \
+  --reason "The approach failed its experiment" --resolution failed-attempt \
+  --evidence-message "The prototype could not meet the measured requirement"
+queuetie status --rejected --resolution failed-attempt
+```
+
+`duplicate-of` and `superseded-by` require `--resolution-target ID`, accepting a
+live non-gate task or exact alias. Unknown/retired targets and self-links are
+refused before publication. The decision stores the canonical ID, preserving
+dotted IDs and retaining the link through title and alias edits. Other kinds
+cannot have a target. A replacement may itself be rejected or later retired;
+status/register JSON adds `resolution_target` with its current state/disposition
+and a `warning` in those cases. Human output names that warning. These diagnostics
+describe the inspected snapshot, without rewriting the original link or closing
+any other item.
+
+For `failed-attempt`, optional `--evidence-note NOTE_ID` (repeatable) cites
+existing retained progress-note operation IDs, including notes on related tasks.
+`--evidence-message TEXT` records supporting text without creating a note or
+completion. Messages use the reason's 16,384-byte UTF-8 bound and trimming rules.
+Unknown/duplicate note IDs, blank/invalid messages and evidence on other kinds
+are refused. Trying again uses ordinary reconsideration; all earlier evidence
+and resolutions stay in history.
+
+Changing a resolution, target or evidence on an already rejected item requires
+`--amend-resolution`. Changing its reason at the same time also requires
+`--amend-reason`. A resolution amendment appends `kind: "resolution_amendment"`;
+it never replaces the earlier decision. Omitting resolution options preserves
+the current resolution on repeats and reason amendments. In a mixed transition
+batch, already-rejected companions retain their own resolutions and reasons.
+An explicit amendment applies to every named participant. Exact repeats write
+nothing. Legacy rejections with no resolution remain valid and render unchanged.
+
+```sh
+queuetie disposition idea --to rejected --reason "The newer design covers this" \
+  --resolution duplicate-of --resolution-target replacement --amend-resolution
+```
+
+The existing `--dry-run`, `--request-id`, `--expected-revision`, reconciliation
+and recoverable-publication rules apply to typed decisions. Rejected `add` also
+accepts a retry key and a review token from its preview. Its token binds the
+catalogue generation, configuration, policy and retained state (including
+allocation inputs); changed inputs require another preview. An exact keyed retry reuses the originally allocated
+ID, even when `add` omitted the ID, and refuses changed inputs or later planning
+decisions. A pending keyed creation can recover through that exact `add` request
+or `sync`. Unkeyed creation retains its existing `sync` recovery path.
+
+JSON adds `resolution` to an applicable `planning_decision`, rejected-register
+`rejection`, and each typed `decision_history` row. The immutable planning event
+adds a `resolutions` map keyed by canonical participant ID; the canonical request
+adds `resolution` and, for explicit amendments, `amend_resolution: true`.
+Resolution objects contain `kind`, `target` for links, and optional `evidence`
+(`notes` and/or `message`) for failed attempts. Untyped events/requests keep their
+original shape. `status ID --history` retains these objects across reconsideration,
+editing, removal and restore. The register's optional `--resolution KIND` composes
+with its other filters **before** sorting/paging; `rejected_count` still counts
+all live rejections. The filter is invalid outside `status --rejected`.
+
+The Python functions `disposition_tasks` and `operations.add_task` accept
+`resolution`, `resolution_target`, `evidence_notes` and `evidence_message`;
+`disposition_tasks` also accepts `amend_resolution=True`. `Tracker.rejected` and
+`Project.capture().rejected` accept `resolution=KIND`. The supported
+`queuetie.api.Project.command` facade forwards the same authoring arguments and
+uses its normal captured revision protocol. For example:
+
+```python
+from queuetie.api import Project
+
+project = Project(root)
+project.command("disposition_tasks", {
+    "targets": ["idea"], "disposition": "rejected", "reason": "Use the replacement",
+    "resolution": "superseded-by", "resolution_target": "replacement",
+})
+rows = project.capture().rejected(resolution="superseded-by").data["items"]
+```
+
+`test_rejection_resolutions.py` covers all kinds through CLI and supported API,
+refusals, evidence, amendments/retries/revisions, legacy records, register paging,
+snapshot warnings and creation/transition/amendment recovery boundaries. These
+focused checks do not establish full-suite, platform or release acceptance.
 
 ## Reject an existing planned or unplanned feature
 

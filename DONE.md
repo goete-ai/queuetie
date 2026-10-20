@@ -5405,3 +5405,71 @@ Evidence and limits: verification/task-35.05/README.md, acceptance.json and EVID
 No full suite, full baseline, platform matrix, packaging/release artifacts or expensive provider-corpus qualification was run; these focused results do not establish current full-suite/release acceptance or requalify the historical G07.1 ZIP. Native completion uses this evidence; committing remains for a later hook.
 <!-- /task-completion: 35.05 cycle=ee88420f3aad41ff8a2940ec53f324cc 3f2d88035578b4890ffdb8dea67016e37343b07bab8e749cde79dffaff6d81f4 -->
 
+<a id="todo-36-01"></a>
+## 36.01 — Close items with typed non-success resolutions
+
+### Completion recorded 2026-10-20T02:51:53+00:00
+
+Canonical task: [36.01](TASKS.md#todo-36-01). Recorded at HEAD `ce9a0b76286fc855f996d3012bb2f6a67ff7c852`.
+
+<!-- task-completion: 36.01 cycle=a37caf110bf747bd822bd6b50a70a883 e2ab33b10779c5583f92b3c48b804821117a9dc7b1b4b963bd7dbca4690d07a6 -->
+Implemented all five optional typed rejection resolutions through CLI and Python:
+wont-fix, infeasible, failed-attempt, duplicate-of and superseded-by. Link decisions
+validate live non-gate targets/aliases and store canonical IDs. Failed-attempt
+evidence retains note IDs/messages without asserting successful completion.
+Explicit amendments, previews, revision tokens, keyed creation/transition retries
+and native recovery preserve earlier decisions. Status/history and the rejected
+register show resolutions and replacement warnings; kind filters precede paging.
+Legacy untyped rendering, DONE semantics and delivery eligibility remain intact.
+Updated authoring/API/CLI/testing docs, changelog and shell completion. Retained
+development version 0.21.0; removed the rejection guide's stale version claim.
+
+Acceptance was reviewed against the full native definition and docs/TESTING.md.
+Advisory run_tests/new_tests both inherit. Reused passing results because their
+relevant inputs remain unchanged; completion bookkeeping requires no test rerun.
+
+Exact checks and results (macOS arm64, Python 3.14.5; every command exited 0):
+
+```sh
+python3 -B scripts/test.py --pattern test_rejection_resolutions.py --json-report /tmp/queuetie-36.01-resolutions-4.json
+```
+
+14 tests passed, including all kinds, CLI/API authoring, link/evidence refusals,
+amendments/retries/revisions, legacy/register behavior and before/after every
+creation, transition and amendment publication boundary. After extending the
+all-kind evidence case and adding two edge cases, ran only affected/new cases:
+
+```sh
+PYTHONPATH=src:tests python3 -B -m unittest test_rejection_resolutions.ResolutionTests.test_each_kind_round_trips_cli_api_creation_history_and_register test_rejection_resolutions.ResolutionTests.test_target_retired_between_capture_and_writer_lock_is_refused_without_losing_other_writer
+PYTHONPATH=src:tests python3 -B -m unittest test_rejection_resolutions.ResolutionTests.test_amending_link_or_evidence_without_changing_kind_requires_explicit_consent
+```
+
+2 passed, then 1 passed; the final resolution module has 16 distinct passing cases.
+
+```sh
+PYTHONPATH=src:tests python3 -B -m unittest test_rejected_authoring test_rejected_register test_rejected_inputs test_rejected_reconsideration test_rejected_lifecycle test_rejected_lifecycle_recovery test_rejected_recovery
+PYTHONPATH=src:tests python3 -B -m unittest test_disposition_state test_disposition_transitions test_disposition_publication test_disposition_revision test_disposition_inspection test_disposition_inspection_history test_unplanned_creation_recovery test_python_api
+python3 -B scripts/test.py --pattern test_shell_completion.py --json-report /tmp/queuetie-36.01-completion.json
+```
+
+69, 211 and 20 tests passed respectively: 316 distinct focused tests overall,
+with no unresolved failures or skips. Initial new-test import/history assumptions
+were corrected and the affected cases passed. No unrelated baseline failures or
+external blockers were found in this scope.
+
+```sh
+./queuetie check --generated --strict-evidence
+git diff --check
+```
+
+Both passed before completion; strict validation reported no warnings. Structural
+Python checks passed UTF-8/local links for six changed documentation files, the
+new resolution heading/references and complete test-scope manifest membership.
+Native status/history confirmed 36.01 pending with no existing completion cycle.
+Detailed evidence and original focused JSON reports: verification/task-36.01/.
+
+Full-suite/baseline, packaging, minimum-Python and platform matrices were omitted
+under the scope policy; these focused results establish no release acceptance.
+No other task completion or committing is part of this completion request.
+<!-- /task-completion: 36.01 cycle=a37caf110bf747bd822bd6b50a70a883 e2ab33b10779c5583f92b3c48b804821117a9dc7b1b4b963bd7dbca4690d07a6 -->
+

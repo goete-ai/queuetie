@@ -549,13 +549,13 @@ class Tracker:
 
     def rejected(self, *, search=None, states=(), parents=(), groups=(), labels=(), label_mode='any',
                  providers=(), has_model=None, min_priority=None, max_priority=None,
-                 sort='catalogue', limit=50, offset=0):
+                 sort='catalogue', limit=50, offset=0, resolution=None):
         """Page through live rejected decisions; never review, delivery or archives."""
         from .rejections import rejected_register
         return rejected_register(self, search=search, states=states, parents=parents,
                                  groups=groups, labels=labels, label_mode=label_mode, providers=providers,
                                  has_model=has_model, min_priority=min_priority,
-                                 max_priority=max_priority, sort=sort, limit=limit, offset=offset)
+                                 max_priority=max_priority, sort=sort, limit=limit, offset=offset, resolution=resolution)
 
     def inventory(self, *, search=None, states=(), dispositions=(), parents=(), groups=(), labels=(), label_mode='any', providers=(), has_model=None, min_priority=None,
                   max_priority=None, sort='catalogue', limit=None, offset=0):

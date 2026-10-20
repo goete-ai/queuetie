@@ -3467,7 +3467,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-36-01"></a>
 
-- [ ] **36.01 — Close items with typed non-success resolutions**
+- [x] **36.01 — Close items with typed non-success resolutions**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "labels": ["future-review", "lifecycle"], "aliases": ["typed-resolutions"]} -->
 

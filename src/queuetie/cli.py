@@ -258,6 +258,8 @@ def build_parser(*, json_mode=False):
             sub.add_argument('--release', action='store_true', help='address a declared release acceptance scope')
         if name == 'status':
             sub.add_argument('--delivery', action='store_true', help='report delivery coverage, blockers and acceptance')
+            from .resolutions import KINDS
+            sub.add_argument('--resolution', action=_Once, choices=KINDS, help='with --rejected, filter current resolution kind')
         if name in {'add', 'edit'}:
             sub.add_argument('--commitments-file', action=_Once, metavar='FILE',
                              help='with --release, UTF-8 JSON commitment list; - reads stdin')
@@ -285,6 +287,9 @@ def build_parser(*, json_mode=False):
                                 help='UTF-8 capture rationale file, or - for stdin (16384 bytes maximum)')
             reason.add_argument('--reason-editor', action=_Once, nargs=0, const=True, default=False,
                                 help='explicitly edit a rejected creation reason with VISUAL/EDITOR; no --dry-run')
+            from .resolutions import add_arguments as resolution_arguments
+            resolution_arguments(sub, once=_Once)
+            sub.add_argument('--request-id', action=_Once, metavar='KEY', help='exact retry key for rejected creation')
         if name in {'plan', 'sync', 'check'}:
             sub.add_argument('--next', type=int, default=None,
                              help='forecast length in work units (project default, otherwise 10)')
@@ -448,6 +453,16 @@ def _human_planning_decision(result, *, indent=''):
     print(indent + 'Planning reason:', diagnostic_text(decision['reason']) if decision['reason'] is not None else 'not recorded')
     print(indent + 'Decision:', decision['operation_id'], 'at', decision['recorded_at'],
           '(' + (decision['head'] or decision['provenance']) + ')')
+    _human_resolution(decision, indent=indent)
+
+
+def _human_resolution(decision, *, indent=''):
+    if decision.get('resolution'):
+        from .resolutions import human
+        print(indent + 'Resolution:', human(decision['resolution']))
+    target = decision.get('resolution_target', {})
+    if target.get('warning'):
+        print(indent + 'Resolution warning:', target['task'] + ': ' + target['warning'])
 
 
 def _human_off_plan(result):
@@ -504,6 +519,7 @@ def _human_inventory(result):
             for entry in earlier:
                 print(f'    {entry["recorded_at"]} {entry["before"] or "new"} -> {entry["after"]}: '
                       + (diagnostic_text(entry['reason']) if entry['reason'] is not None else 'no reason recorded'))
+                _human_resolution(entry, indent='      ')
     if not result['items']:
         if scope in ('live-unplanned', 'live-rejected') and result['matched']:
             print('No rows on this page; matching records still exist. Use an earlier --offset.')
@@ -669,6 +685,10 @@ def _human_history(result):
         change = event['changes'][result['task']]
         print(f"  {index}. {event['kind']}: {change['before'] or 'not yet created'} -> {change['after']}")
         print('     Reason:', diagnostic_text(event['reason']) if event['reason'] is not None else 'not recorded')
+        from .resolutions import resolution_of
+        value = resolution_of(event, result['task'])
+        if value is not None:
+            _human_resolution({'resolution': value}, indent='     ')
         print('     Operation:', event['operation_id'], 'at', event['recorded_at'],
               '; provenance:', event['head'] or event.get('provenance', 'no-git'))
         if not event.get('applied', True):
@@ -878,6 +898,9 @@ def _run(argv=None, *, parser=None):
         elif args.items is not None and not milestone and not release:
             parser.error('--items requires --sequence or --milestone')
         if command == 'add':
+            if (sequence or milestone or release) and (args.resolution is not None or args.resolution_target is not None or
+                    args.evidence_note or args.evidence_message is not None or args.request_id is not None):
+                parser.error('resolution, evidence and creation retry options require task creation')
             off_plan = args.disposition in ('unplanned', 'rejected')
             if not off_plan and (args.reason is not None or args.reason_file is not None or args.reason_editor):
                 parser.error('capture reasons require add --disposition unplanned or rejected')
@@ -931,6 +954,8 @@ def _run(argv=None, *, parser=None):
     if inventory_view and (args.task or sequence or args.context or args.history or args.impact or args.dependencies or args.tree):
         parser.error('inventory filters/--all cannot be combined with a task ID, --sequence, or an item view')
     if command == 'status':
+        if args.resolution is not None and not args.rejected:
+            parser.error('--resolution requires --rejected')
         if args.label_scope is not None and not args.labels:
             parser.error('--label-scope requires --labels')
         if args.id and not (args.review or args.rejected):
@@ -1077,12 +1102,16 @@ def _run(argv=None, *, parser=None):
                        'head': tracker.head, 'current': tracker.state['current']} if args.also else
                       {'operation': 'edit', 'result': 'ok', **tracker.status(tracker.edited_tasks[0])})
         elif command == 'add':
+            from .resolutions import arguments as resolution_arguments
             tracker = add_task(root, args.task, title=args.title, description=args.description or '',
                                description_file=args.description_file, priority=args.priority,
                                in_sequence=args.in_sequence, in_milestone=args.in_milestone, group=args.group, parent=args.parent,
                                disposition=args.disposition or 'planned', reason=args.reason, reason_file=args.reason_file, test_guidance=args.test_guidance,
                                requires=args.requires or [], after=args.after or [], unit=args.unit, labels=args.labels or [], aliases=args.aliases or [],
-                               include_optional=args.include_optional, expected_revision=revision, dry_run=args.dry_run, _model_input=model_input, _model_validator=model_validator)
+                               include_optional=args.include_optional, expected_revision=args.expected_revision or revision,
+                               _editor_revision=revision,
+                               request_id=args.request_id, **resolution_arguments(args),
+                               dry_run=args.dry_run, _model_input=model_input, _model_validator=model_validator)
             result = {'operation': 'add', 'result': 'ok', **tracker.status(tracker.added_task)}
         elif command in {'sync', 'select', 'defer', 'undefer'}:
             tracker = change_state(root, command, ident=getattr(args, 'task', None),
@@ -1114,6 +1143,7 @@ def _run(argv=None, *, parser=None):
                                          sort=args.sort or 'catalogue', limit=50 if args.limit is None else args.limit,
                                          offset=0 if args.offset is None else args.offset) if args.review else
                           tracker.rejected(search=args.search, states=args.state or [], parents=args.parent or [],
+                                           resolution=args.resolution,
                                            groups=args.group or [], labels=args.label or [], label_mode=args.label_mode or 'any',
                                            providers=args.model_provider or [], has_model=args.has_model,
                                            min_priority=args.min_priority, max_priority=args.max_priority,

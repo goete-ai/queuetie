@@ -18,6 +18,7 @@
     }
   },
   "modules": {
+    "test_rejection_resolutions": "integration",
     "test_test_guidance": "integration",
     "test_sequence_size_workflow": "integration",
     "test_sequence_size_installation": "release",

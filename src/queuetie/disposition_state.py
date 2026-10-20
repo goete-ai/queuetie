@@ -153,7 +153,8 @@ def _placement(value, known, targets):
 
 
 def validate_request(request, known):
-    require(isinstance(request, dict) and set(request) == REQUEST_FIELDS, 'invalid planning request fields')
+    require(isinstance(request, dict) and REQUEST_FIELDS <= set(request) <=
+            REQUEST_FIELDS | {'resolution', 'amend_resolution'}, 'invalid planning request fields')
     _ids(request['targets'], known, 'request targets', empty=False)
     validate_disposition(request['disposition'], name='planning request disposition')
     reason = normalize_reason(request['reason'], optional=True)
@@ -163,6 +164,13 @@ def validate_request(request, known):
             'invalid planning request options')
     _actions(request['actions'], known)
     _placement(request['placement'], known, request['targets'])
+    if 'resolution' in request:
+        from .resolutions import validate
+        require(request['disposition'] == 'rejected', 'resolution requires rejected disposition')
+        validate(request['resolution'], known, targets=request['targets'])
+    if 'amend_resolution' in request:
+        require(request['amend_resolution'] is True and 'resolution' in request,
+                'invalid resolution amendment request')
 
 
 def validate_creation(value):
@@ -170,7 +178,7 @@ def validate_creation(value):
     from .catalogue import validate_metadata
     from .operations import _description, _title
     from .text_input import CAPTURE_DESCRIPTION_MAX_BYTES
-    require(isinstance(value, dict) and CREATION_FIELDS <= set(value) <= CREATION_FIELDS | {'test_guidance'},
+    require(isinstance(value, dict) and CREATION_FIELDS <= set(value) <= CREATION_FIELDS | {'test_guidance', 'resolution', 'request_id'},
             'invalid off-plan creation fields')
     _text(value['title'], 'creation title')
     _text(value['description'], 'creation description')
@@ -193,6 +201,12 @@ def validate_creation(value):
         if value[key] is not None:
             metadata[key] = deepcopy(value[key])
     require(validate_metadata(metadata) == metadata, 'noncanonical off-plan creation metadata')
+    if 'resolution' in value:
+        require(value['disposition'] == 'rejected', 'creation resolution requires rejected disposition')
+    if 'request_id' in value:
+        require(value['disposition'] == 'rejected' and value['request_id'] is not None,
+                'keyed creation requires rejected disposition')
+        validate_request_id(value['request_id'], code='invalid_data')
 
 
 def _effects(actions, known):
@@ -341,10 +355,12 @@ def _impact(event, known):
 
 
 def validate_event(event, known):
-    require(isinstance(event, dict) and set(event) == EVENT_FIELDS, 'invalid planning event fields')
+    from .resolutions import AMENDMENTS, validate, resolution_of
+    require(isinstance(event, dict) and EVENT_FIELDS <= set(event) <= EVENT_FIELDS | {'resolutions'},
+            'invalid planning event fields')
     require(event['operation'] == 'planning' and event['completion_evidence'] is False,
             'planning decisions cannot record successful completion evidence')
-    require(isinstance(event['kind'], str) and event['kind'] in ('creation', 'transition', 'reason_amendment'),
+    require(isinstance(event['kind'], str) and event['kind'] in ('creation', 'transition', *AMENDMENTS),
             'invalid planning event kind')
     require(_hex(event['operation_id'], 32), 'invalid planning operation ID')
     validate_request_id(event['request_id'], code='invalid_data')
@@ -375,14 +391,21 @@ def validate_event(event, known):
                 'invalid planning changed-participant marker')
         if change['changed']:
             changed.append(ident)
-    require((event['kind'] == 'reason_amendment') == (not changed),
+    require((event['kind'] in AMENDMENTS) == (not changed),
             'planning event kind disagrees with disposition changes')
+    if 'resolutions' in event:
+        resolutions = event['resolutions']
+        require(isinstance(resolutions, dict) and bool(resolutions) and set(resolutions) <= set(targets),
+                'invalid planning resolution participants')
+        for ident, value in resolutions.items():
+            require(changes[ident]['after'] == 'rejected', 'only rejected decisions can have resolutions')
+            validate(value, known, targets=[ident])
     reason = normalize_reason(event['reason'], optional=event['kind'] == 'creation' and
                               all(c['after'] != 'rejected' for c in changes.values()))
     require(reason == event['reason'], 'noncanonical planning reason')
     _effects(event['actions'], known)
     _placement(event['placement'], known, targets)
-    if event['kind'] == 'reason_amendment':
+    if event['kind'] in AMENDMENTS:
         require(not any(event['actions']['requested'].values()) and not event['placement'],
                 'reason amendment cannot change eligibility or membership')
     _context(event['cycle_context'], known)
@@ -398,7 +421,7 @@ def validate_event(event, known):
         require(event['reason'] is None or len(event['reason'].encode('utf-8')) <= CAPTURE_REASON_MAX_BYTES,
                 'native creation reason exceeds its UTF-8 byte limit')
         require(event['kind'] == 'creation' and len(targets) == 1 and
-                event['request_id'] is None and not any(event['actions']['requested'].values()) and
+                event['request_id'] == source['creation'].get('request_id') and not any(event['actions']['requested'].values()) and
                 not event['placement'] and source['correction_id'] is None and
                 all(change == {'before': None, 'after': source['creation']['disposition'], 'changed': True}
                     for change in changes.values()),
@@ -419,8 +442,16 @@ def validate_event(event, known):
             request['request_id'] == event['request_id'] and request['actions'] == event['actions']['requested'] and
             request['placement'] == event['placement'] and
             all(c['after'] == request['disposition'] for c in changes.values()) and
-            request['amend_reason'] == (event['kind'] == 'reason_amendment'),
+            (request['amend_reason'] or request.get('amend_resolution', False)) == (event['kind'] in AMENDMENTS) and
+            (event['kind'] != 'resolution_amendment' or request.get('amend_resolution') is True),
             'planning request and event disagree')
+    for ident, change in changes.items():
+        if change['changed'] or request.get('amend_resolution'):
+            require(resolution_of(event, ident) == request.get('resolution'),
+                    'planning resolution differs from the request')
+    if 'creation' in source:
+        require(source['creation'].get('resolution') == request.get('resolution'),
+                'creation resolution differs from the decision')
     _context(source['postconditions'], known, after=True)
     affected = set(targets).union(*(set(v) for v in event['actions']['requested'].values()))
     require(set(source['postconditions']) == affected, 'planning postconditions omit or add affected identities')
@@ -459,15 +490,16 @@ def validate_event(event, known):
 def latest_decisions(state):
     """No-op batch participants do not acquire another member's new rationale."""
     result = {}
+    from .resolutions import applies
     for event in state.get('planning_events', []):
         for ident, change in event['changes'].items():
-            if change['changed'] or (event['kind'] == 'reason_amendment' and
-                                    result.get(ident, {}).get('reason') != event['reason']):
+            if applies(event, ident, result.get(ident)):
                 result[ident] = event
     return result
 
 
 def validate_state(state, known):
+    from .resolutions import AMENDMENTS, applies, resolution_of, validate_notes
     events = state['planning_events']
     require(isinstance(events, list), 'planning_events must be an ordered event list')
     seen = {e['cycle'] for rows in state.get('completions', {}).values() for e in rows}
@@ -486,20 +518,33 @@ def validate_state(state, known):
         require(key is None or key not in keys, 'duplicate project request ID in planning decisions')
         if key is not None:
             keys.add(key)
-        amended = False
+        amended = resolution_amended = False
         for ident, change in event['changes'].items():
             old = previous.get(ident)
             require(change['before'] == (old['changes'][ident]['after'] if old else 'planned') or
                     old is None and event['kind'] == 'creation' and change['before'] is None,
                     f'{ident}: noncontiguous planning decision history')
-            require(event['kind'] != 'reason_amendment' or old is not None,
+            require(event['kind'] not in AMENDMENTS or old is not None,
                     f'{ident}: reason amendment has no recorded rationale')
-            amendment = event['kind'] == 'reason_amendment' and old is not None and old['reason'] != event['reason']
+            amendment = event['kind'] in AMENDMENTS and applies(event, ident, old)
+            resolution_amended = resolution_amended or (event['kind'] in AMENDMENTS and old is not None and
+                                                        resolution_of(old, ident) != resolution_of(event, ident))
+            if old is not None and not change['changed']:
+                request = event['source_context']['request']
+                require(old['reason'] == event['reason'] or request['amend_reason'] or event['kind'] == 'transition',
+                        'changed rationale requires an explicit amendment')
+                require(resolution_of(old, ident) == resolution_of(event, ident) or request.get('amend_resolution'),
+                        'changed resolution requires an explicit amendment')
             amended = amended or amendment
             if change['changed'] or amendment:
                 previous[ident] = event
-        require(event['kind'] != 'reason_amendment' or amended,
+        require(event['kind'] not in AMENDMENTS or amended,
                 'all-identical reason amendment must not append a planning event')
+        require(event['kind'] not in AMENDMENTS or
+                (event['kind'] == 'resolution_amendment') == resolution_amended,
+                'planning amendment kind disagrees with its resolution changes')
+        for value in event.get('resolutions', {}).values():
+            validate_notes(value, state)
         for ident, context in event['cycle_context'].items():
             cc, lc = context['completion_count'], context['lifecycle_count']
             require((cc >= positions.get(ident, (0, 0))[0] and lc >= positions.get(ident, (0, 0))[1]) and
@@ -565,6 +610,8 @@ def validate_state(state, known):
         # exception never broadens known identities for previously recorded data.
         pending_known = set(known) | {ident}
     validate_event(pending['event'], pending_known)
+    for value in pending['event'].get('resolutions', {}).values():
+        validate_notes(value, state)
     require((pending['schema'] == 2) == ('creation' in pending['event']['source_context']),
             'planning receipt kind disagrees with native creation event')
     validate_request(pending['request'], pending_known)

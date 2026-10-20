@@ -97,6 +97,14 @@ and nesting beyond 32 fail as structured argument errors. Context arguments
 private keywords and all `*_file`/stream inputs are rejected. Read text explicitly
 before calling. The native field limits still apply.
 
+Rejected `add_task` and `disposition_tasks` accept optional `resolution`,
+`resolution_target`, `evidence_notes` and `evidence_message` arguments.
+`disposition_tasks` adds explicit `amend_resolution`; rejected creation also
+accepts `request_id`. `capture().rejected(resolution=KIND)` filters before paging.
+The facade retains its normal `expected_revision` protocol. See
+[typed resolutions](REJECTED-AUTHORING.md#typed-non-success-resolutions-3601)
+for link validation, evidence, legacy compatibility and native recovery semantics.
+
 | Command names | Important native arguments |
 | --- | --- |
 | `initialize` | `paths`, `optional_groups`; creates only missing native files. |

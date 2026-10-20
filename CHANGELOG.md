@@ -1,5 +1,24 @@
 # Changelog
 
+## Task 36.01 — Typed non-success resolutions
+
+* Add optional rejection resolutions for won't-fix, infeasibility, failed attempts,
+  duplicates and superseded work through CLI and Python authoring. Resolve links
+  to live canonical non-gate IDs and retain failed-attempt notes/messages without
+  adding successful completion evidence.
+* Preserve prior decisions through explicit resolution/reason amendments,
+  reconsideration and archive/restore. Show kinds, links and later rejected or
+  retired replacements in status/history and the filtered rejected register.
+* Extend previews, exact retries, review tokens and native interrupted-publication
+  recovery to typed decisions and rejected creation, retaining legacy untyped
+  rendering and leaving DONE and unrelated delivery commitments intact.
+* Complete resolution kinds and live link targets in the existing shell lookup;
+  suppress the new task options in incompatible sequence/commitment contexts.
+* Keep the current development version: release versioning/qualification remains
+  with the release owner. This change adds no new task state or execution workflow.
+  Remove the rejection guide's stale package-version claim while documenting the
+  additive JSON fields; the version-1 envelope remains unchanged.
+
 ## Planning — 2026-10-19
 
 * Planned group 36: typed non-success resolutions for rejected items (36.01)

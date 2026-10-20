@@ -59,6 +59,8 @@ def add_arguments(parser, *, once):
                             help='explicit ' + key.replace('_', ' ') + ' consent; name the exact affected IDs (repeatable)')
     parser.add_argument('--amend-reason', action=once, nargs=0, const=True, default=False,
                         help='amend an existing decision rationale without changing its disposition')
+    from .resolutions import add_arguments as resolution_arguments
+    resolution_arguments(parser, once=once, amendment=True)
     parser.add_argument('--request-id', action=once, metavar='KEY', help='project-wide exact retry key')
     parser.add_argument('--expected-revision', action=once, metavar='SHA256',
                         help='opaque affected-input token from the fully consented --dry-run request')
@@ -92,6 +94,7 @@ def placement_intent(disposition, *, group_only=False, in_sequence=None, at_star
 
 
 def arguments(args):
+    from .resolutions import arguments as resolution_arguments
     fields = {key: getattr(args, key) for key in PLACEMENT_FIELDS}
     placement_intent(args.to, **fields)
     validate_revision(args.expected_revision)
@@ -100,7 +103,8 @@ def arguments(args):
     if args.to == 'rejected' and args.reason_file is None and not args.reason_editor:
         from .disposition_transitions import normalize_reason
         normalize_reason(args.reason, required=True)
-    return dict(**fields, reason=args.reason, reason_file=args.reason_file,
+    return dict(**fields, **resolution_arguments(args), amend_resolution=args.amend_resolution,
+                reason=args.reason, reason_file=args.reason_file,
                 actions={key: list(getattr(args, key) or ()) for key in FLAGS},
                 amend_reason=args.amend_reason, request_id=args.request_id,
                 expected_revision=args.expected_revision, dry_run=args.dry_run,
@@ -158,7 +162,9 @@ def resolve_placement(tracker, targets, intent, request_id):
 def disposition_tasks(root: str | Path, targets, disposition, *, reason=None, reason_file=None,
                       actions=None, group_only=False, in_sequence=None, at_start=False, at_end=False,
                       before_item=None, after_item=None, amend_reason=False, request_id=None,
-                      expected_revision=None, dry_run=False, include_optional=False, _editor_revision=None):
+                      expected_revision=None, dry_run=False, include_optional=False, resolution=None,
+                      resolution_target=None, evidence_notes=(), evidence_message=None, amend_resolution=False,
+                      _editor_revision=None):
     """Preview or publish one commitment/rejection batch via the native planning API.
 
     File/stdin input is bounded, captured once before any writer lock and checked
@@ -184,6 +190,8 @@ def disposition_tasks(root: str | Path, targets, disposition, *, reason=None, re
     from .disposition_operations import transition_tasks
     tracker, report = transition_tasks(root, targets, disposition, reason=reason, actions=actions,
         amend_reason=amend_reason, request_id=request_id, expected_revision=expected_revision,
+        resolution=resolution, resolution_target=resolution_target, evidence_notes=evidence_notes,
+        evidence_message=evidence_message, amend_resolution=amend_resolution,
         dry_run=dry_run, include_optional=include_optional, _placement_intent=intent,
         _allowed_sources=('planned', 'unplanned', 'rejected'),
         _text_input=text, _editor_revision=_editor_revision)
@@ -230,6 +238,8 @@ def human_disposition(report):
         lines.append(f'  {ident}: {change["before"]} -> {change["after"]}' + (' (unchanged)' if not change['changed'] else ''))
     if report.get('reason') is not None:
         lines.append('Reason: ' + literal(report['reason']))
+    if report.get('resolutions'):
+        lines.append('Resolutions: ' + literal(report['resolutions']))
     for row in report.get('reconsideration', ()):
         lines.append(f'Reconsidered {row["task"]}: earlier rejection retained in history: '
                      + literal(row['rejection_reason']))

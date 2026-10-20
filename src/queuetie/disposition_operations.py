@@ -47,7 +47,9 @@ def _ids(tracker, values, name):
 
 
 def _canonical(tracker, targets, disposition, *, reason, actions, placement, amend_reason,
-               request_id, include_optional, _placement_intent=None, _allowed_sources=None):
+               request_id, include_optional, resolution=None, resolution_target=None,
+               evidence_notes=(), evidence_message=None, amend_resolution=False,
+               _placement_intent=None, _allowed_sources=None):
     from .disposition_state import validate_request_id
     from .disposition_transitions import normalize_reason
     from .dispositions import validate_disposition
@@ -78,9 +80,16 @@ def _canonical(tracker, targets, disposition, *, reason, actions, placement, ame
                 and isinstance(value['sequence'], str) and type(value['position']) is int and value['position'] >= 0,
                 'invalid fresh placement', code='invalid_arguments')
         resolved_placement[ident] = deepcopy(value)
+    from .resolutions import canonical
+    value = canonical(tracker, disposition, resolution, target=resolution_target,
+                      evidence_notes=evidence_notes, evidence_message=evidence_message, targets=targets)
+    require(type(amend_resolution) is bool and (not amend_resolution or value is not None),
+            'amend_resolution requires a resolution', code='invalid_arguments')
     return dict(targets=targets, disposition=disposition, reason=reason, actions=actions,
                 placement=resolved_placement, amend_reason=amend_reason,
-                request_id=request_id, include_optional=include_optional)
+                request_id=request_id, include_optional=include_optional,
+                **({'resolution': value} if value is not None else {}),
+                **({'amend_resolution': True} if amend_resolution else {}))
 
 
 def _propose(tracker, request, *, _size_kind='authoring'):
@@ -88,7 +97,9 @@ def _propose(tracker, request, *, _size_kind='authoring'):
     tracker.include_optional = request['include_optional']
     proposal = propose_transition(tracker, request['targets'], request['disposition'],
                               reason=request['reason'], actions=request['actions'],
-                              placement=request['placement'], amend_reason=request['amend_reason'], _size_kind=_size_kind)
+                              placement=request['placement'], amend_reason=request['amend_reason'],
+                              resolution=request.get('resolution'), amend_resolution=request.get('amend_resolution', False),
+                              _size_kind=_size_kind)
     from .sequence_size import annotate
     return annotate(tracker, proposal)
 
@@ -107,6 +118,8 @@ def _signature(tracker, request, proposal):
     journal = validate_journal(tracker, tracker.file_bytes('done'))
     involved = _involved(request, proposal)
     connected = set(involved)
+    if request.get('resolution', {}).get('target'):
+        connected.add(request['resolution']['target'])
     combined_edges = {ident: set(edges) for ident, edges in tracker.edges.items()}
     for ident, change in proposal.get('impact', {}).get('dependency_changes', {}).items():
         combined_edges[ident].update(edge['prerequisite'] for edge in change['after'])
@@ -148,10 +161,13 @@ class DispositionRevision:
 
     @classmethod
     def capture(cls, tracker, targets, disposition, *, reason=None, actions=None, placement=None,
-                amend_reason=False, request_id=None, include_optional=False):
+                amend_reason=False, request_id=None, include_optional=False, resolution=None,
+                resolution_target=None, evidence_notes=(), evidence_message=None, amend_resolution=False):
         request = _canonical(tracker, targets, disposition, reason=reason, actions=actions,
                              placement=placement, amend_reason=amend_reason,
-                             request_id=request_id, include_optional=include_optional)
+                             request_id=request_id, include_optional=include_optional,
+                             resolution=resolution, resolution_target=resolution_target, evidence_notes=evidence_notes,
+                             evidence_message=evidence_message, amend_resolution=amend_resolution)
         proposal = _propose(tracker, request)
         return cls(tracker.root, deepcopy(request), _signature(tracker, request, proposal))
 
@@ -199,7 +215,7 @@ def _report(proposal, event=None, *, dry_run=False, already=False, recovered=Fal
     result = {key: deepcopy(proposal[key]) for key in
               ('targets', 'changes', 'unchanged_targets', 'actions', 'placement', 'required_actions',
                'missing_actions', 'unexpected_actions', 'impact', 'reason', 'action_context',
-               'sequence_size', 'warnings') if key in proposal}
+               'sequence_size', 'warnings', 'resolutions') if key in proposal}
     result.update(operation='planning', tasks=list(proposal['targets']), result='ok',
                   changed=proposal['kind'] is not None and not already,
                   can_apply=proposal['can_apply'], dry_run=dry_run, already_applied=already,
@@ -218,6 +234,8 @@ def _event_report(event, *, already=False, recovered=False, dry_run=False, track
                     impact=event['source_context']['impact'],
                     actions=event['actions']['requested'], placement=event['placement'], can_apply=True,
                     unchanged_targets=[i for i, c in event['changes'].items() if not c['changed']])
+    if 'resolutions' in event:
+        proposal['resolutions'] = event['resolutions']
     report = _report(proposal, event, already=already, recovered=recovered, dry_run=dry_run)
     from .sequence_size import annotate
     return annotate(tracker, report) if tracker is not None else report
@@ -263,6 +281,8 @@ def decision_event(tracker, files, request, proposal, staged, journal, *, identi
                                      correction_id=identity['correction_id']), completion_evidence=False)
     if composition is not None:
         event['source_context']['composition'] = deepcopy(composition)
+    if proposal.get('resolutions'):
+        event['resolutions'] = deepcopy(proposal['resolutions'])
     return event
 
 
@@ -350,7 +370,9 @@ def recover_planning(root, *, requested=None, count=None, include_optional=False
 
 def transition_tasks(root, targets, disposition, *, reason=None, actions=None, placement=None,
                      amend_reason=False, request_id=None, expected_revision=None, dry_run=False,
-                     include_optional=False, _placement_intent=None, _allowed_sources=None, _text_input=None, _editor_revision=None):
+                     include_optional=False, resolution=None, resolution_target=None, evidence_notes=(),
+                     evidence_message=None, amend_resolution=False,
+                     _placement_intent=None, _allowed_sources=None, _text_input=None, _editor_revision=None):
     """Propose/publish a complete explicit existing-item planning decision.
 
     The public commitment adapter and direct off-plan creation share this
@@ -369,6 +391,8 @@ def transition_tasks(root, targets, disposition, *, reason=None, actions=None, p
         require(False, 'targets must be a sequence of IDs', code='invalid_arguments')
     arguments = dict(reason=reason, actions=deepcopy(actions), placement=deepcopy(placement),
                      amend_reason=amend_reason, request_id=request_id, include_optional=include_optional,
+                     resolution=resolution, resolution_target=resolution_target, evidence_notes=deepcopy(evidence_notes),
+                     evidence_message=evidence_message, amend_resolution=amend_resolution,
                      _placement_intent=deepcopy(_placement_intent), _allowed_sources=_allowed_sources)
     root = Path(root).resolve()
     captured = None

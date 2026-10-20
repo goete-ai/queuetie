@@ -98,8 +98,9 @@ def suggest(words):
                          'model_provider','model_spec','model_spec_file','model_validation','clear_model','has_model',
                          'min_priority','max_priority','sort','limit','offset','allow_done','also','labels','add_labels','remove_labels','label','label_mode','label_scope','aliases',
                          'milestone','release','delivery','commitments_file','gate','convert_gate','ownership','expected_revision','in_milestone'}
+            forbidden.update({'resolution', 'resolution_target', 'evidence_note', 'evidence_message', 'amend_resolution'})
             if command == 'add':
-                forbidden.update({'reason', 'reason_file', 'reason_editor'})
+                forbidden.update({'reason', 'reason_file', 'reason_editor', 'request_id'})
             if command == 'done':
                 forbidden.discard('include_optional')
             names = [n for n in names if options[n].dest not in forbidden]
@@ -146,6 +147,10 @@ def suggest(words):
                 names = [n for n in names if options[n].dest not in {'reason', 'reason_editor'}]
         if command in {'add', 'disposition'}:
             destination = values.get('disposition' if command == 'add' else 'to')
+            if destination in ('planned', 'unplanned'):
+                names = [n for n in names if options[n].dest not in
+                         {'resolution', 'resolution_target', 'evidence_note', 'evidence_message', 'amend_resolution'} |
+                         ({'request_id', 'expected_revision'} if command == 'add' else set())]
             if destination in ('planned', 'unplanned') or values.get('dry_run') or values.get('editor'):
                 names = [n for n in names if options[n].dest != 'reason_editor']
             if values.get('reason_editor'):
@@ -239,7 +244,7 @@ def suggest(words):
         candidates = list(COMMANDS)
     else:
         dest = expected.dest if expected is not None else 'task'
-        identity_fields = {'task','items','also','requires','after','parent','in_sequence','in_milestone','gate','unit','group','optional_group','labels','add_labels','remove_labels','label'}
+        identity_fields = {'task','items','also','requires','after','parent','in_sequence','in_milestone','gate','unit','group','optional_group','labels','add_labels','remove_labels','label','resolution_target'}
         if dest not in identity_fields: return []
         if dest == 'task' and command == 'add': return []  # A new identity, never an existing task/name.
         if dest == 'task' and command in {'init','plan','next','sync','check','compare'}: return []
@@ -277,6 +282,8 @@ def suggest(words):
         elif dest == 'also':
             candidates = ([i for i in tracker.tasks if i not in positional] if command == 'edit' else
                           tracker.reopen_impact(positional[0])['required_also'] if positional else [])
+        elif dest == 'resolution_target':
+            candidates = [i for i,t in tracker.tasks.items() if not t.gate and i not in positional]
         elif dest in {'items','requires','after','parent'}:
             tasks = {**tracker.tasks, **tracker._archived_tasks} if dest == 'parent' and command == 'status' else tracker.tasks
             candidates = [i for i,t in tasks.items()
@@ -319,7 +326,7 @@ def _commitment_candidates(values, positional, expected):
     """Suggest native identities; never run a proposal or grant effect consent."""
     dest = expected.dest if expected is not None else 'task'
     identities = {'task', 'also', 'in_sequence', 'before_item', 'after_item',
-                  'clear_selection', 'cancel_deferrals', 'detach', 'acknowledge_gates', 'reopen'}
+                  'clear_selection', 'cancel_deferrals', 'detach', 'acknowledge_gates', 'reopen', 'resolution_target'}
     if dest not in identities or dest == 'task' and positional:
         return []
     if values.get('to') in ('unplanned', 'rejected') and dest in {'in_sequence', 'before_item', 'after_item'}:
@@ -332,7 +339,9 @@ def _commitment_candidates(values, positional, expected):
     used = {tracker.resolve_id(i) for i in raw_used} if isinstance(raw_used, list) else set()
     if dest == 'in_sequence':
         return list(tracker.sequences)
-    if dest in {'task', 'also'}:
+    if dest == 'resolution_target':
+        candidates = [i for i, task in tracker.tasks.items() if not task.gate and i not in excluded]
+    elif dest in {'task', 'also'}:
         candidates = [i for i, task in tracker.tasks.items() if not task.gate and (task.disposition != 'rejected' or values.get('to') in (None, 'rejected')) and i not in excluded]
     elif dest in {'before_item', 'after_item'}:
         seq = tracker.sequences.get(values.get('in_sequence'))

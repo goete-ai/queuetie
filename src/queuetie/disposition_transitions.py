@@ -303,7 +303,7 @@ def transition_definitions(before, targets, disposition):
 
 
 def propose_transition(tracker, targets, disposition, *, reason=None, actions=None, placement=None,
-                       amend_reason=False, _size_kind='authoring'):
+                       amend_reason=False, resolution=None, amend_resolution=False, _size_kind='authoring'):
     """Return a complete detached proposal, including exact missing decisions.
 
     Sequence insertion positions are zero-based positions in the final combined
@@ -315,6 +315,7 @@ def propose_transition(tracker, targets, disposition, *, reason=None, actions=No
     require(isinstance(disposition, str) and disposition in DISPOSITIONS,
             'target disposition must be planned, unplanned or rejected', code='invalid_arguments')
     require(type(amend_reason) is bool, 'amend_reason must be a boolean', code='invalid_arguments')
+    require(type(amend_resolution) is bool, 'amend_resolution must be a boolean', code='invalid_arguments')
     targets = _ids(tracker, targets, 'targets', nonempty=True)
     for ident in targets:
         require(not tracker.tasks[ident].gate,
@@ -327,6 +328,16 @@ def propose_transition(tracker, targets, disposition, *, reason=None, actions=No
                       changed=before.tasks[i].disposition != disposition) for i in targets}
     changed = [i for i in targets if changes[i]['changed']]
     unchanged = [i for i in targets if not changes[i]['changed']]
+    from .resolutions import validate, resolution_of
+    from .disposition_state import latest_decisions
+    latest_decisions_ = latest_decisions(before.state)
+    old_resolutions = {i: resolution_of(latest_decisions_.get(i), i) for i in targets}
+    if resolution is not None:
+        require(disposition == 'rejected', 'resolutions require rejected disposition', code='invalid_arguments')
+        validate(resolution, set(before.tasks), targets=targets, code='invalid_arguments')
+    resolutions = {i: deepcopy(resolution if resolution is not None and
+                    (i in changed or amend_resolution) else old_resolutions[i]) for i in targets}
+    resolutions = {i: value for i, value in resolutions.items() if value is not None and disposition == 'rejected'}
     empty = {name: [] for name in ACTIONS}
     result = dict(targets=targets, changes=changes, unchanged_targets=unchanged, kind=None,
                   reason=reason, actions=actions, placement=placement, required_actions=deepcopy(empty),
@@ -334,22 +345,34 @@ def propose_transition(tracker, targets, disposition, *, reason=None, actions=No
                   changed=False, catalogue=tracker.catalogue_text, edits=[],
                   action_context={name: {} for name in ACTIONS}, affected=list(targets),
                   impact=dict(targets={}, gates={}, sequences={}, reopen=[], dependency_changes={}))
+    if resolutions:
+        result['resolutions'] = resolutions
     if not changed:
         require(not any(actions.values()) and not placement,
                 'same-state planning requests cannot perform reconciliation or placement', code='invalid_arguments')
         latest = {i: _latest_reason(before, i) for i in targets}
+        if resolution is not None and not amend_resolution:
+            require(all(old_resolutions[i] == resolution for i in targets),
+                    'changed resolution requires an explicit resolution amendment', code='conflict')
+        if amend_resolution:
+            require(resolution is not None and disposition == 'rejected' and
+                    all(found for found, _ in latest.values()),
+                    'resolution amendment requires recorded rejected decisions', code='conflict')
         if amend_reason:
             require(reason is not None, 'reason amendment requires a nonblank reason', code='invalid_arguments')
             require(all(found for found, _ in latest.values()),
                     'legacy planned work has no planning rationale to amend; use a progress note', code='conflict')
-        if reason is None or all(found and old == reason for found, old in latest.values()):
+        reason_changed = reason is not None and not all(found and old == reason for found, old in latest.values())
+        resolution_changed = any(resolutions.get(i) != old_resolutions[i] for i in targets)
+        if not reason_changed and not resolution_changed:
             return result
-        require(amend_reason, 'changed rationale requires an explicit reason amendment', code='conflict')
-        result.update(kind='reason_amendment', changed=True)
+        require(not reason_changed or amend_reason, 'changed rationale requires an explicit reason amendment', code='conflict')
+        result.update(kind='resolution_amendment' if resolution_changed else 'reason_amendment', changed=True)
         result['impact']['targets'] = {i: dict(before=_task_context(before, i), after=_task_context(before, i))
                                        for i in targets}
         return result
     require(not amend_reason, 'reason amendment cannot change disposition', code='invalid_arguments')
+    require(not amend_resolution, 'resolution amendment cannot change disposition', code='invalid_arguments')
     reason = normalize_reason(reason, required=True)
     definitions = transition_definitions(before, targets, disposition)
     leaving, joining = definitions['leaving'], definitions['joining']

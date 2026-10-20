@@ -1,5 +1,20 @@
 # Testing and verification
 
+## Typed rejection resolution checks (36.01)
+
+`test_rejection_resolutions.py` exercises every resolution through CLI and the
+supported Python API, canonical links and refusals, failed-attempt evidence,
+explicit amendments, keyed retries/revisions, pre-page register filtering,
+legacy rendering, snapshot warnings and removal/restore. It interrupts before
+and after every native creation, transition and amendment publication boundary,
+then checks exact retry/sync recovery, original event identity and unchanged DONE.
+Recomputed malformed receipts must fail without publishing. Existing rejected
+authoring, register, inputs, reconsideration, lifecycle and recovery modules own
+affected regressions; shared planning/creation/API modules cover the native writer
+and schema compatibility. Run the affected modules, reusing unchanged results.
+These checks do not require packaging, platform matrices or a full-suite run and
+do not establish those broader acceptance claims.
+
 ## Native per-task testing guidance (33.01)
 
 The [guidance contract and Codette handoff](TEST-GUIDANCE.md) distinguish running

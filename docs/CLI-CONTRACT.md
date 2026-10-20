@@ -602,6 +602,25 @@ input bounds, companion consent, revision/editor interactions and recovery.
 
 ## Explicit rejection (27.01)
 
+Task 36.01 adds optional `--resolution` kinds `wont-fix`, `infeasible`,
+`failed-attempt`, `duplicate-of` and `superseded-by` to rejected `disposition` and
+`add`. Link kinds require `--resolution-target ID` (live non-gate task/alias,
+never self); failed attempts accept repeated `--evidence-note NOTE_ID` and/or a
+bounded `--evidence-message TEXT`. Changing an existing resolution requires
+`--amend-resolution`; a simultaneous reason change also needs `--amend-reason`.
+Previews, exact keyed retries, revision checks and native recovery retain these
+fields. Rejected creation supports `--request-id` and its preview's
+`--expected-revision`; other task creation modes do not accept those operands.
+
+Typed JSON adds an optional `resolution` to decision/register projections and
+`resolutions` (canonical ID to resolution) to retained planning events. Rejected
+or retired replacements add a current-snapshot `resolution_target.warning`.
+`status --rejected --resolution KIND` filters before paging; the filter is invalid
+in other views. Legacy decisions have no invented kind and keep their earlier
+rendering. No resolution is completion evidence. See
+[typed resolutions](REJECTED-AUTHORING.md#typed-non-success-resolutions-3601)
+for schemas, evidence bounds and amendment/recovery semantics.
+
 `disposition --to rejected` accepts live planned/unplanned targets and exact
 rejection repeats/amendments. Every request requires nonblank bounded rationale.
 The common proposal/effect, revision, retry, consent, error and history shapes

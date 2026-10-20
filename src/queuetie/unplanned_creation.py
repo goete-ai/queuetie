@@ -40,19 +40,26 @@ def candidate_creation(tracker, catalogue_text, ident, *, disposition='unplanned
     return candidate
 
 
-def _request(ident, reason, include_optional, disposition='unplanned'):
+def _request(ident, reason, include_optional, disposition='unplanned', resolution=None, request_id=None):
     from .disposition_transitions import ACTIONS, normalize_reason
     return dict(targets=[ident], disposition=disposition, reason=normalize_reason(reason, required=disposition == 'rejected'),
                 actions={key: [] for key in ACTIONS}, placement={}, amend_reason=False,
-                request_id=None, include_optional=include_optional)
+                request_id=request_id, include_optional=include_optional,
+                **({'resolution': deepcopy(resolution)} if resolution is not None else {}))
 
 
 def _rebuild_candidate(tracker, ident, creation, reason):
     """Re-enter canonical localized add authoring, never execute captured edits."""
     from .operations import _prepare_task_add
     validate_creation(creation)
+    arguments = deepcopy(creation)
+    value = arguments.pop('resolution', None)
+    if value is not None:
+        arguments.update(resolution=value['kind'], resolution_target=value.get('target'),
+                         evidence_notes=value.get('evidence', {}).get('notes', ()),
+                         evidence_message=value.get('evidence', {}).get('message'))
     candidate, actual = _prepare_task_add(
-        tracker, ident, **deepcopy(creation), source=None, in_sequence=None, group=None,
+        tracker, ident, **arguments, source=None, in_sequence=None, group=None,
         expected_revision=None, _model_input=None, reason=reason)
     require(actual == ident and candidate.creation_arguments == creation,
             'off-plan creation differs from canonical add semantics')
@@ -73,23 +80,28 @@ def _edits(before, after):
     return [dict(start=start, before=old, after=new)]
 
 
-def _build(tracker, files, candidate, ident, creation, reason, *, identity=None):
+def _revision(tracker, files, candidate, creation, request):
     from .disposition_operations import _hash
+    state = upgrade(tracker, validate_journal(tracker, files[tracker.config.done]))
+    return _hash(dict(creation=creation, request=request, before_tasks=digest(files[tracker.config.tasks]),
+                     after_tasks=digest(candidate.catalogue_text.encode('utf-8')), state=state_digest(state),
+                     files=tracker.config.names, config=tracker.config.raw.decode('utf-8')
+                     if tracker.config.raw is not None else None, policy=tracker.optional_policy))
+
+
+def _build(tracker, files, candidate, ident, creation, reason, *, identity=None):
     from .disposition_transitions import ACTIONS, _task_context
     journal = validate_journal(tracker, files[tracker.config.done])
     state = upgrade(tracker, journal)
-    request = _request(ident, reason, tracker.include_optional, creation['disposition'])
+    request = _request(ident, reason, tracker.include_optional, creation['disposition'],
+                       creation.get('resolution'), creation.get('request_id'))
     identity = identity or dict(operation_id=uuid.uuid4().hex,
                                 recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),
                                 head=tracker.head)
     before_hash = digest(files[tracker.config.tasks])
     after_hash = digest(candidate.catalogue_text.encode('utf-8'))
-    revision = _hash(dict(creation=creation, request=request, before_tasks=before_hash,
-                         after_tasks=after_hash, state=state_digest(state),
-                         files=tracker.config.names, config=tracker.config.raw.decode('utf-8')
-                         if tracker.config.raw is not None else None,
-                         policy=tracker.optional_policy))
-    event = dict(operation='planning', kind='creation', **identity, request_id=None,
+    revision = _revision(tracker, files, candidate, creation, request)
+    event = dict(operation='planning', kind='creation', **identity, request_id=request['request_id'],
                  targets=[ident], changes={ident: dict(before=None, after=creation['disposition'], changed=True)},
                  reason=request['reason'], actions=dict(requested=deepcopy(request['actions']),
                      effects={key: {} for key in ACTIONS}), placement={},
@@ -100,6 +112,8 @@ def _build(tracker, files, candidate, ident, creation, reason, *, identity=None)
                                  gates={}, sequences={}, reopen=[], dependency_changes={}),
                      postconditions=postconditions(candidate, journal, [ident]), correction_id=None,
                      creation=deepcopy(creation)), completion_evidence=False)
+    if 'resolution' in creation:
+        event['resolutions'] = {ident: deepcopy(creation['resolution'])}
     state['planning_events'].append(event)
     updated = Tracker(tracker.root, config=tracker.config,
                       policy=(tracker.optional_policy, tracker.policy_bytes), state=state,
@@ -129,7 +143,71 @@ def describe_creation(tracker, files, candidate, ident, *, reason=None):
                   planning=dict(kind='creation', before=None, after=creation['disposition'],
                                 reason=normalize_reason(reason), operation_id=None,
                                 recorded_at=None, head=None, completion_evidence=False))
+    request = _request(ident, reason, tracker.include_optional, creation['disposition'],
+                       creation.get('resolution'), creation.get('request_id'))
+    result['revision'] = _revision(tracker, files, candidate, creation, request)
+    if 'resolution' in creation:
+        result['planning']['resolution'] = deepcopy(creation['resolution'])
     return result
+
+
+def retry_creation(tracker, ident, arguments, files, *, recover=False):
+    """Exact keyed add retries reuse a retained recipe and original identity."""
+    from .disposition_operations import _retry
+    from .disposition_state import validate_request_id
+    from .hierarchy import resolve_parent
+    from .operations import _description
+    from .resolutions import canonical
+    key = arguments['request_id']
+    validate_request_id(key)
+    receipt = tracker.state.get('pending_planning') if recover else None
+    event = receipt['event'] if receipt and receipt['schema'] == 2 else next(
+        (e for e in tracker.state.get('planning_events', []) if e['request_id'] == key), None)
+    require(not recover or event is not None, 'another operation is pending; run sync', code='recovery_pending')
+    # Reserve retry keys across all native operation types, including creations.
+    require(not any(e.get('request_id') == key for name in ('notes', 'sequence_transfers')
+                    for e in tracker.state.get(name, [])), 'request ID belongs to another operation', code='conflict')
+    if event is None:
+        return None
+    creation = event['source_context'].get('creation')
+    require(creation is not None and event['request_id'] == key,
+            'request ID belongs to another planning operation', code='conflict')
+    actual, = event['targets']
+    require(recover or actual in tracker.tasks, 'retired creation cannot be retried; restore it first', code='conflict')
+    require(ident is None or ident == actual, 'creation retry names a different ID', code='conflict')
+    require(arguments['group'] is None or arguments['group'] == actual.split('.')[0],
+            'creation retry names a different allocation group', code='conflict')
+    source = arguments['source']
+    if arguments['expected_revision'] is not None:
+        arguments['expected_revision'].validate(tracker, operation='add', ident=ident)
+    if arguments['_model_input'] is not None:
+        arguments['_model_input'].validate(tracker.config)
+        arguments['_model_input'].validate_target(tracker, operation='add')
+    if source is not None:
+        source.validate(tracker.config)
+    value = canonical(tracker, arguments['disposition'], arguments['resolution'], target=arguments['resolution_target'],
+                      evidence_notes=arguments['evidence_notes'], evidence_message=arguments['evidence_message'], targets=[actual])
+    proposed = dict(title=arguments['title'], description=_description(source.text if source else arguments['description']),
+                    priority=tracker.config.defaults['priority'] if arguments['priority'] is None else arguments['priority'],
+                    requires=[tracker.resolve_reference(i) for i in arguments['requires']],
+                    after=[tracker.resolve_reference(i) for i in arguments['after']], unit=arguments['unit'],
+                    labels=list(arguments['labels']), aliases=list(arguments['aliases']),
+                    parent=resolve_parent(tracker, arguments['parent']), model_override=deepcopy(arguments['model_override']),
+                    disposition=arguments['disposition'], request_id=key)
+    if arguments['test_guidance'] is not None:
+        proposed['test_guidance'] = deepcopy(arguments['test_guidance'])
+    if value is not None:
+        proposed['resolution'] = value
+    request = _request(actual, arguments['reason'], tracker.include_optional, arguments['disposition'], value, key)
+    require(proposed == creation and request == event['source_context']['request'] and
+            arguments['in_sequence'] is None and arguments['in_milestone'] is None,
+            'creation request ID is bound to different inputs', code='conflict', details={'reason': 'stale_retry'})
+    if recover:
+        tracker, _ = recover_creation(tracker.root, requested=request)
+    else:
+        _retry(tracker, validate_journal(tracker, files[tracker.config.done]), request)
+    tracker.added_task = actual
+    return tracker
 
 
 def publish_creation(tracker, files, candidate, ident, *, reason=None, _model_receipt=None):

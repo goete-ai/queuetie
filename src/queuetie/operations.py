@@ -414,7 +414,8 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
 
 def _prepare_task_add(tracker, ident, *, title, description, source, priority, requires, after, unit,
                       labels, aliases, in_sequence, group, parent, expected_revision, model_override, _model_input,
-                      disposition='planned', reason=None, in_milestone=None, test_guidance=None):
+                      disposition='planned', reason=None, in_milestone=None, test_guidance=None,
+                      resolution=None, resolution_target=None, evidence_notes=(), evidence_message=None, request_id=None):
     """Build and validate an addition without reserving an ID or writing files."""
     automatic = ident is None
     if expected_revision is not None:
@@ -431,6 +432,9 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
         ident = allocate_id(tracker, group=group, parent=parent)
     require(ident not in tracker.tasks, f'duplicate task {ident}; use edit to change an existing item', code='conflict')
     require(ident not in tracker.state.get('removed', {}), f'{ident} is a retired ID; use a fresh task ID', code='conflict')
+    from .resolutions import canonical
+    resolution_value = canonical(tracker, disposition, resolution, target=resolution_target,
+                                 evidence_notes=evidence_notes, evidence_message=evidence_message, targets=[ident])
     if source is not None:
         source.validate(tracker.config)
         description = source.text
@@ -494,7 +498,9 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
         updated.creation_arguments = dict(title=title, description=description, priority=priority,
             requires=list(requires), after=list(after), unit=unit, labels=list(labels), aliases=list(aliases),
             parent=parent, model_override=deepcopy(model_override), disposition=disposition,
-            **({'test_guidance': deepcopy(test_guidance)} if test_guidance is not None else {}))
+            **({'test_guidance': deepcopy(test_guidance)} if test_guidance is not None else {}),
+            **({'resolution': resolution_value} if resolution_value is not None else {}),
+            **({'request_id': request_id} if request_id is not None else {}))
     else:
         updated = _updated(tracker, catalogue=text)
     if in_sequence is not None:
@@ -509,7 +515,9 @@ def _prepare_task_add(tracker, ident, *, title, description, source, priority, r
 
 def add_task(root, ident=None, *, title, description='', description_file=None, priority=None,
              requires=(), after=(), unit=None, labels=(), aliases=(), in_sequence=None, group=None, parent=None, include_optional=False, expected_revision=None, dry_run=False, model_override=None, _model_input=None, _model_validator=None,
-             disposition='planned', reason=None, reason_file=None, in_milestone=None, test_guidance=None):
+             disposition='planned', reason=None, reason_file=None, in_milestone=None, test_guidance=None,
+             resolution=None, resolution_target=None, evidence_notes=(), evidence_message=None, request_id=None,
+             _editor_revision=None):
     """Create planned work by default, or capture a native off-plan identity.
 
     Off-plan creation publishes a common planning intent and creation decision;
@@ -523,6 +531,16 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
     require(reason is None or reason_file is None, 'choose a reason or reason file, not both', code='invalid_arguments')
     require(disposition != 'rejected' or reason is not None or reason_file is not None,
             'rejected creation requires a nonblank reason', code='invalid_arguments')
+    from .disposition_state import validate_request_id
+    validate_request_id(request_id)
+    require(request_id is None or disposition == 'rejected',
+            'creation retry keys require rejected disposition', code='invalid_arguments')
+    creation_revision = expected_revision if isinstance(expected_revision, str) else None
+    if creation_revision is not None:
+        from .commitments import validate_revision
+        validate_revision(creation_revision)
+        require(disposition == 'rejected', 'creation review tokens require rejected disposition', code='invalid_arguments')
+        expected_revision = _editor_revision
     require(disposition == 'planned' or in_sequence is None,
             'off-plan capture cannot have delivery sequence placement', code='invalid_arguments',
             details={'reason': 'incompatible_placement'})
@@ -574,31 +592,62 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
                      requires=tuple(requires), after=tuple(after), unit=unit, labels=labels, aliases=aliases,
                      in_sequence=in_sequence, group=group, parent=parent, expected_revision=expected_revision,
                      model_override=model_override, _model_input=_model_input, disposition=disposition, reason=reason,
-                     in_milestone=in_milestone, test_guidance=test_guidance)
+                     in_milestone=in_milestone, test_guidance=test_guidance, resolution=resolution,
+                     resolution_target=resolution_target, evidence_notes=deepcopy(evidence_notes),
+                     evidence_message=evidence_message, request_id=request_id)
     prepared_revision = proposal = publication_receipt = None
     if _model_validator is not None:
         require(callable(_model_validator), 'model pre-publication hook must be callable', code='invalid_arguments')
     if _model_validator is not None and model_override is not None:
         from .model_publication import ModelProposal, ModelPublicationRevision, run_model_prepublication
-        captured, _ = _load(root, read_only=True)
-        captured.include_optional = include_optional
-        if reason_source is not None:
-            reason_source.validate(captured.config)
-        proposed, candidate = _prepare_task_add(captured, ident, **arguments)
-        references = [*arguments['requires'], *arguments['after']]
-        if parent is not None:
-            references.append(parent)
-        prepared_revision = ModelPublicationRevision.capture(captured, operation='add', references=references,
-                                                              candidate=candidate)
-        proposal = ModelProposal.capture(proposed, 'add', [candidate])
-        publication_receipt = run_model_prepublication(_model_validator, proposal)
+        try:
+            captured, _ = _load(root, read_only=True)
+        except TaskError as error:
+            if error.code != 'recovery_pending' or request_id is None or dry_run:
+                raise
+            captured = None
+        retained = captured is not None and request_id is not None and any(
+            event['request_id'] == request_id for event in captured.state.get('planning_events', []))
+        if captured is not None and not retained:
+            captured.include_optional = include_optional
+            if reason_source is not None:
+                reason_source.validate(captured.config)
+            proposed, candidate = _prepare_task_add(captured, ident, **arguments)
+            references = [*arguments['requires'], *arguments['after']]
+            if parent is not None:
+                references.append(parent)
+            prepared_revision = ModelPublicationRevision.capture(captured, operation='add', references=references,
+                                                                  candidate=candidate)
+            proposal = ModelProposal.capture(proposed, 'add', [candidate])
+            publication_receipt = run_model_prepublication(_model_validator, proposal)
     with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
-        tracker, files = _load(root, read_only=dry_run)
+        try:
+            tracker, files = _load(root, read_only=dry_run)
+        except TaskError as error:
+            if error.code != 'recovery_pending' or request_id is None or dry_run:
+                raise
+            tracker, files = _load(root, allow_pending=True)
+            tracker.include_optional = include_optional
+            if reason_source is not None:
+                reason_source.validate(tracker.config)
+            from .unplanned_creation import retry_creation
+            repeated = retry_creation(tracker, ident, arguments, files, recover=True)
+            require(repeated is not None, 'another operation is pending; run sync', code='recovery_pending')
+            return repeated
         tracker.include_optional = include_optional
         if reason_source is not None:
             reason_source.validate(tracker.config)
         if prepared_revision is not None:
             prepared_revision.validate(tracker, operation='add')
+        if request_id is not None:
+            from .unplanned_creation import retry_creation
+            repeated = retry_creation(tracker, ident, arguments, files)
+            if repeated is not None:
+                if dry_run:
+                    from .preview import describe
+                    repeated.preview = describe(tracker, repeated, [], operation='add', tasks=[repeated.added_task])
+                    repeated.preview['already_applied'] = True
+                return repeated
         updated, ident = _prepare_task_add(tracker, ident, **arguments)
         if proposal is not None:
             require(ModelProposal.capture(updated, 'add', [ident]) == proposal,
@@ -607,6 +656,10 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         try:
             if disposition in ('unplanned', 'rejected'):
                 from .unplanned_creation import describe_creation, publish_creation
+                if creation_revision is not None:
+                    review = describe_creation(tracker, files, updated, ident, reason=reason)
+                    require(review['revision'] == creation_revision, 'creation proposal changed since review', code='conflict',
+                            details={'reason': 'stale_revision', 'publication': 'not-started'})
                 if dry_run:
                     updated.preview = describe_creation(tracker, files, updated, ident, reason=reason)
                     updated.preview['candidate_id'] = ident

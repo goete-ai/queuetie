@@ -70,6 +70,20 @@ class ShellCompletionTests(unittest.TestCase):
             self.assertEqual(suggest(['status','--state','p']),['pending'])
             self.assertEqual(suggest(['status','--sort=pr']),['--sort=priority'])
 
+    def test_rejection_resolution_options_kinds_and_live_link_targets(self):
+        add_task(self.root,'G03.1',title='Gate')
+        with mock.patch('queuetie.shell_completion.Tracker',side_effect=AssertionError('read')):
+            self.assertEqual(suggest(['disposition','01.02','--to','rejected','--resolution','s']),['superseded-by'])
+            self.assertEqual(suggest(['status','--rejected','--resolution','f']),['failed-attempt'])
+        for command in ('add','disposition'):
+            self.assertIn('--resolution',self.words(command,'--'))
+            destination = '--disposition' if command == 'add' else '--to'
+            self.assertEqual(self.words(command,destination,'planned','--resol'),[])
+            targets = self.words(command,'01.02',destination,'rejected','--resolution','duplicate-of','--resolution-target','')
+            self.assertIn('01.01',targets); self.assertNotIn('01.02',targets)
+            self.assertNotIn('02.01',targets); self.assertNotIn('G03.1',targets)
+        self.assertEqual(self.words('add','--sequence','--resol'),[])
+
     def test_task_candidates_are_relevant_to_the_transition(self):
         self.assertEqual(self.words('select',''),['01.02'])
         self.assertEqual(self.words('done',''),['01.02'])

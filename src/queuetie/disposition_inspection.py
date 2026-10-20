@@ -21,12 +21,12 @@ class PlanningIndex:
 def planning_index(state):
     """Index all decisions once, preserving no-op participation separately."""
     latest, history, positions, decisions = {}, {}, {}, {}
+    from .resolutions import applies
     for retained in state.get('planning_events', []):
         event = deepcopy(retained)
         for ident, change in event['changes'].items():
             previous = latest.get(ident)
-            applied = change['changed'] or (event['kind'] == 'reason_amendment' and
-                       previous is not None and previous['reason'] != event['reason'])
+            applied = applies(event, ident, previous)
             history.setdefault(ident, []).append((event, applied))
             if applied:
                 latest[ident] = event
@@ -58,6 +58,10 @@ def _decision(event, ident):
     result.update(task=ident, change=deepcopy(event['changes'][ident]), applied=True, scope='task',
                   cycle_context=deepcopy(event['cycle_context'][ident]),
                   source='task-state', provenance='git' if event['head'] else 'no-git')
+    from .resolutions import resolution_of
+    value = resolution_of(event, ident)
+    if value is not None:
+        result['resolution'] = deepcopy(value)
     return result
 
 
@@ -77,6 +81,9 @@ def inspection_planning(tracker, ident, *, history=False, index=None):
     """
     index = _index(tracker) if index is None else index
     result = {'planning_decision': _decision(index.latest.get(ident), ident)}
+    from .resolutions import target_status
+    if result['planning_decision'] is not None:
+        result['planning_decision'].update(target_status(tracker, result['planning_decision'].get('resolution')))
     if history:
         result['planning_history'] = [_event_row(event, ident, applied=applied)
                                       for event, applied in index.history.get(ident, ())]
