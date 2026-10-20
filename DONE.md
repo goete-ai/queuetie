@@ -5838,3 +5838,41 @@ Checks:
 Not run: the full suite, per the focused-change policy.
 <!-- /task-completion: 41.01 cycle=da3a9ec2f500438198595853ebcd5dec d96f114cd8bffe502606907b3a17d29122d22e6c8f936f037609ad90a9661a81 -->
 
+<a id="todo-38-01"></a>
+## 38.01 — Specify scope history, observation start and review baselines
+
+### Completion recorded 2026-10-20T20:41:58+00:00
+
+Canonical task: [38.01](TASKS.md#todo-38-01). Recorded at HEAD `0dfbc3f0754aa38ab1b9e3ca2bde05e80b347957`.
+
+<!-- task-completion: 38.01 cycle=c4cc974f6b96422facafa15af65c0d5c 2e62669e82660033c88890c9cc1b4eb929cba57c8fc8608fd80bba00c04e42b2 -->
+Specified scope history and review baselines (design contract).
+
+Changes:
+- docs/SCOPE-HISTORY.md, the 38.01 contract:
+  - What is retained today: completions, lifecycle, planning decisions and moves, with timestamps. What is not: planned-task creation, label, sequence (outside move), milestone and release edits.
+  - Recording: an append-only history in state schema 11, added lazily with no existing meaning changed. At every native write it records label, sequence, milestone, release-commitment and project-identity membership changes by comparing before and after membership. Hand edits are recorded at the next write as `unattributed`, never backdated. `record` references place existing completion, lifecycle and planning records by position, because their timestamps have one-second resolution.
+  - Observation start: history_id, a full membership snapshot and ledger lengths. Earlier history is unknown and never reconstructed; earlier completions show as "completed before observation".
+  - Baselines: named, shared baselines in the tracker, pinned to a position; personal last-review positions stay with clients. history_id mismatches are refused.
+  - Reports: added and removed, withdrawn and recommitted, completed tasks versus cycles, reopened; tasks and gates separate; overlapping scopes reported separately and deduplicated when combined; daily series from observation; bounded per 39.01.
+  - Examples: every event kind; adoption mid-history; overlapping label and release scopes; a baseline compared across scope changes. Plus a review-coverage table.
+- tests/test_scope_history_contract.py (routine, 4 tests): checks the premises against current storage:
+  - the listed edits leave task-state.json unchanged;
+  - completion cycles (repeated), reopen, remove, restore, withdrawal and move records carry timestamps in order, only to the second;
+  - schema 11 and its keys are unused;
+  - earlier completions remain dated facts.
+- Links from docs/README.md and PRODUCT-EVOLUTION-PLAN.md; CHANGELOG; tests/scopes.json.
+
+Corrections made while writing:
+- Placement is position-based, not time-based, after the test showed second-resolution timestamps.
+- Example 1 was reordered so each step is valid (completion before withdrawal; milestone removal before retirement).
+- An invented Plymux completion count was removed.
+
+Checks:
+- PYTHONPATH=src:tests python3 -m unittest test_scope_history_contract test_test_scopes: OK.
+- test_docs link test: OK.
+- test_docs: one run failed with output not captured; three later runs on identical inputs passed. Not reproduced, not attributed.
+- ./queuetie check --generated --strict-evidence: no warnings.
+- No other tests: no behavior changed.
+<!-- /task-completion: 38.01 cycle=c4cc974f6b96422facafa15af65c0d5c 2e62669e82660033c88890c9cc1b4eb929cba57c8fc8608fd80bba00c04e42b2 -->
+

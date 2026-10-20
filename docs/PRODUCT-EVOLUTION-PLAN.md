@@ -272,7 +272,8 @@ with reasons naming their new projects.
 Progress visualization is split. Recording scope history cannot be done later:
 label, sequence, milestone and release membership changes are not retained today,
 and current membership cannot establish the past. So the core part is planned
-here as the `scope-history` sequence: specify history and baselines (38.01),
+here as the `scope-history` sequence: specify history and baselines (38.01,
+[contract](SCOPE-HISTORY.md)),
 retain membership history (38.02), record review baselines (38.03), report
 progress and scope changes (38.04), and qualify (38.05), accepted by G38.1.
 Charts are the clients' progress milestones. 32.01 is rejected as superseded by

@@ -3619,7 +3619,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-38-01"></a>
 
-- [ ] **38.01 — Specify scope history, observation start and review baselines**
+- [x] **38.01 — Specify scope history, observation start and review baselines**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["scope-history"]} -->
 

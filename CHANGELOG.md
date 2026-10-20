@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 38.01 — Scope history contract
+
+* Specified scope history and review baselines in
+  [SCOPE-HISTORY.md](docs/SCOPE-HISTORY.md): an append-only history (state
+  schema 11) recording label, sequence, milestone, release and project
+  membership changes at every native write, with references that place existing
+  completion, lifecycle and planning records by position; an observation start
+  that never reconstructs the past; named shared baselines pinned to positions,
+  with personal positions left to clients; and report semantics for tasks and
+  gates, overlap, additions, withdrawals, reopening and repeated cycles. Design
+  only: no behavior changed.
+* `tests/test_scope_history_contract.py` checks the premises against today's
+  storage, including that label, sequence, milestone and release edits leave no
+  record and that existing records are timestamped only to the second.
+
 ## Task 41.01 — Migration impact summaries
 
 * Milestone reorganization previews now include a compact `summary`: ownership
