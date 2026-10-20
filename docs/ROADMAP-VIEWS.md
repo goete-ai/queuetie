@@ -1,10 +1,41 @@
-# Release and milestone roadmap views — 40.01 contract
+# Release and milestone roadmap views
 
-This is the design contract for roadmap views, implemented by
-[40.02](../TASKS.md#todo-40-02) and qualified by [40.03](../TASKS.md#todo-40-03).
-It describes planned behavior, not a working command. It changes no stored
-format: roadmap views are generated reading views and read-only reports over the
-existing graph, like the [delivery reports](DELIVERY-REPORTS.md).
+Roadmap views show delivery scope as release, then milestone, then member tasks
+and acceptance gate. Task 40.01 specified them and
+[40.02](../TASKS.md#todo-40-02) implements them; [40.03](../TASKS.md#todo-40-03)
+qualifies them. They change no stored format: the roadmap is a generated reading
+view and a read-only report over the existing graph, like the
+[delivery reports](DELIVERY-REPORTS.md).
+
+## Use
+
+```sh
+queuetie status --roadmap
+queuetie status --roadmap --json
+queuetie status --roadmap --only-release v1 --label core --state pending --member-limit 10
+queuetie status --roadmap --only-milestone parser --all-members
+```
+
+`status --roadmap` accepts `--label` (with `--label-mode`), `--state pending|done`,
+`--sort catalogue|id|title`, `--member-limit N` or `--all-members`,
+`--only-release NAME` and `--only-milestone NAME` (each repeatable), and
+`--limit`/`--offset` over releases. Unknown names are errors. The Python API
+offers the same report as `snapshot.roadmap_status(releases=..., milestones=...,
+labels=..., label_mode=..., states=..., sort=..., member_limit=..., limit=...,
+offset=...)`.
+
+To keep a generated roadmap document current, configure an output path; it is
+re-rendered by every native write and by `sync`, and `check --generated` keeps it
+honest:
+
+```toml
+[views]
+roadmap = "views/Roadmap.md"
+roadmap_filters = { releases = ["v1"], labels = ["core"], member_limit = 20 }
+```
+
+On a 1,290-task catalogue with 40 milestones in 3 releases, the report takes
+about 0.7 s and the generated document is about 265 KB.
 
 ## Why
 
@@ -105,7 +136,6 @@ A `roadmap` output path in `[views]` enables the view. `roadmap_filters` takes:
 | `states` | `pending` and/or `done` member rows |
 | `sort` | Member order: `catalogue` (default), `id` or `title` |
 | `member_limit` | Member rows per milestone (default 50; at least 1) |
-| `split` | `none` (default, one file) or `release` (see size bounds) |
 
 Filters select displayed rows only. Counts, acceptance, coverage and readiness
 always describe the complete scope, and blockers outside the filter stay visible
@@ -114,21 +144,40 @@ Unplanned and rejected work appears only in its own sections. Unknown filter
 names and invalid values are configuration errors, as for `labels_filters`.
 
 The same structure is available as bounded JSON, through `status --roadmap` and
-`snapshot.roadmap_status()`. Both take the same filters and support `--limit`
-and `--offset` over releases. 40.02 defines the exact field names, reusing the
-delivery, milestone and release report fields named above.
+`snapshot.roadmap_status()`, with the same filters and `--limit`/`--offset` over
+releases. Its fields:
+
+| Field | Content |
+| --- | --- |
+| `releases` | Each with `release`, `title`, `gate`, `acceptance`, `implementation` (each task once), `coverage` (`valid`, `problems`, `missing_gates`, `commitments`) and `milestones` |
+| `release_pagination` | `total`, `matched`, `displayed`, `limit`, `offset`, `next_offset` |
+| `unreleased_milestones` | Milestones no release commits to |
+| Each milestone | `milestone`, `title`, `gate` (with gate-only `prerequisites`), `implementation`, `implementation_complete`, `acceptance`, `last_accepted` (`members`, `added`, `removed`, `cycle`), `archived_members`, `members`, `members_total`, `members_matched`, `members_truncated`, `blocker_counts`, `blockers`, `blockers_truncated` |
+| Each member | `task`, `title`, `state`, `status`, `also_in`, `primary_owner` (when ownership policy is on), `constraints` (`task`, `title`, `kinds`, `via`) |
+| `unowned`, `unplanned`, `rejected` | `count`, bounded `items` and `truncated` |
+| `ordering_notice`, `counting_notice`, `filters`, `totals` | The stated rules, the applied filters and overall counts |
+
+Counts and acceptance come from the same helpers as the milestone and release
+reports, so they always match those reports.
 
 ## Size bounds
 
 - **Member rows:** at most `member_limit` per milestone, followed by
   "N more members", pointing to `status --milestone NAME --offset`.
-- **Blockers:** the 39.01 `summary` level. Paths never appear by default.
-- **Split output:** with `split = "release"`, the configured path becomes an
-  index file listing every release and section with its counts. Each release,
-  and the "in no release" and "unowned" sections, get their own file beside it.
-  Links between them are relative.
+- **Blockers:** the 39.01 `summary` level, listing at most `member_limit`
+  outside blockers per milestone. Counts stay complete, and
+  `status --milestone NAME` lists the full summary. Paths never appear.
+- **Narrowing:** `releases`, `milestones`, `labels` and `states` filters, and
+  release paging in JSON, select a smaller view of a large project.
 - **No embedded raw report.** The roadmap does not embed the complete JSON
   report the delivery view embeds; JSON comes from `status --roadmap`.
+
+Output therefore scales with the rows displayed, about 850 bytes of JSON per
+member row, never with dependency paths. One file per release (`split`) was part
+of the 40.01 design but is deferred to [42.01](../TASKS.md#todo-42-01): generated
+view paths are fixed configuration that the durability model (receipts,
+recovery, stale checks and overwrite protection) binds, and per-release files
+with catalogue-derived names would need that model extended first.
 
 ## Boundaries
 
@@ -192,13 +241,12 @@ Had someone edited the catalogue by hand instead, acceptance would read
 
 ### 5. A large catalogue
 
-1,290 tasks in 40 milestones across 3 releases, with long sequences. With
-`split = "release"`, the index lists 3 releases plus the other sections with
-counts. Each release file lists its milestones with at most 50 member rows
-each, then "N more members". Blockers use the summary level. Under the bounds
-above, each file stays proportional to the displayed rows (50 rows per
-milestone at most), not to the catalogue. 40.02's scaling test must assert this
-with a synthetic catalogue, as 39.01's does for reports.
+1,290 tasks in 40 milestones across 3 releases, with long sequences. The
+roadmap lists 3 releases with their milestones, each with at most 50 member rows
+and 50 outside blockers, then "N more". Output stays proportional to the
+displayed rows, not to the catalogue or its dependency paths: about 1.1 MB of
+pretty-printed JSON for all 1,290 rows, under 300 KB at `--member-limit 5`, and a
+265 KB generated document. `tests/test_roadmap_scale.py` asserts these bounds.
 
 ## Contract review coverage
 
@@ -211,6 +259,9 @@ with a synthetic catalogue, as 39.01's does for reports.
 | Overlap, archived members and changed accepted scope without double counting | Counting; examples 2 and 4 | [Explicit corrections](MILESTONE-ACCEPTANCE.md#explicit-corrections), [frozen snapshots](MILESTONE-ACCEPTANCE.md#one-frozen-claim-per-native-cycle) |
 | No stored-format change, rearrangement or automatic scheduling | Boundaries | [Milestone contract](MILESTONE-CONTRACT.md) |
 
-This is a design-only contract. Its executable review checks that the existing
-reports supply every fact the views will render. It does not test a roadmap
-renderer, which 40.02 implements and 40.03 qualifies.
+The executable contract review (`tests/test_roadmap_contract.py`) checks that the
+existing reports supply every fact the views render. `tests/test_roadmap.py`
+checks the implemented report and view against those reports, with hostile text,
+overlapping and unowned work, filters and CLI validation, and
+`tests/test_roadmap_scale.py` checks the size bounds. 40.03 qualifies the views
+end to end.

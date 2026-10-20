@@ -3817,7 +3817,7 @@ The displayed groups stay around 15 KB; essentially all bytes are in `blockers`.
 
 <a id="todo-40-02"></a>
 
-- [ ] **40.02 — Render navigable roadmap views by release and milestone**
+- [x] **40.02 — Render navigable roadmap views by release and milestone**
 
 <!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "labels": ["plymux-adoption", "roadmap-views"]} -->
 
@@ -3897,4 +3897,37 @@ The displayed groups stay around 15 KB; essentially all bytes are in `blockers`.
 **Verification and completion evidence:** Focused tests over reorganizations that move ownership, convert gates, block and unblock work and change the active task, plus a large catalogue size check.
 
 **Dependencies and boundaries:** Builds on milestone reorganization (31.06). No change to what a preview permits or refuses.
+
+## 42 — Tasks
+
+<a id="todo-42-01"></a>
+
+- [ ] **42.01 — Split roadmap views into one file per release**
+
+<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["generated-views", "roadmap-views"], "aliases": ["roadmap-split"]} -->
+
+**Outcome:** A configured roadmap view can be written as an index file plus one file per release (and per remaining section), so a large project's roadmap is navigable in smaller documents.
+
+**Found during 40.02 (2026-10-20):** the 40.01 contract included `split = "release"`, but generated view paths are fixed configuration. `Config.managed_paths()` lists them, and the durability model binds those paths everywhere:
+- publication receipts and their recorded unchanged inputs;
+- recovery;
+- `check --generated` stale detection, which compares `render_views` output against the managed snapshot;
+- overwrite protection (`validate_ownership` refuses to replace a file without the generated marker).
+
+Per-release files have names derived from catalogue content, so they would sit outside all of that: not snapshotted, not protected from overwriting an unrelated file, always reported stale, and orphaned when a release is renamed or removed. 40.02 therefore ships the bounded single-file roadmap: at most `member_limit` rows and outside blockers per milestone, with release, milestone, label and state filters. Measured on a 1,290-task catalogue with 40 milestones and 3 releases, the file is about 265 KB.
+
+**Implementation scope:**
+1. Define how a view kind declares a bounded, content-derived set of output files: a directory or name pattern owned by queuetie, with deterministic names from release identities.
+2. Extend managed-path snapshots, receipts, recovery, stale checks and overwrite protection to cover that set, including files that must be removed when a release disappears.
+3. Add `split = "release"` to `roadmap_filters`: an index file listing every release and section with counts, and one file per release plus the in-no-release and unowned sections, with relative links between them.
+
+**Acceptance criteria:**
+- Renaming, adding or removing a release updates exactly the right files, through ordinary writes and `sync`.
+- `check --generated` detects stale and orphaned files.
+- An unrelated file at a would-be output path is never overwritten.
+- Interrupted publication recovers under the existing model.
+
+**Verification and completion evidence:** Focused tests for each file lifecycle case, the publication boundaries and recovery, plus a large-catalogue size check per file.
+
+**Dependencies and boundaries:** Builds on 40.02. Changes no stored task, state or journal format.
 

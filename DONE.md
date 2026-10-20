@@ -5691,3 +5691,42 @@ Limits:
 - This contract is not a renderer; 40.02 implements it and 40.03 qualifies it.
 <!-- /task-completion: 40.01 cycle=322aa00631b44dc8a777160b9e013e70 e9e7fbbb0877cb20837d8131a5cd50a0229ed540f8d5c2d519d4673ba2f14510 -->
 
+<a id="todo-40-02"></a>
+## 40.02 — Render navigable roadmap views by release and milestone
+
+### Completion recorded 2026-10-20T19:57:31+00:00
+
+Canonical task: [40.02](TASKS.md#todo-40-02). Recorded at HEAD `329e131377ccda09d756c3af5990084067673287`.
+
+<!-- task-completion: 40.02 cycle=ba3b919e590a4a71be567787ebfcbddd 0adc2be762cfaed32eeb703f160ecdedae2b8e894436b739cbbddf2c94fd6a00 -->
+Navigable roadmap views by release and milestone.
+
+Changes:
+- src/queuetie/roadmap.py: `roadmap_status` assembles releases, then milestones, then members and gate; milestones in no release; unowned planned work; and the unplanned and rejected inventories.
+  - Releases carry gate, acceptance, implementation (each task once) and coverage, with errors shown in place.
+  - Milestones carry members, gate with gate-only prerequisites, implementation, readiness, acceptance, and last accepted scope with members added and removed since.
+  - It uses the milestone and release reports' own helpers over one shared inventory pass, so its numbers match those reports.
+  - Display order implies no dependency; pending members show only their real nearest constraints with provenance.
+  - Member rows and outside blockers are bounded by `member_limit` (default 50).
+  - A shared Markdown renderer serves the view (escaped, linked) and plain terminal output.
+- `status --roadmap` (JSON and human): `--only-release`, `--only-milestone`, `--label`/`--label-mode`, `--state`, `--sort`, `--member-limit`/`--all-members`, and `--limit`/`--offset` over releases; unsupported combinations refused.
+- `snapshot.roadmap_status()` and `Tracker.roadmap_status()`.
+- A `roadmap` generated view with validated `roadmap_filters`, linking to TASKS.md anchors, with no embedded raw JSON.
+- Docs: ROADMAP-VIEWS.md is now the implemented guide (usage, JSON fields, measured bounds); PYTHON-API.md, docs index and CHANGELOG updated.
+- One file per release (`split`) is deferred to new item 42.01 (priority 130): generated view paths are fixed configuration bound by receipts, recovery, stale checks and overwrite protection, so content-derived names need that model extended. The 40.01 definition allowed "one file per release, or pages".
+- Restored 0644 on 107 tracked files that had drifted to 0600 under umask 077 (atomic_write preserves modes; the drift came from other writes).
+
+Measured (1,290 tasks, 40 milestones, 3 releases):
+- report 0.7 s; a write with the view configured 1.5 s; generated document 265 KB;
+- JSON about 850 bytes per displayed row, under 300 KB at `--member-limit 5`.
+- An earlier version ran a full milestone report per milestone (about 8 s per write); the scale test caught it and it was fixed.
+
+Checks:
+- tests/test_roadmap.py (routine, 8 tests): matches the milestone, release and delivery reports; ordering by provenance only; overlap and changed accepted scope; filters, paging and errors; generated view links, escaping of hostile text and currency; view config validation; CLI JSON, human output and argument errors; read-only and provider-free reads. OK.
+- tests/test_roadmap_scale.py (integration, 1 test): bounds and timing on the large catalogue. OK.
+- Focused regressions, 30 modules and 429 tests (views and config, CLI contract, completion and help, Python API, delivery, milestones, labels, docs, scopes): OK.
+- ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run: the full suite, per the focused-change policy.
+<!-- /task-completion: 40.02 cycle=ba3b919e590a4a71be567787ebfcbddd 0adc2be762cfaed32eeb703f160ecdedae2b8e894436b739cbbddf2c94fd6a00 -->
+

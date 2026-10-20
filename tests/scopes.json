@@ -24,6 +24,8 @@
     "test_rejection_resolutions": "integration",
     "test_report_scale": "routine",
     "test_roadmap_contract": "routine",
+    "test_roadmap": "routine",
+    "test_roadmap_scale": "integration",
     "test_start_barriers": "routine",
     "test_start_barriers_cli": "integration",
     "test_test_guidance": "integration",

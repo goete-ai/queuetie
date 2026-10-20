@@ -1,5 +1,24 @@
 # Changelog
 
+## Task 40.02 — Roadmap views by release and milestone
+
+* New `queuetie status --roadmap` (JSON and human), `snapshot.roadmap_status()`
+  and a `roadmap` generated view with `roadmap_filters`. Each shows releases
+  with their gates, acceptance and coverage, then milestones and their members
+  and gate, then milestones in no release, planned work owned by no milestone,
+  and the unplanned and rejected inventories. Implementation, gate readiness,
+  acceptance and the last accepted scope are separate fields.
+* Display order is presentation only and implies no dependency; each pending
+  member shows only its real nearest constraints with their provenance, for
+  example "Waits for 01.02 (sequence flow)".
+* Filters: `--only-release`, `--only-milestone`, `--label`, `--state`, `--sort`,
+  `--member-limit`/`--all-members`, and `--limit`/`--offset` over releases.
+  Member rows and outside blockers are bounded per milestone; on a 1,290-task
+  catalogue with 40 milestones the report takes about 0.7 s and the generated
+  document is about 265 KB. See [roadmap views](docs/ROADMAP-VIEWS.md).
+* One file per release (`split`) is deferred to 42.01: it needs the generated-view
+  durability model extended to content-derived output paths.
+
 ## Task 40.01 — Roadmap view contract
 
 * Specified release and milestone roadmap views in

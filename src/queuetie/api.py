@@ -227,6 +227,7 @@ class Snapshot:
     def milestone_status(self, ident=None, **filters): return self._query('milestone_status', ident, **filters)
     def release_status(self, ident=None, **filters): return self._query('release_status', ident, **filters)
     def delivery_status(self, **filters): return self._query('delivery_status', **filters)
+    def roadmap_status(self, **filters): return self._query('roadmap_status', **filters)
 
     def prerequisite(self, reference):
         try:

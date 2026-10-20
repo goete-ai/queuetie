@@ -329,6 +329,8 @@ def build_parser(*, json_mode=False):
             view.add_argument('--tree', action='store_true', help='show the organizational forest, or subtree of a task; not dependency order')
             view.add_argument('--all', action='store_true', help='show a task inventory including done, removed, and optional items')
             view.add_argument('--labels', action='store_true', help='discover used labels and grouped current-state counts; groups may overlap')
+            view.add_argument('--roadmap', action='store_true',
+                              help='release, milestone, member and gate roadmap; display order implies no dependency')
             view.add_argument('--review', action='store_true',
                               help='page through live unplanned items awaiting review; not delivery order (default page: 50)')
             view.add_argument('--rejected', action='store_true',
@@ -374,10 +376,16 @@ def build_parser(*, json_mode=False):
                                          'blockers with paths; paths lists every transitive prerequisite path (can be very large)')
                 detail.add_argument('--blocker-paths', dest='blocker_detail', action='store_const', const='paths',
                                     help='shorthand for --blocker-detail paths')
+                sub.add_argument('--only-release', action='append', metavar='NAME',
+                                 help='with --roadmap, show only this declared release; repeat for several')
+                sub.add_argument('--only-milestone', action='append', metavar='NAME',
+                                 help='with --roadmap, show only this milestone; repeat for several')
                 members = sub.add_mutually_exclusive_group()
                 members.add_argument('--member-limit', type=int, metavar='N',
-                                     help='with --labels, list at most N members per displayed group (default: 50); totals stay complete')
-                members.add_argument('--all-members', action='store_true', help='with --labels, list every member of each displayed group')
+                                     help='with --labels or --roadmap, list at most N members per group or milestone (default: 50); '
+                                          'totals stay complete')
+                members.add_argument('--all-members', action='store_true',
+                                     help='with --labels or --roadmap, list every member of each group or milestone')
         if name in {'status', 'next', 'plan', 'select'}:
             sub.add_argument('--resolve-model', action=_Once, nargs=0, const=True, default=False,
                              help='explicitly interpret displayed model requests using trusted providers; does not change scheduling')
@@ -1001,7 +1009,7 @@ def _run(argv=None, *, parser=None):
         parser.error('explicit ID cannot be combined with --group')
     if sequence and command == 'remove' and (len(args.tasks) != 1 or args.allow_done):
         parser.error('remove --sequence takes one sequence ID and does not accept --allow-done')
-    inventory_view = command == 'status' and not (milestone or release or delivery) and (args.all or args.labels or args.review or args.rejected or any(
+    inventory_view = command == 'status' and not (milestone or release or delivery) and (args.all or args.labels or args.roadmap or args.review or args.rejected or any(
         getattr(args, name) is not None for name in
         ('search', 'state', 'disposition', 'parent', 'group', 'label', 'label_mode', 'label_scope', 'model_provider', 'has_model', 'min_priority', 'max_priority', 'sort', 'limit', 'offset')))
     if inventory_view and (args.task or sequence or args.context or args.history or args.impact or args.dependencies or args.tree):
@@ -1011,8 +1019,17 @@ def _run(argv=None, *, parser=None):
             parser.error('--resolution requires --rejected')
         if args.label_scope is not None and not args.labels:
             parser.error('--label-scope requires --labels')
-        if (args.member_limit is not None or args.all_members) and not args.labels:
-            parser.error('--member-limit and --all-members require --labels')
+        if (args.member_limit is not None or args.all_members) and not (args.labels or args.roadmap):
+            parser.error('--member-limit and --all-members require --labels or --roadmap')
+        if (args.only_release or args.only_milestone) and not args.roadmap:
+            parser.error('--only-release and --only-milestone require --roadmap')
+        if args.roadmap and any(getattr(args, name) not in (None, False, []) for name in
+                                ('search', 'disposition', 'parent', 'group', 'label_scope', 'model_provider', 'has_model',
+                                 'min_priority', 'max_priority', 'blocker_detail')):
+            parser.error('--roadmap accepts --label, --label-mode, --state, --sort, --only-release, --only-milestone, '
+                         '--member-limit/--all-members and --limit/--offset over releases')
+        if args.roadmap and 'removed' in (args.state or ()):
+            parser.error('--roadmap shows live work; inspect archives with status ID --history')
         if args.member_limit is not None and args.member_limit < 1:
             parser.error('--member-limit must be a positive integer')
         if args.blocker_detail is not None and not (args.labels or args.milestone or args.release or args.delivery):
@@ -1197,6 +1214,12 @@ def _run(argv=None, *, parser=None):
             tracker = Tracker(root, include_optional=args.include_optional)
             if command == 'status':
                 result = (tracker.sequence_status(args.task) if sequence else
+                          tracker.roadmap_status(releases=args.only_release, milestones=args.only_milestone,
+                                                 labels=args.label or [], label_mode=args.label_mode or 'any',
+                                                 states=args.state or [], sort=args.sort or 'catalogue',
+                                                 member_limit=None if args.all_members else 50 if args.member_limit is None
+                                                 else args.member_limit, limit=args.limit,
+                                                 offset=0 if args.offset is None else args.offset) if args.roadmap else
                           tracker.label_status(scope=args.label_scope or 'all', search=args.search, states=args.state or [],
                                             dispositions=args.disposition or [], parents=args.parent or [], groups=args.group or [],
                                             labels=args.label or [], label_mode=args.label_mode or 'any', providers=args.model_provider or [],
@@ -1300,6 +1323,9 @@ def _run(argv=None, *, parser=None):
                     print(row['task'])
             elif args.labels:
                 _human_labels(result)
+            elif args.roadmap:
+                from .roadmap import render_markdown
+                print('\n'.join(render_markdown(result, plain=True)).rstrip())
             elif inventory_view:
                 _human_inventory(result)
             elif args.dependencies:

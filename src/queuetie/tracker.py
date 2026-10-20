@@ -455,6 +455,11 @@ class Tracker:
         from .delivery_reports import delivery_status
         return delivery_status(self, **filters)
 
+    def roadmap_status(self, **filters):
+        """Release, milestone, member and gate roadmap over the existing reports (40.02)."""
+        from .roadmap import roadmap_status
+        return roadmap_status(self, **filters)
+
     def _task_context(self, ident):
         require(ident in self.tasks, f'unknown task {ident}', code='unknown_identity')
         from .disposition_inspection import inspection_planning
