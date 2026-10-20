@@ -5769,3 +5769,40 @@ Checks:
 Not run: the full suite, per the focused-change policy.
 <!-- /task-completion: 40.03 cycle=0ed7df43ebd14c2ba70b81f86b4bce77 d3833a3f62828ae4a65a946cc4ffc9d213c298cf2f34f4733f88fb2c2b427608 -->
 
+<a id="todo-g40-1"></a>
+## G40.1 — Accept release and milestone roadmap views
+
+### Completion recorded 2026-10-20T20:07:24+00:00
+
+Canonical task: [G40.1](TASKS.md#todo-g40-1). Recorded at HEAD `aeb7b1a3cc3555ba991b2ab7413402e38ee1ddff`.
+
+<!-- task-completion: G40.1 cycle=9d68f43a5333436990c159eca487e293 e510cf8cccda6656c0f8ad383c53ecac6f9b30640ce0fc4c73b26a5ba5da32a7 -->
+Accepted release and milestone roadmap views (40.01-40.03).
+
+Review: docs/ROADMAP-ACCEPTANCE.md
+- 40.01 (329e131): contract and examples, with an executable review (test_roadmap_contract, 4 tests).
+- 40.02 (8e0bd67): status --roadmap, snapshot.roadmap_status() and the roadmap generated view.
+  - Views match the milestone and release reports field by field.
+  - Display order adds no edges.
+  - Output is bounded.
+  - Tests: test_roadmap (8), test_roadmap_scale (1) and a 30-module, 429-test focused regression run.
+- 40.03 (aeb7b1a): maintained example and qualification from source, fresh and reused launcher, and an offline wheel built from a hash-verified sdist.
+- Crosswalk:
+  - member criteria are met and documentation is complete;
+  - output is bounded: 1,290 tasks with 40 milestones gives a 0.7 s report and a 265 KB document;
+  - existing views are unchanged (new opt-in kind; their tests passed);
+  - history is preserved (reads write nothing; no stored-format change).
+- Linked from the docs index and ROADMAP-VIEWS.md; CHANGELOG entry.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5, .venv/bin/python with setuptools):
+- Run for this gate at aeb7b1a: PYTHONPATH=src:tests .venv/bin/python -m unittest test_roadmap test_roadmap_contract test_roadmap_scale test_roadmap_workflow test_roadmap_workflow_installation: 16 tests OK in 92 s.
+- Reused, on unchanged product code: 40.02's 30-module, 429-test focused regression run.
+- test_docs OK; ./queuetie check --generated --strict-evidence: no warnings.
+
+Limits:
+- No full suite or platform matrix; only macOS arm64 with CPython 3.14.5.
+- One file per release (`split`) deferred to 42.01.
+- 41.01 and other gates are out of scope.
+- No roadmap was generated from Plymux's real catalogue.
+<!-- /task-completion: G40.1 cycle=9d68f43a5333436990c159eca487e293 e510cf8cccda6656c0f8ad383c53ecac6f9b30640ce0fc4c73b26a5ba5da32a7 -->
+

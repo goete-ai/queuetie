@@ -3,7 +3,8 @@
 Roadmap views show delivery scope as release, then milestone, then member tasks
 and acceptance gate. Task 40.01 specified them, [40.02](../TASKS.md#todo-40-02)
 implemented them and [40.03](../TASKS.md#todo-40-03) documented and qualified
-them; see the [example project](#example-project-and-qualification). They change no stored format: the roadmap is a generated reading
+them; see the [example project](#example-project-and-qualification) and the
+[G40.1 acceptance review](ROADMAP-ACCEPTANCE.md). They change no stored format: the roadmap is a generated reading
 view and a read-only report over the existing graph, like the
 [delivery reports](DELIVERY-REPORTS.md).
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## Gate G40.1 — Roadmap views accepted
+
+* [Acceptance review](docs/ROADMAP-ACCEPTANCE.md) of 40.01-40.03 against
+  their criteria, with every roadmap module passing together on the
+  integrated tree, including the launcher and offline-wheel qualification.
+  One file per release remains deferred to 42.01.
+
 ## Task 40.03 — Roadmap views documented and qualified
 
 * Added the maintained example [roadmap_views.py](docs/examples/roadmap_views.py)
