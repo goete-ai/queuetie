@@ -33,6 +33,9 @@ implementation members depend on them.
 A dependent container always means **its acceptance gate**. It does not add
 prerequisites to all implementation members. An ungated sequence cannot be a
 dependent container. To constrain implementation starts, name member tasks.
+Copied member prerequisites do not reach members added later. An explicit
+`start` boundary, stored once and inherited by every current and future member,
+is planned as [37.01](../TASKS.md#todo-37-01). It is not implemented yet.
 
 ## CLI and shared callables
 

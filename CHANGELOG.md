@@ -1,5 +1,14 @@
 # Changelog
 
+## Planning — 2026-10-19
+
+* Planned group 36: typed non-success resolutions for rejected items (36.01)
+  and multi-agent task claims with expiring leases (36.02), accepted by G36.1.
+* Planned group 37: container start barriers inherited by every current and
+  future member (37.01), accepted by G37.1.
+* The [product evolution plan](docs/PRODUCT-EVOLUTION-PLAN.md) records ideas
+  08–10 and the start-barrier follow-up. No behavior changed.
+
 ## Task 35.05 — Retain cancellation through nested qualification
 
 * Keep an actual SIGINT requested by active suite owners when a nested helper

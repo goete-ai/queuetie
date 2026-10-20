@@ -3463,3 +3463,155 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 **Dependencies and boundaries:** Test infrastructure maintenance after 35.03, priority 150. This does not block G07.1's uninterrupted functional/archive acceptance and is not a core-product feature or a new task execution/certification engine. Do not reopen historical product gates or turn interrupted qualification into passing evidence.
 
+## 36 — Tasks
+
+<a id="todo-36-01"></a>
+
+- [ ] **36.01 — Close items with typed non-success resolutions**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "labels": ["future-review", "lifecycle"], "aliases": ["typed-resolutions"]} -->
+
+**Outcome:** An item can be closed without claiming success, and the record says *why*: won't fix, infeasible, failed after an attempt, duplicate of another item, or superseded by another item. `done` stays success-only.
+
+**Starting point:** Rejection (27.01–27.05) already records "won't fix" for work not yet done: explicit, reasoned, reversible, never completion. Retirement (`remove`) drops obsolete definitions. Neither records a *kind* of closure or links to the item that replaces it.
+
+**Implementation scope:**
+1. Add an optional typed resolution to rejection decisions, not a new task state. Kinds: `wont-fix`, `infeasible`, `failed-attempt`, `duplicate-of ID` and `superseded-by ID`. Disposition, completion, deferral and retirement stay separate axes.
+2. Accept the kind in `disposition --to rejected`, rejected creation (`add --disposition rejected`) and the Python API, with previews, request-ID retries, `--expected-revision` and the existing recovery model. A different kind for an already rejected item is an explicit amendment, like `--amend-reason`.
+3. `duplicate-of` and `superseded-by` name a live task, resolved through aliases. Refuse self-references, unknown or retired targets, and gates. Store the resolved ID in the decision and keep it through renames.
+4. A failed attempt can cite evidence (note IDs or a message) without that evidence counting as completion. Trying again uses ordinary reconsideration.
+5. Show the kind and link in `status ID`, `status ID --history`, the rejected register (with a `--resolution KIND` filter) and JSON. Report closures whose replacement was later rejected or retired.
+
+**Acceptance criteria:**
+- Existing rejections without a kind stay valid and render unchanged.
+- Every kind round-trips through CLI, API, history and register.
+- Links are validated at decision time.
+- No resolution creates a DONE entry, gate membership or recommendation.
+- Reconsideration keeps the earlier resolution in history.
+
+**Verification and completion evidence:**
+- Focused CLI/API tests for each kind, link validation and refusals.
+- Amendment and retry idempotence.
+- Interrupted-publication recovery at each boundary.
+- Legacy rejections.
+- The register filter.
+- Updated docs (REJECTED-AUTHORING.md), CLI contract and changelog.
+
+**Dependencies and boundaries:** Builds on rejection (27.x). No automatic closure of duplicates, no transitive merging of histories, and no change to what `done` means.
+
+<a id="todo-36-02"></a>
+
+- [ ] **36.02 — Claim and lease tasks for multi-agent work**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "labels": ["future-review", "multi-agent"], "aliases": ["task-claims"]} -->
+
+**Outcome:** Several agents can work one backlog safely. A task can be claimed by a named claimant under an expiring lease, so two agents never take the same task, a crashed agent's claim lapses, and the record shows who worked on what.
+
+**Starting point:** One project-wide `current` selection (`select`) and deferral holds. These serialize a single agent but cannot coordinate several, and nothing records who is working on a task.
+
+**Implementation scope:**
+1. Add claims as a separate axis from disposition, completion, deferral and retirement. A claim never plans, completes or holds work. Use "claimant", not "owner": "owner" already means milestone delivery ownership (31.x).
+2. Commands, with Python API equivalents:
+   - `claim ID --claimant NAME [--lease DURATION]` takes a claim;
+   - `renew` extends it;
+   - `release` gives it up;
+   - `takeover` replaces an expired claim, or a live one with an explicit `--force` and reason.
+   A claimant name is a validated token. Its authenticity is not verified, and the docs must say so.
+3. Leases expire against the injectable UTC clock. An expired claim is visibly reclaimable and is never silently deleted.
+4. Claiming is atomic. It reuses the native writer lock, `--expected-revision` freshness and request-ID retries, so concurrent claimants cannot both win. Only planned, pending, selectable work can be claimed. Joint units are claimed as a whole. Gates follow the same rules as `select`.
+5. `next`, `plan` and `status` show claims. `next --claimant NAME` skips work claimed by others and explains why. The default `next` behaviour stays unchanged for single-agent use. Define how `select`/`current` relates to claims.
+6. Keep claim, renewal, release, expiry and takeover events in history through completion, reopening, removal and restore. Completing or rejecting a claimed task ends the claim, recorded explicitly.
+
+**Acceptance criteria:**
+- Two real concurrent claimants on one task produce exactly one winner and one typed refusal, with no writes from the loser.
+- An expired lease becomes reclaimable at the right instant under a controlled clock.
+- Projects that never use claims behave exactly as before, so an all-unclaimed differential matches today's `next`/`plan`.
+- History survives every lifecycle operation.
+
+**Verification and completion evidence:**
+- Real competing processes with lock barriers.
+- A SIGKILLed claimant whose lease then expires.
+- Clock-controlled expiry before, at and after the deadline.
+- Interrupted-publication recovery for each command.
+- Joint units.
+- Source, launcher and wheel runs of a connected multi-agent scenario.
+- Docs, CLI contract and changelog.
+
+**Dependencies and boundaries:** No authentication, remote coordination, scheduling engine or automatic assignment. Claims are cooperative coordination on one local project, not access control.
+
+<a id="todo-g36-1"></a>
+
+- [ ] **G36.1 — Accept typed resolutions and multi-agent task claims**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "labels": ["lifecycle", "multi-agent"]} -->
+
+**Outcome:** Accept only the implemented and verified scope of group 36: typed non-success resolutions (36.01) and task claims with leases (36.02).
+
+**Implementation scope:**
+1. Review the concrete outcomes and evidence for 36.01 and 36.02 against their acceptance criteria.
+2. Check public examples, regression ownership, and preservation of existing task definitions, rejection history, scheduling and completion evidence.
+3. Record actual acceptance commentary only after both members are complete, with limitations stated.
+
+**Acceptance criteria:** Both members are implemented with passing applicable checks and no unacknowledged regression. Projects that use neither feature behave as before. Gate completion is explicit.
+
+**Verification and completion evidence:** Reuse current member evidence and run missing integration checks, including the connected multi-agent scenario from source, launcher and wheel. Never fabricate a full-suite or platform claim.
+
+**Dependencies and boundaries:** This gate does not close other gates or plan the deferred visualization, browser or terminal ideas (32.01–32.03).
+
+## 37 — Tasks
+
+<a id="todo-37-01"></a>
+
+- [ ] **37.01 — Declare container start barriers inherited by every member**
+
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["delivery-scope"], "aliases": ["start-barriers"]} -->
+
+**Outcome:** A sequence, milestone or release can declare that none of its members may *start* until a prerequisite is met, for example "release r2 work waits for release r1 acceptance". The barrier is stored once on the container and applies to every current and future member.
+
+**Problem today:** A container used as a dependent means its acceptance gate (31.07), which is right and stays unchanged. Blocking member starts currently means copying a prerequisite onto every member. The copies drift: a member added later silently lacks the barrier. They also hide one decision behind many identical edges.
+
+**Implementation scope:**
+1. Add an explicit `start` boundary for containers: `sequence:NAME:start`, `milestone:NAME:start` and `release:NAME:start`. It is valid only as a dependent, through `prerequisites` and container `add`/`edit` fields, with `requires`/`after` semantics. The meanings of `implementation` and `acceptance` do not change.
+2. Store barriers once on the container. Derive a prerequisite for every implementation member at resolution time, the way sequence order edges are derived from the item list rather than stored per task. Joint units inherit as a whole. Decide and document whether the container's own closing gate is a member for this purpose.
+3. A task in several containers gets the union of their barriers. Adding a member to a container (add, edit, move, bulk, milestone reorganization) shows the barriers it inherits in the preview. Removing a member drops them. Previews and revisions capture the barriers so stale applies are refused.
+4. Refuse barriers that require the container's own acceptance, implementation or members, and any other cycle, using the existing cycle detection after expansion.
+5. Give derived edges provenance, for example `start barrier of milestone r2`, in `status --dependencies`, `next`, `plan`, delivery reports and the Python API. Filtered views still explain barriers outside the filter.
+
+**Acceptance criteria:**
+- A member added after the barrier was declared is blocked without any per-task edit.
+- Moving or completing a sequence's first item does not lift a sequence barrier.
+- Removing the barrier unblocks every member at once.
+- Projects without barriers behave identically to today, verified by an all-planned differential.
+- Typed prerequisites keep their 31.07 meaning.
+
+**Verification and completion evidence:**
+- Focused CLI/API tests for each container kind.
+- Membership changes through every authoring path.
+- Overlapping containers and joint units.
+- Cycle and self-reference refusals.
+- Stale-revision refusal.
+- Interrupted-publication recovery.
+- Reports with filtered views.
+- Updated ENTITY-PREREQUISITES.md, MILESTONES.md, CLI contract and changelog.
+
+**Dependencies and boundaries:** Builds on typed entity prerequisites (31.07) and milestone membership (31.02–31.06). There is no implicit barrier: dependent containers still mean their acceptance gate unless `start` is named. No second scheduler, and no barrier inferred from names, labels or version order.
+
+<a id="todo-g37-1"></a>
+
+- [ ] **G37.1 — Accept container start barriers**
+
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["delivery-scope"]} -->
+
+**Outcome:** Accept only the implemented and verified scope of group 37: container start barriers (37.01).
+
+**Implementation scope:**
+1. Review the concrete outcome and evidence for 37.01 against its acceptance criteria.
+2. Check public examples, regression ownership, and preservation of existing typed-prerequisite meanings, membership, scheduling and completion evidence.
+3. Record actual acceptance commentary only after the member is complete, with limitations stated.
+
+**Acceptance criteria:** 37.01 is implemented with passing applicable checks and no unacknowledged regression. Projects without barriers behave as before. Gate completion is explicit.
+
+**Verification and completion evidence:** Reuse current member evidence and run missing integration checks. Never fabricate a full-suite or platform claim.
+
+**Dependencies and boundaries:** This gate does not close other gates or plan the deferred ideas (32.01–32.03).
+

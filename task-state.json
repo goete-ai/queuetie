@@ -4165,6 +4165,408 @@
         }
       },
       "completion_evidence": false
+    },
+    {
+      "operation": "planning",
+      "kind": "creation",
+      "operation_id": "b8ff198df7b64c53b020e7fa810e03b5",
+      "recorded_at": "2026-10-20T01:59:29+00:00",
+      "head": "ae47311948dbc70c86c151b6df02ecbe9c362ed2",
+      "request_id": null,
+      "targets": [
+        "36.01"
+      ],
+      "changes": {
+        "36.01": {
+          "before": null,
+          "after": "unplanned",
+          "changed": true
+        }
+      },
+      "reason": "Captured from owner idea 09 on 2026-10-19 for review; no implementation commitment yet.",
+      "actions": {
+        "requested": {
+          "clear_selection": [],
+          "cancel_deferrals": [],
+          "detach": [],
+          "acknowledge_gates": [],
+          "reopen": []
+        },
+        "effects": {
+          "clear_selection": {},
+          "cancel_deferrals": {},
+          "detach": {},
+          "acknowledge_gates": {},
+          "reopen": {}
+        }
+      },
+      "placement": {},
+      "cycle_context": {
+        "36.01": {
+          "completion_count": 0,
+          "cycles": [],
+          "lifecycle_count": 0,
+          "complete": false
+        }
+      },
+      "source_context": {
+        "before_tasks": "87697a913cb5653d0169efaef1905cda34ef414f301fe51d35d9c4464de6129e",
+        "after_tasks": "5a4c6933bf1e3190d156a68d584acc680bea62e65168e4b40bdba52d2de2afe3",
+        "revision": "2da969d1be496281a65594fbea825217dd218b47369a162fe0d194ff11fa3ca7",
+        "request": {
+          "targets": [
+            "36.01"
+          ],
+          "disposition": "unplanned",
+          "reason": "Captured from owner idea 09 on 2026-10-19 for review; no implementation commitment yet.",
+          "actions": {
+            "clear_selection": [],
+            "cancel_deferrals": [],
+            "detach": [],
+            "acknowledge_gates": [],
+            "reopen": []
+          },
+          "placement": {},
+          "amend_reason": false,
+          "request_id": null,
+          "include_optional": false
+        },
+        "impact": {
+          "targets": {
+            "36.01": {
+              "before": null,
+              "after": {
+                "disposition": "unplanned",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              }
+            }
+          },
+          "gates": {},
+          "sequences": {},
+          "reopen": [],
+          "dependency_changes": {}
+        },
+        "postconditions": {
+          "36.01": {
+            "complete": false,
+            "selection": null,
+            "deferral": null,
+            "membership": null,
+            "selection_count": 0,
+            "deferral_count": 0,
+            "lifecycle_count": 0,
+            "completion_cycles": []
+          }
+        },
+        "correction_id": null,
+        "creation": {
+          "title": "Close items with typed non-success resolutions",
+          "description": "**Retained intent:** Close an item without claiming success. Record *why* it was closed: won't fix, infeasible, failed after an attempt, duplicate of another item, or superseded by another item. `done` stays success-only.\n\n**What already exists:** Rejection (27.01–27.05) already covers \"won't fix\" for work not yet done. It is explicit, keeps its reason, is reversible, and is never completion. Retirement (`remove`) covers dropping an obsolete definition from the catalogue. Neither records a *kind* of closure or links to the item that replaces it.\n\n**Considerations for future review:**\n1. Prefer an optional typed resolution on a rejection decision over a new task state. Possible kinds: `wont-fix`, `infeasible`, `failed-attempt`, `duplicate-of ID` and `superseded-by ID`. Keep disposition, completion, deferral and retirement as separate axes.\n2. `duplicate-of` and `superseded-by` should name a live task. Validate the reference at decision time and keep it in history. The register and history should make the replacement navigable, and reports could flag a closure whose replacement was itself rejected or retired.\n3. A failed attempt should be able to cite evidence, such as notes, test output or a completion-style message, without that evidence ever counting as success. Reopening for another attempt uses ordinary reconsideration.\n4. Existing rejections without a kind stay valid. Keep the bounded-reason, preview, retry and recovery contracts of 27.01, and expose the kind as a filter in `status --rejected`.\n\n**Review status:** Captured on 2026-10-19 from owner idea 09. It is unplanned, with no delivery commitment, sequence, gate, selection or deferral. Scope implementation and verification only after an explicit planning decision.\n",
+          "priority": 150,
+          "requires": [],
+          "after": [],
+          "unit": null,
+          "labels": [
+            "future-review",
+            "lifecycle"
+          ],
+          "aliases": [
+            "typed-resolutions"
+          ],
+          "parent": null,
+          "model_override": null,
+          "disposition": "unplanned"
+        }
+      },
+      "completion_evidence": false
+    },
+    {
+      "operation": "planning",
+      "kind": "creation",
+      "operation_id": "62e8503dd33f4fb4893555a159ff975d",
+      "recorded_at": "2026-10-20T01:59:30+00:00",
+      "head": "ae47311948dbc70c86c151b6df02ecbe9c362ed2",
+      "request_id": null,
+      "targets": [
+        "36.02"
+      ],
+      "changes": {
+        "36.02": {
+          "before": null,
+          "after": "unplanned",
+          "changed": true
+        }
+      },
+      "reason": "Captured from owner idea 10 on 2026-10-19 for review; no implementation commitment yet.",
+      "actions": {
+        "requested": {
+          "clear_selection": [],
+          "cancel_deferrals": [],
+          "detach": [],
+          "acknowledge_gates": [],
+          "reopen": []
+        },
+        "effects": {
+          "clear_selection": {},
+          "cancel_deferrals": {},
+          "detach": {},
+          "acknowledge_gates": {},
+          "reopen": {}
+        }
+      },
+      "placement": {},
+      "cycle_context": {
+        "36.02": {
+          "completion_count": 0,
+          "cycles": [],
+          "lifecycle_count": 0,
+          "complete": false
+        }
+      },
+      "source_context": {
+        "before_tasks": "5a4c6933bf1e3190d156a68d584acc680bea62e65168e4b40bdba52d2de2afe3",
+        "after_tasks": "e00f6de6b437559b0898cb6c02e08226e9fe1ec6f446a0487a13c55eaba79cad",
+        "revision": "a2c19555c4985cf6a413086178825060811d9f56ec39a3dccb8146b522278e79",
+        "request": {
+          "targets": [
+            "36.02"
+          ],
+          "disposition": "unplanned",
+          "reason": "Captured from owner idea 10 on 2026-10-19 for review; no implementation commitment yet.",
+          "actions": {
+            "clear_selection": [],
+            "cancel_deferrals": [],
+            "detach": [],
+            "acknowledge_gates": [],
+            "reopen": []
+          },
+          "placement": {},
+          "amend_reason": false,
+          "request_id": null,
+          "include_optional": false
+        },
+        "impact": {
+          "targets": {
+            "36.02": {
+              "before": null,
+              "after": {
+                "disposition": "unplanned",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              }
+            }
+          },
+          "gates": {},
+          "sequences": {},
+          "reopen": [],
+          "dependency_changes": {}
+        },
+        "postconditions": {
+          "36.02": {
+            "complete": false,
+            "selection": null,
+            "deferral": null,
+            "membership": null,
+            "selection_count": 0,
+            "deferral_count": 0,
+            "lifecycle_count": 0,
+            "completion_cycles": []
+          }
+        },
+        "correction_id": null,
+        "creation": {
+          "title": "Claim and lease tasks for multi-agent work",
+          "description": "**Retained intent:** Let a task carry work-in-progress state beyond \"pending\" and \"done\": claimed, in progress, released, or claim expired. Several agents can then work one backlog without two of them picking the same task.\n\n**What already exists:** One project-wide `current` selection (`select`) and deferral holds. These serialize a single agent but cannot coordinate several. Nothing records who is working on what.\n\n**Considerations for future review:**\n1. **Separate axis.** Claims stay independent of disposition, completion, deferral and retirement. A claim never plans, completes or holds work.\n2. **Claimant identity.** Use \"claimant\" or \"assignee\", not \"owner\": \"owner\" already means milestone delivery ownership (31.x). Decide how identities are named and whether they need any verification.\n3. **Leases, not permanent locks.** Agents crash, so a claim expires unless renewed. An expired claim is visibly reclaimable, and taking it over is an explicit, recorded event.\n4. **Atomic claiming.** Reuse the native writer lock, `--expected-revision` freshness and request-ID retries, so concurrent claimants cannot both win. `next` and `plan` skip work claimed by others unless asked, and explain why.\n5. **Retained history.** Keep claim, renewal, release, expiry and takeover events, so \"who worked on this\" survives completion and reopening. Decide how claims interact with joint units, gates and the existing `current` selection.\n6. **Verification.** Use real competing processes and lock barriers, a killed claimant whose lease expires, clock-controlled expiry, and recovery after interrupted publication.\n\n**Review status:** Captured on 2026-10-19 from owner idea 10. It is unplanned, with no delivery commitment, sequence, gate, selection or deferral. Scope implementation and verification only after an explicit planning decision.\n",
+          "priority": 150,
+          "requires": [],
+          "after": [],
+          "unit": null,
+          "labels": [
+            "future-review",
+            "multi-agent"
+          ],
+          "aliases": [
+            "task-claims"
+          ],
+          "parent": null,
+          "model_override": null,
+          "disposition": "unplanned"
+        }
+      },
+      "completion_evidence": false
+    },
+    {
+      "operation": "planning",
+      "kind": "transition",
+      "operation_id": "be1858749c924c258fe7e2a2f6b9cee0",
+      "request_id": null,
+      "recorded_at": "2026-10-20T02:03:41+00:00",
+      "head": "ae47311948dbc70c86c151b6df02ecbe9c362ed2",
+      "targets": [
+        "36.01",
+        "36.02"
+      ],
+      "changes": {
+        "36.01": {
+          "before": "unplanned",
+          "after": "planned",
+          "changed": true
+        },
+        "36.02": {
+          "before": "unplanned",
+          "after": "planned",
+          "changed": true
+        }
+      },
+      "reason": "Owner decision on 2026-10-19: plan ideas 09 and 10 for delivery.",
+      "actions": {
+        "requested": {
+          "clear_selection": [],
+          "cancel_deferrals": [],
+          "detach": [],
+          "acknowledge_gates": [],
+          "reopen": []
+        },
+        "effects": {
+          "clear_selection": {},
+          "cancel_deferrals": {},
+          "detach": {},
+          "acknowledge_gates": {},
+          "reopen": {}
+        }
+      },
+      "placement": {
+        "36.01": "group-only",
+        "36.02": "group-only"
+      },
+      "cycle_context": {
+        "36.01": {
+          "completion_count": 0,
+          "cycles": [],
+          "lifecycle_count": 0,
+          "complete": false
+        },
+        "36.02": {
+          "completion_count": 0,
+          "cycles": [],
+          "lifecycle_count": 0,
+          "complete": false
+        }
+      },
+      "source_context": {
+        "before_tasks": "dde9e20988ec2c9cbe52fc4420efb8b5bc47188104ad2a183a497b082bda7c51",
+        "after_tasks": "43bca8bc9f3ed947fb533c2e131721c48138234560a18a23342f3f503ed52013",
+        "revision": "1875fcbfd0985719ffb270c53c9584375eb44b47a02514b55bf335059375aec5",
+        "request": {
+          "targets": [
+            "36.01",
+            "36.02"
+          ],
+          "disposition": "planned",
+          "reason": "Owner decision on 2026-10-19: plan ideas 09 and 10 for delivery.",
+          "actions": {
+            "clear_selection": [],
+            "cancel_deferrals": [],
+            "detach": [],
+            "acknowledge_gates": [],
+            "reopen": []
+          },
+          "placement": {
+            "36.01": "group-only",
+            "36.02": "group-only"
+          },
+          "amend_reason": false,
+          "request_id": null,
+          "include_optional": false
+        },
+        "impact": {
+          "targets": {
+            "36.01": {
+              "before": {
+                "disposition": "unplanned",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              },
+              "after": {
+                "disposition": "planned",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              }
+            },
+            "36.02": {
+              "before": {
+                "disposition": "unplanned",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              },
+              "after": {
+                "disposition": "planned",
+                "complete": false,
+                "selection": null,
+                "deferral": null,
+                "sequence": null,
+                "requires": [],
+                "after": [],
+                "effective_dependencies": []
+              }
+            }
+          },
+          "gates": {},
+          "sequences": {},
+          "reopen": [],
+          "dependency_changes": {}
+        },
+        "postconditions": {
+          "36.01": {
+            "complete": false,
+            "selection": null,
+            "deferral": null,
+            "membership": null,
+            "selection_count": 0,
+            "deferral_count": 0,
+            "lifecycle_count": 0,
+            "completion_cycles": []
+          },
+          "36.02": {
+            "complete": false,
+            "selection": null,
+            "deferral": null,
+            "membership": null,
+            "selection_count": 0,
+            "deferral_count": 0,
+            "lifecycle_count": 0,
+            "completion_cycles": []
+          }
+        },
+        "correction_id": null
+      },
+      "completion_evidence": false
     }
   ],
   "pending_planning": null

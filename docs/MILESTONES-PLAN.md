@@ -220,7 +220,11 @@ acceptance; a sequence's closing gate can require an external task. A container
 used as the dependent means **its acceptance gate depends on the prerequisite**.
 It does not automatically prevent every implementation member from starting.
 Container-wide start barriers are outside this change; use explicit task
-prerequisites where starting work genuinely depends on something else.
+prerequisites where starting work genuinely depends on something else. A
+follow-up decision on 2026-10-19 plans an explicit `start` boundary that
+containers store once and every current and future member inherits, because
+per-member copies silently miss later members:
+[37.01](../TASKS.md#todo-37-01). It leaves the acceptance meaning above unchanged.
 
 Sequence implementation completion and sequence acceptance must remain distinct,
 including when the closing gate is itself listed in the sequence. Show exactly
