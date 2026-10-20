@@ -20,6 +20,14 @@ for add/edit/bulk and an additive detached status/context/history report. Separa
 run_tests/new_tests selectors inherit consumer defaults unless explicitly authored;
 guidance neither executes tests nor changes ordinary acceptance or scheduling.
 
+Claims add `claim_task`, `renew_claim`, `release_claim` and `takeover_claim` to
+`Project.command`, with the same native lock, request retry and review-token
+contract. `Snapshot.next_task(claimant="agent.alpha")` exposes cooperative
+selection. Snapshots freeze the UTC lease clock as well as project inputs;
+refresh to observe expiry. Claim annotations and separate `claim_history` are
+detached additive query data. See [claims and leases](CLAIMS.md) for examples,
+validated unauthenticated names, joint units and native function equivalents.
+
 ## A complete example
 
 This example uses only supported imports and a disposable project:
@@ -107,6 +115,7 @@ for link validation, evidence, legacy compatibility and native recovery semantic
 
 | Command names | Important native arguments |
 | --- | --- |
+| `claim_task`, `renew_claim`, `release_claim`, `takeover_claim` | `ident`, `claimant`, optional `lease` except release, reason/retry key; live takeover needs `force=True` and a reason. |
 | `initialize` | `paths`, `optional_groups`; creates only missing native files. |
 | `add_task`, `edit_task` | `ident`, creation fields or `changes`; edit accepts `also`. Planned/off-plan capture, aliases, units, parentage and owner placement retain native rules. |
 | `change_sequence`, `change_milestone`, `change_release` | `operation`, `ident`, native declarations; milestone conversion and ownership adoption remain explicit. |
@@ -118,7 +127,7 @@ for link validation, evidence, legacy compatibility and native recovery semantic
 | `select`, `defer`, `undefer`, `sync` | Native `ident`/reason/lifetime/count as appropriate. Selection clearing is `select` with `clear=True`. Sync finishes native recovery. |
 
 Use `dry_run=True` only where the native operation supports preview: task,
-sequence/delivery/release, prerequisite, planning, note and lifecycle operations.
+sequence/delivery/release, prerequisite, planning, note, claim and lifecycle operations.
 Initialization and advisory state commands have no preview mode. Previews return
 the same native diff/required decisions, write nothing and reserve no identity.
 Their OperationResult revision names the reviewed source generation. Apply that

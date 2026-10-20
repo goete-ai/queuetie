@@ -236,7 +236,7 @@ prose/historical anchors are valid. Explicit dependency metadata must not refere
 a removed ID; group membership edges are rebuilt from the remaining live tasks.
 `status ID` returns `status: "removed"`, the archived `definition`, historical
 `complete`, removal time/commit, previous deferral, and matching selections. Its
-shape is deliberately different from a live item's status. State schemas 2 through 9 are validated strictly; unknown fields are not silently ignored.
+shape is deliberately different from a live item's status. State schemas 2 through 10 are validated strictly; unknown fields are not silently ignored.
 
 
 ## Completion cycles and state schema 4
@@ -481,3 +481,23 @@ delivery changes retain their canonical projection and version-2 native children
 Pending created IDs are admitted only for that receipt's prospective event,
 never for earlier history. Recovery reproduces the combined semantics and exact
 localized spans before publishing; settled retries preserve native identities.
+
+## Cooperative claims and state schema 10
+
+Actual claim authoring upgrades native state with `claims` (retained leases keyed
+by work unit), append-only `claim_events` and nullable `pending_claim`. Leases
+record claim/latest operation IDs, canonical pending members, claimant and aware
+UTC acquisition/expiry timestamps. The four explicit command events retain
+canonical request, before/after lease, reason, request key and commit/time.
+Administrative `expire` and native `end` events reserve no request key and always
+declare `completion_evidence: false`. Endings bind a retained completion cycle,
+planning decision or removal operation; restored/reopened tasks retain that
+history without reacquiring a lease.
+
+Expiry is derived at `now >= expires_at`, never silently deletes a lease and
+never writes during inspection. A stable virtual expiry event is materialized
+once by the next relevant mutation. `pending_claim` binds the original event,
+request, managed-input hashes and prior-state/intent digests; exact retry or sync
+reproduces native semantics before publication. Legacy schemas 2–9 do not upgrade
+on read or unrelated authoring. See [claims and leases](CLAIMS.md) for strict
+membership, clock, recovery and detached query rules.

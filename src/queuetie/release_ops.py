@@ -79,7 +79,7 @@ def change_release(root, operation, ident, *, title=None, description=None, desc
             edits.append((task.metadata_start, task.metadata_end, serialize_metadata(data, ident=gate)))
         for start, end, value in sorted(edits, reverse=True): text = text[:start] + value + text[end:]
         updated = Tracker(tracker.root, config=tracker.config, catalogue_text=text, state=tracker.state,
-                          policy=(tracker.optional_policy, tracker.policy_bytes), _head=tracker.head, _today=tracker.today)
+                          policy=(tracker.optional_policy, tracker.policy_bytes), _head=tracker.head, _today=tracker.today, _now=tracker.now)
         validate_completed_scopes(tracker, updated)
         effects = _effects(tracker, updated)
         for owner in effects:

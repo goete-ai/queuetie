@@ -146,6 +146,8 @@ def note_task(root, ident, *, message=None, message_file=None, request_id=None,
         if expected_revision is not None:
             expected_revision.validate(tracker, operation='note', ident=ident)
         ident = tracker.resolve_id(ident)
+        from .claim_state import reserve_other_request
+        reserve_other_request(tracker.state, request_id)
         planning = next((e for e in tracker.state.get('planning_events', [])
                          if request_id is not None and e['request_id'] == request_id), None)
         require(planning is None, 'request ID already belongs to a planning decision', code='conflict',

@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 from .catalogue import ID, structure_text
 from .config import Config
+from .claim_state import stamp
 from .errors import TaskError, require
 from .operations import _load, _policy, _publish, _updated, _resolve_requested
 from .identities import TOKEN
@@ -219,7 +220,7 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
                                        operation='remove', tasks=ids))
             return tracker, report
         state.update(schema=max(3, state['schema']), removed=deepcopy(archives), pending_removal=None)
-        now = datetime.now(timezone.utc).isoformat(timespec='seconds')
+        now = (stamp(tracker.now) if tracker.state['schema'] >= 10 else datetime.now(timezone.utc).isoformat(timespec='seconds'))
         for ident in live:
             task = tracker.tasks[ident]
             start, end = _span(tracker, ident)
@@ -237,6 +238,9 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
                 source='recorded'))
         if clear:
             state['current'] = None
+        if state.get('claims'):
+            from .claim_state import end_for_tasks
+            state = end_for_tasks(state, live, cause='remove', identity=state['lifecycle'][-1])
         catalogue = _without(tracker, live, state['removed'])
         updated = _updated(tracker, state=state, catalogue=catalogue)
         rendered = updated.markdown()  # Full validation precedes any publication.

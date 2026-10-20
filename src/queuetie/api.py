@@ -173,6 +173,9 @@ def _revision(tracker):
                 head=tracker.head, today=tracker.today.isoformat(),
                 files={str(path.relative_to(tracker.root)): None if raw is None else hashlib.sha256(raw).hexdigest()
                        for path, raw in sorted(files.items())})
+    if tracker.state.get('claims'):
+        from .claim_state import expired
+        body['claim_phases'] = {key:expired(lease,tracker.now) for key,lease in tracker.state['claims'].items()}
     return hashlib.sha256(_encoded(body).encode('utf-8')).hexdigest()
 
 
@@ -218,7 +221,7 @@ class Snapshot:
     def review(self, **filters): return self._query('review', **filters)
     def rejected(self, **filters): return self._query('rejected', **filters)
     def ready_units(self): return self._query('ready_units')
-    def next_task(self): return self._query('next_task')
+    def next_task(self, **options): return self._query('next_task', **options)
     def plan(self, count=None): return self._query('plan', count)
     def sequence_status(self, ident=None): return self._query('sequence_status', ident)
     def milestone_status(self, ident=None, **filters): return self._query('milestone_status', ident, **filters)
@@ -252,6 +255,8 @@ class Snapshot:
 
 
 _COMMANDS = {
+    'claim_task': ('claim_operations', 'claim_task'), 'renew_claim': ('claim_operations', 'renew_claim'),
+    'release_claim': ('claim_operations', 'release_claim'), 'takeover_claim': ('claim_operations', 'takeover_claim'),
     'initialize': ('operations', 'initialize'),
     'add_task': ('operations', 'add_task'), 'edit_task': ('operations', 'edit_task'),
     'done_task': ('operations', 'done_task'), 'change_sequence': ('sequence_ops', 'change_sequence'),
@@ -302,7 +307,7 @@ def _publication(before):
         raw = captured.files[captured.config.state]
         if raw is not None:
             state = decode_state(raw, 'API recovery observation')
-            if any(state.get('pending_' + name) for name in ('completion', 'lifecycle', 'planning', 'transfer', 'removal')):
+            if any(state.get('pending_' + name) for name in ('completion', 'lifecycle', 'planning', 'transfer', 'removal', 'claim')):
                 return 'intent-recorded'
         if captured.files != before._files:
             return 'unknown'
@@ -437,14 +442,14 @@ class Project:
                 # must still reach its own exact-retry/sync admission rules.
                 captured = Snapshot._from_tracker(Tracker(self._root, include_optional=self.include_optional,
                     _allow_pending_completion=True, _allow_pending_lifecycle=True,
-                    _allow_pending_removal=True, _allow_pending_planning=True, _allow_pending_transfer=True))
+                    _allow_pending_removal=True, _allow_pending_planning=True, _allow_pending_transfer=True, _allow_pending_claim=True))
                 before = captured._tracker
                 require(expected_revision is None or expected_revision == captured.revision,
                         'API snapshot changed; capture again', code='conflict', details={'reason': 'stale_revision'})
             else:
                 require(expected_revision is None, 'initialize has no existing snapshot revision', code='invalid_arguments')
             from .api_revision import CommandRevision, guard
-            revision = (CommandRevision(self._root, tuple(before._files.items()), before.head, before.today)
+            revision = (CommandRevision(self._root, tuple(before._files.items()), before.head, before.today, before.now)
                         if expected_revision is not None or dry_run else None)
             entered = True
             with guard(revision):

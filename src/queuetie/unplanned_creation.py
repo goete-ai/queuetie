@@ -31,7 +31,7 @@ def candidate_creation(tracker, catalogue_text, ident, *, disposition='unplanned
                         policy=(tracker.optional_policy, tracker.policy_bytes),
                         state=deepcopy(tracker.state), catalogue_text=catalogue_text,
                         include_optional=tracker.include_optional, _head=tracker.head,
-                        _today=tracker.today, _skip_planning_history=True)
+                        _today=tracker.today, _now=tracker.now, _skip_planning_history=True)
     require(set(candidate.tasks) == set(tracker.tasks) | {ident} and
             not candidate.tasks[ident].gate and disposition in ('unplanned', 'rejected') and candidate.tasks[ident].disposition == disposition,
             'off-plan capture must add exactly one non-gate definition')
@@ -118,7 +118,7 @@ def _build(tracker, files, candidate, ident, creation, reason, *, identity=None)
     updated = Tracker(tracker.root, config=tracker.config,
                       policy=(tracker.optional_policy, tracker.policy_bytes), state=state,
                       catalogue_text=candidate.catalogue_text, include_optional=tracker.include_optional,
-                      _head=identity['head'], _today=tracker.today)
+                      _head=identity['head'], _today=tracker.today, _now=tracker.now)
     validate_journal(updated, files[tracker.config.done])
     updated.markdown()
     updated.planning_event = deepcopy(event)
@@ -159,6 +159,8 @@ def retry_creation(tracker, ident, arguments, files, *, recover=False):
     from .operations import _description
     from .resolutions import canonical
     key = arguments['request_id']
+    from .claim_state import reserve_other_request
+    reserve_other_request(tracker.state, key)
     validate_request_id(key)
     receipt = tracker.state.get('pending_planning') if recover else None
     event = receipt['event'] if receipt and receipt['schema'] == 2 else next(
@@ -234,7 +236,7 @@ def publish_creation(tracker, files, candidate, ident, *, reason=None, _model_re
     Tracker(tracker.root, config=config, policy=(tracker.optional_policy, tracker.policy_bytes),
             state=state, catalogue_text=tracker.catalogue_text,
             include_optional=tracker.include_optional, _allow_pending_planning=True,
-            _head=tracker.head, _today=tracker.today)
+            _head=tracker.head, _today=tracker.today, _now=tracker.now)
     _publish(updated, files, [(config.state, dumps_state(state))], _model_receipt=_model_receipt)
     result, _ = recover_creation(tracker.root, requested=receipt['request'])
     return result
@@ -278,7 +280,7 @@ def recover_creation(root, *, requested=None, count=None, include_optional=False
     require(state_digest(plain) == receipt['state_sha256'], 'creation state input changed', code='conflict')
     tracker = Tracker(root, config=config, policy=_policy(config, files), state=plain,
                       catalogue_text=before_text, include_optional=request['include_optional'],
-                      _head=event['head'], _today=published.today)
+                      _head=event['head'], _today=published.today, _now=published.now)
     before_files = {**files, config.tasks: before_text.encode('utf-8')}
     tracker._files = before_files
     ident, = event['targets']

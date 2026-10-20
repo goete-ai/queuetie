@@ -2,7 +2,7 @@
 from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from . import clock
 import fcntl
 import os
@@ -56,6 +56,7 @@ class ProjectSnapshot:
     policy: tuple[dict, bytes | None]
     head: str | None
     today: date
+    now: datetime
 
 
 def capture_project(root: Path) -> ProjectSnapshot:
@@ -74,7 +75,7 @@ def capture_project(root: Path) -> ProjectSnapshot:
                 policy_raw = files[config.policy]
                 policy = (validate_policy(decode_json(policy_raw, str(config.policy))) if policy_raw is not None
                           else {'schema': 1, 'optional_groups': []})
-                result = ProjectSnapshot(config, files, (policy, policy_raw), head, clock.today_utc())
+                result = ProjectSnapshot(config, files, (policy, policy_raw), head, clock.today_utc(), clock.now_utc())
             return result
         except _ChangedDuringRead:
             continue

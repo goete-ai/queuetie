@@ -1,0 +1,2388 @@
+{
+  "baseline_commit": "8704ef16dcef2a1d95e0aca46d4a1f4d6a9c052d",
+  "rows": [
+    {
+      "phase": "initial",
+      "include_optional": false,
+      "next": {
+        "task": "01.01",
+        "title": "First",
+        "status": "ready",
+        "selection_status": "ready",
+        "sequence": null,
+        "model_override": null,
+        "unit_model": {
+          "status": "delegate",
+          "model_override": null,
+          "members": [
+            {
+              "task": "01.01",
+              "complete": false,
+              "model_override": null
+            }
+          ]
+        },
+        "unit": "01.01",
+        "members": [
+          "01.01"
+        ],
+        "include_optional": false,
+        "review_count": 1,
+        "rejected_count": 1
+      },
+      "plan": {
+        "current": null,
+        "head": null,
+        "pending_tasks": 5,
+        "total_pending_tasks": 6,
+        "optional_excluded_pending": 1,
+        "optional_policy": {
+          "schema": 1,
+          "optional_groups": [
+            "90"
+          ]
+        },
+        "queue_status": "ready",
+        "forecast": [
+          {
+            "unit": "01.01",
+            "tasks": [
+              "01.01"
+            ],
+            "titles": [
+              "First"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 20,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "titles": [
+              "Joint A",
+              "Joint B"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "G01.1",
+            "tasks": [
+              "G01.1"
+            ],
+            "titles": [
+              "Acceptance"
+            ],
+            "ready_now": false,
+            "fallback": false,
+            "blockers": [
+              {
+                "task": "01.01",
+                "kinds": [
+                  "group implementation"
+                ]
+              },
+              {
+                "task": "01.02",
+                "kinds": [
+                  "group implementation"
+                ]
+              },
+              {
+                "task": "01.03",
+                "kinds": [
+                  "group implementation"
+                ]
+              }
+            ],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "G01.1",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "02.01",
+            "tasks": [
+              "02.01"
+            ],
+            "titles": [
+              "Dependent"
+            ],
+            "ready_now": false,
+            "fallback": false,
+            "blockers": [
+              {
+                "task": "01.01",
+                "kinds": [
+                  "requires"
+                ]
+              }
+            ],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "02.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "deferred": [],
+        "ready": [
+          {
+            "unit": "01.01",
+            "tasks": [
+              "01.01"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "after_forecast": "no-planned-work",
+        "advisory": true,
+        "optional_included": false,
+        "review_count": 1,
+        "rejected_count": 1
+      }
+    },
+    {
+      "phase": "initial",
+      "include_optional": true,
+      "next": {
+        "task": "01.01",
+        "title": "First",
+        "status": "ready",
+        "selection_status": "ready",
+        "sequence": null,
+        "model_override": null,
+        "unit_model": {
+          "status": "delegate",
+          "model_override": null,
+          "members": [
+            {
+              "task": "01.01",
+              "complete": false,
+              "model_override": null
+            }
+          ]
+        },
+        "unit": "01.01",
+        "members": [
+          "01.01"
+        ],
+        "include_optional": true,
+        "review_count": 1,
+        "rejected_count": 1
+      },
+      "plan": {
+        "current": null,
+        "head": null,
+        "pending_tasks": 6,
+        "total_pending_tasks": 6,
+        "optional_excluded_pending": 0,
+        "optional_policy": {
+          "schema": 1,
+          "optional_groups": [
+            "90"
+          ]
+        },
+        "queue_status": "ready",
+        "forecast": [
+          {
+            "unit": "90.01",
+            "tasks": [
+              "90.01"
+            ],
+            "titles": [
+              "Optional"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 0,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "90.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "01.01",
+            "tasks": [
+              "01.01"
+            ],
+            "titles": [
+              "First"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 20,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "titles": [
+              "Joint A",
+              "Joint B"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "G01.1",
+            "tasks": [
+              "G01.1"
+            ],
+            "titles": [
+              "Acceptance"
+            ],
+            "ready_now": false,
+            "fallback": false,
+            "blockers": [
+              {
+                "task": "01.01",
+                "kinds": [
+                  "group implementation"
+                ]
+              },
+              {
+                "task": "01.02",
+                "kinds": [
+                  "group implementation"
+                ]
+              },
+              {
+                "task": "01.03",
+                "kinds": [
+                  "group implementation"
+                ]
+              }
+            ],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "G01.1",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "02.01",
+            "tasks": [
+              "02.01"
+            ],
+            "titles": [
+              "Dependent"
+            ],
+            "ready_now": false,
+            "fallback": false,
+            "blockers": [
+              {
+                "task": "01.01",
+                "kinds": [
+                  "requires"
+                ]
+              }
+            ],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "02.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "deferred": [],
+        "ready": [
+          {
+            "unit": "01.01",
+            "tasks": [
+              "01.01"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "90.01",
+            "tasks": [
+              "90.01"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "90.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "after_forecast": "no-planned-work",
+        "advisory": true,
+        "optional_included": true,
+        "review_count": 1,
+        "rejected_count": 1
+      }
+    },
+    {
+      "phase": "selected",
+      "include_optional": false,
+      "next": {
+        "task": "01.01",
+        "title": "First",
+        "status": "active",
+        "selection_status": "ready",
+        "sequence": null,
+        "model_override": null,
+        "unit_model": {
+          "status": "delegate",
+          "model_override": null,
+          "members": [
+            {
+              "task": "01.01",
+              "complete": false,
+              "model_override": null
+            }
+          ]
+        },
+        "unit": "01.01",
+        "members": [
+          "01.01"
+        ],
+        "include_optional": false,
+        "review_count": 1,
+        "rejected_count": 1
+      },
+      "plan": {
+        "current": {
+          "task": "01.01",
+          "reason": "",
+          "at_commit": null,
+          "source": "selection",
+          "complete": false,
+          "model_override": null,
+          "unit_model": {
+            "status": "delegate",
+            "model_override": null,
+            "members": [
+              {
+                "task": "01.01",
+                "complete": false,
+                "model_override": null
+              }
+            ]
+          }
+        },
+        "head": null,
+        "pending_tasks": 5,
+        "total_pending_tasks": 6,
+        "optional_excluded_pending": 1,
+        "optional_policy": {
+          "schema": 1,
+          "optional_groups": [
+            "90"
+          ]
+        },
+        "queue_status": "active",
+        "forecast": [
+          {
+            "unit": "01.01",
+            "tasks": [
+              "01.01"
+            ],
+            "titles": [
+              "First"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 20,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "titles": [
+              "Joint A",
+              "Joint B"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "G01.1",
+            "tasks": [
+              "G01.1"
+            ],
+            "titles": [
+              "Acceptance"
+            ],
+            "ready_now": false,
+            "fallback": false,
+            "blockers": [
+              {
+                "task": "01.01",
+                "kinds": [
+                  "group implementation"
+                ]
+              },
+              {
+                "task": "01.02",
+                "kinds": [
+                  "group implementation"
+                ]
+              },
+              {
+                "task": "01.03",
+                "kinds": [
+                  "group implementation"
+                ]
+              }
+            ],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "G01.1",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "02.01",
+            "tasks": [
+              "02.01"
+            ],
+            "titles": [
+              "Dependent"
+            ],
+            "ready_now": false,
+            "fallback": false,
+            "blockers": [
+              {
+                "task": "01.01",
+                "kinds": [
+                  "requires"
+                ]
+              }
+            ],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "02.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "deferred": [],
+        "ready": [
+          {
+            "unit": "01.01",
+            "tasks": [
+              "01.01"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "after_forecast": "no-planned-work",
+        "advisory": true,
+        "optional_included": false,
+        "review_count": 1,
+        "rejected_count": 1
+      }
+    },
+    {
+      "phase": "selected",
+      "include_optional": true,
+      "next": {
+        "task": "01.01",
+        "title": "First",
+        "status": "active",
+        "selection_status": "ready",
+        "sequence": null,
+        "model_override": null,
+        "unit_model": {
+          "status": "delegate",
+          "model_override": null,
+          "members": [
+            {
+              "task": "01.01",
+              "complete": false,
+              "model_override": null
+            }
+          ]
+        },
+        "unit": "01.01",
+        "members": [
+          "01.01"
+        ],
+        "include_optional": true,
+        "review_count": 1,
+        "rejected_count": 1
+      },
+      "plan": {
+        "current": {
+          "task": "01.01",
+          "reason": "",
+          "at_commit": null,
+          "source": "selection",
+          "complete": false,
+          "model_override": null,
+          "unit_model": {
+            "status": "delegate",
+            "model_override": null,
+            "members": [
+              {
+                "task": "01.01",
+                "complete": false,
+                "model_override": null
+              }
+            ]
+          }
+        },
+        "head": null,
+        "pending_tasks": 6,
+        "total_pending_tasks": 6,
+        "optional_excluded_pending": 0,
+        "optional_policy": {
+          "schema": 1,
+          "optional_groups": [
+            "90"
+          ]
+        },
+        "queue_status": "active",
+        "forecast": [
+          {
+            "unit": "01.01",
+            "tasks": [
+              "01.01"
+            ],
+            "titles": [
+              "First"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 20,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "90.01",
+            "tasks": [
+              "90.01"
+            ],
+            "titles": [
+              "Optional"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 0,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "90.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "titles": [
+              "Joint A",
+              "Joint B"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "G01.1",
+            "tasks": [
+              "G01.1"
+            ],
+            "titles": [
+              "Acceptance"
+            ],
+            "ready_now": false,
+            "fallback": false,
+            "blockers": [
+              {
+                "task": "01.01",
+                "kinds": [
+                  "group implementation"
+                ]
+              },
+              {
+                "task": "01.02",
+                "kinds": [
+                  "group implementation"
+                ]
+              },
+              {
+                "task": "01.03",
+                "kinds": [
+                  "group implementation"
+                ]
+              }
+            ],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "G01.1",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "02.01",
+            "tasks": [
+              "02.01"
+            ],
+            "titles": [
+              "Dependent"
+            ],
+            "ready_now": false,
+            "fallback": false,
+            "blockers": [
+              {
+                "task": "01.01",
+                "kinds": [
+                  "requires"
+                ]
+              }
+            ],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "02.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "deferred": [],
+        "ready": [
+          {
+            "unit": "01.01",
+            "tasks": [
+              "01.01"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "90.01",
+            "tasks": [
+              "90.01"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "90.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "after_forecast": "no-planned-work",
+        "advisory": true,
+        "optional_included": true,
+        "review_count": 1,
+        "rejected_count": 1
+      }
+    },
+    {
+      "phase": "deferred",
+      "include_optional": false,
+      "next": {
+        "error": "conflict",
+        "details": {
+          "selection_status": "deferred",
+          "task": "01.01",
+          "blockers": [],
+          "deferrals": [
+            {
+              "task": "01.01",
+              "mode": "indefinite",
+              "reason": "Wait explicitly",
+              "at_commit": null,
+              "for_commits": null,
+              "elapsed_commits": null,
+              "remaining_commits": null,
+              "state": "deferred",
+              "history_note": null,
+              "renewals": 0
+            }
+          ],
+          "current": null
+        }
+      },
+      "plan": {
+        "current": null,
+        "head": null,
+        "pending_tasks": 5,
+        "total_pending_tasks": 6,
+        "optional_excluded_pending": 1,
+        "optional_policy": {
+          "schema": 1,
+          "optional_groups": [
+            "90"
+          ]
+        },
+        "queue_status": "ready",
+        "forecast": [
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "titles": [
+              "Joint A",
+              "Joint B"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "01.01",
+            "tasks": [
+              "01.01"
+            ],
+            "titles": [
+              "First"
+            ],
+            "ready_now": false,
+            "fallback": true,
+            "blockers": [],
+            "deferrals": [
+              {
+                "task": "01.01",
+                "mode": "indefinite",
+                "reason": "Wait explicitly",
+                "at_commit": null,
+                "for_commits": null,
+                "elapsed_commits": null,
+                "remaining_commits": null,
+                "state": "deferred",
+                "history_note": null,
+                "renewals": 0
+              }
+            ],
+            "priority": 20,
+            "remaining_commits": null,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "deferred": [
+          {
+            "task": "01.01",
+            "mode": "indefinite",
+            "reason": "Wait explicitly",
+            "at_commit": null,
+            "for_commits": null,
+            "elapsed_commits": null,
+            "remaining_commits": null,
+            "state": "deferred",
+            "history_note": null,
+            "renewals": 0,
+            "blockers": []
+          }
+        ],
+        "ready": [
+          {
+            "unit": "01.01",
+            "tasks": [
+              "01.01"
+            ],
+            "deferrals": [
+              {
+                "task": "01.01",
+                "mode": "indefinite",
+                "reason": "Wait explicitly",
+                "at_commit": null,
+                "for_commits": null,
+                "elapsed_commits": null,
+                "remaining_commits": null,
+                "state": "deferred",
+                "history_note": null,
+                "renewals": 0
+              }
+            ],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "after_forecast": "all ready work deferred",
+        "advisory": true,
+        "optional_included": false,
+        "review_count": 1,
+        "rejected_count": 1
+      }
+    },
+    {
+      "phase": "deferred",
+      "include_optional": true,
+      "next": {
+        "error": "conflict",
+        "details": {
+          "selection_status": "deferred",
+          "task": "01.01",
+          "blockers": [],
+          "deferrals": [
+            {
+              "task": "01.01",
+              "mode": "indefinite",
+              "reason": "Wait explicitly",
+              "at_commit": null,
+              "for_commits": null,
+              "elapsed_commits": null,
+              "remaining_commits": null,
+              "state": "deferred",
+              "history_note": null,
+              "renewals": 0
+            }
+          ],
+          "current": null
+        }
+      },
+      "plan": {
+        "current": null,
+        "head": null,
+        "pending_tasks": 6,
+        "total_pending_tasks": 6,
+        "optional_excluded_pending": 0,
+        "optional_policy": {
+          "schema": 1,
+          "optional_groups": [
+            "90"
+          ]
+        },
+        "queue_status": "ready",
+        "forecast": [
+          {
+            "unit": "90.01",
+            "tasks": [
+              "90.01"
+            ],
+            "titles": [
+              "Optional"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 0,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "90.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "titles": [
+              "Joint A",
+              "Joint B"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "01.01",
+            "tasks": [
+              "01.01"
+            ],
+            "titles": [
+              "First"
+            ],
+            "ready_now": false,
+            "fallback": true,
+            "blockers": [],
+            "deferrals": [
+              {
+                "task": "01.01",
+                "mode": "indefinite",
+                "reason": "Wait explicitly",
+                "at_commit": null,
+                "for_commits": null,
+                "elapsed_commits": null,
+                "remaining_commits": null,
+                "state": "deferred",
+                "history_note": null,
+                "renewals": 0
+              }
+            ],
+            "priority": 20,
+            "remaining_commits": null,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "deferred": [
+          {
+            "task": "01.01",
+            "mode": "indefinite",
+            "reason": "Wait explicitly",
+            "at_commit": null,
+            "for_commits": null,
+            "elapsed_commits": null,
+            "remaining_commits": null,
+            "state": "deferred",
+            "history_note": null,
+            "renewals": 0,
+            "blockers": []
+          }
+        ],
+        "ready": [
+          {
+            "unit": "01.01",
+            "tasks": [
+              "01.01"
+            ],
+            "deferrals": [
+              {
+                "task": "01.01",
+                "mode": "indefinite",
+                "reason": "Wait explicitly",
+                "at_commit": null,
+                "for_commits": null,
+                "elapsed_commits": null,
+                "remaining_commits": null,
+                "state": "deferred",
+                "history_note": null,
+                "renewals": 0
+              }
+            ],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "90.01",
+            "tasks": [
+              "90.01"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "90.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "after_forecast": "all ready work deferred",
+        "advisory": true,
+        "optional_included": true,
+        "review_count": 1,
+        "rejected_count": 1
+      }
+    },
+    {
+      "phase": "first-completed",
+      "include_optional": false,
+      "next": {
+        "task": "01.02",
+        "title": "Joint A",
+        "status": "ready",
+        "selection_status": "ready",
+        "sequence": null,
+        "model_override": null,
+        "unit_model": {
+          "status": "delegate",
+          "model_override": null,
+          "members": [
+            {
+              "task": "01.02",
+              "complete": false,
+              "model_override": null
+            },
+            {
+              "task": "01.03",
+              "complete": false,
+              "model_override": null
+            }
+          ]
+        },
+        "unit": "unit:pair",
+        "members": [
+          "01.02",
+          "01.03"
+        ],
+        "include_optional": false,
+        "review_count": 1,
+        "rejected_count": 1
+      },
+      "plan": {
+        "current": null,
+        "head": null,
+        "pending_tasks": 4,
+        "total_pending_tasks": 5,
+        "optional_excluded_pending": 1,
+        "optional_policy": {
+          "schema": 1,
+          "optional_groups": [
+            "90"
+          ]
+        },
+        "queue_status": "ready",
+        "forecast": [
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "titles": [
+              "Joint A",
+              "Joint B"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "G01.1",
+            "tasks": [
+              "G01.1"
+            ],
+            "titles": [
+              "Acceptance"
+            ],
+            "ready_now": false,
+            "fallback": false,
+            "blockers": [
+              {
+                "task": "01.02",
+                "kinds": [
+                  "group implementation"
+                ]
+              },
+              {
+                "task": "01.03",
+                "kinds": [
+                  "group implementation"
+                ]
+              }
+            ],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "G01.1",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "02.01",
+            "tasks": [
+              "02.01"
+            ],
+            "titles": [
+              "Dependent"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "02.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "deferred": [],
+        "ready": [
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "02.01",
+            "tasks": [
+              "02.01"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "02.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "after_forecast": "no-planned-work",
+        "advisory": true,
+        "optional_included": false,
+        "review_count": 1,
+        "rejected_count": 1
+      }
+    },
+    {
+      "phase": "first-completed",
+      "include_optional": true,
+      "next": {
+        "task": "01.02",
+        "title": "Joint A",
+        "status": "ready",
+        "selection_status": "ready",
+        "sequence": null,
+        "model_override": null,
+        "unit_model": {
+          "status": "delegate",
+          "model_override": null,
+          "members": [
+            {
+              "task": "01.02",
+              "complete": false,
+              "model_override": null
+            },
+            {
+              "task": "01.03",
+              "complete": false,
+              "model_override": null
+            }
+          ]
+        },
+        "unit": "unit:pair",
+        "members": [
+          "01.02",
+          "01.03"
+        ],
+        "include_optional": true,
+        "review_count": 1,
+        "rejected_count": 1
+      },
+      "plan": {
+        "current": null,
+        "head": null,
+        "pending_tasks": 5,
+        "total_pending_tasks": 5,
+        "optional_excluded_pending": 0,
+        "optional_policy": {
+          "schema": 1,
+          "optional_groups": [
+            "90"
+          ]
+        },
+        "queue_status": "ready",
+        "forecast": [
+          {
+            "unit": "90.01",
+            "tasks": [
+              "90.01"
+            ],
+            "titles": [
+              "Optional"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 0,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "90.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "titles": [
+              "Joint A",
+              "Joint B"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "G01.1",
+            "tasks": [
+              "G01.1"
+            ],
+            "titles": [
+              "Acceptance"
+            ],
+            "ready_now": false,
+            "fallback": false,
+            "blockers": [
+              {
+                "task": "01.02",
+                "kinds": [
+                  "group implementation"
+                ]
+              },
+              {
+                "task": "01.03",
+                "kinds": [
+                  "group implementation"
+                ]
+              }
+            ],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "G01.1",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "02.01",
+            "tasks": [
+              "02.01"
+            ],
+            "titles": [
+              "Dependent"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "02.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "deferred": [],
+        "ready": [
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "02.01",
+            "tasks": [
+              "02.01"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "02.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "90.01",
+            "tasks": [
+              "90.01"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "90.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "after_forecast": "no-planned-work",
+        "advisory": true,
+        "optional_included": true,
+        "review_count": 1,
+        "rejected_count": 1
+      }
+    },
+    {
+      "phase": "joint-selected",
+      "include_optional": false,
+      "next": {
+        "task": "01.02",
+        "title": "Joint A",
+        "status": "active",
+        "selection_status": "ready",
+        "sequence": null,
+        "model_override": null,
+        "unit_model": {
+          "status": "delegate",
+          "model_override": null,
+          "members": [
+            {
+              "task": "01.02",
+              "complete": false,
+              "model_override": null
+            },
+            {
+              "task": "01.03",
+              "complete": false,
+              "model_override": null
+            }
+          ]
+        },
+        "unit": "unit:pair",
+        "members": [
+          "01.02",
+          "01.03"
+        ],
+        "include_optional": false,
+        "review_count": 1,
+        "rejected_count": 1
+      },
+      "plan": {
+        "current": {
+          "task": "01.02",
+          "reason": "",
+          "at_commit": null,
+          "source": "selection",
+          "complete": false,
+          "model_override": null,
+          "unit_model": {
+            "status": "delegate",
+            "model_override": null,
+            "members": [
+              {
+                "task": "01.02",
+                "complete": false,
+                "model_override": null
+              },
+              {
+                "task": "01.03",
+                "complete": false,
+                "model_override": null
+              }
+            ]
+          }
+        },
+        "head": null,
+        "pending_tasks": 4,
+        "total_pending_tasks": 5,
+        "optional_excluded_pending": 1,
+        "optional_policy": {
+          "schema": 1,
+          "optional_groups": [
+            "90"
+          ]
+        },
+        "queue_status": "active",
+        "forecast": [
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "titles": [
+              "Joint A",
+              "Joint B"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "G01.1",
+            "tasks": [
+              "G01.1"
+            ],
+            "titles": [
+              "Acceptance"
+            ],
+            "ready_now": false,
+            "fallback": false,
+            "blockers": [
+              {
+                "task": "01.02",
+                "kinds": [
+                  "group implementation"
+                ]
+              },
+              {
+                "task": "01.03",
+                "kinds": [
+                  "group implementation"
+                ]
+              }
+            ],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "G01.1",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "02.01",
+            "tasks": [
+              "02.01"
+            ],
+            "titles": [
+              "Dependent"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "02.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "deferred": [],
+        "ready": [
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "02.01",
+            "tasks": [
+              "02.01"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "02.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "after_forecast": "no-planned-work",
+        "advisory": true,
+        "optional_included": false,
+        "review_count": 1,
+        "rejected_count": 1
+      }
+    },
+    {
+      "phase": "joint-selected",
+      "include_optional": true,
+      "next": {
+        "task": "01.02",
+        "title": "Joint A",
+        "status": "active",
+        "selection_status": "ready",
+        "sequence": null,
+        "model_override": null,
+        "unit_model": {
+          "status": "delegate",
+          "model_override": null,
+          "members": [
+            {
+              "task": "01.02",
+              "complete": false,
+              "model_override": null
+            },
+            {
+              "task": "01.03",
+              "complete": false,
+              "model_override": null
+            }
+          ]
+        },
+        "unit": "unit:pair",
+        "members": [
+          "01.02",
+          "01.03"
+        ],
+        "include_optional": true,
+        "review_count": 1,
+        "rejected_count": 1
+      },
+      "plan": {
+        "current": {
+          "task": "01.02",
+          "reason": "",
+          "at_commit": null,
+          "source": "selection",
+          "complete": false,
+          "model_override": null,
+          "unit_model": {
+            "status": "delegate",
+            "model_override": null,
+            "members": [
+              {
+                "task": "01.02",
+                "complete": false,
+                "model_override": null
+              },
+              {
+                "task": "01.03",
+                "complete": false,
+                "model_override": null
+              }
+            ]
+          }
+        },
+        "head": null,
+        "pending_tasks": 5,
+        "total_pending_tasks": 5,
+        "optional_excluded_pending": 0,
+        "optional_policy": {
+          "schema": 1,
+          "optional_groups": [
+            "90"
+          ]
+        },
+        "queue_status": "active",
+        "forecast": [
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "titles": [
+              "Joint A",
+              "Joint B"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "90.01",
+            "tasks": [
+              "90.01"
+            ],
+            "titles": [
+              "Optional"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 0,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "90.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "G01.1",
+            "tasks": [
+              "G01.1"
+            ],
+            "titles": [
+              "Acceptance"
+            ],
+            "ready_now": false,
+            "fallback": false,
+            "blockers": [
+              {
+                "task": "01.02",
+                "kinds": [
+                  "group implementation"
+                ]
+              },
+              {
+                "task": "01.03",
+                "kinds": [
+                  "group implementation"
+                ]
+              }
+            ],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "G01.1",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "02.01",
+            "tasks": [
+              "02.01"
+            ],
+            "titles": [
+              "Dependent"
+            ],
+            "ready_now": true,
+            "fallback": false,
+            "blockers": [],
+            "deferrals": [],
+            "priority": 100,
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "02.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "deferred": [],
+        "ready": [
+          {
+            "unit": "unit:pair",
+            "tasks": [
+              "01.02",
+              "01.03"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "01.02",
+                  "complete": false,
+                  "model_override": null
+                },
+                {
+                  "task": "01.03",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "02.01",
+            "tasks": [
+              "02.01"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "02.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          },
+          {
+            "unit": "90.01",
+            "tasks": [
+              "90.01"
+            ],
+            "deferrals": [],
+            "unit_model": {
+              "status": "delegate",
+              "model_override": null,
+              "members": [
+                {
+                  "task": "90.01",
+                  "complete": false,
+                  "model_override": null
+                }
+              ]
+            }
+          }
+        ],
+        "after_forecast": "no-planned-work",
+        "advisory": true,
+        "optional_included": true,
+        "review_count": 1,
+        "rejected_count": 1
+      }
+    }
+  ]
+}

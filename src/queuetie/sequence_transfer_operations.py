@@ -14,6 +14,7 @@ import uuid
 
 from .completion_state import digest
 from .config import Config
+from .claim_state import stamp
 from .errors import TaskError, require
 from .lifecycle import _apply
 from .operations import _load, _policy, _publish, _updated
@@ -124,6 +125,8 @@ def _signature(tracker, request, *, legacy=False, composition_contract=True):
                 epoch=epochs['sequences'].get(name, 0)) for name, seq in tracker.sequences.items()}
         value['delivery_history'] = [e['operation_id'] for e in tracker.state.get('sequence_transfers', [])
             if 'delivery' in e['request'] and (request['request_id'] is None or e['request_id'] != request['request_id'])]
+    claims = {key:lease for key,lease in tracker.state.get('claims', {}).items() if connected.intersection(lease['tasks'])}
+    if claims: value['claims'] = claims
     return hash_data(value)
 
 
@@ -143,6 +146,8 @@ def capture_revision(tracker, request):
 
 def _retry(tracker, request):
     key = request['request_id']
+    from .claim_state import reserve_other_request
+    reserve_other_request(tracker.state, key)
     if key is None:
         return None
     for row in [*tracker.state.get('notes', []), *tracker.state.get('planning_events', [])]:
@@ -198,7 +203,7 @@ def _build(tracker, files, request, proposal, *, identity=None, legacy_signature
            composition_contract=True, retained_composition=None, bulk=None, bulk_revision=None):
     journal = validate_journal(tracker, files[tracker.config.done])
     identity = identity or dict(operation_id=uuid.uuid4().hex,
-                                recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'), head=tracker.head)
+                                recorded_at=(stamp(tracker.now) if tracker.state['schema'] >= 10 else datetime.now(timezone.utc).isoformat(timespec='seconds')), head=tracker.head)
     composition = None
     if request and ('delivery' in request or request['planning'] is not None or any(request['actions'].values())):
         from .sequence_transfer_composition import build_compound
@@ -313,7 +318,7 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
     plain['pending_transfer'] = None
     require(state_digest(plain) == receipt['state_sha256'], 'state changed during sequence transfer', code='conflict')
     tracker = Tracker(root, config=config, policy=_policy(config, files), state=plain, catalogue_text=before_text,
-                      _head=event['head'], _today=published.today)
+                      _head=event['head'], _today=published.today, _now=published.now)
     before_files = {**files, config.tasks: before_text.encode('utf-8')}
     tracker._files = before_files
     if bulk is not None:

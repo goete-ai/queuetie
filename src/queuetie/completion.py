@@ -15,6 +15,7 @@ import uuid
 from .catalogue import ID, structure_text
 from .completion_state import digest, state_digest, upgrade_state
 from .config import Config
+from .claim_state import stamp
 from .errors import require
 from .evidence import completion_evidence
 from .operations import _load, _policy, _publish, _require_planned, _state_text, _text_file, _updated
@@ -35,6 +36,9 @@ def _finished(tracker, state, event, ident, catalogue):
     final = deepcopy(state)
     final['pending_completion'] = None
     final['completions'].setdefault(ident, []).append(dict(event))
+    from .claim_state import end_for_tasks
+    final = end_for_tasks(final, [ident], cause='done', identity=dict(operation_id=event['cycle'],
+                            recorded_at=event['recorded_at'], head=event['head']))
     if final['current'] and (final['current']['task'] == ident or
             final['current']['task'] in tracker.done and
             tracker.tasks[final['current']['task']].disposition == 'planned'):
@@ -197,7 +201,7 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
                 _publish(updated, files, outputs)
             return updated
         event = {'cycle': uuid.uuid4().hex, 'digest': digest(payload.encode('utf-8')),
-                 'recorded_at': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'head': tracker.head}
+                 'recorded_at': (stamp(tracker.now) if tracker.state['schema'] >= 10 else datetime.now(timezone.utc).isoformat(timespec='seconds')), 'head': tracker.head}
         accepted = freeze(tracker, journal, ident, event) if scoped else None
         if accepted is not None:
             require(expected_acceptance is None or accepted['revision'] == expected_acceptance,

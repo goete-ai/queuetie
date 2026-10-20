@@ -107,6 +107,8 @@ def forecast(tracker, count=None):
     # Build separate detached reports even for a unit shown in multiple places.
     for row in [*entries, *ready_rows]:
         row['unit_model'] = tracker.unit_model(row['unit'])
+        from .claim_state import projection
+        row.update(projection(tracker, row['tasks'][0]))
     if current is not None:
         task = tracker.tasks[current['task']]
         current = dict(current, model_override=task.model_override, unit_model=tracker.unit_model(task.key))

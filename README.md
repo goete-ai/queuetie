@@ -17,6 +17,8 @@ the work; queuetie manages its definition, selection, and history.
   explicit acceptance gates, and deferrals for work that needs to wait.
 - **Keep a useful record:** progress notes, completion messages, explicit
   reopening, retirement/restoration, and recovery of interrupted writes.
+- **Coordinate agents:** cooperative [claims and expiring leases](docs/CLAIMS.md)
+  record claimants and preserve handoff history on a local backlog.
 - **Integrate through the CLI:** structured JSON, file/stdin input, and previews
   for supported changes. Git is optional for ordinary operations.
 

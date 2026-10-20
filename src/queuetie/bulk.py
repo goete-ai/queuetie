@@ -413,7 +413,7 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
     # graph. It never reloads project files, and its count is independent of rows.
     rendered = Tracker(before.root, config=before.config, policy=(before.optional_policy, before.policy_bytes),
         catalogue_text=text, state=deepcopy(final.state), include_optional=before.include_optional,
-        _skip_planning_history=True, _head=before.head, _today=before.today)
+        _skip_planning_history=True, _head=before.head, _today=before.today, _now=before.now)
     require({i:(t.title,t.description,t.metadata,t.done) for i,t in rendered.tasks.items()} ==
             {i:(t.title,t.description,t.metadata,t.done) for i,t in final.tasks.items()},
             'rendered proposal differs from staged task definitions', code='invalid_data')

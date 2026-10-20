@@ -15,6 +15,7 @@ class CommandRevision:
     files: tuple
     head: str | None
     today: object
+    now: object = None
 
     def validate(self, root):
         from .clock import today_utc
@@ -25,6 +26,14 @@ class CommandRevision:
                 details={'reason': 'root_mismatch'})
         config = Config.load(self.root)
         expected = dict(self.files)
+        if self.now is not None:
+            from .clock import now_utc
+            from .state_storage import decode_state
+            from .claim_state import expired
+            raw = expected.get(config.state)
+            leases = decode_state(raw, 'API claim revision').get('claims', {}) if raw else {}
+            require(all(expired(lease,self.now) == expired(lease,now_utc()) for lease in leases.values()),
+                    'lease expiry changed since API review', code='conflict', details={'reason':'stale_revision','publication':'not-started'})
         require(set(config.managed_paths()) == set(expected) and
                 snapshot(expected) == expected and git_head(self.root) == self.head and today_utc() == self.today,
                 'API snapshot changed before the native writer acquired its lock; capture again',

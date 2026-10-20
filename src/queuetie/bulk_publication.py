@@ -61,6 +61,8 @@ def post_revision(tracker, request, key):
 
 def retry(tracker, request):
     key = request['request_id']
+    from .claim_state import reserve_other_request
+    reserve_other_request(tracker.state, key)
     for row in [*tracker.state.get('notes', []), *tracker.state.get('planning_events', [])]:
         if row['request_id'] == key: fail('request_id_conflict', request_id=key)
     previous = next((row for row in tracker.state.get('sequence_transfers', []) if row['request_id'] == key), None)
@@ -153,7 +155,7 @@ def apply(project, request, expected_revision, *, before):
             tracker.include_optional = project.include_optional
             if tracker.state.get('pending_transfer'):
                 return recover_transfer(root, _bulk_request=request, expected_revision=expected_revision)
-            require(not any(tracker.state.get('pending_'+name) for name in ('completion','lifecycle','planning','removal')),
+            require(not any(tracker.state.get('pending_'+name) for name in ('completion','lifecycle','planning','removal','claim')),
                     'another native operation became pending; retry it or sync', code='recovery_pending',
                     details={'reason':'recovery_pending'})
             # A cooperating sync/retry may have finished our captured intent.
@@ -189,7 +191,7 @@ def apply(project, request, expected_revision, *, before):
         tracker.include_optional = project.include_optional
         if tracker.state.get('pending_transfer'):
             return recover_transfer(root, _bulk_request=request, expected_revision=expected_revision)
-        require(not any(tracker.state.get('pending_'+name) for name in ('completion','lifecycle','planning','removal')),
+        require(not any(tracker.state.get('pending_'+name) for name in ('completion','lifecycle','planning','removal','claim')),
                 'another native operation became pending; retry it or sync', code='recovery_pending',
                 details={'reason':'recovery_pending'})
         # An identical cooperating writer can have published while we waited.

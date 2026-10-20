@@ -18,6 +18,9 @@
     }
   },
   "modules": {
+    "test_claims": "integration",
+    "test_claims_recovery": "integration",
+    "test_claims_installation": "release",
     "test_rejection_resolutions": "integration",
     "test_test_guidance": "integration",
     "test_sequence_size_workflow": "integration",

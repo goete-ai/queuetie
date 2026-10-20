@@ -3501,7 +3501,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-36-02"></a>
 
-- [ ] **36.02 — Claim and lease tasks for multi-agent work**
+- [x] **36.02 — Claim and lease tasks for multi-agent work**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "labels": ["future-review", "multi-agent"], "aliases": ["task-claims"]} -->
 

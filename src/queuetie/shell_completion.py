@@ -188,6 +188,24 @@ def suggest(words):
             elif values.get('has_model') is True or values.get('model_provider'):
                 names = [n for n in names if n != '--no-model']
         return sorted(n for n in names if n.startswith(current))
+    if command in {'claim', 'renew', 'release', 'takeover'}:
+        dest = expected.dest if expected is not None else 'task'
+        if dest not in {'task','claimant'} or dest == 'task' and positional: return []
+        root = Path(values['root']) if values.get('root') is not None else discover_root()
+        tracker = Tracker(root, include_optional=bool(values.get('include_optional')))
+        from .claim_state import claim_for, expired
+        if dest == 'claimant':
+            candidates = sorted({e['request']['claimant'] for e in tracker.state.get('claim_events', []) if e['request'] is not None})
+        else:
+            candidates=[]
+            for ident,task in tracker.tasks.items():
+                lease=claim_for(tracker,ident)
+                if command == 'claim':
+                    if lease is None and tracker.status(ident)['selectable']: candidates.append(ident)
+                elif lease is not None and (command not in {'renew','release'} or not values.get('claimant') or lease['claimant']==values['claimant']):
+                    if command=='release' or command=='renew' and not expired(lease,tracker.now) or command=='takeover' and (expired(lease,tracker.now) or values.get('force')):
+                        candidates.append(ident)
+        return [prefix+c for c in candidates if c.startswith(current)]
     if command == 'disposition':
         candidates = list(expected.choices) if expected is not None and expected.choices else _commitment_candidates(values, positional, expected)
         return [prefix + candidate for candidate in candidates if candidate.startswith(current)]

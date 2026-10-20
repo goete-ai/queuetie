@@ -194,6 +194,10 @@ def _model_commands(parser, *, json_mode=False):
 
 # This is the complete public command vocabulary. No aliases or hidden verbs.
 COMMANDS = {
+    'claim': 'claim a pending work unit with a cooperative expiring lease',
+    'renew': 'extend a live lease held by the named claimant',
+    'release': 'explicitly release a retained cooperative lease',
+    'takeover': 'replace an expired lease, or force a reasoned live takeover',
     'prerequisites': 'inspect typed boundaries or edit their native prerequisite graph',
     'init': 'create missing tracker files or adopt an existing catalogue',
     'add': 'create a pending item, or a named ordered sequence with --sequence',
@@ -236,6 +240,9 @@ def build_parser(*, json_mode=False):
                           'requests where supported; check --models checks the catalogue. '
                           'See docs/MODEL-PRESENTATION.md for status meanings and safe completion.')
         _common(sub, suppress=True)
+        if name in {'claim', 'renew', 'release', 'takeover'}:
+            from .claim_operations import add_arguments
+            add_arguments(sub, once=_Once, operation=name)
         if name == 'prerequisites':
             from .prerequisite_ops import add_arguments
             add_arguments(sub, once=_Once)
@@ -363,6 +370,7 @@ def build_parser(*, json_mode=False):
             choice.add_argument('task', nargs='?', help='ready task ID to select')
             choice.add_argument('--clear', action='store_true', help='clear active selection without removing/completing work')
         if name == 'next':
+            sub.add_argument('--claimant', action=_Once, metavar='NAME', help='skip other claimants\' live leases; does not change global current selection')
             sub.add_argument('--id', action='store_true', help='print the canonical next ID, or no_task when no authorized planned work remains; retained off-plan items are not completion')
         if name == 'plan':
             view = sub.add_mutually_exclusive_group()
@@ -435,6 +443,9 @@ def _summary(tracker):
             'rejected': [{'task': t.id, 'title': t.title, 'disposition': t.disposition,
                           'state': 'done' if t.done else 'pending', 'complete': t.done}
                          for t in tracker.tasks.values() if t.disposition == 'rejected']}
+    if tracker.state.get('claim_events'):
+        from .claim_state import projection
+        report['claims'] = [projection(tracker, lease['tasks'][0])['claim'] for lease in tracker.state['claims'].values()]
     return report
 
 
@@ -446,6 +457,7 @@ def _human_disposition_counts(result):
 
 
 def _human_planning_decision(result, *, indent=''):
+    _human_claim(result, indent=indent)
     decision = result.get('planning_decision')
     if decision is None:
         print(indent + 'Planning reason/provenance: unknown; no recorded planning decision.')
@@ -454,6 +466,13 @@ def _human_planning_decision(result, *, indent=''):
     print(indent + 'Decision:', decision['operation_id'], 'at', decision['recorded_at'],
           '(' + (decision['head'] or decision['provenance']) + ')')
     _human_resolution(decision, indent=indent)
+
+
+def _human_claim(result, *, indent=''):
+    claim = result.get('claim')
+    if claim is not None:
+        print(indent + 'Claim:', claim['claimant'], ';', claim['status'], '; expires', claim['expires_at'],
+              '(reclaimable)' if claim['reclaimable'] else '')
 
 
 def _human_resolution(decision, *, indent=''):
@@ -623,6 +642,8 @@ def _human_status(result):
             print('Inspect each retained identity with `queuetie status ID --history`.')
         print('Current:', result['current']['task'] if result['current'] else 'none')
         print('Git HEAD:', result['head'] or 'unavailable (ordinary task operations still work)')
+        for claim in result.get('claims', ()):
+            _human_claim({'claim':claim})
         return
     print(f'{result["task"]} — {diagnostic_text(result["title"])}')
     print('Planning disposition:', result['disposition'], '(independent of lifecycle and readiness)')
@@ -659,6 +680,8 @@ def _human_history(result):
     print(f"{result['task']} — {diagnostic_text(result['title'])} (current status: {result['status']})")
     print('Planning disposition:', result['disposition'], '(captured archive)' if not result['live'] else '(live)')
     _human_planning_decision(result)
+    for event in result.get('claim_history', ()):
+        print('Claim history:', event['operation'], event['recorded_at'], json.dumps(event, ensure_ascii=True, sort_keys=True))
     print('Definition model request:', model_text(result['model_override']))
     print(result['evidence_notice'])
     for index, event in enumerate(result['history'], 1):
@@ -749,6 +772,7 @@ def _human_plan(result):
         if any(x['state'] == 'reconsider now' for x in row['deferrals']):
             availability += '; deferral expired — reconsider now'
         print(f'{index}. {label} [{availability}]' + unit_model_indicator(row['unit_model']))
+        _human_claim(row, indent='   ')
     if not result['forecast'] or result['after_forecast'] in {'all ready work deferred', 'unmet prerequisites'}:
         print('Forecast status:', result['after_forecast'])
     print('\nDeferrals:')
@@ -1051,6 +1075,12 @@ def _run(argv=None, *, parser=None):
                 title=getattr(args, 'title', None), description=getattr(args, 'description', None),
                 description_file=getattr(args, 'description_file', None), items=getattr(args, 'items', None),
                 dry_run=getattr(args, 'dry_run', False), expected_revision=revision)
+        elif command in {'claim', 'renew', 'release', 'takeover'}:
+            from .claim_operations import claim_task
+            tracker, result = claim_task(root, args.task, claimant=args.claimant, operation=command,
+                lease=getattr(args,'lease',None), force=getattr(args,'force',False), reason=args.reason,
+                request_id=args.request_id, expected_revision=args.expected_revision, dry_run=args.dry_run,
+                include_optional=args.include_optional)
         elif command == 'disposition':
             from .commitments import disposition_tasks
             tracker, result = disposition_tasks(root, [args.task, *args.also], args.to, **commitment_arguments)
@@ -1159,7 +1189,7 @@ def _run(argv=None, *, parser=None):
                           tracker.reopen_impact(args.task) if args.impact else
                           tracker.status(args.task, context=args.context, history=args.history, dependencies=args.dependencies) if args.task else _summary(tracker))
             elif command == 'next':
-                result = tracker.next_task()
+                result = tracker.next_task(claimant=args.claimant)
             elif command == 'plan':
                 result = tracker.ready_units() if args.ready else tracker.plan(args.next)
                 if args.id and not args.json:
@@ -1206,9 +1236,12 @@ def _run(argv=None, *, parser=None):
             except OSError as error:
                 print(f'queuetie: update published, but draft cleanup failed at {draft.path}: {error}', file=sys.stderr)
             draft = None
-        exit_code = 3 if command == 'plan' and args.id and not result['forecast'] and result['pending_tasks'] else 0
+        exit_code = (3 if command == 'plan' and args.id and not result['forecast'] and result['pending_tasks'] or
+                     command == 'next' and result['selection_status'] == 'all-claimed' else 0)
         if args.json:
             write_json(success(command, result, exit_code=exit_code))
+        elif command in {'claim', 'renew', 'release', 'takeover'}:
+            print(json.dumps(result, indent=2, ensure_ascii=True))
         elif command == 'disposition':
             from .commitments import human_disposition
             print(human_disposition(result), end='')
@@ -1242,11 +1275,19 @@ def _run(argv=None, *, parser=None):
             else:
                 _human_status(result)
         elif command == 'next':
-            if args.id:
+            for skipped in result.get('claim_skips', ()):
+                print('Skipped ' + skipped['task'] + ': claimed by ' + skipped['claim']['claimant'] + ' until ' + skipped['claim']['expires_at'],
+                      file=sys.stderr if args.id else sys.stdout)
+            if args.id and result['selection_status'] == 'all-claimed':
+                print('No claimable work: all eligible planned work is claimed by others.', file=sys.stderr)
+            elif args.id:
                 print(result['task'] or 'no_task')
             elif result['task']:
                 print(f"{result['task']} — {result['title']} [{result['status']}]" + model_indicator(result['model_override'])
                       + unit_model_indicator(result['unit_model']))
+                _human_claim(result)
+            elif result['selection_status'] == 'all-claimed':
+                print('All eligible planned work is claimed by other claimants.')
             elif result['selection_status'] == 'no-planned-work':
                 print('No authorized planned implementation work.')
                 _human_off_plan(result)
@@ -1260,6 +1301,7 @@ def _run(argv=None, *, parser=None):
                                           for d in row['deferrals'])
                     print(labels + (' — ' + deferrals if deferrals else ' — ready')
                           + unit_model_indicator(row['unit_model']))
+                    _human_claim(row, indent='  ')
                 if not result:
                     plan = tracker.plan(1)
                     if plan['queue_status'] == 'no-planned-work':

@@ -47,6 +47,11 @@ def render_todo(self, count=None):
                    + current.get('reason', '')).rstrip() + indicator(self.tasks[ident]), '']
     else:
         lines += ['**Current:** no task selected.', '']
+    if self.state.get('claims'):
+        lines += ['## Cooperative claims', '', 'Lease deadlines are UTC; inspect live status for expiry and reclaimability.', '']
+        for lease in self.state['claims'].values():
+            lines.append('- ' + ', '.join(lease['tasks']) + ': ' + markdown_code(lease['claimant']) + '; expires ' + lease['expires_at'] + '.')
+        lines.append('')
     lines += ['## Recommended next work', '']
     for index, row in enumerate(result['forecast'], 1):
         labels = '; '.join(f'[{x}]({catalogue_link}#{self.tasks[x].anchor}) — {self.tasks[x].title}' + indicator(self.tasks[x]) for x in row['tasks'])

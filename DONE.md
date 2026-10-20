@@ -5473,3 +5473,27 @@ under the scope policy; these focused results establish no release acceptance.
 No other task completion or committing is part of this completion request.
 <!-- /task-completion: 36.01 cycle=a37caf110bf747bd822bd6b50a70a883 e2ab33b10779c5583f92b3c48b804821117a9dc7b1b4b963bd7dbca4690d07a6 -->
 
+<a id="todo-36-02"></a>
+## 36.02 — Claim and lease tasks for multi-agent work
+
+### Completion recorded 2026-10-20T03:29:22+00:00
+
+Canonical task: [36.02](TASKS.md#todo-36-02). Recorded at HEAD `8704ef16dcef2a1d95e0aca46d4a1f4d6a9c052d`.
+
+<!-- task-completion: 36.02 cycle=cff9e0dac5ad4a8abd5e0c8a16827385 726f43258164a7d4296df3c62f3bc49bae25d91de7310131e6de84c5e1cd5465 -->
+Implemented cooperative task claims and UTC leases through claim/renew/release/takeover CLI commands and Python APIs. Claims use native locking, revision checks, keyed retries and recoverable publication; acquire whole pending selectable units; retain expiry, handoff and lifecycle history; end explicitly on completion/rejection/removal. Added claim-aware status/plan/next, unchanged default selection, schema-10 compatibility, shell completion, docs/CLI contract and changelog. Claimants are validated but unauthenticated.
+
+Acceptance verified on macOS arm64 / Python 3.14.5. Reused current results after checking source hashes; inherited run_tests/new_tests guidance did not waive explicit acceptance.
+
+Exact checks and results:
+
+- `PYTHONPATH=src:tests python3 -B -m unittest test_claims test_claims_recovery test_snapshots test_python_api test_completion_cycles test_completion_recovery test_lifecycle_recovery test_removal test_disposition_revision test_rejection_resolutions test_sequence_transfer_engine test_sequence_transfer_composition test_sequence_transfer_composition_publication test_bulk_publication test_shell_completion test_workflow test_notes`: 368 passed, exit 0 (260.473s). Includes real process/lock-barrier races with one winner and typed zero-write loser, SIGKILL/expiry, before/at/after controlled clock, each command's interrupted publication, joint units, lifecycle retention and ten complete next/plan baseline comparisons against 8704ef1.
+- `PYTHONPATH=src:tests python3 -B -m unittest test_workflow.DependencyTests.test_strict_metadata_and_state_reject_invalid_inputs`: 1 passed, exit 0 (0.364s), a repeated case after diagnostic wording changed.
+- `python3 -m venv build/codette/36.02-build-venv` and `build/codette/36.02-build-venv/bin/python -m pip install -r requirements-dev.txt`: exit 0 before required package checks.
+- `build/codette/36.02-build-venv/bin/python -B scripts/test.py --pattern test_claims_installation.py --json-report verification/task-36.02/installation-report.json`: source and offline sdist-built installed-wheel scenarios passed (8.022416s, 14.840299s); overall exit 1 from a launcher-driver import-path defect. Fixed only that harness method; production/scenario inputs and the two passing results stayed unchanged.
+- `PYTHONPATH=src:tests build/codette/36.02-build-venv/bin/python -B -m unittest test_claims_installation.ClaimsInstallationTests.test_connected_claims_from_fresh_and_reused_launcher`: 1 passed, exit 0 (53.068s). Both fresh/reused launchers retain bootstrap/source identity. All four launch scenarios retain 40 CLI receipts each, real concurrency and killed-claimant reclaim. Wheel origins are installed site-packages, no PYTHONPATH or runtime dependencies. All three installation cases now pass; 371 distinct focused tests pass overall.
+- `./queuetie check --generated --strict-evidence`: exit 0 before completion, no warnings (196 tasks, 32 sequences, 200 managed records). `git diff --check`: exit 0. UTF-8/eight-document/247-local-link structural checks and complete tests/scopes.json classification passed. A strict native check follows this completion command.
+
+Detailed evidence, exact receipts, hashes and resolved development failures: verification/task-36.02/README.md, focused-1.log, installation-report.json, launcher-2.log, acceptance-results.json and input manifests. No acceptance failures or external blockers remain. Full-suite/full-baseline, provider/platform/minimum-Python matrices and release qualification were omitted under docs/TESTING.md; broader historical failures/audits remain recorded separately in docs/TESTING-PLAN.md. Focused results do not establish full-suite or release acceptance.
+<!-- /task-completion: 36.02 cycle=cff9e0dac5ad4a8abd5e0c8a16827385 726f43258164a7d4296df3c62f3bc49bae25d91de7310131e6de84c5e1cd5465 -->
+

@@ -44,6 +44,8 @@ def validate_journal(tracker, raw):
                     f'{name}: {ident}: lifecycle refers to missing completion history')
     from .notes import validate_note_history
     validate_note_history(tracker.state, journal)
+    from .claim_state import validate_endings
+    validate_endings(tracker.state)
     from .disposition_state import validate_planning_evidence
     validate_planning_evidence(tracker.state, journal)
     from .sequence_transfer_composition_state import validate_evidence as validate_transfer_evidence
@@ -63,7 +65,7 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
         from .model_checks import validate_check_options
         validate_check_options(models=models, strict_models=strict_models,
                                model_scope=model_scope, single_model_units=single_model_units)
-    for operation in ('removal', 'completion', 'lifecycle', 'planning', 'transfer'):
+    for operation in ('removal', 'completion', 'lifecycle', 'planning', 'transfer', 'claim'):
         require(not tracker.state.get('pending_' + operation),
                 f'interrupted {operation} is pending; run queuetie sync or retry the same command')
     from .milestones import ownership_coverage, require_ownership

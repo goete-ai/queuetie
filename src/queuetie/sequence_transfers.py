@@ -296,7 +296,7 @@ def _propose(tracker, request, *, legacy_recovery=False, _size_kind='authoring')
                       policy=(tracker.optional_policy, tracker.policy_bytes),
                       catalogue_text=text, state=deepcopy(staged.state),
                       include_optional=request['include_optional'], _skip_planning_history=True,
-                      _head=tracker.head, _today=tracker.today)
+                      _head=tracker.head, _today=tracker.today, _now=tracker.now)
     memberships = {i: dict(before=membership(tracker, i), after=membership(updated, i)) for i in targets}
     changed_targets = [i for i in targets if memberships[i]['before'] != memberships[i]['after']
                        or definitions['changes'].get(i, {}).get('changed')]

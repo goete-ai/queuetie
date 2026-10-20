@@ -44,7 +44,7 @@ def compare_catalogues(local, path):
 def compare_captured(local, text):
     """Compare captured catalogue text using the existing local-policy semantics."""
     incoming = Tracker(local.root, catalogue_text=text, state=empty_state(), config=local.config,
-                       policy=(local.optional_policy, local.policy_bytes), _head=local.head, _today=local.today)
+                       policy=(local.optional_policy, local.policy_bytes), _head=local.head, _today=local.today, _now=local.now)
     shared = sorted(local.tasks.keys() & incoming.tasks.keys())
     metadata_changes = []
     for ident in shared:

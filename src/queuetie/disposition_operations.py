@@ -14,6 +14,7 @@ import uuid
 
 from .completion_state import digest
 from .config import Config
+from .claim_state import stamp
 from .errors import TaskError, require
 from .lifecycle import _apply
 from .operations import _load, _policy, _publish
@@ -142,14 +143,17 @@ def _signature(tracker, request, proposal):
     sequences = {name: list(sequence.items) for name, sequence in tracker.sequences.items()
                  if connected.intersection(sequence.items) or
                  any(isinstance(p, dict) and p['sequence'] == name for p in request['placement'].values())}
-    return _hash(dict(request=request, config=tracker.config.raw.decode('utf-8') if tracker.config.raw else None,
+    value = dict(request=request, config=tracker.config.raw.decode('utf-8') if tracker.config.raw else None,
                       files=tracker.config.names, policy=tracker.optional_policy, tasks=tasks,
                       sequences=sequences, cycles=cycle_context(tracker, journal, involved),
                       eligibility=postconditions(tracker, journal, involved),
                       planning=[e for e in tracker.state.get('planning_events', [])
                                 if set(involved).intersection(e['targets'])],
                       required=proposal['required_actions'], effects=proposal.get('action_context', {}),
-                      impact=proposal.get('impact', {})))
+                      impact=proposal.get('impact', {}))
+    claims = {key:lease for key,lease in tracker.state.get('claims', {}).items() if set(involved).intersection(lease['tasks'])}
+    if claims: value['claims'] = claims
+    return _hash(value)
 
 
 @dataclass(frozen=True)
@@ -181,6 +185,8 @@ class DispositionRevision:
 def _retry(tracker, journal, request):
     from .disposition_state import latest_decisions, postconditions
     key = request['request_id']
+    from .claim_state import reserve_other_request
+    reserve_other_request(tracker.state, key)
     if key is None:
         return None
     require(not any(e['request_id'] == key for e in tracker.state.get('sequence_transfers', [])),
@@ -291,23 +297,26 @@ def _build(tracker, files, request, proposal, *, identity=None):
     journal = validate_journal(tracker, files[tracker.config.done])
     state = upgrade(tracker, journal)
     identity = identity or dict(operation_id=uuid.uuid4().hex,
-                                recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),
+                                recorded_at=(stamp(tracker.now) if tracker.state['schema'] >= 10 else datetime.now(timezone.utc).isoformat(timespec='seconds')),
                                 head=tracker.head,
                                 correction_id=uuid.uuid4().hex if request['actions']['reopen'] else None)
     state = apply_actions(state, journal, request['actions'], identity=identity, reason=request['reason'])
+    from .claim_state import end_for_tasks
+    state = end_for_tasks(state, [i for i,c in proposal['changes'].items() if c['changed'] and c['after'] != 'planned'],
+                          cause='withdraw', identity=identity)
     catalogue = proposal['catalogue']
     # The event depends on its proposed postconditions; this internal snapshot
     # validates graph/state structures before the event is appended.
     staged = Tracker(tracker.root, config=tracker.config, policy=(tracker.optional_policy, tracker.policy_bytes),
                      state=state, catalogue_text=catalogue, include_optional=request['include_optional'],
-                     _head=identity['head'], _today=tracker.today, _skip_planning_history=True)
+                     _head=identity['head'], _today=tracker.today, _now=tracker.now, _skip_planning_history=True)
     from .sequence_transfer_state import advance_epochs
     state = advance_epochs(state, tracker, staged)
     event = decision_event(tracker, files, request, proposal, staged, journal, identity=identity)
     state['planning_events'].append(event)
     updated = Tracker(tracker.root, config=tracker.config, policy=(tracker.optional_policy, tracker.policy_bytes),
                       state=state, catalogue_text=catalogue, include_optional=request['include_optional'],
-                      _head=identity['head'], _today=tracker.today)
+                      _head=identity['head'], _today=tracker.today, _now=tracker.now)
     validate_journal(updated, files[tracker.config.done])
     updated.markdown()
     return updated, event
@@ -351,7 +360,7 @@ def recover_planning(root, *, requested=None, count=None, include_optional=False
     require(state_digest(plain) == receipt['state_sha256'], 'planning state input changed', code='conflict')
     event = receipt['event']
     tracker = Tracker(root, config=config, policy=_policy(config, files), state=plain, catalogue_text=before_text,
-                      include_optional=request['include_optional'], _head=event['head'], _today=published.today)
+                      include_optional=request['include_optional'], _head=event['head'], _today=published.today, _now=published.now)
     before_files = {**files, config.tasks: before_text.encode('utf-8')}
     tracker._files = before_files
     proposal = _propose(tracker, request, _size_kind='recovery')

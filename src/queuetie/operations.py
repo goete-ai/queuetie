@@ -40,7 +40,7 @@ def _load(root, *, read_only=False, allow_pending=False):
                       catalogue_text=text, state=state,
                       _allow_pending_completion=allow_pending, _allow_pending_lifecycle=allow_pending,
                       _allow_pending_removal=allow_pending, _allow_pending_planning=allow_pending,
-                      _allow_pending_transfer=allow_pending)
+                      _allow_pending_transfer=allow_pending, _allow_pending_claim=allow_pending)
     tracker._files = dict(files)
     return tracker, files
 
@@ -57,7 +57,7 @@ def _updated(tracker, *, state=None, catalogue=None):
                      config=tracker.config, policy=(tracker.optional_policy, tracker.policy_bytes),
                      state=deepcopy(tracker.state) if state is None else state,
                      catalogue_text=tracker.catalogue_text if catalogue is None else catalogue,
-                     _head=tracker.head, _today=tracker.today)
+                     _head=tracker.head, _today=tracker.today, _now=tracker.now)
     # Publication reflects one captured history identity even if HEAD moves meanwhile.
     result.head = tracker.head
     from .milestones import require_ownership
@@ -740,6 +740,8 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
     with state_lock(root):
         require(count is None or type(count) is int and count > 0, 'next count must be positive')
         if operation == 'sync':
+            from .claim_operations import recover_claim
+            recover_claim(root, count=count, include_optional=include_optional)
             from .sequence_transfer_operations import recover_transfer
             recover_transfer(root, count=count, include_optional=include_optional)
             from .disposition_operations import recover_planning

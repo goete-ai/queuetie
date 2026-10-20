@@ -62,17 +62,23 @@ def build_compound(tracker, files, request, proposal, journal, *, identity, reta
     correction_id = ((retained['correction_event']['operation_id'] if retained else uuid.uuid4().hex)
                      if request['actions']['reopen'] else None)
     child_identity = dict(identity, correction_id=correction_id)
+    changed_planning = any(c['changed'] for c in proposal['planning_changes'].values())
+    planning_id = ((retained['planning_event']['operation_id'] if retained else uuid.uuid4().hex)
+                   if changed_planning else None)
     state = apply_actions(upgrade(tracker, journal), journal, request['actions'],
                           identity=child_identity, reason=proposal['correction_reason'])
+    from .claim_state import end_for_tasks
+    state = end_for_tasks(state, [i for i,c in proposal['planning_changes'].items() if c['changed'] and c['after'] != 'planned'],
+                          cause='withdraw', identity=dict(identity, operation_id=planning_id))
     staged = Tracker(tracker.root, config=tracker.config, policy=(tracker.optional_policy, tracker.policy_bytes),
                      state=state, catalogue_text=proposal['catalogue'], include_optional=request['include_optional'],
-                     _head=identity['head'], _today=tracker.today, _skip_planning_history=True)
+                     _head=identity['head'], _today=tracker.today, _now=tracker.now, _skip_planning_history=True)
     state = advance_epochs(state, tracker, staged)
     staged.state = state
     child = None
-    if any(c['changed'] for c in proposal['planning_changes'].values()):
+    if changed_planning:
         native_request, native_proposal = planning_projection(tracker, staged, request, proposal)
-        child_identity['operation_id'] = retained['planning_event']['operation_id'] if retained else uuid.uuid4().hex
+        child_identity['operation_id'] = planning_id
         child = decision_event(tracker, files, native_request, native_proposal, staged, journal,
                                identity=child_identity,
                                composition=dict(transfer_id=identity['operation_id'],

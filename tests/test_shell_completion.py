@@ -70,6 +70,17 @@ class ShellCompletionTests(unittest.TestCase):
             self.assertEqual(suggest(['status','--state','p']),['pending'])
             self.assertEqual(suggest(['status','--sort=pr']),['--sort=priority'])
 
+    def test_claim_lookup_distinguishes_selectable_work_and_retained_leases(self):
+        from queuetie.claim_operations import claim_task
+        self.assertEqual(self.words('claim',''),['01.02'])
+        claim_task(self.root,'01.02',claimant='agent.alpha')
+        self.assertEqual(self.words('claim',''),[])
+        self.assertEqual(self.words('renew','--claimant','agent.alpha',''),['01.02'])
+        self.assertEqual(self.words('release','--claimant','other',''),[])
+        self.assertEqual(self.words('takeover',''),[])
+        self.assertEqual(self.words('takeover','--force',''),['01.02'])
+        self.assertEqual(self.words('claim','--claimant','agent.'),['agent.alpha'])
+
     def test_rejection_resolution_options_kinds_and_live_link_targets(self):
         add_task(self.root,'G03.1',title='Gate')
         with mock.patch('queuetie.shell_completion.Tracker',side_effect=AssertionError('read')):

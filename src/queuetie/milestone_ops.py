@@ -176,7 +176,7 @@ def change_milestone(root, operation, ident, *, title=None, description=None, de
             text = text[:start] + value + text[end:]
         config = _config(tracker, ownership) if ownership is not None else tracker.config
         updated = Tracker(tracker.root, config=config, policy=(tracker.optional_policy, tracker.policy_bytes),
-                          catalogue_text=text, state=tracker.state, _head=tracker.head, _today=tracker.today)
+                          catalogue_text=text, state=tracker.state, _head=tracker.head, _today=tracker.today, _now=tracker.now)
         require_ownership(updated)
         validate_completed_scopes(tracker, updated)
         effects = _effects(tracker, updated)

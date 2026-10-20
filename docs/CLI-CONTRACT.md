@@ -24,13 +24,49 @@ This is the sole JSON format; there is no old-output mode or command-alias dispa
 | 0 | Command succeeded (including empty inventories, previews and drained plans). |
 | 1 | `compare` succeeded and found differences; `ok` is true. |
 | 2 | Invalid input, usage, data, workflow conflict, pending recovery, or I/O failure. |
-| 3 | `plan --id` has pending work but no recommendation; returned plan is valid data. |
+| 3 | `plan --id` has pending work but no recommendation, or claimant-aware `next` skipped every candidate; returned data is valid. |
 | 130 | Interrupted; inspect the project before retrying. No rollback is promised. |
 
 A closed downstream output pipe retains exit 0 behavior. A deferred fallback in
 `plan --id` is a recommendation for reconsideration, not permission to select it.
 Its JSON `fallback` and deferral information remain in the plan. `--ready` is a
 prerequisite-ready inventory, not a guarantee of selectability.
+
+## Cooperative task claims (36.02)
+
+`claim`, `renew`, `release` and `takeover` require `ID --claimant NAME`.
+Acquisition, renewal and takeover accept `--lease DURATION` (default `1h`, positive
+integer `s/m/h/d`, maximum `30d` per request). Renewal extends the retained deadline.
+Live takeover requires `--force --reason TEXT`; expired takeover needs neither.
+Claimants are unauthenticated ASCII tokens. All four commands support `--reason`,
+`--dry-run`, `--request-id` and `--expected-revision`, and share the native lock,
+recovery and project-wide request namespace. Their canonical Python operations
+are `claim_task`, `renew_claim`, `release_claim`, `takeover_claim`.
+
+Only planned pending selectable work can be acquired, including gates under
+ordinary selection rules. A joint lease covers every pending unit member.
+Claim commands leave global selection, disposition, deferral and DONE unchanged.
+Completion, withdrawal/rejection and retirement explicitly terminate affected
+leases; reopening/restoration retain history without reviving them.
+
+Status, next and plan add optional `claim` objects with retained identity, members,
+claimant and UTC timestamps, plus derived `status` and `reclaimable`. History adds
+`claim_history`; summary status adds `claims` after claim use. Legacy claim-free
+rows retain their shape. Expiry occurs at the deadline, stays visible and writes
+nothing on read. Default `next` keeps existing selection rules. `next --claimant`
+ignores global current, skips others' live leases and explains each in
+`claim_skips`. When every candidate is skipped, it returns a successful JSON
+envelope with `selection_status: all-claimed`, exits 3 and emits no ID in `--id`
+mode. An actually drained queue retains normal behavior.
+
+Typed `conflict` reasons include `claim_conflict`, `claim_missing`,
+`claimant_mismatch`, `claim_expired`, `stale_revision`, `stale_retry` and
+`request_id_conflict`; acquisition eligibility uses `unmet_prerequisites` /
+`claim_ineligible`. A concurrent loser publishes nothing. Previews reserve no
+identity. Recovery retains the original event; exact keyed retries are read-only
+until a later lease decision invalidates them. Claim events always have
+`completion_evidence: false`. See [claims and leases](CLAIMS.md) for the schema-10
+storage, clock, lifecycle, freshness and administrative-history contract.
 
 ## Provider administration
 

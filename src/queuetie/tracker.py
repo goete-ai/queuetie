@@ -21,7 +21,7 @@ def empty_state():
 
 
 class Tracker:
-    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _allow_pending_planning=False, _allow_pending_transfer=False, _skip_planning_history=False, _head=_UNSET, _today=_UNSET):
+    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _allow_pending_planning=False, _allow_pending_transfer=False, _allow_pending_claim=False, _skip_planning_history=False, _head=_UNSET, _today=_UNSET, _now=_UNSET):
         self.root = Path(root).resolve()
         self._files = None
         if all(value is None for value in (state, catalogue_text, config, policy)):
@@ -30,12 +30,17 @@ class Tracker:
             config, policy, _head = captured.config, captured.policy, captured.head
             if _today is _UNSET:
                 _today = captured.today
+            if _now is _UNSET:
+                _now = captured.now
             self._files = dict(captured.files)
             require(self._files[config.tasks] is not None, f'{config.tasks}: missing catalogue; run queuetie init')
             require(self._files[config.state] is not None, f'{config.state}: missing task state; run queuetie init')
             catalogue_text = self._files[config.tasks].decode('utf-8')
             state = decode_state(self._files[config.state], str(config.state))
         self.today = clock.today_utc() if _today is _UNSET else _today
+        self.now = clock.now_utc() if _now is _UNSET else _now
+        from .claim_state import stamp
+        stamp(self.now)
         require(type(self.today) is date, 'snapshot requires a UTC calendar date')
         self.config = config or Config.load(self.root)
         self.optional_policy, self.policy_bytes = read_policy(self.config) if policy is None else policy
@@ -55,6 +60,8 @@ class Tracker:
         self.validate_state()
         from .identities import alias_index
         self.aliases = alias_index([*self.tasks.values(), *self._archived_tasks.values()])
+        require(not self.state.get('pending_claim') or _allow_pending_claim,
+                'interrupted claim is pending; sync or retry the exact claim command', code='recovery_pending')
         require(not self.state.get('pending_completion') or _allow_pending_completion,
                 'interrupted completion is pending; run queuetie sync or retry the same done command', code='recovery_pending')
         correction = self.state.get('pending_lifecycle')
@@ -102,6 +109,9 @@ class Tracker:
         if self.state['schema'] >= 8 and not _skip_planning_history and not planning and not self.state.get('pending_transfer'):
             from .disposition_state import validate_current
             validate_current(self)
+        if not _skip_planning_history and not any(self.state.get('pending_'+n) for n in ('completion','planning','transfer','removal','lifecycle','claim')):
+            from .claim_state import validate_current as validate_claims
+            validate_claims(self)
 
     def resolve_id(self, ident):
         require(isinstance(ident, str), 'task identity must be a string', code='invalid_arguments')
@@ -131,9 +141,9 @@ class Tracker:
 
     def validate_state(self):
         value = self.state
-        require(isinstance(value, dict), 'invalid task state fields (expected schema 2 through 9)')
+        require(isinstance(value, dict), 'invalid task state fields (expected schema 2 through 10)')
         schema = value.get('schema')
-        require(type(schema) is int and schema in (2, 3, 4, 5, 6, 7, 8, 9), 'unsupported task state schema')
+        require(type(schema) is int and schema in (2, 3, 4, 5, 6, 7, 8, 9, 10), 'unsupported task state schema')
         fields = {'schema', 'current', 'deferrals', 'selections'}
         if schema >= 3:
             fields |= {'removed', 'pending_removal'}
@@ -149,7 +159,9 @@ class Tracker:
             fields |= {'planning_events', 'pending_planning'}
         if schema >= 9:
             fields |= {'sequence_transfers', 'pending_transfer', 'sequence_epochs'}
-        require(set(value) == fields, 'invalid task state fields (expected schema 2 through 9)')
+        if schema >= 10:
+            fields |= {'claims', 'claim_events', 'pending_claim'}
+        require(set(value) == fields, 'invalid task state fields (expected schema 2 through 10)')
         removed = value.get('removed', {})
         require(isinstance(removed, dict), 'removed must be an object')
         self._archived_tasks = {}
@@ -200,6 +212,9 @@ class Tracker:
         if schema >= 9:
             from .sequence_transfer_state import validate_state
             validate_state(value, set(self.tasks) | set(removed))
+        if schema >= 10:
+            from .claim_state import validate_state as validate_claims
+            validate_claims(value, set(self.tasks) | set(removed))
 
     def validate_archive(self, ident, entry):
         require(isinstance(ident, str) and re.fullmatch(ID, ident), 'invalid retired task ID')
@@ -359,11 +374,13 @@ class Tracker:
             if not self.blockers(key):
                 rows.append({'unit': key, 'tasks': members, 'deferrals': self.unit_deferrals(key),
                              'unit_model': self.unit_model(key)})
+                from .claim_state import projection
+                rows[-1].update(projection(self, members[0]))
         return rows
 
-    def next_task(self):
+    def next_task(self, *, claimant=None):
         from .selection import next_task
-        return next_task(self)
+        return next_task(self, claimant=claimant)
 
     def plan(self, count=None):
         from .milestones import require_ownership
@@ -390,6 +407,8 @@ class Tracker:
                 'blockers': self.blockers(task.key),
                 'deferrals': self.unit_deferrals(task.key)}
         result.update(eligibility_fields(self, ident, detail=result))
+        from .claim_state import projection
+        result.update(projection(self, ident))
         return result
 
     def delivery_membership(self, ident):

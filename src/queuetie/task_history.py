@@ -50,6 +50,10 @@ def task_history(tracker, ident):
     from .notes import merge_notes
     history = merge_notes(tracker.state, ident, history)
     planning = inspection_planning(tracker, ident, history=True)
+    from .claim_state import history as claim_history
+    planning.update(claim_history(tracker, ident))
+    if 'claim' in detail:
+        planning['claim'] = deepcopy(detail['claim'])
     section = journal.sections.get(ident)
     context = ''
     if section:

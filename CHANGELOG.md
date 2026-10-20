@@ -1,5 +1,21 @@
 # Changelog
 
+## Task 36.02 — Cooperative claims and expiring leases
+
+* Add atomic `claim`, `renew`, `release` and `takeover` commands and Python
+  equivalents with validated unauthenticated claimant tokens, UTC deadlines,
+  native writer locking, review tokens, exact retries and recoverable publication.
+* Keep claims separate from selection, planning, completion, deferral and
+  retirement. Acquire whole pending joint units under ordinary selectability
+  rules; explicitly end claims on completion, withdrawal/rejection or removal.
+* Show retained active/expired leases in status, next and plan, and retain
+  administrative history through reopening/removal/restoration. Add
+  `next --claimant` with explained skips while preserving default next/plan.
+* Add schema 10 on claim authoring; retain legacy read behavior and zero runtime
+  dependencies. Qualify real competing/killed processes, controlled expiry,
+  interrupted recovery and a connected source/launcher/installed-wheel workflow.
+  Keep the development package version unchanged pending release qualification.
+
 ## Task 36.01 — Typed non-success resolutions
 
 * Add optional rejection resolutions for won't-fix, infeasibility, failed attempts,

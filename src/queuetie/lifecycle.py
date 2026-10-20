@@ -12,6 +12,7 @@ from pathlib import Path
 import uuid
 from .completion_state import digest
 from .config import Config
+from .claim_state import stamp
 from .errors import require
 from .impact import decisions, effective_dependencies, require_decisions
 from .lifecycle_state import counts, intent_digest, state_digest, upgrade
@@ -110,7 +111,7 @@ def recover_lifecycle(root, *, requested=None, count=None, include_optional=Fals
     plain = deepcopy(state)
     plain['pending_lifecycle'] = None
     tracker = Tracker(root, config=config, policy=_policy(config, files), state=plain, catalogue_text=before_text,
-                      include_optional=include_optional, _head=event['head'], _today=published.today)
+                      include_optional=include_optional, _head=event['head'], _today=published.today, _now=published.now)
     journal = validate_journal(tracker, files[config.done])
     ids, edits = _edits(tracker, operation, ident, event['tasks'][1:])
     require(edits == receipt['edits'] and ids == event['tasks'] and counts(journal, ids) == event['completion_counts']
@@ -196,7 +197,7 @@ def _correct(root, operation, ident, *, reason, also=(), dry_run=False, include_
                                      revalidate_on_apply=True, event_identity_reserved=False)
         ids, edits = _edits(tracker, operation, ident, also)
         event = dict(operation_id=uuid.uuid4().hex, operation=operation, task=ident, tasks=ids,
-                     reason=reason, recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),
+                     reason=reason, recorded_at=(stamp(tracker.now) if tracker.state['schema'] >= 10 else datetime.now(timezone.utc).isoformat(timespec='seconds')),
                      head=tracker.head, completion_counts=counts(journal, ids), archives={}, source='recorded')
         state = upgrade(tracker, journal)
         catalogue = _apply(tracker.catalogue_text, edits)

@@ -1,5 +1,26 @@
 # Testing and verification
 
+## Cooperative claims qualification (36.02)
+
+`test_claims.py` exercises command/CLI/supported Python parity, joint units,
+eligibility, before/at/after controlled UTC expiry, revision/retry refusal,
+detached snapshots, claimant-aware/default selection and lifecycle history.
+`test_claims_recovery.py` uses real competing processes with lock barriers and
+zero loser writes, SIGKILL and expiry, each command's interrupted publication,
+native completion/rejection recovery and a ten-row whole-result next/plan
+differential against pre-claims commit `8704ef1`. Recomputed malformed recovery
+receipts must refuse publication. The existing selection, snapshot, completion,
+disposition, lifecycle, API and shell modules own affected shared regressions.
+
+Explicit task acceptance also requires `test_claims_installation.py`: its same
+connected multi-agent CLI/Python scenario runs from source, a fresh and reused
+launcher, and an isolated offline sdist-built installed wheel. Install
+requirements-dev.txt for these builds. Preserve stable source manifests, bootstrap
+identity and installed origins, and retain actual command receipts and artifact
+hashes. Run these required focused qualifications once inputs are stable; reuse
+unchanged results. See [the claim contract](CLAIMS.md). This does not establish
+full-suite, platform-matrix, minimum-Python or release acceptance.
+
 ## Typed rejection resolution checks (36.01)
 
 `test_rejection_resolutions.py` exercises every resolution through CLI and the
