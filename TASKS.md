@@ -3735,5 +3735,57 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <!-- sequence: {"items": ["38.01", "38.02", "38.03", "38.04", "38.05", "G38.1"]} -->
 
+## 39 — Tasks
 
+<a id="todo-39-01"></a>
+
+- [ ] **39.01 — Bound label and delivery report output on large catalogues**
+
+<!-- task: {"requires": [], "after": [], "priority": 50, "unit": null, "labels": ["bug", "delivery-reports", "labels", "performance"], "aliases": ["report-blowup"]} -->
+
+**Outcome:** Label and delivery reports stay small enough for routine navigation and agent use on large catalogues. Global counts stay accurate, and complete blocker explanations stay available on request.
+
+**Observed failure:** Reported on 2026-10-20 by the Plymux architect. At queuetie `45d176c`, `status --labels --label-scope live --disposition planned --state pending --limit 5 --json` on Plymux's catalogue (1,287 live tasks, 106 labels, 77 matching labels, 675 matching tasks) produced 99,903,354 bytes of JSON while displaying 5 groups.
+
+Reproduced on synthetic catalogues of 6 long sequences with the same query shape, so 5 groups are displayed each time:
+
+| Tasks | JSON | `blockers` entries | Time |
+| ---: | ---: | ---: | ---: |
+| 150 | 3.5 MB | 1,800 | 0.7 s |
+| 300 | 26 MB | 7,350 | 1.6 s |
+| 600 | 202 MB | 29,700 | 5.5 s |
+
+The displayed groups stay around 15 KB; essentially all bytes are in `blockers`.
+
+**Cause:**
+- `label_reports.label_status` passes every matching live task, not just the displayed groups' members, to `delivery_reports._blockers`.
+- For each of those tasks, `_blockers` emits one row per unfinished transitive prerequisite, each with the full prerequisite path and a fresh `tracker.status()` call.
+- In long sequences that gives roughly (matching tasks) × (closure size) rows, about n²/2 per chain, and about n³ bytes once paths are included.
+- `--limit` bounds only the list of groups. Each displayed group's `items` is also unbounded, though that is minor here.
+- Milestone and release reports share `_blockers`, computed over their whole scope before pagination, so a large scope inside a long chain grows the same way.
+
+**Contract constraint:** this size is currently documented behavior. `docs/LABELS.md` says label reports "retain prerequisite paths for matching live tasks before group pagination". `docs/DELIVERY-REPORTS.md` promises "all unfinished prerequisite paths" computed before pagination, so a hidden member's external blocker stays visible. Any fix changes a published JSON contract and must follow the API version-1 compatibility rules (`docs/PYTHON-API-CONTRACT.md`).
+
+**Implementation scope:**
+1. Decide and document a compact default blocker representation that keeps the useful guarantee: blockers outside the filter or scope remain visible. For example:
+   - deduplicate by blocking task, each listed once with the members it blocks, counts and one representative or shortest path;
+   - or report only nearest unfinished prerequisites;
+   - plus totals for everything omitted.
+2. Make complete per-member transitive paths explicitly requested (an opt-in flag or a separate paginated blocker query), so existing consumers have a compatible path.
+3. Bound or paginate member `items` within displayed label groups. Keep each group's total counts.
+4. Remove the repeated per-row `tracker.status()` cost and avoid recomputing shared path prefixes.
+5. Apply the same representation to milestone, release and delivery reports and to the configured generated views that embed these reports.
+
+**Acceptance criteria:**
+- On a 1,300-task catalogue with long sequences, the Plymux query returns a response bounded by the page (well under 1 MB) in about a second.
+- Distinct global counts and outside-filter or outside-scope blocker visibility are unchanged.
+- Complete explanations are still reachable through the documented opt-in.
+- Existing JSON consumers either keep working or get a documented, versioned migration.
+
+**Verification and completion evidence:**
+- A scaling regression that builds large synthetic catalogues (long chains, many overlapping labels, a large milestone) and asserts output size and time bounds, never shipping a 100 MB fixture.
+- Existing label, delivery-report and generated-view tests updated only where the documented contract deliberately changes.
+- The Plymux query rerun, if access is available, with the size and time recorded.
+
+**Dependencies and boundaries:** A defect affecting an active user's routine navigation and agent consumption, priority 50. Do not drop blocker information silently, weaken outside-filter diagnostics, or change completed history.
 
