@@ -63,7 +63,7 @@ class DeliveryReportTests(ProductCase):
 
     def test_filters_and_pages_keep_full_coverage_and_external_blocker_paths(self):
         tracker=self.world()
-        report=tracker.release_status('v1',labels=['visible'],limit=1)
+        report=tracker.release_status('v1',labels=['visible'],limit=1,blocker_detail='frontier')  # 39.01: rows with paths
         self.assertEqual([r['task'] for r in report['members']],['01.01'])
         self.assertEqual(report['counts']['implementation']['runnable'],2)
         self.assertEqual(report['counts']['implementation']['blocked'],1)

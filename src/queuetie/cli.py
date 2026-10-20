@@ -366,6 +366,18 @@ def build_parser(*, json_mode=False):
             sub.add_argument('--sort', choices=('catalogue', 'id', 'priority', 'title'), help='inventory order, not a recommendation')
             sub.add_argument('--limit', type=int, metavar='N', help='maximum displayed matches, a positive integer')
             sub.add_argument('--offset', type=int, metavar='N', help='skip N matching rows after sorting (default: 0)')
+            if name == 'status':
+                detail = sub.add_mutually_exclusive_group()
+                detail.add_argument('--blocker-detail', choices=('summary', 'frontier', 'paths'),
+                                    help='with --labels, --milestone, --release or --delivery: summary (default) counts and '
+                                         'distinct blockers outside the filter or scope; frontier adds each member\'s nearest '
+                                         'blockers with paths; paths lists every transitive prerequisite path (can be very large)')
+                detail.add_argument('--blocker-paths', dest='blocker_detail', action='store_const', const='paths',
+                                    help='shorthand for --blocker-detail paths')
+                members = sub.add_mutually_exclusive_group()
+                members.add_argument('--member-limit', type=int, metavar='N',
+                                     help='with --labels, list at most N members per displayed group (default: 50); totals stay complete')
+                members.add_argument('--all-members', action='store_true', help='with --labels, list every member of each displayed group')
         if name in {'status', 'next', 'plan', 'select'}:
             sub.add_argument('--resolve-model', action=_Once, nargs=0, const=True, default=False,
                              help='explicitly interpret displayed model requests using trusted providers; does not change scheduling')
@@ -506,9 +518,18 @@ def _human_labels(result):
               f'{counts["units"]["live"]} live / {counts["units"]["archived"]} archived units; {counts["total"]} tasks.')
         for item in row['items']:
             print(f'  {item["task"]} — {diagnostic_text(item["title"])} [{item["state"]}; {item["disposition"]}]')
+        if row['items_truncated']:
+            print(f'  … {row["items_total"] - len(row["items"])} more members; use --member-limit N or --all-members.')
+    counts = result['blocker_counts']
+    print(f'Blockers: {counts["members_blocked"]} blocked members wait on {counts["blocking_tasks"]} nearest blocking tasks; '
+          f'{counts["outside_filter"]} outside the filter, {counts["outside_scope"]} outside the scope.')
     for blocker in result['blockers']:
-        print(f'Blocker for {blocker["member"]}: {blocker["task"]} — {diagnostic_text(blocker["title"])} '
+        who = (f'{blocker["blocked_members"]} member(s)' if result['blocker_detail'] == 'summary'
+               else blocker['member'])
+        print(f'Blocker for {who}: {blocker["task"]} — {diagnostic_text(blocker["title"])} '
               f'[outside filter: {blocker["outside_filter"]}; outside scope: {blocker["outside_scope"]}]')
+    if result['blocker_detail'] != 'paths' and counts['blocking_tasks']:
+        print('Use --blocker-detail frontier for each member\'s nearest blockers, or --blocker-paths for every path.')
     if not result['groups']:
         print('No labels on this page; matching groups still exist.' if result['matched'] else 'No matching used labels.')
 
@@ -990,6 +1011,12 @@ def _run(argv=None, *, parser=None):
             parser.error('--resolution requires --rejected')
         if args.label_scope is not None and not args.labels:
             parser.error('--label-scope requires --labels')
+        if (args.member_limit is not None or args.all_members) and not args.labels:
+            parser.error('--member-limit and --all-members require --labels')
+        if args.member_limit is not None and args.member_limit < 1:
+            parser.error('--member-limit must be a positive integer')
+        if args.blocker_detail is not None and not (args.labels or args.milestone or args.release or args.delivery):
+            parser.error('--blocker-detail/--blocker-paths require --labels, --milestone, --release or --delivery')
         if args.id and not (args.review or args.rejected):
             parser.error('status --id requires --review or --rejected; use next --id or plan --id for implementation recommendations')
         if args.rejected and (any(value != 'rejected' for value in args.disposition or ()) or
@@ -1174,7 +1201,9 @@ def _run(argv=None, *, parser=None):
                                             dispositions=args.disposition or [], parents=args.parent or [], groups=args.group or [],
                                             labels=args.label or [], label_mode=args.label_mode or 'any', providers=args.model_provider or [],
                                             has_model=args.has_model, min_priority=args.min_priority, max_priority=args.max_priority,
-                                            sort=args.sort or 'catalogue', limit=args.limit, offset=0 if args.offset is None else args.offset) if args.labels else
+                                            sort=args.sort or 'catalogue', limit=args.limit, offset=0 if args.offset is None else args.offset,
+                                            member_limit=None if args.all_members else 50 if args.member_limit is None else args.member_limit,
+                                            blocker_detail=args.blocker_detail or 'summary') if args.labels else
                           tracker.review(search=args.search, states=args.state or [], parents=args.parent or [],
                                          groups=args.group or [], labels=args.label or [], label_mode=args.label_mode or 'any',
                                          providers=args.model_provider or [], has_model=args.has_model,

@@ -88,8 +88,12 @@ def execute(project):
     archived = snapshot.label_status(scope='archived').data
     assert archived['matched_task_counts']['total']==1
     assert snapshot.label_status(dispositions=['unplanned']).data['matched_task_counts']['total']==1
-    for report in (snapshot.milestone_status('delivery', labels=['review','kept'], label_mode='all').data,
-                   snapshot.release_status('v1', labels=['review','kept'], label_mode='all', limit=1).data):
+    # Per-member rows with paths are the explicit frontier level; the default
+    # summary lists each outside blocker once.
+    for report in (snapshot.milestone_status('delivery', labels=['review','kept'], label_mode='all',
+                                             blocker_detail='frontier').data,
+                   snapshot.release_status('v1', labels=['review','kept'], label_mode='all', limit=1,
+                                           blocker_detail='frontier').data):
         blocker = next(b for b in report['blockers'] if b['task']=='09.01' and b['member']=='01.02')
         assert blocker['outside_filter'] and blocker['outside_scope']
     text = (root/'views/Labels.md').read_text(encoding='utf-8')

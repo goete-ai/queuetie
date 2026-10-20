@@ -57,6 +57,8 @@ def run_cli(root, args):
                      label='labels', label_mode='label_mode', model_provider='providers', has_model='has_model', min_priority='min_priority',
                      max_priority='max_priority', sort='sort', limit='limit', offset='offset')
         filters = {dest:getattr(args, key) for key,dest in names.items() if getattr(args,key,None) is not None}
+        if getattr(args, 'blocker_detail', None) is not None:
+            filters['blocker_detail'] = args.blocker_detail
         tracker = Tracker(root)
         result = (tracker.delivery_status(**filters) if getattr(args,'delivery',False) else
                   tracker.release_status(args.task,**filters) if getattr(args,'release',False) else

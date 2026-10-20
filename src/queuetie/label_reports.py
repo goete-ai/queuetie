@@ -2,6 +2,7 @@
 from .errors import require
 from .inventory import count_dispositions, selection, validate_page
 
+MEMBER_PAGE_SIZE = 50
 FILTER_FIELDS = frozenset({'search', 'states', 'dispositions', 'parents', 'groups', 'labels', 'label_mode',
                           'providers', 'has_model', 'min_priority', 'max_priority', 'sort'})
 
@@ -19,8 +20,13 @@ def _counts(tasks, archived):
                 states=states, dispositions=count_dispositions(tasks))
 
 
-def label_status(tracker, *, scope='all', limit=None, offset=0, **filters):
+def label_status(tracker, *, scope='all', limit=None, offset=0, member_limit=MEMBER_PAGE_SIZE,
+                 blocker_detail='summary', **filters):
     """Discover used labels after filters, page groups, retain distinct totals.
+
+    Each displayed group lists at most member_limit members (None lists all);
+    its counts and items_total always cover every member. Blockers use the
+    requested detail (see delivery_reports.BLOCKER_DETAILS).
 
     Groups sort by normalized Unicode label. Member order uses inventory sort.
     Scope and lifecycle intersect: e.g. live + removed has no matches. Counts
@@ -31,6 +37,10 @@ def label_status(tracker, *, scope='all', limit=None, offset=0, **filters):
             'label scope must be all, live or archived', code='invalid_arguments')
     require(not set(filters)-FILTER_FIELDS, 'unknown label inventory filter', code='invalid_arguments')
     validate_page(limit, offset)
+    require(member_limit is None or type(member_limit) is int and member_limit > 0,
+            'member_limit must be a positive integer or None', code='invalid_arguments')
+    from .delivery_reports import BLOCKER_DETAILS, _blockers
+    require(blocker_detail in BLOCKER_DETAILS, 'blocker_detail must be summary, frontier or paths', code='invalid_arguments')
     tasks, matches, summary = selection(tracker, **filters)
     archived = tracker.state.get('removed', {})
     def in_scope(task):
@@ -47,20 +57,21 @@ def label_status(tracker, *, scope='all', limit=None, offset=0, **filters):
     rows = []
     for label in page:
         members = groups[label]
+        shown = members if member_limit is None else members[:member_limit]
         rows.append(dict(label=label, counts=_counts(members, archived),
             items=[dict(task=t.id, title=t.title, labels=t.labels, gate=t.gate, unit=t.key,
                         state='removed' if t.id in archived else 'done' if t.done else 'pending',
-                        disposition=t.disposition) for t in members]))
-    from .delivery_reports import _blockers
+                        disposition=t.disposition) for t in shown],
+            items_total=len(members), items_truncated=len(shown) < len(members)))
     visible = {t.id for t in matches}
-    blockers = _blockers(tracker, {t.id for t in tasks},
-                         [t.id for t in matches if t.id not in archived], visible)
+    blocker_fields = _blockers(tracker, {t.id for t in tasks},
+                         [t.id for t in matches if t.id not in archived], visible, blocker_detail)
     following = offset+len(rows)
     return dict(view='labels', scope=scope, filters=summary['filters'], sort=summary['sort'],
                 total=len(used), matched=len(labels), displayed=len(rows), groups=rows,
                 limit=limit, offset=offset, next_offset=following if following < len(labels) else None,
                 task_counts=_counts(tasks, archived), matched_task_counts=_counts(matches, archived),
-                unlabelled=sum(not t.labels for t in matches), blockers=blockers,
+                unlabelled=sum(not t.labels for t in matches), member_limit=member_limit, **blocker_fields,
                 counting_notice='Each task counts once per label; overlapping groups do not sum to distinct work. '
                     'Units count implementation keys within each group; archived keys are separate from live work. '
                     'Counts describe current captured classification, not historical progress or acceptance.')

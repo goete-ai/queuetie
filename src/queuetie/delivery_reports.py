@@ -1,10 +1,55 @@
 """Detached current delivery reports over the planner's graph and native evidence."""
+from collections import deque
 from copy import deepcopy
 
 from .errors import require
+from .impact import effective_dependencies
 from .inventory import inventory
 from .milestones import ownership_coverage
 from .releases import coverage, prerequisite_paths
+
+# 39.01: "summary" (default) reports counts and the distinct blockers outside
+# the filter or scope; "frontier" lists each member's nearest unfinished
+# prerequisites with paths; "paths" lists every unfinished transitive prerequisite.
+BLOCKER_DETAILS = ('summary', 'frontier', 'paths')
+BLOCKER_NOTICES = dict(
+    summary=('summary: blocker counts and the distinct blocking tasks outside the filter or scope, without paths. '
+             'Request blocker_detail "frontier" (CLI --blocker-detail frontier) for each member\'s nearest blockers '
+             'with paths, or "paths" (CLI --blocker-paths) for every transitive prerequisite path.'),
+    frontier=('frontier: each member\'s nearest unfinished prerequisites, reachable through completed work only; '
+              'every other unfinished prerequisite waits behind one of them. Request blocker_detail "paths" '
+              '(CLI --blocker-paths) for every transitive prerequisite path.'),
+    paths=None)
+
+
+def blocker_detail(filters):
+    """Remove and validate the report-only blocker_detail option from a filter mapping."""
+    detail = filters.pop('blocker_detail', 'summary')
+    require(detail in BLOCKER_DETAILS, 'blocker_detail must be summary, frontier or paths', code='invalid_arguments')
+    return detail
+
+
+def frontier_paths(tracker, root):
+    """Shortest paths to the nearest unfinished prerequisites of root.
+
+    The search expands only through completed work, so each returned task is
+    unfinished and reachable without passing another unfinished task. Every
+    unfinished transitive prerequisite is either returned or reachable from one
+    that is.
+    """
+    paths, pending, found = {root: []}, deque([root]), {}
+    while pending:
+        ident = pending.popleft()
+        for edge in sorted(effective_dependencies(tracker, ident), key=lambda e:(e['prerequisite'],e['member'],e['kinds'])):
+            target = edge['prerequisite']
+            if target in paths:
+                continue
+            paths[target] = paths[ident] + [edge]
+            if target in tracker.done:
+                pending.append(target)
+            else:
+                found[target] = paths[target]
+    return found
 
 
 def _journal(tracker, journal):
@@ -41,21 +86,46 @@ def _inventories(tracker):
     return {d:inventory(tracker,dispositions=[d],states=['pending','done'])['items'] for d in ('unplanned','rejected')}
 
 
-def _blockers(tracker, members, roots, visible):
-    result = []
-    for root in roots:
-        if root not in tracker.tasks or root in tracker.done:
-            continue
-        for target,path in prerequisite_paths(tracker,root).items():
-            if target == root or target in tracker.done:
-                continue
-            result.append(dict(member=root,task=target,title=tracker.tasks[target].title,path=path,
-                               outside_scope=target not in members,outside_filter=target not in visible,
-                               status=tracker.status(target)['status']))
-    return result
+def _blockers(tracker, members, roots, visible, detail='summary'):
+    """Report fields for the blockers of roots at one detail level.
+
+    Counts always describe the frontier relation (each root's nearest
+    unfinished prerequisites), so they are the same at every level.
+    """
+    require(detail in BLOCKER_DETAILS, 'blocker_detail must be summary, frontier or paths', code='invalid_arguments')
+    statuses = {}
+
+    def row(root, target, path):
+        if target not in statuses:
+            statuses[target] = tracker.status(target)['status']
+        return dict(member=root, task=target, title=tracker.tasks[target].title, path=path,
+                    outside_scope=target not in members, outside_filter=target not in visible,
+                    status=statuses[target])
+    roots = [r for r in roots if r in tracker.tasks and r not in tracker.done]
+    frontier = [row(root, target, path) for root in roots for target, path in frontier_paths(tracker, root).items()]
+    counts = dict(members_blocked=len({r['member'] for r in frontier}),
+                  blocking_tasks=len({r['task'] for r in frontier}),
+                  outside_filter=len({r['task'] for r in frontier if r['outside_filter']}),
+                  outside_scope=len({r['task'] for r in frontier if r['outside_scope']}))
+    if detail == 'frontier':
+        rows = frontier
+    elif detail == 'paths':
+        rows = [row(root, target, path) for root in roots
+                for target, path in prerequisite_paths(tracker, root).items()
+                if target != root and target not in tracker.done]
+    else:
+        distinct = {}
+        for r in frontier:
+            if r['outside_filter'] or r['outside_scope']:
+                entry = distinct.setdefault(r['task'], dict(task=r['task'], title=r['title'], status=r['status'],
+                    outside_scope=r['outside_scope'], outside_filter=r['outside_filter'], blocked_members=0))
+                entry['blocked_members'] += 1
+        rows = [distinct[t] for t in sorted(distinct)]
+    return dict(blockers=rows, blocker_counts=counts, blocker_detail=detail, blocker_notice=BLOCKER_NOTICES[detail])
 
 
 def _report(tracker, kind, ident, *, journal=None, **filters):
+    detail = blocker_detail(filters)
     journal = _journal(tracker, journal)
     scopes = tracker.milestones if kind == 'milestone' else tracker.releases
     require(ident in scopes, f'unknown {kind} {ident}', code='unknown_identity')
@@ -75,7 +145,7 @@ def _report(tracker, kind, ident, *, journal=None, **filters):
                       runnable=any(tracker.status(i)['selectable'] for i in tracker.units[key])) for key in sorted(units)]
     # Compute diagnostics over the entire scope, before filters or pagination.
     visible = {r['task'] for r in matches}
-    blockers = _blockers(tracker, {*members,entity.gate}, [*members,entity.gate], visible)
+    blocker_fields = _blockers(tracker, {*members,entity.gate}, [*members,entity.gate], visible, detail)
     gate = tracker.tasks[entity.gate]
     history = [dict(cycle=r.cycle, digest=r.digest, snapshot=deepcopy(r.acceptance))
                for r in journal.by_task.get(gate.id, ()) if r.acceptance is not None]
@@ -97,13 +167,15 @@ def _report(tracker, kind, ident, *, journal=None, **filters):
                   selectable=tracker.status(gate.id)['selectable'],
                   dependencies=[dict(task=i,kinds=list(k),complete=i in tracker.done) for i,k in tracker.edges[gate.id].items()]),
         acceptance=accepted, acceptance_history=history, prerequisite_acceptance=accepted_gates,
-        blockers=blockers, coverage=covered, ownership=ownership_coverage(tracker),
+        **blocker_fields,
+        coverage=covered, ownership=ownership_coverage(tracker),
         inventory=inventories, inventory_counts={k:len(v) for k,v in inventories.items()},
         planning_scope='explicit declared commitments; filters do not change scope, dependencies or acceptance',
         acceptance_notice='Only the gate\'s own recorded acceptance accepts this scope; implementation counts do not.')
 
 
 def milestone_status(tracker, ident=None, *, journal=None, **filters):
+    blocker_detail(dict(filters))  # validate even when there are no scopes
     journal = _journal(tracker, journal)
     if ident is None:
         return dict(milestones=[_report(tracker,'milestone',name,journal=journal,**filters) for name in tracker.milestones],
@@ -112,13 +184,21 @@ def milestone_status(tracker, ident=None, *, journal=None, **filters):
 
 
 def release_status(tracker, ident=None, *, journal=None, **filters):
+    blocker_detail(dict(filters))  # validate even when there are no scopes
     journal = _journal(tracker, journal)
     if ident is None:
         return dict(releases=[_report(tracker,'release',name,journal=journal,**filters) for name in tracker.releases])
     return _report(tracker, 'release', ident, journal=journal, **filters)
 
 
+DELIVERY_PAGE_SIZE = 50
+
+
 def delivery_status(tracker, *, journal=None, **filters):
+    detail = blocker_detail(filters)
+    # 39.01: page members by default, like review and rejected inventories;
+    # limit=None explicitly requests every member.
+    filters.setdefault('limit', DELIVERY_PAGE_SIZE)
     journal = _journal(tracker, journal)
     members = {i for i,t in tracker.tasks.items() if not t.gate and t.disposition == 'planned'}
     page, pagination, matches = _page(tracker, members, filters)
@@ -131,8 +211,8 @@ def delivery_status(tracker, *, journal=None, **filters):
                 units=dict(total=len(units),done=sum(all(i in tracker.done for i in tracker.units[k]) for k in units),
                            runnable=sum(any(tracker.status(i)['selectable'] for i in tracker.units[k]) for k in units))),
                 matched_counts=_counts(tracker,[r['task'] for r in matches]), members=page, pagination=pagination,
-                blockers=_blockers(tracker,members,sorted(members),{r['task'] for r in matches}),
-                milestones=milestone_status(tracker,journal=journal,**filters)['milestones'],
-                releases=release_status(tracker,journal=journal,**filters)['releases'],
+                **_blockers(tracker,members,sorted(members),{r['task'] for r in matches},detail),
+                milestones=milestone_status(tracker,journal=journal,blocker_detail=detail,**filters)['milestones'],
+                releases=release_status(tracker,journal=journal,blocker_detail=detail,**filters)['releases'],
                 ownership=ownership_coverage(tracker),
                 inventory=inventories,inventory_counts={d:len(rows) for d,rows in inventories.items()})

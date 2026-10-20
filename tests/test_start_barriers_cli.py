@@ -88,7 +88,7 @@ class StartBarrierCliTests(ProductCase):
         edit_task(self.root, '02.01', changes={'labels': ['ui']})
         self.cli('edit', 'r2', '--milestone', '--items', '02.01', '02.02')
         self.barrier('milestone:r2:start', ['task:05.01:completion'])
-        report = self.data('status', '--milestone', 'r2', '--label', 'ui')
+        report = self.data('status', '--milestone', 'r2', '--label', 'ui', '--blocker-detail', 'frontier')
         rows = [r for r in report['blockers'] if r['task'] == '05.01']
         direct = {r['member']: r for r in rows if len(r['path']) == 1}
         self.assertEqual(set(direct), {'02.01', '02.02'})
@@ -189,7 +189,28 @@ class NoBarrierDifferentialTests(unittest.TestCase):
                  ('edit', 's', '--sequence', '--items', '03.02', '03.01', 'G43.1', '--dry-run', '--json'),
                  ('check', '--generated', '--strict-evidence', '--json')]
         before = {p.name: p.read_bytes() for p in project.iterdir() if p.is_file()}
+        # 39.01 deliberately changed delivery-report blockers: the default is now
+        # the nearest-blocker frontier, and reports name their blocker_detail. The
+        # old complete content is --blocker-paths; compare that, without the two
+        # added self-describing fields. Every other view stays byte-identical.
+        reports = {('status', '--delivery', '--json'), ('status', '--milestone', 'r2', '--json'),
+                   ('status', '--release', 'v1', '--json')}
+
+        def without_detail(value):
+            if isinstance(value, dict):
+                return {k: without_detail(v) for k, v in value.items()
+                        if k not in ('blocker_detail', 'blocker_notice', 'blocker_counts')}
+            return [without_detail(v) for v in value] if isinstance(value, list) else value
         for view in views:
             with self.subTest(view=view):
-                self.assertEqual(_cli(self.old, project, *view), _cli(self.new, project, *view))
+                if view in reports:
+                    # The delivery members page now defaults to 50 rows; an explicit
+                    # limit compares the same page in both versions.
+                    page = ('--limit', '1000') if '--delivery' in view else ()
+                    old = _cli(self.old, project, *view, *page)
+                    new = _cli(self.new, project, *view, *page, '--blocker-paths')
+                    self.assertEqual((old[0], old[2]), (new[0], new[2]))
+                    self.assertEqual(json.loads(old[1]), without_detail(json.loads(new[1])))
+                else:
+                    self.assertEqual(_cli(self.old, project, *view), _cli(self.new, project, *view))
         self.assertEqual(before, {p.name: p.read_bytes() for p in project.iterdir() if p.is_file()})

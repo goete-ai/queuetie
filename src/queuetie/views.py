@@ -47,15 +47,18 @@ def validate_settings(settings):
 
 def _validate_label_filters(value):
     from .label_reports import FILTER_FIELDS
-    require(isinstance(value, dict) and set(value) <= FILTER_FIELDS | {'scope', 'limit', 'offset'},
+    require(isinstance(value, dict) and set(value) <= FILTER_FIELDS | {'scope', 'limit', 'offset', 'member_limit', 'blocker_detail'},
             'views.labels_filters: unknown label inventory filter')
     for key, item in value.items():
         if key in {'states', 'dispositions', 'parents', 'groups', 'labels', 'providers'}:
             require(isinstance(item, list) and all(isinstance(v, str) and '\0' not in v for v in item),
                     f'views.labels_filters.{key}: expected a list of strings')
-        elif key in {'min_priority', 'max_priority', 'limit', 'offset'}:
-            require(type(item) is int and item >= (1 if key == 'limit' else 0),
-                    f'views.labels_filters.{key}: expected a valid nonnegative integer (limit must be positive)')
+        elif key in {'min_priority', 'max_priority', 'limit', 'offset', 'member_limit'}:
+            require(type(item) is int and item >= (1 if key in ('limit', 'member_limit') else 0),
+                    f'views.labels_filters.{key}: expected a valid nonnegative integer (limits must be positive)')
+        elif key == 'blocker_detail':
+            require(item in ('summary', 'frontier', 'paths'),
+                    'views.labels_filters.blocker_detail: expected summary, frontier or paths')
         elif key == 'has_model':
             require(type(item) is bool, 'views.labels_filters.has_model: expected a boolean')
         else:
@@ -223,9 +226,15 @@ def render_views(tracker, files):
                     safe_title = diagnostic_text(task.title).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
                     lines.append('- ' + target + ' ' + markdown_code(safe_title) +
                                  ' — ' + item['state'] + '; ' + item['disposition'] + '.')
+                if group['items_truncated']:
+                    command = diagnostic_text('queuetie status --labels --label ' + group['label'] + ' --all-members')
+                    lines.append(f'- … {group["items_total"] - len(group["items"])} more members ('
+                                 + markdown_code(command) + ').')
                 lines.append('')
             safe = json.dumps(report, indent=2, ensure_ascii=True).replace('`', r'\u0060').replace('<', r'\u003c').replace('>', r'\u003e')
-            lines.extend(['Full captured report, including outside-filter blocker paths:', '', '```json', safe, '```', ''])
+            lines.extend(['Full captured report, including outside-filter blocker paths (blocker detail: '
+                          + report['blocker_detail'] + '):',
+                          '', '```json', safe, '```', ''])
             outputs[path] = '\n'.join(lines).rstrip() + '\n'
             continue
         if kind == 'delivery':

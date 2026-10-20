@@ -300,6 +300,14 @@ reinterpreting accepted input needs a new major API contract with an explicit
 migration path. API, package and stored-file versions are separate. Keep legacy
 file readers unchanged and do not promise old binaries can read new formats.
 
+One documented exception: 39.01 changed the default content of report
+`blockers` (label, milestone, release and delivery reports) from every transitive
+pair to a `summary` of the distinct blockers outside the filter or scope, and
+made the delivery `members` page default to 50 rows, because the old defaults
+grew cubically with sequence length. Each report now names its
+`blocker_detail`; `blocker_detail="paths"` restores the previous rows and
+`limit=None` the previous unbounded page. See [blocker detail](DELIVERY-REPORTS.md#blocker-detail-and-report-size).
+
 ## Executable review and later ownership
 
 Run `python3 -B scripts/test.py --pattern test_python_api_contract.py` for the

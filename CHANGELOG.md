@@ -1,5 +1,30 @@
 # Changelog
 
+## Task 39.01 — Bounded label and delivery reports
+
+* **Changed defaults (migration):** ordinary label, milestone, release and
+  delivery queries now return counts and bounded pages. `blockers` defaults to a
+  `summary`: each distinct blocking task outside the filter or scope, once, with
+  `blocked_members` and no paths. Every report adds `blocker_counts`. Previously
+  it held every transitive pair, which grew cubically: a 1,287-task catalogue's
+  `status --labels --limit 5` produced about 95 MiB. Request
+  `--blocker-detail frontier` for each member's nearest blockers with paths, or
+  `--blocker-paths` (`blocker_detail="paths"`) for the previous complete rows.
+  The delivery report's `members` page defaults to 50 rows (`limit=None` lists
+  all). See [blocker detail](docs/DELIVERY-REPORTS.md#blocker-detail-and-report-size).
+* Label groups list at most 50 members by default (`--member-limit N`,
+  `--all-members`, `member_limit`), with `items_total` and `items_truncated`;
+  group counts stay complete. Configured label views accept `member_limit` and
+  `blocker_detail` in `labels_filters`.
+* Report generation caches task status per blocker and no longer walks each
+  member's full prerequisite closure unless `paths` is requested. On a
+  1,290-task catalogue of long sequences the label query above returns about
+  60 KB in under half a second (600 KB at `frontier`).
+* Fixed `tests/scopes.json` missing `test_start_barriers` (routine) and
+  `test_start_barriers_cli` (integration), which made the scope check fail.
+* Fixed the command-vocabulary and versioned-success tests, which still listed
+  the verbs from before 36.02's `claim`, `renew`, `release` and `takeover`.
+
 ## Planning — Plymux adoption requests
 
 * Revised 39.01 so ordinary report queries return counts and bounded pages:

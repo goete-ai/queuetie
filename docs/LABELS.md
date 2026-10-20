@@ -76,8 +76,13 @@ overlap and must not be added to infer distinct project work or acceptance.
 
 Inventory, review, rejected and milestone/release/delivery reports accept the
 same all/any mode. Delivery reports keep complete scope counts, acceptance,
-coverage and outside-filter blocker paths even on empty pages. Label reports
-also retain prerequisite paths for matching live tasks before group pagination.
+coverage and outside-filter blockers even on empty pages. Label reports also
+compute blockers for matching live tasks before group pagination, at the
+requested [blocker detail](DELIVERY-REPORTS.md#blocker-detail-and-report-size):
+by default a summary of blockers outside the filter or scope, with paths on
+request. Each displayed group lists at most `member_limit` members (default
+50; CLI `--member-limit N` or `--all-members`); `items_total` and the group's
+counts always cover every member, and `items_truncated` says when the list is cut.
 Queries never select, rewrite classifications, repair views or load providers.
 
 The supported Python boundary uses one captured generation:

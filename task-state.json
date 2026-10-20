@@ -1,10 +1,6 @@
 {
   "schema": 8,
-  "current": {
-    "task": "39.01",
-    "reason": "",
-    "at_commit": "bdef38d70d83f30ef26c9828bf9c29b8823c92d1"
-  },
+  "current": null,
   "deferrals": {},
   "selections": [
     {
@@ -2512,6 +2508,14 @@
         "digest": "3cbdd51a4109b03714b4f06aeaf526c29ecaaabec81a8ccce374d3ca97dc69ab",
         "recorded_at": "2026-10-20T04:25:43+00:00",
         "head": "5fccfba9017f524d6e8749f6d460ad9a7a12f1cb"
+      }
+    ],
+    "39.01": [
+      {
+        "cycle": "b5cd7253a4764926a76599dc4e00e19f",
+        "digest": "e2532cb854d4bb9141301f7aa2a0bc3739bfe82658f69833a26df2c4ecd4b2bc",
+        "recorded_at": "2026-10-20T19:27:39+00:00",
+        "head": "9ab115bbe156dc202b828fd3654c3bfd00f28836"
       }
     ]
   },

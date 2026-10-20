@@ -21,7 +21,7 @@ use the same membership rules without changing declared delivery scope.
 
 Filters select implementation rows within the declared scope. Pagination applies
 after filtering, with `total`, `matched`, `displayed` and `next_offset` describing
-that captured page. Full scope counts, acceptance, coverage and blocker paths
+that captured page. Full scope counts, acceptance, coverage and blockers (at the requested detail)
 remain visible, including when the page is empty. `matched_counts` describe the
 filtered implementation independently. Filtering never changes prerequisites,
 scope, ownership, readiness or acceptance.
@@ -36,9 +36,10 @@ Reports include:
   diagnosed without entering current committed implementation counts.
 - Implementation finished with acceptance still pending; gate prerequisite
   readiness, execution selectability and `acceptance_ready` remain distinct.
-- All unfinished prerequisite paths for scope members and the acceptance gate,
-  with edge provenance, `outside_scope` and `outside_filter`. These diagnostics
-  are computed before row filtering/pagination, so a hidden member's external
+- Unfinished prerequisite paths for scope members and the acceptance gate, with
+  edge provenance, `outside_scope` and `outside_filter`, at the requested
+  [blocker detail](#blocker-detail-and-report-size). These diagnostics are
+  computed before row filtering/pagination, so a hidden member's external
   blocker stays visible. A blocker is a graph prerequisite, not proof that a
   particular service or machine is unavailable.
 - Current pending/accepted/stale/unknown acceptance and immutable prior snapshots.
@@ -198,3 +199,40 @@ regressions. Follow [the testing policy](TESTING.md). Source checks do not estab
 full-suite, installed-package, platform or release qualification; 31.05/G31.1
 retain broader acceptance. Dynamic label membership, historical charts and
 browser/TUI work remain outside this delivery.
+
+## Blocker detail and report size
+
+Since 39.01, ordinary report queries return counts and bounded pages, and
+dependency explanations are explicitly requested. Label, milestone, release and
+delivery reports take a `blocker_detail` option, name it in their result, and
+always include `blocker_counts`:
+
+| Level | `blockers` rows | Request |
+| --- | --- | --- |
+| `summary` (default) | Each distinct blocking task outside the filter or scope, once, with `task`, `title`, `status`, `outside_scope`, `outside_filter` and `blocked_members`; no paths | Default |
+| `frontier` | For each member, its *nearest* unfinished prerequisites (reachable through completed work only), with `member`, `task`, `title`, `path`, `outside_scope`, `outside_filter` and `status` | `blocker_detail="frontier"`, CLI `--blocker-detail frontier` |
+| `paths` | Every unfinished transitive prerequisite of every member, in the frontier row shape: exactly the rows reported before 39.01 | `blocker_detail="paths"`, CLI `--blocker-paths` |
+
+`blocker_counts` reports `members_blocked`, `blocking_tasks`, `outside_filter`
+and `outside_scope`, counted over each member's nearest blockers, so they are
+the same at every level. Every unfinished prerequisite is either a nearest
+blocker or waits behind one, so nothing is hidden: the summary still names
+every blocker outside the filter or scope, and `status ID --dependencies` or
+`prerequisites` explains any one in full. At the default level output stays
+small; `frontier` grows linearly with the members; `paths` grows roughly with
+the cube of sequence length (a 1,287-task catalogue produced about 95 MiB).
+In frontier and summary mode, `blocker_notice` says how to request more.
+
+The delivery report's `members` page lists 50 rows by default, like the review
+and rejected inventories; pass `--limit`/`--offset` to page, or `limit=None`
+through the Python API for every member. Its embedded milestone and release
+reports use the same page. Counts, coverage and acceptance never depend on the
+page or the blocker level.
+
+**Migration.** Before 39.01, `blockers` always held every transitive pair and
+the delivery `members` page was unbounded. Both defaults changed deliberately
+because they made routine label and delivery queries impractically large.
+Consumers that need the complete rows pass `blocker_detail="paths"` (CLI
+`--blocker-paths`); consumers that read `member` or `path` from each row pass
+`blocker_detail="frontier"` or `"paths"`. Every report states which detail
+produced it in `blocker_detail`.

@@ -102,12 +102,13 @@ class LabelReportTests(ProductCase):
         tracker = self.world()
         for call in (lambda **f:tracker.milestone_status('alpha', **f),
                      lambda **f:tracker.release_status('v1', **f), tracker.delivery_status):
-            report = call(labels=['a', 'b'], label_mode='all', limit=1)
+            # 39.01: member/path rows are the explicit frontier level.
+            report = call(labels=['a', 'b'], label_mode='all', limit=1, blocker_detail='frontier')
             self.assertEqual([r['task'] for r in report['members']], ['01.01'])
             external = next(r for r in report['blockers'] if r['task']=='09.01' and r['member']=='01.02')
             self.assertTrue(external['outside_filter'])
             self.assertEqual(report['pagination']['filters']['label_mode'], 'all')
-            empty = call(labels=['unknown'], label_mode='all', offset=99)
+            empty = call(labels=['unknown'], label_mode='all', offset=99, blocker_detail='frontier')
             self.assertEqual(empty['members'], [])
             self.assertEqual(report['counts'], empty['counts'])
             self.assertEqual([{k:v for k,v in b.items() if k != 'outside_filter'} for b in report['blockers']],

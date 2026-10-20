@@ -3739,7 +3739,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-39-01"></a>
 
-- [ ] **39.01 — Bound label and delivery report output on large catalogues**
+- [x] **39.01 — Bound label and delivery report output on large catalogues**
 
 <!-- task: {"requires": [], "after": [], "priority": 50, "unit": null, "labels": ["bug", "delivery-reports", "labels", "performance"], "aliases": ["report-blowup"]} -->
 

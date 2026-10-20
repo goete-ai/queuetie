@@ -5611,3 +5611,49 @@ fails only because setuptools is not installed (unrelated packaging test). No
 full-suite, installed-package, platform or release qualification is claimed.
 <!-- /task-completion: G37.1 cycle=eadce21d7b6a4ac98e9b374a764a94e6 3cbdd51a4109b03714b4f06aeaf526c29ecaaabec81a8ccce374d3ca97dc69ab -->
 
+<a id="todo-39-01"></a>
+## 39.01 — Bound label and delivery report output on large catalogues
+
+### Completion recorded 2026-10-20T19:27:39+00:00
+
+Canonical task: [39.01](TASKS.md#todo-39-01). Recorded at HEAD `9ab115bbe156dc202b828fd3654c3bfd00f28836`.
+
+<!-- task-completion: 39.01 cycle=b5cd7253a4764926a76599dc4e00e19f e2532cb854d4bb9141301f7aa2a0bc3739bfe82658f69833a26df2c4ecd4b2bc -->
+Bounded label, milestone, release and delivery reports on large catalogues.
+
+Changes:
+- Blockers take a `blocker_detail` level, named in every report, and every report adds `blocker_counts`:
+  - `summary` (default): counts plus each distinct blocking task outside the filter or scope, once, with `blocked_members` and no paths;
+  - `frontier` (`--blocker-detail frontier`): each member's nearest unfinished prerequisites with paths;
+  - `paths` (`--blocker-paths`): every transitive prerequisite path, the pre-39.01 rows.
+- Label groups list at most 50 members (`--member-limit N`, `--all-members`, `member_limit`) with `items_total`/`items_truncated`. The delivery `members` page defaults to 50 rows (`limit=None` lists all). Label view config accepts `member_limit` and `blocker_detail`.
+- Performance: a frontier search stops at unfinished prerequisites, and task status is cached per blocker.
+- Docs: blocker-detail table and migration in DELIVERY-REPORTS.md; LABELS.md, PYTHON-API.md and CHANGELOG updated; a documented API v1 exception in PYTHON-API-CONTRACT.md.
+- Tests that read per-member rows now request `frontier`. The start-barrier differential compares `--blocker-paths` at an explicit `--limit`; `docs/examples/label_workflows.py` was updated the same way.
+- Fixed in place, both failing at HEAD before this task:
+  - tests/scopes.json was missing test_start_barriers (routine) and test_start_barriers_cli (integration).
+  - The command-vocabulary and versioned-success tests lacked 36.02's claim, renew, release and takeover.
+
+Results (synthetic 6-sequence catalogues, Plymux query shape `status --labels --label-scope live --disposition planned --state pending --limit 5 --json`):
+
+| Query | Result |
+| --- | --- |
+| Label query, before (600 tasks) | 202 MB, 5.5 s |
+| Label query, default (1,290 tasks) | 60 KB, 0.47 s |
+| Label query, frontier (1,290 tasks) | 598 KB, 0.54 s |
+| `status --delivery`, default (1,290 tasks) | 118 KB, 0.95 s |
+| `--blocker-paths` | the previous complete rows, verified equal to the pre-feature output by the differential |
+
+Checks:
+- New tests/test_report_scale.py (routine): 7 tests OK.
+- PYTHONPATH=src:tests python3 -m unittest over 33 modules (label, delivery, milestone, release, prerequisites, start barriers, Python API, Plymux, views, docs, scopes and CLI contract/help/completion), 373 tests:
+  - two failures came from the deliberate default changes (the label workflow example and the start-barrier delivery differential);
+  - both were fixed, and test_label_workflow and test_start_barriers_cli then passed (7 tests OK).
+- test_docs and test_test_scopes: OK.
+- ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run:
+- The full suite, per the focused-change policy.
+- The rerun on the real Plymux catalogue (conditional on access; not attempted without permission).
+<!-- /task-completion: 39.01 cycle=b5cd7253a4764926a76599dc4e00e19f e2532cb854d4bb9141301f7aa2a0bc3739bfe82658f69833a26df2c4ecd4b2bc -->
+
