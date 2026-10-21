@@ -60,7 +60,7 @@ def _gate(tracker, gate_id):
     return dict(task=gate_id, title=gate.title, complete=gate.done, prerequisite_ready=not tracker.blockers(gate.key))
 
 
-def _milestone(tracker, name, journal, rows, member_limit, ownership_on):
+def _milestone(tracker, name, journal, rows, member_limit, ownership_on, context):
     """One milestone from the same helpers as its milestone report, on shared inventory rows."""
     from .acceptance import status as acceptance_status
     from .delivery_reports import _blockers, _counts
@@ -69,7 +69,7 @@ def _milestone(tracker, name, journal, rows, member_limit, ownership_on):
     ids = set(members)
     matches = [r for r in rows if r['task'] in ids]
     page = matches if member_limit is None else matches[:member_limit]
-    accepted = acceptance_status(tracker, journal, entity.gate)
+    accepted = acceptance_status(tracker, journal, entity.gate, **context)
     last = _last_accepted(journal, entity.gate, members)
     own_kind = 'milestone ' + name
     gate = _gate(tracker, entity.gate)
@@ -102,7 +102,7 @@ def roadmap_status(tracker, *, releases=None, milestones=None, labels=(), label_
     readiness always describe complete scopes. limit/offset page releases.
     The filtered inventory is computed once and shared by every milestone.
     """
-    from .acceptance import status as acceptance_status
+    from .acceptance import shared, status as acceptance_status
     from .delivery_reports import _counts, _journal
     from .inventory import inventory, validate_page
     from .milestones import ownership_coverage
@@ -120,6 +120,7 @@ def roadmap_status(tracker, *, releases=None, milestones=None, labels=(), label_
                      sort=sort)['items']
     ownership = ownership_coverage(tracker)
     ownership_on = ownership['policy'] != 'off'
+    context = shared(tracker)
 
     def wanted(name):
         return milestone_filter is None or name in milestone_filter
@@ -133,7 +134,7 @@ def roadmap_status(tracker, *, releases=None, milestones=None, labels=(), label_
     for name in page:
         cov = coverages[name]
         commitments = {c['milestone'] for c in cov['commitments'] if c['milestone']}
-        accepted = acceptance_status(tracker, journal, tracker.releases[name].gate)
+        accepted = acceptance_status(tracker, journal, tracker.releases[name].gate, **context)
         release_rows.append(dict(
             release=name, title=tracker.releases[name].title, gate=_gate(tracker, tracker.releases[name].gate),
             acceptance=dict(state=accepted['state'], accepted=accepted['accepted']),
@@ -142,9 +143,9 @@ def roadmap_status(tracker, *, releases=None, milestones=None, labels=(), label_
                           commitments=[dict(milestone=c['milestone'], required_gate=c['required_gate'],
                                             covered=c['covered'], commitment=c['commitment'])
                                        for c in cov['commitments']]),
-            milestones=[_milestone(tracker, m, journal, rows, member_limit, ownership_on)
+            milestones=[_milestone(tracker, m, journal, rows, member_limit, ownership_on, context)
                         for m in tracker.milestones if m in commitments and wanted(m)]))
-    unreleased = [_milestone(tracker, m, journal, rows, member_limit, ownership_on)
+    unreleased = [_milestone(tracker, m, journal, rows, member_limit, ownership_on, context)
                   for m in tracker.milestones if m not in committed and wanted(m)]
     unowned_ids = ownership['unowned']
     shown = unowned_ids if member_limit is None else unowned_ids[:member_limit]

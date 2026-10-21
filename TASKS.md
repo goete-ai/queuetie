@@ -4003,7 +4003,7 @@ Cause: `state_storage` compresses repeated lists losslessly, but its explicit al
 
 <a id="todo-43-03"></a>
 
-- [ ] **43.03 — Avoid per-gate recomputation of project bindings in write validation**
+- [x] **43.03 — Avoid per-gate recomputation of project bindings in write validation**
 
 <!-- task: {"requires": [], "after": [], "priority": 41, "unit": null, "labels": ["bug", "milestones", "performance", "plymux-adoption"], "aliases": ["write-validation-speed"]} -->
 
@@ -4030,4 +4030,62 @@ Suspected cause: `scope_changes` calls `scope()` for every acceptance gate on bo
 **Verification and completion evidence:** The acceptance, references, milestone and reorganization test modules; the new scale check with measured times; and, with permission, a timed `sync` on a copy of Plymux's tracker.
 
 **Dependencies and boundaries:** Independent of 43.01 and 43.02. It is needed before `sync` can compact Plymux's existing state in reasonable time. No change to what validation permits.
+
+<a id="todo-43-04"></a>
+
+- [ ] **43.04 — Decode and validate task state once per command on large histories**
+
+<!-- task: {"requires": [], "after": ["43.03"], "priority": 48, "unit": null, "labels": ["performance", "plymux-adoption", "state-storage"], "aliases": ["state-load-speed"]} -->
+
+**Outcome:** A native command decodes and validates task state once, so commands on a large retained history (Plymux) take a few seconds.
+
+**Observed (found during 43.03, 2026-10-21):** with 43.01 and 43.03, `sync` on a copy of Plymux's tracker takes 24 s on the compacted 16.5 MB state, and 28 s for the first, compacting run. It took over 10 minutes before 43.03. The per-gate costs are gone; a profile of a repeat `sync` (65 s under cProfile) shows the rest scaling with stored history:
+- `state_storage.decode_state`: 10 calls in one command, 24 s profiled. The same bytes are parsed and expanded repeatedly: by tracker loads, receipts, scope history and state-text comparison.
+- `Tracker.__init__`: twice, 15 s. `validate_state` → `sequence_transfer_state.validate_state` → `validate_event` takes 12 s over 26 retained transfer events, including bulk request admission (5 s) and composition and delivery record validation (5 s).
+- `scope_history.record_publication`: 7.7 s.
+- The roadmap view: 10 s, of which acceptance status is 5.8 s for 105 gates, each fingerprinting a large scope.
+Environment: macOS arm64, CPython 3.14.5.
+
+**Implementation scope:**
+1. Decode each captured state generation once per command and share the expanded value safely: read-only use, or copy-on-write where callers mutate it.
+2. Validate retained (settled) transfer events once per tracker load, not once per construction of a derived tracker. Keep strict validation of anything new or pending.
+3. Measure again and address the next largest costs (scope history replay, per-gate acceptance fingerprints in views).
+4. Add a timed check, on a fixture with a long retained reorganization history, to the 43.03 scale tests.
+
+**Acceptance criteria:** `sync` and an ordinary edit on a fixture with Plymux-sized history finish within a stated bound. Validation strength is unchanged; corrupt retained records are still refused.
+
+**Verification and completion evidence:** The state storage, sequence transfer, scope history and reorganization test modules; the timed fixture; and, with permission, a timed `sync` on a copy of Plymux's tracker.
+
+**Dependencies and boundaries:** After 43.03. 43.02 reduces the same retained records and may change the measurements. No format change.
+
+<a id="todo-43-05"></a>
+
+- [ ] **43.05 — Repair selected-shell release tool test on macOS 26.6**
+
+<!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "labels": ["bug", "macos", "release", "testing"], "aliases": ["selected-shell-macos"]} -->
+
+**Outcome:** `test_release_tools` passes on the current macOS, or the selected-shell check is adapted to how this macOS resolves interpreters.
+
+**Observed failure (found during 43.03, 2026-10-21):** `test_release_tools.PlatformRunnerTests.test_selected_bash_covers_child_shebangs_and_preserves_parent_environment` errors with `subprocess.TimeoutExpired` after 15 s:
+- the command is `['/var/folders/…/selected shell with spaces …/wrapper']`;
+- the proxy's marker file is never written.
+It fails identically on unchanged HEAD 9e38ece. Environment: macOS 26.6.2 (build 25G83; `/bin/sh` dated 2026-08-12), arm64, CPython 3.14.5 `.venv`. The test is in the routine scope, which last passed fully on 2026-10-20 (G38.1).
+
+Manual reproduction outside the test (`env -i`):
+- a `#!/bin/sh` script reached through a symlink named `bash` hangs even with `PATH=/usr/bin:/bin`;
+- the same script run directly works, and so does `/bin/sh -c` with the selection directory first on `PATH`;
+- changing the proxy's shebang to `#!/bin/bash` still hangs when it is reached through `#!/usr/bin/env bash` and the `bash` symlink.
+
+Suspected cause: interpreter or shell-shim resolution on this macOS update (the `/bin/sh` and `/bin/bash` stubs) when a script is executed through a symlink named `bash`. Not yet confirmed. The sandboxed shell used by agents may also contribute, so reproduce in an ordinary terminal first.
+
+**Implementation scope:**
+1. Reproduce in an ordinary terminal; find which exec step blocks (for example with `sample` or `dtruss`) and whether it is macOS's or the agent sandbox's.
+2. If it is macOS: make `selected_bash` and the test robust (for example a compiled or Python proxy, or a selection that does not route through the shell stub), keeping the guarantee that child `env bash` shebangs use the selected shell.
+3. If it is the sandbox: document it in TESTING.md as an environment limitation with a clear skip reason, not a silent pass.
+
+**Acceptance criteria:** The test passes in an ordinary macOS terminal on this OS version, and its guarantee (child shebangs use the selected bash; the parent environment is unchanged) is still asserted.
+
+**Verification and completion evidence:** `test_release_tools` on macOS 26.6.2, plus Linux if available.
+
+**Dependencies and boundaries:** Unrelated to 43.x behavior. Release qualification tasks that use the selected shell depend on it.
 

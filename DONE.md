@@ -6152,3 +6152,41 @@ Checks (macOS arm64, CPython 3.14.5):
 Not run: the full routine and integration scopes, and the release tiers. sync on the Plymux copy is unverified pending 43.03.
 <!-- /task-completion: 43.01 cycle=f5dbc0889a88429b8635153b8e18fd56 35521a366e2598d2d634496693a5642ea0389b1e4d95320b9db57ee6b6581ee6 -->
 
+<a id="todo-43-03"></a>
+## 43.03 — Avoid per-gate recomputation of project bindings in write validation
+
+### Completion recorded 2026-10-21T07:23:00+00:00
+
+Canonical task: [43.03](TASKS.md#todo-43-03). Recorded at HEAD `9e38ece95709e645fce11ab28ca3ca752db8d84b`.
+
+<!-- task-completion: 43.03 cycle=66718d98cb0d44d8a43d3d3e912e94e8 b7ee52a564bf9cbf79126d0eb4bfd05d83ef9c93eb2a82c91fa05fcaa22e1243 -->
+Stopped recomputing project-wide typed bindings for every acceptance gate in write validation, views, reports and check.
+
+Changes:
+- acceptance.shared(tracker) computes the acceptance gate set and references.bindings once. scope, proposal and status accept them as optional inputs, which are only read.
+- Every loop over gates passes them:
+  - scope_changes (validate_completed_scopes, comparisons, transfer impact) and require_current;
+  - the roadmap view (milestones and releases);
+  - milestone, release and delivery reports;
+  - check's unknown-scoped-acceptance warnings;
+  - references.require_acceptance;
+  - milestone_reorganization.review_contexts.
+- references.acceptance_gates finds the gates that reach typed consumers with one reverse traversal, instead of one closure per gate.
+- validate_active_scope was reviewed: it has no per-gate recomputation.
+- New tests/test_write_validation_scale.py (integration): a Plymux-shaped catalogue (1,302 tasks with chained group gates, 105 milestone gates, 3 gates requiring 40 milestone acceptances each) with a 5 s bound per command, plus a check that the shared inputs give the same scopes and gate set as the per-gate formula.
+- Docs: TESTING.md, CHANGELOG; tests/scopes.json.
+- Found and recorded:
+  - 43.04 (priority 48): the remaining Plymux cost scales with retained history. One sync decodes the state 10 times; validating 26 transfer events takes 12 s; scope history takes 7.7 s.
+  - 43.05 (priority 60): an unrelated test_release_tools failure, below.
+
+Checks (macOS 26.6.2 25G83, arm64, CPython 3.14.5):
+- Plymux tracker copy (from codex-jail2-cnt): sync went from more than 10 minutes (not finished, at HEAD or with 43.01) to 28.4 s, including compacting the state to 16.5 MB, and 23.8 s when repeated. scope_changes alone went from 197 s (profiled) to 1.6 s; acceptance_gates from 0.24 s per call to 0.0 s.
+- Scale fixture: sync 0.9 s, resync 0.7 s, edit 0.8 s (bound 5 s). HEAD on the same catalogue: sync 11.6 s, edit 13.0 s.
+- 26 affected modules (comparison, delivery reports and CLI, entity prerequisites and CLI, milestone acceptance and CLI, milestone CLI, milestone reorganization and publication, milestone workflow, milestones, release tools, roadmap contract, scale, split, workflow and base, scope history contract, JSON and base, scope reports, validation, reorganization summary, sequence transfer composition, write validation scale): 281 tests, 280 OK, 1 error.
+- The error is test_release_tools.PlatformRunnerTests.test_selected_bash_covers_child_shebangs_and_preserves_parent_environment (TimeoutExpired after 15 s). It fails identically on unchanged HEAD 9e38ece and is unrelated; recorded as 43.05. It is in the routine scope, so it blocks full routine acceptance until fixed.
+- test_docs and test_test_scopes: 23 tests OK.
+- ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run: the full routine and integration scopes, and the release tiers.
+<!-- /task-completion: 43.03 cycle=66718d98cb0d44d8a43d3d3e912e94e8 b7ee52a564bf9cbf79126d0eb4bfd05d83ef9c93eb2a82c91fa05fcaa22e1243 -->
+

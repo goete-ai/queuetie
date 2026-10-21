@@ -164,7 +164,9 @@ def closure(tracker, gate):
 
 def review_contexts(tracker, contexts):
     """Extend only new delivery reviews; old transfer receipts keep their shape."""
+    from .acceptance import scope, shared
     result = deepcopy(contexts)
+    common = shared(tracker) if result else None  # project-wide, so computed once for every gate
     for gate, context in result.items():
         reached = {gate, *closure(tracker, gate)}
         context['scope_revision'] = fingerprint(dict(
@@ -174,11 +176,9 @@ def review_contexts(tracker, contexts):
             milestones={name: dict(gate=m.gate, items=sorted(m.items), description=m.description)
                         for name, m in tracker.milestones.items() if m.gate in reached}))
         if reached.intersection(tracker.release_gates):
-            from .acceptance import scope
             context['scope_revision'] = fingerprint(dict(base=context['scope_revision'],
-                releases={g:scope(tracker,g)['release'] for g in sorted(reached.intersection(tracker.release_gates))}))
-        from .references import bindings
-        typed = {i: rows for i, rows in bindings(tracker).items() if i in reached}
+                releases={g:scope(tracker,g,**common)['release'] for g in sorted(reached.intersection(tracker.release_gates))}))
+        typed = {i: rows for i, rows in common['typed'].items() if i in reached}
         if typed:
             context['scope_revision'] = fingerprint(dict(base=context['scope_revision'], references=typed))
     return result

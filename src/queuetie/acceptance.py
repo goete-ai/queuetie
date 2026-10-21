@@ -23,11 +23,16 @@ def fingerprint(value):
     return hashlib.sha256(canonical(value).encode('utf-8')).hexdigest()
 
 
-def scope(tracker, gate):
-    """Canonical effective closure; unordered source order and labels are inert."""
+def scope(tracker, gate, *, gates=None, typed=None):
+    """Canonical effective closure; unordered source order and labels are inert.
+
+    A caller computing many scopes of one tracker may pass its project-wide
+    `acceptance_gates` and `references.bindings` once; the scope only reads them.
+    """
     name = tracker.milestone_gates.get(gate)
     release_name = tracker.release_gates.get(gate)
-    require(gate in tracker.acceptance_gates, f'{gate}: no scoped acceptance contract', code='invalid_arguments')
+    require(gate in (tracker.acceptance_gates if gates is None else gates), f'{gate}: no scoped acceptance contract',
+            code='invalid_arguments')
     milestone = tracker.milestones.get(name)
     reached, pending = set(), [gate]
     while pending:
@@ -63,8 +68,10 @@ def scope(tracker, gate):
         contracts=contracts)
     if extended:
         result['release'] = release_contract(gate) if release_name is not None else None
-    from .references import bindings
-    references = {i: rows for i, rows in bindings(tracker).items() if i in reached}
+    if typed is None:
+        from .references import bindings
+        typed = bindings(tracker)
+    references = {i: rows for i, rows in typed.items() if i in reached}
     if references or gate not in tracker.scoped_gates:
         result['references'] = references
         result['boundary'] = (None if gate in tracker.scoped_gates else dict(
@@ -73,11 +80,18 @@ def scope(tracker, gate):
     return result
 
 
+def shared(tracker):
+    """Project-wide inputs of every scope of one tracker, computed once for a loop over gates."""
+    from .references import bindings
+    return dict(gates=tracker.acceptance_gates, typed=bindings(tracker))
+
+
 def scope_changes(before, after):
+    old_shared, new_shared = shared(before), shared(after)
     result = {}
-    for gate in before.acceptance_gates | after.acceptance_gates:
-        old = scope(before, gate) if gate in before.acceptance_gates else None
-        new = scope(after, gate) if gate in after.acceptance_gates else None
+    for gate in old_shared['gates'] | new_shared['gates']:
+        old = scope(before, gate, **old_shared) if gate in old_shared['gates'] else None
+        new = scope(after, gate, **new_shared) if gate in new_shared['gates'] else None
         if old != new:
             result[gate] = dict(before=fingerprint(old) if old else None, after=fingerprint(new) if new else None)
     return result
@@ -102,8 +116,8 @@ def evidence(tracker, journal, ids):
     return result
 
 
-def proposal(tracker, journal, gate):
-    captured = scope(tracker, gate)
+def proposal(tracker, journal, gate, **context):
+    captured = scope(tracker, gate, **context)
     references = evidence(tracker, journal, set(captured['edges']) - {gate})
     history = dict(records=[dict(cycle=r.cycle, digest=r.digest) for r in journal.by_task.get(gate, ())],
                    cutoff=evidence_cutoff(tracker.state, gate))
@@ -228,8 +242,9 @@ def validate_references(journal, records):
                     f'{record.task}: acceptance references missing or changed evidence for {ident}')
 
 
-def status(tracker, journal, gate):
-    current = proposal(tracker, journal, gate)
+def status(tracker, journal, gate, **context):
+    """Acceptance state of one gate; loops over gates pass `shared(tracker)` as context."""
+    current = proposal(tracker, journal, gate, **context)
     record = current_record(tracker, journal, gate) if gate in tracker.done else None
     accepted = record.acceptance if record is not None else None
     matches = accepted is not None and accepted['scope_revision'] == current['scope_revision'] and accepted['evidence'] == current['evidence']
@@ -240,8 +255,9 @@ def status(tracker, journal, gate):
 
 
 def require_current(tracker, journal):
-    for gate in tracker.acceptance_gates:
+    context = shared(tracker)
+    for gate in context['gates']:
         if gate in tracker.done:
-            value = status(tracker, journal, gate)
+            value = status(tracker, journal, gate, **context)
             require(value['state'] != 'stale', f'{gate}: accepted scope or completion evidence changed; explicitly reopen affected claims',
                     code='conflict', details={'reason': 'stale_acceptance', 'task': gate})

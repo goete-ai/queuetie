@@ -327,6 +327,7 @@
     "test_validation": "routine",
     "test_waiting_integration": "integration",
     "test_workflow": "integration",
-    "test_wrapper": "integration"
+    "test_wrapper": "integration",
+    "test_write_validation_scale": "integration"
   }
 }

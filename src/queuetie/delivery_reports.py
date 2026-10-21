@@ -124,7 +124,7 @@ def _blockers(tracker, members, roots, visible, detail='summary'):
     return dict(blockers=rows, blocker_counts=counts, blocker_detail=detail, blocker_notice=BLOCKER_NOTICES[detail])
 
 
-def _report(tracker, kind, ident, *, journal=None, **filters):
+def _report(tracker, kind, ident, *, journal=None, context=None, **filters):
     detail = blocker_detail(filters)
     journal = _journal(tracker, journal)
     scopes = tracker.milestones if kind == 'milestone' else tracker.releases
@@ -135,9 +135,10 @@ def _report(tracker, kind, ident, *, journal=None, **filters):
     page, pagination, matches = _page(tracker, set(members), filters)
     paths = prerequisite_paths(tracker, entity.gate)
     gates = sorted(i for i in paths if tracker.tasks[i].gate)
-    from .acceptance import status as acceptance_status
-    accepted = acceptance_status(tracker, journal, entity.gate)
-    accepted_gates = {g: acceptance_status(tracker, journal, g) for g in gates if g in tracker.acceptance_gates}
+    from .acceptance import shared, status as acceptance_status
+    context = shared(tracker) if context is None else context
+    accepted = acceptance_status(tracker, journal, entity.gate, **context)
+    accepted_gates = {g: acceptance_status(tracker, journal, g, **context) for g in gates if g in context['gates']}
     implementation = _counts(tracker, members)
     units = {tracker.tasks[i].key for i in members if i in tracker.tasks}
     unit_rows = [dict(unit=key, members=list(tracker.units[key]),
@@ -178,7 +179,10 @@ def milestone_status(tracker, ident=None, *, journal=None, **filters):
     blocker_detail(dict(filters))  # validate even when there are no scopes
     journal = _journal(tracker, journal)
     if ident is None:
-        return dict(milestones=[_report(tracker,'milestone',name,journal=journal,**filters) for name in tracker.milestones],
+        from .acceptance import shared
+        context = shared(tracker)
+        return dict(milestones=[_report(tracker,'milestone',name,journal=journal,context=context,**filters)
+                                for name in tracker.milestones],
                     ownership=ownership_coverage(tracker))
     return _report(tracker, 'milestone', ident, journal=journal, **filters)
 
@@ -187,7 +191,10 @@ def release_status(tracker, ident=None, *, journal=None, **filters):
     blocker_detail(dict(filters))  # validate even when there are no scopes
     journal = _journal(tracker, journal)
     if ident is None:
-        return dict(releases=[_report(tracker,'release',name,journal=journal,**filters) for name in tracker.releases])
+        from .acceptance import shared
+        context = shared(tracker)
+        return dict(releases=[_report(tracker,'release',name,journal=journal,context=context,**filters)
+                              for name in tracker.releases])
     return _report(tracker, 'release', ident, journal=journal, **filters)
 
 
@@ -204,10 +211,11 @@ def delivery_status(tracker, *, journal=None, **filters):
     page, pagination, matches = _page(tracker, members, filters)
     units = {tracker.tasks[i].key for i in members}
     inventories = _inventories(tracker)
-    from .acceptance import status as acceptance_status
+    from .acceptance import shared, status as acceptance_status
     gates = {i for i,t in tracker.tasks.items() if t.gate}
+    context = shared(tracker)
     return dict(view='delivery', counts=dict(implementation=_counts(tracker,members),
-                gates={**_counts(tracker,gates), 'accepted':sum(acceptance_status(tracker,journal,g)['accepted'] for g in tracker.acceptance_gates)},
+                gates={**_counts(tracker,gates), 'accepted':sum(acceptance_status(tracker,journal,g,**context)['accepted'] for g in context['gates'])},
                 units=dict(total=len(units),done=sum(all(i in tracker.done for i in tracker.units[k]) for k in units),
                            runnable=sum(any(tracker.status(i)['selectable'] for i in tracker.units[k]) for k in units))),
                 matched_counts=_counts(tracker,[r['task'] for r in matches]), members=page, pagination=pagination,

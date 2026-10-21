@@ -1,5 +1,15 @@
 # Changelog
 
+## Task 43.03 — Write validation at Plymux scale
+
+* Write validation, views, reports and `check` no longer recompute the
+  project-wide typed bindings for every acceptance gate. `acceptance.shared`
+  computes them, and the acceptance gate set, once per loop over gates.
+* The acceptance gate set uses one reverse traversal, not one closure per gate.
+* On a copy of Plymux's tracker, `sync` takes 24 s, down from more than ten
+  minutes. On the scale fixture, `sync` takes 0.9 s and an edit 0.8 s, down from
+  11.6 s and 13.0 s. The remaining cost grows with retained history (43.04).
+
 ## Task 43.01 — Compact milestone reorganization evidence
 
 * Task-state storage schema 2 also stores the evidence retained by milestone

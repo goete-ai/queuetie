@@ -84,11 +84,12 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
                 for ident in missing]
     from .sequence_size import warnings as sequence_size_warnings
     warnings.extend(sequence_size_warnings(tracker))
-    from .acceptance import status as acceptance_status
+    from .acceptance import shared, status as acceptance_status
+    context = shared(tracker)
     warnings.extend(dict(code='unknown-scoped-acceptance', task=gate,
                          message='Historical completed gate has no frozen acceptance scope; provenance remains unknown.')
-                    for gate in tracker.acceptance_gates if gate in tracker.done and
-                    acceptance_status(tracker, journal, gate)['state'] == 'unknown')
+                    for gate in context['gates'] if gate in tracker.done and
+                    acceptance_status(tracker, journal, gate, **context)['state'] == 'unknown')
     if coverage['policy'] == 'report':
         warnings.extend(dict(code='unowned-commitment', task=ident,
                              message='Pending commitment has no primary milestone owner.')

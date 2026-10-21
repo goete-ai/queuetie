@@ -172,18 +172,31 @@ def acceptance_gates(tracker):
     for values in acceptance_targets(tracker).values():
         gates.update(values)
     if rows:
-        gates.update(i for i, task in tracker.tasks.items() if task.gate and set(closure(tracker, [i])).intersection(rows))
+        # Gates whose closure reaches a typed consumer: one reverse traversal
+        # from the consumers, not one closure per gate.
+        dependents = {}
+        for ident, task in tracker.tasks.items():
+            for prerequisite in (*tracker.units[task.key], *tracker.edges[ident]):
+                dependents.setdefault(prerequisite, []).append(ident)
+        reached, pending = set(), list(rows)
+        while pending:
+            ident = pending.pop()
+            if ident not in reached:
+                reached.add(ident)
+                pending.extend(dependents.get(ident, ()))
+        gates.update(i for i in reached if tracker.tasks[i].gate)
     return gates
 
 
 def require_acceptance(tracker, journal, ident):
-    from .acceptance import status
+    from .acceptance import shared, status
     reached = closure(tracker, [ident])
     targets = {i for owner, rows in bindings(tracker, graph=False).items() if owner in reached
                for row in rows if row['boundary'] == 'acceptance' for i in row['targets']}
     from .barriers import acceptance_targets
     targets.update(i for owner, values in acceptance_targets(tracker).items() if owner in reached for i in values)
-    missing = sorted(i for i in targets if not status(tracker, journal, i)['accepted'])
+    context = shared(tracker) if len(targets) > 1 else {}
+    missing = sorted(i for i in targets if not status(tracker, journal, i, **context)['accepted'])
     require(not missing, f'{ident}: typed prerequisite acceptance is pending or unknown: {missing}',
             code='unmet_prerequisites', details={'reason': 'acceptance_pending', 'gates': missing})
 

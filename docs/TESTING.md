@@ -580,6 +580,15 @@ measured sizes (`reorganization-state-growth`, `reorganization-state-reencode`).
 The milestone reorganization boundary test asserts that recovered states use
 storage schema 2.
 
+`tests/test_write_validation_scale.py` (integration scope, a few seconds) times
+`sync`, a repeat `sync` and an ordinary edit on a catalogue shaped like Plymux's:
+- 1,302 tasks with group gates, each group requiring the previous group's gate;
+- 105 milestone gates, and gates requiring 40 milestone acceptances each.
+Each command must finish within 5 seconds; before 43.03 they took 11.6 and
+13.0 seconds. It also checks that the shared acceptance inputs give the same
+scopes and gate set as computing them per gate. It prints the measured times
+(`write-validation-scale`).
+
 The inherited 46 workflow regressions remain in tests/test_workflow.py, adapted
 to current command/API spelling. Product, command, removal, Plymux fixture,
 wrapper and installation tests are all retained. None is replaced by a planning
