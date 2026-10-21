@@ -4174,16 +4174,18 @@ Common factor: the first execution of a newly written executable script under th
 **Implementation scope:**
 1. Bulk attachment version 2 for settled events. It keeps:
    - `intent` (the normalized digest used by keyed retry), `request_id` and `schema_version`;
+   - `request_sha256`, a digest of the exact submitted request (its canonical JSON);
    - `created_ids` and `aliases`;
    - the operation count by kind, the edited and created task IDs, and the delivery operations' positions;
    - `root`, `include_optional`, `today`, `snapshot_revision` and `validation`.
    It drops the operations' full `changes` and create definitions.
 2. Pending receipts (`pending_transfer` schema 3) keep the full request until recovery settles them; settlement writes version 2.
-3. Retry keeps comparing a resubmitted request's normalized digest with `intent`. The fallback that distinguishes a stale retry from a conflicting one (`request == bulk['request']`) instead compares the resubmitted request's own digest, and is documented if it can no longer tell every case apart.
+3. Retry keeps comparing a resubmitted request's normalized digest with `intent`. When a resubmitted request no longer resolves, the fallback that tells a stale retry from a conflicting one compares its digest with `request_sha256`, instead of comparing it with `bulk['request']`. `stale_retry` and `request_id_conflict` are therefore reported exactly as before.
 4. Rewrite retained version-1 attachments to version 2 on `sync` or a write. Document what is no longer retained in FORMAT.md and BULK-PUBLICATION.md.
 
 **Acceptance criteria:**
 - Keyed retries of settled bulk proposals are still recognized as already applied, and differing requests under the same key are still refused.
+- An exact retry that no longer resolves still reports `stale_retry`, and a different one still reports `request_id_conflict`, for version-1 and version-2 attachments alike.
 - Recovery of an interrupted bulk proposal (every publication boundary) is unchanged.
 - Validation still refuses malformed attachments.
 - The Plymux copy drops by about 5 MB.
