@@ -37,7 +37,8 @@ prerequisite-ready inventory, not a guarantee of selectability.
 `baseline record NAME [--note TEXT]` and `baseline retire NAME [--reason TEXT]`
 support `--dry-run`, `--request-id` and `--expected-revision`, and share the
 native lock, recovery and project-wide request namespace. `baseline list [--all]`
-and `baseline show NAME [--scope KIND:NAME]` are read-only. Their Python
+, `baseline show NAME [--scope KIND:NAME]` and `baseline report` (38.04; see
+[report command](SCOPE-HISTORY.md#report-command)) are read-only. Their Python
 operations are `record_baseline` and `retire_baseline`, with
 `Snapshot.baseline_status`. See [scope history](SCOPE-HISTORY.md#baseline-commands).
 

@@ -61,7 +61,7 @@ normalization, no-ops, conflicting inputs and Python/bulk equivalents.
 | `renew ID --claimant NAME [--lease DURATION]` | Extend that claimant's live lease from its existing deadline. |
 | `release ID --claimant NAME` | Give up that claimant's retained lease, including an expired one. |
 | `takeover ID --claimant NAME` | Replace an expired lease; live takeover requires `--force --reason TEXT`. |
-| `baseline record\|list\|show\|retire` | Record a named review baseline at the current scope-history position, list baselines, compare one with current membership, or retire it. See [scope history](SCOPE-HISTORY.md#baseline-commands). |
+| `baseline record\|list\|show\|retire\|report` | Record a named review baseline at the current scope-history position, list baselines, compare one with current membership, retire it, or report scope changes and progress since a baseline or between positions. See [scope history](SCOPE-HISTORY.md#baseline-commands). |
 | `prerequisites REFERENCE` | Inspect a typed boundary; assign its requires/after lists, or compose a prerequisite-only JSON proposal. |
 | `init` | Create missing tracker files or adopt a catalogue without resetting it. |
 | `add [ID] --title TEXT` | Create a pending item; allocate its stable ID when omitted. |

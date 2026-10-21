@@ -475,6 +475,11 @@ class Tracker:
         from .baselines import baseline_status
         return baseline_status(self, name, **options)
 
+    def scope_report(self, **options):
+        """Scope changes, progress and daily series over recorded history (38.04)."""
+        from .scope_reports import scope_report
+        return scope_report(self, **options)
+
     def _task_context(self, ident):
         require(ident in self.tasks, f'unknown task {ident}', code='unknown_identity')
         from .disposition_inspection import inspection_planning

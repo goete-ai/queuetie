@@ -229,6 +229,7 @@ class Snapshot:
     def delivery_status(self, **filters): return self._query('delivery_status', **filters)
     def roadmap_status(self, **filters): return self._query('roadmap_status', **filters)
     def baseline_status(self, name=None, **options): return self._query('baseline_status', name, **options)
+    def scope_report(self, **options): return self._query('scope_report', **options)
 
     def prerequisite(self, reference):
         try:

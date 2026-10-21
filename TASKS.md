@@ -3677,7 +3677,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-38-04"></a>
 
-- [ ] **38.04 — Report progress and scope changes since a baseline**
+- [x] **38.04 — Report progress and scope changes since a baseline**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["scope-history"]} -->
 

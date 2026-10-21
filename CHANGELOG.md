@@ -1,5 +1,18 @@
 # Changelog
 
+## Task 38.04 — Scope history reports
+
+* `queuetie baseline report` and `Snapshot.scope_report` report, per label,
+  sequence, milestone, release and project, what changed between a baseline,
+  position or time and a later one: additions and removals with causes,
+  withdrawals, recommitments, completions with repeated cycles, reopenings, and
+  committed and done scope at each end. Tasks and gates are counted
+  separately; several scopes add a deduplicated combined total and an overlap
+  notice. `--series` adds end-of-day committed and done counts per UTC day from
+  the observation start. Everything is replayed from recorded events; times
+  before the observation are refused. See
+  [report command](docs/SCOPE-HISTORY.md#report-command).
+
 ## Task 38.03 — Review baselines
 
 * `queuetie baseline record|list|show|retire` and the Python operations

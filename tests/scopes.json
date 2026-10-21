@@ -31,6 +31,7 @@
     "test_reorganization_summary": "routine",
     "test_baselines": "routine",
     "test_scope_history": "routine",
+    "test_scope_reports": "routine",
     "test_scope_history_contract": "routine",
     "test_start_barriers": "routine",
     "test_start_barriers_cli": "integration",

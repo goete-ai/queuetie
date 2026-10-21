@@ -279,6 +279,7 @@ ACTIONS = {
     'list': 'list active baselines (with --all, retired ones too)',
     'show': 'compare a baseline with current scope membership',
     'retire': 'mark a baseline retired; history and its position are unchanged',
+    'report': 'report scope changes and progress since a baseline or between history positions',
 }
 
 
@@ -288,7 +289,7 @@ def add_arguments(parser, *, json_mode, common, once):
         sub = actions.add_parser(name, help=description, description=description, allow_abbrev=False)
         sub.json_mode, sub.command = json_mode, 'baseline'
         common(sub, suppress=True)
-        if name != 'list':
+        if name not in ('list', 'report'):
             sub.add_argument('name', metavar='NAME', help='baseline name')
         if name == 'list':
             sub.add_argument('--all', action='store_true', help='include retired baselines')
@@ -296,6 +297,8 @@ def add_arguments(parser, *, json_mode, common, once):
             sub.add_argument('--scope', action=once, metavar='KIND:NAME',
                              help='list identities added and removed in one scope (label:, sequence:, milestone:, '
                                   'release: or project)')
+        if name == 'report':
+            _report_arguments(sub, once)
         if name in ('record', 'retire'):
             sub.add_argument('--note' if name == 'record' else '--reason', action=once,
                              help='short note for the baseline' if name == 'record' else 'reason for retiring it')
@@ -313,6 +316,16 @@ def run_cli(root, args):
         text = {'note': args.note} if action == 'record' else {'reason': args.reason}
         _, result = function(root, args.name, request_id=args.request_id,
                              expected_revision=args.expected_revision, dry_run=args.dry_run, **text)
+    elif action == 'report':
+        from .scope_reports import scope_report
+        from .tracker import Tracker
+        result = scope_report(Tracker(root), since=args.since, from_position=args.from_position,
+                              since_time=args.since_time, until=args.until, until_position=args.until_position,
+                              until_time=args.until_time, history_id=args.history_id, labels=args.scope_label,
+                              sequences=args.scope_sequence, milestones=args.scope_milestone,
+                              releases=args.scope_release,
+                              project=args.project, identities=args.identities, member_limit=args.member_limit,
+                              series=args.series)
     else:
         from .tracker import Tracker
         tracker = Tracker(root)
@@ -332,6 +345,9 @@ def human_lines(action, result):
         text = (f'{row["name"]}: position {row["position"]} ({row["events_since"]} events since), '
                 f'{row["status"]}, recorded {row["recorded_at"] or "(preview)"}')
         return text + (f' — {diagnostic_text(row["note"])}' if row['note'] else '')
+    if action == 'report':
+        from .scope_reports import human_lines as report_lines
+        return report_lines(result)
     if action in ('record', 'retire'):
         verb = {'record': 'Recorded', 'retire': 'Retired'}[action]
         prefix = 'Preview (nothing written): ' if result['dry_run'] else (
@@ -365,3 +381,25 @@ def human_lines(action, result):
 
 def _commitment(value):
     return ' '.join(f'{k}:{v}' for k, v in sorted(value.items()))
+
+
+def _report_arguments(sub, once):
+    start = sub.add_mutually_exclusive_group()
+    start.add_argument('--since', action=once, metavar='BASELINE', help='start at a baseline (default: observation start)')
+    start.add_argument('--from-position', action=once, type=int, metavar='N', help='start at a history position')
+    start.add_argument('--since-time', action=once, metavar='TIME',
+                       help='start at the last position recorded at or before this UTC time or date')
+    end = sub.add_mutually_exclusive_group()
+    end.add_argument('--until', action=once, metavar='BASELINE', help='end at a baseline (default: latest position)')
+    end.add_argument('--until-position', action=once, type=int, metavar='N', help='end at a history position')
+    end.add_argument('--until-time', action=once, metavar='TIME', help='end at the last position at or before this time')
+    sub.add_argument('--history-id', action=once, metavar='ID', help='refuse positions from a different history')
+    for flag, help_ in (('label', 'label'), ('sequence', 'sequence'), ('milestone', 'milestone'),
+                        ('release', 'release (task scope derived from its commitments)')):
+        sub.add_argument('--' + flag, dest='scope_' + flag, action='append', default=[], metavar='NAME',
+                         help=f'report this {help_}; repeatable')
+    sub.add_argument('--project', action='store_true', help='report all live task identities')
+    sub.add_argument('--identities', action='store_true', help='list identities (with causes for added/removed)')
+    sub.add_argument('--member-limit', type=int, default=50, metavar='N', help='identities per measure (default 50)')
+    sub.add_argument('--series', action='store_true',
+                     help='add end-of-day committed and done counts per UTC day from the observation start')

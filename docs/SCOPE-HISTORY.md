@@ -3,10 +3,9 @@
 This is the design contract for recording how delivery scope changes over time,
 implemented by [38.02](../TASKS.md#todo-38-02) (membership history),
 [38.03](../TASKS.md#todo-38-03) (baselines) and [38.04](../TASKS.md#todo-38-04)
-(reports), and qualified by [38.05](../TASKS.md#todo-38-05). Recording (38.02)
-and baselines (38.03) are implemented; their storage is specified in
-[FORMAT.md](FORMAT.md#scope-history-and-state-schema-11). Reports are still
-planned. It carries forward the retained intent of
+(reports), and qualified by [38.05](../TASKS.md#todo-38-05). Recording (38.02),
+baselines (38.03) and reports (38.04) are implemented; their storage is
+specified in [FORMAT.md](FORMAT.md#scope-history-and-state-schema-11). It carries forward the retained intent of
 the rejected idea 32.01: queuetie records the data and reports, while clients such
 as queuetie-tui and queuetie-web draw the charts.
 
@@ -188,6 +187,47 @@ position, and now by default). For each scope:
   are absent, not zero.
 - **Bounded output**: reports list identities only on request, with the 39.01
   conventions (counts by default, then pages), and stable JSON for clients.
+
+### Report command
+
+```sh
+queuetie baseline report --since sprint-12 --label ui --milestone m --release v1 [--identities] [--json]
+queuetie baseline report --from-position 0 --until-position 40 --project
+queuetie baseline report --since-time 2026-03-01 --project --series --json
+```
+
+- The interval starts at `--since BASELINE`, `--from-position N` or
+  `--since-time TIME` (the last position recorded at or before it; default: the
+  observation start) and ends at `--until`, `--until-position` or
+  `--until-time` (default: the latest position). `--history-id` refuses
+  positions from another history (`history_mismatch`). A time before the
+  observation start is refused (`before_observation`): that history is unknown.
+- Scopes: repeatable `--label`, `--sequence`, `--milestone`, `--release` and
+  `--project`; without any, every scope that has members at either end.
+- Each scope row has `since` and `until` ends (`members`, `committed` (planned
+  members) and `done` (completed committed members)) and the interval measures
+  `added`, `removed`, `withdrawn`, `recommitted`, `completed` (with `cycles`) and
+  `reopened`. Every count is `{tasks, gates}`. From the observation start, a row
+  adds `completed_before_observation`. `--identities` lists identities, bounded
+  by `--member-limit` (default 50) with `more`, and causes for added and
+  removed identities.
+- With more than one scope, `combined` deduplicates identities and `notice`
+  warns that rows must not be summed.
+- `--series` adds end-of-day `committed` and `done` per UTC day from
+  `history_begins` (the observation day) to the interval's end, for the named
+  scopes (or the project). Earlier days are absent, not zero.
+- `unrecorded_changes` counts current differences not yet in the history;
+  reports never include them. Without history, the report says so.
+- Python: `Snapshot.scope_report(since=None, from_position=None, since_time=None,
+  until=None, until_position=None, until_time=None, history_id=None,
+  labels=None, sequences=None, milestones=None, releases=None, project=False,
+  identities=False, member_limit=50, series=False)`; the JSON `data` is the same.
+
+Completion at a position is replayed from the observation snapshot, completion
+cycles, reopen events (including reopenings by disposition changes and moves)
+and restores (which return the archived completion state). Disposition is
+replayed from planning decisions. A checkbox or disposition changed by hand is
+not a recorded event and is not reported.
 
 ## Boundaries
 

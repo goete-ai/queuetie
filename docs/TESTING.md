@@ -1659,6 +1659,15 @@ exact retries and project-wide request-ID conflicts; preview revisions and
 unrecorded changes before pinning; starting history; and corruption.
 `test_commands` and `test_contract` own the `baseline` vocabulary entry.
 
+`test_scope_reports` (routine) covers scope reports (38.04) over a recorded
+five-day fixture history and the Plymux fixture adopted mid-history: report
+ends equal the actual project state captured at a baseline and now for
+project, labels, milestone and release; overlapping scopes with a deduplicated
+combined total; reopened work and repeated cycles; withdrawal and
+recommitment; removal and restore; position and time intervals; the daily
+series from the observation day; refusal before observation; read-only API and
+CLI agreement; unrecorded changes; and bounded identities.
+
 ## DeepSeek examples and installation qualification (21.03)
 
 The [DeepSeek guide](PROVIDER-DEEPSEEK.md#documented-examples) documents 35 exact

@@ -5962,3 +5962,46 @@ Checks:
 - Not run: integration scope. The shared paths (history refactor, request-ID reservation, validation, CLI and API wiring) are covered by the routine scope.
 <!-- /task-completion: 38.03 cycle=e7b33ee0634c41f6974bdc62f466e45a 08d5e284974a69e1196d1a5d3a05b1d603ffde9868c04b38eb8e4f6d3c2ee85a -->
 
+<a id="todo-38-04"></a>
+## 38.04 — Report progress and scope changes since a baseline
+
+### Completion recorded 2026-10-21T01:07:49+00:00
+
+Canonical task: [38.04](TASKS.md#todo-38-04). Recorded at HEAD `e9f49061ae969eab49a80c94817768781c09d83b`.
+
+<!-- task-completion: 38.04 cycle=6be1ef1a042d4b87ad9fdf7dfad980d4 cafafb501cb7b72326637fca75700f5f31011c1006860d243f512f5a435318e0 -->
+Reported progress and scope changes since a baseline or between history positions.
+
+Changes:
+- src/queuetie/scope_reports.py: `scope_report` replays the recorded history (no reconstruction):
+  - membership from scope events (release task scope derived from commitments and milestone members at each position);
+  - completion from the observation snapshot, placed completion cycles and lifecycle reopenings (restore returns the archived completion state);
+  - disposition from placed planning decisions.
+- Interval: from --since BASELINE, --from-position or --since-time (default observation start) to --until, --until-position or --until-time (default latest).
+  - --history-id mismatch is refused (history_mismatch); a time before observation is refused (before_observation).
+- Per scope (labels, sequences, milestones, releases, project; default every scope with members):
+  - since/until ends: members, committed, done;
+  - measures: added, removed (with causes), withdrawn, recommitted, completed (with cycles), reopened;
+  - completed_before_observation when starting at observation;
+  - every count is {tasks, gates}.
+- Several scopes add a deduplicated `combined` total and an overlap notice.
+- --series adds end-of-day committed and done per UTC day from history_begins; earlier days are absent.
+- unrecorded_changes is counted, never folded in. Without history the report says so.
+- Counts by default; --identities with --member-limit (default 50) and `more`.
+- Access: CLI `queuetie baseline report` (no new verb), `Snapshot.scope_report`, `Tracker.scope_report`; stable JSON identical across all three.
+- Docs: SCOPE-HISTORY.md "Report command" and status (38.02-38.04 implemented); USAGE.md; CLI-CONTRACT.md; PYTHON-API.md; TESTING.md; CHANGELOG; tests/scopes.json.
+
+Checks:
+- tests/test_scope_reports.py (routine, 8 tests): OK. Covers:
+  - a five-day recorded fixture history; report ends equal independently computed actual state (members, committed, done; tasks and gates) at the baseline and now, for project, labels ui and core, milestone m and release v1;
+  - overlapping scopes with deduplicated combined totals; reopened work and repeated cycles (2 vs 3 cycles); gates counted apart; withdrawal and recommitment;
+  - removal and restore of a completed task; release task commitment added to the derived scope;
+  - position and time intervals; daily series 2026-03-01..05 with a repeated quiet day; refusal before observation;
+  - Plymux fixture adopted mid-history (all earlier completions reported only as completed before observation);
+  - API, CLI and Python agreement with no writes; unknown baseline and history mismatch errors; unrecorded hand edit counted, not reported; bounded identities.
+- Focused regressions: test_baselines, test_commands, test_contract, test_unplanned_commitment_inputs, test_test_scopes and test_docs (with test_scope_reports, 90 tests): OK.
+- test_python_api_contract and test_shell_completion (86 tests): OK.
+- ./queuetie check --generated --strict-evidence: no warnings.
+- Not run: the full routine and integration scopes. Reports are read-only; the shared changes are new CLI parser entries and API and Tracker methods, covered by the contract, vocabulary, API and completion tests.
+<!-- /task-completion: 38.04 cycle=6be1ef1a042d4b87ad9fdf7dfad980d4 cafafb501cb7b72326637fca75700f5f31011c1006860d243f512f5a435318e0 -->
+
