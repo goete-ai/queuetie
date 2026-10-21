@@ -9,17 +9,18 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 0.
+**Remaining required tasks:** 2.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 206 planned; 0 unplanned; 3 rejected.
-**Planned pending tasks:** 0.
+**Planning dispositions (live):** 208 planned; 0 unplanned; 3 rejected.
+**Planned pending tasks:** 2.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-No selectable recommendation: no-planned-work.
+1. [43.01](TASKS.md#todo-43-01) — Compress retained milestone reorganization evidence in task state (ready now).
+2. [43.02](TASKS.md#todo-43-02) — Retain only changed entries in milestone reorganization records (after earlier forecast work).
 
 ## Deferrals
 
@@ -246,6 +247,11 @@ Parentage is organization only, not dependency or execution order. Completed par
 ## All remaining planned unsequenced tasks by group
 
 The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.
+
+### Group 43
+
+- [43.01](TASKS.md#todo-43-01) — Compress retained milestone reorganization evidence in task state
+- [43.02](TASKS.md#todo-43-02) — Retain only changed entries in milestone reorganization records
 
 
 ## Unplanned review

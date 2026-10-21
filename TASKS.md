@@ -3931,3 +3931,73 @@ Per-release files have names derived from catalogue content, so they would sit o
 
 **Dependencies and boundaries:** Builds on 40.02. Changes no stored task, state or journal format.
 
+## 43 — Tasks
+
+<a id="todo-43-01"></a>
+
+- [ ] **43.01 — Compress retained milestone reorganization evidence in task state**
+
+<!-- task: {"requires": [], "after": [], "priority": 40, "unit": null, "labels": ["bug", "milestones", "plymux-adoption", "state-storage"], "aliases": ["reorg-state-size"]} -->
+
+**Outcome:** Task state stays compact after milestone reorganizations, including records already written. A Plymux-scale test bounds how much each reorganization adds to stored state.
+
+**Observed failure (2026-10-20, Plymux on codex-jail2-cnt):** after updating to queuetie 73745ef, 12 approved release-reflow reorganizations (`sequence_transfer`, 05:41–05:58 UTC) grew Plymux's `task-state.json` from 34,674 lines (1.4 MB) to 1,842,242 lines (53 MB). The breakdown:
+- `sequence_transfers`: 1,772,104 lines. Ten records of 114k–232k lines each; two records of about 1k.
+- Per large record, from `composition.delivery`:
+  - `acceptance_closure`: 82k–144k lines. It holds the before and after closure of every affected gate (124), but only 2–51 gates differ in any one transfer, and the same closures repeat across transfers.
+  - `cycle_context`: 3–7k lines.
+  - `postconditions`: 5–11k lines.
+- `scope_history`: 34,213 lines. Expected and not part of this problem.
+
+Cause: `state_storage` compresses repeated lists losslessly, but its explicit allowlist (`_slots`) covers only planning-event evidence, never the reorganization composition lists (`milestone_reorganization.py:252-265`, added in 484635e). Pretty-printed JSON then puts every task ID on its own line. Ruled out: scope history adoption (about 3.5k lines on Plymux's committed state), and repeated history events (three `sync`s add none).
+
+**Implementation scope:**
+1. Extend the `_slots` allowlist to the member and task lists in retained sequence-transfer compositions, pending ones included: `delivery.acceptance_closure` (before, after, gates_before, gates_after), `ownership`, `sequence_order`, and the `milestones` declarations. Use the existing table and delta encoding; the semantic records stay expanded.
+2. Make sure a native `sync` compacts existing expanded records losslessly, as it does for planning evidence.
+3. Add a deterministic Plymux-scale fixture: about 1,300 tasks and 124 gates with layered closures, and a run of reorganizations shaped like the reflow. A test asserts:
+   - a stored-bytes budget per reorganization, and for a re-encoded copy of an existing expanded state;
+   - lossless round-tripping (decode(encode(state)) == state).
+   The test reports the measured sizes.
+
+**Acceptance criteria:**
+- Decoding is lossless for every new slot, and malformed or unexpected shapes stay ordinary JSON.
+- The fixture's stored growth per reflow is within the budget: at least 10x below the expanded size.
+- `sync` on an expanded state like Plymux's shrinks it without changing the expanded state.
+- Readers of older states are unaffected.
+
+**Verification and completion evidence:** Codec unit tests for each slot (including corrupted references), the scale test (routine scope if fast enough, otherwise integration), the affected milestone-reorganization and recovery tests, and the measured before and after sizes for the fixture. Optionally, with permission, the measured result on a copy of Plymux's state.
+
+**Dependencies and boundaries:** A storage encoding only. Record meaning, the API and the CLI output are unchanged. 43.02 shrinks the records themselves.
+
+<a id="todo-43-02"></a>
+
+- [ ] **43.02 — Retain only changed entries in milestone reorganization records**
+
+<!-- task: {"requires": [], "after": ["43.01"], "priority": 45, "unit": null, "labels": ["milestones", "plymux-adoption", "state-storage"], "aliases": ["reorg-changed-only"]} -->
+
+**Outcome:** Milestone reorganization records keep only what changed, so retained evidence and inspection output scale with the size of the change rather than the size of the project.
+
+**Found during the 43.01 investigation (2026-10-20):**
+- `composition.delivery.acceptance_closure` stores before and after closures for every affected gate, even unchanged ones: 124 gates per Plymux reflow, of which only 2–51 changed.
+- `cycle_context`, `postconditions`, `sequence_order` and `holds` store entries for about 1,000 tasks or every sequence and hold, whether or not they changed.
+
+43.01 shrinks the stored text, but the in-memory records, `inspect` output and receipts stay large.
+
+**Implementation scope:**
+1. Define delivery record version 2:
+   - `acceptance_closure`, `sequence_order` and `holds` keep only entries whose before and after differ, plus the count of unchanged entries;
+   - `cycle_context` and `postconditions` are restricted to the tasks the operation can affect.
+   Decide which unchanged facts recovery and validation actually need, and recompute rather than store them where possible.
+2. Write version 2 for new reorganizations. Keep reading and validating version 1 records exactly as written; nothing already retained is rewritten.
+3. Update recovery, validation, inspection and the preview summary (41.01) to version 2, and document the record in FORMAT.md and MILESTONE-REORGANIZATION.md.
+4. Tighten the 43.01 scale-test budget to the new size.
+
+**Acceptance criteria:**
+- A version 2 record carries enough to validate and recover every reorganization the existing tests cover, including interruption at each receipt boundary.
+- Version 1 records still validate and inspect unchanged.
+- Fixture growth per reflow scales with the number of changed gates and tasks, as asserted by the scale test.
+
+**Verification and completion evidence:** The milestone-reorganization, recovery and inspection test modules, version 1 compatibility fixtures, and the scale test with its tightened budget.
+
+**Dependencies and boundaries:** After 43.01. Changes the retained record format (versioned), not the reorganization request or what a preview permits.
+
