@@ -1,5 +1,18 @@
 # Changelog
 
+## Task 38.03 — Review baselines
+
+* `queuetie baseline record|list|show|retire` and the Python operations
+  `record_baseline` and `retire_baseline`, with `Snapshot.baseline_status`,
+  manage named, shared review baselines (state schema 12). A baseline pins the
+  current scope-history position after recording any unrecorded change; `show`
+  reconstructs membership at that position and compares it with the current
+  catalogue, per scope or for one scope's identities. Retiring marks a
+  baseline retired and never alters history; names are permanent.
+* Writes use the native conventions: `--dry-run` revisions, `stale_revision`
+  refusals, and project-wide request IDs with exact replay. See
+  [baseline commands](docs/SCOPE-HISTORY.md#baseline-commands).
+
 ## Task 38.02 — Scope membership history
 
 * Native writes now record scope membership history (state schema 11; see

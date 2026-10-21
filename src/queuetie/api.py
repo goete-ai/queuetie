@@ -228,6 +228,7 @@ class Snapshot:
     def release_status(self, ident=None, **filters): return self._query('release_status', ident, **filters)
     def delivery_status(self, **filters): return self._query('delivery_status', **filters)
     def roadmap_status(self, **filters): return self._query('roadmap_status', **filters)
+    def baseline_status(self, name=None, **options): return self._query('baseline_status', name, **options)
 
     def prerequisite(self, reference):
         try:
@@ -266,6 +267,7 @@ _COMMANDS = {
     'disposition_tasks': ('commitments', 'disposition_tasks'), 'remove_tasks': ('removal', 'remove_tasks'),
     'reopen_task': ('lifecycle', 'reopen_task'), 'restore_task': ('lifecycle', 'restore_task'),
     'note_task': ('notes', 'note_task'),
+    'record_baseline': ('baselines', 'record_baseline'), 'retire_baseline': ('baselines', 'retire_baseline'),
     **{name: ('operations', 'change_state') for name in ('select', 'defer', 'undefer', 'sync')},
 }
 

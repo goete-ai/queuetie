@@ -3658,7 +3658,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-38-03"></a>
 
-- [ ] **38.03 — Record and manage explicit review baselines**
+- [x] **38.03 — Record and manage explicit review baselines**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["scope-history"]} -->
 

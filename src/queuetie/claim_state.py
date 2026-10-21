@@ -266,6 +266,9 @@ def reserve_other_request(state, key):
     if key is not None:
         require(not any(e['request_id'] == key for e in state.get('claim_events', [])),
                 'request ID belongs to a claim command', code='conflict', details={'reason':'request_id_conflict'})
+        from .baselines import request_ids
+        require(key not in request_ids(state), 'request ID belongs to a review baseline', code='conflict',
+                details={'reason':'request_id_conflict'})
 
 
 def validate_endings(state):

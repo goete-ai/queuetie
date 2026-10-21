@@ -141,9 +141,9 @@ class Tracker:
 
     def validate_state(self):
         value = self.state
-        require(isinstance(value, dict), 'invalid task state fields (expected schema 2 through 11)')
+        require(isinstance(value, dict), 'invalid task state fields (expected schema 2 through 12)')
         schema = value.get('schema')
-        require(type(schema) is int and schema in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11), 'unsupported task state schema')
+        require(type(schema) is int and schema in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12), 'unsupported task state schema')
         fields = {'schema', 'current', 'deferrals', 'selections'}
         if schema >= 3:
             fields |= {'removed', 'pending_removal'}
@@ -163,7 +163,9 @@ class Tracker:
             fields |= {'claims', 'claim_events', 'pending_claim'}
         if schema >= 11:
             fields |= {'scope_history'}
-        require(set(value) == fields, 'invalid task state fields (expected schema 2 through 11)')
+        if schema >= 12:
+            fields |= {'baselines'}
+        require(set(value) == fields, 'invalid task state fields (expected schema 2 through 12)')
         removed = value.get('removed', {})
         require(isinstance(removed, dict), 'removed must be an object')
         self._archived_tasks = {}
@@ -220,6 +222,9 @@ class Tracker:
         if schema >= 11:
             from .scope_history import validate_state as validate_scope_history
             validate_scope_history(value)
+        if schema >= 12:
+            from .baselines import validate_state as validate_baselines
+            validate_baselines(value)
 
     def validate_archive(self, ident, entry):
         require(isinstance(ident, str) and re.fullmatch(ID, ident), 'invalid retired task ID')
@@ -464,6 +469,11 @@ class Tracker:
         """Release, milestone, member and gate roadmap over the existing reports (40.02)."""
         from .roadmap import roadmap_status
         return roadmap_status(self, **filters)
+
+    def baseline_status(self, name=None, **options):
+        """List review baselines, or compare one with current membership (38.03)."""
+        from .baselines import baseline_status
+        return baseline_status(self, name, **options)
 
     def _task_context(self, ident):
         require(ident in self.tasks, f'unknown task {ident}', code='unknown_identity')

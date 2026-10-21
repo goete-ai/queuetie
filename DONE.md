@@ -5925,3 +5925,40 @@ Checks:
 - ./queuetie check --generated --strict-evidence: no warnings.
 <!-- /task-completion: 38.02 cycle=d2c53c26417742b7a189c579e85a5bca da9dd993ca541ef79c276b71b45ce298820ff60bf4b5f5604af0081dbdb68119 -->
 
+<a id="todo-38-03"></a>
+## 38.03 — Record and manage explicit review baselines
+
+### Completion recorded 2026-10-21T00:59:12+00:00
+
+Canonical task: [38.03](TASKS.md#todo-38-03). Recorded at HEAD `515a0ac52523770f20240bb2e7f3fd1e330dc2eb`.
+
+<!-- task-completion: 38.03 cycle=e7b33ee0634c41f6974bdc62f466e45a 08d5e284974a69e1196d1a5d3a05b1d603ffde9868c04b38eb8e4f6d3c2ee85a -->
+Recorded and managed named review baselines over scope history (state schema 12).
+
+Changes:
+- src/queuetie/baselines.py: `queuetie baseline record|list|show|retire`, Python `record_baseline`/`retire_baseline` (Project.command) and `Snapshot.baseline_status`/`Tracker.baseline_status`.
+  - record pins the current scope-history position (never wall-clock time alone). It first records unrecorded changes (unattributed), starts history for a project without it, and refuses a legacy state that cannot carry history (history_unavailable) without writing.
+  - show reconstructs membership at the baseline position and compares it with current membership: per-scope at_baseline/now/added/removed counts, or the identities for one `--scope`, with unrecorded_changes and an overlap notice.
+  - retire marks the baseline retired (time, commit, optional reason). History, position and comparison are unchanged. Names are permanent.
+  - Native conventions: --dry-run revision, --expected-revision with stale_revision, and project-wide --request-id with exact replay (already_applied) and stale_retry for other inputs. Notes, planning, transfers, bulk and claims refuse baseline-owned keys and vice versa.
+  - Strict schema-12 validation: fields, unique names, history_id, positions, timestamps, operation IDs, project-wide request IDs.
+- src/queuetie/scope_history.py: the start/catch-up step became reusable `advance()` (start=True for explicit history writes). Publication behavior is unchanged.
+- tracker.py (schema 12), cli.py (`baseline` verb, nested actions), api.py, claim_state/claim_operations (request-ID reservation).
+- Docs: SCOPE-HISTORY.md "Baseline commands" and status; FORMAT.md schema 12; USAGE.md (27 public verbs); CLI-CONTRACT.md; PYTHON-API.md; TESTING.md; CHANGELOG; tests/scopes.json.
+- Vocabulary pins updated: test_commands, test_contract, test_batch_edits (27 commands).
+
+Checks:
+- tests/test_baselines.py (routine, 11 tests): OK. Covers:
+  - acceptance: a baseline recorded before label, milestone, release-commitment, removal and restore changes compares correctly afterwards;
+  - retiring leaves history and comparisons unchanged; permanent names; unknown and already-retired refusals;
+  - exact retries and request-ID conflicts in both directions; preview revision and stale_revision (native and API);
+  - interruption before and after the state write, recovered by keyed retry, then sync and check;
+  - catch-up of hand edits before pinning; API and CLI (JSON and human) for every command;
+  - starting history; legacy refusal without writes; 7 corruption cases.
+- Routine scope (scripts/test.py --scope routine): 2691 tests, 1 failure: test_readme_public_vocabulary_and_count_match_the_actual_parser (USAGE.md still said 26 verbs).
+  - Fixed to 27 (25 tracker verbs); test_unplanned_commitment_inputs and test_docs rerun: OK.
+- test_docs: OK. test_commands, test_contract, test_test_scopes, test_scope_history, test_scope_history_contract, test_batch_edits: OK.
+- ./queuetie check --generated --strict-evidence: no warnings.
+- Not run: integration scope. The shared paths (history refactor, request-ID reservation, validation, CLI and API wiring) are covered by the routine scope.
+<!-- /task-completion: 38.03 cycle=e7b33ee0634c41f6974bdc62f466e45a 08d5e284974a69e1196d1a5d3a05b1d603ffde9868c04b38eb8e4f6d3c2ee85a -->
+

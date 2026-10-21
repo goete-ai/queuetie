@@ -148,7 +148,7 @@ def _upgrade(state, journal):
         needed = state['schema'] < 5 and state.get('removed')
         state = upgrade(SimpleNamespace(state=state), journal() if needed else None)
     upgraded = deepcopy(state)
-    upgraded['schema'] = 11
+    upgraded['schema'] = max(11, upgraded['schema'])
     return upgraded
 
 
@@ -170,13 +170,42 @@ def record_publication(tracker, files, outputs, operation=None):
         return outputs
     old_text = files[config.tasks].decode('utf-8')
     new_text = next((text for path, text in reversed(outputs) if path == config.tasks), old_text)
+    if state.get('scope_history') is None and new_text == old_text:
+        return outputs
+    state, changed = advance(tracker, files, state, operation=operation, outputs=outputs)
+    if not changed:
+        return outputs
+    tracker.state = state
+    text = dumps_state(state)
+    outputs = list(outputs)
+    if indexes:
+        outputs[indexes[-1]] = (config.state, text)
+    else:
+        outputs.append((config.state, text))
+    # Publish the catalogue before the state that records it, so an interruption
+    # leaves the change to be recorded (as unattributed) rather than recorded early.
+    catalogue = max((i for i, (path, _) in enumerate(outputs) if path == config.tasks), default=-1)
+    final = max(i for i, (path, _) in enumerate(outputs) if path == config.state)
+    if final < catalogue:
+        outputs.insert(catalogue, outputs.pop(final))
+    return outputs
+
+
+def advance(tracker, files, state, *, operation=None, outputs=(), start=False):
+    """Return (state, changed) with the history brought up to `tracker`'s generation.
+
+    The old generation is the published one in `files`. With `start`, a project
+    without history starts its observation even if no membership changes (an
+    explicit history write such as recording a baseline); a legacy state that
+    cannot carry schema 11 is then refused rather than left as it is.
+    """
+    from .state_storage import decode_state
+    config = tracker.config
     history = state.get('scope_history')
-    if history is None and new_text == old_text:
-        return outputs
     after = tracker_membership(tracker)
-    old_tasks, before = text_membership(config, old_text)
-    if history is None and before == after:
-        return outputs
+    old_tasks, before = text_membership(config, files[config.tasks].decode('utf-8'))
+    if history is None and before == after and not start:
+        return state, False
     old_state = decode_state(files[config.state], str(config.state))
 
     def journal():
@@ -216,8 +245,9 @@ def record_publication(tracker, files, outputs, operation=None):
     drift = UNATTRIBUTED if not _pending(old_state) else cause
     events = [(change, scope, member, drift) for change, scope, member in differences(recorded, before)]
     events += [(change, scope, member, cause) for change, scope, member in differences(before, after)]
-    if not events and not records:
-        return outputs
+    started = 'scope_history' not in state
+    if not events and not records and not started:
+        return state, False
     rows = history['events']
     for change, scope, member, reason in events:
         rows.append(dict(position=len(rows) + 1, **when, scope=dict(kind=scope[0], name=scope[1]), change=change,
@@ -227,21 +257,11 @@ def record_publication(tracker, files, outputs, operation=None):
         rows.append(dict(position=len(rows) + 1, **when, change='record', record=record, cause=dict(cause)))
     state['scope_history'] = history
     if adopting and not _adoptable(tracker, state):
-        return outputs
-    tracker.state = state
-    text = dumps_state(state)
-    outputs = list(outputs)
-    if indexes:
-        outputs[indexes[-1]] = (config.state, text)
-    else:
-        outputs.append((config.state, text))
-    # Publish the catalogue before the state that records it, so an interruption
-    # leaves the change to be recorded (as unattributed) rather than recorded early.
-    catalogue = max((i for i, (path, _) in enumerate(outputs) if path == config.tasks), default=-1)
-    final = max(i for i, (path, _) in enumerate(outputs) if path == config.state)
-    if final < catalogue:
-        outputs.insert(catalogue, outputs.pop(final))
-    return outputs
+        require(not start, 'scope history cannot start: legacy records need reconciliation first '
+                '(for example, off-plan metadata without a planning decision)', code='conflict',
+                details={'reason': 'history_unavailable'})
+        return state, False
+    return state, True
 
 
 def _adoptable(tracker, state):

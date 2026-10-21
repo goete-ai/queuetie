@@ -4,9 +4,9 @@ This is the design contract for recording how delivery scope changes over time,
 implemented by [38.02](../TASKS.md#todo-38-02) (membership history),
 [38.03](../TASKS.md#todo-38-03) (baselines) and [38.04](../TASKS.md#todo-38-04)
 (reports), and qualified by [38.05](../TASKS.md#todo-38-05). Recording (38.02)
-is implemented; its storage is specified in
-[FORMAT.md](FORMAT.md#scope-history-and-state-schema-11). Baselines and reports
-are still planned. It carries forward the retained intent of
+and baselines (38.03) are implemented; their storage is specified in
+[FORMAT.md](FORMAT.md#scope-history-and-state-schema-11). Reports are still
+planned. It carries forward the retained intent of
 the rejected idea 32.01: queuetie records the data and reports, while clients such
 as queuetie-tui and queuetie-web draw the charts.
 
@@ -127,6 +127,41 @@ from a different history, such as another clone's, is refused because its
 A baseline captures only its position; everything it means is reconstructed
 from the history at that position. Nothing is copied, so a baseline cannot drift
 from the history it refers to.
+
+### Baseline commands
+
+```sh
+queuetie baseline record sprint-12 --note "Sprint 12 review" --dry-run --json
+queuetie baseline record sprint-12 --note "Sprint 12 review" --expected-revision SHA256 --request-id review:12
+queuetie baseline list [--all]
+queuetie baseline show sprint-12 [--scope label:ui]
+queuetie baseline retire sprint-12 --reason "Superseded by sprint 13"
+```
+
+- `record` pins the current history position. It first records any membership
+  change not yet in the history (as `unattributed`), so the position follows
+  everything that happened before it. A project without history starts its
+  observation here; a legacy state that cannot carry the history yet is refused
+  with reason `history_unavailable`.
+- `show` reconstructs membership at the baseline's position and compares it
+  with the current catalogue: per changed scope, `at_baseline`, `now`, `added`
+  and `removed` counts; with `--scope` (`label:NAME`, `sequence:NAME`,
+  `milestone:NAME`, `release:NAME` or `project`), the identities added and
+  removed. A release's members are its commitments. `unrecorded_changes` counts
+  current differences that the next write will record. Overlapping scopes are
+  reported separately and must not be summed.
+- `retire` marks the baseline retired with time, commit and optional reason.
+  History, the position and the comparison are unchanged; `list` omits retired
+  baselines unless `--all`. Names are permanent: a retired name is not reused.
+- Writes follow the native conventions: `--dry-run` previews return a
+  `revision`, `--expected-revision` refuses a changed project with
+  `stale_revision`, and `--request-id` is a project-wide key whose exact retry
+  replays the original result (`already_applied`) and whose reuse with other
+  inputs is refused (`stale_retry`). Each write is one state publication, so an
+  interrupted write either recorded nothing or is replayed by its retry key.
+- Python: `Project.command("record_baseline", {"name": ..., "note": ...})`,
+  `retire_baseline`, and `Snapshot.baseline_status(name=None,
+  include_retired=False, scope=None)`.
 
 ## Report semantics
 

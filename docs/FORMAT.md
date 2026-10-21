@@ -536,3 +536,14 @@ history that does not replay (positions, additions of members, removals of
 non-members, missing or doubly placed ledger records) and warns
 `unrecorded-scope-change` when current membership differs from the history. See
 [scope history](SCOPE-HISTORY.md).
+
+## Review baselines and state schema 12
+
+Recording the first review baseline upgrades state to schema 12 with
+`baselines`, a list in recording order. Each has `name` (permanent, unique),
+`position` (a scope-history position, nondecreasing across the list),
+`history_id` (the history it belongs to), `recorded_at`, `head`, `note`,
+`operation_id`, `request_id` and `retired`: null, or `{operation_id,
+recorded_at, head, reason, request_id}`. Nothing is deleted. Request IDs share
+the project-wide namespace with notes, planning decisions, sequence transfers
+and claims. See [baseline commands](SCOPE-HISTORY.md#baseline-commands).

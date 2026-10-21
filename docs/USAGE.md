@@ -61,6 +61,7 @@ normalization, no-ops, conflicting inputs and Python/bulk equivalents.
 | `renew ID --claimant NAME [--lease DURATION]` | Extend that claimant's live lease from its existing deadline. |
 | `release ID --claimant NAME` | Give up that claimant's retained lease, including an expired one. |
 | `takeover ID --claimant NAME` | Replace an expired lease; live takeover requires `--force --reason TEXT`. |
+| `baseline record\|list\|show\|retire` | Record a named review baseline at the current scope-history position, list baselines, compare one with current membership, or retire it. See [scope history](SCOPE-HISTORY.md#baseline-commands). |
 | `prerequisites REFERENCE` | Inspect a typed boundary; assign its requires/after lists, or compose a prerequisite-only JSON proposal. |
 | `init` | Create missing tracker files or adopt a catalogue without resetting it. |
 | `add [ID] --title TEXT` | Create a pending item; allocate its stable ID when omitted. |
@@ -84,7 +85,7 @@ normalization, no-ops, conflicting inputs and Python/bulk equivalents.
 | `providers ACTION` | Explicit provider discovery, inspection, checking and user-local approval/revocation. |
 | `model describe --provider ID (--spec TEXT \| --spec-file PATH)` | Locally interpret one specification without creating a tracker; `--strict` requires a valid resolution. |
 
-There are **26 public verbs and no command aliases** (24 tracker verbs, the
+There are **27 public verbs and no command aliases** (25 tracker verbs, the
 provider-administration family, and standalone `model` inspection). Claims leave
 global selection independent; `next --claimant NAME` explains skips of others'
 live leases. Names are unauthenticated. See [claims and leases](CLAIMS.md) for

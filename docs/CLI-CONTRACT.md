@@ -32,6 +32,15 @@ A closed downstream output pipe retains exit 0 behavior. A deferred fallback in
 Its JSON `fallback` and deferral information remain in the plan. `--ready` is a
 prerequisite-ready inventory, not a guarantee of selectability.
 
+## Review baselines (38.03)
+
+`baseline record NAME [--note TEXT]` and `baseline retire NAME [--reason TEXT]`
+support `--dry-run`, `--request-id` and `--expected-revision`, and share the
+native lock, recovery and project-wide request namespace. `baseline list [--all]`
+and `baseline show NAME [--scope KIND:NAME]` are read-only. Their Python
+operations are `record_baseline` and `retire_baseline`, with
+`Snapshot.baseline_status`. See [scope history](SCOPE-HISTORY.md#baseline-commands).
+
 ## Cooperative task claims (36.02)
 
 `claim`, `renew`, `release` and `takeover` require `ID --claimant NAME`.

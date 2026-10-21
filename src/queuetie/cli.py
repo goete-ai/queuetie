@@ -209,6 +209,7 @@ COMMANDS = {
     'restore': 'recover a removed task as the same archived identity',
     'done': 'record completion and a required message (unless explicitly omitted)',
     'note': 'append a progress observation without changing definitions or completion state',
+    'baseline': 'record, list, compare or retire named review baselines over scope history',
     'status': 'inspect or search tasks, sequences, history, and dependency consequences',
     'plan': 'inspect recommendations, or prerequisite-ready units with --ready',
     'next': 'strict next work in declared sequence order; never skip a blocked or deferred unit',
@@ -246,6 +247,9 @@ def build_parser(*, json_mode=False):
         if name == 'prerequisites':
             from .prerequisite_ops import add_arguments
             add_arguments(sub, once=_Once)
+        if name == 'baseline':
+            from .baselines import add_arguments
+            add_arguments(sub, json_mode=json_mode, common=_common, once=_Once)
         if name == 'disposition':
             from .commitments import add_arguments
             add_arguments(sub, once=_Once)
@@ -1075,6 +1079,9 @@ def _run(argv=None, *, parser=None):
         root = (args.root or (Path.cwd() if command == 'init' else discover_root())).resolve()
         if command == 'prerequisites':
             from .prerequisite_ops import run_cli
+            return run_cli(root, args)
+        if command == 'baseline':
+            from .baselines import run_cli
             return run_cli(root, args)
         if milestone or release or delivery:
             from .milestone_cli import run_cli as milestone_cli

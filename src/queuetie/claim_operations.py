@@ -39,9 +39,12 @@ def _request(tracker, operation, ident, claimant, lease, force, reason, request_
 def _retry(tracker, request):
     key = request['request_id']
     if key is None: return None
+    from .baselines import request_ids
     for name in ('notes', 'planning_events', 'sequence_transfers'):
         require(not any(e['request_id'] == key for e in tracker.state.get(name, [])),
                 'request ID belongs to another operation', code='conflict', details={'reason':'request_id_conflict'})
+    require(key not in request_ids(tracker.state), 'request ID belongs to another operation', code='conflict',
+            details={'reason':'request_id_conflict'})
     events = tracker.state.get('claim_events', [])
     event = next((e for e in events if e['request_id'] == key), None)
     if event is None: return None

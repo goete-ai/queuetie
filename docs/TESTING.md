@@ -1651,6 +1651,14 @@ Fixtures that simulate legacy stored records use
 schema its content needs, `as_schema` to compare with recorded older states, and
 `without_scope_history` where a test checks that an edit changes nothing else.
 
+`test_baselines` (routine) covers review baselines (38.03): each command through
+Python, the API and the CLI; comparison after later label, milestone, release
+and project changes; retirement leaving history and comparisons unchanged;
+exact retries and project-wide request-ID conflicts; preview revisions and
+`stale_revision`; interruption before and after the state write; catch-up of
+unrecorded changes before pinning; starting history; and corruption.
+`test_commands` and `test_contract` own the `baseline` vocabulary entry.
+
 ## DeepSeek examples and installation qualification (21.03)
 
 The [DeepSeek guide](PROVIDER-DEEPSEEK.md#documented-examples) documents 35 exact
