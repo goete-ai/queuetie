@@ -369,7 +369,7 @@ class Project:
             if previous is not None:
                 from .sequence_transfers import ACTIONS
                 empty = {key:[] for key in ACTIONS}
-                data = dict(result(previous, tracker=snapshot._tracker, already=True),
+                data = dict(result(previous, tracker=snapshot._tracker, already=True, request=request),
                     can_apply=True, required_actions=previous['request'].get('actions',empty),
                     missing_actions=empty, unexpected_actions=empty, effects={}, files=[], catalogue_diff='',
                     catalogue=snapshot._tracker.catalogue_text)

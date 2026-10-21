@@ -571,6 +571,18 @@ unchanged decoded state, and that a second `sync` changes nothing.
 Reorganization, recovery and publication modules exercise it through real
 writes, and the Plymux measurements are in the 43.07 evidence.
 
+## Settled bulk attachments (43.08)
+
+`test_bulk_publication` checks settled version-2 attachments, both freshly
+written and converted from a settled version-1 attachment:
+- digests and summary are recorded;
+- an exact retry is still `already_applied` and returns its operations;
+- the first write persists version 2;
+- after the edited task is removed, an exact retry is `stale_retry` and a
+  different request under the key is `request_id_conflict`;
+- nine malformed version-2 forms and a corrupt version-1 event are refused;
+- a pending version-1 receipt recovers exactly and then settles.
+
 ## Full regression and release qualification
 
 `python3 scripts/test.py` discovers every bundled unittest against local sources,
@@ -651,7 +663,9 @@ scopes and gate set as computing them per gate. It prints the measured times
 (`write-validation-scale`).
 
 `tests/test_state_load_scale.py` (integration scope, about a minute) retains
-four 500-task bulk proposals, 3.6 MB of state, on the same catalogue. For `sync`
+four 500-task bulk proposals, 3.4 MB of state, on the same catalogue. They are
+written as before 43.08, with each request retained in full; the measured `sync`
+settles them, and the state shrinks more than twentyfold. For `sync`
 and an ordinary edit it asserts that:
 - each captured state generation is decoded once: the published state and
   the proposed final state;

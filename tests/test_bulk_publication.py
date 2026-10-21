@@ -153,6 +153,59 @@ class BulkPublicationTests(unittest.TestCase):
         with self.assertRaises(ApiError) as caught:self.project.apply(raw,expected_revision='0'*64)
         self.assertEqual(caught.exception.reason,'stale_retry');self.assertEqual(files(self.root),before)
 
+    def test_settled_attachments_keep_digests_and_retry_reasons(self):
+        from queuetie import bulk_state
+        from queuetie.claim_state import hash_data
+        from queuetie.removal import remove_tasks
+        for stored in ('version 2', 'settled version 1'):
+            with self.subTest(stored=stored):
+                self.setUp()
+                raw=request(edit('01.02',title='Bulk title'),key='settle:'+stored.replace(' ','-'))
+                if stored=='version 2':
+                    self.apply(raw)
+                else:  # as queuetie wrote settled events before 43.08
+                    with mock.patch.object(bulk_state,'settle'):self.apply(raw)
+                    stored_bulk=json.loads(Tracker(self.root).config.state.read_bytes())['sequence_transfers'][0]['bulk']
+                    self.assertEqual(stored_bulk['version'],1)
+                settled=Tracker(self.root).state['sequence_transfers'][0]['bulk']
+                self.assertEqual((settled['version'],settled['request_sha256'],settled['intent']),
+                                 (2,hash_data(raw),settled['intent']))
+                self.assertEqual(settled['summary'],dict(counts={'edit':1},edited=['01.02'],sequences=[],delivery=[]))
+                self.assertNotIn('request',settled)
+                retry=self.project.apply(raw,expected_revision='0'*64)
+                self.assertTrue(retry.already_applied);self.assertEqual(retry.data['operations'],raw['operations'])
+                remove_tasks(self.root,['01.02'])
+                written=json.loads(Tracker(self.root).config.state.read_bytes())['sequence_transfers'][0]['bulk']
+                self.assertEqual(written['version'],2)  # any write persists the settled form
+                for changed,reason in ((raw,'stale_retry'),
+                                       (request(edit('01.02',title='Other title'),key=raw['request_id']),'request_id_conflict')):
+                    before=files(self.root)
+                    with self.assertRaises(ApiError) as caught:self.project.apply(changed,expected_revision='0'*64)
+                    self.assertEqual(caught.exception.reason,reason);self.assertEqual(files(self.root),before)
+
+    def test_malformed_settled_attachments_are_refused(self):
+        from queuetie import bulk_state
+        from queuetie.errors import TaskError
+        raw=request(edit('01.02',title='Bulk title'),key='settle:malformed')
+        with mock.patch.object(bulk_state,'settle'):self.apply(raw)
+        path=Tracker(self.root).config.state
+        original=decode_state(path.read_bytes(),'state')
+        settled=bulk_state.summarize(original['sequence_transfers'][0]['bulk'])
+        def corrupt(change):
+            value=deepcopy(original);bulk=deepcopy(settled);change(bulk);value['sequence_transfers'][0]['bulk']=bulk
+            return value
+        cases=[lambda b:b.pop('request_sha256'), lambda b:b.update(request_sha256='0'*63),
+               lambda b:b['summary']['counts'].update(edit=2), lambda b:b['summary'].update(edited=[3]),
+               lambda b:b['summary'].update(delivery=[0]), lambda b:b['summary']['counts'].update(create=1),
+               lambda b:b.update(request_id='other'), lambda b:b.update(version=3), lambda b:b.update(request={})]
+        for change in cases:
+            with self.subTest(change=change):
+                atomic_write(path,dumps_state(corrupt(change)))
+                with self.assertRaises(TaskError):Tracker(self.root)
+        legacy=deepcopy(original);legacy['sequence_transfers'][0]['request_id']='forged'
+        atomic_write(path,dumps_state(legacy))
+        with self.assertRaises(TaskError):Tracker(self.root)
+
     def test_stale_allocation_policy_alias_configuration_and_source_publish_nothing(self):
         changes = [lambda:self.project.command('add_task',dict(title='Competing allocation')),
             lambda:self.project.command('edit_task',dict(ident='01.01',changes={'aliases':['replacement']})),
@@ -214,7 +267,9 @@ class BulkPublicationTests(unittest.TestCase):
         self.assertEqual(pending['event']['composition']['delivery']['version'],1)
         change_state(self.root,'sync')
         event=Tracker(self.root).state['sequence_transfers'][0]
-        self.assertEqual(event,pending['event'])
+        # Recovered exactly as written, then settled: only its attachment is summarized (43.08).
+        from queuetie.bulk_state import summarize
+        self.assertEqual(event,{**pending['event'],'bulk':summarize(pending['event']['bulk'])})
         self.assertEqual(event['composition']['version'],2)
         self.check()
 
@@ -390,7 +445,11 @@ class BulkPublicationTests(unittest.TestCase):
         self.assertEqual(len(calls),1);self.assertEqual(result.data['model_validation']['policy'],'skip')
         state=Tracker(self.root).state
         self.assertNotIn('model_validation',state['sequence_transfers'][0]['bulk'])
-        self.assertEqual(state['sequence_transfers'][0]['bulk']['request']['operations'][0]['changes']['model_override'],pair)
+        # The settled attachment keeps digests; the submitted value is in the catalogue (43.08).
+        from queuetie.claim_state import hash_data
+        settled=state['sequence_transfers'][0]['bulk']
+        self.assertEqual((settled['version'],settled['request_sha256']),(2,hash_data(raw)))
+        self.assertEqual(Tracker(self.root).tasks['01.01'].metadata['model_override'],pair)
         with mock.patch.object(ModelAuthoringValidation,'__call__',side_effect=AssertionError('retry invoked provider')):
             self.assertTrue(self.project.apply(raw,expected_revision='b'*64).already_applied)
         # A fresh same-value key validates, but stores no receipt for a true no-op.

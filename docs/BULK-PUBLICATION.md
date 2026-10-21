@@ -104,6 +104,33 @@ optional validation fingerprint. It stores no resolved model descriptions or
 provider cache. Delivery composition retains its existing version-2 record and
 real native planning/lifecycle child identities. Prior formats keep their readers.
 
+### What a settled bulk proposal retains (43.08)
+
+The pending receipt keeps the full submitted request until recovery settles it.
+Once the transfer is settled, its attachment is version 2. It keeps:
+- `intent`, the normalized digest that keyed retry compares;
+- `request_sha256`, a digest of the exact submitted request;
+- `request_id` and `schema_version`;
+- a `summary`: operation counts by kind, edited targets as written, sequence
+  operations as `[name, operation]`, and delivery operation positions;
+- the captured `created_ids`, `aliases`, `root`, `include_optional`, `today`,
+  `snapshot_revision` and model-`validation` revision.
+
+The submitted field values (descriptions, titles, labels, prerequisites and other
+changes), create definitions, sequence fields and operation order are not
+retained. Their effect is in the catalogue, and the submitted text is in its
+history.
+
+Retry still behaves exactly as before. An exact retry returns the original
+allocation, and the resubmitted request's operations as `operations`. A
+different request under the key is `request_id_conflict`. An exact retry that
+no longer resolves, for example after an edited task was removed, is
+`stale_retry`, recognized by `request_sha256`.
+
+Version-1 attachments written by earlier versions are validated, including
+their request, and then kept in version 2 when loaded. Any later write persists
+the change.
+
 | Interrupted boundary | Observable result and recovery |
 | --- | --- |
 | Before durable intent | No authoritative change; `not-started`. Retry against a current preview. |

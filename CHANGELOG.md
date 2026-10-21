@@ -1,5 +1,17 @@
 # Changelog
 
+## Task 43.08 — Settled bulk proposals keep digests
+
+* A settled bulk proposal's attachment (version 2) keeps the retry digests (the
+  normalized `intent` and `request_sha256` of the exact request), its key, a
+  summary and the captured bindings, no longer the submitted field values.
+  Pending receipts keep the full request until settled. See
+  [what a settled bulk proposal retains](docs/BULK-PUBLICATION.md#what-a-settled-bulk-proposal-retains-4308).
+* Retries behave exactly as before, including `stale_retry` versus
+  `request_id_conflict`. Earlier version-1 attachments are validated and
+  converted when loaded.
+* Plymux's state goes from 8.9 MB to 5.7 MB.
+
 ## Task 43.07 — Defaults and unchanged entries implied
 
 * Task-state storage schema 3 no longer repeats the default per-task context of

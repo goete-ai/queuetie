@@ -74,7 +74,9 @@ def retry(tracker, request):
     try:
         matches = hash_data(normalized_retry(tracker, request, bulk)) == bulk['intent']
     except TaskError:
-        if request == bulk['request']: fail('stale_retry', request_id=key)
+        # The exact original request (by its digest once settled) is stale, not a conflict.
+        original = request == bulk['request'] if 'request' in bulk else hash_data(request) == bulk['request_sha256']
+        if original: fail('stale_retry', request_id=key)
         matches = False
     if not matches: fail('request_id_conflict', request_id=key)
     if post_revision(tracker, previous['request'], key) != previous['post_revision']:
@@ -106,14 +108,16 @@ def native_proposal(before, final, report):
                           if actions['reopen'] else None)
 
 
-def result(event, *, tracker, already=False, recovered=False):
+def result(event, *, tracker, already=False, recovered=False, request=None):
+    """`request` is the resubmitted request of a retry: a settled attachment keeps no operations."""
     bulk = event['bulk']
+    operations = bulk['request']['operations'] if 'request' in bulk else request['operations']
     from .views import render_views
     outputs = {tracker.config.todo:tracker.markdown(), **render_views(tracker, tracker._files)}
     stale = sorted(str(path.relative_to(tracker.root)) for path,text in outputs.items()
                    if tracker._files.get(path) != text.encode('utf-8'))
     data = dict(operation='bulk', result='ok', request_id=event['request_id'],
-        created_ids=deepcopy(bulk['created_ids']), operations=deepcopy(bulk['request']['operations']),
+        created_ids=deepcopy(bulk['created_ids']), operations=deepcopy(operations),
         operation_id=event['operation_id'], revision=event['revision'],
         changed=not already, already_applied=already, recovered=recovered,
         publication='authoritative' if stale else 'complete', recovery='sync' if stale else 'none',
@@ -165,9 +169,9 @@ def apply(project, request, expected_revision, *, before):
             previous = retry(tracker, request)
             require(previous is not None, 'captured bulk recovery is no longer pending; inspect the native history',
                     code='recovery_pending', details={'reason':'recovery_pending'})
-            return tracker, result(previous, tracker=tracker, already=True)
+            return tracker, result(previous, tracker=tracker, already=True, request=request)
     previous = retry(before, request)
-    if previous is not None: return before, result(previous, tracker=before, already=True)
+    if previous is not None: return before, result(previous, tracker=before, already=True, request=request)
     final, report = prepare(before, request)
     require(report['revision'] == expected_revision, 'bulk review changed; preview again', code='conflict',
             details={'reason':'stale_revision','publication':'not-started'})
@@ -198,7 +202,7 @@ def apply(project, request, expected_revision, *, before):
                 details={'reason':'recovery_pending'})
         # An identical cooperating writer can have published while we waited.
         previous = retry(tracker, request)
-        if previous is not None: return tracker, result(previous, tracker=tracker, already=True)
+        if previous is not None: return tracker, result(previous, tracker=tracker, already=True, request=request)
         generation.validate(root)
         final, reviewed = prepare(tracker, request, _validation=observation)
         require(reviewed['revision'] == expected_revision and reviewed['can_apply'],

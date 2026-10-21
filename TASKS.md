@@ -4166,7 +4166,7 @@ Common factor: the first execution of a newly written executable script under th
 
 <a id="todo-43-08"></a>
 
-- [ ] **43.08 — Retain digests instead of full settled bulk requests**
+- [x] **43.08 — Retain digests instead of full settled bulk requests**
 
 <!-- task: {"requires": [], "after": ["43.07"], "priority": 54, "unit": null, "labels": ["performance", "plymux-adoption", "state-storage"], "aliases": ["bulk-digest"]} -->
 

@@ -61,6 +61,9 @@ class Tracker:
         path = self.config.state
         require(state is not None or path.exists(), f'{path.name} is missing; initialize it with queuetie init')
         self.state = decode_state(path.read_bytes(), str(path)) if state is None else expand_state(state)
+        # Settled bulk attachments keep only their version-2 form; any write persists it.
+        from .bulk_state import settle
+        settle(self.state)
         self.validate_state()
         from .identities import alias_index
         self.aliases = alias_index([*self.tasks.values(), *self._archived_tasks.values()])

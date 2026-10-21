@@ -544,7 +544,12 @@ receipts/composition and their original meanings. No separate delivery state sto
 or new logical state schema is introduced.
 
 [Heterogeneous publication](BULK-PUBLICATION.md) uses version 3 of that same
-pending receipt and a version-1 `bulk` attachment on its native transfer event.
+pending receipt and a `bulk` attachment on its native transfer event. Version 1 keeps
+the full submitted request. A settled event keeps version 2 (43.08): digests, key,
+summary and captured bindings, but no submitted field values (see
+[what a settled bulk proposal retains](BULK-PUBLICATION.md#what-a-settled-bulk-proposal-retains-4308)).
+Version-1 attachments of settled events are validated and then kept in version 2
+when loaded, and the next write persists them.
 It retains bounded original intent, a normalized digest, allocation and captured
 alias/root/policy/day/revision bindings, plus an optional model observation
 fingerprint. Ordinary bulk changes have an empty native transfer projection;

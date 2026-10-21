@@ -37,10 +37,15 @@ class StateLoadScaleTests(ProductCase):
         change_state(self.root, 'sync')
         project = Project(self.root)
         ids = sorted(i for i in Tracker(self.root).tasks if not i.startswith('G'))
-        for index in range(EVENTS):
-            targets = ids[(index * EDITS) % 1000:(index * EDITS) % 1000 + EDITS]
-            raw = request(*(edit(i, description=f'{index}. {PROSE}{i}') for i in targets), key=f'history:{index}')
-            project.apply(raw, expected_revision=project.preview(raw).revision)
+        # Written as before 43.08, which retained each bulk request in full: a
+        # megabytes-long history that the first measured command decodes,
+        # validates and then settles (see FORMAT.md, settled bulk attachments).
+        from queuetie import bulk_state
+        with mock.patch.object(bulk_state, 'settle'):
+            for index in range(EVENTS):
+                targets = ids[(index * EDITS) % 1000:(index * EDITS) % 1000 + EDITS]
+                raw = request(*(edit(i, description=f'{index}. {PROSE}{i}') for i in targets), key=f'history:{index}')
+                project.apply(raw, expected_revision=project.preview(raw).revision)
 
     def measured(self, action):
         decodes, validations = [], []
@@ -69,14 +74,16 @@ class StateLoadScaleTests(ProductCase):
                 # Each settled event is validated by the one tracker load; derived trackers reuse it.
                 self.assertEqual(sorted(validations), sorted(events))
                 self.assertLess(seconds, BOUND)
-        print(f'state-load-scale: state={size}B events={EVENTS} ' + ' '.join(
+        settled = tracker.config.state.stat().st_size
+        self.assertLess(settled * 20, size)  # the bulk requests are no longer retained (43.08)
+        print(f'state-load-scale: state={size}B settled={settled}B events={EVENTS} ' + ' '.join(
             f'{name}={seconds:.1f}s/decodes={decodes}/validations={validations}'
             for name, (seconds, decodes, validations) in rows.items()), flush=True)
         self.assertEqual(Tracker(self.root).tasks['01.001'].title, 'Edited work item')
         # Validation strength is unchanged: corrupt retained history is still refused.
         path = tracker.config.state
         state = state_storage.decode_state(path.read_bytes(), 'state')
-        state['sequence_transfers'][1]['bulk']['version'] = 2
+        state['sequence_transfers'][1]['bulk']['version'] = 3
         path.write_text(state_storage.dumps_state(state))
         for action in (lambda: change_state(self.root, 'sync'),
                        lambda: edit_task(self.root, '01.002', changes=dict(title='Edited work item'))):

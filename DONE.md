@@ -6377,3 +6377,44 @@ Checks (macOS 26.6.2 arm64, CPython 3.14.5):
 Not run: the remaining integration modules and release tiers. Not shrunk here: composition actions (0.38 MB), non-default per-task context (about 0.8 MB), scope history (1.7 MB), bulk requests (3.25 MB; 43.08).
 <!-- /task-completion: 43.07 cycle=b42dfe92e4454473aaa988e1cd482f99 0cbc1c268f6bbecce8163696fc588a7dfbf95ad6589aa41d59b9c233ebcc6cd1 -->
 
+<a id="todo-43-08"></a>
+## 43.08 — Retain digests instead of full settled bulk requests
+
+### Completion recorded 2026-10-21T18:01:24+00:00
+
+Canonical task: [43.08](TASKS.md#todo-43-08). Recorded at HEAD `bf682356d69ad704318dcd5dd120691b00b9c7bc`.
+
+<!-- task-completion: 43.08 cycle=e7c29f1279e649f6bd42acf6f1f29177 acb8198684ba7f41329632f349f2ad402e7533faad85b0c507a175f1333d04c2 -->
+A settled bulk proposal retains digests, a summary and its captured bindings instead of its full submitted request (bulk attachment version 2).
+
+Changes:
+- bulk_state:
+  - Version-2 attachment fields: version, intent, request_sha256 (hash_data of the exact request), request_id, schema_version, summary, created_ids, aliases, root, include_optional, today, snapshot_revision, validation.
+  - The summary holds counts by kind, edited targets as written, sequence operations as [name, operation] (bulk also has `sequence` operations), and delivery positions.
+  - Strict validation of the version-2 shape: digests, counts against edited targets, sequences, delivery positions and creates. validate_event checks the key and delivery projection for both versions.
+- bulk_state.settle(state), called when a Tracker is built: validates each settled version-1 attachment, including its request, request ID and delivery projection, then replaces the event with one carrying summarize(attachment). Events are never mutated in place, since recovery compares rebuilt == event. Pending receipts keep version 1 until recovery settles them, and any write persists version 2.
+- bulk_publication.retry: when a resubmitted request no longer resolves, `stale_retry` versus `request_id_conflict` compares hash_data(request) with request_sha256 (or the full request for version 1).
+- result(): returns the resubmitted request's operations for a version-2 attachment. Callers in bulk_publication.apply and api.preview pass `request`.
+- Docs: BULK-PUBLICATION.md "What a settled bulk proposal retains (43.08)", FORMAT.md, TESTING.md, CHANGELOG.
+
+Tests:
+- New in test_bulk_publication:
+  - settled attachments, freshly written and converted from a settled version 1: digests and summary, exact retry already_applied with its operations, the first write persisting version 2; after the edited task is removed, an exact retry is stale_retry and a different request is request_id_conflict, with nothing published;
+  - nine malformed version-2 forms and a corrupt version-1 event refused.
+- Updated:
+  - pending version-1 bulk recovery expects the identical event, then settled;
+  - the model-override test reads the value from the catalogue and checks request_sha256.
+- test_state_load_scale: its large history was retained bulk text, which settles to 25 KB. The fixture now writes it as before 43.08, so the measured sync still decodes 3.4 MB and then settles it (asserted more than 20x smaller). Its corruption check uses version 3, since 2 is now valid.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5):
+- Plymux copy (state as left by 43.07): 8,907,230 B became 5,697,479 B; 17 of 17 attachments are version 2.
+  - Measured as the task did (indent=2): 16,508,453 B became 10,068,374 B, a drop of 6.44 MB (target about 5 MB).
+  - sync took 10.1 s; a second sync is byte-identical; check --generated shows the same 113 unmanaged-completion warnings as before.
+- test_bulk_publication: 24 tests OK, including every interrupted-bulk publication boundary.
+- Full routine scope: 2,716 tests OK.
+- 47 integration modules (bulk preview, publication and Python workflow, sequence-transfer recovery and publication, claims, roadmap, scope history, unplanned, scale tests): 594 tests, 1 failure (the fixture above). After the fix, test_state_load_scale: 5 tests OK; state-load-scale sync 1.0 s and edit 1.0 s, 2 decodes and 4 validations each.
+- test_docs: OK. ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run: the remaining integration modules and release tiers. Intentionally lossy for settled requests' submitted text, per the decision recorded in the task.
+<!-- /task-completion: 43.08 cycle=e7c29f1279e649f6bd42acf6f1f29177 acb8198684ba7f41329632f349f2ad402e7533faad85b0c507a175f1333d04c2 -->
+
