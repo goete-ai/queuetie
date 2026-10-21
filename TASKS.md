@@ -4097,3 +4097,98 @@ Common factor: the first execution of a newly written executable script under th
 
 **Dependencies and boundaries:** Unrelated to 43.x behavior. Release qualification tasks that use the selected shell depend on it.
 
+<a id="todo-43-06"></a>
+
+- [ ] **43.06 — Write task state with one line per history record**
+
+<!-- task: {"requires": [], "after": [], "priority": 50, "unit": null, "labels": ["performance", "plymux-adoption", "state-storage"], "aliases": ["state-layout"]} -->
+
+**Outcome:** The state file's layout makes its line count track the number of records, not the number of list items, with no change to any value.
+
+**Measured (2026-10-21, a copy of Plymux's state after `sync` with 9a76736):** 18.8 MB, 571,575 lines.
+- `json.dumps(indent=2)` puts every list item on its own line. Printing scalar-only lists inline alone gives 442,213 lines.
+- Most of the remaining lines are fields of history records (scope-history events average 15 lines each, transfer events thousands), which append and are never edited.
+
+**Implementation scope:**
+1. Choose a canonical layout for task state:
+   - top-level keys and ordinary mappings stay indented;
+   - lists of scalars are written inline;
+   - append-only history records (scope-history events, transfer, planning, lifecycle and claim events, selections, completions, the storage table's sequences) are written as one compact record per line inside their list.
+   Byte output must be deterministic; the file stays one valid JSON document.
+2. Readers accept both layouts, since parsing is layout-independent. Writers emit the new layout; `sync` rewrites an existing file into it without changing its decoded value.
+3. Keep `state_digest`, receipts, recovery hashes, `_state_text` unchanged-input detection and every byte-identity check meaningful under the new layout. Digests over decoded values are unaffected; any digest over raw bytes is reviewed.
+4. Measure the Plymux copy before and after; record line count, bytes and `git diff` size for one ordinary write.
+
+**Acceptance criteria:**
+- Decoding is identical before and after.
+- The Plymux copy drops below 50,000 lines.
+- An appended record changes O(1) lines in `git diff`.
+- All storage, recovery and publication tests pass, and read-only commands still never rewrite the file.
+
+**Verification and completion evidence:** state storage, its integration and scale tests, recovery and publication modules, test_state_load_scale, and the before/after measurements.
+
+**Dependencies and boundaries:** No logical schema change and no record content change. 43.07 and 43.08 then remove content-free data.
+
+<a id="todo-43-07"></a>
+
+- [ ] **43.07 — Omit default and unchanged entries from retained records**
+
+<!-- task: {"requires": [], "after": ["43.06"], "priority": 52, "unit": null, "labels": ["performance", "plymux-adoption", "state-storage"], "aliases": ["state-defaults"]} -->
+
+**Outcome:** Retained records stop repeating defaults and unchanged entries; omitted values are implied and every validation computes exactly as before.
+
+**Measured (2026-10-21, a copy of Plymux's state after `sync` with 9a76736):**
+- Transfer compositions' `cycle_context` and `postconditions`: 14,534 entries, 126,412 lines (indent=2). 9,258 entries (74,044 lines) are the default for a task with no history, for example `{"complete": false, "selection": null, "deferral": null, "membership": null, "selection_count": 0, "deferral_count": 0, "lifecycle_count": 0, "completion_cycles": []}`.
+- Version-1 delivery records (written before 43.02): 40,225 lines of gate prerequisites and milestone declarations, of which 37,712 are entries whose before and after are identical.
+
+**Implementation scope:**
+1. A new state format version where per-task context and postconditions omit default-valued entries (absence means "no history"). Validation and recovery expand them before use, so every comparison is unchanged.
+2. Rewrite retained version-1 delivery records and version-2 compositions into the changed-only forms of 43.02, with `unchanged` counts, when the state is upgraded by `sync` or a write. Version-1 pending receipts are still recovered exactly as written first.
+3. Apply the same default omission to other retained per-task snapshots with the same pattern found while doing this (for example planning events' cycle context), and list what was and was not changed.
+4. Document the format version and the implied defaults in FORMAT.md.
+
+**Acceptance criteria:**
+- Expanding a rewritten state gives values equal to the original for every field the validators and reports read, and validation outcomes are unchanged, including refusal of corrupt records.
+- A Plymux copy's line and byte counts drop by at least the measured default and unchanged shares.
+- Older queuetie versions refuse the new format with a clear unknown-version error, not misreading it.
+
+**Verification and completion evidence:** composition, disposition, reorganization, recovery and storage modules; compatibility fixtures for every older record version; Plymux copy measurements.
+
+**Dependencies and boundaries:** After 43.06. Information-preserving: only values implied by defaults or by "unchanged" are omitted. Bulk requests are 43.08.
+
+<a id="todo-43-08"></a>
+
+- [ ] **43.08 — Retain digests instead of full settled bulk requests**
+
+<!-- task: {"requires": [], "after": ["43.07"], "priority": 54, "unit": null, "labels": ["performance", "plymux-adoption", "state-storage"], "aliases": ["bulk-digest"]} -->
+
+**Outcome:** A settled bulk proposal retains only what retry, validation and reports need, not its full submitted request.
+
+**Measured (2026-10-21, a copy of Plymux's state after `sync` with 9a76736):** 17 transfer events carry a `bulk` attachment whose `request` totals 150,421 lines (indent=2), 5.3 MB, out of 18.8 MB:
+- 1,702 edit operations: label additions, prerequisite lists, 90 full descriptions and 58 titles;
+- 69 create operations with complete task definitions;
+- 11 delivery operations, whose native projection is also retained as the transfer event's own `request`.
+
+**Decision (user, 2026-10-21):** dropping the full text of settled requests is accepted. Their effect is in TASKS.md, and the submitted text is in git history.
+
+**Implementation scope:**
+1. Bulk attachment version 2 for settled events. It keeps:
+   - `intent` (the normalized digest used by keyed retry), `request_id` and `schema_version`;
+   - `created_ids` and `aliases`;
+   - the operation count by kind, the edited and created task IDs, and the delivery operations' positions;
+   - `root`, `include_optional`, `today`, `snapshot_revision` and `validation`.
+   It drops the operations' full `changes` and create definitions.
+2. Pending receipts (`pending_transfer` schema 3) keep the full request until recovery settles them; settlement writes version 2.
+3. Retry keeps comparing a resubmitted request's normalized digest with `intent`. The fallback that distinguishes a stale retry from a conflicting one (`request == bulk['request']`) instead compares the resubmitted request's own digest, and is documented if it can no longer tell every case apart.
+4. Rewrite retained version-1 attachments to version 2 on `sync` or a write. Document what is no longer retained in FORMAT.md and BULK-PUBLICATION.md.
+
+**Acceptance criteria:**
+- Keyed retries of settled bulk proposals are still recognized as already applied, and differing requests under the same key are still refused.
+- Recovery of an interrupted bulk proposal (every publication boundary) is unchanged.
+- Validation still refuses malformed attachments.
+- The Plymux copy drops by about 5 MB.
+
+**Verification and completion evidence:** bulk preview and publication, Python bulk workflow, sequence-transfer recovery modules, compatibility with retained version-1 attachments, Plymux copy measurements.
+
+**Dependencies and boundaries:** After 43.07. Intentionally lossy for settled requests' submitted text, by the recorded decision. Native transfer events, planning children and delivery records are not changed here.
+
