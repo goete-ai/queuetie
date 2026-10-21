@@ -160,6 +160,18 @@ def clean_environment(*, python=None):
     return env
 
 
+# macOS (observed on 26.6) runs a Gatekeeper scan (syspolicyd, then XProtect) on
+# the first execution of each newly created unsigned executable or script that
+# carries com.apple.provenance; the exec waits for it. Under load the scans
+# queue: on 2026-10-21 a temporary script's scan ran minutes after its test had
+# timed out, and amfid checked a fresh venv interpreter 33 seconds after its
+# sibling. A first execution of a new executable therefore gets this allowance;
+# later executions of the same files keep their short bounds. Granting the
+# terminal app Developer Tools access (System Settings > Privacy & Security)
+# exempts its processes from these scans; see docs/TESTING.md.
+FIRST_EXECUTION_TIMEOUT = 300
+
+
 @contextmanager
 def selected_bash(bash, *, python=None):
     """All `bash` calls, including env shebangs in children, use the selected shell."""

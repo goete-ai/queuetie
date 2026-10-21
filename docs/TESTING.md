@@ -516,6 +516,33 @@ record the temporary root and policy they actually used. Unexecuted runtime,
 OS and architecture combinations remain separate evidence obligations; executed
 rows retain the scope recorded in docs/PLATFORMS.md.
 
+## New executables on macOS (43.05)
+
+Tests that copy the launcher, build a virtual environment or write proxy scripts
+execute files created moments earlier. On macOS (observed on 26.6) the first
+execution of each such unsigned file carrying `com.apple.provenance` waits for a
+Gatekeeper scan by `syspolicyd` and XProtect. Under load these scans queue. On
+2026-10-21 a temporary `bash-proxy`'s scan ran after its test had already timed
+out at 15 seconds, and `amfid` checked a copied launcher's new venv interpreter
+33 seconds after its sibling, so 60-second bounds failed intermittently. The same
+tests passed later with no code change, inside and outside the agent sandbox.
+
+`scripts/release_support.FIRST_EXECUTION_TIMEOUT` (300 seconds) bounds the first
+execution of a new executable in these tests:
+- the selected-shell test in `test_release_tools`;
+- the fresh-launcher tests in `test_provider_results_integration`,
+  `test_provider_sdk_integration`, `test_provider_worker_integration` and
+  `test_provider_worker_limits_integration`.
+Later executions of the same files keep their short bounds, and the tests'
+assertions are unchanged.
+
+To avoid the delay on a development Mac, grant the terminal application that
+runs the tests Developer Tools access (System Settings > Privacy & Security >
+Developer Tools). Its processes are then exempt from these scans. If a fresh
+executable still exceeds the allowance, look for `GK performScan` and XProtect
+entries naming the test's temporary path in `/usr/bin/log show --predicate
+'process == "syspolicyd"'`.
+
 ## Full regression and release qualification
 
 `python3 scripts/test.py` discovers every bundled unittest against local sources,

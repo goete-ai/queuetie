@@ -1,5 +1,16 @@
 # Changelog
 
+## Task 43.05 — New executables on macOS
+
+* Intermittent timeouts in the selected-shell and fresh-launcher tests came from
+  macOS Gatekeeper scans of newly created executables, which queue under load.
+  The agent sandbox was ruled out.
+* `release_support.FIRST_EXECUTION_TIMEOUT` (300 seconds) now bounds first
+  executions in those tests. Later executions keep their short bounds, and the
+  tests' guarantees are unchanged.
+* [TESTING.md](docs/TESTING.md#new-executables-on-macos-4305) explains the
+  diagnosis, and the Developer Tools exemption that avoids the delay.
+
 ## Task 43.04 — Decode and validate task state once per command
 
 * `sync` decodes the published state once to find pending receipts, runs only

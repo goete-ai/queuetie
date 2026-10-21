@@ -21,12 +21,13 @@ class ProviderWorkerLimitsIntegrationTests(unittest.TestCase):
 
     def test_fresh_wrapper_limits_cancellation_and_descendants_from_outside_project(self):
         sys.path.insert(0,str(ROOT/'scripts'))
-        from release_support import copy_sources,clean_environment
+        from release_support import FIRST_EXECUTION_TIMEOUT,copy_sources,clean_environment
         with tempfile.TemporaryDirectory(prefix='queuetie limits wrapper ') as directory:
             root=Path(directory);source=root/'source';copy_sources(ROOT,source)
             env=clean_environment(python=sys.executable)
             command=[str(source/'queuetie'),'--version']
-            first=subprocess.run(command,cwd=root,env=env,text=True,capture_output=True,timeout=60)
+            # The first run executes a newly copied launcher and a new venv interpreter.
+            first=subprocess.run(command,cwd=root,env=env,text=True,capture_output=True,timeout=FIRST_EXECUTION_TIMEOUT)
             self.assertEqual(first.returncode,0,first.stderr)
             marker=source/'.venv/.queuetie-bootstrap.json';saved=marker.read_bytes(),marker.stat().st_mtime_ns
             report=run_scenario(source/'.venv/bin/python',root/'outside',env=dict(env,PYTHONPATH=str(source/'src')))

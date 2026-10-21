@@ -4060,7 +4060,7 @@ Environment: macOS arm64, CPython 3.14.5.
 
 <a id="todo-43-05"></a>
 
-- [ ] **43.05 — Repair new-executable timeouts in shell and launcher tests on macOS 26.6**
+- [x] **43.05 — Repair new-executable timeouts in shell and launcher tests on macOS 26.6**
 
 <!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "labels": ["bug", "macos", "release", "testing"], "aliases": ["selected-shell-macos"]} -->
 

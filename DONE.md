@@ -6271,3 +6271,35 @@ Checks (macOS 26.6.2 arm64, CPython 3.14.5; load average 4-9):
 Not run: the remaining integration modules and release tiers. Edits on Plymux remain about 8 s, mostly per-gate scope comparison and one validation of the retained history.
 <!-- /task-completion: 43.04 cycle=3b412e1bc88142109d6298ee1e2911bc b5b82a7b9572608c1c56dd61c1a164917f197eea43487cd6604ff9932c392d57 -->
 
+<a id="todo-43-05"></a>
+## 43.05 — Repair new-executable timeouts in shell and launcher tests on macOS 26.6
+
+### Completion recorded 2026-10-21T09:54:29+00:00
+
+Canonical task: [43.05](TASKS.md#todo-43-05). Recorded at HEAD `d5cdb57a40ad5dad4747c368f3d1a9a6e69155e0`.
+
+<!-- task-completion: 43.05 cycle=c83f3c0e48b64a7c886552ffd4ad69d7 34b49b0221ded3f7cb2c5d9418fb82c3472b3d874613c412693e014be53d9ba5 -->
+Diagnosed the macOS new-executable timeouts as Gatekeeper scan queueing, and bounded first executions in the affected tests.
+
+Diagnosis (macOS 26.6.2 25G83, arm64):
+- Not the agent sandbox: the hang reproduced identically with the sandbox disabled. The stuck process was `/usr/bin/env bash …/wrapper`, sleeping at 0% CPU in the exec of the selected bash (a symlink to a fresh script).
+- Intermittent: later first executions took 0.25-0.3 s, and the selected-shell test passed 3/3 sandboxed and 3/3 unsandboxed with no code change.
+- System log (/usr/bin/log show): syspolicyd runs a Gatekeeper scan (GK performScan, then XProtect, plus provenance recording) on the first execution of each new unsigned executable. Files created here carry com.apple.provenance.
+- On 2026-10-21 the test's bash-proxy was scanned at 01:27:12, after the test had timed out at 15 s and deleted it. amfid checked a copied launcher's new venv python3.14 and python 33 s apart (01:25:11 and 01:25:44), exceeding the provider tests' 60 s bound.
+
+Changes:
+- scripts/release_support.FIRST_EXECUTION_TIMEOUT = 300 s, with the explanation. It bounds the first execution of new executables in:
+  - test_release_tools' selected-shell test;
+  - the fresh-launcher tests in test_provider_results_integration, test_provider_sdk_integration, test_provider_worker_integration and test_provider_worker_limits_integration (the last had the same pattern but had not failed yet).
+- Later executions keep their short bounds, and all assertions are unchanged, including that child env-bash shebangs use the selected shell and the parent environment is unchanged.
+- docs/TESTING.md "New executables on macOS (43.05)": diagnosis, affected tests, the log query to confirm it, and the Developer Tools exemption (System Settings > Privacy & Security > Developer Tools) that avoids the scans. CHANGELOG updated.
+
+Checks:
+- test_release_tools, test_provider_results_integration, test_provider_sdk_integration, test_provider_worker_integration, test_provider_worker_limits_integration, test_docs, test_test_scopes: 65 tests OK.
+- ./queuetie check --generated --strict-evidence: no warnings.
+
+Not done:
+- Linux was not run; the only reachable Linux host is the Plymux machine.
+- The Developer Tools permission is a user setting that agents cannot grant. Without it, first executions can still be slow under load, but they are now within the allowance.
+<!-- /task-completion: 43.05 cycle=c83f3c0e48b64a7c886552ffd4ad69d7 34b49b0221ded3f7cb2c5d9418fb82c3472b3d874613c412693e014be53d9ba5 -->
+

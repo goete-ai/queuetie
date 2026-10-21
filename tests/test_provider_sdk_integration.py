@@ -23,13 +23,15 @@ class ProviderSDKIntegrationTests(unittest.TestCase):
 
     def test_fresh_wrapper_interpreter_exposes_sdk_without_dependencies(self):
         sys.path.insert(0, str(SOURCE/'scripts'))
-        from release_support import copy_sources, clean_environment
+        from release_support import FIRST_EXECUTION_TIMEOUT, copy_sources, clean_environment
         with tempfile.TemporaryDirectory(prefix='queuetie provider SDK wrapper ') as directory:
             root = Path(directory); source = root/'source with spaces'
             copy_sources(SOURCE, source)
             env = clean_environment(python=sys.executable)
             command = [str(source/'queuetie'), '--version']
-            first = subprocess.run(command, cwd=root, env=env, text=True, capture_output=True, timeout=60)
+            # The first run executes a newly copied launcher and a new venv interpreter.
+            first = subprocess.run(command, cwd=root, env=env, text=True, capture_output=True,
+                                   timeout=FIRST_EXECUTION_TIMEOUT)
             self.assertEqual(first.returncode, 0, first.stderr)
             marker = source/'.venv/.queuetie-bootstrap.json'
             self.assertTrue(marker.is_file())
