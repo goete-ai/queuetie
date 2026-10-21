@@ -134,6 +134,30 @@ class StateStorageIntegrationTests(unittest.TestCase):
         change_state(self.root, 'sync')
         self.assertEqual(managed(self.root), new)
 
+    def test_sync_rewrites_an_older_layout_once_and_reads_never_do(self):
+        from queuetie.state_storage import dumps_state, layout
+        self.create()
+        tracker, _ = self.promote()
+        expected = deepcopy(tracker.state)
+        # The same compact storage written with the layout before 43.06.
+        encoded = json.loads(tracker.config.state.read_bytes())
+        atomic_write(tracker.config.state, json.dumps(encoded, ensure_ascii=False, indent=2) + '\n')
+        old = managed(self.root)
+        loaded = Tracker(self.root)
+        self.assertEqual(loaded.state, expected)
+        check_project(loaded, generated=True, strict_evidence=True)
+        self.promote(dry_run=True)
+        self.assertEqual(managed(self.root), old)
+        change_state(self.root, 'sync')
+        text = tracker.config.state.read_text()
+        self.assertEqual(text, layout(encoded))
+        self.assertEqual(text, dumps_state(expected))
+        self.assertEqual(Tracker(self.root).state, expected)
+        self.assertLess(len(text.splitlines()), len((json.dumps(encoded, indent=2) + '\n').splitlines()))
+        rewritten = managed(self.root)
+        change_state(self.root, 'sync')
+        self.assertEqual(managed(self.root), rewritten)
+
     def test_compact_planning_intent_survives_interruption_before_and_after_catalogue(self):
         for after in (False, True):
             with self.subTest(after_catalogue=after), tempfile.TemporaryDirectory() as folder:

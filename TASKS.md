@@ -4099,7 +4099,7 @@ Common factor: the first execution of a newly written executable script under th
 
 <a id="todo-43-06"></a>
 
-- [ ] **43.06 — Write task state with one line per history record**
+- [x] **43.06 — Write task state with one line per history record**
 
 <!-- task: {"requires": [], "after": [], "priority": 50, "unit": null, "labels": ["performance", "plymux-adoption", "state-storage"], "aliases": ["state-layout"]} -->
 

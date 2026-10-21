@@ -1,5 +1,15 @@
 # Changelog
 
+## Task 43.06 — One line per history record
+
+* Task state is written in a canonical layout: mappings indented, scalar lists
+  inline, and one compact record per line in every list of records.
+* `sync` rewrites an older layout once, with no change to any decoded value;
+  read-only commands never rewrite it.
+* Plymux's compacted state goes from 571,575 lines (18.8 MB) to 8,163 lines
+  (10.5 MB), and a selection changes 2 lines. See
+  [state file layout](docs/FORMAT.md#state-file-layout).
+
 ## Task 43.05 — New executables on macOS
 
 * Intermittent timeouts in the selected-shell and fresh-launcher tests came from

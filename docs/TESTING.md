@@ -543,6 +543,19 @@ executable still exceeds the allowance, look for `GK performScan` and XProtect
 entries naming the test's temporary path in `/usr/bin/log show --predicate
 'process == "syspolicyd"'`.
 
+## State file layout (43.06)
+
+`test_state_storage` checks the canonical layout:
+- scalar lists are written inline, with one compact record per line;
+- the output is deterministic and decodes identically;
+- `dumps_state` uses it;
+- appending a record changes exactly three diff lines: the new record, and the
+  previous record's line gaining its comma.
+
+`test_state_storage_integration` checks that read-only commands leave an older
+layout untouched, that `sync` rewrites it once into `layout(encoded)` with an
+unchanged decoded state, and that a second `sync` changes nothing.
+
 ## Full regression and release qualification
 
 `python3 scripts/test.py` discovers every bundled unittest against local sources,

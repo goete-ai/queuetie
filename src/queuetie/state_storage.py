@@ -132,7 +132,37 @@ def _valid_items(items, kind, *, stored, values=()):
 
 
 def _text(value):
+    # The size measure behind encoding choices; the written layout is layout().
     return json.dumps(value, indent=2, ensure_ascii=False) + '\n'
+
+
+def _compact(value):
+    return json.dumps(value, ensure_ascii=False)
+
+
+def _layout(value, indent):
+    pad = '  ' * indent
+    if isinstance(value, dict):
+        if not value:
+            return '{}'
+        rows = (f'{pad}  {_compact(key)}: {_layout(item, indent + 1)}' for key, item in value.items())
+        return '{\n' + ',\n'.join(rows) + '\n' + pad + '}'
+    if isinstance(value, list):
+        if not any(isinstance(item, (dict, list)) for item in value):
+            return _compact(value)
+        return '[\n' + ',\n'.join(f'{pad}  {_compact(item)}' for item in value) + '\n' + pad + ']'
+    return _compact(value)
+
+
+def layout(value):
+    """The canonical written text of task state, with a final newline (43.06).
+
+    Mappings are indented as before. A list of scalars is written on one line,
+    and a list of records (mappings or lists), such as history events, has one
+    compact record per line, so an appended record is a one-line change. The
+    text is one JSON document whose decoded value is independent of layout.
+    """
+    return _layout(value, 0) + '\n'
 
 
 def _key(value):
@@ -363,4 +393,4 @@ def _splices(kind, base, previous, items):
 
 def dumps_state(value):
     """Write the canonical physical task-state representation, with a newline."""
-    return _text(encode_state(value))
+    return layout(encode_state(value))

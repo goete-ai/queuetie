@@ -6303,3 +6303,37 @@ Not done:
 - The Developer Tools permission is a user setting that agents cannot grant. Without it, first executions can still be slow under load, but they are now within the allowance.
 <!-- /task-completion: 43.05 cycle=c83f3c0e48b64a7c886552ffd4ad69d7 34b49b0221ded3f7cb2c5d9418fb82c3472b3d874613c412693e014be53d9ba5 -->
 
+<a id="todo-43-06"></a>
+## 43.06 — Write task state with one line per history record
+
+### Completion recorded 2026-10-21T16:48:45+00:00
+
+Canonical task: [43.06](TASKS.md#todo-43-06). Recorded at HEAD `53040cf33024b588945bef49671dcfe6716727e6`.
+
+<!-- task-completion: 43.06 cycle=ad41c793aed24fdea09cfc1d4d317d68 2b9aab59f1346201e18a562216ef8bf4a0682b643d2ca83a7199548918a31179 -->
+Task state is written with one line per history record, with no change to any decoded value.
+
+Changes:
+- state_storage.layout(), used by dumps_state, is the canonical written layout:
+  - mappings indented by two spaces;
+  - scalar lists inline;
+  - every list of records (mappings or lists) with one compact record per line.
+  The output is deterministic and is one JSON document. _text remains the size measure behind encoding choices, so encoded data is unchanged.
+- operations._state_text: sync (compact) rewrites a state whose bytes differ from layout(encode_state(state)), even when its decoded value is unchanged. Other writers keep semantically unchanged bytes; read-only commands never write.
+- Digests reviewed: every state, intent and receipt digest is computed over decoded values with sort_keys, so none depends on layout. No receipt binds raw state bytes; transfer receipts exclude the state file from their input digests.
+- tests/disposition_storage_support.legacy_state writes its legacy fixtures with dumps_state instead of json.dumps(indent=2), so tests keep checking legacy content, not legacy layout.
+- New tests:
+  - test_state_storage: inline scalar lists, one compact record per line, deterministic and decodes identically, dumps_state uses the layout, an appended record changes exactly 3 diff lines.
+  - test_state_storage_integration: reads leave an older layout untouched; sync rewrites it once to layout(encoded) with an unchanged decoded state; a second sync changes nothing.
+- Docs: FORMAT.md "State file layout", TESTING.md, CHANGELOG.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5):
+- Plymux state copy from codex-jail2-cnt, already compacted: 571,575 lines and 18,803,408 B became 8,163 lines and 10,525,934 B after sync, 7.9 s. The decoded state is identical; the longest line is 1,160,109 B (one transfer event).
+- Plymux copy, one ordinary write: `select` changed task-state.json by 5 insertions and 4 deletions. Of these, the appended selection is 1 new line plus the comma on the previous record; the rest is the `current` mapping. An edit left task-state.json unchanged, and a repeat sync produced no diff.
+- Full routine scope: first run, 2,711 tests with 1 failure. test_disposition_projection expected sync to keep an old-layout fixture byte-identical; that was the helper's layout, fixed above. Rerun: 2,711 tests OK.
+- 47 integration modules (claims, recovery, publication, transfers, roadmap, scope history, bulk, unplanned, three scale tests): 592 tests OK. state-load-scale: 2 decodes per command and each event validated once.
+- ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run: the remaining integration modules and release tiers.
+<!-- /task-completion: 43.06 cycle=ad41c793aed24fdea09cfc1d4d317d68 2b9aab59f1346201e18a562216ef8bf4a0682b643d2ca83a7199548918a31179 -->
+

@@ -72,7 +72,9 @@ def legacy_state(root):
             state.pop(key, None)
         schema = version - 1
     state['schema'] = max(2, schema)
-    atomic_write(path, json.dumps(state, indent=2) + '\n')
+    # Legacy content in the canonical layout (43.06), as a writer would leave it.
+    from queuetie.state_storage import dumps_state
+    atomic_write(path, dumps_state(state))
 
 
 def as_schema(state, schema):

@@ -413,6 +413,23 @@ still requires known identities. Recovery replays canonical add semantics and
 compares its exact source generation and native event. See
 [unplanned capture](UNPLANNED-CAPTURE.md) for input bounds, previews and adoption.
 
+### State file layout
+
+Since 43.06 the state file is written in a canonical layout that keeps one JSON
+document and changes no decoded value:
+- mappings are indented by two spaces, as before;
+- a list of scalars is written on one line;
+- a list of records (mappings or lists), such as every history list, has one
+  compact record per line.
+An appended record is therefore a one-line change, plus the comma on the record
+before it. Readers accept any layout, since parsing ignores it. Every write emits
+the canonical layout, and `sync` rewrites a state whose bytes differ from it even
+when nothing else changed. Read-only commands never rewrite the file. State
+digests are computed over decoded values, so they do not depend on layout.
+
+Measured on a copy of Plymux's state after `sync`: 571,575 lines (18.8 MB) became
+8,163 lines (10.5 MB), and selecting a task changed 2 lines.
+
 ### Shared planning evidence on disk
 
 The state file may include an optional `planning_evidence` storage section with

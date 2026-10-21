@@ -12,7 +12,7 @@ from .labels import normalize_labels, normalize_label_changes, label_edit, LABEL
 from .identities import normalize_aliases, TOKEN
 from .storage import atomic_write, decode_json, publish, snapshot, state_lock
 from .tracker import Tracker, empty_state
-from .state_storage import decode_state, expand_state, encode_state, dumps_state
+from .state_storage import decode_state, expand_state, encode_state, dumps_state, layout
 
 
 def _json(value) -> str:
@@ -88,15 +88,18 @@ def _require_planned(tracker, ident, *, operation):
 
 
 def _state_text(tracker, files, *, compact=False):
-    """Preserve unchanged inputs, or losslessly compact them during native sync."""
+    """Preserve unchanged inputs, or losslessly compact them during native sync.
+
+    Sync also rewrites an unchanged state whose bytes are not the canonical
+    encoding and layout; other writers keep semantically unchanged bytes.
+    """
     raw = files[tracker.config.state]
-    encoded = encode_state(tracker.state) if compact else None
-    if raw is not None:
-        stored = decode_json(raw, 'task state')
-        unchanged = (stored == encoded if compact else expand_state(stored) == tracker.state)
-        if unchanged:
-            return raw.decode('utf-8')
-    return _json(encoded) if compact else dumps_state(tracker.state)
+    if compact:
+        text = layout(encode_state(tracker.state))
+        return raw.decode('utf-8') if raw == text.encode('utf-8') else text
+    if raw is not None and expand_state(decode_json(raw, 'task state')) == tracker.state:
+        return raw.decode('utf-8')
+    return dumps_state(tracker.state)
 
 
 def _publish(tracker, files, outputs, *, operation=None, _model_receipt=None):

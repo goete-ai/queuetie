@@ -286,6 +286,37 @@ class StateStorageTests(unittest.TestCase):
         self.assertEqual(expand_state(value)['sequence_transfers'][0]['composition']['delivery']['acceptance_closure']['G06.1']['before'],
                          ['b', 'x', 'y', 'c', 'd', 'z'])
 
+    def test_layout_puts_scalar_lists_inline_and_one_record_per_line(self):
+        from queuetie.state_storage import layout
+        value = dict(schema=12, current=None, empty=[], mapping={}, ids=['06.001', '06.002'],
+                     events=[dict(task='06.001', kinds=['a', 'b'], note='café\n"quoted"'), [1, [2]], 3],
+                     nested=dict(start=dict(project=['06.001'], label=dict(red=['06.002']))))
+        text = layout(value)
+        self.assertEqual(json.loads(text), value)
+        self.assertTrue(text.endswith('}\n'))
+        lines = text.splitlines()
+        self.assertIn('  "ids": ["06.001", "06.002"],', lines)
+        self.assertIn('    {"task": "06.001", "kinds": ["a", "b"], "note": "café\\n\\"quoted\\""},', lines)
+        self.assertIn('    [1, [2]],', lines)
+        self.assertIn('  "empty": [],', lines)
+        self.assertEqual(layout(deepcopy(value)), text)
+
+    def test_appending_a_record_changes_one_line_and_dumps_use_the_layout(self):
+        from queuetie.state_storage import layout
+        original = delivery_state()
+        before = dumps_state(original).splitlines()
+        self.assertEqual(dumps_state(original), layout(encode_state(original)))
+        grown = deepcopy(original)
+        grown['notes'].append({'message': 'One more historical note.'})
+        after = dumps_state(grown).splitlines()
+        self.assertEqual(len(after), len(before) + 1)
+        from difflib import unified_diff
+        changed = [line for line in unified_diff(before, after, lineterm='', n=0)
+                   if line[:1] in '+-' and line[:3] not in ('+++', '---')]
+        # The new record, and the previous last record gaining its comma.
+        self.assertEqual(len(changed), 3, changed)
+        self.assertEqual(decode_state('\n'.join(after).encode(), 'grown'), grown)
+
     def test_strict_json_boundary_remains_in_force(self):
         for raw in (b'{"schema":1,"schema":2}', b'{"x":NaN}', b'\xff', '{"x":"\\ud800"}'):
             with self.subTest(raw=raw), self.assertRaises(TaskError):
