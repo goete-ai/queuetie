@@ -570,6 +570,16 @@ selection history and linked decision/correction identities are checked directly
 These are storage/publication regressions, not a timing benchmark or permission to
 replace the existing lifecycle and recovery suites.
 
+`tests/test_state_storage_scale.py` (integration scope, about 30 seconds) bounds
+task-state growth from milestone reorganizations at Plymux scale. Its
+deterministic fixture has about 1,300 tasks, 124 gates with layered closures, and
+eight reflows that each change a few closures and withdraw many obligations under
+one decision. Each reflow must store at least ten times less than its expanded
+form, and so must an existing expanded state when re-encoded. It prints the
+measured sizes (`reorganization-state-growth`, `reorganization-state-reencode`).
+The milestone reorganization boundary test asserts that recovered states use
+storage schema 2.
+
 The inherited 46 workflow regressions remain in tests/test_workflow.py, adapted
 to current command/API spelling. Product, command, removal, Plymux fixture,
 wrapper and installation tests are all retained. None is replaced by a planning

@@ -48,6 +48,33 @@ def reference_state(table, reference=None, *, kind='members'):
             'planning_evidence': table}
 
 
+def delivery_record(step, members):
+    decision = {'withdrawal': {'reason': f'Acceptance moved to outcome scope {step}.', 'commitment': False}}
+    obligations = [{'gate': 'G06.1', 'prerequisite': ident, **deepcopy(decision)} for ident in members[step::5]]
+    before = list(members)
+    after = [ident for index, ident in enumerate(members) if index % 9 != step] + [f'06.9{step:02}']
+    return dict(version=1, milestones={'before': {'outcome': {'title': 'Outcome', 'items': list(members[:30])}},
+                                       'after': {'outcome': {'title': 'Outcome', 'items': list(members[:31])}}},
+                obligations=obligations, explicit_replacements=[],
+                acceptance_closure={gate: {'before': before, 'after': after, 'gates_before': [], 'gates_after': []}
+                                    for gate in ('G06.1', 'G06.2')},
+                ownership={'06.001': {'before': ['a'], 'after': ['b']}},
+                sequence_order={'reflow': {'before': list(members[:40]), 'after': None}}, holds={})
+
+
+def delivery_state():
+    members = [f'06.{index:03}' for index in range(120)]
+    transfers = []
+    for step in range(3):
+        record = delivery_record(step, members)
+        transfers.append({'operation_id': f'reflow-{step}',
+                          'request': {'delivery': {'obligations': deepcopy(record['obligations'])}},
+                          'composition': {'version': 2, 'delivery': record}})
+    value = state()
+    value['sequence_transfers'], value['pending_transfer'] = transfers[:2], {'schema': 2, 'event': transfers[2]}
+    return value
+
+
 class StateStorageTests(unittest.TestCase):
     def test_nine_gate_evidence_shrinks_more_than_ninety_percent(self):
         original = state()
@@ -177,6 +204,87 @@ class StateStorageTests(unittest.TestCase):
             {'schema': 1, 'sequences': [first, delta]}, {'$planning_sequence': 1}))
             ['planning_events'][0]['source_context']['impact']['gates']['G06.1']['before'],
             ['a', 'middle', 'b'])
+
+    def test_reorganization_evidence_uses_schema_two_losslessly(self):
+        original = delivery_state()
+        untouched = deepcopy(original)
+        compact = encode_state(original)
+        table = compact['planning_evidence']
+        self.assertEqual((table['schema'], len(table['values'])), (2, 3))
+        self.assertEqual(expand_state(compact), original)
+        self.assertEqual(decode_state(dumps_state(original), 'delivery'), original)
+        self.assertEqual(original, untouched)
+        transfer = compact['sequence_transfers'][1]
+        record = transfer['composition']['delivery']
+        # The request's obligations and the record's share one entry.
+        self.assertEqual(record['obligations'], transfer['request']['delivery']['obligations'])
+        self.assertIn('$planning_sequence', record['acceptance_closure']['G06.1']['before'])
+        self.assertIsNone(record['sequence_order']['reflow']['after'])
+        self.assertIn('$planning_sequence', compact['pending_transfer']['event']['composition']['delivery']['acceptance_closure']['G06.2']['after'])
+        kinds = {(entry['kind'], 'splices' in entry) for entry in table['sequences']}
+        self.assertIn(('members', True), kinds)
+        self.assertIn(('obligations', False), kinds)
+        restored = expand_state(compact)
+        restored['sequence_transfers'][0]['composition']['delivery']['obligations'][0]['withdrawal']['reason'] = 'changed'
+        self.assertEqual(restored['sequence_transfers'][1], original['sequence_transfers'][1])
+
+    def test_planning_only_states_keep_schema_one_encoding(self):
+        original = state()
+        original['sequence_transfers'] = [{'composition': {'planning_event': deepcopy(original['planning_events'][0])}}]
+        self.assertEqual(encode_state(original)['planning_evidence']['schema'], 1)
+        self.assertNotIn('values', encode_state(original)['planning_evidence'])
+
+    def test_irregular_obligation_rows_remain_ordinary_json(self):
+        original = delivery_state()
+        rows = original['sequence_transfers'][0]['composition']['delivery']['obligations']
+        rows[0] = {'prerequisite': rows[0]['prerequisite'], 'gate': rows[0]['gate'], 'withdrawal': rows[0]['withdrawal']}
+        rows[1]['gate'] = 'G06 1'
+        rows[2]['extra'] = True
+        compact = encode_state(original)
+        self.assertIsInstance(compact['sequence_transfers'][0]['composition']['delivery']['obligations'], list)
+        self.assertEqual(expand_state(compact), original)
+        self.assertEqual(list(expand_state(compact)['sequence_transfers'][0]['composition']['delivery']['obligations'][0]),
+                         ['prerequisite', 'gate', 'withdrawal'])
+
+    def test_invalid_schema_two_tables_are_rejected(self):
+        members = {'kind': 'members', 'items': ['06.001', '06.002']}
+        tables = [{'schema': 2, 'sequences': [members]},
+                  {'schema': 2, 'values': {}, 'sequences': [members]},
+                  {'schema': 1, 'values': [], 'sequences': [members]},
+                  {'schema': 1, 'sequences': [members, {'kind': 'members', 'base': 0, 'splices': [[0, 1, ['x']]]}]},
+                  {'schema': 1, 'sequences': [{'kind': 'obligations', 'items': []}]},
+                  {'schema': 2, 'values': [], 'sequences': [{'kind': 'obligations', 'items': ['G06.1 06.001 w0']}]},
+                  {'schema': 2, 'values': [{}], 'sequences': [{'kind': 'obligations', 'items': ['G06.1 06.001 x0']}]},
+                  {'schema': 2, 'values': [{}], 'sequences': [{'kind': 'obligations', 'items': ['G06.1  06.001 w0']}]},
+                  {'schema': 2, 'values': [{}], 'sequences': [{'kind': 'obligations', 'items': ['G06.1 06.001 w01']}]},
+                  *({'schema': 2, 'values': [], 'sequences': [members, {'kind': 'members', 'base': 0, 'splices': splices}]}
+                    for splices in ([], None, [[1, 0, []]], [[0, 3, []]], [[1, 2, []], [0, 1, []]], [[0, 1]],
+                                    [[True, 1, []]], [[0, 1, [1]]], [[0, 1, 'x']])),
+                  {'schema': 2, 'values': [], 'sequences': [members, {'kind': 'edges', 'base': 0, 'splices': [[0, 1, []]]}]},
+                  {'schema': 2, 'values': [], 'sequences': [{'kind': 'members', 'base': 0, 'splices': [[0, 0, []]]}]}]
+        for table in tables:
+            with self.subTest(table=table), self.assertRaises(TaskError):
+                expand_state(reference_state(table, {'$planning_sequence': len(table['sequences']) - 1}))
+        for reference in (True, {}, {'$planning_sequence': 9}, {'$planning_sequence': 0, 'extra': 1}):
+            value = {'schema': 12, 'planning_evidence': {'schema': 2, 'values': [], 'sequences': [members]},
+                     'sequence_transfers': [{'composition': {'delivery': {'acceptance_closure': {'G06.1': {'before': reference}}}}}]}
+            with self.subTest(reference=reference), self.assertRaises(TaskError):
+                expand_state(value)
+
+    def test_schema_one_never_expands_reorganization_fields(self):
+        marker = {'$planning_sequence': 0}
+        value = reference_state({'schema': 1, 'sequences': [{'kind': 'members', 'items': ['06.001']}]})
+        value['sequence_transfers'] = [{'composition': {'delivery': {'acceptance_closure': {'G06.1': {'before': marker}}}}}]
+        closure = expand_state(value)['sequence_transfers'][0]['composition']['delivery']['acceptance_closure']
+        self.assertEqual(closure['G06.1']['before'], marker)
+
+    def test_splice_delta_reconstructs_scattered_changes(self):
+        first = {'kind': 'members', 'items': ['a', 'b', 'c', 'd', 'e']}
+        splice = {'kind': 'members', 'base': 0, 'splices': [[0, 1, []], [2, 2, ['x', 'y']], [4, 5, ['z']]]}
+        value = {'schema': 12, 'planning_evidence': {'schema': 2, 'values': [], 'sequences': [first, splice]},
+                 'sequence_transfers': [{'composition': {'delivery': {'acceptance_closure': {'G06.1': {'before': {'$planning_sequence': 1}}}}}}]}
+        self.assertEqual(expand_state(value)['sequence_transfers'][0]['composition']['delivery']['acceptance_closure']['G06.1']['before'],
+                         ['b', 'x', 'y', 'c', 'd', 'z'])
 
     def test_strict_json_boundary_remains_in_force(self):
         for raw in (b'{"schema":1,"schema":2}', b'{"x":NaN}', b'\xff', '{"x":"\\ud800"}'):

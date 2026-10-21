@@ -11,7 +11,7 @@ Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed 
 
 **Remaining required tasks:** 2.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 208 planned; 0 unplanned; 3 rejected.
+**Planning dispositions (live):** 209 planned; 0 unplanned; 3 rejected.
 **Planned pending tasks:** 2.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -19,8 +19,8 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [43.01](TASKS.md#todo-43-01) — Compress retained milestone reorganization evidence in task state (ready now).
-2. [43.02](TASKS.md#todo-43-02) — Retain only changed entries in milestone reorganization records (after earlier forecast work).
+1. [43.03](TASKS.md#todo-43-03) — Avoid per-gate recomputation of project bindings in write validation (ready now).
+2. [43.02](TASKS.md#todo-43-02) — Retain only changed entries in milestone reorganization records (ready now).
 
 ## Deferrals
 
@@ -250,8 +250,8 @@ The grouped catalogue below is not a promised execution order. Use `queuetie sta
 
 ### Group 43
 
-- [43.01](TASKS.md#todo-43-01) — Compress retained milestone reorganization evidence in task state
 - [43.02](TASKS.md#todo-43-02) — Retain only changed entries in milestone reorganization records
+- [43.03](TASKS.md#todo-43-03) — Avoid per-gate recomputation of project bindings in write validation
 
 
 ## Unplanned review

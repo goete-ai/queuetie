@@ -298,6 +298,7 @@
     "test_snapshots": "routine",
     "test_state_storage": "routine",
     "test_state_storage_integration": "routine",
+    "test_state_storage_scale": "integration",
     "test_task_history": "routine",
     "test_test_scopes": "routine",
     "test_text_input": "routine",

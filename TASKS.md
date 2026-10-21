@@ -3935,7 +3935,7 @@ Per-release files have names derived from catalogue content, so they would sit o
 
 <a id="todo-43-01"></a>
 
-- [ ] **43.01 — Compress retained milestone reorganization evidence in task state**
+- [x] **43.01 — Compress retained milestone reorganization evidence in task state**
 
 <!-- task: {"requires": [], "after": [], "priority": 40, "unit": null, "labels": ["bug", "milestones", "plymux-adoption", "state-storage"], "aliases": ["reorg-state-size"]} -->
 
@@ -4000,4 +4000,34 @@ Cause: `state_storage` compresses repeated lists losslessly, but its explicit al
 **Verification and completion evidence:** The milestone-reorganization, recovery and inspection test modules, version 1 compatibility fixtures, and the scale test with its tightened budget.
 
 **Dependencies and boundaries:** After 43.01. Changes the retained record format (versioned), not the reorganization request or what a preview permits.
+
+<a id="todo-43-03"></a>
+
+- [ ] **43.03 — Avoid per-gate recomputation of project bindings in write validation**
+
+<!-- task: {"requires": [], "after": [], "priority": 41, "unit": null, "labels": ["bug", "milestones", "performance", "plymux-adoption"], "aliases": ["write-validation-speed"]} -->
+
+**Outcome:** Native writes and `sync` on a Plymux-sized project finish in seconds, not minutes.
+
+**Observed failure (found during 43.01, 2026-10-20):** `queuetie sync` on a copy of Plymux's tracker from codex-jail2-cnt did not finish within 10 minutes, either at HEAD 0eff25c or with the 43.01 changes. The copy has 105 acceptance gates and a 53 MB task state; the run was macOS arm64 with CPython 3.14.5. Periodic stack dumps (`faulthandler`, every 45 s) all showed the same path:
+
+`change_state` → `operations._updated` → `milestone_ops.validate_completed_scopes` → `acceptance.scope_changes` → `acceptance.scope` → `references.bindings`
+
+Measured on that copy:
+- loading the tracker takes 5.7 s;
+- one `references.bindings(tracker)` takes 0.42 s;
+- one `acceptance.scope(tracker, gate)` takes 0.64 s.
+
+Suspected cause: `scope_changes` calls `scope()` for every acceptance gate on both sides, about 210 calls here, and each call recomputes the project-wide `bindings(tracker)` with dependency closures. That alone is over 2 minutes per call. `references.changes` then recomputes the bindings again. Ruled out: the state codec. Encoding the whole 53 MB state takes 2.3 s at HEAD and 3.9 s with 43.01.
+
+**Implementation scope:**
+1. Compute project-wide bindings, and the closures each scope needs, once per tracker generation (cached on the immutable tracker or passed in), not once per gate.
+2. Check the other write-time validations that loop over gates (for example `validate_active_scope` and the reorganization delivery checks) for the same per-gate recomputation.
+3. Add a scale check at Plymux size (about 1,300 tasks, 100+ acceptance gates and references) that bounds `sync` and an ordinary write.
+
+**Acceptance criteria:** `sync` and an ordinary edit on the scale fixture complete within a stated bound (seconds). Scope fingerprints and validation results are unchanged.
+
+**Verification and completion evidence:** The acceptance, references, milestone and reorganization test modules; the new scale check with measured times; and, with permission, a timed `sync` on a copy of Plymux's tracker.
+
+**Dependencies and boundaries:** Independent of 43.01 and 43.02. It is needed before `sync` can compact Plymux's existing state in reasonable time. No change to what validation permits.
 

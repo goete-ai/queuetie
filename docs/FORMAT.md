@@ -433,6 +433,33 @@ base and places `items` between them. In stored edge rows only, null `task` or
 Short lists can remain inline, and no section is emitted when factoring would
 make the complete file larger.
 
+Storage schema 2 also covers the milestone reorganization evidence that
+sequence transfers retain (`composition.delivery`, and `request.delivery` for the
+obligations), including a pending transfer's receipt:
+- acceptance closures, closure gates, ownership, sequence order and milestone
+  items are `members` lists;
+- obligation decisions are an `obligations` kind. Each item is
+  `"GATE PREREQUISITE w|dN"`, for a `withdrawal` or `destination` decision, and
+  `N` indexes the table's `values` array. That array holds each distinct
+  decision object once.
+
+Only rows whose keys are exactly `gate`, `prerequisite` and one decision, in that
+order, with identifiers that contain no whitespace, take this form; any other
+row stays ordinary JSON. Schema 2 adds `values` (required) and
+`{kind, base, splices}` deltas: each `[start, stop, items]` splice replaces that
+range of the base, in ascending, non-overlapping order. Reorganization lists may
+also delta against the same gate's, task's, sequence's or milestone's list in
+an earlier reorganization.
+
+A writer uses schema 2 only when reorganization evidence is factored, so
+planning-only states keep their schema-1 bytes. Schema-1 readers reject schema 2
+as an unknown storage version. A schema-1 table never expands reorganization
+fields, and a null `sequence_order` side stays null.
+
+Measured on Plymux's state after twelve release reflows, the file shrank from
+53 MB (1.84 million lines) to 16.5 MB. The remainder is mostly authored bulk
+requests and per-task cycle context, which 43.02 restricts.
+
 This changes storage, not the logical state schemas or public planning-event
 format. Native readers expand the section before normal state, history, receipt
 and journal validation. Event identities, reasons, captured gate scopes, request

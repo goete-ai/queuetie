@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 43.01 — Compact milestone reorganization evidence
+
+* Task-state storage schema 2 also stores the evidence retained by milestone
+  reorganizations once:
+  - acceptance closures, ownership, sequence order and milestone items;
+  - obligation decisions, as one line each with each decision stored once.
+  Splice deltas cover scattered changes. See
+  [shared evidence on disk](docs/FORMAT.md#shared-planning-evidence-on-disk).
+  Plymux's state after twelve release reflows shrinks from 53 MB to 16.5 MB with
+  no change to its expanded state, through any write or `sync`.
+* Planning-only states keep their schema-1 encoding byte for byte.
+* `test_state_storage_scale` bounds stored growth per reorganization at Plymux
+  scale.
+
 ## Task 42.01 — Split roadmap pages
 
 * `roadmap_filters = { split = "release" }` writes the roadmap as an index plus

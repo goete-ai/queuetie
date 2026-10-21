@@ -87,10 +87,25 @@ class MilestoneReorganizationPublicationTests(ProductCase):
                         self.assertIn(b'\r\n',tracker.config.tasks.read_bytes())
                         self.assertIsNone(event['head'])
                         check_project(tracker,generated=True,strict_evidence=True)
+                        # Retained delivery evidence is stored compactly (state storage schema 2).
+                        self.assertEqual(json.loads(tracker.config.state.read_bytes())['planning_evidence']['schema'],2)
                         snapshot=managed(self.root)
                         _,retry=reorganize_milestones(self.root,raw)
                         self.assertTrue(retry['already_applied']);self.assertEqual(snapshot,managed(self.root))
         finally: self.root=original_root
+
+    def test_sync_compacts_expanded_delivery_evidence_without_changing_it(self):
+        raw=self.fixture(); reorganize_milestones(self.root,raw)
+        path=Tracker(self.root).config.state
+        state=decode_state(path.read_bytes(),'state')
+        atomic_write(path,json.dumps(state,indent=2,ensure_ascii=False)+'\n')
+        Tracker(self.root)  # reads accept expanded evidence and never rewrite it
+        self.assertNotIn(b'planning_evidence',path.read_bytes())
+        change_state(self.root,'sync')
+        self.assertEqual(json.loads(path.read_bytes())['planning_evidence']['schema'],2)
+        self.assertEqual(decode_state(path.read_bytes(),'state'),state)
+        self.assertEqual(path.read_text(),dumps_state(state))
+        check_project(Tracker(self.root),generated=True,strict_evidence=True)
 
     def test_pending_receipt_refuses_changed_review_inputs_and_forged_edits(self):
         raw=self.fixture(); tracker=Tracker(self.root)

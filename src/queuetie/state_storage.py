@@ -1,14 +1,22 @@
-"""Lossless storage for repeated historical planning evidence.
+"""Lossless storage for repeated historical planning and reorganization evidence.
 
 The semantic state schema and public records remain expanded. Only the named
-planning evidence lists below may reference this file's self-contained sequence
-table; arbitrary task/plugin data is never interpreted as a reference. Ordered
-deltas refer backwards, so decoding needs neither Git nor the current catalogue.
+evidence lists below may reference this file's self-contained sequence table;
+arbitrary task/plugin data is never interpreted as a reference. Ordered deltas
+refer backwards, so decoding needs neither Git nor the current catalogue.
+
+Table schema 1 covers planning evidence. Schema 2 adds the milestone
+reorganization evidence retained by sequence transfers: closures, ownership,
+ordering and milestone items as `members`, and obligation decisions as
+`obligations` items that share their decision through the table's `values`.
+It also adds splice deltas. Planning-only states keep their schema-1 encoding.
 """
 from __future__ import annotations
 
 from copy import deepcopy
+from difflib import SequenceMatcher
 import json
+import re
 
 from .errors import require
 from .storage import decode_json
@@ -17,6 +25,10 @@ from .storage import decode_json
 _TABLE = 'planning_evidence'
 _REF = '$planning_sequence'
 _EDGE_FIELDS = {'task', 'prerequisite', 'member', 'kinds'}
+_KINDS = {1: ('members', 'edges'), 2: ('members', 'edges', 'obligations')}
+_DECISIONS = {'withdrawal': 'w', 'destination': 'd'}
+_IDENT = re.compile(r'\S+')
+_OBLIGATION = re.compile(r'(\S+) (\S+) ([wd])(0|[1-9][0-9]*)')
 
 
 def _dict(value):
@@ -38,15 +50,15 @@ def _planning_events(state):
     yield _dict(transfer.get('composition')).get('planning_event')
 
 
-def _pairs(rows, kind):
+def _pairs(rows, kind, sides=('before', 'after'), prefix=''):
     for owner, pair in _dict(rows).items():
         if isinstance(owner, str) and isinstance(pair, dict):
-            for side in ('before', 'after'):
+            for side in sides:
                 if side in pair:
-                    yield pair, side, kind, owner
+                    yield pair, side, kind, prefix + owner
 
 
-def _slots(state):
+def _planning_slots(state):
     """An explicit schema path allowlist, not a recursive JSON transformation."""
     for event in _planning_events(state):
         event = _dict(event)
@@ -64,11 +76,49 @@ def _slots(state):
                     yield context, 'effective_dependencies', 'edges', owner
 
 
-def _valid_items(items, kind, *, stored):
+def _transfer_events(state):
+    transfers = state.get('sequence_transfers')
+    if isinstance(transfers, list):
+        yield from transfers
+    yield _dict(state.get('pending_transfer')).get('event')
+
+
+def _delivery_slots(state):
+    """Milestone reorganization evidence retained by (pending) sequence transfers.
+
+    Owners name the gate, task, sequence or milestone, so a list can be stored
+    as a delta against the same owner's list in an earlier reorganization.
+    """
+    for event in _transfer_events(state):
+        event = _dict(event)
+        request = _dict(_dict(event.get('request')).get('delivery'))
+        if 'obligations' in request:
+            yield request, 'obligations', 'obligations', 'obligations'
+        record = _dict(_dict(event.get('composition')).get('delivery'))
+        if 'obligations' in record:
+            yield record, 'obligations', 'obligations', 'obligations'
+        closures = record.get('acceptance_closure')
+        yield from _pairs(closures, 'members', ('before', 'after'), 'closure:')
+        yield from _pairs(closures, 'members', ('gates_before', 'gates_after'), 'closure-gates:')
+        yield from _pairs(record.get('ownership'), 'members', prefix='ownership:')
+        yield from _pairs(record.get('sequence_order'), 'members', prefix='sequence:')
+        for side in ('before', 'after'):
+            yield from _pairs(_dict(record.get('milestones')).get(side), 'members', ('items',), 'milestone:')
+
+
+def _valid_items(items, kind, *, stored, values=()):
     if not isinstance(items, list):
         return False
     if kind == 'members':
         return all(isinstance(item, str) for item in items)
+    if kind == 'obligations':
+        if stored:
+            return all(isinstance(item, str) and (match := _OBLIGATION.fullmatch(item)) is not None and
+                       int(match[4]) < len(values) for item in items)
+        return all(isinstance(item, dict) and len(item) == 3 and list(item)[:2] == ['gate', 'prerequisite'] and
+                   list(item)[2] in _DECISIONS and
+                   all(isinstance(item[key], str) and _IDENT.fullmatch(item[key]) for key in ('gate', 'prerequisite'))
+                   for item in items)
     if kind != 'edges':
         return False
     return all(
@@ -91,7 +141,16 @@ def _key(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 
 
-def _normalized(items, kind, owner):
+def _normalized(items, kind, owner, values):
+    if kind == 'obligations':
+        # One line per obligation; its decision object is stored once in `values`.
+        rows = []
+        for row in items:
+            field = list(row)[2]
+            rows.append(f"{row['gate']} {row['prerequisite']} {_DECISIONS[field]}{values.index(row[field])}")
+        return rows
+    if kind == 'members':
+        return list(items)
     value = deepcopy(items)
     if kind == 'edges':
         for edge in value:
@@ -101,7 +160,14 @@ def _normalized(items, kind, owner):
     return value
 
 
-def _materialized(items, kind, owner):
+def _materialized(items, kind, owner, values):
+    if kind == 'obligations':
+        fields = {letter: field for field, letter in _DECISIONS.items()}
+        rows = []
+        for item in items:
+            gate, prerequisite, letter, index = _OBLIGATION.fullmatch(item).groups()
+            rows.append({'gate': gate, 'prerequisite': prerequisite, fields[letter]: deepcopy(values[int(index)])})
+        return rows
     value = deepcopy(items)
     if kind == 'edges':
         for edge in value:
@@ -111,31 +177,72 @@ def _materialized(items, kind, owner):
     return value
 
 
+class _Values:
+    """Distinct decision values in first-use order, compared by exact JSON spelling."""
+
+    def __init__(self):
+        self.items, self._indexes = [], {}
+
+    def index(self, value):
+        key = _key(value)
+        if key not in self._indexes:
+            self._indexes[key] = len(self.items)
+            self.items.append(deepcopy(value))
+        return self._indexes[key]
+
+
 def _sequence_table(table):
-    require(isinstance(table, dict) and set(table) == {'schema', 'sequences'} and
-            type(table['schema']) is int and table['schema'] == 1 and
-            isinstance(table['sequences'], list), 'invalid planning evidence storage table')
+    fields = {'schema', 'sequences'} | ({'values'} if _dict(table).get('schema') == 2 else set())
+    require(isinstance(table, dict) and set(table) == fields and
+            type(table['schema']) is int and table['schema'] in _KINDS and
+            isinstance(table['sequences'], list) and isinstance(table.get('values', []), list),
+            'invalid planning evidence storage table')
+    schema, values = table['schema'], table.get('values', [])
+    kinds = _KINDS[schema]
+    shapes = [{'kind', 'items'}, {'kind', 'base', 'prefix', 'suffix', 'items'}] + ([{'kind', 'base', 'splices'}] if schema == 2 else [])
     result = []
     for index, entry in enumerate(table['sequences']):
-        require(isinstance(entry, dict) and
-                set(entry) in ({'kind', 'items'}, {'kind', 'base', 'prefix', 'suffix', 'items'}),
-                'invalid planning evidence sequence fields')
-        kind, items = entry['kind'], entry['items']
-        require(isinstance(kind, str) and kind in ('members', 'edges') and
-                _valid_items(items, kind, stored=True), 'invalid planning evidence sequence items')
-        if 'base' in entry:
-            base, prefix, suffix = (entry[key] for key in ('base', 'prefix', 'suffix'))
-            require(type(base) is int and 0 <= base < index,
-                    'planning evidence base must reference an earlier sequence')
-            base_kind, previous = result[base]
-            require(base_kind == kind and type(prefix) is int and type(suffix) is int and
+        require(isinstance(entry, dict) and set(entry) in shapes, 'invalid planning evidence sequence fields')
+        kind = entry['kind']
+        require(isinstance(kind, str) and kind in kinds, 'invalid planning evidence sequence items')
+        if 'splices' in entry:
+            items = _spliced(result, index, entry, values)
+        else:
+            items = entry['items']
+            require(_valid_items(items, kind, stored=True, values=values), 'invalid planning evidence sequence items')
+        if 'prefix' in entry:
+            previous = _base(result, index, entry)
+            prefix, suffix = entry['prefix'], entry['suffix']
+            require(type(prefix) is int and type(suffix) is int and
                     prefix >= 0 and suffix >= 0 and prefix + suffix <= len(previous),
                     'invalid planning evidence delta kind or counts')
             # No recursion or externally imposed content cap. Each retained row
             # is expanded once here; consumers get independent mutable copies.
             items = previous[:prefix] + items + (previous[len(previous) - suffix:] if suffix else [])
         result.append((kind, items))
-    return result
+    return schema, values, result
+
+
+def _base(result, index, entry):
+    base = entry['base']
+    require(type(base) is int and 0 <= base < index, 'planning evidence base must reference an earlier sequence')
+    base_kind, previous = result[base]
+    require(base_kind == entry['kind'], 'invalid planning evidence delta kind or counts')
+    return previous
+
+
+def _spliced(result, index, entry, values):
+    """Replace ascending, non-overlapping [start, stop) ranges of the base."""
+    previous, splices = _base(result, index, entry), entry['splices']
+    require(isinstance(splices, list) and splices, 'invalid planning evidence splices')
+    items, position = [], 0
+    for splice in splices:
+        require(isinstance(splice, list) and len(splice) == 3 and type(splice[0]) is int and type(splice[1]) is int and
+                position <= splice[0] <= splice[1] <= len(previous) and
+                _valid_items(splice[2], entry['kind'], stored=True, values=values), 'invalid planning evidence splices')
+        items += previous[position:splice[0]] + splice[2]
+        position = splice[1]
+    return items + previous[position:]
 
 
 def expand_state(value):
@@ -148,17 +255,20 @@ def expand_state(value):
     if not isinstance(value, dict) or _TABLE not in value:
         return value
     result = deepcopy(value)
-    sequences = _sequence_table(result.pop(_TABLE))
-    for container, key, kind, owner in _slots(result):
+    schema, values, sequences = _sequence_table(result.pop(_TABLE))
+    slots = [(1, slot) for slot in _planning_slots(result)]
+    if schema == 2:
+        slots += [(2, slot) for slot in _delivery_slots(result)]
+    for family, (container, key, kind, owner) in slots:
         reference = container[key]
-        if isinstance(reference, list):
+        if isinstance(reference, list) or family == 2 and reference is None:
             continue
         require(isinstance(reference, dict) and set(reference) == {_REF} and
                 type(reference[_REF]) is int and 0 <= reference[_REF] < len(sequences),
                 'invalid planning evidence sequence reference')
         stored_kind, items = sequences[reference[_REF]]
         require(stored_kind == kind, 'planning evidence reference has the wrong sequence kind')
-        container[key] = _materialized(items, kind, owner)
+        container[key] = _materialized(items, kind, owner, values)
     return result
 
 
@@ -174,48 +284,73 @@ def encode_state(value):
         return expanded
     result = deepcopy(expanded)
     sequences = []
-    values = []
+    stored = []
     identities = {}
     latest = {}
-    for container, key, kind, owner in _slots(result):
+    values = _Values()
+    schema = 1
+    slots = [*((1, slot) for slot in _planning_slots(result)), *((2, slot) for slot in _delivery_slots(result))]
+    for family, (container, key, kind, owner) in slots:
         original = container[key]
         if not _valid_items(original, kind, stored=False):
             # In particular, absent/null task/member fields are NOT interpreted
             # as owner shorthand in legacy rows and made valid by this codec.
             continue
-        items = _normalized(original, kind, owner)
-        fingerprint = _key(items)
-        if len(fingerprint) < 80:
+        if len(_key(original if kind == 'obligations' else _normalized(original, kind, owner, values))) < 80:
             # An encoding choice only: short evidence remains ordinary JSON.
             continue
-        identity = (kind, fingerprint)
+        items = _normalized(original, kind, owner, values)
+        identity = (kind, _key(items))
         index = identities.get(identity)
         if index is None:
             entry = dict(kind=kind, items=items)
-            if kind in latest:
-                base = latest[kind]
-                previous = values[base]
-                prefix = 0
-                # JSON spelling preserves row key order as well as list order.
-                while prefix < min(len(previous), len(items)) and _key(previous[prefix]) == _key(items[prefix]):
-                    prefix += 1
-                suffix = 0
-                while suffix < min(len(previous), len(items)) - prefix and _key(previous[-suffix - 1]) == _key(items[-suffix - 1]):
-                    suffix += 1
-                stop = len(items) - suffix if suffix else len(items)
-                delta = dict(kind=kind, base=base, prefix=prefix, suffix=suffix, items=items[prefix:stop])
+            # Planning evidence deltas against the latest list of its kind, as
+            # schema 1 always has; reorganization evidence also against the
+            # latest list of the same owner (a gate or milestone in an earlier
+            # reorganization, or the before side of the same pair).
+            bases = {latest.get(kind)} | ({latest.get((kind, owner))} if family == 2 else set())
+            deltas = [_delta(kind, base, stored[base], items) for base in sorted(bases - {None})]
+            if (kind, owner) in latest and family == 2:
+                deltas.append(_splices(kind, latest[(kind, owner)], stored[latest[(kind, owner)]], items))
+            for delta in deltas:
                 if len(_text(delta)) < len(_text(entry)):
                     entry = delta
             index = len(sequences)
             sequences.append(entry)
-            values.append(items)
+            stored.append(items)
             identities[identity] = index
             latest[kind] = index
+        if family == 2:
+            latest[(kind, owner)] = index
+            # Readers of schema 1 never expand reorganization fields.
+            schema = 2
         container[key] = {_REF: index}
     if not sequences:
         return expanded
-    result[_TABLE] = dict(schema=1, sequences=sequences)
+    result[_TABLE] = (dict(schema=1, sequences=sequences) if schema == 1 else
+                      dict(schema=2, values=values.items, sequences=sequences))
     return result if len(_text(result)) < len(_text(expanded)) else expanded
+
+
+def _delta(kind, base, previous, items):
+    prefix = 0
+    # JSON spelling preserves row key order as well as list order.
+    while prefix < min(len(previous), len(items)) and _key(previous[prefix]) == _key(items[prefix]):
+        prefix += 1
+    suffix = 0
+    while suffix < min(len(previous), len(items)) - prefix and _key(previous[-suffix - 1]) == _key(items[-suffix - 1]):
+        suffix += 1
+    stop = len(items) - suffix if suffix else len(items)
+    return dict(kind=kind, base=base, prefix=prefix, suffix=suffix, items=items[prefix:stop])
+
+
+def _splices(kind, base, previous, items):
+    # Member and obligation items are strings; edge rows compare by exact spelling.
+    spelling = (lambda item: item) if kind != 'edges' else _key
+    matcher = SequenceMatcher(None, [spelling(item) for item in previous], [spelling(item) for item in items],
+                              autojunk=False)
+    splices = [[i1, i2, items[j1:j2]] for tag, i1, i2, j1, j2 in matcher.get_opcodes() if tag != 'equal']
+    return dict(kind=kind, base=base, splices=splices)
 
 
 def dumps_state(value):

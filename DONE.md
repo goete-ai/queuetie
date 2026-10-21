@@ -6116,3 +6116,39 @@ Checks:
 - ./queuetie check --generated --strict-evidence: no warnings.
 <!-- /task-completion: 42.01 cycle=d0642e096a2149638996e48ef5de2472 4b6c426c2e7441768372b49f90a0f4a059acf594c7ec6c4c3eb532426280634d -->
 
+<a id="todo-43-01"></a>
+## 43.01 — Compress retained milestone reorganization evidence in task state
+
+### Completion recorded 2026-10-21T06:50:51+00:00
+
+Canonical task: [43.01](TASKS.md#todo-43-01). Recorded at HEAD `0eff25c66b84deeb475be51f2d66c4d3c5a374c7`.
+
+<!-- task-completion: 43.01 cycle=f5dbc0889a88429b8635153b8e18fd56 35521a366e2598d2d634496693a5642ea0389b1e4d95320b9db57ee6b6581ee6 -->
+Compacted retained milestone reorganization evidence in task state (storage schema 2).
+
+Changes:
+- state_storage: table schema 2 adds the evidence retained by sequence transfers, including a pending transfer receipt:
+  - as `members`: acceptance closures (before, after, gates_before, gates_after), ownership, sequence order and milestone items;
+  - obligation decisions in `request.delivery` and `composition.delivery`, as the `obligations` kind: one line each ("GATE PREREQ w|dN"), with each distinct decision stored once in the table's `values`.
+- Schema 2 also adds splice deltas ([start, stop, items] replacements). Reorganization lists can delta against the same gate's or milestone's list in an earlier reorganization.
+- Irregular obligation rows stay ordinary JSON; a null sequence_order side stays null.
+- Planning-only states keep their schema-1 encoding byte for byte. Schema-1 readers reject schema 2 as an unknown storage version, and a schema-1 table never expands reorganization fields.
+- Docs: FORMAT.md (shared evidence on disk), TESTING.md, CHANGELOG; tests/scopes.json.
+- Found and recorded as 43.03 (priority 41): write validation recomputes project-wide reference bindings per gate (acceptance.scope_changes → references.bindings, 0.64 s per scope). On a copy of Plymux's tracker, sync did not finish within 10 minutes, at HEAD 0eff25c or with these changes.
+
+Checks (macOS arm64, CPython 3.14.5):
+- Plymux's real state (copied from codex-jail2-cnt): re-encoding 53,459,339 B / 1,844,144 lines gives 16.5 MB, and decoding returns the identical state. Excluding authored bulk requests and per-task contexts (43.02), large reflows store 11-19x less. Encoding time: 3.9 s, against 2.3 s at HEAD.
+- test_state_storage: 17 tests OK, 6 new: schema-2 round trip, schema-1 byte stability, irregular rows, malformed schema-2 tables, references and splices, splice reconstruction.
+- test_state_storage_scale (new, integration, 33 s): 2 tests OK.
+  - The fixture has 1,302 tasks, 124 gates and 8 reflows.
+  - Stored/expanded growth per reflow, in bytes: 507,088/6,974,526, then about 259-271 KB / 6.6-6.9 MB for each later reflow.
+  - Re-encoding an expanded state is also lossless and within the 10x budget.
+- test_milestone_reorganization_publication: 7 tests OK. The boundary-recovery test now asserts schema-2 storage after every interruption point, and a new test checks that sync compacts an expanded delivery state without changing it.
+- 18 related modules (transfer, composition, bulk, delivery, disposition storage, milestone workflow, storage and scale): 385 tests OK.
+- Before the last test edits: test_milestone_reorganization, test_milestone_reorganization_publication, test_state_storage_integration and test_reorganization_summary, 37 tests OK.
+- test_docs and test_test_scopes: OK.
+- ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run: the full routine and integration scopes, and the release tiers. sync on the Plymux copy is unverified pending 43.03.
+<!-- /task-completion: 43.01 cycle=f5dbc0889a88429b8635153b8e18fd56 35521a366e2598d2d634496693a5642ea0389b1e4d95320b9db57ee6b6581ee6 -->
+
