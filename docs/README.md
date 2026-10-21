@@ -76,7 +76,7 @@ generated forecast, and [DONE.md](../DONE.md) retains completion evidence.
 | Accepted API, label, sequence-policy and delivery work; unplanned interface ideas | [Product evolution plan](PRODUCT-EVOLUTION-PLAN.md) |
 | Planned milestones, scoped gates, typed prerequisites and release acceptance | [Milestone plan](MILESTONES-PLAN.md), [contract](MILESTONE-CONTRACT.md), [worked examples](MILESTONE-EXAMPLES.md) |
 | Release, milestone, member and gate roadmaps | [Roadmap views](ROADMAP-VIEWS.md), [G40.1 acceptance](ROADMAP-ACCEPTANCE.md) |
-| Planned scope history, review baselines and progress reports | [Scope history contract](SCOPE-HISTORY.md) |
+| Scope history, review baselines and progress reports | [Scope history](SCOPE-HISTORY.md) |
 | Source ownership, coherent reads, and recoverable writes | [Architecture](ARCHITECTURE.md) |
 | Tests, focused checks, and evidence limits | [Testing](TESTING.md), [platform verification](PLATFORMS.md) |
 | Source bundles, distributions, and release verification | [Releasing](RELEASING.md) |

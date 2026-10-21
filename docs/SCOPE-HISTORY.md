@@ -1,13 +1,96 @@
-# Scope history and review baselines — 38.01 contract
+# Scope history, review baselines and reports
 
-This is the design contract for recording how delivery scope changes over time,
-implemented by [38.02](../TASKS.md#todo-38-02) (membership history),
-[38.03](../TASKS.md#todo-38-03) (baselines) and [38.04](../TASKS.md#todo-38-04)
-(reports), and qualified by [38.05](../TASKS.md#todo-38-05). Recording (38.02),
-baselines (38.03) and reports (38.04) are implemented; their storage is
-specified in [FORMAT.md](FORMAT.md#scope-history-and-state-schema-11). It carries forward the retained intent of
-the rejected idea 32.01: queuetie records the data and reports, while clients such
-as queuetie-tui and queuetie-web draw the charts.
+queuetie records how delivery scope changes over time: which tasks join or
+leave each label, sequence, milestone, release and the project, and where
+completions, reopenings and planning decisions fall among those changes. Named
+review baselines pin a moment in that history, and reports compare any two
+moments. queuetie records the data and reports; clients such as queuetie-tui
+and queuetie-web draw the charts. Recording (38.02), baselines (38.03) and
+reports (38.04) are implemented and qualified (38.05); the storage is
+specified in [FORMAT.md](FORMAT.md#scope-history-and-state-schema-11).
+
+## Quick start
+
+```sh
+queuetie baseline record sprint-12 --note "Sprint 12 review"
+# ... plan, edit, complete and reopen work as usual ...
+queuetie baseline show sprint-12                  # what changed per scope since then
+queuetie baseline report --since sprint-12 --label ui --milestone parser --identities
+queuetie baseline report --project --series --json  # daily committed and done counts
+queuetie baseline retire sprint-12 --reason "Review held"
+```
+
+Nothing needs enabling. Every native write records its membership changes;
+[baseline commands](#baseline-commands) and the [report command](#report-command)
+describe the options. The maintained Python example is
+[examples/scope_history.py](examples/scope_history.py).
+
+## Limits
+
+- **History starts when it is first observed. Nothing before that is known.**
+  A project's history begins at its first native write that changes membership
+  (or its first recorded baseline) after upgrading to a version with scope
+  history. queuetie never reconstructs earlier membership from the current
+  catalogue. Reports refuse a start time before the observation
+  (`before_observation`), series begin on the observation day, and work completed
+  earlier is reported only as "completed before observation".
+- **Hand edits are recorded late and without a cause.** A membership change made
+  by editing TASKS.md is recorded at the next native write (or `sync`) with cause
+  `unattributed` and that write's time. A checkbox or disposition changed by hand
+  is not a recorded event, so reports do not include it. `unrecorded_changes`
+  and `check` (`unrecorded-scope-change`) show pending differences.
+- **Positions, not timestamps, order events.** Timestamps have one-second
+  resolution and serve only for time-based endpoints and daily series.
+- **One history per copy.** Branches and clones each keep their own history, and
+  merging diverged histories is not supported. A `history_id` from another copy
+  is refused.
+- **Older projects that need reconciliation stay as they are.** A legacy state
+  with records that newer schemas reject (for example, off-plan metadata without
+  a planning decision) does not start a history until those records are
+  reconciled; recording a baseline there is refused (`history_unavailable`).
+- **Sequence order is not scope.** Reordering is not recorded here; moves remain
+  in their own ledger.
+- **History grows with the project.** The observation start holds one snapshot
+  (about 29 KB of compact JSON for 1,500 tasks) and each later change adds one
+  event to task-state.json.
+
+## Consuming reports in clients
+
+- Use the Python API (`Project.capture().scope_report(...)`,
+  `baseline_status(...)`) or `--json` CLI output. The CLI's `data` equals the API
+  result. Field names are stable; new fields may be added, so ignore unknown ones.
+- Identify a history by `history_id` and a moment by its `position`. A client's
+  own "since I last looked" is a stored `{history_id, position}` passed back as
+  `history_id` and `from_position`; shared team moments are named baselines.
+- Counts are `{tasks, gates}` everywhere; gates are acceptance records, not work.
+  Never sum overlapping scope rows; use `combined`, which counts each identity
+  once.
+- Reports are read-only and bounded: counts by default, identities on request
+  (`identities`, `member_limit`, `more`). A series has one point per UTC day from
+  `history_begins`; earlier days are absent, not zero.
+- Reports describe the recorded history. Show `unrecorded_changes` when it is
+  nonzero; `sync` records the differences.
+
+## Example project and qualification
+
+[examples/scope_history.py](examples/scope_history.py) builds a small release
+plan, records a baseline, makes label, milestone, disposition, completion and
+reopen changes, checks the report against the project, draws the series and
+retires the baseline without changing the report. The connected scenario
+`tests/scope_history_scenario.py` runs it and then the CLI: report and baseline
+parity with the API, read-only reports, an interrupted publication caught up by
+`sync` as `unattributed`, an interrupted baseline recorded once by its retry key,
+and adoption of a recorded legacy catalogue whose earlier completions are
+reported only as completed before observation.
+
+- `test_scope_history_workflow` (integration): from source.
+- `test_scope_history_workflow_installation` (release): from a fresh and a reused
+  launcher, and from an isolated offline wheel built from a hash-verified sdist.
+  Needs `requirements-dev.txt`.
+
+The design contract below (38.01) records the decisions behind the feature.
+
+# Design contract (38.01)
 
 ## What is recorded today, and what is not
 

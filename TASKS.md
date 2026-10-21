@@ -3696,7 +3696,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-38-05"></a>
 
-- [ ] **38.05 — Document and qualify scope history and baseline reports**
+- [x] **38.05 — Document and qualify scope history and baseline reports**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["scope-history"]} -->
 

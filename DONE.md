@@ -6005,3 +6005,37 @@ Checks:
 - Not run: the full routine and integration scopes. Reports are read-only; the shared changes are new CLI parser entries and API and Tracker methods, covered by the contract, vocabulary, API and completion tests.
 <!-- /task-completion: 38.04 cycle=6be1ef1a042d4b87ad9fdf7dfad980d4 cafafb501cb7b72326637fca75700f5f31011c1006860d243f512f5a435318e0 -->
 
+<a id="todo-38-05"></a>
+## 38.05 — Document and qualify scope history and baseline reports
+
+### Completion recorded 2026-10-21T01:14:50+00:00
+
+Canonical task: [38.05](TASKS.md#todo-38-05). Recorded at HEAD `355cd5ff6eacc24886ddada6d4b9df1191c0d8ed`.
+
+<!-- task-completion: 38.05 cycle=1f2835ff7fe54ec2a8d028fa0dbe44ac f26c8893e1cca1f066b16067a38d847641e18bd595d6077df98e31252986cc0c -->
+Documented and qualified scope history, review baselines and reports end to end.
+
+Changes:
+- docs/SCOPE-HISTORY.md is now the user guide, followed by the 38.01 design contract:
+  - quick start;
+  - "Limits", stating plainly that history starts when first observed and nothing before it is known (no reconstruction; before_observation refusal; series begin on the observation day; earlier work only "completed before observation");
+  - also in Limits: hand edits recorded late as unattributed, checkbox and disposition hand edits not reported; positions not timestamps; one history per copy (history_id); legacy projects needing reconciliation stay legacy (history_unavailable); order is not scope; history size;
+  - "Consuming reports in clients": API or --json with an identical `data`, stable fields, history_id plus position and personal positions versus shared baselines, {tasks, gates}, never summing overlapping rows (use combined), bounded output, unrecorded_changes;
+  - "Example project and qualification".
+- docs/examples/scope_history.py: maintained public-API example (observation start, baseline with preview and exact retry, changes, report since baseline checked against the project, daily series, retirement leaving the report unchanged).
+- tests/scope_history_scenario.py: connected scenario. It runs the example, then the CLI:
+  - report and baseline parity with the API; reports write nothing; pre-observation refusal;
+  - an interrupted edit (catalogue written, state not) warned by check, recorded by sync as unattributed;
+  - an interrupted baseline record leaving nothing, recorded once by its exact retry key;
+  - legacy adoption of the recorded Plymux catalogue (174 earlier completions reported only as completed before observation).
+- tests/test_scope_history_workflow.py (integration, source) and tests/test_scope_history_workflow_installation.py (release: fresh and reused launcher; offline wheel from a hash-verified sdist).
+- docs/README.md, docs/TESTING.md, CHANGELOG, tests/scopes.json.
+
+Checks:
+- test_scope_history_workflow, test_scope_history_workflow_installation (launcher fresh and reused, offline wheel) and test_test_scopes: 24 tests OK (.venv/bin/python with setuptools).
+- Affected regressions test_scope_history, test_scope_history_contract, test_baselines, test_scope_reports: OK.
+- test_docs: OK.
+- ./queuetie check --generated --strict-evidence: no warnings.
+- No product source changed in 38.05. Full routine, integration and release suites were not run; G38.1 decides on broader checks.
+<!-- /task-completion: 38.05 cycle=1f2835ff7fe54ec2a8d028fa0dbe44ac f26c8893e1cca1f066b16067a38d847641e18bd595d6077df98e31252986cc0c -->
+

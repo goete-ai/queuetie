@@ -1668,6 +1668,22 @@ recommitment; removal and restore; position and time intervals; the daily
 series from the observation day; refusal before observation; read-only API and
 CLI agreement; unrecorded changes; and bounded identities.
 
+## Scope history qualification (38.05)
+
+`docs/examples/scope_history.py` is the maintained example, and
+`scope_history_scenario.py` runs it with CLI/API parity, read-only reports, an
+interrupted publication caught up by `sync`, an interrupted baseline recorded by
+its retry key, and legacy adoption of the Plymux fixture:
+
+- `test_scope_history_workflow` (integration): from source.
+- `test_scope_history_workflow_installation` (release): from a fresh and a reused
+  launcher, and from an isolated offline wheel built from a hash-verified sdist.
+  Needs `requirements-dev.txt`.
+
+The affected regressions are `test_scope_history`, `test_scope_history_contract`,
+`test_baselines` and `test_scope_reports` (routine). See
+[scope history](SCOPE-HISTORY.md#example-project-and-qualification).
+
 ## DeepSeek examples and installation qualification (21.03)
 
 The [DeepSeek guide](PROVIDER-DEEPSEEK.md#documented-examples) documents 35 exact

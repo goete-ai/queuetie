@@ -1,5 +1,17 @@
 # Changelog
 
+## Task 38.05 — Scope history documented and qualified
+
+* [SCOPE-HISTORY.md](docs/SCOPE-HISTORY.md) is now the user guide: quick start,
+  plainly stated limits (history starts at its first observation and nothing
+  earlier is known; hand edits are recorded late and unattributed; one history
+  per copy), how clients consume reports, and the qualification. The 38.01
+  design contract follows it.
+* `docs/examples/scope_history.py` is the maintained Python example. The
+  connected scenario runs it with the CLI, an interrupted publication, an
+  interrupted baseline and legacy adoption from source, a fresh and a reused
+  launcher, and an offline wheel built from a verified sdist.
+
 ## Task 38.04 — Scope history reports
 
 * `queuetie baseline report` and `Snapshot.scope_report` report, per label,
