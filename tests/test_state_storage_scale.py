@@ -12,6 +12,7 @@ from functools import cache
 import json
 import unittest
 
+from queuetie.milestone_reorganization import changed_only
 from queuetie.state_storage import decode_state, dumps_state, encode_state
 
 GROUPS = 31
@@ -19,6 +20,13 @@ TASKS = 42
 GATES = 4
 REFLOWS = 8
 BUDGET = 10  # stored growth per reflow must be at least this many times smaller
+# Version-2 records (43.02) keep only changed gates, so the expanded form is already
+# small and absolute bounds replace the ratio. Measured: about 2.7 MB expanded per
+# reflow (6.9 MB for version 1); 431 KB stored for the first reflow, which has no
+# earlier lists to share, then 220-265 KB.
+V2_EXPANDED = 3_000_000
+V2_FIRST_STORED = 500_000
+V2_STORED = 300_000
 
 
 @cache
@@ -79,9 +87,18 @@ def _reflow(step):
     return reflow(step)
 
 
-def state(count):
-    return dict(schema=12, planning_events=[], pending_planning=None,
-                sequence_transfers=[deepcopy(_reflow(step)) for step in range(count)], pending_transfer=None)
+@cache
+def _changed_reflow(step):
+    """The same reflow as new reorganizations retain it: a version-2 record."""
+    value = deepcopy(_reflow(step))
+    value['composition'] = dict(version=3, delivery=changed_only(value['composition']['delivery'],
+                                                                 value['request']['delivery']))
+    return value
+
+
+def state(count, *, changed=False):
+    rows = [deepcopy((_changed_reflow if changed else _reflow)(step)) for step in range(count)]
+    return dict(schema=12, planning_events=[], pending_planning=None, sequence_transfers=rows, pending_transfer=None)
 
 
 def expanded_size(value):
@@ -103,6 +120,27 @@ class StateStorageScaleTests(unittest.TestCase):
         self.assertEqual(json.loads(text)['planning_evidence']['schema'], 2)
         print('reorganization-state-growth: ' + ' '.join(
             f'{count}:{stored}/{expanded}' for count, stored, expanded in rows), flush=True)
+
+    def test_version_two_records_grow_with_the_changed_gates_only(self):
+        rows, previous = [], (len(dumps_state(state(0)).encode()), expanded_size(state(0)))
+        for count in range(1, REFLOWS + 1):
+            step = count - 1
+            record = _changed_reflow(step)['composition']['delivery']
+            before, after = closures(step), closures(step + 1)
+            changed = {g for g in gates() if before[g] != after[g]}
+            self.assertEqual(set(record['acceptance_closure']), changed)
+            self.assertEqual(record['unchanged']['gates'], len(gates()) - len(changed))
+            value = state(count, changed=True)
+            text = dumps_state(value)
+            self.assertEqual(decode_state(text.encode(), 'scale'), value)
+            sizes = len(text.encode()), expanded_size(value)
+            stored, expanded = sizes[0] - previous[0], sizes[1] - previous[1]
+            rows.append((count, len(changed), stored, expanded))
+            self.assertLess(expanded, V2_EXPANDED, count)
+            self.assertLess(stored, V2_FIRST_STORED if count == 1 else V2_STORED, count)
+            previous = sizes
+        print('reorganization-state-growth-v2: ' + ' '.join(
+            f'{count}:gates={kept}:{stored}/{expanded}' for count, kept, stored, expanded in rows), flush=True)
 
     def test_existing_expanded_state_reencodes_losslessly_within_budget(self):
         value = state(REFLOWS)

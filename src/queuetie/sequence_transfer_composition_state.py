@@ -32,8 +32,12 @@ def _gate(value, known, *, delivery=False):
 def validate_composition(event, known):
     compound, request = event['composition'], event['request']
     delivery = 'delivery' in request
+    # Delivery compositions are version 2 (complete delivery record and subject
+    # context) or version 3 (changed-only record; context for affected subjects).
     require(isinstance(compound, dict) and set(compound) == (FIELDS | {'delivery'} if delivery else FIELDS) and
-            type(compound['version']) is int and compound['version'] == (2 if delivery else 1), 'invalid transfer composition fields')
+            type(compound['version']) is int and compound['version'] in ((2, 3) if delivery else (1,)) and
+            (not delivery or isinstance(compound['delivery'], dict) and
+             compound['delivery'].get('version') == compound['version'] - 1), 'invalid transfer composition fields')
     if delivery:
         from .milestone_reorganization import validate_record as validate_delivery
         validate_delivery(compound['delivery'], request['delivery'], known)
@@ -109,7 +113,7 @@ def validate_composition(event, known):
                 'compound child provenance differs from its publication')
     subjects = set(request['targets']) | set(changes)
     subjects.update(i for values in request['actions'].values() for i in values)
-    if delivery:
+    if delivery and compound['version'] == 2:
         from .milestone_reorganization import subjects as delivery_subjects
         subjects.update(delivery_subjects(request['delivery']))
     _context(compound['cycle_context'], known)

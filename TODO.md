@@ -9,19 +9,18 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 3.
+**Remaining required tasks:** 2.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 211 planned; 0 unplanned; 3 rejected.
-**Planned pending tasks:** 3.
+**Planned pending tasks:** 2.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [43.02](TASKS.md#todo-43-02) — Retain only changed entries in milestone reorganization records (ready now).
-2. [43.04](TASKS.md#todo-43-04) — Decode and validate task state once per command on large histories (ready now).
-3. [43.05](TASKS.md#todo-43-05) — Repair selected-shell release tool test on macOS 26.6 (ready now).
+1. [43.04](TASKS.md#todo-43-04) — Decode and validate task state once per command on large histories (ready now).
+2. [43.05](TASKS.md#todo-43-05) — Repair selected-shell release tool test on macOS 26.6 (ready now).
 
 ## Deferrals
 
@@ -251,7 +250,6 @@ The grouped catalogue below is not a promised execution order. Use `queuetie sta
 
 ### Group 43
 
-- [43.02](TASKS.md#todo-43-02) — Retain only changed entries in milestone reorganization records
 - [43.04](TASKS.md#todo-43-04) — Decode and validate task state once per command on large histories
 - [43.05](TASKS.md#todo-43-05) — Repair selected-shell release tool test on macOS 26.6
 

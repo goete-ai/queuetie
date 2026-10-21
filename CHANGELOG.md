@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 43.02 — Changed-only milestone reorganization records
+
+* New milestone reorganizations retain version-2 delivery records:
+  - only the gates whose acceptance closure or explicit prerequisites change, or
+    that the proposal or an explicit replacement names;
+  - only changed sequence order (plus order that a kept prerequisite resolves
+    through) and cancelled holds;
+  - `unchanged` counts of what was left out.
+  Their version-3 compositions record cycle context and postconditions only for
+  the tasks the operation can change.
+* Previews and inspection carry the same smaller record.
+* Records written earlier (version 1 in version-2 compositions) still validate,
+  inspect and retry, and their pending receipts, including bulk ones, recover
+  as version 1.
+
 ## Task 43.03 — Write validation at Plymux scale
 
 * Write validation, views, reports and `check` no longer recompute the

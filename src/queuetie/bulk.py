@@ -279,7 +279,7 @@ def _render(before, after, delivery_edits, *, _edits=None):
     return ''.join(parts)
 
 
-def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size_kind='authoring'):
+def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size_kind='authoring', _delivery_version=None):
     """Return the internal final candidate and detached review; no I/O or writes."""
     from .hierarchy import index_parents
     from .identities import alias_index
@@ -404,7 +404,9 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
     extra = {key:sorted(set(actions[key]) - set(required[key])) for key in ACTIONS}
     correction_reason = transfer['reason'] or (transfer['planning']['reason'] if transfer['planning'] else None) if transfer else None
     if required['reopen']: reason_text(correction_reason, required=True)
-    delivery_review = review(before, final, body, leaving) if transfer is not None or appends else None
+    delivery_review = (review(before, final, body, leaving,
+                              **({} if _delivery_version is None else dict(version=_delivery_version)))
+                       if transfer is not None or appends else None)
     can_apply = not any(missing.values()) and not any(extra.values()) and (delivery_review is None or delivery_review['decisions_valid'])
     edits = []
     text = _render(before, final, delivery_edits, _edits=edits)

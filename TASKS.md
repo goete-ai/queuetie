@@ -3971,7 +3971,7 @@ Cause: `state_storage` compresses repeated lists losslessly, but its explicit al
 
 <a id="todo-43-02"></a>
 
-- [ ] **43.02 — Retain only changed entries in milestone reorganization records**
+- [x] **43.02 — Retain only changed entries in milestone reorganization records**
 
 <!-- task: {"requires": [], "after": ["43.01"], "priority": 45, "unit": null, "labels": ["milestones", "plymux-adoption", "state-storage"], "aliases": ["reorg-changed-only"]} -->
 

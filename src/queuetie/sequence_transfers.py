@@ -204,7 +204,7 @@ def gate_contexts(tracker):
             for ident, task in tracker.tasks.items() if task.gate}
 
 
-def _propose(tracker, request, *, legacy_recovery=False, _size_kind='authoring'):
+def _propose(tracker, request, *, legacy_recovery=False, _size_kind='authoring', _delivery_version=None):
     """One captured generation for membership, planning and exact consent."""
     from .sequence_transfer_impact import analyze_graph
     from .disposition_transitions import (transition_definitions, _latest_reason,
@@ -286,7 +286,9 @@ def _propose(tracker, request, *, legacy_recovery=False, _size_kind='authoring')
     delivery_review = None
     if delivery is not None:
         from .milestone_reorganization import review
-        delivery_review = review(tracker, staged, delivery, leaving)
+        # Recovery reproduces the record version its receipt retained.
+        delivery_review = review(tracker, staged, delivery, leaving,
+                                 **({} if _delivery_version is None else dict(version=_delivery_version)))
         decisions_valid = decisions_valid and delivery_review['decisions_valid']
     text, edits = _catalogue_edits(tracker, staged.tasks, staged.sequences,
                                   [*definitions['changed'], *gate_edits], required['reopen'], extra=delivery_edits)

@@ -15,11 +15,17 @@ from .sequence_transfer_state import advance_epochs, upgrade
 from .tracker import Tracker
 
 
-def involved(request):
+def involved(request, *, delivery=True):
+    """Every subject of a request; `delivery=False` leaves out delivery-only subjects.
+
+    Delivery subjects (obligation endpoints, milestone members and gates) never
+    change completion or eligibility themselves; version-3 compositions record
+    cycle context only for the targets, planning targets and action subjects.
+    """
     result = list(dict.fromkeys([*request['targets'],
         *(request['planning']['targets'] if request['planning'] else []),
         *(i for ids in request['actions'].values() for i in ids)]))
-    if 'delivery' in request:
+    if 'delivery' in request and delivery:
         from .milestone_reorganization import subjects
         result = list(dict.fromkeys([*result, *sorted(subjects(request['delivery']))]))
     return result
@@ -85,7 +91,10 @@ def build_compound(tracker, files, request, proposal, journal, *, identity, reta
                                                 correction_reason=proposal['correction_reason']))
         state['planning_events'].append(child)
     correction = state['lifecycle'][-1] if correction_id is not None else None
-    subjects = involved(request)
+    # A version-1 delivery record belongs to a version-2 composition, whose
+    # cycle context covers every delivery subject; recovery reproduces it.
+    complete = 'delivery' in request and proposal['delivery']['version'] == 1
+    subjects = involved(request, delivery=complete or 'delivery' not in request)
     cycles = cycle_context(tracker, journal, [i for i in subjects if i in tracker.tasks])
     cycles.update({i:dict(completion_count=0, cycles=[], lifecycle_count=0, complete=False)
                    for i in subjects if i not in tracker.tasks})
@@ -95,5 +104,5 @@ def build_compound(tracker, files, request, proposal, journal, *, identity, reta
                        cycle_context=cycles,
                        postconditions=postconditions(staged, journal, subjects))
     if 'delivery' in request:
-        composition.update(version=2, delivery=deepcopy(proposal['delivery']))
+        composition.update(version=2 if complete else 3, delivery=deepcopy(proposal['delivery']))
     return staged, composition

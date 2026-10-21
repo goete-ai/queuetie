@@ -577,6 +577,12 @@ eight reflows that each change a few closures and withdraw many obligations unde
 one decision. Each reflow must store at least ten times less than its expanded
 form, and so must an existing expanded state when re-encoded. It prints the
 measured sizes (`reorganization-state-growth`, `reorganization-state-reencode`).
+A third test retains the same reflows as version-2 records (43.02). Each record
+must keep exactly the gates whose closure changed (11 or 12 of 124), and growth is
+bounded absolutely:
+- expanded growth below 3 MB per reflow (version 1: about 6.9 MB);
+- stored growth below 500 KB for the first reflow and below 300 KB after it.
+It prints `reorganization-state-growth-v2`.
 The milestone reorganization boundary test asserts that recovered states use
 storage schema 2.
 

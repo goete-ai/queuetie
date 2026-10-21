@@ -458,7 +458,9 @@ fields, and a null `sequence_order` side stays null.
 
 Measured on Plymux's state after twelve release reflows, the file shrank from
 53 MB (1.84 million lines) to 16.5 MB. The remainder is mostly authored bulk
-requests and per-task cycle context, which 43.02 restricts.
+requests and per-task cycle context. 43.02 restricts that context, and the closure
+and order entries, for new reorganizations; records retained earlier keep their
+complete form.
 
 This changes storage, not the logical state schemas or public planning-event
 format. Native readers expand the section before normal state, history, receipt
@@ -491,9 +493,14 @@ validation, freshness and native recovery. Compact planning evidence above is a
 storage representation, not another logical state schema.
 
 [Milestone reorganization](MILESTONE-REORGANIZATION.md) extends a transfer request
-with `delivery`. Its version-2 composition retains reviewed milestone definitions,
-ownership, explicit gate prerequisites, obligation decisions, acceptance closures,
-ordering and holds alongside the existing native children. Its version-2 pending
+with `delivery`. Its composition retains reviewed milestone definitions, ownership,
+explicit gate prerequisites, obligation decisions, acceptance closures, ordering
+and holds alongside the existing native children.
+- Version 3 (since 43.02) retains a version-2 delivery record: only changed gates,
+  sequences and holds, with `unchanged` counts. Its cycle context and
+  postconditions cover only the targets, planning targets and action subjects.
+- Version 2 retains a complete version-1 record, with context for every delivery
+  subject. Its pending receipts recover as version 2. Its version-2 pending
 receipt admits localized definition insertions; recovery reconstructs and validates
 the complete request. Ordinary and earlier compound transfers retain version-1
 receipts/composition and their original meanings. No separate delivery state store

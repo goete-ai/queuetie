@@ -6190,3 +6190,43 @@ Checks (macOS 26.6.2 25G83, arm64, CPython 3.14.5):
 Not run: the full routine and integration scopes, and the release tiers.
 <!-- /task-completion: 43.03 cycle=66718d98cb0d44d8a43d3d3e912e94e8 b7ee52a564bf9cbf79126d0eb4bfd05d83ef9c93eb2a82c91fa05fcaa22e1243 -->
 
+<a id="todo-43-02"></a>
+## 43.02 — Retain only changed entries in milestone reorganization records
+
+### Completion recorded 2026-10-21T07:42:53+00:00
+
+Canonical task: [43.02](TASKS.md#todo-43-02). Recorded at HEAD `32c860dcb5b55ea988d1c7e9073feea7d12780ce`.
+
+<!-- task-completion: 43.02 cycle=b70b89a61b364cd1ac187d1c887df583 77c0cbfa3033ef77578caaa5439ef753cfda446fe11feaf6aa1afba13e5ab740 -->
+New milestone reorganizations retain changed-only records: delivery record version 2 in composition version 3.
+
+Changes:
+- milestone_reorganization.review(..., version=2) builds the complete record, and changed_only() reduces it to:
+  - gates whose acceptance closure or explicit prerequisites change, or that the proposal or an explicit replacement names;
+  - changed sequence order, plus order that a kept prerequisite's sequence acceptance resolves through;
+  - cancelled holds;
+  - `unchanged` counts of the gates, sequences and holds left out.
+- validate_record accepts versions 1 and 2, and refuses version-2 records that retain unchanged entries or carry invalid counts.
+- Composition version 3 (delivery record version 2) records cycle_context and postconditions only for targets, planning targets and action subjects, via involved(request, delivery=False). Version 2 keeps every delivery subject. Composition validation pairs each composition version with its record version.
+- Version-1 compatibility: sequence-transfer recovery (_propose) and bulk recovery (prepare via rebuild) pass the retained record version into review(), so pending receipts written before 43.02 recover exactly as written. Retained version-1 records validate, inspect and retry unchanged.
+- Previews, retries and the impact summary carry the smaller record; the summary output is unchanged.
+- Docs: MILESTONE-REORGANIZATION.md, FORMAT.md, TESTING.md, CHANGELOG.
+
+Tests:
+- test_milestone_reorganization: two assertions updated. An unchanged sequence order and hold are now counted, not listed; compositions are version 3 with cycle context equal to involved(request, delivery=False).
+- test_milestone_reorganization_publication:
+  - retained version-1 records validate, sync and retry unchanged;
+  - pending version-1 receipts interrupted at writes 2 and 3 recover as the identical version-1 event;
+  - version-2 records with unchanged entries, negative or missing counts, kept holds or an unknown version are refused.
+  The existing boundary test now covers version 2 at every publication boundary.
+- test_bulk_publication: a pending version-1 bulk delivery receipt recovers as the identical event.
+- test_state_storage_scale, new version-2 case: each record keeps exactly the changed gates (11-12 of 124). Bounds: expanded growth under 3 MB per reflow (measured 2.46-2.70 MB, against 6.56-6.97 MB for version 1); stored growth under 500 KB for the first reflow (measured 431 KB) and under 300 KB after (measured 219-264 KB).
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5):
+- 24 modules: 451 tests OK. They are milestone reorganization, publication and summary; bulk preview and publication; nine sequence-transfer modules; milestone workflow; delivery reports; state storage, its integration and scale tests; disposition storage and its integration; write validation scale; test scopes.
+- test_docs: one run reported 1 error whose output was not captured; two subsequent runs passed. Intermittent, cause unknown.
+- ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run: the full routine and integration scopes, and the release tiers. The routine scope still contains the known 43.05 failure. Plymux is not measured: its retained records are version 1 and stay so; the saving applies to new reorganizations.
+<!-- /task-completion: 43.02 cycle=b70b89a61b364cd1ac187d1c887df583 77c0cbfa3033ef77578caaa5439ef753cfda446fe11feaf6aa1afba13e5ab740 -->
+

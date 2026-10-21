@@ -107,6 +107,64 @@ class MilestoneReorganizationPublicationTests(ProductCase):
         self.assertEqual(path.read_text(),dumps_state(state))
         check_project(Tracker(self.root),generated=True,strict_evidence=True)
 
+    def version_one(self):
+        """Write as queuetie did before 43.02: complete version-1 delivery records."""
+        from queuetie import milestone_reorganization as module
+        original=module.review
+        return mock.patch.object(module,'review',lambda *a,version=1,**k: original(*a,version=version,**k))
+
+    def test_retained_version_one_records_still_validate_inspect_and_retry(self):
+        raw=self.fixture()
+        with self.version_one(): _,applied=reorganize_milestones(self.root,raw)
+        composition=applied['event']['composition']
+        self.assertEqual((composition['version'],composition['delivery']['version']),(2,1))
+        self.assertNotIn('unchanged',composition['delivery'])
+        tracker=Tracker(self.root)
+        check_project(tracker,generated=True,strict_evidence=True)
+        retained=tracker.state['sequence_transfers'][0]
+        self.assertEqual(retained['composition'],composition)
+        snapshot=managed(self.root)
+        change_state(self.root,'sync')
+        self.assertEqual(Tracker(self.root).state['sequence_transfers'][0],retained)
+        _,retry=reorganize_milestones(self.root,raw)
+        self.assertTrue(retry['already_applied'])
+        self.assertEqual(retry['delivery'],composition['delivery'])
+        self.assertEqual(snapshot,managed(self.root))
+
+    def test_pending_version_one_receipt_recovers_as_version_one(self):
+        for step in (2,3):
+            with self.subTest(step=step),tempfile.TemporaryDirectory() as folder:
+                original_root=self.root;self.root=Path(folder)
+                try:
+                    raw=self.fixture(); path=Tracker(self.root).config.state
+                    with self.version_one(): self.interrupt(raw,step)
+                    pending=decode_state(path.read_bytes(),'state')['pending_transfer']
+                    self.assertEqual(pending['event']['composition']['delivery']['version'],1)
+                    change_state(self.root,'sync')
+                    tracker=Tracker(self.root)
+                    event=tracker.state['sequence_transfers'][0]
+                    self.assertEqual(event,pending['event'])
+                    check_project(tracker,generated=True,strict_evidence=True)
+                finally: self.root=original_root
+
+    def test_version_two_records_refuse_unchanged_entries_and_bad_counts(self):
+        from queuetie.milestone_reorganization import validate_record
+        raw=self.fixture(); reorganize_milestones(self.root,raw)
+        tracker=Tracker(self.root); event=tracker.state['sequence_transfers'][0]
+        record=event['composition']['delivery']; request=event['request']['delivery']; known=set(tracker.tasks)
+        self.assertEqual(record['version'],2)
+        validate_record(record,request,known)
+        unchanged=next(g for g in tracker.tasks if g.startswith('G') and g not in record['acceptance_closure'])
+        forged=deepcopy(record)
+        forged['acceptance_closure'][unchanged]=dict(before=[],after=[],gates_before=[],gates_after=[])
+        forged['gate_prerequisites'][unchanged]=dict(before=dict(requires=[],after=[]),after=dict(requires=[],after=[]))
+        bad_counts=deepcopy(record); bad_counts['unchanged']['gates']=-1
+        missing_counts=deepcopy(record); del missing_counts['unchanged']
+        kept_hold=deepcopy(record); kept_hold['holds']={'01.01':dict(before={'x':1},after={'x':1})}
+        for value in (forged,bad_counts,missing_counts,kept_hold,dict(record,version=3)):
+            with self.subTest(value=sorted(set(value)^set(record)) or value.get('version')),self.assertRaises(TaskError):
+                validate_record(value,request,known)
+
     def test_pending_receipt_refuses_changed_review_inputs_and_forged_edits(self):
         raw=self.fixture(); tracker=Tracker(self.root)
         self.interrupt(raw,2)

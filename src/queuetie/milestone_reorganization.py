@@ -189,8 +189,15 @@ def declarations(tracker):
             for name, m in sorted(tracker.milestones.items())}
 
 
-def review(before, after, delivery, leaving):
-    """Account for direct and transitive lost obligations, including consumers."""
+RECORD_VERSION = 2
+
+
+def review(before, after, delivery, leaving, *, version=RECORD_VERSION):
+    """Account for direct and transitive lost obligations, including consumers.
+
+    Version 2 (new reorganizations) keeps only what changed; version 1 is the
+    complete record that earlier receipts retain, reproduced for their recovery.
+    """
     gates = [i for i, t in before.tasks.items() if t.gate]
     old = {g: closure(before, g) for g in gates}
     new = {g: closure(after, g) for g in gates}
@@ -249,7 +256,7 @@ def review(before, after, delivery, leaving):
                 set(after.edges[g].get(i, ())).intersection({'requires', 'after'})]
     membership = {i: dict(before=sorted(before.milestone_membership.get(i, [])), after=sorted(after.milestone_membership.get(i, [])))
                   for i in after.tasks if set(before.milestone_membership.get(i, [])) != set(after.milestone_membership.get(i, []))}
-    return dict(version=1, milestones=dict(before=declarations(before), after=declarations(after)),
+    record = dict(version=1, milestones=dict(before=declarations(before), after=declarations(after)),
                 gate_prerequisites={g: {side: {kind: list(t.tasks[g].metadata[kind]) for kind in ('requires', 'after')}
                                         for side, t in (('before', before), ('after', after))} for g in gates},
                 ownership=membership, conversions=list(delivery['convert_gates']),
@@ -263,6 +270,49 @@ def review(before, after, delivery, leaving):
                                 for n, s in before.sequences.items()},
                 holds={i: dict(before=deepcopy(v), after=deepcopy(after.state['deferrals'].get(i)))
                        for i, v in before.state['deferrals'].items()})
+    require(version in (1, 2), 'unknown delivery record version', code='invalid_data')
+    return record if version == 1 else changed_only(record, delivery)
+
+
+def _sequence_references(prerequisites):
+    """Sequences whose acceptance a retained prerequisite names; their order resolves it."""
+    from .references import parse
+    names = set()
+    for row in prerequisites.values():
+        for values in row['after'].values():
+            for ref in values:
+                parts = parse(ref) if isinstance(ref, str) else None
+                if parts is not None and parts[0] == 'sequence' and parts[2] == 'acceptance':
+                    names.add(parts[1])
+    return names
+
+
+def _kept_gates(record, delivery):
+    closures, prerequisites = record['acceptance_closure'], record['gate_prerequisites']
+    return ({g for g, pair in closures.items() if pair['before'] != pair['after'] or pair['gates_before'] != pair['gates_after']} |
+            {g for g, pair in prerequisites.items() if pair['before'] != pair['after']} |
+            set(delivery['gates']) | {row['gate'] for row in record['explicit_replacements']})
+
+
+def changed_only(record, delivery):
+    """Version 2: gates, sequence order and holds that changed, plus counts of the rest.
+
+    A gate is kept when its acceptance closure or explicit prerequisites change,
+    or the proposal or an explicit replacement names it. A sequence's order is
+    kept when it changes or a kept prerequisite names its acceptance. Unchanged
+    entries are implied by the captured generation the revision binds.
+    """
+    kept = _kept_gates(record, delivery)
+    prerequisites = {g: pair for g, pair in record['gate_prerequisites'].items() if g in kept}
+    referenced = _sequence_references(prerequisites)
+    order = {n: pair for n, pair in record['sequence_order'].items() if pair['before'] != pair['after'] or n in referenced}
+    holds = {i: pair for i, pair in record['holds'].items() if pair['before'] != pair['after']}
+    return dict(record, version=2, gate_prerequisites=prerequisites,
+                acceptance_closure={g: pair for g, pair in record['acceptance_closure'].items() if g in kept},
+                sequence_order=order, holds=holds,
+                unchanged=dict(gates=len(record['acceptance_closure']) - len(kept),
+                               sequences=len(record['sequence_order']) - len(order),
+                               holds=len(record['holds']) - len(holds)))
 
 
 def validate_record(record, request, known):
@@ -271,7 +321,8 @@ def validate_record(record, request, known):
     fields = {'version', 'milestones', 'gate_prerequisites', 'ownership', 'conversions', 'obligations', 'missing_obligations',
               'unexpected_obligations', 'invalid_obligations', 'decisions_valid', 'explicit_replacements',
               'acceptance_closure', 'sequence_order', 'holds'}
-    require(isinstance(record, dict) and set(record) == fields and type(record['version']) is int and record['version'] == 1 and
+    version = record.get('version') if isinstance(record, dict) else None
+    require(type(version) is int and version in (1, 2) and set(record) == (fields | {'unchanged'} if version == 2 else fields) and
             record['decisions_valid'] is True and all(record[k] == [] for k in
             ('missing_obligations', 'unexpected_obligations', 'invalid_obligations')), 'invalid retained delivery decisions')
     require(record['obligations'] == request['obligations'] and record['conversions'] == request['convert_gates'],
@@ -355,6 +406,15 @@ def validate_record(record, request, known):
                 any(retained_endpoint(ref, row['prerequisite'])
                     for values in record['gate_prerequisites'][row['gate']]['after'].values() for ref in values),
                 'invalid retained explicit replacement')
+    if version == 2:
+        unchanged = record['unchanged']
+        require(isinstance(unchanged, dict) and set(unchanged) == {'gates', 'sequences', 'holds'} and
+                all(type(v) is int and v >= 0 for v in unchanged.values()), 'invalid retained unchanged counts')
+        require(set(record['acceptance_closure']) == _kept_gates(record, request) and
+                set(record['sequence_order']) == {n for n, pair in record['sequence_order'].items() if pair['before'] != pair['after']} |
+                (_sequence_references(record['gate_prerequisites']) & set(record['sequence_order'])) and
+                all(pair['after'] is None for pair in record['holds'].values()),
+                'version-2 delivery record retains unchanged entries')
 
 
 def reorganize_milestones(root, request=None, *, request_file=None, expected_revision=None, dry_run=False):

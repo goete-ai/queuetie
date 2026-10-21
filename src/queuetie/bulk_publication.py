@@ -128,8 +128,10 @@ def rebuild(before, event):
     require(str(before.root) == bulk['root'], 'bulk recovery root changed', code='conflict')
     before.today = date.fromisoformat(bulk['today'])
     before.include_optional = bulk['include_optional']
+    from .sequence_transfer_operations import retained_delivery_version
     final, report = prepare(before, bulk['request'], _snapshot_revision=bulk['snapshot_revision'],
-                            _validation=(None, bulk['validation'], None), _size_kind='recovery')
+                            _validation=(None, bulk['validation'], None), _size_kind='recovery',
+                            _delivery_version=retained_delivery_version(event))
     require(report['can_apply'] and report['changed'] and report['revision'] == event['revision'] and
             report['created_ids'] == bulk['created_ids'] and hash_data(report['request']) == bulk['intent'] and
             before.aliases == bulk['aliases'], 'bulk receipt differs from reproduced intent', code='conflict')

@@ -202,6 +202,22 @@ class BulkPublicationTests(unittest.TestCase):
         self.assertEqual(len(calls),step)
         return caught.exception
 
+    def test_pending_version_one_bulk_delivery_recovers_as_version_one(self):
+        from queuetie import milestone_reorganization as module
+        original=module.review
+        raw=self.boundary_world();path=Tracker(self.root).config.state
+        # Review and apply as queuetie did before 43.02, then recover with today's code.
+        with mock.patch.object(module,'review',lambda *a,version=1,**k: original(*a,version=version,**k)):
+            preview=self.project.preview(raw)
+            self.interrupt(raw,preview.revision,2,after=True)
+        pending=decode_state(path.read_bytes(),'state')['pending_transfer']
+        self.assertEqual(pending['event']['composition']['delivery']['version'],1)
+        change_state(self.root,'sync')
+        event=Tracker(self.root).state['sequence_transfers'][0]
+        self.assertEqual(event,pending['event'])
+        self.assertEqual(event['composition']['version'],2)
+        self.check()
+
     def test_every_publication_boundary_recovers_native_children_once(self):
         original_root,original_project=self.root,self.project
         try:

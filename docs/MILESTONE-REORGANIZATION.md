@@ -58,10 +58,18 @@ requirements, amend the exact request, and preview again before applying its new
 revision. Supplying acknowledgements from a different project generation is not
 approval of this proposal. A preview reserves no event identity or retry key.
 
-The preview includes membership/ownership changes, explicit and effective edges,
-old/new acceptance closure for every gate, all sequence ordering, retained or
-cancelled holds, active selection, affected completed claims, and exact catalogue
-changes. An incomplete obligation decision still exposes the proposed catalogue;
+The preview includes:
+- membership and ownership changes, and explicit and effective edges;
+- the old and new acceptance closure and explicit prerequisites of every gate
+  that changes, or that the proposal or an explicit replacement names;
+- the order of every sequence that changes, or whose acceptance a kept
+  prerequisite names;
+- cancelled holds;
+- `unchanged` counts of the gates, sequences and holds left out;
+- the active selection, affected completed claims, and exact catalogue changes.
+
+Unchanged entries are implied by the captured generation that the preview's
+revision binds. An incomplete obligation decision still exposes the proposed catalogue;
 it does not allocate hypothetical native child events.
 
 ## Impact summary
@@ -201,8 +209,18 @@ and revalidates under that lock. Exact keyed retries reuse the retained event;
 later delivery generations invalidate older affected retry claims. A valid no-op
 does not lock for writing, upgrade state, append history, or repair views.
 
-New delivery events extend native `sequence_transfers` with version-2 composition
-evidence containing the reviewed declaration, obligation and closure changes.
+New delivery events extend native `sequence_transfers` with version-3 composition
+evidence, which contains:
+- the reviewed declarations and obligations;
+- the version-2 delivery record, which keeps only changed closures,
+  prerequisites, order and holds (43.02);
+- cycle context and postconditions only for the tasks the operation can change:
+  its targets, planning targets and action subjects. Obligation endpoints and
+  milestone members never change completion or eligibility themselves.
+
+Events written before 43.02 keep version-2 compositions with complete version-1
+records, which still validate, inspect and retry. Their pending receipts recover
+as version 1, exactly as they were written.
 Native planning and lifecycle child events retain their existing identity,
 rationale, provenance and association rules. There is no separate migration or
 acceptance store. Existing schema-9 state is reused; older schemas are upgraded

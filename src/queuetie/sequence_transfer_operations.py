@@ -336,7 +336,8 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
     legacy = (event['revision'] != _signature(tracker, request) and
               event['revision'] == _signature(tracker, request, legacy=True))
     composition_contract = event['revision'] == _signature(tracker, request)
-    proposal = _propose(tracker, request, legacy_recovery=legacy, _size_kind='recovery')
+    proposal = _propose(tracker, request, legacy_recovery=legacy, _size_kind='recovery',
+                        _delivery_version=retained_delivery_version(event))
     require(proposal['can_apply'] and proposal['changed'] and proposal['edits'] == receipt['edits'],
             'sequence-transfer receipt differs from the validated proposal')
     identity = {key: event[key] for key in ('operation_id', 'recorded_at', 'head')}
@@ -347,6 +348,12 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
     _publish(updated, files, operation='move', outputs=[(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
                              (config.todo, updated.markdown(count))])
     return updated, _event_report(event, recovered=True, proposal=proposal, tracker=updated)
+
+
+def retained_delivery_version(event):
+    """The delivery record version a pending receipt retained, or None without delivery."""
+    delivery = (event.get('composition') or {}).get('delivery')
+    return delivery.get('version') if isinstance(delivery, dict) else None
 
 
 def _canonical_review(tracker, raw, expected):

@@ -73,8 +73,11 @@ class MilestoneReorganizationTests(ProductCase):
             self.assertEqual(saved, managed(self.root))
             self.assertFalse(preview['can_apply'])
             self.assertTrue(preview['delivery']['decisions_valid'])
-            self.assertEqual(preview['delivery']['sequence_order']['work'],
-                             {'before':['01.01','01.02'], 'after':['01.01','01.02']})
+            # Version-2 records keep changed entries only; the unchanged order and hold are counted.
+            self.assertNotIn('work', preview['delivery']['sequence_order'])
+            self.assertEqual(preview['delivery']['holds'], {})
+            self.assertEqual(preview['delivery']['unchanged']['sequences'], len(before.sequences))
+            self.assertEqual(preview['delivery']['unchanged']['holds'], 1)
             raw = self.approve(raw)
             after, applied = reorganize_milestones(self.root, raw)
         self.assertTrue(applied['changed'])
@@ -116,7 +119,12 @@ class MilestoneReorganizationTests(ProductCase):
         self.assertEqual(after.state['completions'], before.state['completions'])
         self.assertEqual(journal, after.config.done.read_bytes())
         self.assertEqual(snapshots, [r.acceptance for r in read_journal(after.config.done).records])
-        self.assertEqual(report['event']['composition']['version'],2)
+        composition = report['event']['composition']
+        self.assertEqual((composition['version'], composition['delivery']['version']), (3, 2))
+        from queuetie.sequence_transfer_composition import involved
+        # Cycle context covers what the operation can change, not every obligation endpoint.
+        self.assertEqual(set(composition['cycle_context']), set(involved(report['event']['request'], delivery=False)))
+        self.assertTrue({'04.01','G42.1','G43.1','G44.1'} <= set(composition['cycle_context']))
         self.assertFalse(after.milestone_status('red')['acceptance']['accepted'])
         check_project(after, generated=True, strict_evidence=True)
 
