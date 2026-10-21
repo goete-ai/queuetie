@@ -1,5 +1,15 @@
 # Changelog
 
+## Task 43.07 — Defaults and unchanged entries implied
+
+* Task-state storage schema 3 no longer repeats the default per-task context of
+  tasks with no history, or unchanged before/after entries in reorganization
+  records. Decoding restores identical records, so validation, recovery and
+  reports are unchanged and no retained record is rewritten. See
+  [FORMAT.md](docs/FORMAT.md#defaults-and-unchanged-entries-on-disk-storage-schema-3).
+* Plymux's state goes from 10.5 MB to 8.9 MB.
+* Unknown storage schemas now report that queuetie must be upgraded.
+
 ## Task 43.06 — One line per history record
 
 * Task state is written in a canonical layout: mappings indented, scalar lists

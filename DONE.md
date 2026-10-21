@@ -6337,3 +6337,43 @@ Checks (macOS 26.6.2 arm64, CPython 3.14.5):
 Not run: the remaining integration modules and release tiers.
 <!-- /task-completion: 43.06 cycle=ad41c793aed24fdea09cfc1d4d317d68 2b9aab59f1346201e18a562216ef8bf4a0682b643d2ca83a7199548918a31179 -->
 
+<a id="todo-43-07"></a>
+## 43.07 — Omit default and unchanged entries from retained records
+
+### Completion recorded 2026-10-21T17:23:54+00:00
+
+Canonical task: [43.07](TASKS.md#todo-43-07). Recorded at HEAD `bc91cf10fdf4b207194689e23a6c41caaa9c7136`.
+
+<!-- task-completion: 43.07 cycle=b42dfe92e4454473aaa988e1cd482f99 0cbc1c268f6bbecce8163696fc588a7dfbf95ad6589aa41d59b9c233ebcc6cd1 -->
+Retained records no longer repeat defaults or unchanged entries on disk (task-state storage schema 3).
+
+Changes:
+- state_storage table schema 3, factored after sequence references and restored before them:
+  - Per-task cycle_context and postconditions of transfer compositions and planning events, pending included: {"$defaulted": kind, "items": [...]}. A bare task ID stands for that kind's default record in its exact spelling; [task, record] items keep the rest, and order is preserved.
+  - Delivery gate_prerequisites, sequence_order and holds maps: {"$unchanged": common, "items": [...]}. A bare owner is an unchanged pair of the common value; [owner, {"$same": v}] is another unchanged pair; [owner, pair] is a changed one.
+  - Unchanged acceptance closures: {"$same": {"members", "gates"}}. An after-side milestone declaration equal to its before side: {"$same": "before"}.
+  - Only exactly matching spellings are factored. Malformed forms are refused.
+- Unknown storage schemas now fail with "unsupported task-state storage schema N … upgrade queuetie" (reason unsupported_storage_schema).
+- Retained records are not rewritten. Decoding restores identical values and key order, so validation, recovery (rebuilt == event), digests and reports are unchanged, and version-1 receipts stay byte-identical.
+- 43.07's task text was amended through the tracker:
+  - Item 2 (rewriting retained version-1 records) was done in storage instead.
+  - The size criterion now keeps the identifiers the records need. The original wording, the measured result and the reasons are recorded in the task.
+- Tests adjusted for the new storage, with no behavior change:
+  - three assertions of storage schema 2 now expect 3 (milestone reorganization publication ×2, state storage scale);
+  - test_unplanned_creation_recovery edited raw stored JSON, and now uses decode_state/dumps_state.
+- Docs: FORMAT.md "Defaults and unchanged entries on disk (storage schema 3)", TESTING.md, CHANGELOG.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5):
+- Plymux copy (state as left by 43.06): 10,525,934 B became 8,907,230 B.
+  - Exact round trip: equal values and identical json.dumps spelling; re-encoding is stable, and two syncs are byte-identical.
+  - sync took 7.6 s. check --generated: the same 113 unmanaged-completion warnings as the unchanged copy.
+  - In indent=2 lines: 571,575 became 498,320, a drop of 73,255 of the 111,756 measured. The remaining 0.29 MB is identifiers and closure references.
+- The code before this task (bc91cf1) refuses a schema-3 state ("invalid planning evidence storage table").
+- test_state_storage: 24 tests OK. New: exact factoring, differently spelled records left as written, 11 malformed forms refused, unsupported-schema message, and expanded, schema-1 and schema-2 states (with version-1 delivery records) reading identically and re-encoding.
+- Full routine scope: 2,715 tests OK.
+- 47 integration modules: 592 tests, of which 23 failures and 1 error were all the test expectations above. After the fixes: test_milestone_reorganization_publication, test_state_storage_scale and test_unplanned_creation_recovery, 24 tests OK; the other 44 modules passed.
+- test_docs, test_test_scopes: OK. ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run: the remaining integration modules and release tiers. Not shrunk here: composition actions (0.38 MB), non-default per-task context (about 0.8 MB), scope history (1.7 MB), bulk requests (3.25 MB; 43.08).
+<!-- /task-completion: 43.07 cycle=b42dfe92e4454473aaa988e1cd482f99 0cbc1c268f6bbecce8163696fc588a7dfbf95ad6589aa41d59b9c233ebcc6cd1 -->
+

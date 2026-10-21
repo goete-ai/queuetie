@@ -556,6 +556,21 @@ entries naming the test's temporary path in `/usr/bin/log show --predicate
 layout untouched, that `sync` rewrites it once into `layout(encoded)` with an
 unchanged decoded state, and that a second `sync` changes nothing.
 
+## Storage schema 3 (43.07)
+
+`test_state_storage` checks storage schema 3:
+- default per-task context, common and other unchanged pairs, unchanged closures
+  and milestone declarations are factored, and restored with identical spelling,
+  key order included;
+- differently spelled records stay as written;
+- eleven malformed forms are refused;
+- unknown storage schemas get an explicit upgrade message;
+- expanded, schema-1 and schema-2 states, including version-1 delivery records,
+  read identically and re-encode losslessly, as schema 3 when they factor.
+
+Reorganization, recovery and publication modules exercise it through real
+writes, and the Plymux measurements are in the 43.07 evidence.
+
 ## Full regression and release qualification
 
 `python3 scripts/test.py` discovers every bundled unittest against local sources,

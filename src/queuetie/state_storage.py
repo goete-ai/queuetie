@@ -10,6 +10,18 @@ reorganization evidence retained by sequence transfers: closures, ownership,
 ordering and milestone items as `members`, and obligation decisions as
 `obligations` items that share their decision through the table's `values`.
 It also adds splice deltas. Planning-only states keep their schema-1 encoding.
+
+Schema 3 (43.07) also stores retained per-task context without repeating
+defaults, and unchanged before/after pairs once. A cycle-context or
+postcondition map becomes {"$defaulted": kind, "items": [...]}, whose items are a
+task ID (that kind's default record, in its exact spelling) or [task, record],
+in the original order. A map of before/after pairs (gate prerequisites,
+sequence order, holds) becomes {"$unchanged": value, "items": [...]}, whose
+items are an owner (an unchanged pair of that common value) or [owner, entry],
+an entry being a pair or {"$same": value} for another unchanged one. An
+unchanged acceptance closure becomes {"$same": {"members", "gates"}}, and an
+unchanged milestone declaration's after side {"$same": "before"}. Decoding restores the identical
+records before anything reads them.
 """
 from __future__ import annotations
 
@@ -25,7 +37,17 @@ from .storage import decode_json
 _TABLE = 'planning_evidence'
 _REF = '$planning_sequence'
 _EDGE_FIELDS = {'task', 'prerequisite', 'member', 'kinds'}
-_KINDS = {1: ('members', 'edges'), 2: ('members', 'edges', 'obligations')}
+_KINDS = {1: ('members', 'edges'), 2: ('members', 'edges', 'obligations'), 3: ('members', 'edges', 'obligations')}
+_DEFAULTED = '$defaulted'
+_SAME = '$same'
+_UNCHANGED = '$unchanged'
+_PAIR_FIELDS = ('gate_prerequisites', 'sequence_order', 'holds')
+# Per-task records of a task with no history, in the spelling writers produce.
+_DEFAULTS = {
+    'cycle': dict(completion_count=0, cycles=[], lifecycle_count=0, complete=False),
+    'post': dict(complete=False, selection=None, deferral=None, membership=None, selection_count=0,
+                 deferral_count=0, lifecycle_count=0, completion_cycles=[]),
+}
 _DECISIONS = {'withdrawal': 'w', 'destination': 'd'}
 _IDENT = re.compile(r'\S+')
 _OBLIGATION = re.compile(r'(\S+) (\S+) ([wd])(0|[1-9][0-9]*)')
@@ -224,14 +246,18 @@ class _Values:
 
 
 def _sequence_table(table):
-    fields = {'schema', 'sequences'} | ({'values'} if _dict(table).get('schema') == 2 else set())
+    version = _dict(table).get('schema')
+    require(not (type(version) is int and version > max(_KINDS)),
+            f'unsupported task-state storage schema {version}; this queuetie reads schemas 1-{max(_KINDS)}, so upgrade queuetie',
+            code='invalid_data', details={'reason': 'unsupported_storage_schema', 'schema': version})
+    fields = {'schema', 'sequences'} | ({'values'} if _dict(table).get('schema') in (2, 3) else set())
     require(isinstance(table, dict) and set(table) == fields and
             type(table['schema']) is int and table['schema'] in _KINDS and
             isinstance(table['sequences'], list) and isinstance(table.get('values', []), list),
             'invalid planning evidence storage table')
     schema, values = table['schema'], table.get('values', [])
     kinds = _KINDS[schema]
-    shapes = [{'kind', 'items'}, {'kind', 'base', 'prefix', 'suffix', 'items'}] + ([{'kind', 'base', 'splices'}] if schema == 2 else [])
+    shapes = [{'kind', 'items'}, {'kind', 'base', 'prefix', 'suffix', 'items'}] + ([{'kind', 'base', 'splices'}] if schema >= 2 else [])
     result = []
     for index, entry in enumerate(table['sequences']):
         require(isinstance(entry, dict) and set(entry) in shapes, 'invalid planning evidence sequence fields')
@@ -292,8 +318,10 @@ def expand_state(value):
 def _expand(result):
     """Expand `result` in place; callers pass a value no one else holds."""
     schema, values, sequences = _sequence_table(result.pop(_TABLE))
+    if schema == 3:
+        _unfactor(result)  # restores the structure the reference slots below are found in
     slots = [(1, slot) for slot in _planning_slots(result)]
-    if schema == 2:
+    if schema >= 2:
         slots += [(2, slot) for slot in _delivery_slots(result)]
     for family, (container, key, kind, owner) in slots:
         reference = container[key]
@@ -363,11 +391,147 @@ def encode_state(value):
             # Readers of schema 1 never expand reorganization fields.
             schema = 2
         container[key] = {_REF: index}
-    if not sequences:
+    if _factor(result):
+        schema = 3
+    elif not sequences:
         return expanded
     result[_TABLE] = (dict(schema=1, sequences=sequences) if schema == 1 else
-                      dict(schema=2, values=values.items, sequences=sequences))
+                      dict(schema=schema, values=values.items, sequences=sequences))
     return result if len(_text(result)) < len(_text(expanded)) else expanded
+
+
+def _context_slots(state):
+    """Per-task cycle context and postcondition maps: (container, key, kind)."""
+    for event in _planning_events(state):
+        event = _dict(event)
+        if 'cycle_context' in event:
+            yield event, 'cycle_context', 'cycle'
+        source = _dict(event.get('source_context'))
+        if 'postconditions' in source:
+            yield source, 'postconditions', 'post'
+    for event in _transfer_events(state):
+        composition = _dict(_dict(event).get('composition'))
+        if 'cycle_context' in composition:
+            yield composition, 'cycle_context', 'cycle'
+        if 'postconditions' in composition:
+            yield composition, 'postconditions', 'post'
+
+
+def _delivery_records(state):
+    for event in _transfer_events(state):
+        yield _dict(_dict(_dict(event).get('composition')).get('delivery'))
+
+
+def _unchanged_pair(value):
+    return isinstance(value, dict) and list(value) == ['before', 'after'] and _key(value['before']) == _key(value['after'])
+
+
+def _pair_slots(state):
+    """Closures and milestone declarations of retained delivery records: (container, key, kind, before-map)."""
+    for record in _delivery_records(state):
+        rows = _dict(record.get('acceptance_closure'))
+        for owner in rows:
+            yield rows, owner, 'closure', None
+        milestones = _dict(record.get('milestones'))
+        before, after = _dict(milestones.get('before')), _dict(milestones.get('after'))
+        for name in after:
+            yield after, name, 'milestone', before
+
+
+def _factor(result):
+    """Schema 3: drop repeated defaults and unchanged pair sides in place; True if any."""
+    factored = False
+    defaults = {kind: _key(value) for kind, value in _DEFAULTS.items()}
+    for container, key, kind in _context_slots(result):
+        rows = container[key]
+        if not isinstance(rows, dict) or not any(_key(row) == defaults[kind] for row in rows.values()):
+            continue
+        container[key] = {_DEFAULTED: kind, 'items': [ident if _key(row) == defaults[kind] else [ident, row]
+                                                      for ident, row in rows.items()]}
+        factored = True
+    for record in _delivery_records(result):
+        for field in _PAIR_FIELDS:
+            rows = record.get(field)
+            if not isinstance(rows, dict) or not rows:
+                continue
+            spellings = [_key(value['before']) for value in rows.values() if _unchanged_pair(value)]
+            if not spellings:
+                continue
+            common = max(set(spellings), key=lambda spelling: (spellings.count(spelling), spelling))
+            value = next(v['before'] for v in rows.values() if _unchanged_pair(v) and _key(v['before']) == common)
+            items = []
+            for owner, row in rows.items():
+                if _unchanged_pair(row):
+                    items.append(owner if _key(row['before']) == common else [owner, {_SAME: row['before']}])
+                else:
+                    items.append([owner, row])
+            record[field] = {_UNCHANGED: value, 'items': items}
+            factored = True
+    for container, key, kind, before in _pair_slots(result):
+        value = container[key]
+        if kind == 'milestone':
+            if key in before and _key(value) == _key(before[key]):
+                container[key] = {_SAME: 'before'}
+                factored = True
+        elif kind == 'closure' and isinstance(value, dict) and \
+                list(value) == ['before', 'after', 'gates_before', 'gates_after'] and \
+                _key(value['before']) == _key(value['after']) and _key(value['gates_before']) == _key(value['gates_after']):
+            container[key] = {_SAME: {'members': value['before'], 'gates': value['gates_before']}}
+            factored = True
+    return factored
+
+
+def _unfactor(result):
+    """Restore schema-3 factored records exactly; malformed forms are refused."""
+    for container, key, kind in _context_slots(result):
+        rows = container[key]
+        if not (isinstance(rows, dict) and _DEFAULTED in rows):
+            continue
+        require(set(rows) == {_DEFAULTED, 'items'} and rows[_DEFAULTED] == kind and isinstance(rows['items'], list),
+                'invalid defaulted task context')
+        restored = {}
+        for item in rows['items']:
+            if isinstance(item, str):
+                ident, row = item, deepcopy(_DEFAULTS[kind])
+            else:
+                require(isinstance(item, list) and len(item) == 2 and isinstance(item[0], str), 'invalid defaulted task context')
+                ident, row = item
+            require(ident not in restored, 'duplicate task in defaulted context')
+            restored[ident] = row
+        container[key] = restored
+    for record in _delivery_records(result):
+        for field in _PAIR_FIELDS:
+            rows = record.get(field)
+            if not (isinstance(rows, dict) and _UNCHANGED in rows):
+                continue
+            require(set(rows) == {_UNCHANGED, 'items'} and isinstance(rows['items'], list), 'invalid unchanged delivery entries')
+            restored = {}
+            for item in rows['items']:
+                if isinstance(item, str):
+                    owner, row = item, {'before': deepcopy(rows[_UNCHANGED]), 'after': deepcopy(rows[_UNCHANGED])}
+                else:
+                    require(isinstance(item, list) and len(item) == 2 and isinstance(item[0], str) and
+                            isinstance(item[1], dict), 'invalid unchanged delivery entries')
+                    owner, row = item
+                    if _SAME in row:
+                        require(set(row) == {_SAME}, 'invalid unchanged delivery entry')
+                        row = {'before': row[_SAME], 'after': deepcopy(row[_SAME])}
+                require(owner not in restored, 'duplicate owner in unchanged delivery entries')
+                restored[owner] = row
+            record[field] = restored
+    for container, key, kind, before in _pair_slots(result):
+        value = container[key]
+        if not (isinstance(value, dict) and _SAME in value):
+            continue
+        require(set(value) == {_SAME}, 'invalid unchanged delivery entry')
+        same = value[_SAME]
+        if kind == 'milestone':
+            require(same == 'before' and key in before, 'invalid unchanged milestone declaration')
+            container[key] = deepcopy(before[key])
+        else:
+            require(isinstance(same, dict) and set(same) == {'members', 'gates'}, 'invalid unchanged acceptance closure')
+            container[key] = {'before': same['members'], 'after': deepcopy(same['members']),
+                              'gates_before': same['gates'], 'gates_after': deepcopy(same['gates'])}
 
 
 def _delta(kind, base, previous, items):

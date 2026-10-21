@@ -117,7 +117,8 @@ class StateStorageScaleTests(unittest.TestCase):
             rows.append((count, stored, expanded))
             self.assertLessEqual(stored * BUDGET, expanded, (count, stored, expanded))
             previous = sizes
-        self.assertEqual(json.loads(text)['planning_evidence']['schema'], 2)
+        # Unchanged gate prerequisites are implied too (storage schema 3, 43.07).
+        self.assertEqual(json.loads(text)['planning_evidence']['schema'], 3)
         print('reorganization-state-growth: ' + ' '.join(
             f'{count}:{stored}/{expanded}' for count, stored, expanded in rows), flush=True)
 

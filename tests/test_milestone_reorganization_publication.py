@@ -87,8 +87,9 @@ class MilestoneReorganizationPublicationTests(ProductCase):
                         self.assertIn(b'\r\n',tracker.config.tasks.read_bytes())
                         self.assertIsNone(event['head'])
                         check_project(tracker,generated=True,strict_evidence=True)
-                        # Retained delivery evidence is stored compactly (state storage schema 2).
-                        self.assertEqual(json.loads(tracker.config.state.read_bytes())['planning_evidence']['schema'],2)
+                        # Retained delivery evidence is stored compactly; its default task
+                        # context and unchanged entries are implied (storage schema 3, 43.07).
+                        self.assertEqual(json.loads(tracker.config.state.read_bytes())['planning_evidence']['schema'],3)
                         snapshot=managed(self.root)
                         _,retry=reorganize_milestones(self.root,raw)
                         self.assertTrue(retry['already_applied']);self.assertEqual(snapshot,managed(self.root))
@@ -102,7 +103,7 @@ class MilestoneReorganizationPublicationTests(ProductCase):
         Tracker(self.root)  # reads accept expanded evidence and never rewrite it
         self.assertNotIn(b'planning_evidence',path.read_bytes())
         change_state(self.root,'sync')
-        self.assertEqual(json.loads(path.read_bytes())['planning_evidence']['schema'],2)
+        self.assertEqual(json.loads(path.read_bytes())['planning_evidence']['schema'],3)
         self.assertEqual(decode_state(path.read_bytes(),'state'),state)
         self.assertEqual(path.read_text(),dumps_state(state))
         check_project(Tracker(self.root),generated=True,strict_evidence=True)

@@ -14,6 +14,7 @@ from queuetie.disposition_state import intent_digest
 from queuetie.errors import TaskError
 from queuetie.notes import note_task
 from queuetie.operations import add_task, change_state, done_task, initialize
+from queuetie.state_storage import decode_state, dumps_state
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
 from queuetie.validation import check_project
@@ -72,10 +73,10 @@ class UnplannedCreationRecoveryTests(ProductCase):
         return raised.exception
 
     def rewrite_receipt(self, tracker, transform):
-        state = json.loads(tracker.config.state.read_bytes())
+        state = decode_state(tracker.config.state.read_bytes(), 'state')
         transform(state['pending_planning'])
         state['pending_planning']['intent_sha256'] = intent_digest(state['pending_planning'])
-        atomic_write(tracker.config.state, json.dumps(state, ensure_ascii=False, indent=2) + '\n')
+        atomic_write(tracker.config.state, dumps_state(state))
 
     def test_before_and_after_each_publication_boundary_sync_preserves_old_history(self):
         for step in range(1, 5):
@@ -90,7 +91,7 @@ class UnplannedCreationRecoveryTests(ProductCase):
                     self.assertEqual(paths, [original.config.state, original.config.tasks,
                                              original.config.state, original.config.todo][:step])
                     self.assertNotIn(original.config.done, paths)
-                    state = json.loads(original.config.state.read_bytes())
+                    state = decode_state(original.config.state.read_bytes(), 'state')
                     receipt = state.get('pending_planning')
                     captured = receipt['event'] if receipt else next(iter(state.get('planning_events', ())), None)
                     tasks = read_tasks(original.config.tasks)
@@ -193,7 +194,7 @@ class UnplannedCreationRecoveryTests(ProductCase):
                         self.interrupt(root)
                     else:
                         self.capture(root)
-                    state = json.loads(tracker.config.state.read_bytes())
+                    state = decode_state(tracker.config.state.read_bytes(), 'state')
                     if pending:
                         receipt = state['pending_planning']
                         receipt['creation'][field] = []
@@ -218,7 +219,7 @@ class UnplannedCreationRecoveryTests(ProductCase):
                         self.interrupt(root)
                     else:
                         self.capture(root)
-                    state = json.loads(tracker.config.state.read_bytes())
+                    state = decode_state(tracker.config.state.read_bytes(), 'state')
                     receipt = state['pending_planning'] if pending else None
                     event = receipt['event'] if pending else state['planning_events'][0]
                     over_limit = '雪' * (limit // len('雪'.encode('utf-8')) + 1)
@@ -244,7 +245,7 @@ class UnplannedCreationRecoveryTests(ProductCase):
                 root = Path(folder)
                 tracker = self.create(root)
                 self.interrupt(root)
-                state = json.loads(tracker.config.state.read_bytes())
+                state = decode_state(tracker.config.state.read_bytes(), 'state')
                 receipt = state['pending_planning']
                 if corruption == 'cycle':
                     receipt['event']['cycle_context']['01.02']['lifecycle_count'] = 1
@@ -261,7 +262,7 @@ class UnplannedCreationRecoveryTests(ProductCase):
                 else:
                     receipt['event']['targets'].append('01.03')
                 receipt['intent_sha256'] = intent_digest(receipt)
-                atomic_write(tracker.config.state, json.dumps(state, indent=2) + '\n')
+                atomic_write(tracker.config.state, dumps_state(state))
                 self.assert_refused_unchanged(lambda: change_state(root, 'sync'), root)
 
     def test_changed_captured_input_paths_and_state_are_preserved_for_repair(self):
@@ -272,9 +273,9 @@ class UnplannedCreationRecoveryTests(ProductCase):
                 self.interrupt(root)
                 path = getattr(tracker.config, field)
                 if field == 'state':
-                    state = json.loads(path.read_bytes())
+                    state = decode_state(path.read_bytes(), 'state')
                     state['notes'][0]['message'] += ' changed'
-                    atomic_write(path, json.dumps(state, indent=2) + '\n')
+                    atomic_write(path, dumps_state(state))
                 else:
                     atomic_write(path, path.read_text() + '\n')
                 self.assert_refused_unchanged(lambda: change_state(root, 'sync'), root)

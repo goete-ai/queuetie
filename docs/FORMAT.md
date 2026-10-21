@@ -430,6 +430,26 @@ digests are computed over decoded values, so they do not depend on layout.
 Measured on a copy of Plymux's state after `sync`: 571,575 lines (18.8 MB) became
 8,163 lines (10.5 MB), and selecting a task changed 2 lines.
 
+### Defaults and unchanged entries on disk (storage schema 3)
+
+Since 43.07 the storage table may have `schema: 3`. It keeps everything schema 2
+stores and also omits values that defaults or "unchanged" imply. Decoding restores
+the identical records, with the same key order, before any validator, recovery
+step or report reads them. Retained records themselves are not rewritten.
+
+| Retained field | Stored as | Restored |
+| --- | --- | --- |
+| Per-task `cycle_context` and `postconditions` of transfer compositions and planning events (pending ones included) | `{"$defaulted": "cycle" or "post", "items": [...]}` | A string item is that task with the default record of a task with no history, in its exact written spelling. A `[task, record]` item is any other record. Order is preserved. |
+| Delivery `gate_prerequisites`, `sequence_order` and `holds` | `{"$unchanged": value, "items": [...]}` | A string item is an owner whose before and after are both `value`. `[owner, {"$same": v}]` is another unchanged pair, and `[owner, pair]` a changed one. |
+| An unchanged delivery `acceptance_closure` entry | `{"$same": {"members": m, "gates": g}}` | `before` and `after` are `m`, and `gates_before` and `gates_after` are `g`. |
+| A milestone declaration equal on both sides | after side `{"$same": "before"}` | A copy of the before-side declaration. |
+
+Only exactly matching spellings are factored, so a reordered record stays as
+written. Malformed forms are refused. Readers before 43.07 refuse schema 3 as an
+invalid storage table; later readers name any unsupported storage schema.
+Measured on Plymux's state: 10.5 MB became 8.9 MB. The rest of the defaults'
+share is the task and gate identifiers that the records need.
+
 ### Shared planning evidence on disk
 
 The state file may include an optional `planning_evidence` storage section with

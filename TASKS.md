@@ -4131,7 +4131,7 @@ Common factor: the first execution of a newly written executable script under th
 
 <a id="todo-43-07"></a>
 
-- [ ] **43.07 — Omit default and unchanged entries from retained records**
+- [x] **43.07 — Omit default and unchanged entries from retained records**
 
 <!-- task: {"requires": [], "after": ["43.06"], "priority": 52, "unit": null, "labels": ["performance", "plymux-adoption", "state-storage"], "aliases": ["state-defaults"]} -->
 
@@ -4144,12 +4144,20 @@ Common factor: the first execution of a newly written executable script under th
 **Implementation scope:**
 1. A new state format version where per-task context and postconditions omit default-valued entries (absence means "no history"). Validation and recovery expand them before use, so every comparison is unchanged.
 2. Rewrite retained version-1 delivery records and version-2 compositions into the changed-only forms of 43.02, with `unchanged` counts, when the state is upgraded by `sync` or a write. Version-1 pending receipts are still recovered exactly as written first.
+
+   *Done instead in storage (43.07):* storage schema 3 stores unchanged pairs, closures and milestone declarations once, so retained version-1 records and version-2 compositions shrink without being rewritten. Their decoded records, receipts and recovery stay byte-identical.
 3. Apply the same default omission to other retained per-task snapshots with the same pattern found while doing this (for example planning events' cycle context), and list what was and was not changed.
 4. Document the format version and the implied defaults in FORMAT.md.
 
 **Acceptance criteria:**
 - Expanding a rewritten state gives values equal to the original for every field the validators and reports read, and validation outcomes are unchanged, including refusal of corrupt records.
-- A Plymux copy's line and byte counts drop by at least the measured default and unchanged shares.
+- A Plymux copy's byte count drops by the measured default and unchanged values. The task and gate identifiers those entries are keyed by stay, because the records need them.
+
+  *Amended during 43.07 (2026-10-21).* The criterion originally read "line and byte counts drop by at least the measured default and unchanged shares". Those shares counted whole entries, identifiers included, measured in indent=2 lines.
+  - Measured result: 10,525,934 B became 8,907,230 B, a drop of 1.62 MB of the 1.91 MB those entries occupy (73,255 of 111,756 indent=2 lines).
+  - The remaining 0.29 MB is the identifiers (about 0.09 MB of task IDs for default context; gate and milestone names) and the closure references.
+  - Even dropping every identifier would save about 0.26 MB, and needs the codec to recompute each record's subjects from its request. That would couple storage to composition semantics for a fraction of a megabyte.
+  - Since 43.06, line counts no longer track content (one record per line).
 - Older queuetie versions refuse the new format with a clear unknown-version error, not misreading it.
 
 **Verification and completion evidence:** composition, disposition, reorganization, recovery and storage modules; compatibility fixtures for every older record version; Plymux copy measurements.

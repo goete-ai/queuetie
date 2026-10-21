@@ -317,6 +317,116 @@ class StateStorageTests(unittest.TestCase):
         self.assertEqual(len(changed), 3, changed)
         self.assertEqual(decode_state('\n'.join(after).encode(), 'grown'), grown)
 
+    def factored_state(self):
+        cycle = dict(completion_count=0, cycles=[], lifecycle_count=0, complete=False)
+        post = dict(complete=False, selection=None, deferral=None, membership=None, selection_count=0,
+                    deferral_count=0, lifecycle_count=0, completion_cycles=[])
+        busy = dict(completion_count=1, cycles=['c1'], lifecycle_count=0, complete=True)
+        value = delivery_state()
+        for index, transfer in enumerate(value['sequence_transfers']):
+            composition = transfer['composition']
+            composition['cycle_context'] = {'06.002': deepcopy(cycle), '06.001': deepcopy(busy), 'G06.1': deepcopy(cycle)}
+            composition['postconditions'] = {'06.002': deepcopy(post), '06.001': dict(post, complete=True)}
+            record = composition['delivery']
+            empty = dict(requires=[], after=[])
+            record['gate_prerequisites'] = {'G06.2': dict(before=deepcopy(empty), after=deepcopy(empty)),
+                                            'G06.1': dict(before=deepcopy(empty), after=dict(requires=['06.001'], after=[])),
+                                            'G06.3': dict(before=dict(requires=['x'], after=[]), after=dict(requires=['x'], after=[])),
+                                            'G06.4': dict(before=deepcopy(empty), after=deepcopy(empty))}
+            record['acceptance_closure']['G06.3'] = dict(before=['06.001'] * 1, after=['06.001'], gates_before=[], gates_after=[])
+            record['holds'] = {'06.002': dict(before={'reason': 'kept'}, after={'reason': 'kept'})}
+            milestones = record['milestones']
+            milestones['before']['other'] = {'title': 'Other', 'items': ['06.003']}
+            milestones['after']['other'] = {'title': 'Other', 'items': ['06.003']}
+        value['planning_events'][0]['cycle_context'] = {'06.650': deepcopy(cycle)}
+        return value
+
+    def test_schema_three_omits_defaults_and_unchanged_sides_exactly(self):
+        original = self.factored_state()
+        compact = encode_state(original)
+        self.assertEqual(compact['planning_evidence']['schema'], 3)
+        composition = compact['sequence_transfers'][0]['composition']
+        self.assertEqual(composition['cycle_context']['$defaulted'], 'cycle')
+        self.assertEqual(composition['cycle_context']['items'][0], '06.002')
+        self.assertEqual(composition['cycle_context']['items'][1][0], '06.001')
+        record = composition['delivery']
+        self.assertEqual(record['gate_prerequisites']['$unchanged'], {'requires': [], 'after': []})
+        self.assertEqual(record['gate_prerequisites']['items'][0], 'G06.2')
+        self.assertEqual(record['gate_prerequisites']['items'][2], ['G06.3', {'$same': {'requires': ['x'], 'after': []}}])
+        self.assertEqual(record['milestones']['after']['other'], {'$same': 'before'})
+        self.assertIn('$same', record['acceptance_closure']['G06.3'])
+        restored = expand_state(compact)
+        self.assertEqual(restored, original)
+        # Exact spelling, including key order, so every retained comparison is unchanged.
+        self.assertEqual(json.dumps(restored), json.dumps(original))
+        self.assertEqual(decode_state(dumps_state(original).encode(), 'factored'), original)
+        self.assertEqual(dumps_state(restored), dumps_state(original))
+        restored['sequence_transfers'][0]['composition']['cycle_context']['06.002']['cycles'].append('changed')
+        self.assertEqual(expand_state(compact)['sequence_transfers'][0]['composition']['cycle_context']['06.002']['cycles'], [])
+
+    def test_differently_spelled_defaults_and_pairs_stay_as_written(self):
+        original = self.factored_state()
+        composition = original['sequence_transfers'][0]['composition']
+        composition['cycle_context']['06.002'] = dict(reversed(list(composition['cycle_context']['06.002'].items())))
+        prerequisites = composition['delivery']['gate_prerequisites']
+        prerequisites['G06.2'] = dict(after=prerequisites['G06.2']['after'], before=prerequisites['G06.2']['before'])
+        compact = encode_state(original)
+        stored = compact['sequence_transfers'][0]['composition']
+        self.assertIn(['06.002', original['sequence_transfers'][0]['composition']['cycle_context']['06.002']], stored['cycle_context']['items'])
+        self.assertEqual(json.dumps(expand_state(compact)), json.dumps(original))
+
+    def test_malformed_schema_three_forms_are_refused(self):
+        compact = encode_state(self.factored_state())
+        def broken(path, value):
+            copy = deepcopy(compact)
+            target = copy
+            for key in path[:-1]:
+                target = target[key]
+            target[path[-1]] = value
+            return copy
+        composition = ['sequence_transfers', 0, 'composition']
+        cases = [broken(composition + ['cycle_context'], {'$defaulted': 'post', 'items': ['06.002']}),
+                 broken(composition + ['cycle_context'], {'$defaulted': 'cycle', 'items': [3]}),
+                 broken(composition + ['cycle_context'], {'$defaulted': 'cycle', 'items': ['a', 'a']}),
+                 broken(composition + ['cycle_context'], {'$defaulted': 'cycle', 'items': [], 'extra': 1}),
+                 broken(composition + ['delivery', 'gate_prerequisites'], {'$unchanged': {}, 'items': [['G06.1']]}),
+                 broken(composition + ['delivery', 'gate_prerequisites'], {'$unchanged': {}, 'items': ['G06.1', 'G06.1']}),
+                 broken(composition + ['delivery', 'gate_prerequisites'], {'$unchanged': {}, 'items': [['G06.1', {'$same': 1, 'x': 2}]]}),
+                 broken(composition + ['delivery', 'acceptance_closure', 'G06.3'], {'$same': {'members': []}}),
+                 broken(composition + ['delivery', 'acceptance_closure', 'G06.3'], {'$same': 1, 'other': 2}),
+                 broken(composition + ['delivery', 'milestones', 'after', 'other'], {'$same': 'after'}),
+                 broken(composition + ['delivery', 'milestones', 'after', 'missing'], {'$same': 'before'})]
+        for value in cases:
+            with self.subTest(value=value['sequence_transfers'][0]['composition']), self.assertRaises(TaskError):
+                expand_state(value)
+
+    def test_every_older_storage_form_reads_identically_and_reencodes_to_schema_three(self):
+        from unittest import mock
+        from queuetie import state_storage
+        original = self.factored_state()
+        with mock.patch.object(state_storage, '_factor', return_value=False):
+            schema_two = encode_state(original)  # as 43.01-43.06 wrote it
+        planning_only = state()
+        forms = {'expanded': original, 'schema 2': schema_two, 'schema 1': encode_state(planning_only)}
+        self.assertEqual(schema_two['planning_evidence']['schema'], 2)
+        self.assertEqual(forms['schema 1']['planning_evidence']['schema'], 1)
+        for name, stored in forms.items():
+            with self.subTest(form=name):
+                expected = planning_only if name == 'schema 1' else original
+                text = json.dumps(stored, indent=2, ensure_ascii=False) + '\n'
+                restored = decode_state(text.encode(), name)
+                self.assertEqual(json.dumps(restored), json.dumps(expected))
+                rewritten = dumps_state(restored)
+                self.assertEqual(decode_state(rewritten.encode(), name), expected)
+                if name != 'schema 1':
+                    self.assertEqual(json.loads(rewritten)['planning_evidence']['schema'], 3)
+
+    def test_unknown_storage_schemas_name_the_upgrade(self):
+        with self.assertRaises(TaskError) as caught:
+            expand_state(reference_state({'schema': 4, 'values': [], 'sequences': []}))
+        self.assertIn('unsupported task-state storage schema 4', str(caught.exception))
+        self.assertEqual(caught.exception.details['reason'], 'unsupported_storage_schema')
+
     def test_strict_json_boundary_remains_in_force(self):
         for raw in (b'{"schema":1,"schema":2}', b'{"x":NaN}', b'\xff', '{"x":"\\ud800"}'):
             with self.subTest(raw=raw), self.assertRaises(TaskError):
