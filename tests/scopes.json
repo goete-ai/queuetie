@@ -35,6 +35,7 @@
     "test_scope_history_workflow": "integration",
     "test_scope_history_workflow_installation": "release",
     "test_scope_history_contract": "routine",
+    "test_scope_history_json": "routine",
     "test_start_barriers": "routine",
     "test_start_barriers_cli": "integration",
     "test_test_guidance": "integration",

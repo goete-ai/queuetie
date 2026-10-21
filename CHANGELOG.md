@@ -1,5 +1,11 @@
 # Changelog
 
+## Gate G38.1 — Scope history accepted
+
+* Reviewed 38.01-38.05 in the [acceptance review](docs/SCOPE-HISTORY-ACCEPTANCE.md),
+  with full routine and integration scopes on the integrated tree.
+  `test_scope_history_json` pins the client-facing JSON field names.
+
 ## Task 38.05 — Scope history documented and qualified
 
 * [SCOPE-HISTORY.md](docs/SCOPE-HISTORY.md) is now the user guide: quick start,

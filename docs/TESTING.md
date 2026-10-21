@@ -1681,7 +1681,8 @@ its retry key, and legacy adoption of the Plymux fixture:
   Needs `requirements-dev.txt`.
 
 The affected regressions are `test_scope_history`, `test_scope_history_contract`,
-`test_baselines` and `test_scope_reports` (routine). See
+`test_baselines`, `test_scope_reports` and `test_scope_history_json` (routine;
+client-facing field names, added by the [G38.1 review](SCOPE-HISTORY-ACCEPTANCE.md)). See
 [scope history](SCOPE-HISTORY.md#example-project-and-qualification).
 
 ## DeepSeek examples and installation qualification (21.03)

@@ -6039,3 +6039,39 @@ Checks:
 - No product source changed in 38.05. Full routine, integration and release suites were not run; G38.1 decides on broader checks.
 <!-- /task-completion: 38.05 cycle=1f2835ff7fe54ec2a8d028fa0dbe44ac f26c8893e1cca1f066b16067a38d847641e18bd595d6077df98e31252986cc0c -->
 
+<a id="todo-g38-1"></a>
+## G38.1 — Accept scope history and review baseline reports
+
+### Completion recorded 2026-10-21T02:40:09+00:00
+
+Canonical task: [G38.1](TASKS.md#todo-g38-1). Recorded at HEAD `1cbd400580c59f56c1e5f3caf71a7765a032dc95`.
+
+<!-- task-completion: G38.1 cycle=f5e161749c9744bba0a3de92aef43fa5 d45b3abcbdcddc725c76b18b11fc617b1a16c863592fcbb7953e83ae94ddcfcf -->
+Accepted scope history and review baseline reports (38.01-38.05) within their verified scope.
+
+Review: docs/SCOPE-HISTORY-ACCEPTANCE.md.
+- All five members have one native completion cycle with managed evidence:
+  - 38.01 c1f5610: contract;
+  - 38.02 515a0ac: membership history, schema 11;
+  - 38.03 e9f4906: baselines, schema 12;
+  - 38.04 355cd5f: reports;
+  - 38.05 1cbd400: user guide with plainly stated limits, example and connected scenario.
+- Crosswalk: each member's acceptance criteria; documentation; client-facing JSON stability; preservation of existing history; no unacknowledged regression.
+- Added by the review: tests/test_scope_history_json.py (routine, 3 tests). It pins the field names clients read from reports, series, baseline lists and comparisons, and write results. It also asserts that history and baselines leave every earlier ledger record unchanged.
+- Linked from docs/README.md, docs/TESTING.md and CHANGELOG; tests/scopes.json.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5 .venv, at 1cbd400 plus the gate's uncommitted files):
+- scripts/test.py --scope routine: 2699 tests OK (1028 s).
+- scripts/test.py --scope integration: 4396 tests OK (3535 s).
+- test_scope_history_json + test_test_scopes: 24 tests OK; test_docs: OK.
+- Reused on unchanged inputs: 38.05 release-tier qualification (fresh and reused launcher, offline wheel from a verified sdist).
+- ./queuetie check --generated --strict-evidence: no warnings.
+
+Limitations:
+- History starts at its first observation; earlier membership is unknown and never reconstructed.
+- Hand edits to membership are recorded late as unattributed; checkbox and disposition hand edits are not recorded.
+- Full release scope beyond 38.05's qualification and platform matrices were not run; only macOS arm64 was exercised.
+- No real-data run: this repository's tracker has not adopted history, and Plymux was exercised only on its recorded fixture.
+- Client visualizations belong to queuetie-tui and queuetie-web.
+<!-- /task-completion: G38.1 cycle=f5e161749c9744bba0a3de92aef43fa5 d45b3abcbdcddc725c76b18b11fc617b1a16c863592fcbb7953e83ae94ddcfcf -->
+

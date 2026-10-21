@@ -3714,7 +3714,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-g38-1"></a>
 
-- [ ] **G38.1 — Accept scope history and review baseline reports**
+- [x] **G38.1 — Accept scope history and review baseline reports**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["scope-history"]} -->
 
