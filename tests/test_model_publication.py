@@ -356,10 +356,10 @@ class ModelPublicationTests(ProductCase):
                 tracker = Tracker(root)
                 external = tracker.catalogue_text.replace('Original', 'External editor')
                 original_publish = ops._publish
-                def publishing(updated, files, outputs):
+                def publishing(updated, files, outputs, **options):
                     if not after_tasks:
                         tracker.config.tasks.write_bytes(external.encode())
-                    return original_publish(updated, files, outputs)
+                    return original_publish(updated, files, outputs, **options)
                 def writing(path, text):
                     atomic_write(path, text)
                     if after_tasks and path == tracker.config.tasks:

@@ -1,5 +1,30 @@
 # Changelog
 
+## Task 38.02 — Scope membership history
+
+* Native writes now record scope membership history (state schema 11; see
+  [FORMAT.md](docs/FORMAT.md#scope-history-and-state-schema-11) and
+  [SCOPE-HISTORY.md](docs/SCOPE-HISTORY.md)). One hook in publication compares
+  the label, sequence, milestone, release-commitment and project membership
+  being published with the history and appends an event per difference, naming
+  the operation; completion, lifecycle, planning and transfer records written
+  by the same publication are placed by `record` events. Differences from hand
+  edits or interrupted publications are recorded as `unattributed` at the next
+  write, never backdated.
+* History starts at a project's first membership change with an observation
+  snapshot (membership, task dispositions, completion and gate flags, ledger
+  lengths); nothing earlier is reconstructed. Reads never upgrade, writes that
+  change no membership leave legacy states as they are, and a legacy state
+  whose records the stricter schemas would reject stays legacy.
+* Adding a planned task, and label, sequence, milestone and release edits, now
+  publish `task-state.json` too. The catalogue is published before the state
+  that records it.
+* `check` rejects a history that does not replay and warns
+  `unrecorded-scope-change` when membership differs from it; `sync` records the
+  difference.
+* Fixed in place: `test_batch_edits` still pinned 22 CLI commands from before
+  the claim commands (36.02).
+
 ## Task 38.01 — Scope history contract
 
 * Specified scope history and review baselines in

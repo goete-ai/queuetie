@@ -35,8 +35,68 @@ def catalogue(raw, *, newline='\n'):
             f'<!-- task: {raw} -->{newline}{newline}Keep prose.  {newline}{newline}')
 
 
+# Keys each state schema introduced, newest first, with their empty values.
+SCHEMA_LAYERS = (
+    (11, {'scope_history': None}),
+    (10, {'claims': {}, 'claim_events': [], 'pending_claim': None}),
+    (9, {'sequence_transfers': [], 'pending_transfer': None, 'sequence_epochs': {'sequences': {}, 'tasks': {}}}),
+    (8, {'planning_events': [], 'pending_planning': None}),
+    (7, {'notes': []}), (6, {'deferral_events': []}), (5, {'lifecycle': [], 'pending_lifecycle': None}),
+    (4, {'completions': {}, 'pending_completion': None}), (3, {'removed': {}, 'pending_removal': None}))
+
+
+def legacy_state(root):
+    """Return state to the lowest schema its content needs, as before 38.02.
+
+    Since 38.02 a project's first membership change starts scope history and
+    upgrades state to schema 11. Fixtures that simulate a hand-written legacy
+    record (such as off-plan metadata without a planning decision) need the
+    older state they were written against. Nothing with content is dropped:
+    a state with planning, transfer or claim records stays managed.
+    """
+    path = Tracker(root).config.state
+    state = json.loads(path.read_text(encoding='utf-8'))
+    # Sequence epochs are invalidation counters a schema 9+ state advances on
+    # ordinary sequence edits; they are not records and a legacy state has none.
+    if 'scope_history' not in state or any(state.get(key) not in (None, empty) for version, keys in
+                                               SCHEMA_LAYERS[1:4] for key, empty in keys.items()
+                                               if key != 'sequence_epochs'):
+        return
+    schema = 11
+    for version, keys in SCHEMA_LAYERS:
+        if version < 11 and any(state.get(key) != empty for key, empty in keys.items() if key != 'sequence_epochs'):
+            break
+        if version == 6 and state['deferrals']:
+            break  # tagged deferral records need schema 6
+        for key in keys:
+            state.pop(key, None)
+        schema = version - 1
+    state['schema'] = max(2, schema)
+    atomic_write(path, json.dumps(state, indent=2) + '\n')
+
+
+def as_schema(state, schema):
+    """A state without the keys newer schemas added, for comparing with a recorded older fixture."""
+    result = deepcopy(state)
+    for version, keys in SCHEMA_LAYERS:
+        if version > schema:
+            for key in keys:
+                result.pop(key, None)
+    result['schema'] = schema
+    return result
+
+
+def without_scope_history(state):
+    """Stored state (bytes or a decoded value) apart from 38.02's additive scope history."""
+    value = json.loads(state) if isinstance(state, bytes) else deepcopy(state)
+    value.pop('scope_history', None)
+    return value
+
+
 def store(root, value, *, ident='01.01', raw=None):
     """Simulate an existing/manual source record without invoking a future transition."""
+    if value not in (None, 'planned'):
+        legacy_state(root)
     tracker = Tracker(root)
     task = tracker.tasks[ident]
     entry = deepcopy(task.metadata)
@@ -54,6 +114,7 @@ def create(root, *, value='unplanned', custom=False, crlf=False):
     add_task(root, '01.01', title='Retain café 雪', description='Keep raw prose.  \n\nSecond line.',
              aliases=['idea'], labels=['review', 'z'], model_override=deepcopy(PAIR))
     add_task(root, '01.02', title='Independent')
+    legacy_state(root)  # existing stored definitions predate scope history (38.02)
     store(root, value)
     tracker = Tracker(root)
     if crlf:

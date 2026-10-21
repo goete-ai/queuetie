@@ -125,9 +125,10 @@ class BulkPublicationTests(unittest.TestCase):
         self.assertEqual(files(self.root),before)
         atomic_write(self.root/'TODO.md','Stale view\n')
         preview=self.project.preview(raw);before=files(self.root)
+        schema=Tracker(self.root).state['schema']
         self.project.apply(raw,expected_revision=preview.revision)
         self.assertEqual(files(self.root),before)
-        self.assertEqual(Tracker(self.root).state['schema'],2)
+        self.assertEqual(Tracker(self.root).state['schema'],schema)  # a no-op never upgrades
 
     def test_key_namespace_normalized_aliases_order_and_later_claims(self):
         raw=request(edit('compiler',priority=9),edit('01.02',title='Per-item'),key='key:edit')

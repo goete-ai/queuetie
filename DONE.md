@@ -5876,3 +5876,52 @@ Checks:
 - No other tests: no behavior changed.
 <!-- /task-completion: 38.01 cycle=c4cc974f6b96422facafa15af65c0d5c 2e62669e82660033c88890c9cc1b4eb929cba57c8fc8608fd80bba00c04e42b2 -->
 
+<a id="todo-38-02"></a>
+## 38.02 — Retain label, sequence, milestone and release membership history
+
+### Completion recorded 2026-10-21T00:27:52+00:00
+
+Canonical task: [38.02](TASKS.md#todo-38-02). Recorded at HEAD `c1f5610d5497a88cd5c521ed0a6c21c363e785ca`.
+
+<!-- task-completion: 38.02 cycle=d2c53c26417742b7a189c579e85a5bca da9dd993ca541ef79c276b71b45ce298820ff60bf4b5f5604af0081dbdb68119 -->
+Retained label, sequence, milestone, release and project membership history (state schema 11).
+
+Changes:
+- src/queuetie/scope_history.py: one hook, called from operations._publish, so every native writer is covered.
+  - It compares the membership being published with the history's replayed membership and appends one event per difference, with the operation as cause (operation names passed by each writer).
+  - `record` events place completion, lifecycle, planning and transfer records written by the same publication.
+  - Differences already on disk (hand edits, interrupted publications) are recorded as `unattributed` at the next write, never backdated.
+  - Pending receipt generations are skipped; their final publication or sync recovery records the change.
+  - The catalogue is published before the state that records it.
+- Observation start at the first membership change: history_id, time, head, full membership, compact task snapshot (done, gates, non-planned dispositions) and ledger lengths. Nothing earlier is reconstructed.
+  - Reads never upgrade.
+  - Writes that change no membership leave legacy states as they are.
+  - A legacy state that schemas 6-10 would reject (off-plan metadata without a planning decision) stays legacy.
+  - Schema-4 archive lifecycle rows count as pre-observation.
+- tracker.validate_state accepts schema 11 and strictly validates the history: fields, positions, replayable additions and removals, existing and once-only ledger references, observation snapshot and ledger lengths.
+- check warns `unrecorded-scope-change` when membership differs from the history; sync records it.
+- Docs: FORMAT.md "Scope history and state schema 11"; SCOPE-HISTORY.md implementation status, transfer ledger reference and the unattributed cause shape; TESTING.md; CHANGELOG.
+- Behavior change by contract: add of planned tasks and label, sequence, milestone and release edits now also publish task-state.json, and a project's first membership change moves it to schema 11.
+- Fixed in place while implementing:
+  - Adoption no longer requires DONE.md unless pre-schema-5 archives need it.
+  - test_batch_edits had pinned 22 CLI commands since before the claim commands (36.02); it now expects 26. This failure predates 38.02.
+- Existing tests that imitate pre-38.02 projects now use disposition_storage_support.legacy_state, which returns a state to the lowest schema its content needs.
+- Byte-for-byte state checks compare without scope history (without_scope_history), or with as_schema against recorded fixtures.
+- Assertions were relaxed to "at least" only where a membership change now legitimately starts history.
+
+Checks:
+- tests/test_scope_history.py (routine, 14 tests):
+  - each authoring path: add, unplanned capture, edit with full and incremental labels, sequence, milestone and release add/edit/remove, move, bulk apply and replay, milestone reorganization, disposition, removal, restore;
+  - replay equals current membership; dry runs and reads write nothing;
+  - interruption before and after each of the 4 writes of a receipt publication, with sync and retry, recorded exactly once and idempotent;
+  - interrupted catalogue-only edit caught up as unattributed; hand edit recorded at the next write;
+  - legacy adoption at schema 10 with no-membership writes (done, note, select, sync) leaving state legacy;
+  - schema-4 archives; unreconciled off-plan legacy stays legacy; readers never upgrade;
+  - 13 corruption cases rejected.
+- Routine scope: 2680 tests OK.
+- Integration scope: 4373 tests OK.
+- test_docs: OK.
+- Size and timing at 1485 tasks: observation snapshot 29 KiB; write times not slower than the previous commit.
+- ./queuetie check --generated --strict-evidence: no warnings.
+<!-- /task-completion: 38.02 cycle=d2c53c26417742b7a189c579e85a5bca da9dd993ca541ef79c276b71b45ce298820ff60bf4b5f5604af0081dbdb68119 -->
+

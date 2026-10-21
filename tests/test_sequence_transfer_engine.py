@@ -53,7 +53,7 @@ class SequenceTransferEngineTests(ProductCase):
         self.assertEqual(len([p for p, _ in writes if p == result.config.tasks]), 1)
         self.assertFalse(any(p == result.config.done for p, _ in writes))
         self.assertEqual(list(result.tasks), list(self.before.tasks))
-        self.assertEqual(result.state['schema'], 9)
+        self.assertGreaterEqual(result.state['schema'], 9)  # 11 with scope history (38.02)
         self.assertEqual(len(result.state['sequence_transfers']), 1)
         self.assertFalse(report['completion_evidence'])
         check_project(Tracker(self.root), generated=True, strict_evidence=True)
@@ -95,7 +95,7 @@ class SequenceTransferEngineTests(ProductCase):
                     self.assertFalse(report['changed'])
                     self.assertIsNone(report['operation_id'])
                     self.assertEqual(report['files'], [])
-                    self.assertNotIn('sequence_transfers', result.state)
+                    self.assertFalse(result.state.get('sequence_transfers'))
             self.assertEqual(before, managed(self.root))
             self.assertFalse((self.root / '.task-state.lock').exists())
 
@@ -242,7 +242,7 @@ class SequenceTransferEngineTests(ProductCase):
         # Changing an independent record still preserves the transfer ledger.
         events = deepcopy(after.state['sequence_transfers'])
         transition_tasks(self.root, ['02.02'], 'unplanned', reason='Review')
-        self.assertEqual(Tracker(self.root).state['schema'], 9)
+        self.assertEqual(Tracker(self.root).state['schema'], after.state['schema'])
         self.assertEqual(Tracker(self.root).state['sequence_transfers'], events)
         transition_tasks(self.root, ['02.02'], 'planned', reason='Commit', placement={'02.02': 'group-only'})
         _, report = transfer_tasks(self.root, move())
@@ -329,12 +329,13 @@ class SequenceTransferEngineTests(ProductCase):
 
     def test_planning_membership_round_trip_preserves_schema_and_invalidates_retry(self):
         tracker, report = transfer_tasks(self.root, move())
+        schema = tracker.state['schema']
         prior = deepcopy(tracker.state['sequence_transfers'])
         transition_tasks(self.root, ['01.02'], 'unplanned', reason='Withdraw for review',
                          actions={'detach': ['01.02']})
         tracker, _ = transition_tasks(self.root, ['01.02'], 'planned', reason='Commit afresh',
                                        placement={'01.02': {'sequence': 'beta', 'position': 0}})
-        self.assertEqual(tracker.state['schema'], 9)
+        self.assertEqual(tracker.state['schema'], schema)
         self.assertEqual(tracker.state['sequence_transfers'], prior)
         self.assertEqual(tracker.sequences['beta'].items, ('01.02', '02.01'))
         self.assert_refused(move(), 'stale_retry')

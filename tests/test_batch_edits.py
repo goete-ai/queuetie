@@ -76,7 +76,7 @@ class BatchEditTests(unittest.TestCase):
         out, _ = self.cli('edit', '01.01', '--also', '01.03', '--priority', '7')
         self.assertIn('01.01, 01.03', out)
         self.assertIn('complete set', out)
-        self.assertEqual(len(COMMANDS), 22)
+        self.assertEqual(len(COMMANDS), 26)  # 22 plus claim, renew, release and takeover (36.02)
         self.assertIn('prerequisites', COMMANDS)
         self.assertIn('disposition', COMMANDS)
         self.assertNotIn('batch', COMMANDS)

@@ -9,7 +9,7 @@ import unittest
 from unittest import mock
 
 import test_start_barriers as support
-from disposition_storage_support import managed
+from disposition_storage_support import legacy_state, managed
 from queuetie.api import ApiError, Project
 from queuetie.errors import TaskError
 from queuetie.milestone_ops import change_milestone
@@ -188,6 +188,9 @@ class NoBarrierDifferentialTests(unittest.TestCase):
                  ('add', '02.03', '--title', 'Later', '--in-milestone', 'r2', '--dry-run', '--json'),
                  ('edit', 's', '--sequence', '--items', '03.02', '03.01', 'G43.1', '--dry-run', '--json'),
                  ('check', '--generated', '--strict-evidence', '--json')]
+        # The pre-barrier commit predates scope history (38.02) and reads only
+        # the older state the same steps produced then.
+        legacy_state(project)
         before = {p.name: p.read_bytes() for p in project.iterdir() if p.is_file()}
         # 39.01 deliberately changed delivery-report blockers: the default is now
         # the nearest-blocker frontier, and reports name their blocker_detail. The

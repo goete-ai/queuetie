@@ -98,7 +98,7 @@ def change_sequence(root, operation, ident, *, title=None, description=None,
         if updated.state != tracker.state:
             outputs.insert(0, (updated.config.state, dumps_state(updated.state)))
         if not dry_run:
-            _publish(updated, files, outputs)
+            _publish(updated, files, outputs, operation='sequence-' + operation)
         report = {'operation': operation, 'result': 'ok', 'sequence': ident, 'dry_run': dry_run}
         if operation == 'remove':
             report.update(items=list(tracker.sequences[ident].items), tasks_preserved=True, done_preserved=True)

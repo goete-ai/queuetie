@@ -181,4 +181,5 @@ class UnclaimedDifferentialTests(ProductCase):
         expected=json.loads((Path(__file__).parent/'fixtures/claims/unclaimed.json').read_text())
         self.assertEqual(expected['baseline_commit'],'8704ef16dcef2a1d95e0aca46d4a1f4d6a9c052d')
         self.assertEqual(capture(self.root),expected['rows'])
-        self.assertNotIn('claims',Tracker(self.root).state)
+        state=Tracker(self.root).state  # schema 11 (38.02) carries empty claim keys
+        self.assertFalse(state.get('claims') or state.get('claim_events') or state.get('pending_claim'))

@@ -20,7 +20,7 @@ from queuetie.state_storage import decode_state, dumps_state
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
 from queuetie.validation import check_project
-from disposition_storage_support import forbid_providers, managed, PATHS
+from disposition_storage_support import as_schema, forbid_providers, managed, PATHS
 from test_product import ProductCase, ROOT
 
 
@@ -49,8 +49,11 @@ class MilestoneTests(ProductCase):
             self.assertEqual([r['tasks'] for r in tracker.ready_units()], [['01.01'], ['02.01']])
             self.assertEqual([t.body for t in tracker.tasks.values()], [t.body for t in prior.tasks.values()])
             self.assertTrue(tracker.file_bytes('tasks').startswith(prior.file_bytes('tasks')))
-            for name in ('state','done'):
-                self.assertEqual(tracker.file_bytes(name), prior.file_bytes(name))
+            self.assertEqual(tracker.file_bytes('done'), prior.file_bytes('done'))
+            # State changes only by the scope history recording the new membership (38.02).
+            unrecorded = lambda state: {k: v for k, v in state.items() if k != 'scope_history'}
+            self.assertEqual(unrecorded(tracker.state), unrecorded(prior.state))
+            self.assertGreater(len(tracker.state['scope_history']['events']), len(prior.state['scope_history']['events']))
             before = managed(self.root)
             change_milestone(self.root, 'edit', 'feature', items=['02.01','first'])
             self.assertEqual(managed(self.root), before)
@@ -254,7 +257,7 @@ class MilestoneTests(ProductCase):
         self.foundation()
         edit_task(self.root,'01.01',changes={'description':'## Milestone prose — Old heading\n\nRetained prose.'})
         change_state(self.root,'sync'); tracker=Tracker(self.root)
-        state=deepcopy(tracker.state)
+        state=as_schema(tracker.state,2)  # without schema 3+ keys, including 38.02 scope history
         additions={3:{'removed':{},'pending_removal':None},4:{'completions':{},'pending_completion':None},
             5:{'lifecycle':[],'pending_lifecycle':None},6:{'deferral_events':[]},7:{'notes':[]},
             8:{'planning_events':[],'pending_planning':None},9:{'sequence_transfers':[],'pending_transfer':None,

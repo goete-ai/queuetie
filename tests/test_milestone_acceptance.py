@@ -15,7 +15,7 @@ from queuetie.sequence_ops import change_sequence
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
 from queuetie.validation import check_project
-from disposition_storage_support import managed
+from disposition_storage_support import as_schema, managed
 from test_product import ProductCase
 
 
@@ -261,7 +261,8 @@ class MilestoneAcceptanceTests(ProductCase):
         journal = read_journal(self.root/'DONE.md')
         retained = journal.text[:journal.sections['G42.1'].start] + record('G42.1', payload='Legacy acceptance.\n')
         atomic_write(self.root/'DONE.md', retained)
-        state = Tracker(self.root).state
+        # Such a record also predates scope history (38.02), which would place the cycle.
+        state = as_schema(Tracker(self.root).state, 10)
         state['completions'].pop('G42.1')
         atomic_write(self.root/'task-state.json', json.dumps(state))
         before = managed(self.root)

@@ -501,3 +501,38 @@ request, managed-input hashes and prior-state/intent digests; exact retry or syn
 reproduces native semantics before publication. Legacy schemas 2–9 do not upgrade
 on read or unrelated authoring. See [claims and leases](CLAIMS.md) for strict
 membership, clock, recovery and detached query rules.
+
+## Scope history and state schema 11
+
+The first native write that changes scope membership upgrades state with
+`scope_history`: a random `history_id`, an observation `start` and append-only
+`events`. The start records the time and commit, the membership of every
+`label`, `sequence`, `milestone` and `release` scope and the `project` (live task
+identities) before that write, live tasks' completion, gate flags and
+dispositions (`tasks`: sorted `done` and `gates` IDs, and `dispositions` for tasks
+that are not `planned`), and the length of each ledger (`planning_events`, `lifecycle`,
+`sequence_transfers` and completion cycles per task). Records within those
+lengths precede the observation; nothing earlier is reconstructed.
+
+Each event has a `position` (1, 2, 3 and so on), `recorded_at`, `head` and a
+`cause` `{"operation", "operation_id"}`. Membership events have a `scope`
+`{"kind", "name"}` (`name` is null for `project`), `change` `added` or `removed`,
+and the `task`, or for a release the `commitment`. `record` events place a ledger
+record written after the start: `{"ledger": "completions", "task", "cycle"}`, or
+`{"ledger": "lifecycle" | "planning_events" | "sequence_transfers",
+"operation_id"}`. Sequence order is not recorded.
+
+Every native publication compares the membership being published with the
+history's replayed membership. Differences already present before the write (a
+hand edit, or an interrupted earlier publication) are recorded with cause
+`unattributed`; the write's own changes name its operation. The catalogue is
+published before the state that records it, so an interruption is caught up as
+`unattributed` rather than recorded early. Intermediate receipt generations are
+not recorded; their final publication or `sync` recovery is. Reading never
+upgrades, and writes that change no membership leave legacy states as they are.
+A legacy state whose records schemas 6 to 10 would reject (such as off-plan
+metadata without a planning decision) also stays legacy. `check` rejects a
+history that does not replay (positions, additions of members, removals of
+non-members, missing or doubly placed ledger records) and warns
+`unrecorded-scope-change` when current membership differs from the history. See
+[scope history](SCOPE-HISTORY.md).

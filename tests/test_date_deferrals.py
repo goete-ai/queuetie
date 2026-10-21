@@ -21,6 +21,7 @@ from queuetie.sequence_ops import change_sequence
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
 from test_deferrals import WaitingCase
+from disposition_storage_support import legacy_state
 from test_product import ROOT
 
 
@@ -63,6 +64,7 @@ class DateWaitingTests(WaitingCase):
 
     def test_new_record_has_explicit_utc_date_and_no_invented_git_duration(self):
         self.setup_tasks()
+        legacy_state(self.root)  # a project from before scope history (38.02)
         row = json.loads(self.cli('defer', '01.01', '--until', '2099-02-28',
                                  '--reason', 'Waiting for café review', '--json').stdout)['data']['deferral']
         state = Tracker(self.root).state

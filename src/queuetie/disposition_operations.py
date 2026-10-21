@@ -372,7 +372,7 @@ def recover_planning(root, *, requested=None, count=None, include_optional=False
     identity['correction_id'] = event['source_context']['correction_id']
     updated, rebuilt = _build(tracker, before_files, request, proposal, identity=identity)
     require(rebuilt == event, 'planning event differs from the validated proposal')
-    _publish(updated, files, [(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
+    _publish(updated, files, operation='disposition', outputs=[(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
                              (config.todo, updated.markdown(count))])
     return updated, _event_report(event, recovered=True, tracker=updated)
 

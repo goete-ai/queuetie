@@ -10,6 +10,7 @@ import threading
 import unittest
 from unittest import mock
 
+from disposition_storage_support import without_scope_history
 from queuetie.api import ApiError, Project
 from queuetie.storage import atomic_write, state_lock
 from queuetie.shell_completion import suggest
@@ -62,7 +63,10 @@ class IncrementalLabelTests(unittest.TestCase):
         self.change(changes,also=['01.02'])
         self.assertEqual(changes,original)
         self.assertEqual(self.project.capture().status('01.03').data['labels'],[])
-        for name in ('task-state.json','DONE.md','TODO.md'):self.assertEqual(files(self.root)[name],before[name])
+        for name in ('DONE.md','TODO.md'):self.assertEqual(files(self.root)[name],before[name])
+        # Label changes are recorded only by scope history (38.02).
+        self.assertEqual(without_scope_history(files(self.root)['task-state.json'][0]),
+                         without_scope_history(before['task-state.json'][0]))
 
     def test_empty_existing_and_absent_deltas_are_true_noops_and_replacement_still_clears(self):
         for changes in (dict(add_labels=[]),dict(remove_labels=[]),dict(add_labels=['KEPT']),

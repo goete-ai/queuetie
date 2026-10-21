@@ -172,8 +172,8 @@ class DispositionAuthoringTests(ProductCase):
     def test_expired_legacy_wait_requires_explicit_cleanup_and_never_allows_selection(self):
         self.setup_tasks()
         change_state(self.root, 'defer', ident='01.01', reason='Legacy expired wait', until='2000-01-01')
-        before = Tracker(self.root)
         store(self.root, 'unplanned')
+        before = Tracker(self.root)
         self.refused(lambda: change_state(self.root, 'select', ident='01.01', reason='Expired'))
         self.refused(lambda: change_state(self.root, 'defer', ident='01.01', reason='Renew wait'))
         change_state(self.root, 'sync')

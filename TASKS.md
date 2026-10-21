@@ -3639,7 +3639,7 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 <a id="todo-38-02"></a>
 
-- [ ] **38.02 — Retain label, sequence, milestone and release membership history**
+- [x] **38.02 — Retain label, sequence, milestone and release membership history**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["scope-history"]} -->
 

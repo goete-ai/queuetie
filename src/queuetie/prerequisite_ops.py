@@ -102,7 +102,7 @@ def change_prerequisites(root, request=None, *, request_file=None, expected_revi
         report.update(result='ok', dry_run=dry_run, revision=revision, edits=edits,
                       changed=updated.catalogue_text != tracker.catalogue_text)
         if not dry_run and report['changed']:
-            _publish(updated, files, outputs)
+            _publish(updated, files, outputs, operation='prerequisites')
         return updated, report
 
 

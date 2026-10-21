@@ -93,6 +93,13 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
         warnings.extend(dict(code='unowned-commitment', task=ident,
                              message='Pending commitment has no primary milestone owner.')
                         for ident in coverage['unowned'])
+    from .scope_history import unrecorded
+    drift = unrecorded(tracker)
+    if drift:
+        warnings.append(dict(code='unrecorded-scope-change', changes=len(drift),
+                             message=f'{len(drift)} scope membership change(s) are not in the scope history (a hand edit '
+                                     'or an interrupted publication); the next native write, such as queuetie sync, '
+                                     'records them as unattributed.'))
     require(not strict_evidence or not missing,
             'strict evidence check: completed tasks have no managed evidence: ' + ', '.join(missing))
     if generated:

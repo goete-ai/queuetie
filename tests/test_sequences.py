@@ -76,7 +76,9 @@ class SequenceTests(ProductCase):
         tracker = Tracker(self.root)
         self.assertEqual([t.body for t in tracker.tasks.values()], [t.body for t in old.tasks.values()])
         self.assertEqual((self.root/'DONE.md').read_bytes(), journal)
-        self.assertEqual((self.root/'task-state.json').read_bytes(), state)
+        # Only schema 9+ ABA invalidation counters advance (state is at 11 with scope history).
+        unchanged = lambda raw: {k: v for k, v in json.loads(raw).items() if k != 'sequence_epochs'}
+        self.assertEqual(unchanged((self.root/'task-state.json').read_bytes()), unchanged(state))
         self.assertEqual(tracker.plan(1)['forecast'][0]['tasks'], ['01.02'])
         self.assertEqual(tracker.sequences['delivery'].title, 'Renamed')
         before = self.files()

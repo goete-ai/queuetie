@@ -153,7 +153,7 @@ def recover_claim(root, *, requested=None, count=None, include_optional=False):
                      identity={k:event[k] for k in ('operation_id','recorded_at','head')})
     require(rebuilt == event, 'claim receipt differs from native command semantics')
     updated = _apply(tracker, files, event)
-    _publish(updated, files, [(config.state, dumps_state(updated.state)), (config.todo, updated.markdown(count))])
+    _publish(updated, files, operation='claim', outputs=[(config.state, dumps_state(updated.state)), (config.todo, updated.markdown(count))])
     return updated, _report(updated, event, recovered=True)
 
 

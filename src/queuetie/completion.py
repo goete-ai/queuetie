@@ -101,7 +101,7 @@ def recover_completion(root, *, requested=None, payload=None, count=None, includ
     updated = _finished(tracker, state, event, ident, catalogue)
     validate_journal(updated, journal_text.encode('utf-8'))
     rendered = updated.markdown(count)
-    _publish(updated, files, [(config.done, journal_text), (config.tasks, catalogue),
+    _publish(updated, files, operation='done', outputs=[(config.done, journal_text), (config.tasks, catalogue),
                              (config.state, dumps_state(updated.state)), (config.todo, rendered)])
     return updated
 
@@ -198,7 +198,7 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
                 if entries[-1].acceptance is not None:
                     updated.preview['completion']['acceptance'] = deepcopy(entries[-1].acceptance)
             else:
-                _publish(updated, files, outputs)
+                _publish(updated, files, outputs, operation='done')
             return updated
         event = {'cycle': uuid.uuid4().hex, 'digest': digest(payload.encode('utf-8')),
                  'recorded_at': (stamp(tracker.now) if tracker.state['schema'] >= 10 else datetime.now(timezone.utc).isoformat(timespec='seconds')), 'head': tracker.head}

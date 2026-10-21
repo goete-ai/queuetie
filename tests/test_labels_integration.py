@@ -1,4 +1,5 @@
 """Real CLI/launcher label workflows and source-preserving Plymux adoption."""
+import json
 import os
 from pathlib import Path
 import shutil
@@ -6,6 +7,7 @@ import sys
 import tempfile
 import unittest
 
+from disposition_storage_support import as_schema
 from labels_scenario import run_scenario
 from queuetie.operations import edit_task, initialize
 from queuetie.tracker import Tracker
@@ -48,6 +50,14 @@ class LabelIntegrationTests(unittest.TestCase):
                 self.assertEqual(task.done, before.tasks[ident].done)
                 if ident not in {'06.99', '06.100'}:
                     self.assertEqual(task.body, before.tasks[ident].body)
-            for name in ('TODO.md', 'DONE.md', 'task-state.json'):
+            for name in ('TODO.md', 'DONE.md'):
                 self.assertEqual((root / name).read_bytes(), files[name])
+            # The first membership change starts scope history (38.02); every
+            # earlier record is kept and the observation is the adopted catalogue.
+            state = json.loads((root / 'task-state.json').read_bytes())
+            self.assertEqual(as_schema(state, 2), json.loads(files['task-state.json']))
+            history = state['scope_history']
+            self.assertEqual(len(history['start']['membership']['project']), 391)
+            self.assertEqual([(e['scope'], e['task'], e['change']) for e in history['events']],
+                             [({'kind': 'label', 'name': 'review'}, t, 'added') for t in ('06.100', '06.99')])
             self.assertEqual(before.plan(), changed.plan())

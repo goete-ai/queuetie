@@ -16,6 +16,7 @@ from queuetie.operations import add_task, change_state, done_task, edit_task, in
 from queuetie.removal import remove_tasks
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
+from disposition_storage_support import as_schema, legacy_state
 from test_product import ProductCase, ROOT
 
 
@@ -35,6 +36,7 @@ class NoteCase(ProductCase):
 class NoteTests(NoteCase):
     def test_note_changes_only_state_keeps_definition_selection_waiting_and_journal(self):
         self.setup_tasks()
+        legacy_state(self.root)  # a project from before scope history (38.02)
         change_state(self.root, 'defer', ident='01.02', reason='Wait')
         change_state(self.root, 'select', ident='01.01')
         before = self.files(); previous = Tracker(self.root)
@@ -207,7 +209,7 @@ class NoteTests(NoteCase):
         self.assertNotEqual(history[1]['cycle'],history[5]['cycle'])
 
     def test_every_other_mutation_preserves_notes_and_schema(self):
-        self.setup_tasks(); self.note(); saved=deepcopy(Tracker(self.root).state['notes'])
+        self.setup_tasks(); legacy_state(self.root); self.note(); saved=deepcopy(Tracker(self.root).state['notes'])
         calls=[lambda: change_state(self.root,'defer',ident='01.01',reason='Wait'),
                lambda: change_state(self.root,'undefer',ident='01.01'),
                lambda: edit_task(self.root,'01.02',changes={'title':'Changed'}),
@@ -218,7 +220,8 @@ class NoteTests(NoteCase):
                lambda: change_state(self.root,'sync'), lambda: initialize(self.root)]
         for call in calls:
             call(); state=Tracker(self.root).state
-            self.assertEqual(state['schema'],7); self.assertEqual(state['notes'],saved)
+            # Removal and restore change membership, which starts scope history (38.02).
+            self.assertEqual(state['schema'],11 if 'scope_history' in state else 7); self.assertEqual(state['notes'],saved)
         self.cli('check','--generated','--strict-evidence')
 
     def test_readers_preview_and_same_key_retry_do_not_create_lock_files(self):
@@ -450,8 +453,7 @@ class NoteTests(NoteCase):
     def test_old_archive_upgrade_preserves_its_unknown_operation_identity(self):
         self.setup_tasks();remove_tasks(self.root,['01.01'])
         path=self.root/'task-state.json';state=Tracker(self.root).state
-        for key in ('lifecycle','pending_lifecycle','completions','pending_completion'):state.pop(key)
-        state['schema']=3;path.write_text(json.dumps(state)+'\n')
+        state=as_schema(state,3);path.write_text(json.dumps(state)+'\n')
         original=deepcopy(state['removed']);self.note(ident='01.02')
         state=Tracker(self.root).state
         self.assertEqual(state['removed'],original)

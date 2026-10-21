@@ -168,7 +168,7 @@ old_gate = captured.sequence_status('accepted')
 old_journal = captured.file_bytes('done')
 old_completions = deepcopy(captured.state['completions'])
 before = files()
-assert captured.state['schema'] == 8 and captured.state['pending_planning'] is None
+assert captured.state['schema'] >= 8 and captured.state['pending_planning'] is None  # 11 with scope history (38.02)
 assert old_inventory['disposition_counts'] == fixture['initial_disposition_counts']
 assert len(captured.tasks) == 10 and old_gate['closure']['closed']
 assert captured.tasks['01.01'].done and captured.tasks['G01.1'].done

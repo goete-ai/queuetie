@@ -137,7 +137,7 @@ def recover_removal(root, *, requested=None, count=None, include_optional=False)
     final = deepcopy(state)
     final['pending_removal'] = None
     updated = _updated(tracker, state=final, catalogue=text)
-    _publish(updated, files, [(config.tasks, text), (config.state, dumps_state(final)),
+    _publish(updated, files, operation='remove', outputs=[(config.tasks, text), (config.state, dumps_state(final)),
                              (config.todo, updated.markdown(count))])
     return updated
 
@@ -254,7 +254,7 @@ def remove_tasks(root, identifiers, *, allow_done=False, dry_run=False, include_
         from .removal_state import seal
         pending['pending_removal'] = seal(state, tracker.config, files, tasks=live,
                                           before=_digest(tracker.catalogue_text), after=_digest(catalogue))
-        _publish(updated, files, [(updated.config.state, dumps_state(pending)),
+        _publish(updated, files, operation='remove', outputs=[(updated.config.state, dumps_state(pending)),
                                  (updated.config.tasks, catalogue), (updated.config.state, dumps_state(state)),
                                  (updated.config.todo, rendered)])
         return updated, report

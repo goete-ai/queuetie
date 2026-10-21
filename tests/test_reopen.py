@@ -45,7 +45,7 @@ class ReopenTests(ProductCase):
         self.assertEqual(len(records), 3)
         self.assertEqual(len({r.cycle for r in records}), 3)
         self.assertEqual(len(Tracker(self.root).state['lifecycle']), 2)
-        self.assertEqual(Tracker(self.root).state['schema'], 5)
+        self.assertGreaterEqual(Tracker(self.root).state['schema'], 5)  # 11 with scope history (38.02)
         self.cli('check', '--strict-evidence', '--generated')
 
     def test_omitted_messages_still_distinguish_cycles(self):

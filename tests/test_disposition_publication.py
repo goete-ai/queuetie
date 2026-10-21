@@ -175,7 +175,7 @@ class DispositionPublicationTests(ProductCase):
                                 self.assertEqual(managed(root), replay_before)
                                 change_state(root, 'sync')
                         final = Tracker(root)
-                        self.assertEqual(final.state['schema'], 8)
+                        self.assertGreaterEqual(final.state['schema'], 8)  # 11 with scope history (38.02)
                         self.assertIsNone(final.state['pending_planning'])
                         self.assertEqual(len(final.state['planning_events']), 1)
                         decision = final.state['planning_events'][0]

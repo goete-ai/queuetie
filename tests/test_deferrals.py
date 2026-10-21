@@ -18,6 +18,7 @@ from queuetie.removal import remove_tasks
 from queuetie.sequence_ops import change_sequence
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
+from disposition_storage_support import legacy_state
 from test_product import ProductCase, ROOT
 
 
@@ -50,6 +51,7 @@ class WaitingCase(ProductCase):
 class IndefiniteTests(WaitingCase):
     def test_no_git_default_is_indefinite_and_persists_mode_without_fake_count(self):
         self.setup_tasks()
+        legacy_state(self.root)  # a project from before scope history (38.02)
         self.cli('defer', '01.01', '--reason', '  Waiting for café review.  ')
         tracker = Tracker(self.root)
         self.assertEqual(tracker.state['schema'], 6)
@@ -328,13 +330,14 @@ class DeferralHistoryTests(WaitingCase):
         self.assertIsNone(Tracker(self.root).deferral('01.01'))
         self.assertIsNone(Tracker(self.root).state['current'])
         self.assertEqual(len(self.history()['deferral_history']), 2)
-        self.assertEqual(Tracker(self.root).state['schema'], 6)
+        # Removal and restore change membership, so scope history (schema 11) starts.
+        self.assertGreaterEqual(Tracker(self.root).state['schema'], 6)
         self.defer(reason='Explicitly postponed again')
         self.assertEqual(len(self.history()['deferral_history']), 3)
         self.cli('check', '--generated', '--strict-evidence')
 
     def test_reopen_and_done_preserve_state_six_and_scheduling_history(self):
-        self.setup_tasks(); self.defer()
+        self.setup_tasks(); legacy_state(self.root); self.defer()
         done_task(self.root, '01.01', no_message=True)
         reopen_task(self.root, '01.01', reason='Needs follow-up')
         self.assertEqual(Tracker(self.root).state['schema'], 6)

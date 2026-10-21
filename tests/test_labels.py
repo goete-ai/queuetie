@@ -19,6 +19,8 @@ from queuetie.sequence_ops import change_sequence
 from queuetie.shell_completion import suggest
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
+from disposition_storage_support import without_scope_history
+from queuetie.scope_history import replay, tracker_membership
 from test_product import ProductCase, ROOT
 
 
@@ -139,8 +141,10 @@ class LabelTests(ProductCase):
         self.assertNotIn('labels', tracker.tasks['01.01'].metadata)
         self.assertEqual(tracker.tasks['01.02'].body, second)
         self.assertNotIn(b'\n', path.read_bytes().replace(b'\r\n', b''))
-        for name in ('DONE.md', 'task-state.json'):
-            self.assertEqual(self.files()[name], original[name])
+        self.assertEqual(self.files()['DONE.md'], original['DONE.md'])
+        # Label changes are recorded only by scope history (38.02).
+        self.assertEqual(without_scope_history(self.files()['task-state.json'][0]),
+                         without_scope_history(original['task-state.json'][0]))
 
     def test_equivalent_label_edit_is_an_exact_byte_and_mtime_noop(self):
         self.setup_tasks()
@@ -252,8 +256,8 @@ class LabelTests(ProductCase):
         self.assertEqual(tracker.plan(), updated.plan())
         self.assertEqual(tracker.edges, updated.edges)
         self.assertEqual(tracker.markdown(), updated.markdown())
-        self.assertEqual(tracker.state, updated.state)
-        for name in ('TODO.md', 'DONE.md', 'task-state.json'):
+        self.assertEqual(without_scope_history(tracker.state), without_scope_history(updated.state))
+        for name in ('TODO.md', 'DONE.md'):
             self.assertEqual(before[name], self.files()[name])
         self.assertFalse(updated.status('01.02')['selectable'])
 
@@ -340,7 +344,11 @@ class LabelTests(ProductCase):
                     change_state(root, 'sync')
                     self.assertEqual(Tracker(root).markdown(), (root / 'TODO.md').read_text())
                     self.assertEqual((root / 'DONE.md').read_bytes(), journal)
-                    self.assertEqual((root / 'task-state.json').read_bytes(), state)
+                    # Only scope history changes, and it matches the published labels (38.02).
+                    self.assertEqual(without_scope_history((root / 'task-state.json').read_bytes()),
+                                     without_scope_history(state))
+                    tracker = Tracker(root)
+                    self.assertEqual(replay(tracker.state['scope_history']), tracker_membership(tracker))
 
     def test_external_change_during_preparation_is_not_overwritten(self):
         self.setup_tasks()

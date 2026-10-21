@@ -54,8 +54,11 @@ def run_scenario(command, root, *, env=None):
     assert preview['eligibility_changes'] == [] and files() == before
     run('edit', first, '--also', second, '--labels', 'review', 'café')
     assert run('plan') == forecast
-    for name in ('history/Done.md', 'history/state.json', 'views/Todo.md'):
+    for name in ('history/Done.md', 'views/Todo.md'):
         assert files()[name] == before[name]
+    # Label changes are recorded only by scope history (38.02).
+    unrecorded = lambda raw: {k: v for k, v in json.loads(raw).items() if k != 'scope_history'}
+    assert unrecorded(files()['history/state.json'][0]) == unrecorded(before['history/state.json'][0])
     original = root / 'incoming.md'
     original.write_bytes(before['plan/Tasks.md'][0])
     differences = run('compare', str(original), expected=1)

@@ -141,9 +141,9 @@ class Tracker:
 
     def validate_state(self):
         value = self.state
-        require(isinstance(value, dict), 'invalid task state fields (expected schema 2 through 10)')
+        require(isinstance(value, dict), 'invalid task state fields (expected schema 2 through 11)')
         schema = value.get('schema')
-        require(type(schema) is int and schema in (2, 3, 4, 5, 6, 7, 8, 9, 10), 'unsupported task state schema')
+        require(type(schema) is int and schema in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11), 'unsupported task state schema')
         fields = {'schema', 'current', 'deferrals', 'selections'}
         if schema >= 3:
             fields |= {'removed', 'pending_removal'}
@@ -161,7 +161,9 @@ class Tracker:
             fields |= {'sequence_transfers', 'pending_transfer', 'sequence_epochs'}
         if schema >= 10:
             fields |= {'claims', 'claim_events', 'pending_claim'}
-        require(set(value) == fields, 'invalid task state fields (expected schema 2 through 10)')
+        if schema >= 11:
+            fields |= {'scope_history'}
+        require(set(value) == fields, 'invalid task state fields (expected schema 2 through 11)')
         removed = value.get('removed', {})
         require(isinstance(removed, dict), 'removed must be an object')
         self._archived_tasks = {}
@@ -215,6 +217,9 @@ class Tracker:
         if schema >= 10:
             from .claim_state import validate_state as validate_claims
             validate_claims(value, set(self.tasks) | set(removed))
+        if schema >= 11:
+            from .scope_history import validate_state as validate_scope_history
+            validate_scope_history(value)
 
     def validate_archive(self, ident, entry):
         require(isinstance(ident, str) and re.fullmatch(ID, ident), 'invalid retired task ID')

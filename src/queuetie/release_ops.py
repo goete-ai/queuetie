@@ -96,5 +96,5 @@ def change_release(root, operation, ident, *, title=None, description=None, desc
         report = describe(tracker, updated, outputs, operation=operation, tasks=[gate])
         report.update(release=ident, revision=revision, coverage=coverage(updated, ident), gate_effects=effects,
                       completion_evidence=False, changed=text != tracker.catalogue_text, dry_run=dry_run)
-        if not dry_run and report['changed']: _publish(updated, files, outputs)
+        if not dry_run and report['changed']: _publish(updated, files, outputs, operation='release-' + operation)
         return updated, report

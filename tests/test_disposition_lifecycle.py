@@ -16,7 +16,7 @@ from queuetie.snapshots import capture_project
 from queuetie.storage import atomic_write, decode_json
 from queuetie.tracker import Tracker
 from queuetie.validation import check_project
-from disposition_storage_support import PAIR, create, managed, store, forbid_providers
+from disposition_storage_support import PAIR, as_schema, create, managed, store, forbid_providers
 from test_product import ProductCase
 
 
@@ -117,10 +117,7 @@ class DispositionLifecycleTests(ProductCase):
                 root = Path(directory)
                 create(root, value=value)
                 removed, _ = remove_tasks(root, ['idea'])
-                state = deepcopy(removed.state)
-                for key in ('lifecycle','pending_lifecycle','completions','pending_completion'):
-                    state.pop(key)
-                state['schema'] = 3
+                state = as_schema(removed.state, 3)
                 atomic_write(removed.config.state, json.dumps(state)+'\n')
                 before = managed(root)
                 tracker = Tracker(root)

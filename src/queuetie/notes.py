@@ -190,7 +190,7 @@ def note_task(root, ident, *, message=None, message_file=None, request_id=None,
             return tracker, preview
         if outputs:
             try:
-                _publish(updated, files, outputs)
+                _publish(updated, files, outputs, operation='note')
             except (TaskError, OSError) as error:
                 error.details = {**getattr(error, 'details', {}), 'task': ident,
                                  'request_id': request_id, 'note_id': note['operation_id'],

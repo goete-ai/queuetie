@@ -29,6 +29,7 @@ from queuetie.snapshots import capture_project
 from queuetie.storage import atomic_write
 from queuetie.tracker import Tracker
 from queuetie.validation import check_project
+from disposition_storage_support import as_schema
 from test_product import ProductCase
 
 PAIR = {'provider': 'example', 'spec': '  historical-request-UNIQUE\ufeff café\u0301 🧠\r\n\t${MODEL}\n<!-- task: -->  '}
@@ -222,10 +223,7 @@ class ModelLifecycleTests(ModelLifecycleCase):
     def test_legacy_archives_without_override_remain_absent_through_upgrade(self):
         tracker = self.create(pair=None)
         removed, _ = remove_tasks(self.root, ['01.01'])
-        legacy = deepcopy(removed.state)
-        legacy['schema'] = 3
-        for key in ('completions', 'pending_completion', 'lifecycle', 'pending_lifecycle'):
-            legacy.pop(key, None)
+        legacy = as_schema(removed.state, 3)
         tracker.config.state.write_text(json.dumps(legacy), encoding='utf-8')
         restored, _ = restore_task(self.root, 'historical')
         self.assertNotIn('model_override', restored.tasks['01.01'].metadata)

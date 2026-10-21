@@ -6,7 +6,7 @@ import shutil
 import tempfile
 from unittest import mock
 
-from disposition_storage_support import store
+from disposition_storage_support import as_schema, legacy_state, store
 from queuetie.comparison import compare_catalogues
 from queuetie.commitments import disposition_tasks
 from queuetie.errors import TaskError
@@ -116,10 +116,7 @@ class UnplannedInterchangeTests(UnplannedLifecycleCase):
         add_task(self.root, IDENT, title='Old definition', aliases=[ALIAS])
         remove_tasks(self.root, [ALIAS])
         tracker = Tracker(self.root)
-        state = deepcopy(tracker.state)
-        for key in ('lifecycle', 'pending_lifecycle', 'completions', 'pending_completion'):
-            state.pop(key)
-        state['schema'] = 3
+        state = as_schema(tracker.state, 3)
         atomic_write(tracker.config.state, json.dumps(state))
         before = managed(self.root)
         with forbid_providers():
@@ -142,6 +139,7 @@ class UnplannedInterchangeTests(UnplannedLifecycleCase):
     def test_oldest_schema_two_adoption_preserves_bytes_and_absent_planned_metadata(self):
         initialize(self.root)
         add_task(self.root, IDENT, title='Oldest supported definition', aliases=[ALIAS])
+        legacy_state(self.root)  # as written before 38.02 started scope history
         tracker = Tracker(self.root)
         self.assertEqual(tracker.state['schema'], 2)
         raw = tracker.file_bytes('tasks')

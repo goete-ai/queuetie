@@ -42,7 +42,7 @@ class DispositionStateTests(ProductCase):
             updated, result = self.transition(disposition, reason=f'Rationale {index}', **kwargs)
             self.assertTrue(result['changed'])
             self.assertFalse(result['event']['completion_evidence'])
-            self.assertEqual(updated.state['schema'], 8)
+            self.assertGreaterEqual(updated.state['schema'], 8)  # 11 once scope history has started (38.02)
         events = Tracker(self.root).state['planning_events']
         self.assertEqual([e['reason'] for e in events], [f'Rationale {i}' for i in range(6)])
         self.assertEqual([e['changes']['01.01']['after'] for e in events], list(directions))

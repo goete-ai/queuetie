@@ -75,11 +75,12 @@ class RemovalTests(ProductCase):
         for kind in ('requires', 'after'):
             with self.subTest(kind=kind):
                 edit_task(self.root, '01.02', changes={'requires': [], 'after': [], kind: ['01.01']})
+                schema = Tracker(self.root).state['schema']
                 before = self.files()
                 error = self.cli('remove', '01.01', expected=2)
                 self.assertIn('01.02 ' + kind + ' 01.01', error.stderr)
                 self.assertEqual(before, self.files())
-                self.assertEqual(Tracker(self.root).state['schema'], 2)
+                self.assertEqual(Tracker(self.root).state['schema'], schema)
 
     def test_gate_group_expansion_cannot_be_silently_weakened(self):
         self.setup_tasks()
@@ -166,13 +167,14 @@ class RemovalTests(ProductCase):
     def test_dry_run_preserves_every_file_byte_and_mtime_and_does_not_retire_id(self):
         self.setup_tasks()
         change_state(self.root, 'select', ident='01.01')
+        schema = Tracker(self.root).state['schema']
         before = self.files()
         result = json.loads(self.cli('remove', '01.01', '--dry-run', '--json').stdout)['data']
         self.assertTrue(result['dry_run'])
         self.assertTrue(result['cleared_current'])
         self.assertEqual(result['removed'], ['01.01'])
         self.assertEqual(before, self.files())
-        self.assertEqual(Tracker(self.root).state['schema'], 2)
+        self.assertEqual(Tracker(self.root).state['schema'], schema)
 
     def test_removed_id_is_reserved_and_retries_are_byte_and_mtime_idempotent(self):
         self.setup_tasks()
@@ -212,7 +214,7 @@ class RemovalTests(ProductCase):
         self.cli('remove', '01.01')
         tracker = Tracker(self.root)
         self.assertEqual(tracker.tasks, {})
-        self.assertEqual(tracker.state['schema'], 5)
+        self.assertGreaterEqual(tracker.state['schema'], 5)  # 11 with scope history (38.02)
         self.assertFalse((self.root / 'TASKS.md').exists())
         self.assertEqual((self.root / 'notes/HISTORY.md').read_bytes(), done)
         self.cli('check', '--generated')

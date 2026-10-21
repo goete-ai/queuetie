@@ -213,5 +213,5 @@ def change_milestone(root, operation, ident, *, title=None, description=None, de
                       ownership=ownership_coverage(updated), completion_evidence=False,
                       changed=text != tracker.catalogue_text or config.raw != tracker.config.raw, dry_run=dry_run)
         if not dry_run:
-            _publish(updated, files, outputs)
+            _publish(updated, files, outputs, operation='milestone-' + operation)
         return updated, report

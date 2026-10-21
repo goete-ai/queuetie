@@ -1,10 +1,10 @@
 """38.01: the scope-history contract's premises, checked against today's storage.
 
 docs/SCOPE-HISTORY.md is a design contract; 38.02-38.04 implement it. These
-tests check what the design relies on: which scope changes leave no record today
-(so their history must be recorded when it happens), and that the records the
-reports will reuse already carry ordered timestamps. They do not test scope
-history itself.
+tests check what the design relies on: that scope changes leave no record in the
+existing ledgers (so their history must be recorded when it happens, which 38.02
+now does additively), and that the records the reports will reuse already carry
+ordered timestamps. test_scope_history.py tests the recording itself.
 """
 from datetime import datetime
 import json
@@ -29,7 +29,19 @@ class ScopeHistoryContractPremises(ProductCase):
     def state(self):
         return (self.root / 'task-state.json').read_bytes()
 
-    def test_scope_membership_changes_leave_no_record_today(self):
+    def ledgers(self):
+        """The stored state without 38.02's additive history (and its schema number)."""
+        state = json.loads(self.state())
+        state.pop('scope_history', None)
+        state.pop('schema')
+        # Schema 9+ sequence edits advance ABA invalidation counters; they are
+        # not dated records of what changed.
+        state.pop('sequence_epochs', None)
+        return state
+
+    def test_scope_membership_changes_leave_no_record_in_existing_ledgers(self):
+        # Before 38.02 these changes left task-state.json byte-identical. Scope
+        # history now records them; every existing record stays unchanged.
         initialize(self.root)
         add_task(self.root, 'G42.1', title='Gate')
         add_task(self.root, 'G50.1', title='Release gate')
@@ -46,9 +58,9 @@ class ScopeHistoryContractPremises(ProductCase):
                                                              convert_gate=True, commitments=[{'milestone': 'm'}],
                                                              requires=['G42.1']))):
             with self.subTest(change=label):
-                before = self.state()
+                before = self.ledgers()
                 action()
-                self.assertEqual(self.state(), before, label + ' left a state record')
+                self.assertEqual(self.ledgers(), before, label + ' left a record outside scope history')
 
     def test_reused_records_carry_ordered_timestamps(self):
         initialize(self.root)
@@ -85,14 +97,15 @@ class ScopeHistoryContractPremises(ProductCase):
         self.assertTrue(all(r['recorded_at'].endswith('+00:00') and '.' not in r['recorded_at']
                             for r in (cycles[0], withdrawal, transfer, *state['lifecycle'])))
 
-    def test_schema_eleven_and_its_keys_are_free(self):
+    def test_schema_eleven_adds_only_scope_history(self):
         initialize(self.root)
         add_task(self.root, '01.01', title='A')
         done_task(self.root, '01.01', message='Done.')
         reopen_task(self.root, '01.01', reason='Again')
         state = json.loads(self.state())
-        self.assertLessEqual(state['schema'], 10)
-        self.assertFalse({'scope_history', 'baselines'} & set(state))
+        self.assertEqual(state['schema'], 11)  # 38.02
+        self.assertIn('scope_history', state)
+        self.assertNotIn('baselines', state)  # 38.03
 
     def test_completions_before_observation_remain_dated_facts(self):
         """Example 2: an adopted project's earlier completions keep their own records."""

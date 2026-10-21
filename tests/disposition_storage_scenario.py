@@ -49,6 +49,9 @@ def run_scenario(command, root, *, env=None):
     run('init')
     run('add','01.01','--title','Retain identity café','--aliases','idea')
     run('add','01.02','--title','Independent work')
+    # Native fields are inserted as records of a project from before scope history (38.02).
+    from disposition_storage_support import legacy_state
+    legacy_state(root)
     meta=dict(requires=[],after=[],priority=100,unit=None,aliases=['idea'],disposition='planned',
               model_override={'provider':'not-installed','spec':'  保留\r\n<!-- task: -->\n🧠\ufeff  '})
     replace(meta)

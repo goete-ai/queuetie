@@ -80,7 +80,7 @@ edit_task(root, '02.01', changes={'requires':[]})
 first, report = transition_tasks(root, ['idea'], 'unplanned', reason=reason,
                                   actions=actions, request_id='scenario.withdraw')
 event_id = report['operation_id']
-assert first.state['schema'] == 8 and first.state['pending_planning'] is None
+assert first.state['schema'] >= 8 and first.state['pending_planning'] is None  # 11 with scope history (38.02)
 assert first.tasks['01.01'].disposition == 'unplanned'
 assert first.sequences['delivery'].items == () and first.state['current'] is None
 before = files()

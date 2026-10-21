@@ -292,6 +292,6 @@ def recover_creation(root, *, requested=None, count=None, include_optional=False
     updated, rebuilt = _build(tracker, before_files, candidate, ident, receipt['creation'],
                               request['reason'], identity=identity)
     require(rebuilt == event, 'creation event differs from the validated add proposal')
-    _publish(updated, files, [(config.tasks, updated.catalogue_text),
+    _publish(updated, files, operation='add', outputs=[(config.tasks, updated.catalogue_text),
                              (config.state, dumps_state(updated.state)), (config.todo, updated.markdown(count))])
     return updated, _event_report(event, recovered=True)

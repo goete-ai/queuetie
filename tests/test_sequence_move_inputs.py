@@ -200,7 +200,7 @@ class MoveInputTests(MoveCase):
             error = self.call('--request-file', path, code=2)
         self.assertEqual(error['code'], 'invalid_data')
         self.assertEqual(managed(self.root), changed[0])
-        self.assertNotIn('sequence_transfers', Tracker(self.root).state)
+        self.assertFalse(Tracker(self.root).state.get('sequence_transfers'))
 
     def test_revision_keyword_cannot_overwrite_a_file_or_mapping_token(self):
         _, preview = move_tasks(self.root, move(), dry_run=True)

@@ -329,7 +329,7 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
         updated, rebuilt = _build(tracker, before_files, request, proposal, identity=identity,
             retained_composition=event.get('composition'), bulk=bulk, bulk_revision=event['revision'])
         require(rebuilt == event, 'bulk native event differs from reproduced proposal', code='conflict')
-        _publish(updated, files, [(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
+        _publish(updated, files, operation='move', outputs=[(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
                                  (config.todo, updated.markdown(count))])
         return updated, result(event, tracker=updated, recovered=True)
     require(canonical_request(tracker, request) == request, 'transfer receipt has noncanonical bindings')
@@ -344,7 +344,7 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
                               legacy_signature=legacy, composition_contract=composition_contract,
                               retained_composition=event.get('composition'))
     require(rebuilt == event, 'sequence-transfer event differs from the reproduced proposal')
-    _publish(updated, files, [(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
+    _publish(updated, files, operation='move', outputs=[(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
                              (config.todo, updated.markdown(count))])
     return updated, _event_report(event, recovered=True, proposal=proposal, tracker=updated)
 

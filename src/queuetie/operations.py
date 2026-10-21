@@ -98,9 +98,11 @@ def _state_text(tracker, files, *, compact=False):
     return _json(encoded) if compact else dumps_state(tracker.state)
 
 
-def _publish(tracker, files, outputs, *, _model_receipt=None):
+def _publish(tracker, files, outputs, *, operation=None, _model_receipt=None):
+    from .scope_history import record_publication
     from .views import publication_outputs
-    outputs = publication_outputs(tracker, files, list(outputs))
+    outputs = record_publication(tracker, files, list(outputs), operation)
+    outputs = publication_outputs(tracker, files, outputs)
     if _model_receipt is not None:
         # Last host-only precondition after rendering and before any publication.
         # Keep outside the recovery catch: a stale receipt has written nothing.
@@ -401,7 +403,7 @@ def edit_task(root, ident, *, also=(), changes=None, description_file=None, incl
                 assert_publication_current(publication_receipt)
         else:
             try:
-                _publish(updated, files, outputs, **({} if publication_receipt is None else
+                _publish(updated, files, outputs, operation='edit', **({} if publication_receipt is None else
                          {'_model_receipt': publication_receipt}))
             except (TaskError, OSError) as error:
                 error.details = {**getattr(error, 'details', {}), 'tasks': ids,
@@ -686,7 +688,7 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
                     from .provider_publication import assert_publication_current
                     assert_publication_current(publication_receipt)
             else:
-                _publish(updated, files, outputs, **({} if publication_receipt is None else
+                _publish(updated, files, outputs, operation='add', **({} if publication_receipt is None else
                          {'_model_receipt': publication_receipt}))
         except (OSError, TaskError) as error:
             if getattr(error, 'details', {}).get('publication') == 'not-started':
@@ -793,6 +795,6 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
             state = change(tracker, state, journal, ident, reason=reason,
                            interval=interval, until=until, cancel=operation == 'undefer')
         updated = _updated(tracker, state=state)
-        _publish(updated, files, [(updated.config.state, _state_text(updated, files, compact=operation == 'sync')),
+        _publish(updated, files, operation=operation, outputs=[(updated.config.state, _state_text(updated, files, compact=operation == 'sync')),
                                  (updated.config.todo, updated.markdown(count))])
         return updated

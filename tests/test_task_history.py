@@ -7,6 +7,7 @@ from queuetie.lifecycle import reopen_task,restore_task
 from queuetie.operations import initialize,add_task,done_task,edit_task
 from queuetie.removal import remove_tasks
 from queuetie.tracker import Tracker
+from disposition_storage_support import as_schema
 from test_product import ProductCase
 
 
@@ -54,8 +55,7 @@ class TaskHistoryTests(ProductCase):
     def test_current_removed_archive_without_lifecycle_schema_is_inspectable(self):
         self.setup_tasks();remove_tasks(self.root,['01.01'])
         path=self.root/'task-state.json'; state=json.loads(path.read_text())
-        for key in ('lifecycle','pending_lifecycle','completions','pending_completion'):state.pop(key)
-        state['schema']=3;path.write_text(json.dumps(state))
+        state=as_schema(state,3);path.write_text(json.dumps(state))
         before=self.files();result=Tracker(self.root).status('01.01',history=True)
         self.assertEqual(result['status'],'removed');self.assertEqual(result['history'][0]['operation'],'remove')
         self.assertIsNone(result['history'][0]['operation_id'])

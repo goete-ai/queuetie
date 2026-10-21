@@ -26,7 +26,7 @@ class CompletionCycleTests(ProductCase):
         self.setup_tasks()
         done_task(self.root,'01.01',message='Same result.')
         once=(self.root/'DONE.md').read_bytes();state=Tracker(self.root).state
-        self.assertEqual(state['schema'],4)
+        self.assertGreaterEqual(state['schema'],4)  # 11 since 38.02: the first add starts scope history
         before=self.files();done_task(self.root,'01.01',message='Same result.')
         self.assertEqual(before,self.files())
         self.manual_reopen()
@@ -94,7 +94,9 @@ class CompletionCycleTests(ProductCase):
         self.setup_tasks();done_task(self.root,'01.01',message='Result.')
         path=self.root/'task-state.json';state=json.loads(path.read_text());state['completions']={}
         path.write_text(json.dumps(state))
-        self.assertIn('untracked records',self.cli('check',expected=2).stderr)
+        # Refused, never reclassified: since 38.02 the scope history's reference
+        # to the deleted cycle is the first inconsistency found.
+        self.assertRegex(self.cli('check',expected=2).stderr,'untracked records|references a missing ledger record')
 
     def test_duplicate_cycle_across_tasks_is_rejected(self):
         self.setup_tasks();done_task(self.root,'01.01',message='Result.')

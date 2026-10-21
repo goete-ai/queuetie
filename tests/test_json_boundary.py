@@ -1,6 +1,7 @@
 """Strict parsing is shared by state, policy, and both kinds of catalogue metadata."""
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -72,7 +73,7 @@ class JSONBoundaryTests(ProductCase):
         path = self.root/'task-state.json'
         original = path.read_bytes()
         for raw in (b'['*20000 + b']'*20000,
-                    original.replace(b'"schema": 2', b'"schema": NaN'),
+                    re.sub(rb'"schema": [0-9]+', b'"schema": NaN', original, count=1),
                     original.replace(b'"current": null', b'"current": {"task":"01.01","reason":"\\ud800","at_commit":null}')):
             path.write_bytes(raw)
             before = self.files()

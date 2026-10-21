@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 from unittest import mock
 
+from disposition_storage_support import as_schema
 from queuetie.completion_state import digest
 from queuetie.config import Config
 from queuetie.errors import TaskError
@@ -219,14 +220,14 @@ class UnplannedLifecycleRecoveryTests(UnplannedLifecycleCase):
                 state = json.loads(path.read_text())
                 state['pending_removal'] = {key: value for key, value in state['pending_removal'].items()
                                             if key in LEGACY_FIELDS}
-                state['schema'] = 3
-                for key in ('completions', 'pending_completion', 'lifecycle', 'pending_lifecycle'):
-                    state.pop(key)
+                state = as_schema(state, 3)
                 atomic_write(path, json.dumps(state))
                 with forbid_providers():
                     change_state(root, 'sync')
                     tracker = Tracker(root)
-                    self.assertEqual(tracker.state['schema'], 3)
+                    # Settling a removal whose catalogue was not yet written is a
+                    # membership change, which starts scope history (38.02).
+                    self.assertEqual(tracker.state['schema'], 3 if after else 11)
                     self.assertEqual(tracker.status(ALIAS)['disposition'], 'planned')
                     self.assertIsNone(tracker.status(ALIAS)['planning_decision'])
                     restore_task(root, ALIAS)

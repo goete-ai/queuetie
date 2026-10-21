@@ -3,14 +3,18 @@
 This is the design contract for recording how delivery scope changes over time,
 implemented by [38.02](../TASKS.md#todo-38-02) (membership history),
 [38.03](../TASKS.md#todo-38-03) (baselines) and [38.04](../TASKS.md#todo-38-04)
-(reports), and qualified by [38.05](../TASKS.md#todo-38-05). It describes
-planned behavior, not working commands. It carries forward the retained intent of
+(reports), and qualified by [38.05](../TASKS.md#todo-38-05). Recording (38.02)
+is implemented; its storage is specified in
+[FORMAT.md](FORMAT.md#scope-history-and-state-schema-11). Baselines and reports
+are still planned. It carries forward the retained intent of
 the rejected idea 32.01: queuetie records the data and reports, while clients such
 as queuetie-tui and queuetie-web draw the charts.
 
 ## What is recorded today, and what is not
 
-A probe of the current writers (see the executable review below) shows:
+Before 38.02, a probe of the writers (see the executable review below) showed
+the following. Scope history now records the changes marked **No** as scope
+events, leaving every existing record unchanged.
 
 | Change | Retained today | Where |
 | --- | --- | --- |
@@ -58,7 +62,7 @@ Each event has:
 | `scope` | `{"kind": "label" \| "sequence" \| "milestone" \| "release" \| "project", "name": ...}` |
 | `change` | `added` or `removed` (for a release: a commitment added or removed); `record` for a ledger reference |
 | `task` or `commitment` | The task ID, or the release commitment |
-| `cause` | `{"operation": ..., "operation_id": ...}` naming the native operation, or `unattributed` |
+| `cause` | `{"operation": ..., "operation_id": ...}` naming the native operation, or `{"operation": "unattributed", "operation_id": null}` |
 
 The `project` scope is the set of live task identities, so creation, retirement
 and restore are membership events of `project`. A release's membership is its
@@ -71,8 +75,9 @@ Disposition, completion and reopening are **not** re-recorded. Reports read
 them from `planning_events`, the `completions` ledger and `lifecycle`. To place
 those records exactly, each publication that writes one also appends a `record`
 event referencing it (`{"ledger": "completions", "task": ..., "cycle": ...}`,
-`{"ledger": "lifecycle", "operation_id": ...}` or
-`{"ledger": "planning_events", "operation_id": ...}`). Their own `recorded_at`
+`{"ledger": "lifecycle", "operation_id": ...}`,
+`{"ledger": "planning_events", "operation_id": ...}` or
+`{"ledger": "sequence_transfers", "operation_id": ...}`). Their own `recorded_at`
 has one-second resolution, so several records can share a second; positions,
 not timestamps, decide what happened before a baseline. Timestamps are used only
 for time-series days.
@@ -229,5 +234,6 @@ The executable review
 the premises this design relies on against the current storage: which changes
 leave no record today, and that the records the reports will reuse (completion
 cycles, reopen and removal events, planning decisions) carry the timestamps and
-ordering the reports need. It does not test scope history, which 38.02 to 38.04
-implement.
+ordering the reports need. [test_scope_history.py](../tests/test_scope_history.py)
+tests the recording itself (38.02): every authoring path, interrupted
+publication, legacy adoption and corruption detection.

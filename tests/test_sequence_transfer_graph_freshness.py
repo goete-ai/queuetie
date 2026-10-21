@@ -13,6 +13,7 @@ from queuetie.sequence_transfers import propose_transfer
 from queuetie.storage import state_lock
 from queuetie.tracker import Tracker
 from queuetie.validation import check_project
+from disposition_storage_support import as_schema
 from test_product import ProductCase
 from sequence_transfer_support import create, move, managed
 from sequence_transfer_graph_support import closed_delivery
@@ -78,7 +79,7 @@ class TransferGraphFreshnessTests(ProductCase):
         self.assertEqual(caught.exception.details['reason'], 'stale_revision')
         self.assertEqual(managed(self.root), after_external_edit)
         self.assertEqual(Tracker(self.root).sequence_membership['01.02'], 'alpha')
-        self.assertNotIn('sequence_transfers', Tracker(self.root).state)
+        self.assertFalse(Tracker(self.root).state.get('sequence_transfers'))
 
     def test_new_gate_added_after_preview_expands_affected_binding(self):
         request = move()
@@ -112,8 +113,11 @@ class TransferLegacyGraphReceiptTests(ProductCase):
                 # Prior epoch counters were inserted from a Python set. A
                 # recovered state preserves exact values/history, not another
                 # process's incidental JSON object-key serialization order.
-                self.assertEqual(json.loads((self.root / source.name).read_bytes()),
-                                 json.loads(source.read_bytes()))
+                # Settling may start scope history (38.02); every recorded
+                # value is otherwise preserved exactly.
+                recorded = json.loads(source.read_bytes())
+                self.assertEqual(as_schema(json.loads((self.root / source.name).read_bytes()), recorded['schema']),
+                                 recorded)
             else:
                 self.assertEqual((self.root / source.name).read_bytes(), source.read_bytes(), source.name)
         check_project(tracker, generated=True, strict_evidence=True)
@@ -205,8 +209,11 @@ class TransferLegacyRetainedClaimTests(ProductCase):
                 # Prior epoch counters were inserted from a Python set. A
                 # recovered state preserves exact values/history, not another
                 # process's incidental JSON object-key serialization order.
-                self.assertEqual(json.loads((self.root / source.name).read_bytes()),
-                                 json.loads(source.read_bytes()))
+                # Settling may start scope history (38.02); every recorded
+                # value is otherwise preserved exactly.
+                recorded = json.loads(source.read_bytes())
+                self.assertEqual(as_schema(json.loads((self.root / source.name).read_bytes()), recorded['schema']),
+                                 recorded)
             else:
                 self.assertEqual((self.root / source.name).read_bytes(), source.read_bytes(), source.name)
         # Its imported checkbox has no managed evidence. Never claim a strict

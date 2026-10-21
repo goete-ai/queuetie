@@ -55,7 +55,7 @@ class SequenceTransferPublicationTests(ProductCase):
         state = json.loads((self.root / 'task-state.json').read_bytes())
         pending = state.get('pending_transfer')
         identity = pending['event']['operation_id'] if pending else (
-            state.get('sequence_transfers', [{}])[-1].get('operation_id'))
+            (state.get('sequence_transfers') or [{}])[-1].get('operation_id'))
         if pending:
             self.assertEqual(self.refusal(self.root, lambda: Tracker(self.root)).code, 'recovery_pending')
             self.assertEqual(self.refusal(self.root, lambda: transfer_tasks(self.root, move(), dry_run=True)).code, 'recovery_pending')
@@ -69,7 +69,7 @@ class SequenceTransferPublicationTests(ProductCase):
             if step == 1 and not after:
                 # No durable authorization exists. Sync must not invent a move.
                 self.assertEqual(tracker.sequence_membership['01.02'], 'alpha')
-                self.assertNotIn('sequence_transfers', tracker.state)
+                self.assertFalse(tracker.state.get('sequence_transfers'))
                 tracker, _ = transfer_tasks(self.root, move())
         # A settled exact retry never silently repairs unfinished derived outputs.
         change_state(self.root, 'sync')

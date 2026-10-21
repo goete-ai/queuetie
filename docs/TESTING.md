@@ -1636,6 +1636,21 @@ The report and view regressions are `test_roadmap` (routine), `test_roadmap_cont
 (routine) and `test_roadmap_scale` (integration). See
 [roadmap views](ROADMAP-VIEWS.md#example-project-and-qualification).
 
+## Scope history (38.02)
+
+`test_scope_history` (routine) drives every authoring path and checks that
+replaying the history reproduces current membership, with the operation as the
+cause. It also covers interruption before and after each write of a receipt
+publication (sync and retry), hand edits caught up as `unattributed`, legacy
+adoption (including schema-4 archives and unreconciled off-plan records that
+keep a project legacy), read-only inspection and corruption detection.
+`test_scope_history_contract` (routine) keeps the 38.01 premises. Because every
+writer publishes through the hook, a change to it needs the routine scope.
+Fixtures that simulate legacy stored records use
+`disposition_storage_support.legacy_state`, which returns a state to the lowest
+schema its content needs, `as_schema` to compare with recorded older states, and
+`without_scope_history` where a test checks that an edit changes nothing else.
+
 ## DeepSeek examples and installation qualification (21.03)
 
 The [DeepSeek guide](PROVIDER-DEEPSEEK.md#documented-examples) documents 35 exact
