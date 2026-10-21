@@ -25,7 +25,7 @@ def _policy(config, files):
     return validate_policy(value, str(config.policy)), raw
 
 
-def _load(root, *, read_only=False, allow_pending=False):
+def _load(root, *, read_only=False, allow_pending=False, decoded=None):
     if read_only:
         tracker = Tracker(root)
         return tracker, dict(tracker._files)
@@ -35,7 +35,8 @@ def _load(root, *, read_only=False, allow_pending=False):
     require(files[config.tasks] is not None, f'{config.tasks}: missing catalogue; run queuetie init')
     text = files[config.tasks].decode('utf-8')
     require(files[config.state] is not None, f'{config.state}: missing task state; run queuetie init')
-    state = decode_state(files[config.state], str(config.state))
+    state = (decoded[1] if decoded is not None and decoded[0] == files[config.state] else
+             decode_state(files[config.state], str(config.state)))
     tracker = Tracker(root, config=config, policy=_policy(config, files),
                       catalogue_text=text, state=state,
                       _allow_pending_completion=allow_pending, _allow_pending_lifecycle=allow_pending,
@@ -57,7 +58,7 @@ def _updated(tracker, *, state=None, catalogue=None):
                      config=tracker.config, policy=(tracker.optional_policy, tracker.policy_bytes),
                      state=deepcopy(tracker.state) if state is None else state,
                      catalogue_text=tracker.catalogue_text if catalogue is None else catalogue,
-                     _head=tracker.head, _today=tracker.today, _now=tracker.now)
+                     _head=tracker.head, _today=tracker.today, _now=tracker.now, _settled=tracker)
     # Publication reflects one captured history identity even if HEAD moves meanwhile.
     result.head = tracker.head
     from .milestones import require_ownership
@@ -101,8 +102,9 @@ def _state_text(tracker, files, *, compact=False):
 def _publish(tracker, files, outputs, *, operation=None, _model_receipt=None):
     from .scope_history import record_publication
     from .views import publication_outputs
-    outputs = record_publication(tracker, files, list(outputs), operation)
-    outputs = publication_outputs(tracker, files, outputs)
+    decoded = {}  # the final state text, decoded once for both steps
+    outputs = record_publication(tracker, files, list(outputs), operation, decoded=decoded)
+    outputs = publication_outputs(tracker, files, outputs, decoded=decoded)
     if _model_receipt is not None:
         # Last host-only precondition after rendering and before any publication.
         # Keep outside the recovery catch: a stale receipt has written nothing.
@@ -717,6 +719,42 @@ def done_task(root, ident, *, message_file=None, message=None, no_message=False,
                              dry_run=dry_run, sequence=sequence, expected_acceptance=expected_acceptance)
 
 
+# Each recovery finishes its own receipt and returns early when that receipt is absent.
+_RECOVERIES = (('pending_claim', 'claim_operations', 'recover_claim'),
+               ('pending_transfer', 'sequence_transfer_operations', 'recover_transfer'),
+               ('pending_planning', 'disposition_operations', 'recover_planning'),
+               ('pending_lifecycle', 'lifecycle', 'recover_lifecycle'),
+               ('pending_completion', 'completion', 'recover_completion'),
+               ('pending_removal', 'removal', 'recover_removal'))
+
+
+def _pending_receipts(root):
+    """Receipt keys set in the published state, and the (bytes, state) of that one decode."""
+    config = Config.load(root)
+    raw = snapshot([config.state])[config.state]
+    if raw is None:
+        return set(), None
+    state = decode_state(raw, str(config.state))
+    if not isinstance(state, dict):
+        return {key for key, _, _ in _RECOVERIES}, None  # each recovery reports the invalid state as before
+    return {key for key, _, _ in _RECOVERIES if state.get(key) is not None}, (raw, state)
+
+
+def _recover_pending(root, *, count, include_optional):
+    """Run sync's recoveries in their fixed order, decoding the state once when none is pending.
+
+    Returns the last decode, which no one else holds, for `_load` to reuse when
+    the published bytes are still the same.
+    """
+    from importlib import import_module
+    pending, decoded = _pending_receipts(root)
+    for key, module, name in _RECOVERIES:
+        if key in pending:
+            getattr(import_module('.' + module, __package__), name)(root, count=count, include_optional=include_optional)
+            pending, decoded = _pending_receipts(root)
+    return decoded
+
+
 def change_state(root, operation, *, ident=None, clear=False, reason='',
                  interval=None, indefinite=False, until=None, include_optional=False, count=None):
     """Apply sync/select/defer/undefer; clear is a mode of select, not an operation."""
@@ -741,20 +779,10 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
     root = Path(root).resolve()
     with state_lock(root):
         require(count is None or type(count) is int and count > 0, 'next count must be positive')
+        decoded = None
         if operation == 'sync':
-            from .claim_operations import recover_claim
-            recover_claim(root, count=count, include_optional=include_optional)
-            from .sequence_transfer_operations import recover_transfer
-            recover_transfer(root, count=count, include_optional=include_optional)
-            from .disposition_operations import recover_planning
-            recover_planning(root, count=count, include_optional=include_optional)
-            from .lifecycle import recover_lifecycle
-            recover_lifecycle(root, count=count, include_optional=include_optional)
-            from .completion import recover_completion
-            recover_completion(root, count=count, include_optional=include_optional)
-            from .removal import recover_removal
-            recover_removal(root, count=count, include_optional=include_optional)
-        tracker, files = _load(root)
+            decoded = _recover_pending(root, count=count, include_optional=include_optional)
+        tracker, files = _load(root, decoded=decoded)
         tracker.include_optional = include_optional
         state = deepcopy(tracker.state)
         if state['current'] and state['current']['task'] in tracker.done and \

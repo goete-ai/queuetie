@@ -161,6 +161,9 @@ def _normalized(items, kind, owner, values):
 
 
 def _materialized(items, kind, owner, values):
+    # Every reference gets its own lists and rows; strings are immutable.
+    if kind == 'members':
+        return list(items)
     if kind == 'obligations':
         fields = {letter: field for field, letter in _DECISIONS.items()}
         rows = []
@@ -168,12 +171,11 @@ def _materialized(items, kind, owner, values):
             gate, prerequisite, letter, index = _OBLIGATION.fullmatch(item).groups()
             rows.append({'gate': gate, 'prerequisite': prerequisite, fields[letter]: deepcopy(values[int(index)])})
         return rows
-    value = deepcopy(items)
-    if kind == 'edges':
-        for edge in value:
-            for key in ('task', 'member'):
-                if edge[key] is None:
-                    edge[key] = owner
+    value = [{**edge, 'kinds': list(edge['kinds'])} for edge in items]  # kind 'edges'
+    for edge in value:
+        for key in ('task', 'member'):
+            if edge[key] is None:
+                edge[key] = owner
     return value
 
 
@@ -254,7 +256,11 @@ def expand_state(value):
     """
     if not isinstance(value, dict) or _TABLE not in value:
         return value
-    result = deepcopy(value)
+    return _expand(deepcopy(value))
+
+
+def _expand(result):
+    """Expand `result` in place; callers pass a value no one else holds."""
     schema, values, sequences = _sequence_table(result.pop(_TABLE))
     slots = [(1, slot) for slot in _planning_slots(result)]
     if schema == 2:
@@ -274,7 +280,9 @@ def expand_state(value):
 
 def decode_state(raw, name):
     """Strict JSON input followed by the explicit task-state storage boundary."""
-    return expand_state(decode_json(raw, name))
+    value = decode_json(raw, name)
+    # The freshly parsed value is private, so it is expanded without a copy.
+    return _expand(value) if isinstance(value, dict) and _TABLE in value else value
 
 
 def encode_state(value):

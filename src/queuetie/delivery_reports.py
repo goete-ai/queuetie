@@ -211,11 +211,11 @@ def delivery_status(tracker, *, journal=None, **filters):
     page, pagination, matches = _page(tracker, members, filters)
     units = {tracker.tasks[i].key for i in members}
     inventories = _inventories(tracker)
-    from .acceptance import shared, status as acceptance_status
+    from .acceptance import shared, state as acceptance_state
     gates = {i for i,t in tracker.tasks.items() if t.gate}
     context = shared(tracker)
     return dict(view='delivery', counts=dict(implementation=_counts(tracker,members),
-                gates={**_counts(tracker,gates), 'accepted':sum(acceptance_status(tracker,journal,g,**context)['accepted'] for g in context['gates'])},
+                gates={**_counts(tracker,gates), 'accepted':sum(acceptance_state(tracker,journal,g,**context)['accepted'] for g in context['gates'])},
                 units=dict(total=len(units),done=sum(all(i in tracker.done for i in tracker.units[k]) for k in units),
                            runnable=sum(any(tracker.status(i)['selectable'] for i in tracker.units[k]) for k in units))),
                 matched_counts=_counts(tracker,[r['task'] for r in matches]), members=page, pagination=pagination,

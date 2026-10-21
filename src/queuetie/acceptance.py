@@ -254,6 +254,19 @@ def status(tracker, journal, gate, **context):
                 cycle=record.cycle if record else None, snapshot=deepcopy(accepted))
 
 
+def state(tracker, journal, gate, **context):
+    """Just `state` and `accepted` of `status`, computing a proposal only when it decides them.
+
+    A gate that is not done is pending, and a done gate without frozen acceptance
+    is unknown, whatever its current scope; only an accepted record is compared.
+    """
+    record = current_record(tracker, journal, gate) if gate in tracker.done else None
+    if record is None or record.acceptance is None:
+        return dict(state='unknown' if gate in tracker.done else 'pending', accepted=False)
+    value = status(tracker, journal, gate, **context)
+    return dict(state=value['state'], accepted=value['accepted'])
+
+
 def require_current(tracker, journal):
     context = shared(tracker)
     for gate in context['gates']:

@@ -1,5 +1,25 @@
 # Changelog
 
+## Task 43.04 — Decode and validate task state once per command
+
+* `sync` decodes the published state once to find pending receipts, runs only
+  the recoveries that are needed, and reuses that decode for its load.
+* Decoding expands freshly parsed state in place, and view publication reuses
+  scope history's decode of the proposed state.
+* A derived tracker no longer validates retained transfer events again. It
+  skips only events byte-identical (marshal) to those its source validated,
+  against the same or more known identities. Everything else, and every
+  history-wide check, still runs.
+* Scope history reuses the tracker's membership when the catalogue is
+  unchanged, and decodes the old state only when the history starts or drifted.
+* `validate_completed_scopes` returns early when neither the catalogue nor the
+  state changed.
+* Views, delivery counts and `check` use `acceptance.state`, which computes a
+  scope fingerprint only for a done gate with frozen acceptance.
+* On a copy of Plymux's tracker, `sync` takes 6.8 s, down from 24-28 s, and an
+  edit 7.8 s. On the new history fixture each takes about 1 s; HEAD took about
+  2.3 s with twice the history.
+
 ## Task 43.02 — Changed-only milestone reorganization records
 
 * New milestone reorganizations retain version-2 delivery records:

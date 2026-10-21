@@ -152,13 +152,16 @@ def _upgrade(state, journal):
     return upgraded
 
 
-def record_publication(tracker, files, outputs, operation=None):
+def record_publication(tracker, files, outputs, operation=None, *, decoded=None):
     """Return outputs whose final task state carries this publication's scope events.
 
     Intermediate receipt generations are left exactly as written; their final
     publication (or recovery through sync) records the change. The final state
     is updated in place on the tracker, which already describes the generation.
+    `decoded`, when given, receives {final state text: its state} for later
+    read-only use in the same publication, so that text is not decoded again.
     """
+    decoded = {} if decoded is None else decoded
     config = tracker.config
     if files.get(config.state) is None or files.get(config.tasks) is None:
         return outputs  # initialization; no generation to observe yet
@@ -166,6 +169,8 @@ def record_publication(tracker, files, outputs, operation=None):
     indexes = [i for i, (path, _) in enumerate(outputs) if path == config.state]
     state = (decode_state(outputs[indexes[-1]][1].encode('utf-8'), 'proposed state') if indexes
              else deepcopy(tracker.state))
+    if indexes:
+        decoded[outputs[indexes[-1]][1]] = state  # advance() copies before changing it
     if _pending(state):
         return outputs
     old_text = files[config.tasks].decode('utf-8')
@@ -177,6 +182,8 @@ def record_publication(tracker, files, outputs, operation=None):
         return outputs
     tracker.state = state
     text = dumps_state(state)
+    decoded.clear()
+    decoded[text] = state
     outputs = list(outputs)
     if indexes:
         outputs[indexes[-1]] = (config.state, text)
@@ -203,10 +210,19 @@ def advance(tracker, files, state, *, operation=None, outputs=(), start=False):
     config = tracker.config
     history = state.get('scope_history')
     after = tracker_membership(tracker)
-    old_tasks, before = text_membership(config, files[config.tasks].decode('utf-8'))
+    old_text = files[config.tasks].decode('utf-8')
+    # An unchanged catalogue has the tracker's own tasks and membership.
+    old_tasks, before = ((tracker.tasks, after) if old_text == tracker.catalogue_text
+                         else text_membership(config, old_text))
     if history is None and before == after and not start:
         return state, False
-    old_state = decode_state(files[config.state], str(config.state))
+    old_states = []
+
+    def old_state():
+        # Decoded only when the history starts or the published generation drifted.
+        if not old_states:
+            old_states.append(decode_state(files[config.state], str(config.state)))
+        return old_states[0]
 
     def journal():
         from .validation import validate_journal
@@ -220,7 +236,7 @@ def advance(tracker, files, state, *, operation=None, outputs=(), start=False):
         state = _upgrade(state, journal)
         # Upgrading a pre-schema-5 state synthesizes lifecycle rows for archived
         # removals; they describe the past and precede the observation.
-        ledgers = _ledgers(old_state)
+        ledgers = _ledgers(old_state())
         lifecycle = state['lifecycle'][ledgers['lifecycle']:]
         ledgers['lifecycle'] += next((i for i, row in enumerate(lifecycle) if row.get('source') != 'archive'),
                                      len(lifecycle))
@@ -242,8 +258,9 @@ def advance(tracker, files, state, *, operation=None, outputs=(), start=False):
     # Differences the old generation already showed were not made by this write
     # (a hand edit, or an interrupted earlier publication), unless the old state
     # is this operation's own receipt, whose final step is publishing now.
-    drift = UNATTRIBUTED if not _pending(old_state) else cause
-    events = [(change, scope, member, drift) for change, scope, member in differences(recorded, before)]
+    drifted = differences(recorded, before)
+    drift = (UNATTRIBUTED if not _pending(old_state()) else cause) if drifted else None
+    events = [(change, scope, member, drift) for change, scope, member in drifted]
     events += [(change, scope, member, cause) for change, scope, member in differences(before, after)]
     started = 'scope_history' not in state
     if not events and not records and not started:

@@ -4033,7 +4033,7 @@ Suspected cause: `scope_changes` calls `scope()` for every acceptance gate on bo
 
 <a id="todo-43-04"></a>
 
-- [ ] **43.04 — Decode and validate task state once per command on large histories**
+- [x] **43.04 — Decode and validate task state once per command on large histories**
 
 <!-- task: {"requires": [], "after": ["43.03"], "priority": 48, "unit": null, "labels": ["performance", "plymux-adoption", "state-storage"], "aliases": ["state-load-speed"]} -->
 
@@ -4060,7 +4060,7 @@ Environment: macOS arm64, CPython 3.14.5.
 
 <a id="todo-43-05"></a>
 
-- [ ] **43.05 — Repair selected-shell release tool test on macOS 26.6**
+- [ ] **43.05 — Repair new-executable timeouts in shell and launcher tests on macOS 26.6**
 
 <!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "labels": ["bug", "macos", "release", "testing"], "aliases": ["selected-shell-macos"]} -->
 
@@ -4077,6 +4077,14 @@ Manual reproduction outside the test (`env -i`):
 - changing the proxy's shebang to `#!/bin/bash` still hangs when it is reached through `#!/usr/bin/env bash` and the `bash` symlink.
 
 Suspected cause: interpreter or shell-shim resolution on this macOS update (the `/bin/sh` and `/bin/bash` stubs) when a script is executed through a symlink named `bash`. Not yet confirmed. The sandboxed shell used by agents may also contribute, so reproduce in an ordinary terminal first.
+
+**More evidence (found during 43.04, 2026-10-21):** in the full routine scope at 32c860d plus the 43.04 changes (2,708 tests, 949 s), three more tests timed out running a freshly copied `queuetie` launcher (`#!/usr/bin/env bash`) with `--version`, after 60 s each:
+- `test_provider_results_integration…test_fresh_wrapper_interpreter_uses_same_boundary_and_reuses_bootstrap`;
+- `test_provider_sdk_integration…test_fresh_wrapper_interpreter_exposes_sdk_without_dependencies`;
+- `test_provider_worker_integration…test_fresh_wrapper_interpreter_isolated_workers_and_bootstrap_reuse`.
+They fail identically on unchanged HEAD 70194b6. They are intermittent: one passed when run alone earlier the same night, then all three failed together alone. The repository's own `./queuetie` runs normally throughout.
+
+Common factor: the first execution of a newly written executable script under the temporary directory hangs. Suspected: macOS's security assessment of new executables (`syspolicyd`/XProtect) stalling under load (load average 5-9), or the agent sandbox. Not confirmed.
 
 **Implementation scope:**
 1. Reproduce in an ordinary terminal; find which exec step blocks (for example with `sample` or `dtruss`) and whether it is macOS's or the agent sandbox's.

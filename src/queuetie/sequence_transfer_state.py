@@ -8,6 +8,7 @@ from __future__ import annotations
 from copy import deepcopy
 from datetime import datetime
 import json
+import marshal
 import re
 
 from .catalogue import ID
@@ -164,7 +165,18 @@ def validate_event(event, known):
         validate_composition(event, known)
 
 
-def validate_state(state, known):
+def validate_state(state, known, *, settled=None):
+    """Validate transfer history and return what a derived state may reuse.
+
+    The result is (snapshots, known): a marshal (version 2, no object
+    references) snapshot of each validated settled event, taken now, and the
+    identities they were checked against. Passed back as `settled`, an event
+    whose snapshot is byte-identical at the same position was validated against
+    a subset of today's identities. Event checks only require named identities
+    to be known, so it stays valid and is not checked again; any difference,
+    including spelling or key order, validates it again. History-wide checks
+    (identities, request keys, associations) always run.
+    """
     events, epochs = state['sequence_transfers'], state['sequence_epochs']
     require(isinstance(events, list), 'sequence_transfers must be an ordered history')
     require(isinstance(epochs, dict) and set(epochs) == {'sequences', 'tasks'}, 'invalid sequence epoch fields')
@@ -181,23 +193,29 @@ def validate_state(state, known):
     seen.update(row['operation_id'] for row in state.get('planning_events', []))
     keys = {row['request_id'] for row in [*state.get('notes', []), *state.get('planning_events', [])]
             if row['request_id'] is not None}
-    def event_check(event, pending_known=known):
-        validate_event(event, pending_known)
+    previous = settled[0] if settled is not None and settled[1] <= known else ()
+    snapshots = []
+    def event_check(event, pending_known=known, *, index=None):
+        if index is not None:
+            snapshots.append(marshal.dumps(event, 2))
+        if index is None or index >= len(previous) or snapshots[index] != previous[index]:
+            validate_event(event, pending_known)
         require(event['operation_id'] not in seen, 'duplicate sequence-transfer operation ID')
         seen.add(event['operation_id'])
         key = event['request_id']
         require(key is None or key not in keys, 'duplicate project request ID in sequence transfers')
         if key is not None:
             keys.add(key)
-    for event in events:
-        event_check(event)
+    for index, event in enumerate(events):
+        event_check(event, index=index)
     from .sequence_transfer_composition_state import validate_associations
     # Validate the pending shape below before traversing its optional children.
     if state['pending_transfer'] is None:
         validate_associations(state, known, seen)
+    result = (snapshots, set(known))
     pending = state['pending_transfer']
     if pending is None:
-        return
+        return result
     require(isinstance(pending, dict) and set(pending) == PENDING_FIELDS and
             type(pending['schema']) is int and pending['schema'] in (1, 2, 3), 'invalid pending sequence-transfer fields')
     pending_known = known
@@ -232,3 +250,4 @@ def validate_state(state, known):
     require(state_digest(state) == pending['state_sha256'], 'state changed after interrupted sequence transfer', code='conflict')
 
     validate_associations(state, pending_known, seen)
+    return result

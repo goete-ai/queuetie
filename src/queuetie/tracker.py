@@ -21,9 +21,13 @@ def empty_state():
 
 
 class Tracker:
-    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _allow_pending_planning=False, _allow_pending_transfer=False, _allow_pending_claim=False, _skip_planning_history=False, _head=_UNSET, _today=_UNSET, _now=_UNSET):
+    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _allow_pending_planning=False, _allow_pending_transfer=False, _allow_pending_claim=False, _skip_planning_history=False, _head=_UNSET, _today=_UNSET, _now=_UNSET, _settled=None):
         self.root = Path(root).resolve()
         self._files = None
+        # A validated tracker this one derives from: transfer events identical to
+        # its validated history are not validated again (see validate_state).
+        self._settled = _settled
+        self._validated_transfers = None
         if all(value is None for value in (state, catalogue_text, config, policy)):
             from .snapshots import capture_project
             captured = capture_project(self.root)
@@ -215,7 +219,11 @@ class Tracker:
 
         if schema >= 9:
             from .sequence_transfer_state import validate_state
-            validate_state(value, set(self.tasks) | set(removed))
+            known = set(self.tasks) | set(removed)
+            source = self._settled
+            settled = source._validated_transfers if source is not None else None
+            self._validated_transfers = validate_state(value, known, settled=settled)
+        self._settled = None  # only this validation uses it; derived trackers name their own source
         if schema >= 10:
             from .claim_state import validate_state as validate_claims
             validate_claims(value, set(self.tasks) | set(removed))

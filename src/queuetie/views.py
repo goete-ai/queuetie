@@ -451,14 +451,20 @@ def _split_roadmap(tracker, files, path, lines, report, anchor):
     return result
 
 
-def publication_outputs(tracker, files, outputs):
-    """Append derived files to a final generation, never an intermediate receipt."""
+def publication_outputs(tracker, files, outputs, *, decoded=None):
+    """Append derived files to a final generation, never an intermediate receipt.
+
+    `decoded` maps final state texts already decoded in this publication to
+    their state (see scope_history.record_publication); it is only read here.
+    """
     if not tracker.config.views:
         return outputs
     validate_ownership(tracker.config, files)
     combined = {**files, **{p: text.encode('utf-8') for p, text in outputs}}
     from .state_storage import decode_state
-    state = decode_state(combined[tracker.config.state], 'proposed state')
+    final = next((text for path, text in reversed(outputs) if path == tracker.config.state), None)
+    state = (decoded[final] if decoded and final in decoded else
+             decode_state(combined[tracker.config.state], 'proposed state'))
     if any(state.get('pending_' + op) for op in ('completion', 'removal', 'lifecycle', 'planning', 'transfer', 'claim')):
         return outputs
     require(state == tracker.state, 'proposed state differs from view snapshot')

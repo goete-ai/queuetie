@@ -6230,3 +6230,44 @@ Checks (macOS 26.6.2 arm64, CPython 3.14.5):
 Not run: the full routine and integration scopes, and the release tiers. The routine scope still contains the known 43.05 failure. Plymux is not measured: its retained records are version 1 and stay so; the saving applies to new reorganizations.
 <!-- /task-completion: 43.02 cycle=b70b89a61b364cd1ac187d1c887df583 77c0cbfa3033ef77578caaa5439ef753cfda446fe11feaf6aa1afba13e5ab740 -->
 
+<a id="todo-43-04"></a>
+## 43.04 — Decode and validate task state once per command on large histories
+
+### Completion recorded 2026-10-21T09:48:27+00:00
+
+Canonical task: [43.04](TASKS.md#todo-43-04). Recorded at HEAD `70194b653f5b8e5a1f92e6e3f6c507e8c3499a83`.
+
+<!-- task-completion: 43.04 cycle=3b412e1bc88142109d6298ee1e2911bc b5b82a7b9572608c1c56dd61c1a164917f197eea43487cd6604ff9932c392d57 -->
+Decode and validate task state once per command on large retained histories.
+
+Changes:
+- Decoding:
+  - sync decodes the published state once to find pending receipts, runs only the recoveries whose receipt is set (in their fixed order, re-checking after each), and _load reuses that decode when the bytes are unchanged.
+  - decode_state expands freshly parsed state in place; expanded lists and edge rows are copied shallowly instead of deep-copied.
+  - Scope history passes its decode of the proposed final state (or the state it encoded) to view publication, so each captured generation is decoded once per command.
+- Validation: a derived Tracker (_settled=source) skips validate_event only for settled transfer events whose marshal (version 2) snapshot, taken when the source validated them, is byte-identical, and only when known identities are a superset. Everything else is validated again, including events changed after validation, equal events spelled differently and pending events. History-wide checks always run.
+- Next costs:
+  - scope history reuses the tracker's membership when the catalogue is unchanged, and decodes the old state lazily;
+  - validate_completed_scopes returns early when the catalogue and state are unchanged;
+  - acceptance.state computes a scope fingerprint only for a done gate with frozen acceptance, and is used by the roadmap, delivery counts and check warnings.
+- New tests/test_state_load_scale.py (integration): 4 retained 500-task bulk proposals (3.6 MB of state) on the 43.03 catalogue, plus 4 settled-validation safety tests.
+- Docs: TESTING.md, CHANGELOG; tests/scopes.json.
+- 43.05 extended: three provider fresh-wrapper tests time out on new executables, like its selected-shell test.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5; load average 4-9):
+- test_state_load_scale: OK.
+  - sync 0.8 s and edit 1.0 s; each makes exactly 2 state decodes (published and proposed) and validates each of the 4 events once (bound 10 s).
+  - A corrupt retained event is refused by sync and by edit.
+  - Safety tests: an identical event is skipped; changed, re-spelled or fewer-known cases are validated again.
+- Same history pattern at HEAD 70194b6 with 8 events: sync 2.3 s, edit 2.3 s; at this change 1.2 s and 1.5 s.
+- Plymux tracker copy (16.5 MB compact state): sync 6.8 s (two runs), down from 24-28 s at 43.03; edit 7.8 s, down from 9.3 s.
+- Full routine scope (before the final decode-sharing change): 2,708 tests, 4 errors.
+  - All four time out on the first execution of a new executable: test_release_tools selected-bash (43.05), and the provider results, SDK and worker fresh-wrapper tests.
+  - The provider tests fail identically on unchanged HEAD 70194b6 and are intermittent. Recorded in 43.05; they block full routine acceptance.
+- 47 integration modules (claims, recovery, publication, transfers, roadmap, scope history, bulk, unplanned, the three scale tests): 592 tests OK.
+- After the decode-sharing change, 22 modules (scope history, baselines, scope reports, roadmap, previews, five publication modules, native workflow, Python API, snapshots, defaults, scope history workflow): 305 tests OK. test_test_scopes: OK.
+- ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run: the remaining integration modules and release tiers. Edits on Plymux remain about 8 s, mostly per-gate scope comparison and one validation of the retained history.
+<!-- /task-completion: 43.04 cycle=3b412e1bc88142109d6298ee1e2911bc b5b82a7b9572608c1c56dd61c1a164917f197eea43487cd6604ff9932c392d57 -->
+

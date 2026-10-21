@@ -62,14 +62,14 @@ def _gate(tracker, gate_id):
 
 def _milestone(tracker, name, journal, rows, member_limit, ownership_on, context):
     """One milestone from the same helpers as its milestone report, on shared inventory rows."""
-    from .acceptance import status as acceptance_status
+    from .acceptance import state as acceptance_state
     from .delivery_reports import _blockers, _counts
     entity = tracker.milestones[name]
     members = sorted(entity.items)
     ids = set(members)
     matches = [r for r in rows if r['task'] in ids]
     page = matches if member_limit is None else matches[:member_limit]
-    accepted = acceptance_status(tracker, journal, entity.gate, **context)
+    accepted = acceptance_state(tracker, journal, entity.gate, **context)
     last = _last_accepted(journal, entity.gate, members)
     own_kind = 'milestone ' + name
     gate = _gate(tracker, entity.gate)
@@ -102,7 +102,7 @@ def roadmap_status(tracker, *, releases=None, milestones=None, labels=(), label_
     readiness always describe complete scopes. limit/offset page releases.
     The filtered inventory is computed once and shared by every milestone.
     """
-    from .acceptance import shared, status as acceptance_status
+    from .acceptance import shared, state as acceptance_state
     from .delivery_reports import _counts, _journal
     from .inventory import inventory, validate_page
     from .milestones import ownership_coverage
@@ -134,7 +134,7 @@ def roadmap_status(tracker, *, releases=None, milestones=None, labels=(), label_
     for name in page:
         cov = coverages[name]
         commitments = {c['milestone'] for c in cov['commitments'] if c['milestone']}
-        accepted = acceptance_status(tracker, journal, tracker.releases[name].gate, **context)
+        accepted = acceptance_state(tracker, journal, tracker.releases[name].gate, **context)
         release_rows.append(dict(
             release=name, title=tracker.releases[name].title, gate=_gate(tracker, tracker.releases[name].gate),
             acceptance=dict(state=accepted['state'], accepted=accepted['accepted']),

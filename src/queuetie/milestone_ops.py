@@ -71,6 +71,9 @@ def _effects(before, after):
 
 def validate_completed_scopes(before, after):
     """Ordinary field edits cannot silently revise an already completed scope."""
+    if (after.catalogue_text == before.catalogue_text and after.state == before.state and
+            after.config is before.config and after.include_optional == before.include_optional):
+        return  # the same inputs: every scope and binding is unchanged
     from .acceptance import scope_changes
     from .disposition_transitions import _closure
     changed = scope_changes(before, after)

@@ -296,6 +296,7 @@
     "test_sequences": "integration",
     "test_shell_completion": "routine",
     "test_snapshots": "routine",
+    "test_state_load_scale": "integration",
     "test_state_storage": "routine",
     "test_state_storage_integration": "routine",
     "test_state_storage_scale": "integration",

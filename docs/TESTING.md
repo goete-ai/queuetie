@@ -595,6 +595,19 @@ Each command must finish within 5 seconds; before 43.03 they took 11.6 and
 scopes and gate set as computing them per gate. It prints the measured times
 (`write-validation-scale`).
 
+`tests/test_state_load_scale.py` (integration scope, about a minute) retains
+four 500-task bulk proposals, 3.6 MB of state, on the same catalogue. For `sync`
+and an ordinary edit it asserts that:
+- each captured state generation is decoded once: the published state and
+  the proposed final state;
+- each settled transfer event is validated exactly once;
+- each command finishes within 10 seconds (each takes about one second);
+- a corrupt retained event is still refused.
+It prints `state-load-scale`. Its settled-validation tests check that a derived
+tracker skips only events byte-identical to what its source validated. An event
+changed after validation, an equal event spelled with another key order, and a
+smaller set of known identities are all validated again.
+
 The inherited 46 workflow regressions remain in tests/test_workflow.py, adapted
 to current command/API spelling. Product, command, removal, Plymux fixture,
 wrapper and installation tests are all retained. None is replaced by a planning
