@@ -179,12 +179,8 @@ def _status_line(entry):
             f'Acceptance: {entry["acceptance"]["state"]}.')
 
 
-def render_markdown(report, link=None, *, plain=False):
-    """Readable Markdown for a roadmap report; link(task_id) returns an href or None.
-
-    plain=True is for terminals: authored text keeps its control and
-    bidirectional escaping but is not wrapped as Markdown/HTML code.
-    """
+def _sections(report, link, *, plain):
+    """The rendered parts of a roadmap report, shared by one document and split pages."""
     from .model_presentation import diagnostic_text, markdown_code
 
     def text(value):
@@ -240,13 +236,14 @@ def render_markdown(report, link=None, *, plain=False):
             out.append(f'Blockers outside: {counts["outside_scope"]} scope, {counts["outside_filter"]} filter.')
         return out + ['']
 
-    lines = ['> ' + report['ordering_notice'], '>', '> ' + report['counting_notice'], '']
+    head = ['> ' + report['ordering_notice'], '>', '> ' + report['counting_notice'], '']
     totals = report['totals']
-    lines += [f'Releases: {totals["releases"]}. Milestones: {totals["milestones"]}. '
-              f'Planned work owned by no milestone: {totals["unowned"]}. '
-              f'Unplanned review: {report["unplanned"]["count"]}. Rejected: {report["rejected"]["count"]}.', '']
+    head += [f'Releases: {totals["releases"]}. Milestones: {totals["milestones"]}. '
+             f'Planned work owned by no milestone: {totals["unowned"]}. '
+             f'Unplanned review: {report["unplanned"]["count"]}. Rejected: {report["rejected"]["count"]}.', '']
+    releases = []
     for release in report['releases']:
-        lines += [f'## Release {release["release"]} — {text(release["title"])}', '']
+        lines = [f'## Release {release["release"]} — {text(release["title"])}', '']
         implementation = release['implementation']
         lines += [f'Implementation {implementation["done"]}/{implementation["total"]} done (each task once). '
                   f'Gate {ref(release["gate"]["task"])} — prerequisites '
@@ -261,27 +258,85 @@ def render_markdown(report, link=None, *, plain=False):
             lines += ['Commitments not covered by the release gate: ' + ', '.join(uncovered) + '.', '']
         for entry in release['milestones']:
             lines += milestone_block(entry, 3)
+        releases.append((release, lines))
     pages = report['release_pagination']
-    if pages['next_offset'] is not None:
-        lines += [f'More releases: repeat with `--offset {pages["next_offset"]}`.', '']
-    lines += ['## Milestones in no release', '']
+    more = ([f'More releases: repeat with `--offset {pages["next_offset"]}`.', '']
+            if pages['next_offset'] is not None else [])
+    unreleased = ['## Milestones in no release', '']
     for entry in report['unreleased_milestones']:
-        lines += milestone_block(entry, 3)
+        unreleased += milestone_block(entry, 3)
     if not report['unreleased_milestones']:
-        lines += ['None.', '']
+        unreleased += ['None.', '']
     unowned = report['unowned']
-    lines += ['## Planned work owned by no milestone', '', f'Count: {unowned["count"]}.', '']
+    owned = ['## Planned work owned by no milestone', '', f'Count: {unowned["count"]}.', '']
     rows = [member_line(m) for m in unowned['items']]
     if unowned['truncated']:
         rows.append(f'- … {unowned["count"] - len(unowned["items"])} more '
                     '(`queuetie status --milestone` lists ownership coverage).')
-    lines += rows + [''] if rows else []
+    owned += rows + [''] if rows else []
+    offplan = []
     for key, title, command in (('unplanned', 'Unplanned review', 'queuetie status --review'),
                                 ('rejected', 'Rejected decisions', 'queuetie status --rejected')):
         section = report[key]
-        lines += [f'## {title}', '', f'Count: {section["count"]}. Outside delivery scope; inventory: `{command}`.', '']
+        offplan += [f'## {title}', '', f'Count: {section["count"]}. Outside delivery scope; inventory: `{command}`.', '']
         rows = [f'- {ref(r["task"])} {text(r["title"])}' for r in section['items']]
         if section['truncated']:
             rows.append(f'- … {section["count"] - len(section["items"])} more (`{command}`).')
-        lines += rows + [''] if rows else []
-    return lines
+        offplan += rows + [''] if rows else []
+    return dict(head=head, releases=releases, more=more, unreleased=unreleased, unowned=owned, offplan=offplan,
+                text=text)
+
+
+def render_markdown(report, link=None, *, plain=False):
+    """Readable Markdown for a roadmap report; link(task_id) returns an href or None.
+
+    plain=True is for terminals: authored text keeps its control and
+    bidirectional escaping but is not wrapped as Markdown/HTML code.
+    """
+    parts = _sections(report, link, plain=plain)
+    lines = list(parts['head'])
+    for _, release in parts['releases']:
+        lines += release
+    return lines + parts['more'] + parts['unreleased'] + parts['unowned'] + parts['offplan']
+
+
+SPLIT_NO_RELEASE = 'no-release.md'
+SPLIT_UNOWNED = 'unowned.md'
+
+
+def split_name(release):
+    """Deterministic file name of one release's page; release IDs are kebab-case tokens."""
+    return f'release-{release}.md'
+
+
+def render_split(report, index_link, page_link, page_href):
+    """Index lines plus {file name: lines} for one page per release and section.
+
+    index_link/page_link turn task IDs into hrefs relative to the index or to a
+    page; page_href(name) is a page's href from the index. Every release in the
+    report gets its own page, so the index lists all of them with counts.
+    """
+    index = _sections(report, index_link, plain=False)
+    pages = _sections(report, page_link, plain=False)
+    text = index['text']
+    lines = list(index['head']) + ['## Releases', '']
+    for release, _ in index['releases']:
+        implementation = release['implementation']
+        lines.append(f'- [Release {release["release"]}]({page_href(split_name(release["release"]))}) '
+                     f'{text(release["title"])} — implementation {implementation["done"]}/{implementation["total"]} '
+                     f'done; acceptance: {release["acceptance"]["state"]}; {len(release["milestones"])} milestone(s).')
+    if not index['releases']:
+        lines.append('None.')
+    lines += ['', '## Other sections', '',
+              f'- [Milestones in no release]({page_href(SPLIT_NO_RELEASE)}): '
+              f'{len(report["unreleased_milestones"])}.',
+              f'- [Planned work owned by no milestone]({page_href(SPLIT_UNOWNED)}): {report["unowned"]["count"]}.', '']
+    lines += index['offplan']
+    files = {split_name(release['release']): body[2:] for release, body in pages['releases']}
+    titles = {split_name(release['release']): f'Release {release["release"]} — {text(release["title"])}'
+              for release, _ in pages['releases']}
+    files[SPLIT_NO_RELEASE] = pages['unreleased'][2:]
+    titles[SPLIT_NO_RELEASE] = 'Milestones in no release'
+    files[SPLIT_UNOWNED] = pages['unowned'][2:]
+    titles[SPLIT_UNOWNED] = 'Planned work owned by no milestone'
+    return lines, {name: (titles[name], body) for name, body in files.items()}

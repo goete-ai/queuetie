@@ -106,8 +106,9 @@ class Config:
     def config_file(self): return self.root / CONFIG_NAME
 
     def managed_paths(self):
+        from .views import split_files
         return [self.config_file, *(self.path(key) for key in DEFAULT_FILES),
-                *(self.root / name for name in self.view_paths().values())]
+                *(self.root / name for name in self.view_paths().values()), *split_files(self)]
 
     def view_paths(self):
         from .views import path_settings

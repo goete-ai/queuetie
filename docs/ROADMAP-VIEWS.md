@@ -176,6 +176,7 @@ A `roadmap` output path in `[views]` enables the view. `roadmap_filters` takes:
 | `states` | `pending` and/or `done` member rows |
 | `sort` | Member order: `catalogue` (default), `id` or `title` |
 | `member_limit` | Member rows per milestone (default 50; at least 1) |
+| `split` | `"release"`: write an index plus one page per release and section (see [split pages](#split-pages)) |
 
 Filters select displayed rows only. Counts, acceptance, coverage and readiness
 always describe the complete scope, and blockers outside the filter stay visible
@@ -213,11 +214,49 @@ reports, so they always match those reports.
   report the delivery view embeds; JSON comes from `status --roadmap`.
 
 Output therefore scales with the rows displayed, about 850 bytes of JSON per
-member row, never with dependency paths. One file per release (`split`) was part
-of the 40.01 design but is deferred to [42.01](../TASKS.md#todo-42-01): generated
-view paths are fixed configuration that the durability model (receipts,
-recovery, stale checks and overwrite protection) binds, and per-release files
-with catalogue-derived names would need that model extended first.
+member row, never with dependency paths. A large project can also split the
+document into pages.
+
+## Split pages
+
+```toml
+[views]
+roadmap = "views/Roadmap.md"
+roadmap_filters = { split = "release" }
+```
+
+With `split = "release"` (42.01), the configured path holds an index, and the
+directory of the same name without `.md` (`views/Roadmap/`) holds one page per
+release, `release-NAME.md`, plus `no-release.md` (milestones in no release) and
+`unowned.md` (planned work owned by no milestone). The index lists every release
+with its implementation count, acceptance state and milestone count, links to
+each page, and keeps the unplanned and rejected sections. Each page links back to
+the index and to the task definitions. The other filters apply to every page.
+
+The page set is derived from the catalogue, so queuetie owns that directory:
+
+- **Snapshots:** every `.md` file in it is a managed path, so writer
+  snapshots, review revisions, receipts and the compare-and-swap check before
+  each write cover pages as they cover fixed views.
+- **Lifecycle:** adding a release writes its page and the index; renaming or
+  removing one (by editing `TASKS.md`; releases have no native remove or
+  rename) is published by the next ordinary write or `sync`, which writes the
+  new page and removes the page that no longer belongs. Unchanged pages are not
+  rewritten.
+- **Checks:** `check --generated` reports `stale generated views` and
+  `orphaned generated views` (a generated page with no release or section).
+- **Unrelated files:** a file without the generated marker at a page path is
+  never overwritten: publication is refused until it is moved. Other files in
+  the directory are never touched or removed. A file that appears at a new
+  page path while a write is publishing is not replaced either; the write
+  stops with a conflict.
+- **Recovery:** views are written last, after the state that completes an
+  operation, so an interrupted publication leaves only stale or orphaned pages,
+  which `sync` repairs. Receipt-based recovery is unchanged.
+
+Measured on a 1,290-task catalogue with 40 milestones in 3 releases and the
+default member limit: the index is about 1.4 KB, each release page about 40 KB
+and the single document 114 KB.
 
 ## Boundaries
 

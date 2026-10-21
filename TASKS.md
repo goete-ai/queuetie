@@ -3902,7 +3902,7 @@ The displayed groups stay around 15 KB; essentially all bytes are in `blockers`.
 
 <a id="todo-42-01"></a>
 
-- [ ] **42.01 — Split roadmap views into one file per release**
+- [x] **42.01 — Split roadmap views into one file per release**
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["generated-views", "roadmap-views"], "aliases": ["roadmap-split"]} -->
 

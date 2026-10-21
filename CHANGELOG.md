@@ -1,5 +1,16 @@
 # Changelog
 
+## Task 42.01 — Split roadmap pages
+
+* `roadmap_filters = { split = "release" }` writes the roadmap as an index plus
+  one generated page per release, milestones in no release and unowned work, in
+  the directory named after the index. See
+  [split pages](docs/ROADMAP-VIEWS.md#split-pages).
+* Generated views may now be a content-derived set: the owned directory's pages
+  join the managed snapshot, publication removes orphaned pages and never
+  creates over a file outside its snapshot, `check --generated` reports orphaned
+  views, and unrelated files are never overwritten or removed.
+
 ## Gate G38.1 — Scope history accepted
 
 * Reviewed 38.01-38.05 in the [acceptance review](docs/SCOPE-HISTORY-ACCEPTANCE.md),

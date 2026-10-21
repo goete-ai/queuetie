@@ -81,6 +81,17 @@ def atomic_write(path: Path, text: str) -> None:
             os.unlink(name)
 
 
+def atomic_remove(path: Path) -> None:
+    """Remove one generated file durably; never follow a symlink."""
+    require(not path.is_symlink(), f'refusing to remove symlink: {path}')
+    os.unlink(path)
+    directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
 def optional_regular_bytes(path: Path, *, max_bytes: int | None = None) -> bytes | None:
     """Read optional configuration without blocking; optionally cap bytes before parsing."""
     if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 1):
@@ -153,7 +164,7 @@ def snapshot(paths) -> dict[Path, bytes | None]:
     return {path: optional_bytes(path) for path in paths}
 
 
-def publish(outputs, expected, *, writer=atomic_write, validate_paths=None):
+def publish(outputs, expected, *, writer=atomic_write, validate_paths=None, remove=None):
     """CAS-check cooperating generation inputs before each independent replace.
 
     Editors ignoring the lock can still race the final check/replace. A sequence
@@ -161,11 +172,25 @@ def publish(outputs, expected, *, writer=atomic_write, validate_paths=None):
     sync for a stale derived view) repairs an interrupted publication.
     """
     expected = dict(expected)
+    remove = remove or atomic_remove
     for path, text in outputs:
         if validate_paths:
             validate_paths()
         require(all(optional_bytes(p) == old for p, old in expected.items()),
                 'tracker files changed during publication; inspect the changes and retry', code='conflict')
+        if path not in expected:
+            # A content-derived output (42.01) outside the captured snapshot is
+            # created only where nothing exists; an existing file is never replaced.
+            require(optional_bytes(path) is None,
+                    f'{path.name}: refusing to replace a file outside the captured generation',
+                    code='conflict')
+            expected[path] = None
+        if text is None:
+            # Retire an orphaned generated output (its content was CAS-checked above).
+            if expected[path] is not None:
+                remove(path)
+                expected[path] = None
+            continue
         raw = text.encode('utf-8')
         if expected.get(path) != raw:
             writer(path, text)

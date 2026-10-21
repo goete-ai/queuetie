@@ -1633,7 +1633,10 @@ refusals, read-only reads and generated-view stale detection and repair:
   Needs `requirements-dev.txt`.
 
 The report and view regressions are `test_roadmap` (routine), `test_roadmap_contract`
-(routine) and `test_roadmap_scale` (integration). See
+(routine), `test_roadmap_scale` (integration) and `test_roadmap_split`
+(integration; 42.01 split pages: add, rename and remove lifecycle, stale and
+orphan checks, unrelated files, a creation race, interrupted view publication,
+orphan retirement and receipt boundaries, and a 1,290-task size check). See
 [roadmap views](ROADMAP-VIEWS.md#example-project-and-qualification).
 
 ## Scope history (38.02)

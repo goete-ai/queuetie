@@ -184,7 +184,10 @@ class RoadmapViewAndCliTests(ProductCase):
             releases=['v1'], milestones=['parser'], labels=['core'], label_mode='all', states=['pending'],
             sort='id', member_limit=10))
         self.assertEqual(validate_settings(valid), valid)
-        for bad in (dict(split='release'), dict(member_limit=0), dict(states=['removed']), dict(sort='priority'),
+        # 42.01: split pages are valid; other split modes are not.
+        split = dict(roadmap='views/Roadmap.md', roadmap_filters=dict(split='release'))
+        self.assertEqual(validate_settings(split), split)
+        for bad in (dict(split='milestone'), dict(member_limit=0), dict(states=['removed']), dict(sort='priority'),
                     dict(releases='v1'), dict(label_mode='some')):
             with self.subTest(bad=bad), self.assertRaises(TaskError):
                 validate_settings(dict(roadmap='views/Roadmap.md', roadmap_filters=bad))

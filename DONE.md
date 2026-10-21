@@ -6075,3 +6075,44 @@ Limitations:
 - Client visualizations belong to queuetie-tui and queuetie-web.
 <!-- /task-completion: G38.1 cycle=f5e161749c9744bba0a3de92aef43fa5 d45b3abcbdcddc725c76b18b11fc617b1a16c863592fcbb7953e83ae94ddcfcf -->
 
+<a id="todo-42-01"></a>
+## 42.01 — Split roadmap views into one file per release
+
+### Completion recorded 2026-10-21T04:13:28+00:00
+
+Canonical task: [42.01](TASKS.md#todo-42-01). Recorded at HEAD `6df7036812a56f27dde6a8129b68b735123fba05`.
+
+<!-- task-completion: 42.01 cycle=d0642e096a2149638996e48ef5de2472 4b6c426c2e7441768372b49f90a0f4a059acf594c7ec6c4c3eb532426280634d -->
+Split roadmap views into an index plus one generated page per release and section.
+
+Changes:
+- `roadmap_filters = { split = "release" }`: the configured path (must end in .md) holds the index. The directory of the same name holds `release-NAME.md` per release, `no-release.md` and `unowned.md`.
+  - The index lists every release with implementation, acceptance and milestone counts and links, and keeps the unplanned and rejected sections.
+  - Pages link back to the index and to task definitions. Other filters apply to every page; any other split value is rejected.
+- Durability model extended for a content-derived output set:
+  - views.split_files: every .md file in the owned directory joins Config.managed_paths, so snapshots, receipts, review revisions, recovery inputs and the per-write compare-and-swap check cover pages.
+  - storage.publish never creates over a file outside its captured snapshot (conflict) and retires orphaned generated pages (text None) with a durable atomic_remove. operations._publish records removals.
+  - Rendering refuses a page path holding a file without the generated marker; files without the marker are never removed.
+  - check_views reports "orphaned generated views" alongside stale ones.
+- Release rename and removal (catalogue edits; releases have no native remove or rename) are published by the next ordinary write or sync. Unchanged pages are not rewritten.
+- roadmap.py: the renderer was refactored into shared sections, keeping the single-document output identical, plus render_split.
+- Docs: ROADMAP-VIEWS.md "Split pages" and the filter row (replacing the deferral note); TESTING.md; CHANGELOG; tests/scopes.json.
+- test_roadmap updated: split="release" is now valid and split="milestone" is rejected.
+
+Checks:
+- tests/test_roadmap_split.py (integration, 12 tests): OK. Covers:
+  - index and pages with every link resolving; managed paths include pages;
+  - adding a release changes exactly TASKS.md, task-state.json, the index, the new page and the changed section page;
+  - rename via sync and removal via an ordinary write retire the right pages and leave unchanged pages byte-identical;
+  - check detects stale and orphaned pages, and sync repairs them;
+  - an unrelated file at a would-be page path is refused with nothing written, and another unrelated file in the directory is left alone;
+  - a file created at a new page path mid-publication is not replaced (conflict);
+  - interruption at each of the 5 writes, then sync and retry; interrupted orphan removal repaired by sync; receipt-based removal interrupted before and after each of 5 writes, then sync;
+  - configuration validation; split combined with filters;
+  - size at 1,290 tasks, 40 milestones, 3 releases: index 1,366 B, release pages 39-40 KB, no-release 3.2 KB, unowned 0.2 KB, against 114 KB single.
+- Routine scope: 2702 tests, 1 failure: the stale test_roadmap assertion that split is invalid. Updated; test_roadmap OK.
+- Integration scope: 4408 tests, 2 failures. One was the same test_roadmap assertion, loaded before the fix. The other was test_model_cli_workflow_integration, whose verifier refused because test_roadmap.py was edited during the run. Both modules rerun on unchanged inputs: 22 tests OK.
+- test_docs and test_test_scopes: OK.
+- ./queuetie check --generated --strict-evidence: no warnings.
+<!-- /task-completion: 42.01 cycle=d0642e096a2149638996e48ef5de2472 4b6c426c2e7441768372b49f90a0f4a059acf594c7ec6c4c3eb532426280634d -->
+

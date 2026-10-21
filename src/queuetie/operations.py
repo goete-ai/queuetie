@@ -115,7 +115,7 @@ def _publish(tracker, files, outputs, *, operation=None, _model_receipt=None):
                          'files': [str(p.relative_to(tracker.root)) for p, _ in outputs],
                          'recovery': 'inspect task status; run sync for a pending receipt or stale generated views'}
         raise
-    tracker._files = {**files, **{path: text.encode('utf-8') for path, text in outputs}}
+    tracker._files = {**files, **{path: None if text is None else text.encode('utf-8') for path, text in outputs}}
 
 
 def initialize(root, *, paths=None, optional_groups=None):

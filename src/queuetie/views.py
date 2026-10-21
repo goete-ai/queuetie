@@ -39,6 +39,11 @@ def validate_settings(settings):
             require(False, f'views.{key}: invalid Unicode')
         if key.endswith('_title'):
             require(value.strip() and not any(c in value for c in '\r\n'), f'views.{key}: expected a single-line title')
+    if settings.get('roadmap_filters', {}).get('split'):
+        roadmap = settings.get('roadmap')
+        require(isinstance(roadmap, str) and roadmap.endswith('.md') and len(roadmap) > 3,
+                'views.roadmap: a split roadmap needs an index path ending in .md; its pages use the directory '
+                'of the same name without .md')
     for kind in KINDS:
         require(kind in settings or not any(k.startswith(kind + '_') for k in settings),
                 f'views.{kind}: output path is required for its presentation settings')
@@ -76,7 +81,7 @@ def _validate_label_filters(value):
 def _validate_roadmap_filters(value):
     """40.02: release/milestone names, member filters and the member bound."""
     from .roadmap import SORTS
-    keys = {'releases', 'milestones', 'labels', 'label_mode', 'states', 'sort', 'member_limit'}
+    keys = {'releases', 'milestones', 'labels', 'label_mode', 'states', 'sort', 'member_limit', 'split'}
     require(isinstance(value, dict) and set(value) <= keys, 'views.roadmap_filters: unknown roadmap filter')
     for key, item in value.items():
         if key in ('releases', 'milestones', 'labels', 'states'):
@@ -86,6 +91,8 @@ def _validate_roadmap_filters(value):
             require(type(item) is int and item >= 1, 'views.roadmap_filters.member_limit: expected a positive integer')
         elif key == 'label_mode':
             require(item in ('any', 'all'), 'views.roadmap_filters.label_mode: expected any or all')
+        elif key == 'split':
+            require(item == 'release', 'views.roadmap_filters.split: expected "release"')
         else:
             require(item in SORTS, 'views.roadmap_filters.sort: expected catalogue, id or title')
     require(set(value.get('states', ())) <= {'pending', 'done'}, 'views.roadmap_filters.states: expected pending or done')
@@ -106,6 +113,31 @@ def path_settings(settings):
 
 def output_paths(config):
     return {kind: config.root / config.views[kind] for kind in KINDS if kind in config.views}
+
+
+def split_directory(config):
+    """The directory a split roadmap owns (42.01): the index path without .md, or None."""
+    if not config.views.get('roadmap_filters', {}).get('split'):
+        return None
+    return config.root / config.views['roadmap'][:-3]
+
+
+def split_files(config):
+    """Markdown files currently in the owned directory; they join the managed snapshot.
+
+    The set is content-derived (one page per release), so it is listed from disk
+    at each snapshot. Files without the generated marker are never replaced or
+    removed; only generated pages that no longer correspond to the catalogue are
+    retired.
+    """
+    directory = split_directory(config)
+    if directory is None or not directory.is_dir() or directory.is_symlink():
+        return []
+    return sorted(p for p in directory.iterdir() if p.suffix == '.md' and (p.is_file() or p.is_symlink()))
+
+
+def _generated(raw):
+    return raw is not None and (raw.startswith((MARKER + '\n').encode()) or raw.startswith((MARKER + '\r\n').encode()))
 
 
 def _intro(config, kind, files):
@@ -260,10 +292,15 @@ def render_views(tracker, files):
             continue
         if kind == 'roadmap':
             from .roadmap import render_markdown
-            report = tracker.roadmap_status(journal=journal, **config.views.get('roadmap_filters', {}))
+            filters = dict(config.views.get('roadmap_filters', {}))
+            split = filters.pop('split', None)
+            report = tracker.roadmap_status(journal=journal, **filters)
             def anchor(ident, path=path):
                 task = tracker.tasks.get(ident)
                 return _link(config, 'tasks', path, task.anchor) if task is not None else None
+            if split:
+                outputs.update(_split_roadmap(tracker, files, path, lines, report, anchor))
+                continue
             lines.extend(render_markdown(report, anchor))
             lines.extend(['JSON: `queuetie status --roadmap --json`.', ''])
             outputs[path] = '\n'.join(lines).rstrip() + '\n'
@@ -378,6 +415,42 @@ def render_views(tracker, files):
     return outputs
 
 
+def _split_roadmap(tracker, files, path, lines, report, anchor):
+    """The index at the configured path and one generated page per release and section.
+
+    Returns {path: text}, with None for generated pages that no longer belong
+    (an orphan to retire). An unrelated file at a page path is refused.
+    """
+    from .roadmap import render_split
+    config = tracker.config
+    directory = split_directory(config)
+    page = directory / 'page.md'  # every page shares one directory, so relative links agree
+
+    def page_anchor(ident):
+        task = tracker.tasks.get(ident)
+        return _link(config, 'tasks', page, task.anchor) if task is not None else None
+
+    def href(name):
+        return quote(Path(os.path.relpath(directory / name, path.parent)).as_posix(), safe='/.-_~')
+    index, pages = render_split(report, anchor, page_anchor, href)
+    result = {path: '\n'.join(lines + index + ['JSON: `queuetie status --roadmap --json`.', '']).rstrip() + '\n'}
+    back = quote(Path(os.path.relpath(path, directory)).as_posix(), safe='/.-_~')
+    for name, (title, body) in pages.items():
+        target = directory / name
+        raw = files.get(target)
+        require(raw is None or _generated(raw),
+                f'{target.relative_to(config.root)}: refusing to overwrite an unrelated file; '
+                'choose an unused roadmap path or explicitly migrate that document', code='conflict')
+        text = [MARKER, '', '# ' + title, '',
+                f'Generated roadmap page. Index: [{_label(config.views["roadmap"])}]({back}). Definitions: ['
+                + _label(config.names['tasks']) + '](' + _link(config, 'tasks', target) + ').', ''] + body
+        result[target] = '\n'.join(text).rstrip() + '\n'
+    for existing in split_files(config):
+        if existing not in result and _generated(files.get(existing)):
+            result[existing] = None  # orphaned page: its release or section is gone
+    return result
+
+
 def publication_outputs(tracker, files, outputs):
     """Append derived files to a final generation, never an intermediate receipt."""
     if not tracker.config.views:
@@ -398,5 +471,9 @@ def check_views(tracker):
         return
     expected = render_views(tracker, tracker._files)
     stale = [str(path.relative_to(tracker.root)) for path, text in expected.items()
-             if tracker._files.get(path) != text.encode('utf-8')]
-    require(not stale, 'stale generated views: ' + ', '.join(stale) + '; run queuetie sync')
+             if text is not None and tracker._files.get(path) != text.encode('utf-8')]
+    orphaned = [str(path.relative_to(tracker.root)) for path, text in expected.items()
+                if text is None and tracker._files.get(path) is not None]
+    require(not stale and not orphaned, '; '.join(
+        (['stale generated views: ' + ', '.join(stale)] if stale else []) +
+        (['orphaned generated views: ' + ', '.join(orphaned)] if orphaned else [])) + '; run queuetie sync')
