@@ -4202,3 +4202,90 @@ Common factor: the first execution of a newly written executable script under th
 
 **Dependencies and boundaries:** After 43.07. Intentionally lossy for settled requests' submitted text, by the recorded decision. Native transfer events, planning children and delivery records are not changed here.
 
+## 44 — Tasks
+
+<a id="todo-44-01"></a>
+
+- [ ] **44.01 — Optionally rank eligible work by release before priority**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "labels": ["planning", "plymux-adoption"], "aliases": ["release-order"]} -->
+
+**Outcome:** A project can opt in to ranking eligible work by release before numeric priority. Advisory recommendations then work through the earliest open release first, without that order being encoded in priorities or mandatory `after` edges. With the option off, behavior is unchanged.
+
+**Motivation (2026-10-22, measured on a copy of Plymux's tracker):** Plymux has 618 pending implementation tasks over 32 distinct priority values, and 255 ready units at once (53 tied at priority 110). Priority is doing three jobs:
+- Release placement: v1.1–v2.0 sit around 150, and v1.3 is entirely 150.
+- Step order inside milestones: 50 of 103 milestones span more than 10 points (`terminal-storage-progress` runs 99–160).
+- Almost nothing across near-term releases: median priority for v0.3 through v1.0 is 100–110. Work across those six releases is effectively ordered by catalogue position.
+
+The planner knows the declared release order but uses it only through hard start barriers and acceptance prerequisites.
+
+**Implementation scope:**
+1. Configuration: an optional `[planning]` table in `queuetie.toml` with `order = "priority"` (the default, current behavior) or `"release"`. Validate it like the other tables. Older queuetie refuses the unknown table; document this in the changelog.
+2. A unit's release rank is the position, in declared release order, of the earliest release whose acceptance coverage includes any member: implementation members and gates, including prerequisites reached through closure. Units in no release rank after every release. Compute it once per forecast from the existing acceptance/coverage facilities (`acceptance.shared`), not per comparison.
+3. With `order = "release"`, `planning.forecast` sorts by (active unit, "reconsider now", release rank, priority, catalogue position). Eligibility, deferral fallback alternatives and hypothetical completion are unchanged. The key is static per snapshot, so forecasts stay prefix-consistent.
+4. Explanations: each forecast entry reports its `release` (or null) and `decided_by`, one of `continuity`, `reconsider`, `release`, `priority` or `catalogue`. That is the first key component that separated it from the next eligible alternative. Human output shows the release next to each row. CLI, Python API and generated views (roadmap, forecast) use the same forecast.
+5. Strict selection (`selection.next_task`, sequence and catalogue order) is unchanged. Document how it relates to the advisory order in the planning docs.
+
+**Acceptance criteria:**
+- Unconfigured and `order = "priority"` forecasts are identical to today's, in JSON and human output, on the existing fixtures.
+- With `release`:
+  - ready work of an earlier release precedes ready work of a later one regardless of priority;
+  - priority, then catalogue position, orders work within a release;
+  - unreleased work comes last;
+  - a joint unit spanning releases takes the earliest one;
+  - prerequisites of an earlier release's work rank with that earlier release.
+- Dependencies, sequence order, start barriers and deferrals remain binding. The active unit is never displaced.
+- `plan --next N` and repeated `plan --next 1` with hypothetical completions agree. Plan inspection does not change state.
+
+**Verification and completion evidence:** Planner unit tests for each criterion; CLI, Python API and generated-view agreement tests; `test_docs`. Measure on a copy of Plymux's tracker: the first 25 recommendations before and after, how many fall in the earliest open release, and forecast time.
+
+**Dependencies and boundaries:** No new state, history or labels. Priority keeps its meaning within a release. Cleaning up Plymux's priorities (folding release placement and step order back into the roadmap, sequences and `after`) is a separate Plymux-side review. Category rotation is 44.02.
+
+<a id="todo-44-02"></a>
+
+- [ ] **44.02 — Optionally balance kinds of work within priority bands by label policy**
+
+<!-- task: {"requires": [], "after": ["44.01"], "priority": 105, "unit": null, "labels": ["planning", "plymux-adoption"], "aliases": ["work-balance"]} -->
+
+**Outcome:** A project can opt in to a label-selected scheduling policy that balances kinds of work (for example performance and feature delivery) within coarse priority bands, with strict precedence for an urgent band. Balance is measured against actual completions, so repeated `plan --next 1` follows the pattern instead of restarting it. Hard constraints still express required order; the policy expresses preferred order among eligible work. With no policy, behavior is unchanged.
+
+**Origin:** Plymux architect proposal (2026-10-22). Urgent correctness repairs should precede ordinary development, while performance improvements and feature delivery should be interleaved. Today that needs repeated manual reprioritization or `after` edges that only mean "usually later". Priority comparison alone can't express it: performance work at priority 98 always precedes features at 100. Rotation is therefore across categories within a band of priorities, not a tie-breaker among equal priorities.
+
+**Design decisions (record any change in the task):**
+- **Bands.** The policy declares ordered priority bands, for example urgent ≤ 50, normal 51–139, later ≥ 140. A band has strict precedence over later bands. Urgency is a band, not a special label, so a severe performance failure can be urgent and an ordinary correctness item need not be.
+- **Rank order.** Active unit, "reconsider now", band, release rank (when 44.01's `order = "release"` is on), category choice, priority, catalogue position. Band precedes release so urgent repairs in a later release still come first.
+- **Categories.** Categories have weights. Ordered first-match rules over labels (all-of, any-of, none-of) assign each unit to a category, with a required fallback category. First match is the documented precedence for overlaps; `check` warns about rules that can never match. A joint unit is classified by the union of its members' labels. Labels have no scheduling effect unless a rule names them, and never add dependencies or acceptance obligations.
+- **Balancing.** Smooth weighted selection over a bounded window of the last N completed units (N configurable, default a small multiple of the total weight):
+  - within a band and release slice, choose the category furthest below its weighted share of the window, among categories with eligible work;
+  - break ties by declaration order;
+  - within the category, use priority then catalogue position.
+  An empty or blocked category is skipped. Its catch-up is bounded by the window, so unlimited debt can't accumulate.
+- **History.** `done` appends [unit, category] once per completed unit, joint units included, to a compact retained window of at most N entries, with the policy digest. The category is fixed at completion, so later label edits don't reclassify history. An implementor's reasoned override is counted as what was actually completed. Reopening removes the unit's entry. After a policy change, entries whose category no longer exists are ignored, and window-size changes truncate. A missing or invalid window restarts balancing from empty, with a warning. No catalogue data is copied and no second task history is kept.
+- **Forecast.** The forecast appends virtual completions to a copy of the window, so `plan --next 25` agrees with repeated `plan --next 1`. Selection, plan inspection, previews and view regeneration never change the window.
+
+**Implementation scope:**
+1. Policy configuration in `[planning]`: bands, categories, weights, rules, window. Validation errors and `check` warnings.
+2. Classification, including joint units, plus a read-only `plan --policy FILE` preview of the forecast under a candidate policy.
+3. The retained completion window: written by `done`, edited by `reopen`, with storage encoding, validation and recovery semantics in FORMAT.md.
+4. Category choice in `planning.forecast` with virtual window advance. Eligibility, deferral alternatives and the active unit are unchanged.
+5. Explanations in human and JSON output, the Python API and generated views:
+   - band, category and matched rule;
+   - `decided_by` extended with `band` and `balance`;
+   - categories skipped and why (no eligible work, blocked, deferred);
+   - existing blockers and deferrals unchanged.
+6. Documentation of the policy, including guidance on reviewing `after` edges that only mean "usually later" (not rewritten automatically). Strict selection is unchanged.
+
+**Acceptance criteria:**
+- Unconfigured behavior is identical to today's.
+- With sustained eligible performance and feature queues, recommendations follow the weights over completions, including across repeated `plan --next 1` with real `done` between calls.
+- Urgent-band work precedes other bands without displacing the active unit.
+- Dependencies, sequence order, start and release barriers, and deferrals stay binding.
+- Empty categories, overlapping rules, unmatched work (fallback) and mixed-label joint units behave as documented.
+- `plan --next N` matches repeated single-step forecasts.
+- Completion, overrides, reopening, label edits and policy changes have the documented effects on the window.
+- Plan inspection, previews and view regeneration neither change state nor grow the window.
+
+**Verification and completion evidence:** Unit tests for classification, balancing and window maintenance; CLI, API and view agreement tests; recovery tests for a missing or corrupt window; `test_docs`. On a copy of Plymux's tracker with a sample policy: the first 25 recommendations, the category mix, and the retained window size.
+
+**Dependencies and boundaries:** After 44.01, which restructures the rank key and adds `decided_by`. Weights are a preference over completed units, not engineering time. No effort estimates, benefit scoring or optimization model. Plymux's priority and `after` cleanup stays with Plymux.
+
