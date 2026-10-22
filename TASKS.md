@@ -4243,7 +4243,7 @@ The planner knows the declared release order but uses it only through hard start
 
 <a id="todo-44-02"></a>
 
-- [ ] **44.02 — Optionally balance kinds of work within priority bands by label policy**
+- [x] **44.02 — Optionally balance kinds of work within priority bands by label policy**
 
 <!-- task: {"requires": [], "after": ["44.01"], "priority": 105, "unit": null, "labels": ["planning", "plymux-adoption"], "aliases": ["work-balance"]} -->
 
@@ -4261,6 +4261,7 @@ The planner knows the declared release order but uses it only through hard start
   - within the category, use priority then catalogue position.
   An empty or blocked category is skipped. Its catch-up is bounded by the window, so unlimited debt can't accumulate.
 - **History.** `done` appends [unit, category] once per completed unit, joint units included, to a compact retained window of at most N entries, with the policy digest. The category is fixed at completion, so later label edits don't reclassify history. An implementor's reasoned override is counted as what was actually completed. Reopening removes the unit's entry. After a policy change, entries whose category no longer exists are ignored, and window-size changes truncate. A missing or invalid window restarts balancing from empty, with a warning. No catalogue data is copied and no second task history is kept.
+  *Amended during 44.02 (2026-10-22):* a missing window is also the normal state when a project first adopts a policy, so it restarts balancing from empty and is reported as `status: "missing"` without a warning. Only an invalid window warns, in `plan` and `check` (`invalid-scheduling-window`).
 - **Forecast.** The forecast appends virtual completions to a copy of the window, so `plan --next 25` agrees with repeated `plan --next 1`. Selection, plan inspection, previews and view regeneration never change the window.
 
 **Implementation scope:**
@@ -4288,4 +4289,37 @@ The planner knows the declared release order but uses it only through hard start
 **Verification and completion evidence:** Unit tests for classification, balancing and window maintenance; CLI, API and view agreement tests; recovery tests for a missing or corrupt window; `test_docs`. On a copy of Plymux's tracker with a sample policy: the first 25 recommendations, the category mix, and the retained window size.
 
 **Dependencies and boundaries:** After 44.01, which restructures the rank key and adds `decided_by`. Weights are a preference over completed units, not engineering time. No effort estimates, benefit scoring or optimization model. Plymux's priority and `after` cleanup stays with Plymux.
+
+<a id="todo-44-03"></a>
+
+- [ ] **44.03 — Bound each first execution in fresh-launcher tests on loaded macOS**
+
+<!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "labels": ["bug", "macos", "testing"], "aliases": ["fresh-launcher-timeouts"]} -->
+
+**Outcome:** The fresh-launcher integration tests pass on a loaded macOS development machine, without weakening what they check.
+
+**Observed failure (2026-10-22, during 44.02; macOS 26.6.2 arm64, CPython 3.14.5, project .venv; load average 3.3–4.6 with other Codette sessions running):**
+- Routine scope: `test_provider_results_integration`, `test_provider_sdk_integration` and `test_provider_worker_integration` (`test_fresh_wrapper_interpreter_*`) failed. In each, `queuetie --version` from freshly copied sources failed with "virtual environment setup failed: … timed out after 30 seconds".
+- Unchanged HEAD (d807bf4), the SDK test alone: the same failure in 162 s.
+  - `ensurepip` in the new venv took about 2 minutes;
+  - `scripts/bootstrap.py`'s 30-second probe of the new interpreter then timed out;
+  - `amfid` logged an assessment of the venv's `python3.14` under `$TMPDIR` at the time.
+- 44.02 gave that probe `FIRST_EXECUTION_TIMEOUT` (300 s) when the venv was just created. Rerun with that change:
+  - the results test passed;
+  - the SDK and worker tests raised `TimeoutExpired` at the tests' own 300-second bound for the whole first `queuetie --version`, which covers venv creation, `ensurepip` and the probe.
+- Same period: `test_docs.DocumentationTests.test_documented_examples_run_through_fresh_source_wrapper` raised `TimeoutExpired` at its 120-second bound for an example run through a freshly copied launcher. It passed twice earlier the same day in about 13 s with the same documentation. 44.02 then gave that first example run `FIRST_EXECUTION_TIMEOUT` more, and it passed (92 s).
+- A venv created under `build/` or `$TMPDIR` by hand at the same time ran its interpreter in 0.02 s. The delay is intermittent and load-dependent, as in 43.05.
+
+**Suspected cause:** several first executions of new executables in one launcher run (the copied launcher, the venv interpreter under `ensurepip`, then the probe), each of which macOS may assess and queue under load. The tests bound the whole run by one `FIRST_EXECUTION_TIMEOUT`. Ruled out: requirements.txt has no dependencies, so no pip download is involved.
+
+**Implementation scope:**
+1. Confirm, with `log show` for `syspolicyd`, `amfid` and XProtect, which executions are assessed and for how long.
+2. Bound each first execution rather than the whole first run, for example by giving the launcher's first run an allowance per new executable, or by priming the venv interpreter separately. Keep the second-run bounds and all assertions.
+3. Update TESTING.md's macOS section.
+
+**Acceptance criteria:** The three provider fresh-launcher tests pass under comparable load, or the remaining dependency on the Developer Tools exemption is documented with evidence. No assertion is weakened.
+
+**Verification:** The three modules with timings and system log evidence, plus test_docs.
+
+**Dependencies and boundaries:** Follows 43.05 and the 44.02 bootstrap change. Testing and launcher timing only.
 

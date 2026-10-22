@@ -6,7 +6,10 @@ cache, captured clock, or Git identity is changed by producing a forecast.
 """
 from __future__ import annotations
 from copy import deepcopy
-from heapq import heapify, heappop, heappush
+from collections import Counter
+from fractions import Fraction
+from heapq import heappop, heappush
+from . import scheduling
 from .deferrals import expiry_order, remaining_for_unit
 from .errors import require
 
@@ -44,18 +47,86 @@ def release_ranks(tracker):
     return ranks
 
 
-RANK_PARTS = ('continuity', 'reconsider', 'release', 'priority', 'catalogue')
+RANK_PARTS = ('continuity', 'reconsider', 'band', 'release')
+SKIP_REASONS = ('ahead', 'outranked', 'deferred', 'blocked', 'none')
 
 
-def release_label(row):
-    """Human release-order annotation of one forecast row."""
-    label = 'release ' + row['release'] if row['release'] else 'no release'
-    return label + ('; ranked by ' + row['decided_by'] if row['decided_by'] else '')
+def policy_label(row):
+    """Human scheduling annotation of one forecast row: band, release, category and deciding step."""
+    parts = []
+    if row.get('band'):
+        parts.append('band ' + row['band'])
+    if 'release' in row:
+        parts.append('release ' + row['release'] if row['release'] else 'no release')
+    if 'category' in row:
+        parts.append(row['category'] + (f' by rule {row["rule"]}' if row['rule'] else ' by fallback'))
+    if row.get('decided_by'):
+        parts.append('ranked by ' + row['decided_by'])
+    return '; '.join(parts)
 
 
-def forecast(tracker, count=None):
+def skipped_label(row):
+    return ', '.join(f'{s["category"]} ({s["reason"]})' for s in row.get('skipped', ()))
+
+
+class _Frontier:
+    """Eligible units grouped by static slice, then category, each a heap of (priority, position, unit).
+
+    A slice is the static rank prefix: continuity, reconsider now, then the
+    optional band and release. The best slice always wins; within it, the
+    category furthest below its weighted share of the window is chosen, then
+    the best unit by priority and catalogue position. Without categories every
+    unit shares one category, which is exactly the original single heap order.
+    """
+    def __init__(self, weights, window, limit):
+        self.groups, self.slices = {}, []
+        self.weights, self.order = weights, {name: index for index, name in enumerate(weights)}
+        self.window, self.limit = list(window), limit
+        self.counts = Counter(c for c in self.window if c in weights)
+        self.eligible = Counter()
+
+    def add(self, prefix, category, item):
+        if prefix not in self.groups:
+            self.groups[prefix] = {}
+            heappush(self.slices, prefix)
+        heappush(self.groups[prefix].setdefault(category, []), item)
+        self.eligible[category] += 1
+
+    def best(self):
+        while self.slices and not any(self.groups[self.slices[0]].values()):
+            del self.groups[heappop(self.slices)]
+        if not self.slices:
+            return None
+        prefix = self.slices[0]
+        present = [c for c, heap in self.groups[prefix].items() if heap]
+        if self.weights:
+            category = min(present, key=lambda c: (Fraction(self.counts[c], self.weights[c]), self.order[c]))
+        else:
+            category = present[0]
+        return prefix, category, self.groups[prefix][category][0]
+
+    def take(self, prefix, category):
+        heappop(self.groups[prefix][category])
+        self.eligible[category] -= 1
+
+    def complete(self, category):
+        """Virtual completion: append to a copy of the window, bounded by its limit."""
+        if not self.weights:
+            return
+        self.window.append(category)
+        if category in self.weights:
+            self.counts[category] += 1
+        while len(self.window) > self.limit:
+            dropped = self.window.pop(0)
+            if dropped in self.weights:
+                self.counts[dropped] -= 1
+
+
+def forecast(tracker, count=None, *, policy=None):
+    """Advisory forecast; `policy` previews another `[planning]` table without changing anything."""
     count = tracker.config.defaults['forecast_length'] if count is None else count
     require(type(count) is int and count > 0, 'next count must be positive')
+    settings = tracker.config.planning if policy is None else scheduling.validate_settings(policy)
     pending = tracker.pending_units()
     pending_tasks = sum(map(len, pending.values()))
     total_pending = sum(not task.done and tracker.planned(task.id) for task in tracker.tasks.values())
@@ -78,22 +149,45 @@ def forecast(tracker, count=None):
                 for key, members in pending.items()}
     position = {key: min(tracker.tasks[i].position for i in members) for key, members in pending.items()}
     # Opt-in release order (44.01) ranks the earliest needing release before
-    # priority; unreleased work follows every release. Eligibility is unchanged.
-    by_release = tracker.config.planning['order'] == 'release'
+    # priority; unreleased work follows every release. Bands and categories
+    # (44.02) are opt-in too. Eligibility is unchanged by any of them.
+    by_release = settings['order'] == 'release'
+    bands = 'bands' in settings
+    categories = 'categories' in settings
+    explained = by_release or bands or categories
     if by_release:
         ranks = release_ranks(tracker)
         unreleased = (len(tracker.releases), None)
         release = {key: min((ranks.get(i, unreleased) for i in members), key=lambda r: r[0])
                    for key, members in pending.items()}
-    parts = RANK_PARTS if by_release else tuple(p for p in RANK_PARTS if p != 'release')
-    rank = {key: (key != active_key, not any(r['state'] == 'reconsider now' for r in waits[key]),
-                  *((release[key][0],) if by_release else ()), priority[key], position[key], key) for key in pending}
+    if bands:
+        band = {key: scheduling.band(settings, priority[key]) for key in pending}
+    if categories:
+        category = {key: scheduling.classify(settings, scheduling.unit_labels(tracker, members))
+                    for key, members in pending.items()}
+        window, window_status = scheduling.window_report(tracker.state, settings)
+        frontier = _Frontier({c['name']: c['weight'] for c in settings['categories']}, window, window_status['limit'])
+    else:
+        frontier = _Frontier({}, (), 0)
+    parts = tuple(p for p in RANK_PARTS if (p != 'band' or bands) and (p != 'release' or by_release))
+    prefix = {key: (key != active_key, not any(r['state'] == 'reconsider now' for r in waits[key]),
+                    *((band[key][0],) if bands else ()), *((release[key][0],) if by_release else ()))
+              for key in pending}
+    group = {key: category[key][0] if categories else None for key in pending}
+
+    def admit(key):
+        frontier.add(prefix[key], group[key], (priority[key], position[key], key))
+
     ready = {key for key in pending if not missing[key]}
     original_ready = ready - deferred
     ready_rows = [{'unit': key, 'tasks': members, 'deferrals': waits[key]}
                   for key, members in pending.items() if key in ready]
-    heap = [rank[key] for key in ready if key not in deferred or key == active_key]
-    heapify(heap)
+    for key in sorted(ready):
+        if key not in deferred or key == active_key:
+            admit(key)
+    # Per-category totals for explaining skipped categories.
+    remaining_units = Counter(group[key] for key in pending)
+    deferred_ready = Counter(group[key] for key in ready if key in deferred and key != active_key)
 
     def entry(key, members, *, fallback=False):
         row = {'unit': key, 'tasks': members, 'titles': [tracker.tasks[i].title for i in members],
@@ -101,9 +195,27 @@ def forecast(tracker, count=None):
                'blockers': blockers[key], 'deferrals': waits[key], 'priority': priority[key]}
         if fallback:
             row['remaining_commits'] = remaining_for_unit(waits[key])
+        if bands:
+            row['band'] = band[key][1]
         if by_release:
-            row.update(release=release[key][1], decided_by=None)
+            row['release'] = release[key][1]
+        if categories:
+            row.update(category=category[key][0], rule=category[key][1], skipped=[])
+        if explained:
+            row['decided_by'] = None
         return row
+
+    def skipped(chosen_prefix, chosen):
+        rows = []
+        for name in frontier.weights:
+            if name == chosen:
+                continue
+            reason = ('ahead' if frontier.groups[chosen_prefix].get(name) else
+                      'outranked' if frontier.eligible[name] else
+                      'deferred' if deferred_ready[name] else
+                      'blocked' if remaining_units[name] else 'none')
+            rows.append({'category': name, 'reason': reason})
+        return rows
 
     entries = []
     remaining = ''
@@ -111,17 +223,33 @@ def forecast(tracker, count=None):
         if not pending:
             remaining = 'complete'
             break
-        if not heap:
+        best = frontier.best()
+        if best is None:
             remaining = 'all ready work deferred' if ready else 'unmet prerequisites'
             break
-        chosen = heappop(heap)
-        key = chosen[-1]
+        chosen_prefix, chosen, (_, _, key) = best
+        reasons = skipped(chosen_prefix, chosen) if categories else None
+        # Balance chose among categories only when another one was eligible in this slice.
+        balanced = categories and any(r['reason'] == 'ahead' for r in reasons)
+        frontier.take(chosen_prefix, chosen)
         members = pending.pop(key)
         ready.remove(key)
+        remaining_units[group[key]] -= 1
         entries.append(entry(key, members))
-        if by_release and heap:
-            # The first rank component separating it from the best eligible alternative.
-            entries[-1]['decided_by'] = next((name for name, a, b in zip(parts, chosen, heap[0]) if a != b), 'catalogue')
+        if explained:
+            alternative = frontier.best()
+            if balanced:
+                entries[-1]['decided_by'] = 'balance'
+            elif alternative is not None:
+                # The first step separating it from the best other eligible unit.
+                other_prefix, _, (other_priority, _, _) = alternative
+                entries[-1]['decided_by'] = (
+                    next(name for name, a, b in zip(parts, chosen_prefix, other_prefix) if a != b)
+                    if other_prefix != chosen_prefix else
+                    'priority' if other_priority != priority[key] else 'catalogue')
+            if categories:
+                entries[-1]['skipped'] = reasons
+        frontier.complete(group[key])
         # Each distinct prerequisite appears once in the original blocker list,
         # even when multiple joint members name it or it has several edge kinds.
         for ident in members:
@@ -130,7 +258,9 @@ def forecast(tracker, count=None):
                 if not missing[owner]:
                     ready.add(owner)
                     if owner not in deferred or owner == active_key:
-                        heappush(heap, rank[owner])
+                        admit(owner)
+                    else:
+                        deferred_ready[group[owner]] += 1
     if not remaining:
         remaining = 'more work' if pending else 'complete'
     if remaining == 'complete' and off_plan:
@@ -162,4 +292,18 @@ def forecast(tracker, count=None):
             'optional_policy': deepcopy(tracker.optional_policy), 'queue_status': queue_status,
             'forecast': entries, 'deferred': deferred_rows, 'ready': ready_rows,
             'after_forecast': remaining, 'advisory': True, 'optional_included': tracker.include_optional,
-            **({'order': 'release'} if by_release else {}), **off_plan}
+            **({'order': 'release'} if by_release else {}),
+            **({'scheduling': _report(tracker, settings, policy, window_status if categories else None)}
+               if bands or categories else {}), **off_plan}
+
+
+def _report(tracker, settings, preview, window):
+    report = {'preview': preview is not None,
+              'bands': [dict(row) for row in settings.get('bands', ())],
+              'categories': [dict(row) for row in settings.get('categories', ())],
+              'fallback': settings.get('fallback'), 'warnings': scheduling.rule_warnings(settings)}
+    if window is not None:
+        report['window'] = window
+        if window['status'] == 'invalid':
+            report['warnings'].append(scheduling.INVALID_WINDOW)
+    return report

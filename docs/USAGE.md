@@ -311,7 +311,9 @@ spelling for a command.
 
 The forecast ranks eligible work by priority, then catalogue position. A project
 with declared releases can set `[planning] order = "release"` to rank by release
-first; see [release order](RELEASE-ORDER.md).
+first; see [release order](RELEASE-ORDER.md). A [scheduling policy](SCHEDULING-POLICY.md)
+can add priority bands and interleave label-selected categories by weight;
+`plan --policy FILE` previews one without changing anything.
 
 ### Journal checks and catalogue comparison
 

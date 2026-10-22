@@ -84,6 +84,8 @@ def check_project(tracker, *, generated=False, count=None, strict_evidence=False
                 for ident in missing]
     from .sequence_size import warnings as sequence_size_warnings
     warnings.extend(sequence_size_warnings(tracker))
+    from .scheduling import scheduling_warnings
+    warnings.extend(scheduling_warnings(tracker))
     from .acceptance import shared, state as acceptance_state
     context = shared(tracker)
     warnings.extend(dict(code='unknown-scoped-acceptance', task=gate,

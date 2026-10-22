@@ -26,6 +26,7 @@
     "test_roadmap_contract": "routine",
     "test_roadmap": "routine",
     "test_release_order": "routine",
+    "test_scheduling_policy": "routine",
     "test_roadmap_scale": "integration",
     "test_roadmap_split": "integration",
     "test_roadmap_workflow": "integration",

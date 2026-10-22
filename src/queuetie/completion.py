@@ -36,6 +36,8 @@ def _finished(tracker, state, event, ident, catalogue):
     final = deepcopy(state)
     final['pending_completion'] = None
     final['completions'].setdefault(ident, []).append(dict(event))
+    from .scheduling import record_completion as record_scheduling
+    record_scheduling(tracker, final, ident)
     from .claim_state import end_for_tasks
     final = end_for_tasks(final, [ident], cause='done', identity=dict(operation_id=event['cycle'],
                             recorded_at=event['recorded_at'], head=event['head']))

@@ -62,6 +62,9 @@ def _finish(tracker, state, event, catalogue):
         del final['removed'][event['task']]
     elif final['current'] and final['current']['task'] in event['tasks']:
         final['current'] = None
+    if event['operation'] == 'reopen':
+        from .scheduling import record_reopen
+        record_reopen(final, event['tasks'])
     updated = _updated(tracker, state=final, catalogue=catalogue)
     if event['operation'] == 'restore':
         # Historical completion is retained only when today's graph supports it.

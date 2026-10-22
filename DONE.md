@@ -6468,3 +6468,82 @@ Checks (macOS 26.6.2 arm64, CPython 3.14.5):
 Not run: integration and release scopes. 44.02 (category rotation) is separate.
 <!-- /task-completion: 44.01 cycle=774dadf44fb94081b895c4bbb1c27ce9 134eb8e78ee94ac2b7327f6bccbc60b65aadd98bd896cffbf84d14fa4c7fe586 -->
 
+<a id="todo-44-02"></a>
+## 44.02 — Optionally balance kinds of work within priority bands by label policy
+
+### Completion recorded 2026-10-22T21:06:24+00:00
+
+Canonical task: [44.02](TASKS.md#todo-44-02). Recorded at HEAD `d807bf46fb9e368f663a1c76296af5e88445973e`.
+
+<!-- task-completion: 44.02 cycle=52c06e009ae04878ba064314f0689e03 701c981053f7a472b4646635c5ea2939db51f13cddebb1e0dd014104dff3462f -->
+Optional label-selected scheduling policy: priority bands with strict precedence, and weighted categories balanced against a bounded window of actual completions.
+
+Changes:
+- New src/queuetie/scheduling.py:
+  - `[planning]` validation and TOML output: `bands` (name, max_priority; the last band is unbounded), `categories` (name, weight 1–1000), ordered `rules` (category; all/any/none label lists), a required `fallback` with categories, and `window` (1–1000; default 4 × total weight);
+  - first-match classification; a joint unit is classified by the union of its members' labels;
+  - rule warnings for contradictory rules and rules always matched first by an earlier one;
+  - the retained completion window and the `plan --policy` preview reader.
+- Config.planning is validated by scheduling; `order` from 44.01 is unchanged.
+- State: an optional top-level `scheduling` field `{policy: sha256, window: [[member IDs], category]...}`, allowed from schema 4.
+  - Written only when a policy has categories, so unconfigured state is byte-identical.
+  - Its content never blocks a load: an invalid window is reported, treated as empty, and replaced by the next completion.
+- `done` (completion._finished, shared by fresh and recovered completions) appends a unit once, when its last member completes, with its category at that moment. Writes keep the last N entries.
+- `reopen` (lifecycle._finish) removes entries containing reopened tasks.
+- planning.forecast now holds eligible units in a `_Frontier`:
+  - Units are grouped by static slice: continuity, reconsider now, band, then release (44.01).
+  - Within the best slice, it picks the category with the lowest count ÷ weight in the window, with ties in declaration order, then the best unit by priority and catalogue position.
+  - Each forecast step appends a virtual completion to a copy of the window.
+  - Without categories, the single implicit category reproduces the previous heap order exactly.
+  - Eligibility, deferral fallbacks and the active unit are unchanged.
+- Explanations:
+  - Each entry gets `band`, `category`, `rule` (null for the fallback) and `skipped` (each other category: ahead, outranked, deferred, blocked or none).
+  - `decided_by` adds `band` and `balance`; it is `balance` whenever another category was eligible in the same slice.
+  - The top-level `scheduling` report covers preview, bands, categories, fallback, warnings and window (status, limit, retained, counts, policy_changed).
+  - Human `plan` prints the policy, window, a per-row annotation and a "Skipped:" line; the TODO view gets the same annotation.
+- `plan --policy FILE` (a TOML file with only `[planning]`) and `Snapshot.plan(count, policy=...)` preview read-only.
+- `check` warns with `unreachable-planning-rule` and `invalid-scheduling-window`.
+- Docs: new docs/SCHEDULING-POLICY.md, which includes guidance on reviewing soft `after` edges. FORMAT.md has a new "Scheduling window (44.02)" section and a ranking note, and CONFIG, USAGE, RELEASE-ORDER, HARDENING, the docs index and the CHANGELOG are updated.
+- Decision recorded here, refining the task text: a missing window starts from empty and is reported as `status: "missing"`, without a warning, because it is also the normal state on first adoption. Only an invalid window warns.
+- Found and fixed in place: scripts/bootstrap.py probed a newly created venv interpreter with a 30-second timeout, which macOS's first-execution scan exceeds under load. On unchanged HEAD d807bf4 the fresh-launcher SDK test failed exactly that way. A just-created venv now gets FIRST_EXECUTION_TIMEOUT (300 s), matching 43.05, and an existing one keeps 30 s. Documented in TESTING.md and the CHANGELOG.
+- New backlog item 44.03 (priority 60): fresh-launcher tests can still exceed their single whole-run bound under load, with evidence recorded in the item.
+
+Tests (test_scheduling_policy, 12 OK; test_release_order, 7 OK):
+- unconfigured output is unchanged, and `done` writes no window;
+- weights 1:2 interleave priority-98 performance with priority-100 features, and real `done` after each `plan --next 1` reproduces the 14-unit forecast prefix;
+- urgent band first, without displacing the active unit;
+- `requires`, sequence order, a container start barrier and a deferral stay binding;
+- empty category (reason "none", no debt), overlapping labels (first match), the fallback, and a mixed-label joint unit;
+- the window through an override, an unfinished then finished joint unit, a label edit, reopen, a renamed category, a smaller window, and truncation on the next write;
+- an interrupted completion recovered by sync appends once, and an exact retry adds nothing;
+- missing and invalid windows: plan and check warnings, then replacement by the next completion;
+- plan, preview, `check --generated` and sync change no files or window;
+- CLI JSON = API = native forecast; human output, TODO view, preview, API preview and preview-file validation;
+- configuration validation (8 errors), the TOML round trip, rule warnings, and the check warning code;
+- band precedes release (44.01 fixture).
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5, project .venv):
+- Plymux copy (build/44.01/plymux), with a sample policy of bands urgent ≤ 60 / normal ≤ 139 / later and correctness ×2, performance ×1, capability ×2 and other ×1 from Plymux's labels:
+  - Without a policy, the first 25 recommendations are 14 performance, 10 correctness and 1 capability.
+  - With the policy (`plan --policy`, read-only, state byte-identical), they are 10 correctness, 10 capability and 5 performance, interleaved: 24 decided by balance and 1 by continuity.
+  - With release order also on, v0-2 contains only correctness work, so 24 of 25 are correctness and release decides before balance, as designed.
+  - Six real `done`s on the copy followed the forecast. The retained window is 6 entries (247 bytes compact) out of a limit of 24.
+  - `plan --next 25 --policy` takes 2.4 s; `plan --next 1000` (729 units) completes.
+- Routine scope, before the bootstrap fix: 2,735 tests with 3 failures, all `test_fresh_wrapper_interpreter_*` in the provider results, SDK and worker integration modules, from the launcher's 30-second probe as above.
+  - Rerun after the fix: results passed; SDK and worker raised TimeoutExpired at the tests' 300-second whole-run bound under the same load. That is 44.03.
+  - Separately, a hand-made fresh launcher succeeded after 118 s of wall time with 0.18 s of CPU (scan waiting), and its second run took 0.15 s.
+- test_docs:
+  - It passed (2 tests, 13.8 s) after the 44.02 docs were written.
+  - After the bootstrap fix, its fresh-source-wrapper example test timed out at 120 s under the same scan delay (44.03); its link and structure test passes.
+  - The retry also timed out at 120 s.
+  - The same examples run through this checkout's bootstrapped launcher (test_docs.run_examples): newcomer and maintainer both exit 0, and the newcomer project completes 01.01.
+- test_test_scopes: OK. ./queuetie check --generated --strict-evidence: no warnings.
+
+Follow-up turn:
+- Recorded the missing-window decision in 44.02's definition through `./queuetie edit`, as an "Amended during 44.02" note under History.
+- test_docs: the first documented example bootstraps a fresh launcher, and it now gets `FIRST_EXECUTION_TIMEOUT` on top of its 120 s, as 43.05 did for the provider tests (documented in TESTING.md). test_docs: 2 tests OK in 92.4 s, examples included. 44.03 was updated to drop test_docs.
+- Rerun: test_scheduling_policy, test_release_order and test_test_scopes, 40 tests OK. check --generated --strict-evidence: no warnings.
+
+Not run: integration and release scopes. The fresh-launcher failures above are environmental and load-dependent, and are tracked in 44.03.
+<!-- /task-completion: 44.02 cycle=52c06e009ae04878ba064314f0689e03 701c981053f7a472b4646635c5ea2939db51f13cddebb1e0dd014104dff3462f -->
+

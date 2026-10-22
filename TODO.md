@@ -11,7 +11,7 @@ Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed 
 
 **Remaining required tasks:** 1.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 216 planned; 0 unplanned; 3 rejected.
+**Planning dispositions (live):** 217 planned; 0 unplanned; 3 rejected.
 **Planned pending tasks:** 1.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -19,7 +19,7 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [44.02](TASKS.md#todo-44-02) — Optionally balance kinds of work within priority bands by label policy (ready now).
+1. [44.03](TASKS.md#todo-44-03) — Bound each first execution in fresh-launcher tests on loaded macOS (ready now).
 
 ## Deferrals
 
@@ -249,7 +249,7 @@ The grouped catalogue below is not a promised execution order. Use `queuetie sta
 
 ### Group 44
 
-- [44.02](TASKS.md#todo-44-02) — Optionally balance kinds of work within priority bands by label policy
+- [44.03](TASKS.md#todo-44-03) — Bound each first execution in fresh-launcher tests on loaded macOS
 
 
 ## Unplanned review

@@ -222,7 +222,7 @@ class Snapshot:
     def rejected(self, **filters): return self._query('rejected', **filters)
     def ready_units(self): return self._query('ready_units')
     def next_task(self, **options): return self._query('next_task', **options)
-    def plan(self, count=None): return self._query('plan', count)
+    def plan(self, count=None, policy=None): return self._query('plan', count, policy=policy)
     def sequence_status(self, ident=None): return self._query('sequence_status', ident)
     def milestone_status(self, ident=None, **filters): return self._query('milestone_status', ident, **filters)
     def release_status(self, ident=None, **filters): return self._query('release_status', ident, **filters)

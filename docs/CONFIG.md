@@ -22,10 +22,12 @@ show both bases, lowering a threshold and explicit authoring/correction outcomes
 
 ## Advisory planning order
 
-The optional `[planning]` table has one field, `order`, with exact values
-`"priority"` (default) or `"release"`. Release order ranks eligible work by its
-earliest declared release before numeric priority; eligibility and strict
-selection are unchanged. See [release order](RELEASE-ORDER.md).
+The optional `[planning]` table sets `order`, with exact values `"priority"`
+(default) or `"release"`. Release order ranks eligible work by its earliest
+declared release before numeric priority; see [release order](RELEASE-ORDER.md).
+The same table can declare a [scheduling policy](SCHEDULING-POLICY.md): priority
+`bands`, weighted `categories`, label `rules`, a `fallback` category and a
+completion `window`. Eligibility and strict selection are unchanged.
 
 ## Prospective milestone ownership
 

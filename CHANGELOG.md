@@ -1,5 +1,24 @@
 # Changelog
 
+## Task 44.02 — Optional scheduling policy: bands and balanced categories
+
+* `[planning]` can declare priority `bands` with strict precedence and weighted
+  `categories` assigned by ordered first-match label `rules` (all/any/none) with
+  a `fallback`. Within one band and release, the forecast picks the category
+  furthest below its weighted share of the last N completed units, then
+  priority and catalogue position. See [scheduling policy](docs/SCHEDULING-POLICY.md).
+* `done` records each completed unit's category in a bounded `scheduling`
+  window in task state, and `reopen` removes it. A missing or invalid window
+  restarts balancing from empty, with a warning for an invalid one.
+* Forecast entries report `band`, `category`, `rule`, `skipped` categories with
+  reasons, and `decided_by` (now also `band` and `balance`). `plan --policy FILE`
+  previews a policy without changing anything. `check` warns about unreachable
+  rules.
+* Without a policy, output and state are unchanged.
+* The launcher's bootstrap now allows a newly created virtual environment's
+  interpreter the same 300 seconds for its first run as the tests do (macOS scans
+  new executables). It previously timed out after 30 seconds under load.
+
 ## Task 44.01 — Optional release order for advisory planning
 
 * `[planning] order = "release"` in `queuetie.toml` ranks eligible work by the

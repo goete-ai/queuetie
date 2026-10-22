@@ -532,9 +532,17 @@ execution of a new executable in these tests:
 - the selected-shell test in `test_release_tools`;
 - the fresh-launcher tests in `test_provider_results_integration`,
   `test_provider_sdk_integration`, `test_provider_worker_integration` and
-  `test_provider_worker_limits_integration`.
+  `test_provider_worker_limits_integration`;
+- the first documented example in `test_docs`, which bootstraps a fresh
+  launcher (added in 44.02).
 Later executions of the same files keep their short bounds, and the tests'
 assertions are unchanged.
+
+The `queuetie` launcher's bootstrap (`scripts/bootstrap.py`) gives the same
+allowance to its first probe of a virtual environment it has just created
+(found during 44.02: those fresh-launcher tests still failed when the launcher's
+own 30-second probe timed out). Probing an existing environment keeps the
+30-second bound.
 
 To avoid the delay on a development Mac, grant the terminal application that
 runs the tests Developer Tools access (System Settings > Privacy & Security >

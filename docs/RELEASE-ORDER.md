@@ -41,7 +41,9 @@ exactly as without the option. Among eligible units, the forecast orders by:
 4. numeric priority (`priority`);
 5. catalogue position (`catalogue`).
 
-Priority therefore orders work only within a release. The order is fixed for a
+Priority therefore orders work only within a release. A
+[scheduling policy](SCHEDULING-POLICY.md#ranking) adds bands before release and
+category balance after it. The order is fixed for a
 snapshot, so `plan --next 25` agrees with completing one unit at a time and
 asking `plan --next 1` each time.
 

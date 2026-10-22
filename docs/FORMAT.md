@@ -147,7 +147,9 @@ completions may be recorded separately.
 ## Priorities, selection, and status
 
 The forecast preserves valid active work. Otherwise expired deferrals are
-reconsidered first, then lower numeric priorities, then catalogue order. Future
+reconsidered first, then lower numeric priorities, then catalogue order. An
+optional [release order](RELEASE-ORDER.md) and [scheduling policy](SCHEDULING-POLICY.md)
+add release, band and category balance before priority. Future
 forecast rows may assume earlier forecast items complete; they never assume those
 completions produce Git commits. `plan --id` can show a deferred fallback when the
 ordinary forecast is exhausted, with a warning rather than a false completion.
@@ -623,3 +625,31 @@ Recording the first review baseline upgrades state to schema 12 with
 recorded_at, head, reason, request_id}`. Nothing is deleted. Request IDs share
 the project-wide namespace with notes, planning decisions, sequence transfers
 and claims. See [baseline commands](SCOPE-HISTORY.md#baseline-commands).
+
+## Scheduling window (44.02)
+
+A project whose `[planning]` table declares categories keeps an optional
+top-level `scheduling` field, allowed in state schema 4 and later and absent
+otherwise:
+
+```json
+"scheduling": {
+  "policy": "<sha256 of the normalized [planning] table at the last write>",
+  "window": [
+    [["02.05"], "feature"],
+    [["04.01", "04.02"], "performance"]
+  ]
+}
+```
+
+`window` lists completed units, oldest first and at most 1000. Each entry holds
+the unit's member IDs at completion and the category it had then. `done` appends
+an entry when a unit's last member completes. A recovered interrupted completion
+appends the same entry exactly once, because the configuration is checked
+unchanged. `reopen` removes entries containing a reopened task. Writes keep only
+the policy's window size.
+
+The field is advisory. Its content is not part of state validation: an invalid
+value is reported (`invalid-scheduling-window`), treated as empty, and replaced
+by the next completion. Neither case blocks a load or write. See
+[scheduling policy](SCHEDULING-POLICY.md#the-completion-window).

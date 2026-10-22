@@ -54,11 +54,8 @@ class Config:
         object.__setattr__(self, 'delivery', delivery)
         from .sequence_size import validate_settings as validate_sequence_size
         object.__setattr__(self, 'sequence_size', validate_sequence_size(self.sequence_size))
-        require(isinstance(self.planning, dict) and set(self.planning) <= set(PLANNING), 'unknown planning policy fields')
-        planning = {**PLANNING, **self.planning}
-        require(isinstance(planning['order'], str) and planning['order'] in {'priority', 'release'},
-                'planning order must be priority or release')
-        object.__setattr__(self, 'planning', planning)
+        from .scheduling import validate_settings as validate_planning
+        object.__setattr__(self, 'planning', validate_planning(self.planning))
         self.validate_paths()
 
     @classmethod
@@ -147,6 +144,7 @@ class Config:
             require(not path.exists() or path.is_file(), f'expected a file, not a directory: {path}')
 
     def text(self):
+        from .scheduling import settings_toml as planning_toml
         from .views import settings_toml
         from .sequence_size import settings_toml as sequence_size_toml
         return ('# queuetie project configuration\nschema = 1\n\n[files]\n' +
@@ -158,9 +156,7 @@ class Config:
                 provider_settings_toml(self.providers) +
                 ('\n[delivery]\nownership = ' + json.dumps(self.delivery['ownership']) + '\n'
                  if self.delivery['ownership'] != 'off' else '') +
-                sequence_size_toml(self.sequence_size) +
-                ('\n[planning]\norder = ' + json.dumps(self.planning['order']) + '\n'
-                 if self.planning != PLANNING else ''))
+                sequence_size_toml(self.sequence_size) + planning_toml(self.planning))
 
     def link(self, target: str, source: str) -> str:
         relative = os.path.relpath(self.path(target), self.path(source).parent)

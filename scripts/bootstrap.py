@@ -10,6 +10,13 @@ import subprocess
 import sys
 import venv
 
+# macOS assesses a newly written executable on its first run, and under load
+# that scan can stall for minutes (see FIRST_EXECUTION_TIMEOUT in
+# scripts/release_support.py). A freshly created interpreter gets that
+# allowance; probing an existing one keeps the short bound.
+PROBE_TIMEOUT = 30
+FIRST_EXECUTION_TIMEOUT = 300
+
 
 def main():
     if sys.version_info < (3, 11):
@@ -35,14 +42,16 @@ def main():
                 saved = json.loads(marker.read_text(encoding='utf-8'))
             except (ValueError, UnicodeError):
                 pass
-        if not python.exists():
+        created = not python.exists()
+        if created:
             if environment.exists() and any(environment.iterdir()) and not (environment / 'pyvenv.cfg').exists():
                 raise RuntimeError(f'refusing to overwrite a non-venv directory: {environment}')
             print(f'queuetie: creating virtual environment at {environment}', file=sys.stderr)
             venv.EnvBuilder(with_pip=True).create(environment)
         check = subprocess.run([str(python), '-I', '-c',
                                 'import sys; raise SystemExit(0 if sys.version_info >= (3,11) and sys.prefix != sys.base_prefix else 1)'],
-                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=30)
+                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                               timeout=FIRST_EXECUTION_TIMEOUT if created else PROBE_TIMEOUT)
         if check.returncode:
             raise RuntimeError(f'{environment} is not a usable Python 3.11+ venv; choose another QUEUETIE_VENV')
         if saved != signature:

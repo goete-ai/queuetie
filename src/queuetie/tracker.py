@@ -172,7 +172,10 @@ class Tracker:
             fields |= {'scope_history'}
         if schema >= 12:
             fields |= {'baselines'}
-        require(set(value) == fields, 'invalid task state fields (expected schema 2 through 12)')
+        # The optional advisory scheduling window (44.02) is written only by a
+        # project with a scheduling policy; its content never blocks a load.
+        optional = {'scheduling'} if schema >= 4 else set()
+        require(set(value) - optional == fields, 'invalid task state fields (expected schema 2 through 12)')
         removed = value.get('removed', {})
         require(isinstance(removed, dict), 'removed must be an object')
         self._archived_tasks = {}
@@ -403,11 +406,12 @@ class Tracker:
         from .selection import next_task
         return next_task(self, claimant=claimant)
 
-    def plan(self, count=None):
+    def plan(self, count=None, policy=None):
+        """Advisory forecast; `policy` previews another `[planning]` table read-only."""
         from .milestones import require_ownership
         require_ownership(self)
         from .planning import forecast
-        return forecast(self, count)
+        return forecast(self, count, policy=policy)
 
     def _task_detail(self, ident):
         require(ident in self.tasks, f'unknown task {ident}', code='unknown_identity')

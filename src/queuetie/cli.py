@@ -13,7 +13,7 @@ from .removal import remove_tasks
 from .sequence_ops import change_sequence
 from .tracker import Tracker
 from .deferrals import wait_label, record_label
-from .planning import release_label
+from .planning import policy_label, skipped_label
 from .contract import JSONArgumentParser, error_exit_code, report_error, success, wants_json, write_json
 from .model_presentation import (model_text, model_indicator, display_definition, display_diff,
                                  unit_model_text, unit_model_indicator, diagnostic_text)
@@ -405,6 +405,8 @@ def build_parser(*, json_mode=False):
             view = sub.add_mutually_exclusive_group()
             view.add_argument('--id', action='store_true', help='print one recommended planned ID (or no_task if none remain); JSON retains the one-unit plan')
             view.add_argument('--ready', action='store_true', help='list current prerequisite-ready units, including labeled deferrals')
+            sub.add_argument('--policy', action=_Once, metavar='FILE',
+                             help='preview the forecast under the [planning] table of this TOML file; changes nothing')
         if name == 'init':
             for field in ('tasks', 'todo', 'done', 'state', 'policy'):
                 sub.add_argument('--' + field + '-file', dest=field + '_file',
@@ -795,10 +797,27 @@ def _human_impact(result):
     print('Pending dependants (unchanged):', ', '.join(result['pending_dependants']) or 'none')
 
 
+def _human_scheduling(report):
+    title = 'Scheduling policy preview' if report['preview'] else 'Scheduling policy'
+    bands = ', '.join(row['name'] for row in report['bands'])
+    print(title + ':' + (f' bands {bands};' if bands else '') +
+          (' categories ' + ', '.join(f'{c["name"]} ×{c["weight"]}' for c in report['categories']) +
+           f'; fallback {report["fallback"]}' if report['categories'] else ''))
+    window = report.get('window')
+    if window is not None:
+        counts = ', '.join(f'{name} {n}' for name, n in window['counts'].items())
+        print(f'Completion window: {window["status"]}; {min(window["retained"], window["limit"])} of {window["limit"]} recent units ({counts})'
+              + ('; recorded under a different policy' if window['policy_changed'] else ''))
+    for warning in report['warnings']:
+        print('Warning: ' + warning)
+
+
 def _human_plan(result):
     print('Current:', result['current']['task'] if result['current'] else 'none')
     print(f'Remaining: {result["pending_tasks"]}; Git HEAD: {(result["head"] or "unavailable")[:12]}')
     _human_off_plan(result)
+    if 'scheduling' in result:
+        _human_scheduling(result['scheduling'])
     print('\nRecommended next work (advisory; later rows assume earlier completions):')
     for index, row in enumerate(result['forecast'], 1):
         label = ' + '.join(f'{ident} — {diagnostic_text(title)}' for ident, title in zip(row['tasks'], row['titles']))
@@ -811,9 +830,11 @@ def _human_plan(result):
                 for x in row['blockers'])
         if any(x['state'] == 'reconsider now' for x in row['deferrals']):
             availability += '; deferral expired — reconsider now'
-        if 'release' in row:
-            availability += '; ' + release_label(row)
+        if policy_label(row):
+            availability += '; ' + policy_label(row)
         print(f'{index}. {label} [{availability}]' + unit_model_indicator(row['unit_model']))
+        if skipped_label(row):
+            print('   Skipped: ' + skipped_label(row))
         _human_claim(row, indent='   ')
     if not result['forecast'] or result['after_forecast'] in {'all ready work deferred', 'unmet prerequisites'}:
         print('Forecast status:', result['after_forecast'])
@@ -1064,6 +1085,8 @@ def _run(argv=None, *, parser=None):
     if command == 'plan':
         if args.next is not None and (args.id or args.ready):
             parser.error('plan --next cannot be combined with --id or --ready')
+        if args.policy is not None and args.ready:
+            parser.error('plan --policy cannot be combined with --ready')
         args.next = 1 if args.id else args.next
     if getattr(args, 'resolve_model', False):
         if getattr(args, 'id', False):
@@ -1262,7 +1285,12 @@ def _run(argv=None, *, parser=None):
             elif command == 'next':
                 result = tracker.next_task(claimant=args.claimant)
             elif command == 'plan':
-                result = tracker.ready_units() if args.ready else tracker.plan(args.next)
+                if args.policy is not None:
+                    from .scheduling import read_preview
+                    policy = read_preview(Path(args.policy))
+                else:
+                    policy = None
+                result = tracker.ready_units() if args.ready else tracker.plan(args.next, policy=policy)
                 if args.id and not args.json:
                     if result['forecast']:
                         if result['forecast'][0]['fallback']:
