@@ -172,6 +172,22 @@ def clean_environment(*, python=None):
 FIRST_EXECUTION_TIMEOUT = 300
 
 
+def first_executions_timeout(count):
+    """A bound for a run that makes `count` first executions of new executables.
+
+    Each assessment queues separately, so the allowance is per executable.
+    """
+    return FIRST_EXECUTION_TIMEOUT * count
+
+
+# A fresh launcher's first run makes three first executions, each assessed
+# separately (44.03, 2026-10-22: 53 s, 57 s and 35 s under load average 3-4):
+# the copied `queuetie` script; the new venv's `bin/python3.14`, which runs
+# ensurepip; and `bin/python`, which the bootstrap probes. amfid assesses the
+# second path separately although it names the same interpreter.
+FIRST_LAUNCH_TIMEOUT = first_executions_timeout(3)
+
+
 @contextmanager
 def selected_bash(bash, *, python=None):
     """All `bash` calls, including env shebangs in children, use the selected shell."""

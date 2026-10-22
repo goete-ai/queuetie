@@ -527,14 +527,26 @@ out at 15 seconds, and `amfid` checked a copied launcher's new venv interpreter
 33 seconds after its sibling, so 60-second bounds failed intermittently. The same
 tests passed later with no code change, inside and outside the agent sandbox.
 
-`scripts/release_support.FIRST_EXECUTION_TIMEOUT` (300 seconds) bounds the first
-execution of a new executable in these tests:
-- the selected-shell test in `test_release_tools`;
-- the fresh-launcher tests in `test_provider_results_integration`,
-  `test_provider_sdk_integration`, `test_provider_worker_integration` and
-  `test_provider_worker_limits_integration`;
-- the first documented example in `test_docs`, which bootstraps a fresh
-  launcher (added in 44.02).
+`scripts/release_support.FIRST_EXECUTION_TIMEOUT` (300 seconds) is the allowance
+for one first execution of a new executable. Each new executable is assessed
+separately, so a run that makes several first executions gets one allowance for
+each (`first_executions_timeout(count)`):
+- the selected-shell test in `test_release_tools`: two new scripts;
+- a fresh launcher's first run, `FIRST_LAUNCH_TIMEOUT` (three allowances), in
+  `test_provider_results_integration`, `test_provider_sdk_integration`,
+  `test_provider_worker_integration`, `test_provider_worker_limits_integration`
+  and the first documented example in `test_docs`.
+
+A fresh launcher's first run makes three first executions (measured in 44.03 on
+2026-10-22, load average 3-4, first run 153 s in total, second run 0.24 s):
+1. the copied `queuetie` script: `syspolicyd` `GK performScan` to
+   `evaluateScanResult` took 53 s;
+2. the new venv's `bin/python3.14`, which runs `ensurepip`: 57 s;
+3. `bin/python`, which the bootstrap probes: 35 s. `amfid` assesses it
+   separately (`not valid … adhoc signed`) although it is a link to the same
+   interpreter.
+
+One 300-second allowance for the whole run was therefore too little under load.
 Later executions of the same files keep their short bounds, and the tests'
 assertions are unchanged.
 

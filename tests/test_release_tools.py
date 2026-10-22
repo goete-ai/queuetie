@@ -189,9 +189,9 @@ class PlatformRunnerTests(unittest.TestCase):
             before = dict(os.environ)
             with support.selected_bash(spy, python=sys.executable) as env:
                 self.assertEqual(env['QUEUETIE_PYTHON'], sys.executable)
-                # Both scripts are new executables; see FIRST_EXECUTION_TIMEOUT.
+                # Both scripts are new executables, each assessed on first run.
                 value = subprocess.run([str(script)], env=env, text=True, capture_output=True,
-                                       timeout=support.FIRST_EXECUTION_TIMEOUT)
+                                       timeout=support.first_executions_timeout(2))
             self.assertEqual(value.returncode, 0)
             self.assertTrue(marker.exists())
             self.assertTrue(value.stdout)

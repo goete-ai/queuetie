@@ -4292,7 +4292,7 @@ The planner knows the declared release order but uses it only through hard start
 
 <a id="todo-44-03"></a>
 
-- [ ] **44.03 — Bound each first execution in fresh-launcher tests on loaded macOS**
+- [x] **44.03 — Bound each first execution in fresh-launcher tests on loaded macOS**
 
 <!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "labels": ["bug", "macos", "testing"], "aliases": ["fresh-launcher-timeouts"]} -->
 
@@ -4322,4 +4322,29 @@ The planner knows the declared release order but uses it only through hard start
 **Verification:** The three modules with timings and system log evidence, plus test_docs.
 
 **Dependencies and boundaries:** Follows 43.05 and the 44.02 bootstrap change. Testing and launcher timing only.
+
+<a id="todo-44-04"></a>
+
+- [ ] **44.04 — Report a slow worker barrier instead of a lost interrupt in the limits scenario**
+
+<!-- task: {"requires": [], "after": [], "priority": 70, "unit": null, "labels": ["bug", "testing"], "aliases": ["limits-interrupt-barrier"]} -->
+
+**Outcome:** The worker-limits interrupt scenario reports a slow fixture as slow, rather than as a lost interrupt, and passes under load.
+
+**Observed failure (2026-10-22, during 44.03; macOS 26.6.2 arm64, CPython 3.14.5, project .venv; load average about 7 with other Codette sessions running):** both `test_provider_worker_limits_integration` tests failed in one run of six modules. Each failed in `provider_worker_limits_scenario.py` line 112 with "AssertionError: host interrupt did not propagate". The source-only variant uses no fresh launcher. Alone afterwards (load average about 4-5), the source test passed twice and the module passed (2 tests, 90.6 s). Code-only changes in 44.01-44.03 (planning, scheduling and test timeouts) don't touch this path.
+
+**Suspected cause (from reading the fixture, not confirmed):** the `interrupt` action's helper thread calls `wait_record(worker_marker)`, which gives up after 20 seconds by raising AssertionError inside the thread. The SIGINT is then never sent. `execute_provider` returns at its 30-second worker timeout instead of raising KeyboardInterrupt, so the slow barrier is misreported as a lost interrupt.
+
+**Implementation scope:**
+1. Confirm by reproducing with an artificially delayed worker start.
+2. Propagate a helper-thread barrier failure to the main thread, so the scenario reports "fixture barrier not reached" instead of a lost interrupt. Consider a longer barrier where a new worker interpreter starts under load (compare FIRST_EXECUTION_TIMEOUT).
+3. Keep the assertion that a real host interrupt propagates.
+
+**Acceptance criteria:**
+- A delayed worker reports the barrier, not a lost interrupt.
+- The module passes, and the interrupt assertion is unchanged.
+
+**Verification:** test_provider_worker_limits_integration, plus a reproduction with a delayed worker.
+
+**Dependencies and boundaries:** Test fixture only. Found during 44.03.
 

@@ -18,14 +18,14 @@ def run_examples(command, destination, *, env):
     destination=Path(destination)
     records=[]
     sys.path.insert(0,str(ROOT/'scripts'))
-    from release_support import FIRST_EXECUTION_TIMEOUT
+    from release_support import FIRST_LAUNCH_TIMEOUT
     for index,name in enumerate(('newcomer','maintainer')):
         project=destination/name;project.mkdir(parents=True)
         arguments=['bash',str(ROOT/'docs/examples'/f'{name}.sh')]
-        # The first example bootstraps a fresh launcher's new venv; see FIRST_EXECUTION_TIMEOUT.
+        # The first example bootstraps a fresh launcher's new venv; see FIRST_LAUNCH_TIMEOUT.
         result=subprocess.run(arguments,cwd=project,env=dict(env,QUEUETIE=str(command)),
                               text=True,encoding='utf-8',capture_output=True,
-                              timeout=120+(FIRST_EXECUTION_TIMEOUT if index==0 else 0))
+                              timeout=120+(FIRST_LAUNCH_TIMEOUT if index==0 else 0))
         records.append(dict(example=name,exit_code=result.returncode,stdout=result.stdout,stderr=result.stderr))
         if result.returncode:
             raise AssertionError(result.stdout+result.stderr)

@@ -24,14 +24,14 @@ class ProviderWorkerIntegrationTests(unittest.TestCase):
 
     def test_fresh_wrapper_interpreter_isolated_workers_and_bootstrap_reuse(self):
         sys.path.insert(0,str(ROOT/'scripts'))
-        from release_support import FIRST_EXECUTION_TIMEOUT,copy_sources,clean_environment
+        from release_support import FIRST_LAUNCH_TIMEOUT,copy_sources,clean_environment
         with tempfile.TemporaryDirectory(prefix='queuetie worker wrapper ') as directory:
             root=Path(directory); source=root/'source with spaces'
             copy_sources(ROOT,source)
             env=clean_environment(python=sys.executable)
             command=[str(source/'queuetie'),'--version']
             # The first run executes a newly copied launcher and a new venv interpreter.
-            first=subprocess.run(command,cwd=root,env=env,text=True,capture_output=True,timeout=FIRST_EXECUTION_TIMEOUT)
+            first=subprocess.run(command,cwd=root,env=env,text=True,capture_output=True,timeout=FIRST_LAUNCH_TIMEOUT)
             self.assertEqual(first.returncode,0,first.stderr)
             marker=source/'.venv/.queuetie-bootstrap.json'
             saved=marker.read_bytes(),marker.stat().st_mtime_ns

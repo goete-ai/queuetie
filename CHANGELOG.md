@@ -1,5 +1,16 @@
 # Changelog
 
+## Task 44.03 — Fresh-launcher tests on loaded macOS
+
+* A fresh launcher's first run executes three new files (the copied script, the
+  venv's `python3.14` and its `python` link). macOS assesses each separately,
+  and under load each assessment took 35-57 seconds, so the tests' single
+  300-second allowance could run out. Those tests and `test_docs`' first example
+  now allow 300 seconds for each first execution
+  (`release_support.FIRST_LAUNCH_TIMEOUT`). The selected-shell test allows two.
+  Second-run bounds and all assertions are unchanged. See
+  [TESTING.md](docs/TESTING.md#new-executables-on-macos-4305).
+
 ## Task 44.02 — Optional scheduling policy: bands and balanced categories
 
 * `[planning]` can declare priority `bands` with strict precedence and weighted

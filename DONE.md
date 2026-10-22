@@ -6547,3 +6547,50 @@ Follow-up turn:
 Not run: integration and release scopes. The fresh-launcher failures above are environmental and load-dependent, and are tracked in 44.03.
 <!-- /task-completion: 44.02 cycle=52c06e009ae04878ba064314f0689e03 701c981053f7a472b4646635c5ea2939db51f13cddebb1e0dd014104dff3462f -->
 
+<a id="todo-44-03"></a>
+## 44.03 — Bound each first execution in fresh-launcher tests on loaded macOS
+
+### Completion recorded 2026-10-22T21:33:14+00:00
+
+Canonical task: [44.03](TASKS.md#todo-44-03). Recorded at HEAD `1ac374d6a646c7eb2131075b6a8ab0ade9783a39`.
+
+<!-- task-completion: 44.03 cycle=8d483bb8a8fa49a690e88db138b4547c 73c035ed4196ad2a59d9c9f6f4faa848be69b03ab807adef1d319329c934792d -->
+Fresh-launcher tests now allow one first-execution allowance for each new executable they run, instead of one for the whole first run.
+
+Diagnosis (2026-10-22, macOS 26.6.2 arm64, CPython 3.14.5, load average 3-4; build/44.03/measure.py timed each process of a fresh launcher's first `queuetie --version` under $TMPDIR):
+- First run 153.0 s; second run 0.24 s.
+- Three separately assessed first executions:
+  1. the copied `queuetie` script waited 56.7 s before Python started. syspolicyd logged `GK performScan` at 14:07:38 and `evaluateScanResult` at 14:08:31.
+  2. `.venv/bin/python3.14 -m ensurepip` took 56.6 s. amfid logged "python3.14 not valid … adhoc signed" at 14:08:31.
+  3. the bootstrap's probe via `.venv/bin/python` took 35.3 s. amfid assessed that path separately at 14:09:31, although it links to the same interpreter.
+- One 300 s allowance for the whole run therefore ran out under load. No pip download is involved: requirements.txt is empty and PIP_NO_INDEX is set.
+
+Changes:
+- scripts/release_support.py:
+  - `first_executions_timeout(count)` = FIRST_EXECUTION_TIMEOUT × count;
+  - `FIRST_LAUNCH_TIMEOUT` = 3 allowances, with the measured evidence in a comment.
+- The fresh launcher's first run uses FIRST_LAUNCH_TIMEOUT in:
+  - test_provider_results_integration;
+  - test_provider_sdk_integration;
+  - test_provider_worker_integration;
+  - test_provider_worker_limits_integration;
+  - test_docs (first example: 120 s + FIRST_LAUNCH_TIMEOUT).
+- test_release_tools' selected-shell test, which runs two new scripts, uses first_executions_timeout(2).
+- Second-run bounds (30 s) and all assertions are unchanged.
+- docs/TESTING.md "New executables on macOS" describes per-executable allowances and the measured three-step first run. CHANGELOG entry added.
+- Found and recorded as 44.04 (priority 70): the worker-limits interrupt scenario can report a slow worker barrier as "host interrupt did not propagate".
+
+Checks (project .venv):
+- One run of test_provider_results_integration, test_provider_sdk_integration, test_provider_worker_integration, test_provider_worker_limits_integration, test_docs and test_release_tools (load average 4-7, 1,144.6 s): 44 tests, 2 failures.
+  - The three target tests passed:
+    - test_fresh_wrapper_interpreter_uses_same_boundary_and_reuses_bootstrap;
+    - test_fresh_wrapper_interpreter_exposes_sdk_without_dependencies;
+    - test_fresh_wrapper_interpreter_isolated_workers_and_bootstrap_reuse.
+  - Also passed: test_documented_examples_run_through_fresh_source_wrapper, the selected-shell test, and the rest of test_release_tools.
+  - Both failures were test_provider_worker_limits_integration, in its interrupt scenario ("host interrupt did not propagate"). That includes the source-only variant, which runs no fresh launcher, so it is not this timeout.
+- Rerun alone: the source limits test passed twice, and test_provider_worker_limits_integration passed (2 tests, 90.6 s), fresh-launcher first run included. The intermittent interrupt failure is tracked in 44.04.
+- ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run: routine, integration and release scopes beyond these modules. The Developer Tools exemption was not needed for these passes and remains documented as the way to avoid the delay.
+<!-- /task-completion: 44.03 cycle=8d483bb8a8fa49a690e88db138b4547c 73c035ed4196ad2a59d9c9f6f4faa848be69b03ab807adef1d319329c934792d -->
+

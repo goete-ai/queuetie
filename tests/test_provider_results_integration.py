@@ -24,15 +24,15 @@ class ProviderResultsIntegrationTests(unittest.TestCase):
 
     def test_fresh_wrapper_interpreter_uses_same_boundary_and_reuses_bootstrap(self):
         sys.path.insert(0, str(ROOT/'scripts'))
-        from release_support import FIRST_EXECUTION_TIMEOUT, copy_sources, clean_environment
+        from release_support import FIRST_LAUNCH_TIMEOUT, copy_sources, clean_environment
         with tempfile.TemporaryDirectory(prefix='queuetie results wrapper ') as directory:
             base = Path(directory); source = base/'source with spaces'
             copy_sources(ROOT, source)
             env = clean_environment(python=sys.executable)
             command = [str(source/'queuetie'), '--version']
-            # The first run executes a newly copied launcher and a new venv interpreter.
+            # The first run executes three new executables; see FIRST_LAUNCH_TIMEOUT.
             first = subprocess.run(command, cwd=base, env=env, text=True, capture_output=True,
-                                   timeout=FIRST_EXECUTION_TIMEOUT)
+                                   timeout=FIRST_LAUNCH_TIMEOUT)
             self.assertEqual(first.returncode, 0, first.stderr)
             marker = source/'.venv/.queuetie-bootstrap.json'
             saved = marker.read_bytes(), marker.stat().st_mtime_ns
