@@ -74,8 +74,10 @@ class _Frontier:
 
     A slice is the static rank prefix: continuity, reconsider now, then the
     optional band and release. The best slice always wins; within it, the
-    category furthest below its weighted share of the window is chosen, then
-    the best unit by priority and catalogue position. Without categories every
+    category furthest below its weighted share of the window is chosen, ties
+    going to the category completed least recently (never counts as oldest),
+    then declaration order, so no eligible category can be starved (44.05);
+    then the best unit by priority and catalogue position. Without categories every
     unit shares one category, which is exactly the original single heap order.
     """
     def __init__(self, weights, window, limit):
@@ -83,6 +85,9 @@ class _Frontier:
         self.weights, self.order = weights, {name: index for index, name in enumerate(weights)}
         self.window, self.limit = list(window), limit
         self.counts = Counter(c for c in self.window if c in weights)
+        # Serial number of each category's latest completion, kept after it leaves the window.
+        self.latest = {c: index for index, c in enumerate(self.window)}
+        self.serial = len(self.window)
         self.eligible = Counter()
 
     def add(self, prefix, category, item):
@@ -100,7 +105,8 @@ class _Frontier:
         prefix = self.slices[0]
         present = [c for c, heap in self.groups[prefix].items() if heap]
         if self.weights:
-            category = min(present, key=lambda c: (Fraction(self.counts[c], self.weights[c]), self.order[c]))
+            category = min(present, key=lambda c: (Fraction(self.counts[c], self.weights[c]),
+                                                   self.latest.get(c, -1), self.order[c]))
         else:
             category = present[0]
         return prefix, category, self.groups[prefix][category][0]
@@ -114,6 +120,8 @@ class _Frontier:
         if not self.weights:
             return
         self.window.append(category)
+        self.latest[category] = self.serial
+        self.serial += 1
         if category in self.weights:
             self.counts[category] += 1
         while len(self.window) > self.limit:
@@ -163,8 +171,7 @@ def forecast(tracker, count=None, *, policy=None):
     if bands:
         band = {key: scheduling.band(settings, priority[key]) for key in pending}
     if categories:
-        category = {key: scheduling.classify(settings, scheduling.unit_labels(tracker, members))
-                    for key, members in pending.items()}
+        category = {key: scheduling.unit_category(settings, tracker, key) for key in pending}
         window, window_status = scheduling.window_report(tracker.state, settings)
         frontier = _Frontier({c['name']: c['weight'] for c in settings['categories']}, window, window_status['limit'])
     else:

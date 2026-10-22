@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 44.05 — Scheduling balance fixes
+
+Reported by the Plymux architect against 44.02:
+* Categories tied on completions ÷ weight now go to the one completed least
+  recently, then declaration order. Before, declaration order alone decided, so
+  with three equal categories one could be starved, even with a window equal to
+  the total weight.
+* A window shorter than the total category weight, and a total weight above
+  1000, are refused. The default window (4 × the total weight) is capped at
+  1000, the most a stored window may hold. Before, a large default eventually
+  stored a window that later reads rejected, silently resetting balance.
+* A joint unit is classified by all its members' labels, in the forecast as
+  well as on completion, so it no longer changes category when some members
+  are done.
+
 ## Task 44.04 — Worker-limits interrupt scenario under background launches
 
 * The interrupt case of the worker-limits scenario failed with "host interrupt

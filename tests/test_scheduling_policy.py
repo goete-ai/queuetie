@@ -52,7 +52,7 @@ any = ["performance"]
 category = "feature"
 all = ["feature"]
 '''
-INTERLEAVED = ['03.01', '01.01', '02.01', '02.02', '01.02', '02.03', '03.02', '02.04', '01.03', '02.05', '02.06',
+INTERLEAVED = ['03.01', '01.01', '02.01', '02.02', '03.02', '01.02', '02.03', '02.04', '01.03', '02.05', '02.06',
                '01.04', '01.05', '01.06']
 
 
@@ -182,12 +182,14 @@ any = ["security"]
         reopen_task(self.root, '04.02', reason='Regression found')
         self.assertEqual(window(self.root)['window'], [[['02.05'], 'feature']])
         # A renamed category's entries are ignored; a smaller window truncates.
-        self.configure(POLICY.replace('"feature"', '"delivery"').replace('window = 12', 'window = 1'))
+        self.configure(POLICY.replace('"feature"', '"delivery"').replace('window = 12', 'window = 4'))
         report = Tracker(self.root).plan(1)['scheduling']['window']
         self.assertEqual((report['counts'], report['limit'], report['policy_changed']),
-                         ({'performance': 0, 'delivery': 0, 'other': 0}, 1, True))
-        self.complete('03.01')
-        self.assertEqual(window(self.root)['window'], [[['03.01'], 'other']])
+                         ({'performance': 0, 'delivery': 0, 'other': 0}, 4, True))
+        for ident in ('03.01', '03.02', '01.01', '01.02'):
+            self.complete(ident)
+        self.assertEqual(window(self.root)['window'], [[['03.01'], 'other'], [['03.02'], 'other'],
+                                                       [['01.01'], 'performance'], [['01.02'], 'performance']])
 
     def test_interrupted_completion_appends_once_on_recovery(self):
         self.configure()
@@ -297,7 +299,7 @@ class RecoveryAndInspectionTests(SchedulingCase):
         preview.write_text(POLICY.replace('weight = 2', 'weight = 1'))
         shown = json.loads(self.cli('--json', 'plan', '--next', '6', '--policy', str(preview)).stdout)['data']
         self.assertTrue(shown['scheduling']['preview'])
-        self.assertEqual(units(shown), ['03.01', '01.01', '02.01', '01.02', '02.02', '03.02'])
+        self.assertEqual(units(shown), ['03.01', '01.01', '02.01', '03.02', '01.02', '02.02'])  # equal weights rotate
         api = Project(self.root).capture().plan(6, policy=validate_settings(json.loads(json.dumps(
             dict(order='priority', bands=[{'name': 'all'}])))))
         self.assertEqual(units(api.data)[:2], ['03.01', '01.01'])
@@ -347,3 +349,78 @@ class PolicyConfigurationTests(ProductCase):
                           '[[planning.rules]]\ncategory = "a"\nany = ["x"]\n[[planning.rules]]\ncategory = "a"\nall = ["x"]\n')
         codes = [w['code'] for w in check_project(Tracker(self.root))['warnings']]
         self.assertEqual(codes, ['unreachable-planning-rule'])
+
+
+class BalanceRegressionTests(ProductCase):
+    """44.05: the Plymux architect's reports against 44.02."""
+    def setUp(self):
+        super().setUp()
+        initialize(self.root)
+        self.config = self.root / 'queuetie.toml'
+        self.original = self.config.read_text()
+
+    def policy(self, categories, *, window=None, rules=()):
+        text = '\n[planning]\nfallback = "' + categories[-1][0] + '"\n'
+        if window is not None:
+            text += f'window = {window}\n'
+        for name, weight in categories:
+            text += f'\n[[planning.categories]]\nname = "{name}"\nweight = {weight}\n'
+        for category, labels in rules:
+            text += f'\n[[planning.rules]]\ncategory = "{category}"\nany = {json.dumps(labels)}\n'
+        self.config.write_text(self.original + text)
+
+    def test_the_smallest_window_rotates_through_every_category(self):
+        for group, label in (('01', 'a'), ('02', 'b'), ('03', 'c')):
+            for i in range(1, 4):
+                add_task(self.root, f'{group}.{i:02}', title=f'{label} {i}', labels=[label])
+        self.policy([('a', 1), ('b', 1), ('c', 1)], window=3, rules=[('a', ['a']), ('b', ['b'])])
+        forecast = units(Tracker(self.root).plan(9))
+        seen = []
+        for _ in range(9):
+            seen.append(Tracker(self.root).plan(1)['forecast'][0]['unit'])
+            done_task(self.root, seen[-1], message=f'Completed {seen[-1]}.')
+        self.assertEqual(seen, forecast)
+        # Every run of three consecutive recommendations covers all three categories.
+        for start in range(0, 9, 3):
+            self.assertEqual({ident[:2] for ident in seen[start:start + 3]}, {'01', '02', '03'}, seen)
+
+    def test_short_windows_and_oversized_weights_are_refused(self):
+        add_task(self.root, '01.01', title='Work')
+        self.policy([('a', 1), ('b', 1), ('c', 1)], window=2)
+        with self.assertRaisesRegex(TaskError, r'window must be at least the total category weight \(3\)'):
+            Config.load(self.root)
+        self.policy([('a', 600), ('b', 401)])
+        with self.assertRaisesRegex(TaskError, 'weights total 1001; at most 1000'):
+            Config.load(self.root)
+
+    def test_a_joint_unit_keeps_one_category_through_partial_completion(self):
+        add_task(self.root, '01.01', title='Fast part', labels=['performance'], unit='pair')
+        add_task(self.root, '01.02', title='Feature part', labels=['feature'], unit='pair')
+        add_task(self.root, '02.01', title='Other work')
+        self.policy([('performance', 1), ('feature', 1), ('other', 1)],
+                    rules=[('performance', ['performance']), ('feature', ['feature'])])
+
+        def category():
+            rows = {r['unit']: r for r in Tracker(self.root).plan(5)['forecast']}
+            return rows['unit:pair']['category'], rows['unit:pair']['rule']
+        self.assertEqual(category(), ('performance', 1))
+        done_task(self.root, '01.01', message='Fast part done.')
+        self.assertEqual(category(), ('performance', 1))  # not reclassified by its remaining member
+        done_task(self.root, '01.02', message='Feature part done.')
+        self.assertEqual(window(self.root)['window'], [[['01.01', '01.02'], 'performance']])
+
+    def test_the_default_window_never_outgrows_what_reads_accept(self):
+        add_task(self.root, '01.01', title='Work', labels=['a'])
+        self.policy([('a', 600), ('b', 400)], rules=[('a', ['a'])])
+        settings = Config.load(self.root).planning
+        from queuetie.scheduling import WINDOW_LIMIT, digest, window_limit
+        self.assertEqual(window_limit(settings), WINDOW_LIMIT)
+        path = self.root / 'task-state.json'
+        state = state_storage.decode_state(path.read_bytes(), 'state')
+        state['scheduling'] = {'policy': digest(settings), 'window': [[['09.99'], 'b']] * WINDOW_LIMIT}
+        path.write_text(state_storage.dumps_state(state))
+        done_task(self.root, '01.01', message='Completed.')
+        stored = window(self.root)['window']
+        self.assertEqual((len(stored), stored[-1]), (WINDOW_LIMIT, [['01.01'], 'a']))
+        report = Tracker(self.root).plan(1)['scheduling']['window']
+        self.assertEqual((report['status'], report['retained']), ('retained', WINDOW_LIMIT))

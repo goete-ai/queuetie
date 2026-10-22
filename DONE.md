@@ -6628,3 +6628,46 @@ Checks (macOS 26.6.2 arm64, CPython 3.14.5, project .venv):
 Not run: the scenario's other users, provider_runtime_scenario and test_distribution (wheel and packaging qualification). The change is confined to the driver script they share, and qualification is reserved for release tasks.
 <!-- /task-completion: 44.04 cycle=97e61654dc444306b9dfdd37f7a879fa e1149a53b23fced77b9e632a7ffb5c26d3cfcad28e053915039706d1687d3dc0 -->
 
+<a id="todo-44-05"></a>
+## 44.05 — Prevent starvation and inconsistent classification in scheduling balance
+
+### Completion recorded 2026-10-22T23:38:48+00:00
+
+Canonical task: [44.05](TASKS.md#todo-44-05). Recorded at HEAD `d2ebb49803dedcfe433a92776fc21876a72ae0b8`.
+
+<!-- task-completion: 44.05 cycle=6472479859a84fb9963d46f845221f49 16650f2c182acd060176d550fa9a03078bb038d729d44bb0af773b4f2d49be34 -->
+Scheduling balance can no longer starve an eligible category, classifies a joint unit the same way throughout, and never writes a window that later reads reject. Reported by the Plymux architect against 44.02.
+
+Changes:
+- planning._Frontier: categories tied on completions ÷ weight go to the one completed least recently, with a never-completed category counting as oldest, then declaration order. Each category's latest completion serial is tracked across virtual completions, including after it leaves the window.
+- scheduling.validate_settings:
+  - the total category weight must be at most WINDOW_LIMIT (1000);
+  - an explicit `window` must be at least the total weight.
+- scheduling.window_limit: the default (4 × total weight) is capped at WINDOW_LIMIT, the same constant the stored-window check uses.
+- scheduling.unit_category classifies by all members of the unit, including completed ones. The forecast and `done` both use it, replacing the forecast's classification of pending members only. A unit's priority keeps its existing pending-members rule.
+- Docs: SCHEDULING-POLICY.md (weight total, window bounds and default, tie-break, joint units, the `ahead` reason) and a CHANGELOG entry.
+- 44.02 tests updated for the fairer order:
+  - INTERLEAVED, where `other` now goes before `performance` on a three-way tie;
+  - the equal-weight preview, which now rotates strictly;
+  - the window-change test, which used `window = 1` (now refused) and now uses 4, the total weight, and still checks truncation.
+
+Tests: test_scheduling_policy, now 16 tests including 4 new BalanceRegressionTests:
+- three equal categories at the smallest window (3): real `done` after `plan --next 1` matches the 9-unit forecast, and every run of three covers all categories;
+- `window` below the total weight, and a total weight of 1001, are refused with the new messages;
+- a joint unit with performance and feature members stays performance by rule 1 before and after its first member completes, and is credited as performance;
+- weights 600/400 give a default window of 1000; with 1000 stored entries, one more `done` keeps 1000, and the window reads back as retained.
+All 4 fail on the 44.02 code (d2ebb49):
+- ('feature', 2) instead of ('performance', 1);
+- no refusal;
+- 4000 instead of 1000;
+- a category missing from a run of three, so 44.02 starved even at window = total weight.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5, project .venv):
+- test_scheduling_policy (16) and test_release_order (7): OK.
+- test_docs link test: OK. The fresh-source-wrapper example test was not rerun: only SCHEDULING-POLICY.md prose and the CHANGELOG changed, and the examples don't use them.
+- ./queuetie check --generated --strict-evidence: no warnings.
+- Plymux copy, sample policy preview (weights 2/1/2/1, default window 24): the first 25 are still 10 correctness, 10 capability and 5 performance, with performance spread evenly every fifth unit.
+
+Not run: the routine, integration and release scopes. The change is confined to the policy-configured path; unconfigured forecasts never consult the tie-break or classification.
+<!-- /task-completion: 44.05 cycle=6472479859a84fb9963d46f845221f49 16650f2c182acd060176d550fa9a03078bb038d729d44bb0af773b4f2d49be34 -->
+

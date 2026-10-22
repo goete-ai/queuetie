@@ -4355,3 +4355,33 @@ The planner knows the declared release order but uses it only through hard start
 
 **Dependencies and boundaries:** Test fixture only. Found during 44.03.
 
+<a id="todo-44-05"></a>
+
+- [x] **44.05 — Prevent starvation and inconsistent classification in scheduling balance**
+
+<!-- task: {"requires": [], "after": ["44.02"], "priority": 40, "unit": null, "labels": ["bug", "planning", "plymux-adoption"], "aliases": ["balance-fixes"]} -->
+
+**Outcome:** The scheduling policy's balancing cannot starve an eligible category, classifies a joint unit the same way throughout its execution, and never writes a window that a later read rejects.
+
+**Reported by the Plymux architect (2026-10-22), confirmed against 44.02's code:**
+1. **Starvation with a short window.** Three equally weighted categories with `window = 1` produce A, B, A, B… and exclude C indefinitely while A and B stay eligible. The cause is that ties in count ÷ weight are broken by declaration order, and a window shorter than the total weight cannot represent the target shares.
+2. **Joint units change category midway.** The forecast classifies a unit by the labels of its pending members (`pending_units()`), while `done` classifies it by all members. After one member completes, the unit can move category in the forecast and then credit a different category on completion.
+3. **The default window can exceed the storage limit.** The default is 4 × total weight, and weights go up to 1000, so it can reach thousands. Stored windows longer than 1000 entries are read as invalid, so balancing silently resets, with a warning.
+
+**Implementation scope:**
+1. Break ties between categories by least recent completion within the window (never completed counts as oldest), then declaration order.
+2. Require `window ≥ total weight` when a window is given. Refuse a total weight above the storage limit. Cap the default window at that limit. The configuration and stored-window checks use one constant.
+3. Classify a unit by all of its members' labels, through one helper shared by the forecast and `done`. A unit's priority keeps its existing pending-members rule.
+4. Update SCHEDULING-POLICY.md and the CHANGELOG.
+
+**Acceptance criteria:**
+- Three equal categories with the smallest allowed window give every eligible category a turn, over repeated real completions and in the forecast.
+- A joint unit whose members carry different labels keeps one category before, during and after member-by-member completion, and that category is the one credited.
+- A large total weight with the default window never stores more than the limit, and a later read stays `retained`.
+- Configurations with `window` below the total weight, or with a total weight above the limit, are refused with clear messages.
+- Existing 44.01/44.02 tests still pass. Stored windows from 44.02 remain valid.
+
+**Verification:** test_scheduling_policy (new regression tests for each case), test_release_order, test_docs and `check --generated --strict-evidence`.
+
+**Dependencies and boundaries:** After 44.02. No storage format change.
+

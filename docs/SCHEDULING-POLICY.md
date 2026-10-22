@@ -20,7 +20,7 @@ The policy lives in the `[planning]` table of `queuetie.toml`, beside
 ```toml
 [planning]
 fallback = "other"   # category for work no rule matches; required with categories
-window = 24          # optional; default 4 × the total weight
+window = 24          # optional; at least the total weight; default 4 × it, at most 1000
 
 [[planning.bands]]
 name = "urgent"
@@ -61,12 +61,15 @@ Bands and categories are independent: either may be used alone.
   integer `max_priority` greater than the previous band's. A unit's band is the
   first whose `max_priority` admits its priority (lowest member priority for a
   joint unit).
-- **Categories:** names are lowercase kebab-case, with weights from 1 to 1000.
+- **Categories:** names are lowercase kebab-case, with weights from 1 to 1000
+  and a total weight of at most 1000, so every share fits one window.
 - **Rules:** each names a category and has at least one nonempty label list:
   - `all`: every listed label is present;
   - `any`: at least one listed label is present;
   - `none`: no listed label is present.
-- **Window:** from 1 to 1000. `rules`, `fallback` and `window` need categories.
+- **Window:** from the total weight to 1000. A shorter window cannot hold every
+  category's share. The default is 4 × the total weight, capped at 1000.
+  `rules`, `fallback` and `window` need categories.
 
 Unknown fields and invalid values are refused. queuetie versions before 44.01
 refuse a `[planning]` table.
@@ -75,8 +78,10 @@ refuse a `[planning]` table.
 
 Rules are tried in order, and the first match decides; this is the precedence
 for overlapping labels. Work no rule matches belongs to the fallback category,
-reported with no rule number. A joint unit is classified once, by the union of
-its members' labels.
+reported with no rule number. A joint unit is classified by the union of all its
+members' labels, completed members included, so its category stays the same
+while its members are completed one at a time, and that is the category its
+completion counts for.
 
 Labels have no scheduling effect unless a rule names them. They never add
 dependencies or acceptance obligations. A correctness label is not urgent unless
@@ -110,8 +115,10 @@ release: performance work at priority 98 no longer always precedes features at
 
 **Balance.** Within the best band and release, the forecast picks among the
 categories that have eligible work there. It chooses the one with the fewest
-completions in the window relative to its weight (lowest count ÷ weight), and
-breaks ties in declaration order. It then takes that category's best unit by
+completions in the window relative to its weight (lowest count ÷ weight). Ties
+go to the category completed least recently, counting one never completed as
+the oldest, then to declaration order, so every category with eligible work gets
+a turn. It then takes that category's best unit by
 priority and catalogue position. A category with no eligible work is skipped.
 Because only the last N completions count, a category that was empty or blocked
 for a while can catch up by at most the window, never by unlimited debt.
@@ -163,7 +170,8 @@ Each forecast entry adds:
   other eligible unit, or `null` when none was eligible. It is `balance`
   whenever another category had eligible work in the same band and release;
 - `skipped` (with categories): every other category and why it was not chosen:
-  - `ahead`: eligible here, but at or above its weighted share;
+  - `ahead`: eligible here, but not the furthest behind its weighted share (or
+    tied with it and completed more recently);
   - `outranked`: eligible only in a lower band or release, or behind active or
     reconsidered work;
   - `deferred`: its ready work is deferred;

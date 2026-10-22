@@ -211,7 +211,8 @@
     {"task": "44.01", "reason": "", "at_commit": "ece724af9073749cd444a4c7787779b94d9a209b"},
     {"task": "44.02", "reason": "", "at_commit": "d807bf46fb9e368f663a1c76296af5e88445973e"},
     {"task": "44.03", "reason": "", "at_commit": "1ac374d6a646c7eb2131075b6a8ab0ade9783a39"},
-    {"task": "44.04", "reason": "", "at_commit": "30aeb0b864b45184655287d307291456f569dadd"}
+    {"task": "44.04", "reason": "", "at_commit": "30aeb0b864b45184655287d307291456f569dadd"},
+    {"task": "44.05", "reason": "", "at_commit": "d2ebb49803dedcfe433a92776fc21876a72ae0b8"}
   ],
   "removed": {},
   "pending_removal": null,
@@ -868,6 +869,9 @@
     ],
     "44.04": [
       {"cycle": "97e61654dc444306b9dfdd37f7a879fa", "digest": "e1149a53b23fced77b9e632a7ffb5c26d3cfcad28e053915039706d1687d3dc0", "recorded_at": "2026-10-22T21:48:33+00:00", "head": "30aeb0b864b45184655287d307291456f569dadd"}
+    ],
+    "44.05": [
+      {"cycle": "6472479859a84fb9963d46f845221f49", "digest": "16650f2c182acd060176d550fa9a03078bb038d729d44bb0af773b4f2d49be34", "recorded_at": "2026-10-22T23:38:48+00:00", "head": "d2ebb49803dedcfe433a92776fc21876a72ae0b8"}
     ]
   },
   "pending_completion": null,
@@ -1366,7 +1370,12 @@
       {"position": 57, "recorded_at": "2026-10-22T21:32:35+00:00", "head": "1ac374d6a646c7eb2131075b6a8ab0ade9783a39", "scope": {"kind": "label", "name": "bug"}, "change": "added", "task": "44.04", "cause": {"operation": "add", "operation_id": null}},
       {"position": 58, "recorded_at": "2026-10-22T21:32:35+00:00", "head": "1ac374d6a646c7eb2131075b6a8ab0ade9783a39", "scope": {"kind": "label", "name": "testing"}, "change": "added", "task": "44.04", "cause": {"operation": "add", "operation_id": null}},
       {"position": 59, "recorded_at": "2026-10-22T21:33:14+00:00", "head": "1ac374d6a646c7eb2131075b6a8ab0ade9783a39", "change": "record", "record": {"ledger": "completions", "task": "44.03", "cycle": "8d483bb8a8fa49a690e88db138b4547c"}, "cause": {"operation": "done", "operation_id": null}},
-      {"position": 60, "recorded_at": "2026-10-22T21:48:34+00:00", "head": "30aeb0b864b45184655287d307291456f569dadd", "change": "record", "record": {"ledger": "completions", "task": "44.04", "cycle": "97e61654dc444306b9dfdd37f7a879fa"}, "cause": {"operation": "done", "operation_id": null}}
+      {"position": 60, "recorded_at": "2026-10-22T21:48:34+00:00", "head": "30aeb0b864b45184655287d307291456f569dadd", "change": "record", "record": {"ledger": "completions", "task": "44.04", "cycle": "97e61654dc444306b9dfdd37f7a879fa"}, "cause": {"operation": "done", "operation_id": null}},
+      {"position": 61, "recorded_at": "2026-10-22T23:35:02+00:00", "head": "d2ebb49803dedcfe433a92776fc21876a72ae0b8", "scope": {"kind": "project", "name": null}, "change": "added", "task": "44.05", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 62, "recorded_at": "2026-10-22T23:35:02+00:00", "head": "d2ebb49803dedcfe433a92776fc21876a72ae0b8", "scope": {"kind": "label", "name": "bug"}, "change": "added", "task": "44.05", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 63, "recorded_at": "2026-10-22T23:35:02+00:00", "head": "d2ebb49803dedcfe433a92776fc21876a72ae0b8", "scope": {"kind": "label", "name": "planning"}, "change": "added", "task": "44.05", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 64, "recorded_at": "2026-10-22T23:35:02+00:00", "head": "d2ebb49803dedcfe433a92776fc21876a72ae0b8", "scope": {"kind": "label", "name": "plymux-adoption"}, "change": "added", "task": "44.05", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 65, "recorded_at": "2026-10-22T23:38:48+00:00", "head": "d2ebb49803dedcfe433a92776fc21876a72ae0b8", "change": "record", "record": {"ledger": "completions", "task": "44.05", "cycle": "6472479859a84fb9963d46f845221f49"}, "cause": {"operation": "done", "operation_id": null}}
     ]
   },
   "planning_evidence": {

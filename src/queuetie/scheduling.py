@@ -26,7 +26,7 @@ from .labels import normalize_labels
 NAME = re.compile(r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*')
 ORDERS = ('priority', 'release')
 FIELDS = {'order', 'bands', 'categories', 'rules', 'fallback', 'window'}
-WINDOW_LIMIT = 1000
+WINDOW_LIMIT = 1000  # entries; also bounds the total weight, so every share fits one window
 WEIGHT_LIMIT = 1000
 DEFAULT_WINDOW_FACTOR = 4
 PREDICATES = ('all', 'any', 'none')
@@ -79,6 +79,9 @@ def validate_settings(value):
                     f'{name}: weight must be an integer from 1 to {WEIGHT_LIMIT}')
             categories.append({'name': name, 'weight': row['weight']})
         result['categories'] = categories
+        total = sum(c['weight'] for c in categories)
+        require(total <= WINDOW_LIMIT,
+                f'planning category weights total {total}; at most {WINDOW_LIMIT} fit one completion window')
         require('fallback' in value, 'planning categories need a fallback category for unmatched work')
         require(value['fallback'] in names, 'planning fallback must name a declared category')
         result['fallback'] = value['fallback']
@@ -98,6 +101,8 @@ def validate_settings(value):
             window = value['window']
             require(type(window) is int and 1 <= window <= WINDOW_LIMIT,
                     f'planning window must be an integer from 1 to {WINDOW_LIMIT}')
+            # A shorter window cannot hold every category's share, so balancing degenerates (44.05).
+            require(window >= total, f'planning window must be at least the total category weight ({total})')
             result['window'] = window
     else:
         require(not {'rules', 'fallback', 'window'} & set(value),
@@ -144,7 +149,7 @@ def digest(settings):
 
 def window_limit(settings):
     categories = settings.get('categories', ())
-    return settings.get('window', DEFAULT_WINDOW_FACTOR * sum(c['weight'] for c in categories))
+    return settings.get('window', min(DEFAULT_WINDOW_FACTOR * sum(c['weight'] for c in categories), WINDOW_LIMIT))
 
 
 def band(settings, priority):
@@ -169,8 +174,9 @@ def classify(settings, labels):
     return settings['fallback'], None
 
 
-def unit_labels(tracker, members):
-    return {label for ident in members for label in tracker.tasks[ident].labels}
+def unit_category(settings, tracker, key):
+    """A unit's (category, rule): every member's labels, completed or not, so it never changes midway."""
+    return classify(settings, {label for ident in tracker.units[key] for label in tracker.tasks[ident].labels})
 
 
 def _covers(earlier, later):
@@ -247,10 +253,11 @@ def record_completion(tracker, state, ident):
     settings = tracker.config.planning
     if not settings.get('categories'):
         return
-    members = list(tracker.units[tracker.tasks[ident].key])
+    key = tracker.tasks[ident].key
+    members = list(tracker.units[key])
     if any(member != ident and member not in tracker.done for member in members):
         return
-    category, _ = classify(settings, unit_labels(tracker, members))
+    category, _ = unit_category(settings, tracker, key)
     entries, _ = retained(state)
     entries.append([members, category])
     state['scheduling'] = {'policy': digest(settings), 'window': entries[-window_limit(settings):]}
