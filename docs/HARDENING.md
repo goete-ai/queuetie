@@ -40,7 +40,9 @@ as passing evidence.
 frontier for each plan call: original blocker rows, captured deferrals, missing
 prerequisite counts, a reverse dependency index and a heap of eligible work units.
 Completing one forecast unit releases only its dependent counts. Heap ordering
-retains active work, expired waits, numeric priority and original document ties.
+retains active work, expired waits, numeric priority and original document ties;
+opt-in [release order](RELEASE-ORDER.md) adds a release rank, computed once per
+forecast, before priority.
 Completed members of a joint unit do not resurrect obsolete blockers; pending
 members are still completed as one forecast unit. Returned blockers describe the
 actual initial state, not a rewritten hypothetical history.

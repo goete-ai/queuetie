@@ -26,7 +26,7 @@ and the [changelog](../CHANGELOG.md).
 | Frozen milestone acceptance evidence and corrections | [Scoped acceptance](MILESTONE-ACCEPTANCE.md) |
 | Combined ownership, gate and planning changes | [Milestone reorganization](MILESTONE-REORGANIZATION.md) |
 | Filtered delivery reports, declared releases and acceptance coverage | [Delivery and release reports](DELIVERY-REPORTS.md) |
-| Planning commitment and delivery eligibility | [Dispositions](PLANNING-DISPOSITIONS.md), [inspections](PLANNING-INSPECTIONS.md), [scheduling](PLANNING-SCHEDULING.md) |
+| Planning commitment and delivery eligibility | [Dispositions](PLANNING-DISPOSITIONS.md), [inspections](PLANNING-INSPECTIONS.md), [scheduling](PLANNING-SCHEDULING.md), [release order](RELEASE-ORDER.md) |
 | Capture ideas and decide what to commit to | [Unplanned capture](UNPLANNED-CAPTURE.md), [commitment changes](UNPLANNED-COMMITMENTS.md), [review](UNPLANNED-REVIEW.md), [preserved history](UNPLANNED-LIFECYCLE.md) |
 | Record explicit rejection decisions | [Rejection authoring](REJECTED-AUTHORING.md), [G27.1 acceptance](REJECTED-ACCEPTANCE.md) |
 | Close work without success and coordinate local agents | [Typed resolutions](REJECTED-AUTHORING.md#typed-non-success-resolutions-3601), [claims and leases](CLAIMS.md), [Group 36 acceptance review](RESOLUTIONS-CLAIMS-ACCEPTANCE.md) |

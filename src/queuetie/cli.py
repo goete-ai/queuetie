@@ -13,6 +13,7 @@ from .removal import remove_tasks
 from .sequence_ops import change_sequence
 from .tracker import Tracker
 from .deferrals import wait_label, record_label
+from .planning import release_label
 from .contract import JSONArgumentParser, error_exit_code, report_error, success, wants_json, write_json
 from .model_presentation import (model_text, model_indicator, display_definition, display_diff,
                                  unit_model_text, unit_model_indicator, diagnostic_text)
@@ -810,6 +811,8 @@ def _human_plan(result):
                 for x in row['blockers'])
         if any(x['state'] == 'reconsider now' for x in row['deferrals']):
             availability += '; deferral expired — reconsider now'
+        if 'release' in row:
+            availability += '; ' + release_label(row)
         print(f'{index}. {label} [{availability}]' + unit_model_indicator(row['unit_model']))
         _human_claim(row, indent='   ')
     if not result['forecast'] or result['after_forecast'] in {'all ready work deferred', 'unmet prerequisites'}:

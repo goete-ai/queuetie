@@ -309,6 +309,10 @@ are mutually exclusive and cannot be combined with `--next`. `status --context`
 requires an ID, as do the mutually exclusive `--history` and `--impact` modes. These modes select the scope/output of one verb, not a second
 spelling for a command.
 
+The forecast ranks eligible work by priority, then catalogue position. A project
+with declared releases can set `[planning] order = "release"` to rank by release
+first; see [release order](RELEASE-ORDER.md).
+
 ### Journal checks and catalogue comparison
 
 Normal `check` validates the configured completion journal, including exact UTF-8

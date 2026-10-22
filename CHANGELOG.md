@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 44.01 — Optional release order for advisory planning
+
+* `[planning] order = "release"` in `queuetie.toml` ranks eligible work by the
+  earliest declared release that needs it, then priority, then catalogue
+  position. Prerequisites of a release's work rank with that release; work in
+  no release comes last. See [release order](docs/RELEASE-ORDER.md).
+* Forecast entries then report their `release` and `decided_by` (continuity,
+  reconsider, release, priority or catalogue), in JSON, human `plan` output and
+  the TODO view.
+* The default `order = "priority"` leaves output unchanged. Eligibility,
+  deferrals, the active unit and strict `next`/`select` are unchanged. Earlier
+  queuetie versions refuse the new `[planning]` table.
+* On Plymux's tracker, 24 of the first 25 recommendations fall in the earliest
+  open release (v0-2), against 8 before, plus the active unit.
+
 ## Task 43.08 — Settled bulk proposals keep digests
 
 * A settled bulk proposal's attachment (version 2) keeps the retry digests (the

@@ -14,6 +14,7 @@ from .storage import decode_json, optional_bytes, optional_regular_bytes
 
 CONFIG_NAME = 'queuetie.toml'
 DEFAULTS = {'forecast_length': 10, 'priority': 100, 'group': '01'}
+PLANNING = {'order': 'priority'}
 DEFAULT_FILES = {'tasks': 'TASKS.md', 'todo': 'TODO.md', 'done': 'DONE.md',
                  'state': 'task-state.json', 'policy': 'task-policy.json'}
 
@@ -28,6 +29,7 @@ class Config:
     providers: ProviderSettings = field(default_factory=ProviderSettings)
     delivery: dict = field(default_factory=lambda: {'ownership': 'off'})
     sequence_size: dict = field(default_factory=dict)
+    planning: dict = field(default_factory=lambda: dict(PLANNING))
 
     def __post_init__(self):
         object.__setattr__(self, 'root', Path(self.root).resolve())
@@ -52,6 +54,11 @@ class Config:
         object.__setattr__(self, 'delivery', delivery)
         from .sequence_size import validate_settings as validate_sequence_size
         object.__setattr__(self, 'sequence_size', validate_sequence_size(self.sequence_size))
+        require(isinstance(self.planning, dict) and set(self.planning) <= set(PLANNING), 'unknown planning policy fields')
+        planning = {**PLANNING, **self.planning}
+        require(isinstance(planning['order'], str) and planning['order'] in {'priority', 'release'},
+                'planning order must be priority or release')
+        object.__setattr__(self, 'planning', planning)
         self.validate_paths()
 
     @classmethod
@@ -66,12 +73,13 @@ class Config:
         providers = {}
         delivery = {}
         sequence_size = {}
+        planning = {}
         if raw is not None:
             try:
                 data = tomllib.loads(raw.decode('utf-8'))
             except (ValueError, RecursionError) as error:
                 raise TaskError(f'{path}: invalid TOML configuration') from error
-            require(isinstance(data, dict) and set(data) <= {'schema', 'files', 'defaults', 'views', 'providers', 'delivery', 'sequence_size'},
+            require(isinstance(data, dict) and set(data) <= {'schema', 'files', 'defaults', 'views', 'providers', 'delivery', 'sequence_size', 'planning'},
                     f'{path}: unknown configuration fields')
             require(type(data.get('schema')) is int and data['schema'] == 1,
                     f'{path}: unsupported configuration schema (expected 1)')
@@ -87,7 +95,8 @@ class Config:
             providers = data.get('providers', {})
             delivery = data.get('delivery', {})
             sequence_size = data.get('sequence_size', {})
-        return cls(root, names, raw, defaults, views, parse_provider_settings(providers), delivery, sequence_size)
+            planning = data.get('planning', {})
+        return cls(root, names, raw, defaults, views, parse_provider_settings(providers), delivery, sequence_size, planning)
 
     def path(self, key: str) -> Path:
         return self.root / self.names[key]
@@ -149,7 +158,9 @@ class Config:
                 provider_settings_toml(self.providers) +
                 ('\n[delivery]\nownership = ' + json.dumps(self.delivery['ownership']) + '\n'
                  if self.delivery['ownership'] != 'off' else '') +
-                sequence_size_toml(self.sequence_size))
+                sequence_size_toml(self.sequence_size) +
+                ('\n[planning]\norder = ' + json.dumps(self.planning['order']) + '\n'
+                 if self.planning != PLANNING else ''))
 
     def link(self, target: str, source: str) -> str:
         relative = os.path.relpath(self.path(target), self.path(source).parent)

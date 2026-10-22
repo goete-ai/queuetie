@@ -6418,3 +6418,53 @@ Checks (macOS 26.6.2 arm64, CPython 3.14.5):
 Not run: the remaining integration modules and release tiers. Intentionally lossy for settled requests' submitted text, per the decision recorded in the task.
 <!-- /task-completion: 43.08 cycle=e7c29f1279e649f6bd42acf6f1f29177 acb8198684ba7f41329632f349f2ad402e7533faad85b0c507a175f1333d04c2 -->
 
+<a id="todo-44-01"></a>
+## 44.01 — Optionally rank eligible work by release before priority
+
+### Completion recorded 2026-10-22T19:53:14+00:00
+
+Canonical task: [44.01](TASKS.md#todo-44-01). Recorded at HEAD `ece724af9073749cd444a4c7787779b94d9a209b`.
+
+<!-- task-completion: 44.01 cycle=774dadf44fb94081b895c4bbb1c27ce9 134eb8e78ee94ac2b7327f6bccbc60b65aadd98bd896cffbf84d14fa4c7fe586 -->
+Opt-in release order for the advisory forecast: `[planning] order = "release"` ranks eligible work by its earliest declared release before priority.
+
+Changes:
+- config: optional `[planning]` table, `order = "priority"` (default) or `"release"`. Unknown fields and values are refused, and `Config.text()` and re-initialization keep it. Older queuetie refuses the new table (noted in CHANGELOG).
+- planning.release_ranks: walks each declared release in catalogue order, starting from its gate plus `releases.coverage(...)['implementation']` and following joint units and planning edges (requires, after, sequence). Each task keeps the earliest release that reaches it, so prerequisites of a release's work, unowned or owned by a later release, rank with it.
+- planning.forecast with release order:
+  - Rank is (active, reconsider now, release, priority, catalogue position). A joint unit takes its earliest member's release; unreleased work comes last.
+  - Eligibility, deferral fallbacks and hypothetical completion are unchanged.
+  - Output adds `order: "release"`, plus `release` and `decided_by` on each entry. `decided_by` is the first rank component separating the unit from the best eligible alternative at that step: continuity, reconsider, release, priority or catalogue. It is null when there is no alternative, and for deferred fallbacks.
+  - With the default order, output has no new fields.
+- Human `plan` and the TODO view append "release X; ranked by Y" or "no release". The Python API, the CLI and views all go through Tracker.plan.
+- Strict `next` is unchanged. `select ID` already needed a reason when the ID isn't the forecast's first recommendation; with release order that recommendation is the release-ordered one (documented).
+- Docs: new docs/RELEASE-ORDER.md, linked from docs/README.md, USAGE.md, CONFIG.md and HARDENING.md. CHANGELOG entry.
+- tests/test_release_order.py (routine scope, registered in tests/scopes.json).
+
+Tests (test_release_order, 7 OK):
+- unconfigured and order = "priority" give identical JSON, human output and TODO view, with no new fields;
+- release order precedes priority:
+  - an unowned prerequisite and a later release's joint unit rank with r1;
+  - unreleased work comes last;
+  - decided_by is checked for every row;
+- prerequisites stay binding, the active unit is shown first (continuity), and a deferred unit is only a fallback, with its dependent excluded;
+- plan --next 4 matches plan --next 1 after each real `done`;
+- plan via the API and CLI writes nothing;
+- CLI JSON, API, human output and the TODO view agree;
+- configuration validation, round trip and re-initialization.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5):
+- Plymux copy (build/44.01/plymux):
+  - first 25 recommendations: 8 in the earliest open release (v0-2) before, 24 after, plus the active v0-3 unit;
+  - decided_by: 16 catalogue, 8 priority, 1 continuity;
+  - release_ranks takes 0.05 s, and `plan --next 25` takes 3.2 s either way;
+  - sync then check --generated: the same 113 unmanaged-completion warnings as before.
+- test_docs: OK. ./queuetie check --generated --strict-evidence: no warnings.
+- Routine scope (with the Codette venv on PATH): 2,723 tests, 3 failures and 8 errors.
+  - 9 are in test_release_tools and fail identically on unchanged HEAD and before 43.05 under that interpreter. With the project's .venv they pass, so they depend on the interpreter environment, not on this change.
+  - The other 2 (test_provider_results_integration, test_provider_configuration_integration) passed when rerun alone.
+  - Rerun with .venv: those three modules plus test_release_order and test_docs, 47 tests OK.
+
+Not run: integration and release scopes. 44.02 (category rotation) is separate.
+<!-- /task-completion: 44.01 cycle=774dadf44fb94081b895c4bbb1c27ce9 134eb8e78ee94ac2b7327f6bccbc60b65aadd98bd896cffbf84d14fa4c7fe586 -->
+

@@ -4206,7 +4206,7 @@ Common factor: the first execution of a newly written executable script under th
 
 <a id="todo-44-01"></a>
 
-- [ ] **44.01 — Optionally rank eligible work by release before priority**
+- [x] **44.01 — Optionally rank eligible work by release before priority**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "labels": ["planning", "plymux-adoption"], "aliases": ["release-order"]} -->
 

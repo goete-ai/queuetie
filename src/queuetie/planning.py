@@ -23,6 +23,36 @@ def off_plan_counts(tracker):
     return {'review_count': review, 'rejected_count': rejected} if review or rejected else {}
 
 
+def release_ranks(tracker):
+    """Each task's earliest declared release: (position, ID), from its coverage and prerequisite closure.
+
+    A release needs its gate, its committed implementation and everything they
+    reach through joint units and planning edges, whatever milestone owns it.
+    """
+    from .releases import coverage
+    ranks = {}
+    for index, (name, release) in enumerate(tracker.releases.items()):
+        reached, pending = set(), [release.gate, *coverage(tracker, name)['implementation']]
+        while pending:
+            ident = pending.pop()
+            if ident in reached or ident not in tracker.tasks:
+                continue
+            reached.add(ident)
+            ranks.setdefault(ident, (index, name))
+            pending.extend(tracker.units[tracker.tasks[ident].key])
+            pending.extend(tracker.edges[ident])
+    return ranks
+
+
+RANK_PARTS = ('continuity', 'reconsider', 'release', 'priority', 'catalogue')
+
+
+def release_label(row):
+    """Human release-order annotation of one forecast row."""
+    label = 'release ' + row['release'] if row['release'] else 'no release'
+    return label + ('; ranked by ' + row['decided_by'] if row['decided_by'] else '')
+
+
 def forecast(tracker, count=None):
     count = tracker.config.defaults['forecast_length'] if count is None else count
     require(type(count) is int and count > 0, 'next count must be positive')
@@ -47,8 +77,17 @@ def forecast(tracker, count=None):
     priority = {key: min(tracker.tasks[i].metadata['priority'] for i in members)
                 for key, members in pending.items()}
     position = {key: min(tracker.tasks[i].position for i in members) for key, members in pending.items()}
+    # Opt-in release order (44.01) ranks the earliest needing release before
+    # priority; unreleased work follows every release. Eligibility is unchanged.
+    by_release = tracker.config.planning['order'] == 'release'
+    if by_release:
+        ranks = release_ranks(tracker)
+        unreleased = (len(tracker.releases), None)
+        release = {key: min((ranks.get(i, unreleased) for i in members), key=lambda r: r[0])
+                   for key, members in pending.items()}
+    parts = RANK_PARTS if by_release else tuple(p for p in RANK_PARTS if p != 'release')
     rank = {key: (key != active_key, not any(r['state'] == 'reconsider now' for r in waits[key]),
-                  priority[key], position[key], key) for key in pending}
+                  *((release[key][0],) if by_release else ()), priority[key], position[key], key) for key in pending}
     ready = {key for key in pending if not missing[key]}
     original_ready = ready - deferred
     ready_rows = [{'unit': key, 'tasks': members, 'deferrals': waits[key]}
@@ -62,6 +101,8 @@ def forecast(tracker, count=None):
                'blockers': blockers[key], 'deferrals': waits[key], 'priority': priority[key]}
         if fallback:
             row['remaining_commits'] = remaining_for_unit(waits[key])
+        if by_release:
+            row.update(release=release[key][1], decided_by=None)
         return row
 
     entries = []
@@ -73,10 +114,14 @@ def forecast(tracker, count=None):
         if not heap:
             remaining = 'all ready work deferred' if ready else 'unmet prerequisites'
             break
-        key = heappop(heap)[-1]
+        chosen = heappop(heap)
+        key = chosen[-1]
         members = pending.pop(key)
         ready.remove(key)
         entries.append(entry(key, members))
+        if by_release and heap:
+            # The first rank component separating it from the best eligible alternative.
+            entries[-1]['decided_by'] = next((name for name, a, b in zip(parts, chosen, heap[0]) if a != b), 'catalogue')
         # Each distinct prerequisite appears once in the original blocker list,
         # even when multiple joint members name it or it has several edge kinds.
         for ident in members:
@@ -117,4 +162,4 @@ def forecast(tracker, count=None):
             'optional_policy': deepcopy(tracker.optional_policy), 'queue_status': queue_status,
             'forecast': entries, 'deferred': deferred_rows, 'ready': ready_rows,
             'after_forecast': remaining, 'advisory': True, 'optional_included': tracker.include_optional,
-            **off_plan}
+            **({'order': 'release'} if by_release else {}), **off_plan}

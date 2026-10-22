@@ -20,6 +20,13 @@ cannot override this project policy.
 The [runnable workflow and repair steps](SEQUENCE-SIZE.md#run-a-complete-example)
 show both bases, lowering a threshold and explicit authoring/correction outcomes.
 
+## Advisory planning order
+
+The optional `[planning]` table has one field, `order`, with exact values
+`"priority"` (default) or `"release"`. Release order ranks eligible work by its
+earliest declared release before numeric priority; eligibility and strict
+selection are unchanged. See [release order](RELEASE-ORDER.md).
+
 ## Prospective milestone ownership
 
 The optional `[delivery]` table has one field, `ownership`, with exact values
