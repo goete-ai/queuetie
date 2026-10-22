@@ -18,6 +18,10 @@ from pathlib import Path
 from queuetie import provider_worker
 from queuetie.provider_worker import WorkerTarget,WorkerLimits,CancellationToken,execute_provider
 root=Path.cwd()
+# A non-interactive shell starts background commands (`cmd &`) with SIGINT
+# ignored, and Python keeps an inherited SIG_IGN, so the interrupt case's real
+# SIGINT would be dropped (44.04). This supervisor owns its own disposition.
+signal.signal(signal.SIGINT,signal.default_int_handler)
 subreaper=False
 if sys.platform.startswith('linux'):
     libc=ctypes.CDLL(None,use_errno=True)
@@ -102,16 +106,22 @@ for action in ('cancel','exit','success','flood','interrupt','escaped'):
             assert report.returncode==-signal.SIGKILL,report
             assert report.cleanup.kill_sent and report.cleanup.term_sent,report
         elif action=='interrupt':
+            barrier=[]
             def interrupt():
-                wait_record(worker_marker);os.kill(os.getpid(),signal.SIGINT)
+                # A slow worker is reported as such, never as a lost interrupt.
+                try:wait_record(worker_marker)
+                except AssertionError as error:barrier.append(error);return
+                os.kill(os.getpid(),signal.SIGINT)
             t=threading.Thread(target=interrupt);t.start()
             try:
                 execute_provider(target,model_override=pair,config=config,approved=True,
                                  user_limits=WorkerLimits(timeout_seconds=30))
-            except KeyboardInterrupt:pass
-            else:raise AssertionError('host interrupt did not propagate')
-            finally:t.join(timeout=15)
+            except KeyboardInterrupt:interrupted=True
+            else:interrupted=False
+            t.join(timeout=15)
             assert not t.is_alive()
+            if barrier:raise barrier[0]
+            if not interrupted:raise AssertionError('host interrupt did not propagate')
         else:
             report=execute_provider(target,model_override=pair,config=config,approved=True,
                 user_limits=WorkerLimits(timeout_seconds=2),project_limits={'capture_max_bytes':4096})
@@ -150,7 +160,8 @@ for action in ('cancel','exit','success','flood','interrupt','escaped'):
             try:
                 if is_group:os.killpg(pid,signal.SIGKILL)
                 else:os.kill(pid,signal.SIGKILL)
-            except ProcessLookupError:pass
+            # macOS reports EPERM for a group whose members exited but are unreaped.
+            except (ProcessLookupError,PermissionError):pass
         try:
             pid=json.loads(child_marker.read_text())['pid']
             no_running_child(pid)

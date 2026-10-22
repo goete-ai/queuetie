@@ -9,17 +9,17 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 1.
+**Remaining required tasks:** 0.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 218 planned; 0 unplanned; 3 rejected.
-**Planned pending tasks:** 1.
+**Planned pending tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [44.04](TASKS.md#todo-44-04) — Report a slow worker barrier instead of a lost interrupt in the limits scenario (ready now).
+No selectable recommendation: no-planned-work.
 
 ## Deferrals
 
@@ -246,10 +246,6 @@ Parentage is organization only, not dependency or execution order. Completed par
 ## All remaining planned unsequenced tasks by group
 
 The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.
-
-### Group 44
-
-- [44.04](TASKS.md#todo-44-04) — Report a slow worker barrier instead of a lost interrupt in the limits scenario
 
 
 ## Unplanned review

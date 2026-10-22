@@ -1,5 +1,16 @@
 # Changelog
 
+## Task 44.04 — Worker-limits interrupt scenario under background launches
+
+* The interrupt case of the worker-limits scenario failed with "host interrupt
+  did not propagate" whenever the tests were started in the background from a
+  non-interactive shell, which starts them with SIGINT ignored. The scenario's
+  driver now installs Python's default SIGINT handler itself.
+* A worker that misses the scenario's start barrier is now reported as
+  "fixture barrier not reached" instead of as a lost interrupt. Cleanup
+  tolerates macOS's EPERM for an exiting process group, so it no longer masks
+  the original error.
+
 ## Task 44.03 — Fresh-launcher tests on loaded macOS
 
 * A fresh launcher's first run executes three new files (the copied script, the

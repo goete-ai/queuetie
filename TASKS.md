@@ -4325,7 +4325,7 @@ The planner knows the declared release order but uses it only through hard start
 
 <a id="todo-44-04"></a>
 
-- [ ] **44.04 — Report a slow worker barrier instead of a lost interrupt in the limits scenario**
+- [x] **44.04 — Report a slow worker barrier instead of a lost interrupt in the limits scenario**
 
 <!-- task: {"requires": [], "after": [], "priority": 70, "unit": null, "labels": ["bug", "testing"], "aliases": ["limits-interrupt-barrier"]} -->
 
@@ -4334,6 +4334,13 @@ The planner knows the declared release order but uses it only through hard start
 **Observed failure (2026-10-22, during 44.03; macOS 26.6.2 arm64, CPython 3.14.5, project .venv; load average about 7 with other Codette sessions running):** both `test_provider_worker_limits_integration` tests failed in one run of six modules. Each failed in `provider_worker_limits_scenario.py` line 112 with "AssertionError: host interrupt did not propagate". The source-only variant uses no fresh launcher. Alone afterwards (load average about 4-5), the source test passed twice and the module passed (2 tests, 90.6 s). Code-only changes in 44.01-44.03 (planning, scheduling and test timeouts) don't touch this path.
 
 **Suspected cause (from reading the fixture, not confirmed):** the `interrupt` action's helper thread calls `wait_record(worker_marker)`, which gives up after 20 seconds by raising AssertionError inside the thread. The SIGINT is then never sent. `execute_provider` returns at its 30-second worker timeout instead of raising KeyboardInterrupt, so the slow barrier is misreported as a lost interrupt.
+
+**Cause found during 44.04 (2026-10-22), amending the suspicion above:**
+- The observed failure was a dropped SIGINT, not a slow barrier. The failing run was launched in the background from a non-interactive shell (`( … &)`), which starts background commands with SIGINT ignored, and Python keeps an inherited SIG_IGN. The driver's `os.kill(os.getpid(), SIGINT)` was therefore ignored.
+- Evidence:
+  - the original stderr has no "fixture barrier not reached" from the helper thread;
+  - `bash -c 'trap "" INT; … unittest …source_limits…'` fails identically, including the chained `killpg` EPERM, while the same command without the trap passes.
+- A worker delayed past the 20-second barrier does produce the same main-thread message, misreported as a lost interrupt, so that defect is fixed as well.
 
 **Implementation scope:**
 1. Confirm by reproducing with an artificially delayed worker start.

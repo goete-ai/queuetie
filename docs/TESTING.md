@@ -1241,6 +1241,11 @@ TERM-ignoring descendants, leader-before-child exit, leftovers after success,
 flooding, interruption and an intentionally escaped child cleaned up by the test.
 Only its disposable Linux supervisor enables subreaping; production never changes
 the caller's reaping policy. See [limits](PROVIDER-LIMITS.md) for exact OS limitations.
+The supervisor installs Python's default SIGINT handler itself (44.04). A
+non-interactive shell starts background commands (`cmd &`) with SIGINT ignored,
+and Python keeps that, so the interruption case would otherwise fail whenever
+the tests run in the background. A worker that misses the start barrier is
+reported as "fixture barrier not reached", never as a lost interrupt.
 
 
 ## Mandatory bundled provider discovery (15.01)

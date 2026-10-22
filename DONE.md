@@ -6594,3 +6594,37 @@ Checks (project .venv):
 Not run: routine, integration and release scopes beyond these modules. The Developer Tools exemption was not needed for these passes and remains documented as the way to avoid the delay.
 <!-- /task-completion: 44.03 cycle=8d483bb8a8fa49a690e88db138b4547c 73c035ed4196ad2a59d9c9f6f4faa848be69b03ab807adef1d319329c934792d -->
 
+<a id="todo-44-04"></a>
+## 44.04 — Report a slow worker barrier instead of a lost interrupt in the limits scenario
+
+### Completion recorded 2026-10-22T21:48:33+00:00
+
+Canonical task: [44.04](TASKS.md#todo-44-04). Recorded at HEAD `30aeb0b864b45184655287d307291456f569dadd`.
+
+<!-- task-completion: 44.04 cycle=97e61654dc444306b9dfdd37f7a879fa e1149a53b23fced77b9e632a7ffb5c26d3cfcad28e053915039706d1687d3dc0 -->
+The worker-limits scenario's interrupt case works when the tests are launched with SIGINT ignored, and a slow worker barrier is reported as such instead of as a lost interrupt.
+
+Cause (recorded in 44.04's definition as an amendment; the original suspicion was a slow barrier):
+- The 44.03 run that failed was started in the background from a non-interactive shell (`( … &)`). Such shells start background commands with SIGINT ignored, and Python keeps an inherited SIG_IGN, so the driver's `os.kill(os.getpid(), SIGINT)` was ignored.
+- Evidence:
+  - the original stderr has no helper-thread "fixture barrier not reached";
+  - `bash -c 'trap "" INT; … unittest test_provider_worker_limits_integration…source…'` failed identically on the unchanged scenario: "host interrupt did not propagate", then the chained `killpg` PermissionError;
+  - the same command without the trap passed.
+- The suspected barrier defect also existed: build/44.04/reproduce.py delays the interrupt case's worker 25 s past the 20 s barrier. On the unchanged scenario this produced the same main-thread "host interrupt did not propagate", with the barrier failure only as a thread exception, and the same chained EPERM.
+
+Changes (tests/provider_worker_limits_scenario.py, driver only):
+- The driver installs `signal.default_int_handler` for SIGINT at startup.
+- The interrupt helper records a barrier failure. After the provider call returns or raises, the driver joins the helper and raises that failure ("fixture barrier not reached") first. The "host interrupt did not propagate" assertion is otherwise unchanged.
+- Cleanup's best-effort kill also ignores PermissionError, which macOS reports for a group whose members have exited but are unreaped, so it cannot mask the original error.
+- Docs: TESTING.md (worker-limits scenario paragraph) and a CHANGELOG entry.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5, project .venv):
+- build/44.04/reproduce.py with a worker delayed 25 s, after the fix: exit 1 with only "AssertionError: fixture barrier not reached"; no lost-interrupt message and no PermissionError.
+- test_provider_worker_limits_integration, both tests (source and fresh launcher):
+  - launched with SIGINT ignored (`bash -c 'trap "" INT; …'`): 2 tests OK in 259.1 s;
+  - launched normally: 2 tests OK in 381.7 s (slow first-execution scans of the fresh launcher, within 44.03's allowance).
+- test_docs link test: OK. ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run: the scenario's other users, provider_runtime_scenario and test_distribution (wheel and packaging qualification). The change is confined to the driver script they share, and qualification is reserved for release tasks.
+<!-- /task-completion: 44.04 cycle=97e61654dc444306b9dfdd37f7a879fa e1149a53b23fced77b9e632a7ffb5c26d3cfcad28e053915039706d1687d3dc0 -->
+
