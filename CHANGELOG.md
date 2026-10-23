@@ -1,5 +1,16 @@
 # Changelog
 
+## Task 45.04 — Claim-aware lifecycle actions
+
+* `select`, `defer`, `undefer` and `done` accept `--claimant NAME` (API
+  argument `claimant`). They then refuse work that another claimant holds a
+  live lease on, with `conflict` / `claimed_by_other` and the lease in the
+  details, before writing anything. The check runs under the writer lock, so a
+  claim taken or renewed after a review is never overwritten.
+* The caller's own lease, expired leases and unclaimed work are admitted. No
+  lease is acquired, renewed or taken over. Without the option, behavior is
+  unchanged. `note` stays unguarded.
+
 ## Task 45.01 — Revision probes and change reports
 
 * `Project.probe()` and `queuetie revision` return the current revision and an

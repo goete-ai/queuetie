@@ -90,7 +90,10 @@ normalization, no-ops, conflicting inputs and Python/bulk equivalents.
 There are **29 public verbs and no command aliases** (27 tracker verbs, the
 provider-administration family, and standalone `model` inspection). Claims leave
 global selection independent; `next --claimant NAME` explains skips of others'
-live leases. Names are unauthenticated. See [claims and leases](CLAIMS.md) for
+live leases. `select`, `defer`, `undefer` and `done` accept `--claimant NAME` to
+refuse work another claimant holds a live lease on
+([claim-aware actions](CLAIMS.md#claim-aware-lifecycle-actions-4504)); without it
+they ignore claims as before. Names are unauthenticated. See [claims and leases](CLAIMS.md) for
 durations, whole-unit acquisition, administrative history and recovery.
 `note` appends an observation
 without changing definitions, scheduling, or completion. See [progress notes](NOTES.md). In particular, `done` is not

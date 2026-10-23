@@ -400,6 +400,9 @@ def build_parser(*, json_mode=False):
             choice = sub.add_mutually_exclusive_group(required=True)
             choice.add_argument('task', nargs='?', help='ready task ID to select')
             choice.add_argument('--clear', action='store_true', help='clear active selection without removing/completing work')
+        if name in {'select', 'defer', 'undefer', 'done'}:
+            sub.add_argument('--claimant', action=_Once, metavar='NAME',
+                             help='opt into claim-aware admission: refuse if another claimant holds a live lease on the work unit; acquires nothing')
         if name == 'next':
             sub.add_argument('--claimant', action=_Once, metavar='NAME', help='skip other claimants\' live leases; does not change global current selection')
             sub.add_argument('--id', action='store_true', help='print the canonical next ID, or no_task when no authorized planned work remains; retained off-plan items are not completion')
@@ -1204,7 +1207,8 @@ def _run(argv=None, *, parser=None):
         elif command == 'done':
             tracker = done_task(root, args.task, message_file=args.message_file, message=args.message,
                                     no_message=args.no_message, include_optional=args.include_optional, expected_revision=revision,
-                                    dry_run=args.dry_run, sequence=sequence, expected_acceptance=args.expected_acceptance)
+                                    dry_run=args.dry_run, sequence=sequence, expected_acceptance=args.expected_acceptance,
+                                    claimant=args.claimant)
             result = {'operation': 'done', 'task': tracker.closing_gate(args.task) if sequence else args.task, 'result': 'ok',
                       'current': tracker.state['current'], 'head': tracker.head}
             if sequence:
@@ -1252,7 +1256,8 @@ def _run(argv=None, *, parser=None):
                              clear=getattr(args, 'clear', False), reason=getattr(args, 'reason', ''),
                              interval=getattr(args, 'for_commits', None),
                              indefinite=getattr(args, 'indefinite', False), until=getattr(args, 'until', None),
-                             include_optional=args.include_optional, count=getattr(args, 'next', None))
+                             include_optional=args.include_optional, count=getattr(args, 'next', None),
+                             claimant=getattr(args, 'claimant', None))
             result = {'operation': command, 'head': tracker.head, 'current': tracker.state['current'], 'result': 'ok'}
             if command == 'select':
                 selected = tracker.state['current']

@@ -4486,7 +4486,7 @@ The planner knows the declared release order but uses it only through hard start
 
 <a id="todo-45-04"></a>
 
-- [ ] **45.04 — Expose opt-in claim-aware lifecycle admission for API and CLI clients**
+- [x] **45.04 — Expose opt-in claim-aware lifecycle admission for API and CLI clients**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "labels": ["api", "authoring", "claims", "web"]} -->
 

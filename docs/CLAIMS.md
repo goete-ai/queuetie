@@ -106,6 +106,59 @@ If every eligible unfinished candidate was skipped, `next --claimant` returns
 successful read envelope on stdout. `--id` emits no task ID or `no_task` in that
 case. An actually drained authorized queue retains the normal `no_task` behavior.
 
+## Claim-aware lifecycle actions (45.04)
+
+By default `select`, `defer`, `undefer` and `done` ignore claims, as above:
+another claimant's work can be selected, deferred or completed, and completion
+ends that lease. A client that should respect claims opts in by naming its
+claimant:
+
+```sh
+./queuetie select 01.01 --claimant agent.beta --json
+./queuetie defer 01.01 --reason "Waiting on review" --claimant agent.beta
+./queuetie undefer 01.01 --claimant agent.beta
+./queuetie done 01.01 -m "Verified." --claimant agent.beta
+```
+
+```python
+project.command("done_task", {"ident": "01.01", "message": "Verified.", "claimant": "agent.beta"})
+project.command("select", {"ident": "01.01", "reason": "Picked up.", "claimant": "agent.beta"})
+```
+
+With `--claimant` (API argument `claimant`):
+
+- **Another claimant's live lease** on any member of the work unit refuses the
+  action with `conflict` / `claimed_by_other` before anything is written.
+  - **CLI and API:** the error is the same. Its details carry `operation`,
+    `task`, `claimant` and the full `claim` (lease identity, `unit`, `tasks`,
+    `claimant`, `acquired_at`, `expires_at`, `status: active`).
+  - **API only:** the error also has `publication: not-started` and
+    `recovery: none`.
+- **Admitted:** the caller's own live lease, an expired lease (as for
+  `next --claimant`) and unclaimed work.
+- **Leases are untouched:** the option never acquires, renews, releases or
+  takes over a lease, so claiming and handoff stay explicit with `claim` and
+  `takeover`. Completing still ends the unit's lease, as it always has. An
+  admitted `select` or `defer` leaves the lease as it was, including an
+  expired one.
+- **Checked under the writer lock:** the check runs on the generation being
+  changed, after the action's own lock is taken. So a lease claimed or renewed
+  after an earlier review or preview is seen, and is never overwritten.
+  - With `expected_revision`, any such claim change refuses the stale review
+    first (`stale_revision`).
+  - Without it, the guard itself refuses (`claimed_by_other`).
+- **Every other rule still applies:** prerequisites, deferral, disposition,
+  optional groups, joint units, gates, scoped acceptance and completion
+  evidence. A completed task's exact retry stays idempotent.
+- **Narrow scope:** the option guards a named task. `select --clear` and `sync`
+  refuse it as `invalid_arguments`.
+- **Notes are not guarded:** `note` records an observation, not a lifecycle
+  action, so it has no `--claimant`, and anyone may note claimed work.
+
+Claimant names remain unauthenticated cooperative tokens: the option prevents
+accidental interference between cooperating clients, not access by a caller who
+names someone else.
+
 ## Atomicity, retries, revisions and recovery
 
 All four commands use the native project writer lock. Two contenders can inspect

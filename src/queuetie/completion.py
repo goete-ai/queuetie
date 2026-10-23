@@ -108,13 +108,16 @@ def recover_completion(root, *, requested=None, payload=None, count=None, includ
     return updated
 
 
-def record_completion(root, ident, *, message=None, message_file=None, no_message=False, include_optional=False, expected_revision=None, dry_run=False, sequence=False, expected_acceptance=None):
+def record_completion(root, ident, *, message=None, message_file=None, no_message=False, include_optional=False, expected_revision=None, dry_run=False, sequence=False, expected_acceptance=None, claimant=None):
     require(sum((message_file is not None, message is not None, bool(no_message))) == 1,
             'done requires one of --message, --message-file, or explicit --no-message')
     require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
     require(type(sequence) is bool, 'sequence must be a boolean', code='invalid_arguments')
     require(expected_acceptance is None or isinstance(expected_acceptance, str) and re.fullmatch(r'[0-9a-f]{64}', expected_acceptance),
             'expected acceptance must be a SHA-256 revision', code='invalid_arguments')
+    if claimant is not None:
+        from .claim_state import claimant_name
+        claimant_name(claimant)
     requested_ident = ident
     root = Path(root).resolve()
     from .text_input import acquire_text
@@ -157,6 +160,10 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
         tracker.include_optional = include_optional
         require(ident in tracker.tasks, f'unknown task {ident}', code='unknown_identity', details={'task': ident})
         task = tracker.tasks[ident]
+        if not task.done:
+            # An exact retry of a recorded completion stays idempotent; its lease already ended.
+            from .claim_state import admit
+            admit(tracker, ident, claimant, operation='done')
         _require_planned(tracker, ident, operation='done')
         require(not no_message or ident not in tracker.acceptance_gates,
                 'scoped gate completion requires nonblank acceptance evidence', code='invalid_arguments')

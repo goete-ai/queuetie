@@ -714,12 +714,12 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
         return updated
 
 
-def done_task(root, ident, *, message_file=None, message=None, no_message=False, include_optional=False, expected_revision=None, dry_run=False, sequence=False, expected_acceptance=None):
+def done_task(root, ident, *, message_file=None, message=None, no_message=False, include_optional=False, expected_revision=None, dry_run=False, sequence=False, expected_acceptance=None, claimant=None):
     """Record one identified completion; exact retries never create a new cycle."""
     from .completion import record_completion
     return record_completion(root, ident, message_file=message_file, message=message,
                              no_message=no_message, include_optional=include_optional, expected_revision=expected_revision,
-                             dry_run=dry_run, sequence=sequence, expected_acceptance=expected_acceptance)
+                             dry_run=dry_run, sequence=sequence, expected_acceptance=expected_acceptance, claimant=claimant)
 
 
 # Each recovery finishes its own receipt and returns early when that receipt is absent.
@@ -759,9 +759,18 @@ def _recover_pending(root, *, count, include_optional):
 
 
 def change_state(root, operation, *, ident=None, clear=False, reason='',
-                 interval=None, indefinite=False, until=None, include_optional=False, count=None):
-    """Apply sync/select/defer/undefer; clear is a mode of select, not an operation."""
+                 interval=None, indefinite=False, until=None, include_optional=False, count=None, claimant=None):
+    """Apply sync/select/defer/undefer; clear is a mode of select, not an operation.
+
+    `claimant` opts into claim-aware admission (45.04): another claimant's live
+    lease on the unit refuses the change under the writer lock.
+    """
     require(operation in {'sync', 'select', 'defer', 'undefer'}, f'unknown state operation {operation}')
+    if claimant is not None:
+        from .claim_state import claimant_name
+        claimant_name(claimant)
+        require(operation != 'sync' and not clear, 'claimant guards a named select, defer or undefer',
+                code='invalid_arguments')
     require(type(clear) is bool, 'clear must be a boolean')
     require(type(indefinite) is bool, 'indefinite must be a boolean')
     require(sum((indefinite, interval is not None, until is not None)) <= 1,
@@ -794,6 +803,8 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
         if not clear and operation in ('select', 'defer', 'undefer'):
             ident = tracker.resolve_id(ident)
             require(ident in tracker.tasks, f'unknown task {ident}', code='unknown_identity')
+            from .claim_state import admit
+            admit(tracker, ident, claimant, operation=operation)
         if not clear and operation in ('select', 'defer'):
             _require_planned(tracker, ident, operation=operation)
             require(ident not in tracker.done, f'{ident} is already complete', code='conflict')

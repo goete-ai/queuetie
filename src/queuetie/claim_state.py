@@ -8,7 +8,7 @@ import json
 import re
 
 from .catalogue import ID
-from .errors import require
+from .errors import TaskError, require
 
 TOKEN = r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}'
 COMMANDS = ('claim', 'renew', 'release', 'takeover')
@@ -108,6 +108,29 @@ def claim_for(tracker, ident):
         if ident in lease['tasks']:
             return lease
     return None
+
+
+def admit(tracker, ident, claimant, *, operation):
+    """Opt-in claim-aware admission (45.04): refuse another claimant's live lease.
+
+    Called under the native writer lock with the generation being changed, so a
+    lease taken or renewed after an earlier review is seen here. The caller's own
+    live lease, an expired lease and unclaimed work are admitted; nothing is
+    acquired, renewed, released or taken over by this check.
+    """
+    if claimant is None:
+        return
+    task = tracker.tasks[ident]
+    for member in tracker.units[task.key]:
+        lease = claim_for(tracker, member)
+        if lease is None or expired(lease, tracker.now) or lease['claimant'] == claimant:
+            continue
+        raise TaskError(
+            f'{ident} is claimed by {lease["claimant"]} until {lease["expires_at"]}; {operation} as {claimant} '
+            'is refused (claim it after expiry, or ask for an explicit takeover)',
+            code='conflict', details={'reason': 'claimed_by_other', 'publication': 'not-started', 'recovery': 'none',
+                                      'operation': operation, 'task': ident, 'claimant': claimant,
+                                      'claim': dict(deepcopy(lease), status='active', reclaimable=False)})
 
 
 def projection(tracker, ident):

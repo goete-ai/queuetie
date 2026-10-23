@@ -6823,3 +6823,72 @@ Checks:
 
 Not run: the full suite and the packaging, release and platform matrices.
 <!-- /task-completion: 45.01 cycle=d1771009de144697a1a15f44db07b50a 1843b05a7a83c43cfbe2ecb155996bd4b4a8199cbb9489317ef7d2895d7928f2 -->
+
+<a id="todo-45-04"></a>
+## 45.04 — Expose opt-in claim-aware lifecycle admission for API and CLI clients
+
+### Completion recorded 2026-10-23T16:01:41+00:00
+
+Canonical task: [45.04](TASKS.md#todo-45-04). Recorded at HEAD `908a159c79f687aba1c205b8dc385f5391682d8b`.
+
+<!-- task-completion: 45.04 cycle=c33f8d87821340718a40258d8df03d7c 3c8f3d9bb392fc778758db9f0ecd1850c2c13201b13039a37e7bcff793eddaf9 -->
+45.04: Opt-in claim-aware select, defer, undefer and done.
+
+The change:
+- `select`, `defer`, `undefer` and `done` accept `--claimant NAME` (API
+  argument `claimant` for select, defer, undefer and done_task).
+- With it, `claim_state.admit` refuses work that another claimant holds a live
+  lease on, on any member of the joint unit. It runs under the native writer
+  lock, on the generation being changed.
+- The refusal is `conflict` / `claimed_by_other` before any write. The API adds
+  `publication: not-started` and `recovery: none`. Details carry `operation`,
+  `task`, `claimant` and the full lease (`claim`, `status: active`).
+- **Admitted:** the caller's own live lease, expired leases (as for
+  `next --claimant`) and unclaimed work.
+- **Leases are untouched:** nothing is acquired, renewed, released or taken
+  over. Completion still ends the lease as before.
+- **Other rules still apply:** prerequisites, dispositions, joint units, gates,
+  acceptance and evidence. An exact retry of a completed task stays idempotent.
+- `select --clear` and `sync` refuse the option. `note` stays unguarded, as
+  documented.
+- Default callers are unchanged.
+
+Docs: CLAIMS.md ("Claim-aware lifecycle actions (45.04)"), USAGE.md and
+CHANGELOG. The test is registered as routine in tests/scopes.json.
+
+Checks:
+- tests/test_claim_admission.py, 6 tests, all OK:
+  - **API/CLI parity:** select, defer, undefer and done refused for another
+    live claimant with identical error details and no file changes (bytes and
+    mtimes).
+  - **Admitted cases:** own, expired and unclaimed work, with the lease not
+    renewed or taken over, and completion's `end` event.
+  - **Joint units:** both members refused for another claimant; the owner
+    admitted.
+  - **Native rules retained:** `unmet_prerequisites` with an own claim, and an
+    unplanned item refused for its own reason.
+  - **Invalid uses:** `select --clear` and `sync` with a claimant, and a bad
+    name.
+  - **Review then apply:** a claim taken after a reviewed `done` preview fails
+    the expected revision (`stale_revision`), or the guard without one. A later
+    renewal is reported, not overwritten.
+  - **Races:** four rounds of independent `claim` and `done --claimant`
+    processes, with exactly one winner each time and consistent state.
+  - **Defaults:** legacy unguarded select, defer, undefer and done on claimed
+    work still succeed.
+- Regression modules: test_claims, test_claims_recovery, test_commands,
+  test_contract, test_shell_completion, test_python_api,
+  test_completion_cycles, test_completion_recovery, test_change_reports and
+  test_product all pass (170 tests). test_date_deferrals and test_deferrals:
+  67 OK. (The 171-test run also listed a nonexistent `test_waiting` module; its
+  import error was my mistake, not a failure.)
+- test_docs, test_test_scopes and test_claim_admission: 29 OK.
+- check --generated --strict-evidence: OK.
+- Reproduction of the web client's scenario (claim as agent.alpha for 1h, then
+  select, defer and done as agent.beta): each is refused with
+  claimed_by_other and the files are unchanged. The owner's select and a legacy
+  unguarded done succeed. Saved in build/45.04/claim-boundary-after.txt.
+
+Not run: the full suite, test_claims_installation (packaging) and platform
+matrices.
+<!-- /task-completion: 45.04 cycle=c33f8d87821340718a40258d8df03d7c 3c8f3d9bb392fc778758db9f0ecd1850c2c13201b13039a37e7bcff793eddaf9 -->
