@@ -101,15 +101,18 @@ work, splits a joint unit or displaces valid active work. Among eligible units,
 the forecast orders by:
 
 1. the active unit (`continuity`);
-2. expired deferrals to reconsider now (`reconsider`);
-3. band (`band`);
-4. release, when [release order](RELEASE-ORDER.md) is on (`release`);
+2. band (`band`);
+3. release, when [release order](RELEASE-ORDER.md) is on (`release`);
+4. expired deferrals to reconsider now (`reconsider`);
 5. category balance (`balance`);
 6. numeric priority (`priority`);
 7. catalogue position (`catalogue`).
 
 Band precedes release so that urgent repairs in a later release still come
-first. Priority therefore orders work only within a category of one band and
+first. An expired deferral regains its normal place and then goes first among
+work of its own band and release (44.06). Expiry prompts a decision about it;
+it does not make the work urgent, so it never outranks more important or
+earlier-release work. Priority therefore orders work only within a category of one band and
 release: performance work at priority 98 no longer always precedes features at
 100.
 
@@ -172,8 +175,8 @@ Each forecast entry adds:
 - `skipped` (with categories): every other category and why it was not chosen:
   - `ahead`: eligible here, but not the furthest behind its weighted share (or
     tied with it and completed more recently);
-  - `outranked`: eligible only in a lower band or release, or behind active or
-    reconsidered work;
+  - `outranked`: eligible only in a lower band or release, or behind active
+    work or an expired deferral of the same band and release;
   - `deferred`: its ready work is deferred;
   - `blocked`: its pending work waits for prerequisites;
   - `none`: no pending work.

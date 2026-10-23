@@ -149,7 +149,9 @@ completions may be recorded separately.
 The forecast preserves valid active work. Otherwise expired deferrals are
 reconsidered first, then lower numeric priorities, then catalogue order. An
 optional [release order](RELEASE-ORDER.md) and [scheduling policy](SCHEDULING-POLICY.md)
-add release, band and category balance before priority. Future
+add band and release before expired deferrals, and category balance before
+priority, so an expired deferral then goes first only within its own band and
+release. Future
 forecast rows may assume earlier forecast items complete; they never assume those
 completions produce Git commits. `plan --id` can show a deferred fallback when the
 ordinary forecast is exhausted, with a warning rather than a false completion.

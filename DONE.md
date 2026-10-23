@@ -6671,3 +6671,32 @@ Checks (macOS 26.6.2 arm64, CPython 3.14.5, project .venv):
 Not run: the routine, integration and release scopes. The change is confined to the policy-configured path; unconfigured forecasts never consult the tie-break or classification.
 <!-- /task-completion: 44.05 cycle=6472479859a84fb9963d46f845221f49 16650f2c182acd060176d550fa9a03078bb038d729d44bb0af773b4f2d49be34 -->
 
+<a id="todo-44-06"></a>
+## 44.06 — Rank expired deferrals within their band and release, not above them
+
+### Completion recorded 2026-10-23T00:19:03+00:00
+
+Canonical task: [44.06](TASKS.md#todo-44-06). Recorded at HEAD `cbf322ef98c0d9af75f2cf64b4adeefea79836b7`.
+
+<!-- task-completion: 44.06 cycle=f033620e006f430d837f1327c8ab11c3 f6880d31283a716141e1dea45552eb854a9a76fe54a1c789c387f50f61571335 -->
+An expired deferral now regains its normal place: with bands or release order configured, it ranks after band and release and goes first only among work of its own band and release. Raised by the Plymux architect.
+
+Changes:
+- planning.RANK_PARTS and the frontier's slice prefix are now (continuity, band, release, reconsider). Without bands or release order this is exactly the previous (continuity, reconsider) order, so unconfigured forecasts are unchanged. `decided_by` follows the new order.
+- Docs: SCHEDULING-POLICY.md (ranking list, rationale, the `outranked` reason), RELEASE-ORDER.md (ranking list), FORMAT.md (priorities paragraph), and a CHANGELOG entry.
+
+Tests:
+- New in test_scheduling_policy.ExpiredDeferralRankTests:
+  - unconfigured: an expired normal-priority deferral still precedes the priority-20 fix;
+  - with bands: urgent 03.01 (band), then the expired 02.06 (reconsider), then 01.01 (balance); with 01.03 active, the order is 01.03 (continuity), 03.01, 02.06.
+- New in test_release_order: an expired r2 deferral is first when unconfigured; with release order it follows all six r1 units, then leads r2 (decided by release).
+- On the previous code (cbf322e), both configured cases fail and the unconfigured case passes.
+
+Checks (macOS 26.6.2 arm64, CPython 3.14.5, project .venv):
+- test_scheduling_policy, test_release_order, test_deferrals and test_date_deferrals: OK.
+- Every module using planner_reference or "reconsider now" (test_date_deferrals, test_deferrals, test_disposition_projection, test_disposition_scheduling, test_legacy, test_planner_frontier, test_product, test_model_units, test_scheduling_policy, test_unplanned_lifecycle, test_workflow): 304 tests OK.
+- test_docs link test: OK. ./queuetie check --generated --strict-evidence: no warnings.
+
+Not run: the routine, integration and release scopes; the unconfigured rank order is unchanged.
+<!-- /task-completion: 44.06 cycle=f033620e006f430d837f1327c8ab11c3 f6880d31283a716141e1dea45552eb854a9a76fe54a1c789c387f50f61571335 -->
+

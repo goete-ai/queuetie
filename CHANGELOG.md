@@ -1,5 +1,15 @@
 # Changelog
 
+## Task 44.06 — Expired deferrals keep their band and release
+
+* With bands or release order configured, an expired deferral now ranks after
+  band and release and goes first only among work of its own band and release.
+  Before, it outranked everything but the active unit, so a "later" item whose
+  deferral expired went ahead of urgent repairs, and an expired item from a
+  later release went ahead of earlier releases. Raised by the Plymux architect.
+* Projects without bands or release order are unchanged: expired deferrals still
+  come right after the active unit.
+
 ## Task 44.05 — Scheduling balance fixes
 
 Reported by the Plymux architect against 44.02:

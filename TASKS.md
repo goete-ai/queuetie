@@ -4385,3 +4385,28 @@ The planner knows the declared release order but uses it only through hard start
 
 **Dependencies and boundaries:** After 44.02. No storage format change.
 
+<a id="todo-44-06"></a>
+
+- [x] **44.06 — Rank expired deferrals within their band and release, not above them**
+
+<!-- task: {"requires": [], "after": ["44.05"], "priority": 40, "unit": null, "labels": ["planning", "plymux-adoption"], "aliases": ["reconsider-in-slice"]} -->
+
+**Outcome:** An expired deferral regains its normal place in the forecast instead of outranking more important or earlier-release work. Expiry restores consideration; it does not confer urgency.
+
+**Reported by the Plymux architect (2026-10-22):** with a scheduling policy, an expired deferral outranks urgent repairs, because the forecast ranks "reconsider now" right after the active unit and before bands (44.02) and release order (44.01). An expired deferral in the "later" band therefore goes ahead of urgent work. With release order on, an expired v1.3 task goes ahead of all v0.2 work. This is documented behavior, but the policy design is wrong once bands and releases exist.
+
+**Implementation scope:**
+1. Rank by: active unit, band, release, expired deferrals, category balance, priority, catalogue position. An expired deferral is still preferred within its own band and release, so it stays prominent enough to be decided soon.
+2. Projects without bands or release order keep exactly today's order: active unit, expired deferrals, priority, catalogue position.
+3. `decided_by` follows the new order. Update SCHEDULING-POLICY.md, RELEASE-ORDER.md, FORMAT.md and the CHANGELOG.
+
+**Acceptance criteria:**
+- With bands, an expired deferral in a lower band follows urgent-band work, and precedes same-band work of better priority.
+- With release order, an expired deferral in a later release follows earlier-release work.
+- Unconfigured forecasts are unchanged, including an expired deferral ahead of better priority.
+- The active unit still comes first.
+
+**Verification:** test_scheduling_policy, test_release_order, test_deferrals, test_date_deferrals, the test_docs link test and `check --generated --strict-evidence`.
+
+**Dependencies and boundaries:** After 44.05. Only the rank order changes; eligibility and deferral state do not.
+

@@ -36,14 +36,15 @@ order, start barriers, deferrals and joint units decide what can be recommended,
 exactly as without the option. Among eligible units, the forecast orders by:
 
 1. the active unit (`continuity`);
-2. expired deferrals to reconsider now (`reconsider`);
-3. release (`release`);
+2. release (`release`);
+3. expired deferrals to reconsider now (`reconsider`);
 4. numeric priority (`priority`);
 5. catalogue position (`catalogue`).
 
-Priority therefore orders work only within a release. A
+Priority therefore orders work only within a release. An expired deferral goes
+first within its own release but never ahead of an earlier release (44.06). A
 [scheduling policy](SCHEDULING-POLICY.md#ranking) adds bands before release and
-category balance after it. The order is fixed for a
+category balance after expired deferrals. The order is fixed for a
 snapshot, so `plan --next 25` agrees with completing one unit at a time and
 asking `plan --next 1` each time.
 

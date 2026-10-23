@@ -47,7 +47,10 @@ def release_ranks(tracker):
     return ranks
 
 
-RANK_PARTS = ('continuity', 'reconsider', 'band', 'release')
+# Expiry restores consideration without conferring urgency (44.06): an expired
+# deferral ranks first only within its own band and release. Without bands or
+# release order this is exactly the original (continuity, reconsider) order.
+RANK_PARTS = ('continuity', 'band', 'release', 'reconsider')
 SKIP_REASONS = ('ahead', 'outranked', 'deferred', 'blocked', 'none')
 
 
@@ -72,8 +75,8 @@ def skipped_label(row):
 class _Frontier:
     """Eligible units grouped by static slice, then category, each a heap of (priority, position, unit).
 
-    A slice is the static rank prefix: continuity, reconsider now, then the
-    optional band and release. The best slice always wins; within it, the
+    A slice is the static rank prefix: continuity, the optional band and
+    release, then reconsider now. The best slice always wins; within it, the
     category furthest below its weighted share of the window is chosen, ties
     going to the category completed least recently (never counts as oldest),
     then declaration order, so no eligible category can be starved (44.05);
@@ -177,8 +180,9 @@ def forecast(tracker, count=None, *, policy=None):
     else:
         frontier = _Frontier({}, (), 0)
     parts = tuple(p for p in RANK_PARTS if (p != 'band' or bands) and (p != 'release' or by_release))
-    prefix = {key: (key != active_key, not any(r['state'] == 'reconsider now' for r in waits[key]),
-                    *((band[key][0],) if bands else ()), *((release[key][0],) if by_release else ()))
+    prefix = {key: (key != active_key, *((band[key][0],) if bands else ()),
+                    *((release[key][0],) if by_release else ()),
+                    not any(r['state'] == 'reconsider now' for r in waits[key]))
               for key in pending}
     group = {key: category[key][0] if categories else None for key in pending}
 

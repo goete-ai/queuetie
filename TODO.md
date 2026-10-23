@@ -11,7 +11,7 @@ Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed 
 
 **Remaining required tasks:** 0.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 219 planned; 0 unplanned; 3 rejected.
+**Planning dispositions (live):** 220 planned; 0 unplanned; 3 rejected.
 **Planned pending tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 

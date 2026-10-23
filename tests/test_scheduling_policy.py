@@ -424,3 +424,25 @@ class BalanceRegressionTests(ProductCase):
         self.assertEqual((len(stored), stored[-1]), (WINDOW_LIMIT, [['01.01'], 'a']))
         report = Tracker(self.root).plan(1)['scheduling']['window']
         self.assertEqual((report['status'], report['retained']), ('retained', WINDOW_LIMIT))
+
+
+class ExpiredDeferralRankTests(SchedulingCase):
+    """44.06: expiry restores consideration within a band; it does not confer urgency."""
+    def expire(self, ident):
+        change_state(self.root, 'defer', ident=ident, until='2000-01-01', reason='Revisit after review')
+        self.assertEqual(Tracker(self.root).deferral(ident)['state'], 'reconsider now')
+
+    def test_unconfigured_projects_still_reconsider_first(self):
+        self.expire('02.06')
+        self.assertEqual(units(Tracker(self.root).plan(2)), ['02.06', '03.01'])
+
+    def test_an_expired_deferral_follows_urgent_work_and_leads_its_own_band(self):
+        self.configure()
+        self.expire('02.06')
+        rows = Tracker(self.root).plan(3)['forecast']
+        self.assertEqual([(r['unit'], r['band'], r['decided_by']) for r in rows],
+                         [('03.01', 'urgent', 'band'), ('02.06', 'normal', 'reconsider'),
+                          ('01.01', 'normal', 'balance')])
+        change_state(self.root, 'select', ident='01.03', reason='Already started')
+        self.assertEqual([(r['unit'], r['decided_by']) for r in Tracker(self.root).plan(3)['forecast']],
+                         [('01.03', 'continuity'), ('03.01', 'band'), ('02.06', 'reconsider')])

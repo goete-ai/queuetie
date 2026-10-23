@@ -77,6 +77,16 @@ class ReleaseOrderTests(ProductCase):
                          ['priority', 'priority', 'priority', 'release', 'release', 'release',
                           'release', 'release', 'release', None])
 
+    def test_an_expired_deferral_keeps_its_release(self):
+        change_state(self.root, 'defer', ident='02.01', until='2000-01-01', reason='Revisit after review')
+        self.assertEqual(units(Tracker(self.root).plan(1)), ['02.01'])  # unconfigured: reconsider first
+        self.configure('release')
+        rows = Tracker(self.root).plan(20)['forecast']
+        order = [r['unit'] for r in rows]
+        # 44.06: it waits for r1, then leads r2.
+        self.assertEqual(order[:7], RELEASE_ORDER[:6] + ['02.01'])
+        self.assertEqual(rows[6]['decided_by'], 'release')
+
     def test_constraints_stay_binding_and_active_work_continues(self):
         self.configure('release')
         result = Tracker(self.root).plan(20)
