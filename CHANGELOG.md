@@ -1,5 +1,14 @@
 # Changelog
 
+## Task 35.06 — No trailing blank line after completion records
+
+* `done` no longer ends DONE.md with a blank line, which `git diff --check`
+  reported as "new blank line at EOF". A record now ends the file with a single
+  newline. A record added to an earlier task's section still keeps a blank line
+  before the next section.
+* Existing journals are untouched: a trailing blank line already in the file
+  becomes the separator before the next record. Payload digests are unchanged.
+
 ## Task 44.06 — Expired deferrals keep their band and release
 
 * With bands or release order configured, an expired deferral now ranks after

@@ -135,3 +135,48 @@ class CompletionCycleTests(ProductCase):
         (self.root/'DONE.md').unlink();before=self.files()
         self.assertIn('completion journal is missing',self.cli('init',expected=2).stderr)
         self.assertEqual(before,self.files())
+
+
+class JournalWhitespaceTests(ProductCase):
+    """New records add no trailing blank line for `git diff --check` to flag (35.06)."""
+    def git(self,*args,expected=0):
+        env=dict(os.environ,GIT_AUTHOR_NAME='Test',GIT_AUTHOR_EMAIL='test@example.com',
+                 GIT_COMMITTER_NAME='Test',GIT_COMMITTER_EMAIL='test@example.com')
+        result=subprocess.run(['git',*args],cwd=self.root,env=env,text=True,capture_output=True,timeout=30)
+        self.assertEqual(result.returncode,expected,result.stdout+result.stderr)
+        return result
+
+    def committed(self):
+        self.git('add','-A');self.git('commit','-qm','step')
+
+    def assert_clean(self):
+        self.git('diff','--check')
+        self.assertFalse((self.root/'DONE.md').read_text().endswith('\n\n'))
+
+    def test_completions_retries_and_sync_add_no_trailing_blank_line(self):
+        self.git('init','-q');self.cli('init','--done-file','DONE.md')
+        self.cli('add','--title','First');self.cli('add','--title','Second');self.committed()
+        self.cli('done','01.01','--message','Direct validation passed.');self.assert_clean()
+        before=self.files();self.cli('done','01.01','--message','Direct validation passed.')
+        self.assertEqual(before,self.files())  # exact retry
+        self.cli('sync');self.assert_clean();self.committed()
+        (self.root.parent/f'{self.root.name}-message').write_text('Line one.\n\nLine two.\n')
+        self.addCleanup((self.root.parent/f'{self.root.name}-message').unlink)
+        self.cli('done','01.02','--message-file',str(self.root.parent/f'{self.root.name}-message'))
+        self.assert_clean();self.cli('sync');self.assert_clean();self.committed()
+        # A new cycle in an earlier section keeps the blank line before the next section.
+        self.cli('reopen','01.01','--reason','Recheck.');self.committed()
+        self.cli('done','01.01','--message','Rechecked.');self.assert_clean()
+        text=(self.root/'DONE.md').read_text()
+        self.assertIn('-->\n\n<a id="todo-01-02"></a>',text)
+        self.assertEqual(len(read_journal(self.root/'DONE.md').records),3)
+        self.cli('check','--generated','--strict-evidence')
+
+    def test_journal_ending_in_a_blank_line_keeps_its_bytes(self):
+        self.setup_tasks();path=self.root/'DONE.md'
+        path.write_text(path.read_text()+'Handwritten history.\n\n')
+        before=path.read_bytes()
+        done_task(self.root,'01.01',message='Appended.')
+        after=path.read_bytes()
+        self.assertTrue(after.startswith(before));self.assertFalse(after.endswith(b'\n\n'))
+        self.cli('check','--strict-evidence')

@@ -6700,3 +6700,47 @@ Checks (macOS 26.6.2 arm64, CPython 3.14.5, project .venv):
 Not run: the routine, integration and release scopes; the unconfigured rank order is unchanged.
 <!-- /task-completion: 44.06 cycle=f033620e006f430d837f1327c8ab11c3 f6880d31283a716141e1dea45552eb854a9a76fe54a1c789c387f50f61571335 -->
 
+<a id="todo-35-06"></a>
+## 35.06 — Avoid trailing blank lines in native completion journals
+
+### Completion recorded 2026-10-23T06:30:33+00:00
+
+Canonical task: [35.06](TASKS.md#todo-35-06). Recorded at HEAD `6b5d0edaada80f1ebb49f56fa9d9aca37d17cfab`.
+
+<!-- task-completion: 35.06 cycle=eb9e60cb47964ac8b85f51e0fb33a4a5 f7c30d9bc307c307ba24dede80e38a1e3923d18158d6821b2f4eeb10bafbb77a -->
+35.06: New completion records no longer end DONE.md with a blank line.
+
+Cause: evidence.completion_evidence ended every record with "-->\n\n", so the
+file always ended in a blank line and `git diff --check` reported "new blank line
+at EOF". Now a record ends with a single newline. When the record goes into an
+earlier task's section, a blank line is added before the following section. The
+existing separator logic turns a trailing blank line already in a journal into
+the gap before the next record, so the existing bytes are kept as a prefix.
+Payloads and digests are unchanged.
+
+Checks:
+- Disposable CLI reproduction (init --done-file, add, git add, done, diff
+  --check, sync, diff --check, check --generated --strict-evidence): it exited 2
+  on the old code; all steps exit 0 with the fix.
+- New test_completion_cycles.JournalWhitespaceTests:
+  - first and later completions, one-line and multiline messages;
+  - exact retry, sync, and reopen with a new cycle in an earlier section;
+  - a legacy journal that already ends in a blank line.
+  Both tests fail on the old code and pass with the fix.
+- test_completion_cycles: 14 OK.
+- Journal-adjacent modules: 244 OK (completion_recovery, journal,
+  journal_index, product, reopen, lifecycle_recovery, notes, notes_integration,
+  claims, hierarchy, disposition_publication, batch_integration,
+  rejected_lifecycle, unplanned_lifecycle).
+- test_docs: OK. check --generated --strict-evidence: OK.
+
+Not run: the full suite and the provider, packaging and release matrices.
+
+Retained outputs (build/35.06/):
+- reproduce.sh: the disposable CLI reproduction.
+- before-reproduce.log, before-tests.log: old evidence.py. git diff --check
+  exits 2 after done and after sync, and the DONE.md tail is "-->\n\n". Both
+  regression tests fail.
+- after-reproduce.log, after-tests.log: with the fix. Every step exits 0, the
+  tail is "-->\n", and both tests pass.
+<!-- /task-completion: 35.06 cycle=eb9e60cb47964ac8b85f51e0fb33a4a5 f7c30d9bc307c307ba24dede80e38a1e3923d18158d6821b2f4eeb10bafbb77a -->

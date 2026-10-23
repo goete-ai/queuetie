@@ -3463,6 +3463,24 @@ References: [Codex specification contract](docs/PROVIDER-CODEX-GRAMMAR.md), [bun
 
 **Dependencies and boundaries:** Test infrastructure maintenance after 35.03, priority 150. This does not block G07.1's uninterrupted functional/archive acceptance and is not a core-product feature or a new task execution/certification engine. Do not reopen historical product gates or turn interrupted qualification into passing evidence.
 
+<a id="todo-35-06"></a>
+
+- [x] **35.06 — Avoid trailing blank lines in native completion journals**
+
+<!-- task: {"requires": [], "after": [], "priority": 180, "unit": null, "labels": ["bug", "journal", "whitespace"]} -->
+
+**Outcome:** Native completion journals do not introduce trailing blank lines flagged by Git's whitespace check.
+
+**Observed failure:** On macOS with the clean Queuetie checkout at 6b5d0edaada80f1ebb49f56fa9d9aca37d17cfab, completing queuetie-tui 01.03 through done --message-file produced `DONE.md:19: new blank line at EOF.` from `git diff --check` (exit 2). Native sync preserves the warning, while check --generated --strict-evidence succeeds. Reproduced in a fresh Git directory under /tmp using only the supported CLI: init --done-file DONE.md; add --title 'Reproduce completion journal whitespace'; git add -A; done ID --message 'Direct validation passed.'; git diff --check; sync; git diff --check. Both diff checks exit 2. This also occurs with a one-line message without a trailing newline, ruling out the original multiline message as the cause. The suspected boundary is generated journal separator/EOF normalization; no tracker files were hand-edited. Transcript: /tmp/queuetie-tui/verification/01.03-ix68trvm/whitespace-repro.log.
+
+**Implementation scope:** Inspect the native journal writer and define EOF spacing for new records without changing preserved handwritten history or managed payload hashes. Apply any normalization through supported publication paths and keep retry/recovery behavior intact.
+
+**Acceptance criteria:** The disposable reproduction and normal completion retries preserve strict evidence and generated-view validity while git diff --check reports no newly added trailing blank line. Existing completion messages and unrelated historical bytes remain intact.
+
+**Verification and completion evidence:** Add a focused CLI/journal regression for first and subsequent completions, one-line and multiline messages, retries and sync; retain the failing/passing outputs. Avoid broad unrelated qualification.
+
+**Dependencies and boundaries:** A cosmetic core-tool issue, not a blocker for queuetie-tui's configuration or feature planning. Do not hand-edit client trackers or weaken whitespace checks to conceal it.
+
 ## 36 — Tasks
 
 <a id="todo-36-01"></a>

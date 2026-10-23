@@ -30,7 +30,7 @@ def completion_evidence(done_text, task, payload, head, *, cycle, recorded_at,
         frozen = f'<!-- task-acceptance: {fingerprint(acceptance)} {encoded} -->\n'
     record = (f'### Completion recorded {recorded_at}\n\n'
               f'Canonical task: [{task.id}]({catalogue_link}#{task.anchor}). {history}\n\n'
-              + frozen + opening + payload + closing + '\n\n')
+              + frozen + opening + payload + closing + '\n')
     section = journal.sections.get(task.id)
     if section is None:
         before = done_text if done_text else '# Completed work\n'
@@ -40,6 +40,8 @@ def completion_evidence(done_text, task, payload, head, *, cycle, recorded_at,
     else:
         before, after = done_text[:section.end], done_text[section.end:]
         separator = '\n' * max(0, 2 - (len(before) - len(before.rstrip('\n'))))
-        result = before + separator + record + after
+        # A record ends the file with one newline (no blank line for `git diff
+        # --check` to flag), but keeps a blank line before a following section.
+        result = before + separator + record + ('\n' if after and not after.startswith('\n') else '') + after
     parse_journal(result, name=done_name)  # Reject unsafe payload/structure before publication.
     return result, False
