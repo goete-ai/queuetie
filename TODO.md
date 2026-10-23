@@ -11,7 +11,7 @@ Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed 
 
 **Remaining required tasks:** 1.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 225 planned; 0 unplanned; 3 rejected.
+**Planning dispositions (live):** 226 planned; 0 unplanned; 3 rejected.
 **Planned pending tasks:** 1.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -19,7 +19,7 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [45.03](TASKS.md#todo-45-03) — Expose uniform reviewed revision tokens for ordinary CLI mutations (ready now).
+1. [44.07](TASKS.md#todo-44-07) — Allow first-run scan time in the fresh-launcher notes, rejection and lifecycle scenarios (ready now).
 
 ## Deferrals
 
@@ -247,9 +247,9 @@ Parentage is organization only, not dependency or execution order. Completed par
 
 The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.
 
-### Group 45
+### Group 44
 
-- [45.03](TASKS.md#todo-45-03) — Expose uniform reviewed revision tokens for ordinary CLI mutations
+- [44.07](TASKS.md#todo-44-07) — Allow first-run scan time in the fresh-launcher notes, rejection and lifecycle scenarios
 
 
 ## Unplanned review

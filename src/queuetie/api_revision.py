@@ -54,3 +54,19 @@ def check_locked(root):
     revision = _ACTIVE.get()
     if revision is not None:
         revision.validate(root)
+
+
+def capture_generation(root, *, include_optional=False):
+    """(whole-generation token, guard) for a CLI review, exactly as the API facade captures one (45.03).
+
+    The token is the Snapshot revision. Pending receipts are admitted so a
+    native command still reaches its own exact-retry and recovery rules.
+    """
+    from .changes import revision_of
+    from .tracker import Tracker
+    tracker = Tracker(root, include_optional=include_optional, _allow_pending_completion=True,
+                      _allow_pending_lifecycle=True, _allow_pending_removal=True, _allow_pending_planning=True,
+                      _allow_pending_transfer=True, _allow_pending_claim=True)
+    token = revision_of(tracker.root, include_optional, tracker.head, tracker.today, tracker._files,
+                        tracker.state.get('claims'), tracker.now)
+    return token, CommandRevision(tracker.root, tuple(tracker._files.items()), tracker.head, tracker.today, tracker.now)

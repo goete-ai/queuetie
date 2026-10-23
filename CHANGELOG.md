@@ -1,5 +1,18 @@
 # Changelog
 
+## Task 45.03 — Reviewed CLI revisions
+
+* `add`, `edit`, `remove`, `reopen`, `restore`, `note` and `done` accept
+  `--expected-revision SHA256`, the whole-generation token their `--dry-run`
+  now reports as `generation_revision`. Select, defer and undefer already did
+  (45.02).
+* The token is the API's `expected_revision` token, checked by the same
+  writer-lock guard. A concurrent change, commit, new day or lease expiry is
+  refused as `stale_revision` before publication.
+* Operation-specific tokens are unchanged: milestone and release proposals,
+  rejected creation, disposition, move, prerequisites, claims, baselines and
+  `--expected-acceptance`.
+
 ## Task 45.02 — Selection and deferral previews
 
 * `select`, `defer` and `undefer` support `--dry-run` (API `dry_run=True`). The

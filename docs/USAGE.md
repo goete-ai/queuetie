@@ -88,8 +88,11 @@ normalization, no-ops, conflicting inputs and Python/bulk equivalents.
 | `model describe --provider ID (--spec TEXT \| --spec-file PATH)` | Locally interpret one specification without creating a tracker; `--strict` requires a valid resolution. |
 
 `select`, `defer` and `undefer` accept `--dry-run` to preview selection, deferral
-and recommendation changes, and `--expected-revision SHA256` to apply only the
-reviewed generation; see [state previews](STATE-PREVIEWS.md).
+and recommendation changes; see [state previews](STATE-PREVIEWS.md). These and
+`add`, `edit`, `remove`, `reopen`, `restore`, `note` and `done` accept
+`--expected-revision SHA256`, the `generation_revision` shown by `--dry-run` or
+`revision`, to apply only that reviewed generation; see
+[reviewed CLI revisions](REVIEWED-REVISIONS.md).
 
 There are **29 public verbs and no command aliases** (27 tracker verbs, the
 provider-administration family, and standalone `model` inspection). Claims leave

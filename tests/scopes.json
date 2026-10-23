@@ -30,6 +30,7 @@
     "test_change_reports": "routine",
     "test_claim_admission": "routine",
     "test_state_previews": "routine",
+    "test_cli_reviewed_revisions": "routine",
     "test_roadmap_scale": "integration",
     "test_roadmap_split": "integration",
     "test_roadmap_workflow": "integration",

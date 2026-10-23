@@ -4428,6 +4428,29 @@ The planner knows the declared release order but uses it only through hard start
 
 **Dependencies and boundaries:** After 44.05. Only the rank order changes; eligibility and deferral state do not.
 
+<a id="todo-44-07"></a>
+
+- [ ] **44.07 — Allow first-run scan time in the fresh-launcher notes, rejection and lifecycle scenarios**
+
+<!-- task: {"requires": [], "after": [], "priority": 150, "unit": null, "labels": ["macos", "testing"]} -->
+
+**Outcome:** The fresh-launcher scenarios for notes, rejection and the planning lifecycle allow a new executable's first-run scan, so they pass on macOS without load-dependent timeouts.
+
+**Observed failure:** These tests error with `subprocess.TimeoutExpired` on the first command of a freshly copied source wrapper or new venv: `init` timed out after 90 s, and `--version` or `--help` after 120 s.
+- `test_notes_integration.NotesIntegrationTests.test_fresh_wrapper_note_workflow_and_venv_reuse`
+- `test_rejected_integration.RejectedInstallationTests.test_connected_rejection_from_fresh_and_reused_launcher`
+- `test_planning_lifecycle_integration.PlanningLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher`
+
+They also fail at d61e1f6 without any 45.03 change, and when run in isolation. A fresh wrapper's first `./queuetie --version` took 218 s of wall time but only 0.19 s of CPU; the second took 0.17 s. That points to macOS first-execution assessment, as diagnosed in 44.02 and 44.03.
+
+**Implementation scope:** Use `scripts/release_support.first_executions_timeout` or `FIRST_LAUNCH_TIMEOUT` for each newly created executable's first run in `notes_scenario.py`, `rejected_authoring_scenario.py` and `planning_lifecycle_scenario.py`, and wherever else these tests launch a fresh wrapper or installed entry point. Keep the ordinary timeouts for warm commands.
+
+**Acceptance criteria:** The three tests pass in isolation on macOS when the first-run scan is slow. Real hangs are still bounded and reported.
+
+**Verification:** Run the three modules. A real stall must still fail within the stated allowance.
+
+**Dependencies and boundaries:** Test infrastructure only. Product behaviour does not change. Found while verifying 45.03.
+
 ## 45 — Tasks
 
 <a id="todo-45-01"></a>
@@ -4468,7 +4491,7 @@ The planner knows the declared release order but uses it only through hard start
 
 <a id="todo-45-03"></a>
 
-- [ ] **45.03 — Expose uniform reviewed revision tokens for ordinary CLI mutations**
+- [x] **45.03 — Expose uniform reviewed revision tokens for ordinary CLI mutations**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["api", "ssh", "tui"]} -->
 

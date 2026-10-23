@@ -7,7 +7,7 @@ import re
 import sys
 from . import __version__
 from .config import discover_root
-from .errors import TaskError
+from .errors import TaskError, require
 from .operations import add_task, done_task, edit_task, initialize, change_state
 from .removal import remove_tasks
 from .sequence_ops import change_sequence
@@ -17,6 +17,10 @@ from .planning import policy_label, skipped_label
 from .contract import JSONArgumentParser, error_exit_code, report_error, success, wants_json, write_json
 from .model_presentation import (model_text, model_indicator, display_definition, display_diff,
                                  unit_model_text, unit_model_indicator, diagnostic_text)
+
+
+# Commands whose --expected-revision is the whole-generation token (45.03).
+GENERATION_COMMANDS = frozenset({'add', 'edit', 'remove', 'reopen', 'restore', 'note', 'done'})
 
 
 def _common(parser, *, suppress=False):
@@ -283,7 +287,8 @@ def build_parser(*, json_mode=False):
             sub.add_argument('--ownership', action=_Once, choices=('off', 'report', 'required'),
                              help='with --milestone, set project-wide prospective ownership policy')
             sub.add_argument('--expected-revision', action=_Once, metavar='SHA256',
-                             help='apply an unchanged --milestone proposal captured by --dry-run')
+                             help='apply only the reviewed generation: the generation_revision from --dry-run '
+                                  '(with --milestone/--release or rejected creation, that proposal\'s own revision)')
         if name in {'add', 'edit'}:
             sub.add_argument('--items', nargs='*', metavar='ID', help='member IDs for --sequence (ordered) or --milestone (unordered); empty clears membership')
             for relation in ('requires', 'after'):
@@ -315,6 +320,9 @@ def build_parser(*, json_mode=False):
             sub.add_argument('task', nargs='?' if name == 'add' else None,
                              help=('task ID (allocated when omitted), or sequence name with --sequence' if name == 'add' else
                                    'task ID, or sequence name with --sequence' if name == 'edit' else 'task ID'))
+        if name in {'remove', 'reopen', 'restore', 'note', 'done'}:
+            sub.add_argument('--expected-revision', action=_Once, metavar='SHA256',
+                             help='apply only if the project still has the generation_revision shown by --dry-run')
         if name in {'reopen', 'restore'}:
             sub.add_argument('--reason', required=name == 'reopen', default='', help='rationale for this correction')
             sub.add_argument('--dry-run', action='store_true', help='inspect changes without writing or recovering files')
@@ -1121,6 +1129,8 @@ def _run(argv=None, *, parser=None):
     root = None
     draft = None
     model_validator = None
+    from contextlib import ExitStack
+    reviewed = ExitStack()
     try:
         if command == 'edit':
             from .labels import LABEL_FIELDS, normalize_label_changes
@@ -1138,6 +1148,22 @@ def _run(argv=None, *, parser=None):
         if milestone or release or delivery:
             from .milestone_cli import run_cli as milestone_cli
             return milestone_cli(root, args)
+        generation = None
+        if command in GENERATION_COMMANDS and not (command == 'add' and args.disposition == 'rejected' and not sequence) \
+                and (args.expected_revision is not None or getattr(args, 'dry_run', False)):
+            # Whole-generation review (45.03): the same token and writer-lock guard as
+            # the API's expected_revision. Rejected creation keeps its request token.
+            from .api_revision import capture_generation, guard
+            if args.expected_revision is not None and not re.fullmatch(r'[0-9a-f]{64}', args.expected_revision):
+                raise TaskError('--expected-revision must be a 64-character lowercase SHA-256 revision',
+                                code='invalid_arguments')
+            token, generation = capture_generation(root, include_optional=args.include_optional)
+            if args.expected_revision is not None:
+                require(args.expected_revision == token,
+                        'project changed since the reviewed preview (including Git, UTC date or lease expiry); preview again',
+                        code='conflict', details={'reason': 'stale_revision', 'publication': 'not-started', 'recovery': 'none'})
+                reviewed.enter_context(guard(generation))
+                args.expected_revision = None
         model_input = None
         if command in {'add', 'edit'} and not sequence:
             from .model_authoring import capture_model_input
@@ -1350,6 +1376,10 @@ def _run(argv=None, *, parser=None):
             result = tracker.preview
         if getattr(args, 'dry_run', False) and command in {'add', 'edit', 'done'} and (not sequence or command == 'done'):
             result = tracker.preview
+        if generation is not None and getattr(args, 'dry_run', False) and isinstance(result, dict):
+            # Never attach an earlier generation's token to a preview that raced a writer.
+            generation.validate(root)
+            result = {**result, 'generation_revision': token}
         if model_validator is not None and model_validator.report is not None:
             result['model_validation'] = model_validator.report
         if command in {'init','add','edit','done','sync','select','defer','undefer','note',
@@ -1526,6 +1556,8 @@ def _run(argv=None, *, parser=None):
             for line in human_validation(error.details['model_validation']):
                 print(line, file=sys.stderr)
         return code
+    finally:
+        reviewed.close()
 
 
 def main(argv=None):

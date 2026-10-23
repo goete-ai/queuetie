@@ -24,12 +24,10 @@ def validate_arguments(args, parser):
         parser.error('--delivery is a project view; address --milestone or --release for one scope')
     milestone = milestone or release or delivery
     if not milestone:
-        creation_review = args.command == 'add' and getattr(args, 'disposition', None) == 'rejected' and not getattr(args, 'sequence', False)
-        if (any(getattr(args, key, None) is not None for key in ('gate', 'ownership')) or
-                getattr(args, 'expected_revision', None) is not None and not creation_review or getattr(args, 'convert_gate', False)):
-            # Other command families own their own expected-revision operands.
+        if any(getattr(args, key, None) is not None for key in ('gate', 'ownership')) or getattr(args, 'convert_gate', False):
+            # Without --milestone/--release, --expected-revision is the whole-generation token (45.03).
             if args.command in {'add', 'edit'}:
-                parser.error('--gate, --convert-gate, --ownership and --expected-revision require --milestone')
+                parser.error('--gate, --convert-gate and --ownership require --milestone')
         if getattr(args, 'sequence', False) and getattr(args, 'in_milestone', None) is not None:
             parser.error('--in-milestone assigns tasks, not sequence containers')
         if getattr(args, 'in_milestone', None) is not None and getattr(args, 'disposition', None) in {'unplanned', 'rejected'}:

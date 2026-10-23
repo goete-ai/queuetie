@@ -871,7 +871,7 @@ def _state_preview(before, after, outputs, operation, ident, revision):
         return {'queue_status': plan['queue_status'], 'forecast': [row['tasks'] for row in plan['forecast']],
                 'next': plan['forecast'][0]['tasks'] if plan['forecast'] else []}
     result['recommendations'] = {'before': recommendations(before), 'after': recommendations(after)}
-    result['revision'] = revision
+    result['revision'] = result['generation_revision'] = revision
     result['time'] = {'today': before.today.isoformat(), 'head': before.head,
                       'note': 'the revision binds the Git HEAD, UTC date and lease phases; a change refuses the reviewed apply'}
     return result

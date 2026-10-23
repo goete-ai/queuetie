@@ -35,9 +35,10 @@ It adds:
   `null` means none.
 - `recommendations`: the forecast before and after, as `queue_status`, the
   `forecast` units and the `next` recommended unit.
-- `revision`: the reviewed generation. It is the same opaque token as
-  `Snapshot.revision` and `queuetie revision`, and the API's
-  `OperationResult.revision`.
+- `revision` and `generation_revision` (equal): the reviewed generation. It is
+  the same opaque token as `Snapshot.revision` and `queuetie revision`, and the
+  API's `OperationResult.revision`. See
+  [reviewed CLI revisions](REVIEWED-REVISIONS.md).
 - `time`: the UTC date and Git HEAD the preview was evaluated at.
 
 ## Guarantees

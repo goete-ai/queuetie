@@ -6960,3 +6960,91 @@ Checks:
 
 Not run: the full suite and the packaging, release and platform matrices.
 <!-- /task-completion: 45.02 cycle=cb62a4011e494073af01dce8de468358 b3bd6cc8e5fc5e25eb3f2e27c1729610e78171050ffe6906c6f36a945c34eacf -->
+
+<a id="todo-45-03"></a>
+## 45.03 — Expose uniform reviewed revision tokens for ordinary CLI mutations
+
+### Completion recorded 2026-10-23T17:01:34+00:00
+
+Canonical task: [45.03](TASKS.md#todo-45-03). Recorded at HEAD `d61e1f67c73bf4804b2a7ffbcca466e7ea2c293a`.
+
+<!-- task-completion: 45.03 cycle=91e2ddb7670449839f6bf1efe2dbf036 634ed97693f643adda7e9b503e3a38328f34c334521b5e6e3dff3b3df7d54fd2 -->
+45.03: Uniform reviewed whole-generation revisions for ordinary CLI mutations.
+
+The change:
+- `add`, `edit` (tasks and `--sequence`), `remove`, `reopen`, `restore`, `note`
+  and `done` accept `--expected-revision SHA256`. Their `--dry-run` reports
+  `data.generation_revision`, which is the Snapshot revision. Select, defer and
+  undefer (45.02) now also report `generation_revision` in the shared preview,
+  so the API and CLI match.
+- The CLI captures the generation exactly as the API facade does
+  (`api_revision.capture_generation`). It refuses a mismatched token before
+  doing anything, then runs the native command under the same
+  `api_revision.guard`, which checks again under the writer lock. A concurrent
+  writer, commit, new UTC day or lease expiry is refused as `conflict` /
+  `stale_revision` with `publication: not-started` and no writes. A malformed
+  token is `invalid_arguments`.
+- A dry-run's token is checked again after the preview, so a preview that raced
+  a writer never reports an earlier token.
+- Operation-specific tokens keep their meaning: milestone and release
+  proposals, rejected-creation review, disposition, move, prerequisites,
+  claims, baselines and `--expected-acceptance`. Their previews have no
+  `generation_revision`.
+- The milestone CLI guard no longer rejects `--expected-revision` without
+  `--milestone`; `--gate`, `--convert-gate` and `--ownership` still require it.
+
+Docs: new REVIEWED-REVISIONS.md, covering the token kinds, stale refusal,
+cancellation, exact retries and uncertain transport outcomes. Also
+STATE-PREVIEWS.md, USAGE.md, the docs/README.md index and CHANGELOG.
+tests/scopes.json registers test_cli_reviewed_revisions as routine.
+
+Checks:
+- tests/test_cli_reviewed_revisions.py, 4 tests, all OK:
+  - **Each mutation (edit, add, note, done, reopen, remove, restore, select):**
+    the CLI preview's token equals the API preview's revision, the capture
+    revision and `queuetie revision`. Previews write nothing. After a real
+    concurrent CLI writer, the CLI and API refuse identically
+    (stale_revision, not-started) with files byte- and mtime-identical. A fresh
+    token applies.
+  - **Content and retries:** a multiline Unicode `--message-file` completion
+    with a token is kept verbatim. Replaying the token is refused as stale and
+    never duplicates. A tokenless exact retry is idempotent. A keyed note's
+    token replay is stale while its native key retry is already_recorded.
+  - **Sequences and bad tokens:** sequence creation with a token works, and
+    malformed tokens are invalid_arguments with no writes.
+  - **Specialized tokens:** rejected creation and milestone proposal
+    `revision`s still apply and have no `generation_revision`. The milestone
+    proposal's token differs from the generation token. `--gate` without
+    `--milestone` is still refused.
+- test_state_previews and test_cli_reviewed_revisions after the final change:
+  8 OK.
+- Regression run over 28 modules (milestone, delivery and prerequisite CLI,
+  rejected authoring, reconsideration and resolutions, sequence moves,
+  baselines, milestone workflow, rejected and planning-lifecycle integration,
+  commands, contract, shell completion, Python API, product, authoring, notes,
+  removal, lifecycle recovery, reopen, and the two new modules): 395 tests, all
+  OK except:
+  - test_state_previews' API/CLI equality, fixed by moving
+    `generation_revision` into the native preview (now passing);
+  - five installation tests timing out on the first launch of a fresh
+    executable. In isolation, the two offline wheel-build tests passed. The
+    three fresh-launcher tests still time out:
+    - test_notes_integration fresh wrapper;
+    - test_rejected_integration fresh and reused launcher;
+    - test_planning_lifecycle_integration fresh and reused launcher.
+
+    The notes one also fails at d61e1f6 without these changes. A fresh
+    wrapper's first `--version` took 218 s of wall time and 0.19 s of CPU, which
+    is the macOS first-run scan. This is pre-existing and unrelated, recorded as
+    backlog item 44.07 (priority 150). Logs are in build/45.03/regression.log
+    and installation-isolated.log.
+- test_docs: OK. check --generated --strict-evidence: OK.
+- The queuetie-tui probe's CLI admission step: the probe's final assertion
+  encodes the old refusal (priority must stay 7), so it now fails by design.
+  The same step, reproduced in build/45.03/cli_admission_probe.py
+  (cli-admission-after.json), shows that `edit --priority 8 --expected-revision
+  <API preview revision>` exits 0 (priority 8), and after a concurrent note the
+  same token is refused as stale_revision with no change.
+
+Not run: the full suite and the packaging, release and platform matrices.
+<!-- /task-completion: 45.03 cycle=91e2ddb7670449839f6bf1efe2dbf036 634ed97693f643adda7e9b503e3a38328f34c334521b5e6e3dff3b3df7d54fd2 -->
