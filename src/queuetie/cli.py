@@ -400,6 +400,11 @@ def build_parser(*, json_mode=False):
             choice = sub.add_mutually_exclusive_group(required=True)
             choice.add_argument('task', nargs='?', help='ready task ID to select')
             choice.add_argument('--clear', action='store_true', help='clear active selection without removing/completing work')
+        if name in {'select', 'defer', 'undefer'}:
+            sub.add_argument('--dry-run', action='store_true',
+                             help='preview the selection, deferral and recommendation changes without writing or locking')
+            sub.add_argument('--expected-revision', action=_Once, metavar='SHA256',
+                             help='apply only if the project still has the revision shown by --dry-run')
         if name in {'select', 'defer', 'undefer', 'done'}:
             sub.add_argument('--claimant', action=_Once, metavar='NAME',
                              help='opt into claim-aware admission: refuse if another claimant holds a live lease on the work unit; acquires nothing')
@@ -1257,7 +1262,8 @@ def _run(argv=None, *, parser=None):
                              interval=getattr(args, 'for_commits', None),
                              indefinite=getattr(args, 'indefinite', False), until=getattr(args, 'until', None),
                              include_optional=args.include_optional, count=getattr(args, 'next', None),
-                             claimant=getattr(args, 'claimant', None))
+                             claimant=getattr(args, 'claimant', None), dry_run=getattr(args, 'dry_run', False),
+                             expected_revision=getattr(args, 'expected_revision', None))
             result = {'operation': command, 'head': tracker.head, 'current': tracker.state['current'], 'result': 'ok'}
             if command == 'select':
                 selected = tracker.state['current']
@@ -1340,6 +1346,8 @@ def _run(argv=None, *, parser=None):
                 else:
                     print(json.dumps(result, indent=2, ensure_ascii=True))
                 return code
+        if getattr(args, 'dry_run', False) and command in {'select', 'defer', 'undefer'}:
+            result = tracker.preview
         if getattr(args, 'dry_run', False) and command in {'add', 'edit', 'done'} and (not sequence or command == 'done'):
             result = tracker.preview
         if model_validator is not None and model_validator.report is not None:

@@ -87,6 +87,10 @@ normalization, no-ops, conflicting inputs and Python/bulk equivalents.
 | `providers ACTION` | Explicit provider discovery, inspection, checking and user-local approval/revocation. |
 | `model describe --provider ID (--spec TEXT \| --spec-file PATH)` | Locally interpret one specification without creating a tracker; `--strict` requires a valid resolution. |
 
+`select`, `defer` and `undefer` accept `--dry-run` to preview selection, deferral
+and recommendation changes, and `--expected-revision SHA256` to apply only the
+reviewed generation; see [state previews](STATE-PREVIEWS.md).
+
 There are **29 public verbs and no command aliases** (27 tracker verbs, the
 provider-administration family, and standalone `model` inspection). Claims leave
 global selection independent; `next --claimant NAME` explains skips of others'

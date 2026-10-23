@@ -759,13 +759,21 @@ def _recover_pending(root, *, count, include_optional):
 
 
 def change_state(root, operation, *, ident=None, clear=False, reason='',
-                 interval=None, indefinite=False, until=None, include_optional=False, count=None, claimant=None):
+                 interval=None, indefinite=False, until=None, include_optional=False, count=None, claimant=None,
+                 dry_run=False, expected_revision=None):
     """Apply sync/select/defer/undefer; clear is a mode of select, not an operation.
 
     `claimant` opts into claim-aware admission (45.04): another claimant's live
-    lease on the unit refuses the change under the writer lock.
+    lease on the unit refuses the change under the writer lock. `dry_run`
+    previews select/defer/undefer without a lock or writes (45.02); its
+    `revision` is the token `expected_revision` requires under the lock.
     """
     require(operation in {'sync', 'select', 'defer', 'undefer'}, f'unknown state operation {operation}')
+    require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
+    require(expected_revision is None or isinstance(expected_revision, str) and re.fullmatch(r'[0-9a-f]{64}', expected_revision),
+            'expected revision must be a SHA-256 token from a preview', code='invalid_arguments')
+    require(operation != 'sync' or not dry_run and expected_revision is None,
+            'sync has no preview or reviewed revision; inspect with check', code='invalid_arguments')
     if claimant is not None:
         from .claim_state import claimant_name
         claimant_name(claimant)
@@ -789,13 +797,19 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
     require(not clear or ident is None, 'select with clear cannot also name a task')
     require(not clear or not reason, 'select with clear does not accept a reason')
     root = Path(root).resolve()
-    with state_lock(root):
+    with (nullcontext() if dry_run else state_lock(root)):
         require(count is None or type(count) is int and count > 0, 'next count must be positive')
         decoded = None
         if operation == 'sync':
             decoded = _recover_pending(root, count=count, include_optional=include_optional)
-        tracker, files = _load(root, decoded=decoded)
+        tracker, files = _load(root, read_only=dry_run, decoded=decoded)
         tracker.include_optional = include_optional
+        from .changes import revision_of
+        revision = revision_of(tracker.root, include_optional, tracker.head, tracker.today, files,
+                               tracker.state.get('claims'), tracker.now)
+        require(expected_revision is None or expected_revision == revision,
+                'project changed since the reviewed preview (including Git, UTC date or lease expiry); preview again',
+                code='conflict', details={'reason': 'stale_revision', 'publication': 'not-started', 'recovery': 'none'})
         state = deepcopy(tracker.state)
         if state['current'] and state['current']['task'] in tracker.done and \
                 tracker.tasks[state['current']['task']].disposition == 'planned':
@@ -837,6 +851,27 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
             state = change(tracker, state, journal, ident, reason=reason,
                            interval=interval, until=until, cancel=operation == 'undefer')
         updated = _updated(tracker, state=state)
-        _publish(updated, files, operation=operation, outputs=[(updated.config.state, _state_text(updated, files, compact=operation == 'sync')),
-                                 (updated.config.todo, updated.markdown(count))])
+        outputs = [(updated.config.state, _state_text(updated, files, compact=operation == 'sync')),
+                   (updated.config.todo, updated.markdown(count))]
+        if dry_run:
+            updated.preview = _state_preview(tracker, updated, outputs, operation, ident, revision)
+            return updated
+        _publish(updated, files, operation=operation, outputs=outputs)
         return updated
+
+
+def _state_preview(before, after, outputs, operation, ident, revision):
+    """The native diff plus the deferral and recommendation consequences of one state change."""
+    from .preview import describe
+    result = describe(before, after, outputs, operation=operation, tasks=[] if ident is None else [ident])
+    if ident is not None:
+        result['deferral'] = {'before': before.deferral(ident), 'after': after.deferral(ident)}
+    def recommendations(tracker):
+        plan = tracker.plan()
+        return {'queue_status': plan['queue_status'], 'forecast': [row['tasks'] for row in plan['forecast']],
+                'next': plan['forecast'][0]['tasks'] if plan['forecast'] else []}
+    result['recommendations'] = {'before': recommendations(before), 'after': recommendations(after)}
+    result['revision'] = revision
+    result['time'] = {'today': before.today.isoformat(), 'head': before.head,
+                      'note': 'the revision binds the Git HEAD, UTC date and lease phases; a change refuses the reviewed apply'}
+    return result

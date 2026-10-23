@@ -4450,7 +4450,7 @@ The planner knows the declared release order but uses it only through hard start
 
 <a id="todo-45-02"></a>
 
-- [ ] **45.02 — Provide native previews for selection and deferral changes**
+- [x] **45.02 — Provide native previews for selection and deferral changes**
 
 <!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["api", "authoring", "tui"]} -->
 

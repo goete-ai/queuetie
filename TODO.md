@@ -9,18 +9,17 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 2.
+**Remaining required tasks:** 1.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 225 planned; 0 unplanned; 3 rejected.
-**Planned pending tasks:** 2.
+**Planned pending tasks:** 1.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [45.02](TASKS.md#todo-45-02) — Provide native previews for selection and deferral changes (ready now).
-2. [45.03](TASKS.md#todo-45-03) — Expose uniform reviewed revision tokens for ordinary CLI mutations (ready now).
+1. [45.03](TASKS.md#todo-45-03) — Expose uniform reviewed revision tokens for ordinary CLI mutations (ready now).
 
 ## Deferrals
 
@@ -250,7 +249,6 @@ The grouped catalogue below is not a promised execution order. Use `queuetie sta
 
 ### Group 45
 
-- [45.02](TASKS.md#todo-45-02) — Provide native previews for selection and deferral changes
 - [45.03](TASKS.md#todo-45-03) — Expose uniform reviewed revision tokens for ordinary CLI mutations
 
 

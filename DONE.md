@@ -6892,3 +6892,71 @@ Checks:
 Not run: the full suite, test_claims_installation (packaging) and platform
 matrices.
 <!-- /task-completion: 45.04 cycle=c33f8d87821340718a40258d8df03d7c 3c8f3d9bb392fc778758db9f0ecd1850c2c13201b13039a37e7bcff793eddaf9 -->
+
+<a id="todo-45-02"></a>
+## 45.02 — Provide native previews for selection and deferral changes
+
+### Completion recorded 2026-10-23T16:12:28+00:00
+
+Canonical task: [45.02](TASKS.md#todo-45-02). Recorded at HEAD `725a0acd9c7dc337187ff6b1b5d172642dec3f86`.
+
+<!-- task-completion: 45.02 cycle=cb62a4011e494073af01dce8de468358 b3bd6cc8e5fc5e25eb3f2e27c1729610e78171050ffe6906c6f36a945c34eacf -->
+45.02: Native previews for select, defer and undefer, with reviewed application.
+
+The change:
+- `change_state` gains `dry_run` and `expected_revision`, exposed as the CLI's
+  `--dry-run` and `--expected-revision SHA256` on select, defer and undefer, and
+  as the API's `dry_run=True` and `expected_revision`.
+- A dry run reads without a lock (creating none) and builds the same generation
+  an apply would. It returns the shared native preview (selection,
+  eligibility, fields, files) plus:
+  - `deferral` before and after (mode, until or remaining days, commit counts);
+  - `recommendations` before and after (queue status, forecast, next unit);
+  - `revision`, equal to `Snapshot.revision` and the API's
+    `OperationResult.revision`;
+  - the evaluated date and Git HEAD.
+  Nothing is written or rolled back.
+- **Reviewed apply:** `--expected-revision` is checked under the writer lock
+  against the same revision. It binds the files, Git HEAD, UTC date and lease
+  phases, so a concurrent change, a new commit, a new day or an expired lease
+  is refused as `conflict` / `stale_revision` (`publication: not-started`) with
+  no writes.
+- **Refusals unchanged:** previews refuse exactly as applying does, including
+  blocked work, undefer without a deferral, and claims with `--claimant`. `sync`
+  refuses `dry_run` and `expected_revision`.
+
+Docs: new STATE-PREVIEWS.md; PYTHON-API.md (the preview list now includes
+select, defer and undefer); a USAGE.md paragraph below the command table; the
+docs/README.md index and CHANGELOG. tests/scopes.json registers
+test_state_previews as routine. test_python_api's old assertion that select had
+no preview now checks that initialize and sync refuse `dry_run`.
+
+Checks:
+- tests/test_state_previews.py, 4 tests, all OK:
+  - API and CLI previews are identical for select and defer, with the revision
+    equal to a capture's. No files change and no lock is created (lock deleted
+    first).
+  - Selection preview, cancel, apply with the token, a clear preview, and a
+    stale token after a concurrent note, refused by both API and CLI with no
+    writes.
+  - Date wait (remaining_days 1, recommendation shift), stale after a mocked
+    new UTC day, apply, undefer preview and apply. Commit wait
+    (remaining_commits 2), stale after a new commit.
+  - Blocked select and an undefer without a deferral refuse identically in
+    preview and apply, through the API and CLI. Another claimant is refused in
+    preview. A lease expiring between review and apply makes the token stale.
+    `sync` with `dry_run` is invalid_arguments.
+- Regression modules: test_state_previews, test_claim_admission,
+  test_python_api, test_date_deferrals, test_deferrals, test_commands,
+  test_contract, test_shell_completion, test_product, test_claims,
+  test_change_reports, test_previews, test_test_scopes and test_docs:
+  261 tests OK.
+- check --generated --strict-evidence: OK.
+- queuetie-tui prototypes/api_boundary_probe.py against this source: exit 0.
+  `select` preview is supported. The probe's defer and undefer calls now get
+  native refusals (defer without a reason; undefer of a task that isn't
+  deferred) instead of "no preview mode". Output is in
+  build/45.02/api-boundary-after.json.
+
+Not run: the full suite and the packaging, release and platform matrices.
+<!-- /task-completion: 45.02 cycle=cb62a4011e494073af01dce8de468358 b3bd6cc8e5fc5e25eb3f2e27c1729610e78171050ffe6906c6f36a945c34eacf -->

@@ -135,8 +135,9 @@ for link validation, evidence, legacy compatibility and native recovery semantic
 | `select`, `defer`, `undefer`, `sync` | Native `ident`/reason/lifetime/count as appropriate. Selection clearing is `select` with `clear=True`. Sync finishes native recovery. |
 
 Use `dry_run=True` only where the native operation supports preview: task,
-sequence/delivery/release, prerequisite, planning, note, claim and lifecycle operations.
-Initialization and advisory state commands have no preview mode. Previews return
+sequence/delivery/release, prerequisite, planning, note, claim and lifecycle operations,
+and `select`, `defer` and `undefer` ([state previews](STATE-PREVIEWS.md)).
+Initialization and `sync` have no preview mode. Previews return
 the same native diff/required decisions, write nothing and reserve no identity.
 Their OperationResult revision names the reviewed source generation. Apply that
 revision through `expected_revision`; the `data.revision` of a native report may

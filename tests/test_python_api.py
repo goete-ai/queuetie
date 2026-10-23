@@ -147,7 +147,10 @@ class PythonApiTests(unittest.TestCase):
             with self.subTest(name=name, args=args), self.assertRaises(ApiError) as caught:
                 self.project.command(name, args)
             self.assertEqual(caught.exception.code, 'invalid_arguments')
-        with self.assertRaises(ApiError): self.project.command('select', dict(ident='01.01'), dry_run=True)
+        for name in ('initialize', 'sync'):  # select/defer/undefer preview since 45.02
+            with self.subTest(name=name), self.assertRaises(ApiError) as caught:
+                self.project.command(name, {}, dry_run=True)
+            self.assertEqual(caught.exception.code, 'invalid_arguments')
         with self.assertRaises(ApiError): self.project.capture().inventory(unknown_filter=True)
 
     def test_public_error_details_are_detached_and_native_categories_remain(self):

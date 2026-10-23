@@ -1,5 +1,16 @@
 # Changelog
 
+## Task 45.02 — Selection and deferral previews
+
+* `select`, `defer` and `undefer` support `--dry-run` (API `dry_run=True`). The
+  preview shows selection, eligibility, deferral lifetime and expiry, and
+  forecast changes, and gives the revision it was evaluated at. It writes
+  nothing and takes no lock.
+* `--expected-revision SHA256` (API `expected_revision`) applies only that
+  generation. A concurrent change, a new commit, a new UTC day or an expired
+  lease refuses it as `stale_revision` before any write. Previews refuse exactly
+  as applying does.
+
 ## Task 45.04 — Claim-aware lifecycle actions
 
 * `select`, `defer`, `undefer` and `done` accept `--claimant NAME` (API

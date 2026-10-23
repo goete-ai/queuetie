@@ -33,7 +33,7 @@ and the [changelog](../CHANGELOG.md).
 | Close work without success and coordinate local agents | [Typed resolutions](REJECTED-AUTHORING.md#typed-non-success-resolutions-3601), [claims and leases](CLAIMS.md), [Group 36 acceptance review](RESOLUTIONS-CLAIMS-ACCEPTANCE.md) |
 | Block every member of a container until a prerequisite is met | [Container start barriers](ENTITY-PREREQUISITES.md#container-start-barriers-3701), [Group 37 acceptance review](START-BARRIERS-ACCEPTANCE.md) |
 | Follow work through planned, unplanned and rejected states | [Lifecycle guide](PLANNING-LIFECYCLE.md), [qualification](PLANNING-LIFECYCLE-QUALIFICATION.md) |
-| Postponement, progress observations, and shared edits | [Waiting](WAITING.md), [notes](NOTES.md), [batches](BATCHES.md) |
+| Postponement, progress observations, and shared edits | [Waiting](WAITING.md), [selection and deferral previews](STATE-PREVIEWS.md), [notes](NOTES.md), [batches](BATCHES.md) |
 | Adopt the supplied historical tracker format | [Existing projects](EXISTING-PROJECTS.md) |
 
 ## Model requests and providers
