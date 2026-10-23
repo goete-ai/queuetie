@@ -1,5 +1,14 @@
 # Changelog
 
+## Task 44.07 — First-run allowances in the remaining fresh-launcher tests
+
+* The notes, rejection and planning-lifecycle installation tests now give the
+  first run of a fresh wrapper, a new venv or an installed entry point the
+  per-executable first-execution allowance (44.03). Before, fixed 90- and
+  120-second bounds timed out while macOS scanned the new executables. In
+  44.07, one first `--version` took 218 s of waiting and 0.19 s of CPU. Other
+  runs keep their short bounds.
+
 ## Task 45.03 — Reviewed CLI revisions
 
 * `add`, `edit`, `remove`, `reopen`, `restore`, `note` and `done` accept

@@ -4430,7 +4430,7 @@ The planner knows the declared release order but uses it only through hard start
 
 <a id="todo-44-07"></a>
 
-- [ ] **44.07 — Allow first-run scan time in the fresh-launcher notes, rejection and lifecycle scenarios**
+- [x] **44.07 — Allow first-run scan time in the fresh-launcher notes, rejection and lifecycle scenarios**
 
 <!-- task: {"requires": [], "after": [], "priority": 150, "unit": null, "labels": ["macos", "testing"]} -->
 

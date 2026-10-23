@@ -62,19 +62,22 @@ def inspect(root):
                     journal=tracker.file_bytes('done').hex(), rejected=REJECTED)
 
 
-def run_scenario(command, python, root, *, env, fixtures=None, guarded=False):
+def run_scenario(command, python, root, *, env, fixtures=None, guarded=False, first_timeout=120):
+    """`first_timeout` bounds the command's first run, which may be the first
+    execution of a new launcher or installed entry point (44.07)."""
     root = Path(root); root.mkdir(parents=True)
     project = root / 'rejection project café'; project.mkdir()
     fixtures = Path(fixtures or Path(__file__).parent)
     driver = fixtures / Path(__file__).name
     actual = list(map(str, command)) if not guarded else [str(python), '-B', str(driver), 'guarded-cli']
     records = []
+    first = [first_timeout]
 
     def cli(*words, expected=0, pure=False, environment=None):
         argv = [*actual, '--root', str(project), *map(str, words), '--json']
         before = snapshot(project) if pure else None
         result = subprocess.run(argv, cwd=root, env=environment or env, text=True, encoding='utf-8',
-                                capture_output=True, timeout=120)
+                                capture_output=True, timeout=first.pop() if first else 120)
         record = dict(argv=argv, exit_code=result.returncode, expected=expected, readonly=pure,
                       stdout_sha256=hashlib.sha256(result.stdout.encode()).hexdigest(),
                       stderr_sha256=hashlib.sha256(result.stderr.encode()).hexdigest())

@@ -7048,3 +7048,44 @@ Checks:
 
 Not run: the full suite and the packaging, release and platform matrices.
 <!-- /task-completion: 45.03 cycle=91e2ddb7670449839f6bf1efe2dbf036 634ed97693f643adda7e9b503e3a38328f34c334521b5e6e3dff3b3df7d54fd2 -->
+
+<a id="todo-44-07"></a>
+## 44.07 — Allow first-run scan time in the fresh-launcher notes, rejection and lifecycle scenarios
+
+### Completion recorded 2026-10-23T17:22:00+00:00
+
+Canonical task: [44.07](TASKS.md#todo-44-07). Recorded at HEAD `05329e9049736ab28c5aa61c730a6e57e22a2ce0`.
+
+<!-- task-completion: 44.07 cycle=27df497c247c436680c42b8df47f1027 78ab798102b46bc37659ac605cfee355b479f8633535df42c343f6d7e33bce93 -->
+44.07: First-run allowances in the remaining fresh-launcher tests.
+
+The change:
+- `notes_scenario.run_scenario`, `rejected_authoring_scenario.run_scenario` and
+  `planning_lifecycle_scenario.run_scenario` take `first_timeout`, which bounds
+  the command's first run. In the lifecycle scenario, only the first launch of
+  the command itself uses it. Every other run keeps its 90- or 120-second
+  bound.
+- `test_notes_integration` gives the fresh wrapper's first run
+  `FIRST_LAUNCH_TIMEOUT`.
+- `test_rejected_integration` and `test_planning_lifecycle_integration`:
+  - **Fresh launcher:** its first `--version` gets `FIRST_LAUNCH_TIMEOUT` (copied
+    script, new venv interpreter running ensurepip, bootstrap probe).
+  - **Offline sdist wheel tests:** one allowance each for creating the venv,
+    the first `pip install` through `bin/python`, and the installed
+    `bin/queuetie` entry point's first run.
+- A real hang is still bounded (300 s per new executable) and reported as a
+  TimeoutExpired error. Test assertions are unchanged.
+- Docs: TESTING.md lists these tests under the per-executable allowance, with
+  the 44.07 measurement. CHANGELOG entry added.
+
+Checks:
+- test_notes_integration, test_rejected_integration and
+  test_planning_lifecycle_integration, run together in isolation: 8 tests OK in
+  860 s, including the three fresh-launcher tests that previously timed out
+  (they also timed out at d61e1f6, before any 45.03 change) and both offline
+  sdist-built wheel tests. Log:
+  build/44.07/installation.log.
+- test_docs: OK. check --generated --strict-evidence: OK.
+
+Not run: the full suite and the packaging, release and platform matrices.
+<!-- /task-completion: 44.07 cycle=27df497c247c436680c42b8df47f1027 78ab798102b46bc37659ac605cfee355b479f8633535df42c343f6d7e33bce93 -->

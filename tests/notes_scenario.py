@@ -8,14 +8,17 @@ import subprocess
 import sys
 
 
-def run_scenario(command, root, *, env=None, editor_python=None):
+def run_scenario(command, root, *, env=None, editor_python=None, first_timeout=90):
+    """`first_timeout` bounds the command's first run, which may be the first
+    execution of new executables (a fresh launcher and its venv; 44.07)."""
     root=Path(root);root.mkdir(parents=True,exist_ok=False)
     environment=dict(os.environ if env is None else env)
     records=[]
+    first=[first_timeout]
     def run(*args, expected=0, input=None):
         argv=[*map(str,command),'--root',str(root),*map(str,args),'--json']
         result=subprocess.run(argv,cwd=root,env=environment,text=True,encoding='utf-8',
-                              input=input,capture_output=True,timeout=90)
+                              input=input,capture_output=True,timeout=first.pop() if first else 90)
         records.append(dict(argv=argv,exit_code=result.returncode,expected=expected,
                             stdout=result.stdout,stderr=result.stderr))
         assert result.returncode==expected,(argv,result.stdout,result.stderr)

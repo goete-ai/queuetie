@@ -112,7 +112,9 @@ def worker_main(argv):
         return main(args)
 
 
-def run_scenario(command, python, root, *, env, fixtures=None, guarded=False):
+def run_scenario(command, python, root, *, env, fixtures=None, guarded=False, first_timeout=120):
+    """`first_timeout` bounds the command's first run, which may be the first
+    execution of a new launcher or installed entry point (44.07)."""
     root = Path(root)
     root.mkdir(parents=True, exist_ok=False)
     project = root / 'lifecycle project café'
@@ -133,10 +135,13 @@ def run_scenario(command, python, root, *, env, fixtures=None, guarded=False):
                                    ensure_ascii=True) + '\n')
         assert result.returncode == expected, (records[-1], result.stdout, result.stderr)
 
+    first = [first_timeout]
+
     def process(argv, *, expected=0):
         argv = list(map(str, argv))
+        timeout = first.pop() if first and argv[0] == str(command[0]) else 120
         result = subprocess.run(argv, cwd=root, env=env, text=True, encoding='utf-8',
-                                capture_output=True, timeout=120)
+                                capture_output=True, timeout=timeout)
         record(argv, result, expected)
         return result
 

@@ -534,8 +534,20 @@ each (`first_executions_timeout(count)`):
 - the selected-shell test in `test_release_tools`: two new scripts;
 - a fresh launcher's first run, `FIRST_LAUNCH_TIMEOUT` (three allowances), in
   `test_provider_results_integration`, `test_provider_sdk_integration`,
-  `test_provider_worker_integration`, `test_provider_worker_limits_integration`
-  and the first documented example in `test_docs`.
+  `test_provider_worker_integration`, `test_provider_worker_limits_integration`,
+  the first documented example in `test_docs`, and (44.07) the fresh-wrapper and
+  fresh-launcher scenarios in `test_notes_integration`, `test_rejected_integration`
+  and `test_planning_lifecycle_integration`. The scenario runners in
+  `notes_scenario.py`, `rejected_authoring_scenario.py` and
+  `planning_lifecycle_scenario.py` take a `first_timeout` for the command's
+  first run; other runs keep their 90- or 120-second bounds;
+- in the offline sdist-built wheel tests of the last two modules, one allowance
+  each for creating the venv (its new interpreter runs `ensurepip`), the first
+  `pip install` through its `bin/python`, and the installed `bin/queuetie`
+  entry point's first run.
+
+In 44.07 (2026-10-23) a copied wrapper's first `--version` took 218 s of wall
+time and 0.19 s of CPU; its second took 0.17 s.
 
 A fresh launcher's first run makes three first executions (measured in 44.03 on
 2026-10-22, load average 3-4, first run 153 s in total, second run 0.24 s):
