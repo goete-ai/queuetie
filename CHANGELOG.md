@@ -1,5 +1,23 @@
 # Changelog
 
+## Task 45.01 — Revision probes and change reports
+
+* `Project.probe()` and `queuetie revision` return the current revision and an
+  opaque change cursor without parsing the catalogue: about 45 ms on the Plymux
+  tracker, against about 390 ms for a capture.
+* `Project.refresh(snapshot)` now returns the same snapshot while its revision
+  is current.
+* `Project.changes(snapshot)` reports the net changes since a snapshot: changed
+  items and fields with old and new values, derived consequences such as
+  readiness, catalogue source ranges, the ledger events appended in between,
+  and the queries to refresh. Rows are bounded, and reset, coalesced and scoped
+  reports say so explicitly.
+* `queuetie watch` streams the same reports as JSON lines from one long-running
+  process, for example over SSH. `revision --since CURSOR` reports changed
+  scopes without a held snapshot.
+* Git, day and lease-expiry changes have their own scopes. An interrupted
+  publication is reported as `recovery_pending`, as for capture.
+
 ## Task 35.06 — No trailing blank line after completion records
 
 * `done` no longer ends DONE.md with a blank line, which `git diff --check`

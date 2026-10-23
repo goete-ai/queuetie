@@ -169,14 +169,26 @@ class BulkResult(OperationResult):
 def _revision(tracker):
     files = tracker._files
     require(files is not None, 'native result lacks a captured generation')
-    body = dict(api_version=API_VERSION, root=str(tracker.root), include_optional=tracker.include_optional,
-                head=tracker.head, today=tracker.today.isoformat(),
-                files={str(path.relative_to(tracker.root)): None if raw is None else hashlib.sha256(raw).hexdigest()
-                       for path, raw in sorted(files.items())})
-    if tracker.state.get('claims'):
-        from .claim_state import expired
-        body['claim_phases'] = {key:expired(lease,tracker.now) for key,lease in tracker.state['claims'].items()}
-    return hashlib.sha256(_encoded(body).encode('utf-8')).hexdigest()
+    from .changes import revision_of
+    return revision_of(tracker.root, tracker.include_optional, tracker.head, tracker.today, files,
+                       tracker.state.get('claims'), tracker.now)
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class ChangeReport(QueryResult):
+    """Detached changes since an earlier Snapshot or cursor; `snapshot` is the current generation."""
+    snapshot: Snapshot | None
+
+    def __init__(self, root, revision, data, snapshot=None):
+        QueryResult.__init__(self, root, revision, data)
+        object.__setattr__(self, 'snapshot', snapshot)
+
+    @property
+    def changed(self): return self.data['changed']
+    @property
+    def precision(self): return self.data['precision']
+    @property
+    def cursor(self): return self.data['cursor']
 
 
 def _bind(function, *args, **kwargs):
@@ -345,13 +357,56 @@ class Project:
         except (TaskError, OSError, KeyboardInterrupt) as error:
             raise _error(error) from error
 
+    def _own(self, snapshot):
+        if type(snapshot) is not Snapshot or snapshot.root != self.root:
+            raise ApiError('snapshot belongs to a different root or optional policy', code='conflict', reason='root_mismatch')
+        if snapshot._tracker.include_optional != self.include_optional:
+            raise ApiError('snapshot optional policy differs', code='conflict', reason='policy_mismatch')
+
+    def _probe(self):
+        from .changes import probe
+        return probe(self._root, include_optional=self._include_optional)
+
+    def probe(self) -> QueryResult:
+        """The current opaque revision and a change cursor, without rebuilding the catalogue."""
+        try:
+            current = self._probe()
+            return QueryResult(self.root, current.revision, current.to_dict())
+        except (TaskError, OSError, KeyboardInterrupt) as error:
+            raise _error(error) from error
+
     def refresh(self, snapshot: Snapshot | None = None) -> Snapshot:
+        """A new capture, or `snapshot` itself while its revision is still current."""
         if snapshot is not None:
-            if type(snapshot) is not Snapshot or snapshot.root != self.root:
-                raise ApiError('snapshot belongs to a different root or optional policy', code='conflict', reason='root_mismatch')
-            if snapshot._tracker.include_optional != self.include_optional:
-                raise ApiError('snapshot optional policy differs', code='conflict', reason='policy_mismatch')
+            self._own(snapshot)
+            try:
+                if self._probe().revision == snapshot.revision:
+                    return snapshot
+            except (TaskError, OSError, KeyboardInterrupt) as error:
+                raise _error(error) from error
         return self.capture()
+
+    def changes(self, since: Snapshot | str, *, limit: int = 100) -> ChangeReport:
+        """Bounded changes since a Snapshot (task fields) or a probe cursor (scopes only)."""
+        try:
+            from . import changes
+            changes.check_limit(limit)
+            if type(since) is not str:
+                self._own(since)
+            current = self._probe()
+            if type(since) is str:
+                old_revision, parts = changes.decode_cursor(since)
+                data = changes.scoped_report(old_revision, parts, current, limit=limit)
+                return ChangeReport(self.root, current.revision, {**data, 'cursor': current.cursor})
+            if current.revision == since.revision:
+                data = changes.unchanged(since.revision, limit=limit)
+                return ChangeReport(self.root, since.revision, {**data, 'cursor': current.cursor}, since)
+            snapshot = self.capture()
+            data = changes.report(since._tracker, snapshot._tracker, limit=limit)
+            cursor = changes.tracker_probe(snapshot._tracker).cursor
+            return ChangeReport(self.root, snapshot.revision, {**data, 'cursor': cursor}, snapshot)
+        except (TaskError, OSError, KeyboardInterrupt) as error:
+            raise _error(error) from error
 
     def preview(self, request: dict, *, snapshot: Snapshot | None = None) -> BulkPreview:
         try:
@@ -486,4 +541,5 @@ class Project:
             raise _error(error, publication=publication) from error
 
 
-__all__ = ['API_VERSION', 'Project', 'Snapshot', 'QueryResult', 'OperationResult', 'BulkPreview', 'BulkResult', 'ApiError']
+__all__ = ['API_VERSION', 'Project', 'Snapshot', 'QueryResult', 'OperationResult', 'BulkPreview', 'BulkResult',
+           'ChangeReport', 'ApiError']

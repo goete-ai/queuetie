@@ -85,8 +85,8 @@ label lists are unrestricted. Group pagination retains distinct pre-page task,
 gate and live/archive unit counts; overlapping groups never imply total work.
 The CLI and generated views use the [same report](LABELS.md).
 
-Export typed records `QueryResult`, `OperationResult`, `BulkPreview`, `BulkResult`
-and `ApiError`, with `API_VERSION = 1`. Each result has `api_version`, `root`,
+Export typed records `QueryResult`, `OperationResult`, `BulkPreview`, `BulkResult`,
+`ChangeReport` ([45.01](CHANGE-REPORTS.md)) and `ApiError`, with `API_VERSION = 1`. Each result has `api_version`, `root`,
 `revision` and detached JSON-shaped `data`; operation results also have
 `operation`, `changed`, `already_applied`, `publication` and `recovery`.
 Bulk records add `request_id`, `created_ids` and, for a preview, `can_apply`,

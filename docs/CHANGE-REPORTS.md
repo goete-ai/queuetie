@@ -1,0 +1,177 @@
+# Revision probes and change reports (45.01)
+
+Long-running clients such as a terminal or browser view need to know when the
+tracker changed, and what changed, without rereading everything on a timer,
+watching tracker files or diffing rebuilt snapshots. queuetie provides:
+
+- a **revision probe**: the current opaque revision, computed from the captured
+  bytes without parsing the catalogue or building a tracker;
+- a **conditional refresh**: the same Snapshot back while it is still current;
+- **change reports**: bounded, net changes between two generations, by task and
+  field, with the query scopes to refresh and the ledger events that caused them.
+
+Everything here is read-only. Probing and reporting never create a lock,
+upgrade a format or repair an interrupted publication.
+
+## Python
+
+```python
+from queuetie.api import Project
+
+project = Project("/abs/path/to/project")
+snapshot = project.capture()
+
+probe = project.probe()            # QueryResult; data: revision, cursor
+if probe.revision != snapshot.revision:
+    report = project.changes(snapshot)   # ChangeReport
+    for row in report.data["tasks"]:
+        ...                        # update the rows and cells that depend on row["fields"]
+    snapshot = report.snapshot     # the generation the report ends at
+
+snapshot = project.refresh(snapshot)     # `snapshot` itself if nothing changed
+```
+
+- `Project.probe()` returns a QueryResult whose `revision` equals the
+  `Snapshot.revision` a capture would return now. Its data adds an opaque
+  `cursor`.
+- `Project.refresh(snapshot)` probes first and returns `snapshot` itself while
+  its revision is current; otherwise it captures. It still refuses a snapshot of
+  another root or optional policy.
+- `Project.changes(since, *, limit=100)` returns a `ChangeReport`, a QueryResult
+  with `snapshot`, `changed`, `precision` and `cursor`:
+  - **Since a Snapshot:** the report is precise to task and field, and
+    `report.snapshot` is the newly captured generation (or `since` itself when
+    unchanged).
+  - **Since a cursor:** the report names the changed scopes only, and
+    `report.snapshot` is `None`.
+
+An unchanged probe, refresh or report reads and hashes the managed files and
+decodes task state. It does not parse the catalogue, build a tracker or compute
+any report. On the Plymux tracker (926 items) a probe took about 45 ms, against
+about 390 ms for a capture.
+
+## CLI
+
+```bash
+queuetie revision --json                      # data: revision, cursor
+queuetie revision --since CURSOR --json       # adds data.changes, scopes only
+queuetie watch --json [--interval 1] [--limit 100] [--max-reports N] [--timeout SECONDS]
+```
+
+- `revision` is the probe. With `--since`, it also reports which scopes changed
+  since the cursor.
+- `watch` holds one captured generation in a long-lived process, so it gives
+  precise reports, for example over one SSH session:
+  - **Output:** one compact JSON envelope per line. It starts with
+    `{"event": "start", "revision", "cursor"}`, then prints
+    `{"event": "change", "revision", "cursor", "report"}` for each change.
+  - **Polling:** unchanged polls only probe.
+  - **Errors:** an error, such as an interrupted publication, is printed once as
+    an ordinary failure envelope, and watching continues from the last good
+    generation. The next report therefore still covers every change since then.
+  - **Stopping:** `--max-reports` and `--timeout` end the stream with exit code 0,
+    so `watch --max-reports 1 --timeout 30` waits up to 30 seconds for the next
+    change (a long poll).
+
+A `watch` report is identical to `Project.changes(snapshot)` between the same
+two generations.
+
+## The report
+
+| Field | Meaning |
+| --- | --- |
+| `from_revision`, `to_revision`, `changed` | The two generations compared. |
+| `precision` | `unchanged`, `precise`, `coalesced`, `scoped` or `reset`; see below. |
+| `recapture` | True when some change is not itemized, so the listed `queries` must be recaptured rather than patched. |
+| `scopes` | The inputs that changed; see the table below. |
+| `queries` | Snapshot query names whose results may differ. |
+| `tasks`, `task_count` | Changed items, live or archived, at most `limit` rows. |
+| `containers`, `container_count` | Changed sequences, milestones and releases, at most `limit` rows. |
+| `events`, `event_count` | Ledger records appended between the generations, at most `limit` rows. |
+| `unknown` | `{scope, reason}` for each change the report cannot itemize. |
+| `limit` | The requested bound. |
+
+Python reports and `revision --since` reports also carry the current `cursor`
+(in `data`; a `watch` line carries it beside the report).
+
+**Task rows.** Each row has:
+
+- `task`, and `change`: `added`, `removed` or `modified`.
+- `fields`: the changed keys of the item's status row, the same row that
+  `status ID` and `inventory` return. Derived fields are included, so completing
+  `01.01` also reports `01.02`'s `status` going from `blocked` to `ready`.
+  Rows also use three report-only fields:
+  - `history`: the item's ledger records changed (notes, completions, lifecycle,
+    deferral, planning, claim, selection or scope-history events);
+  - `journal`: its section of the completion journal changed, including frozen
+    acceptance;
+  - `source`: only the catalogue bytes of its block changed.
+- `values`: `{field: {old, new}}`, except fields listed in `omitted_values`
+  because either value encodes to more than 4096 bytes. `journal` and `source`
+  have no values.
+- `source` (when the catalogue block changed): `{old: [start, end], new: [start, end]}`,
+  as code-point offsets of the block in each generation's catalogue, `null` on
+  the side where the block does not exist.
+
+`head` and `catalogue` are the same in every row, so changes to them are
+reported as scopes, not per row.
+
+**Container rows** have `kind`, `name`, `change`, `fields` (other than offsets)
+and `source` ranges.
+
+**Events** have `ledger`, `operation`, `operation_id`, `tasks` and
+`recorded_at` (plus `cycle` for completions), in ledger order. They are the only
+causes reported:
+
+- A definition edit records no ledger event, whether `edit` or a text editor
+  made it, so such a change appears in `tasks` with no event: it is
+  unattributed, not guessed.
+- Reports describe the net difference between two generations. Intermediate
+  generations, and changes made and then undone between them, are not
+  reported. For example, a selection cleared by a later completion does not
+  appear as `active`.
+
+**Precision.**
+
+| Value | Meaning | What to do |
+| --- | --- | --- |
+| `unchanged` | Same revision. | Nothing. |
+| `precise` | Every change is itemized. | Update the listed rows and fields; recompute other open views among `queries`. |
+| `coalesced` | More rows than `limit`; `unknown` says how many were left out. | Recapture the listed `queries`. |
+| `scoped` | Scopes are known, rows are not (a cursor report, or a state field without a change model). | Recapture the listed `queries`. |
+| `reset` | Root, optional policy, `queuetie.toml` or the optional-group policy file changed. | Recapture everything. |
+
+**Scopes.**
+
+| Scope | Input | Queries |
+| --- | --- | --- |
+| `catalogue` | The task catalogue. | All |
+| `journal` | The completion journal. | All |
+| `generated_views` | TODO and other generated views. | `check` |
+| `notes` | Progress notes. | `check`, `status` |
+| `selection`, `deferrals`, `completions`, `claims`, `scheduling`, `lifecycle`, `planning`, `archive`, `sequences`, `scope_history`, `baselines` | The task-state fields of that kind. | All |
+| `format` | The task-state schema version (an upgrade on a native write); content changes are reported by their own scopes. | All |
+| `head` | The Git HEAD. | All |
+| `day` | The UTC date (deferrals until a date). | All |
+| `claims` | Also: a lease passing its expiry. | All |
+| `state` | A task-state field without a change model. | All, and `precision` is `scoped` |
+| `root`, `include_optional`, `config`, `policy` | Project identity and configuration. | All, and `precision` is `reset` |
+
+## Revision, time and errors
+
+The revision is the existing opaque Snapshot revision. It covers every managed
+file, the Git HEAD, the UTC date and whether each lease has expired, so a commit,
+a new day or an expired lease changes it even when no file did. It still does
+not change with the passing seconds of a live lease.
+
+The cursor is opaque too:
+
+- it carries short digests of the separately invalidated inputs, never task
+  content;
+- it is valid for any later probe of the same project;
+- a malformed cursor is refused (`invalid_arguments`, reason `invalid_cursor`).
+
+An interrupted publication is an error, as it is for capture: the probe,
+refresh, `changes`, `revision` and the start of `watch` report
+`recovery_pending` until `sync` or the exact retry completes it. They never
+report a half-published generation as a change.

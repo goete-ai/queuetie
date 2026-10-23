@@ -18,6 +18,7 @@ and the [changelog](../CHANGELOG.md).
 | Structured results, errors, and exit codes | [CLI contract](CLI-CONTRACT.md) |
 | Python snapshots, commands and heterogeneous updates | [Supported API](PYTHON-API.md), [bulk preview](BULK-PREVIEWS.md), [publication and recovery](BULK-PUBLICATION.md), [source/installed workflows](PYTHON-WORKFLOWS.md) |
 | Group 28 API requirements, evidence reuse and acceptance limits | [API acceptance review](PYTHON-API-ACCEPTANCE.md) |
+| Detect and itemize tracker changes from long-running clients | [Revision probes and change reports](CHANGE-REPORTS.md) |
 | Previews and project preferences | [Safe previews](PREVIEWS.md), [defaults](DEFAULTS.md), [Bash completion](SHELL-COMPLETION.md) |
 | Completion evidence, correction, and recovery | [Journal](JOURNAL.md), [lifecycle](LIFECYCLE.md) |
 | Organizational parents and independent labels | [Hierarchy](HIERARCHY.md), [labels](LABELS.md) |

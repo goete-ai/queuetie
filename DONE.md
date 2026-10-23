@@ -6744,3 +6744,82 @@ Retained outputs (build/35.06/):
 - after-reproduce.log, after-tests.log: with the fix. Every step exits 0, the
   tail is "-->\n", and both tests pass.
 <!-- /task-completion: 35.06 cycle=eb9e60cb47964ac8b85f51e0fb33a4a5 f7c30d9bc307c307ba24dede80e38a1e3923d18158d6821b2f4eeb10bafbb77a -->
+
+<a id="todo-45-01"></a>
+## 45.01 — Expose cheap project revision checks and causal change reports
+
+### Completion recorded 2026-10-23T15:50:43+00:00
+
+Canonical task: [45.01](TASKS.md#todo-45-01). Recorded at HEAD `48da5856513bf531e956288ae545c5178fc05fbd`.
+
+<!-- task-completion: 45.01 cycle=d1771009de144697a1a15f44db07b50a 1843b05a7a83c43cfbe2ecb155996bd4b4a8199cbb9489317ef7d2895d7928f2 -->
+45.01: Revision probes, conditional refresh and causal change reports.
+
+Python API:
+- `Project.probe()` returns the current Snapshot revision and an opaque change
+  cursor. It hashes the captured bytes and decodes the state without parsing the
+  catalogue or building a tracker.
+- `Project.refresh(snapshot)` returns the same snapshot while its revision is
+  current.
+- `Project.changes(since, limit=100)` returns a `ChangeReport`:
+  - **Since a Snapshot:** the net task and field changes from the shared status
+    rows (derived consequences included), with old and new values (large values
+    omitted), catalogue source ranges, history and journal fields, container
+    rows, the ledger events appended in between, scopes, the queries to refresh,
+    and the new snapshot.
+  - **Since a cursor:** the changed scopes only.
+  - **Precision:** unchanged, precise, coalesced (beyond the limit), scoped or
+    reset, with explicit `unknown` rows.
+
+CLI: `revision [--since CURSOR]`, and `watch` (JSON lines from one held
+generation, with `--interval`, `--limit`, `--max-reports` and `--timeout`).
+
+Coverage:
+- Git HEAD, UTC day and lease expiry have their own scopes.
+- Root and optional policy mismatches are refused.
+- Changes to the config or the optional-group policy are reported as reset.
+- An interrupted publication is `recovery_pending`. `watch` reports it once and
+  continues, and its next report covers the recovered completion.
+- External edits are reported precisely but unattributed, since only recorded
+  ledger events are reported as causes.
+
+Docs: CHANGE-REPORTS.md (new), PYTHON-API.md, PYTHON-API-CONTRACT.md, USAGE.md
+(29 verbs), docs/README.md index and CHANGELOG.
+
+Checks:
+- tests/test_change_reports.py, 11 tests, all OK:
+  - unchanged probe, refresh and report with Tracker construction and catalogue
+    parsing patched to fail, and no file writes;
+  - native writes with derived consequences and events;
+  - notes, selection and deferral alone;
+  - external edits;
+  - Git, day and lease changes;
+  - root, optional and policy changes, config resets and invalid cursors;
+  - interrupted publication through the API, the CLI and `watch`;
+  - bounded and coalesced rows and omitted values;
+  - CLI `revision` and `watch` parity with Python;
+  - a concurrent writer process recording 12 notes, with every note event
+    reported exactly once in order;
+  - the first membership change's scope-history events, with the schema
+    upgrade reported as the `format` scope.
+- API-adjacent modules (28 modules including python_api, claims, bulk preview
+  and publication, workflows, scope history and reports, labels, roadmap,
+  scheduling, sequence size, start barriers, commands, contract, shell
+  completion): 321 tests OK.
+- test_test_scopes, test_docs, test_python_api, test_commands, test_contract and
+  test_change_reports after the docs changes: 83 OK.
+- After the final review fixes (scope history starting between two generations
+  was not reported; the `format` scope): test_change_reports and test_docs,
+  13 OK. Those fixes are confined to report construction, which only
+  `Project.changes` and `watch` use, so the 321-test run still covers the
+  other modules.
+- check --generated --strict-evidence: OK.
+- queuetie-tui prototypes/api_boundary_probe.py against this source: exit 0.
+  `Project` now lists `probe` and `changes`. Output is in
+  build/45.01/api-boundary-after.json.
+- Cost: Plymux (926 items) took 0.044 s per probe, refresh or unchanged report,
+  against 0.387 s for a capture. The queuetie tracker took 0.020 s against
+  0.080 s.
+
+Not run: the full suite and the packaging, release and platform matrices.
+<!-- /task-completion: 45.01 cycle=d1771009de144697a1a15f44db07b50a 1843b05a7a83c43cfbe2ecb155996bd4b4a8199cbb9489317ef7d2895d7928f2 -->

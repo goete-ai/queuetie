@@ -82,10 +82,12 @@ normalization, no-ops, conflicting inputs and Python/bulk equivalents.
 | `sync` | Reconcile initialized state and regenerate the forecast and configured views; recover interrupted completion, removal, correction, planning, sequence transfer or claims. |
 | `check` | Validate tracker files without writing; explicitly opt into model interpretation or single-model-unit policy. |
 | `compare PATH` | Compare another catalogue without modifying either file. |
+| `revision [--since CURSOR]` | Print the opaque revision and change cursor without rebuilding the catalogue; with `--since`, the scopes changed since that cursor. See [change reports](CHANGE-REPORTS.md). |
+| `watch` | Stream a bounded change report for each new revision, as JSON lines with `--json`. See [change reports](CHANGE-REPORTS.md). |
 | `providers ACTION` | Explicit provider discovery, inspection, checking and user-local approval/revocation. |
 | `model describe --provider ID (--spec TEXT \| --spec-file PATH)` | Locally interpret one specification without creating a tracker; `--strict` requires a valid resolution. |
 
-There are **27 public verbs and no command aliases** (25 tracker verbs, the
+There are **29 public verbs and no command aliases** (27 tracker verbs, the
 provider-administration family, and standalone `model` inspection). Claims leave
 global selection independent; `next --claimant NAME` explains skips of others'
 live leases. Names are unauthenticated. See [claims and leases](CLAIMS.md) for

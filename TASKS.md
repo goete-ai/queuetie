@@ -4428,3 +4428,77 @@ The planner knows the declared release order but uses it only through hard start
 
 **Dependencies and boundaries:** After 44.05. Only the rank order changes; eligibility and deferral state do not.
 
+## 45 — Tasks
+
+<a id="todo-45-01"></a>
+
+- [x] **45.01 — Expose cheap project revision checks and causal change reports**
+
+<!-- task: {"requires": [], "after": [], "priority": 90, "unit": null, "labels": ["api", "refresh", "tui"]} -->
+
+**Outcome:** Clients can cheaply detect project changes and consume bounded change information without parsing tracker files or rebuilding/diffing full snapshots.
+
+**Observed gap:** Project exposes capture/refresh but no cheap conditional capture or changes-since operation. A native note changes the captured revision while Snapshot.compare returns no changes; the latter compares definitions rather than complete lifecycle/history changes. Scope-history reports cover delivery membership rather than all fields, notes and selection.
+
+**Implementation scope:** Add a read-only opaque revision probe/conditional refresh and bounded change reports to supported Python and CLI JSON. Retain known changed task/field identities and invalidated query scopes; distinguish precise changes from unknown/reset/coalesced invalidation. Cover native writes, external edits, Git/day/lease changes, root/policy changes and interrupted publication without inventing history.
+
+**Acceptance criteria:** Unchanged projects do not require full catalogue reconstruction. Known field changes reach the corresponding dependent view/cells; notes, selection, scheduling and acceptance changes cannot disappear. Unknown changes explicitly request scoped recapture. No raw client-side file watching or snapshot-diff substitute is required.
+
+**Verification:** Focused read-only API/CLI parity, unchanged-cost, bounded-result and concurrent-writer tests. Required for queuetie-tui 02.03 and 06.02; its 01.04 rendering contract forbids discarding known changes and rediscovering them via frame/model diffs.
+
+**Evidence and boundaries:** Audited Queuetie commit 48da5856513bf531e956288ae545c5178fc05fbd through its supported API-v1 and CLI JSON. Reproduce with queuetie-tui/prototypes/api_boundary_probe.py; current output is /tmp/queuetie-tui/verification/01.01-ezylle9c/api-boundary.json. Keep the client out of tracker internals. This new work belongs to its own group so completed G28.1 acceptance remains historical and unchanged.
+
+<a id="todo-45-02"></a>
+
+- [ ] **45.02 — Provide native previews for selection and deferral changes**
+
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["api", "authoring", "tui"]} -->
+
+**Outcome:** Clients can review select, defer and undefer consequences natively before applying a revision-bound action.
+
+**Observed gap:** Project.command for select, defer and undefer with dry_run=True returns invalid_arguments: "this native command has no preview mode", publication not-started and recovery none. The captured project revision remains unchanged. The Python facade already supports generic expected_revision, but these native previews are missing.
+
+**Implementation scope:** Expose side-effect-free previews through API and CLI JSON, including selection changes, deferral lifetime/expiry and recommendation effects, with the token needed for reviewed application. Preserve native refusals; do not implement preview by writing and rolling back.
+
+**Acceptance criteria:** Preview creates no state or missing lock. Applying the reviewed generation rechecks stale state and relevant time assumptions. Selection clearing, date/commit waits, blocked work and claims retain native semantics.
+
+**Verification:** Focused preview/apply/cancel/stale parity scenarios. Requested for queuetie-tui 03.02 and its uniformly reviewed authoring actions; existing add/edit/note/done workflows can proceed independently. The client must not fabricate native preview consequences.
+
+**Evidence and boundaries:** Audited Queuetie commit 48da5856513bf531e956288ae545c5178fc05fbd through its supported API-v1 and CLI JSON. Reproduce with queuetie-tui/prototypes/api_boundary_probe.py; current output is /tmp/queuetie-tui/verification/01.01-ezylle9c/api-boundary.json. Keep the client out of tracker internals. This new work belongs to its own group so completed G28.1 acceptance remains historical and unchanged.
+
+<a id="todo-45-03"></a>
+
+- [ ] **45.03 — Expose uniform reviewed revision tokens for ordinary CLI mutations**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["api", "ssh", "tui"]} -->
+
+**Outcome:** CLI-JSON clients, including SSH clients, can apply ordinary task mutations against the exact generation they reviewed.
+
+**Observed gap:** Project.command supports generic expected_revision and correctly refuses stale edits. CLI edit 01.01 --priority 8 --expected-revision TOKEN --json exits 2 with "--gate, --convert-gate, --ownership and --expected-revision require --milestone". The public probe uses a real facade preview token and verifies that the refused command leaves priority unchanged.
+
+**Implementation scope:** Expose a documented generic CLI preview/review/apply revision contract for ordinary task changes, notes, completion and advisory-state actions where supported. Distinguish whole-generation tokens from specialized acceptance/transfer tokens. Reuse native writer admission and publication/recovery reporting.
+
+**Acceptance criteria:** Valid reviews apply to that generation only; a concurrent writer produces an explicit stale refusal before publication. Keep multiline content, cancellation, exact retries and uncertain transport outcomes under native semantics. Clients need neither private remote shims nor raw-file locks.
+
+**Verification:** Connected CLI preview/apply/stale scenarios with a concurrent writer and facade parity; preserve existing specialized token behavior. Required by the direct CLI-over-SSH path in queuetie-tui 06.03. Local API authoring can already use generic expected_revision.
+
+**Evidence and boundaries:** Audited Queuetie commit 48da5856513bf531e956288ae545c5178fc05fbd through its supported API-v1 and CLI JSON. Reproduce with queuetie-tui/prototypes/api_boundary_probe.py; current output is /tmp/queuetie-tui/verification/01.01-ezylle9c/api-boundary.json. Keep the client out of tracker internals. This new work belongs to its own group so completed G28.1 acceptance remains historical and unchanged.
+
+<a id="todo-45-04"></a>
+
+- [ ] **45.04 — Expose opt-in claim-aware lifecycle admission for API and CLI clients**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "labels": ["api", "authoring", "claims", "web"]} -->
+
+**Outcome:** Browser and terminal clients can opt into native claim-aware lifecycle actions, with identical supported API and CLI refusal semantics, without imposing client-side scheduling rules.
+
+**Observed gap:** At core HEAD 48da5856513bf531e956288ae545c5178fc05fbd and the API-v1 core wheel from 6b5d0edaada80f1ebb49f56fa9d9aca37d17cfab, create a planned task, claim it as agent.alpha for 1h, then select/defer/done it without a claimant. All succeed; completion ends the other claimant's lease. Current CLAIMS.md documents these legacy semantics. There is no supported opt-in lifecycle guard exposed by select/defer/done help. queuetie-web 03.02 requires native refusals for claimed work while matching CLI behavior, so the client cannot meet that acceptance with the present contract. This is a missing capability, not a request to silently change legacy defaults.
+
+**Implementation scope:** Define and implement explicit claim-aware admission for task selection, deferral/undefer and completion (and document note policy), exposed through API v1 and CLI JSON. Preserve existing unguarded callers. Under the native writer lock, reject another live claimant and revalidate the exact joint unit, scope, lease/expiry, disposition and expected revision. Provide typed reason/publication/recovery and lease context. Keep claiming/handoff explicit; never acquire/take over as a hidden side effect. Specify any same-claimant and expired-lease policy publicly.
+
+**Acceptance:** The opt-in path refuses incompatible live claims before publication with no file changes; API and CLI match. Compatible actions retain gate, joint-unit, disposition and evidence rules. A claim established or renewed between review and apply cannot be overwritten. Claim names remain cooperative tokens, not authentication.
+
+**Verification:** API/CLI parity with active, expired, same/other claimant and joint-unit fixtures, independent claim writer races, native expected-revision guards, and compatibility of default behavior. Observed on macOS arm64/Python 3.14.5. Reproduction receipts are /tmp/queuetie-web-03.02/claim-boundary-current.json and claim-boundary-probe.json, retained with the web task's ledgislate evidence. This is a prerequisite to full queuetie-web 03.02 acceptance; the browser may deliver unclaimed-work actions and disclose the unavailable claimed-work capability meanwhile.
+
+**Boundaries:** Native core contract and validators own this behavior. Do not implement it by inspecting tracker internals in a UI, simulating mutations, or taking/releasing hidden temporary claims. Do not rewrite historical Group 36 acceptance.
+

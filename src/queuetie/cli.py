@@ -220,6 +220,8 @@ COMMANDS = {
     'sync': 'reconcile initialized state and regenerate TODO; recover interrupted publication',
     'check': 'validate tracker files without changing them',
     'compare': 'compare another catalogue without modifying either one',
+    'revision': 'print the opaque project revision and change cursor without rebuilding the catalogue',
+    'watch': 'stream bounded change reports whenever the project revision changes',
     'providers': 'inspect providers, explicitly load/check them, and administer user trust',
     'model': 'describe a standalone model specification with optional explicit project context',
 }
@@ -453,6 +455,19 @@ def build_parser(*, json_mode=False):
             sub.add_argument('--generated', action='store_true', help='also require the queue and all configured roadmap views to match the captured inputs')
         if name == 'compare':
             sub.add_argument('catalogue', type=Path)
+        if name in ('revision', 'watch'):
+            if name == 'revision':
+                sub.add_argument('--since', metavar='CURSOR',
+                                 help='also report which scopes changed since this cursor from an earlier revision')
+            else:
+                sub.add_argument('--interval', type=float, default=1.0, metavar='SECONDS',
+                                 help='seconds between revision probes (default: 1)')
+                sub.add_argument('--max-reports', type=int, metavar='N',
+                                 help='exit after N change reports (default: watch until interrupted)')
+                sub.add_argument('--timeout', type=float, metavar='SECONDS',
+                                 help='exit after this many seconds even without a change (default: no limit)')
+            sub.add_argument('--limit', type=int, default=100, metavar='N',
+                             help='at most N task, container and event rows per report (default: 100)')
     return parser
 
 
@@ -1108,6 +1123,9 @@ def _run(argv=None, *, parser=None):
             return run_cli(root, args)
         if command == 'baseline':
             from .baselines import run_cli
+            return run_cli(root, args)
+        if command in ('revision', 'watch'):
+            from .change_cli import run_cli
             return run_cli(root, args)
         if milestone or release or delivery:
             from .milestone_cli import run_cli as milestone_cli

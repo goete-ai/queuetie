@@ -1,7 +1,7 @@
 # Supported Python queries and individual commands — 28.02
 
 `queuetie.api` exposes `API_VERSION = 1`, `Project`, `Snapshot`, `QueryResult`,
-`OperationResult`, `BulkPreview`, `BulkResult` and `ApiError`. It uses the same native validators, graph,
+`OperationResult`, `BulkPreview`, `BulkResult`, `ChangeReport` and `ApiError`. It uses the same native validators, graph,
 writers and evidence as the CLI. No CLI process or human-output parser sits
 between a Python caller and the domain operations. Install the ordinary package;
 there are no UI or optional runtime dependencies.
@@ -65,7 +65,11 @@ Capture releases the native shared-reader lock before returning. A Snapshot
 keeps that generation's files, policy, UTC day, Git identity and commit-wait
 ancestry. Later queries retain the earlier definitions and evidence even when
 disk changes. Use `project.refresh(snapshot)` or `project.capture()` to observe
-new work; refresh checks the supplied snapshot's root and optional policy.
+new work; refresh checks the supplied snapshot's root and optional policy, and
+returns that snapshot itself while its revision is still current.
+`project.probe()` returns the current revision without rebuilding the catalogue,
+and `project.changes(snapshot)` reports which items, fields and queries changed
+since a snapshot; see [change reports](CHANGE-REPORTS.md).
 Unknown historical provenance stays unknown. Capture/queries never upgrade
 formats, repair a pending publication or create a missing lock.
 
