@@ -80,6 +80,7 @@ generated forecast, and [DONE.md](../DONE.md) retains completion evidence.
 | Scope history, review baselines and progress reports | [Scope history](SCOPE-HISTORY.md), [G38.1 acceptance review](SCOPE-HISTORY-ACCEPTANCE.md) |
 | Source ownership, coherent reads, and recoverable writes | [Architecture](ARCHITECTURE.md) |
 | Tests, focused checks, and evidence limits | [Testing](TESTING.md), [platform verification](PLATFORMS.md) |
+| Commit message style | [Commit messages](COMMITS.md) |
 | Source bundles, distributions, and release verification | [Releasing](RELEASING.md) |
 | Historical implementation and acceptance updates | [Development notes](DEVELOPMENT-NOTES.md), [changelog](../CHANGELOG.md) |
 | Original source, licensing status, and icon assets | [Provenance](PROVENANCE.md) |

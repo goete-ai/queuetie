@@ -10,3 +10,7 @@ you cannot provide; see [what counts as a blocker](docs/BACKLOG.md#decide-and-re
 When you encounter an issue, fix it in place if that is quick. Otherwise
 investigate briefly, record what you found, and add a backlog item with an
 appropriate priority; see [handling issues you encounter](docs/BACKLOG.md#handling-issues-you-encounter).
+
+Write every commit message as `[area] Summary sentence.`, a short explanatory
+body and a `Task: NN.NN` trailer, never a placeholder such as `NN.NN: completed`;
+see [commit messages](docs/COMMITS.md).
