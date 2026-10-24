@@ -32,6 +32,8 @@ def normalized_retry(tracker, request, bulk):
         if kind == 'create':
             from .bulk_requests import FIELDS
             row.update(resolution.fields({k:v for k,v in row.items() if k in FIELDS}))
+            if row.get('disposition', 'planned') != 'planned' and row.get('resolution_target') is not None:
+                row['resolution_target'] = resolution.task(row['resolution_target'])
         elif kind == 'edit':
             row.update(target=resolution.task(row['target']), changes=resolution.fields(row['changes']))
         elif kind == 'sequence':
@@ -87,7 +89,8 @@ def retry(tracker, request):
 def native_proposal(before, final, report):
     """Supply the existing compound builder with the combined generation's facts."""
     request = final._bulk_transfer
-    if request is None: return {}, dict(tracker=final, catalogue=final.catalogue_text)
+    creations = deepcopy(getattr(final, '_bulk_creations', {}))
+    if request is None: return {}, dict(tracker=final, catalogue=final.catalogue_text, creations=creations)
     from .disposition_transitions import _task_context
     effects = report['effects']
     actions = request['actions']
@@ -105,7 +108,7 @@ def native_proposal(before, final, report):
                           for i in report['planning_changes']},
         dependency_changes=effects['dependency_changes'], delivery=report['delivery'],
         correction_reason=(request['reason'] or (request['planning']['reason'] if request['planning'] else None))
-                          if actions['reopen'] else None)
+                          if actions['reopen'] else None, creations=creations)
 
 
 def result(event, *, tracker, already=False, recovered=False, request=None):

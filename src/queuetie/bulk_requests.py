@@ -14,6 +14,9 @@ MAX_OPERATIONS = 1000
 MAX_REFERENCES = 10_000
 FIELDS = frozenset({'title', 'description', 'priority', 'requires', 'after', 'unit',
                     'parent', 'labels', 'aliases', 'model_override', 'test_guidance'})
+# Create-only planning fields, as for native `add` (46.02).
+CREATION_FIELDS = frozenset({'disposition', 'reason', 'resolution', 'resolution_target',
+                             'evidence_notes', 'evidence_message'})
 
 
 def need(condition, reason='invalid_request', **details):
@@ -90,8 +93,14 @@ def admit(value):
         need(type(row) is dict, operation=index)
         kind = row.get('kind')
         if kind == 'create':
-            need(not set(row) - (FIELDS | {'kind', 'ref', 'id', 'in_milestone'}) and 'title' in row, operation=index)
+            need(not set(row) - (FIELDS | CREATION_FIELDS | {'kind', 'ref', 'id', 'in_milestone'}) and 'title' in row,
+                 operation=index)
             need(type(row.get('ref')) is str and re.fullmatch(r'[a-z][a-z0-9-]{0,63}', row['ref']), operation=index)
+            need(row.get('disposition', 'planned') in ('planned', 'unplanned', 'rejected'), 'invalid_request', operation=index)
+            for key in ('reason', 'resolution', 'resolution_target', 'evidence_message'):
+                need(row.get(key) is None or type(row[key]) is str, operation=index)
+            need(type(row.get('evidence_notes', [])) is list and all(type(v) is str for v in row.get('evidence_notes', [])),
+                 operation=index)
             fields = {k: v for k, v in row.items() if k in FIELDS}
         elif kind == 'edit':
             need(set(row) == {'kind', 'target', 'changes'}, operation=index)

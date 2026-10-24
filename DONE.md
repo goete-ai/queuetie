@@ -7181,3 +7181,99 @@ Checks:
 Not run: installation modules, the full suite and the packaging, release and
 platform matrices.
 <!-- /task-completion: 46.01 cycle=e95ba69f47cb44048aeae2b799789d6c cbebcb08ae9aca2e864d3b79581084a5fd55f1ca0332cd5881a6a7bb3cd66e81 -->
+
+<a id="todo-46-02"></a>
+## 46.02 — Create planned, unplanned and rejected items in one bulk proposal
+
+### Completion recorded 2026-10-24T22:47:36+00:00
+
+Canonical task: [46.02](TASKS.md#todo-46-02). Recorded at HEAD `20ec2cb6e5520bc596e4469a0586d32ba0df7c46`.
+
+<!-- task-completion: 46.02 cycle=cd96e8390f9a43369dac3e8683241a3a 273a2d2a3b487f95c9f8ca23f76e023cf13052e2b06f459293fc814e5c3d9930 -->
+46.02: Planned, unplanned and rejected creation in one bulk proposal.
+
+The change:
+- **Admission:** bulk create rows accept `disposition` (planned by default,
+  `unplanned` or `rejected`), `reason`, `resolution`, `resolution_target` (an ID,
+  alias or `$ref`), `evidence_notes` and `evidence_message`, with types checked
+  at admission (bulk_requests.CREATION_FIELDS).
+- **`bulk.prepare`** applies native `add`'s rules:
+  - an off-plan create cannot be a gate, use `in_milestone` or end up in any
+    milestone;
+  - a planned create cannot carry a reason or resolution;
+  - after rendering, `_execution_invariants` refuses off-plan work in a
+    sequence or a mixed joint unit;
+  - each item's description and reason have the capture size limits, the
+    reason is normalized (required for rejected work), the resolution is made
+    canonical by `resolutions.canonical`, and the native creation record is
+    checked by `validate_creation`.
+- **Preview:** it reports `creations` (disposition, reason, resolution per
+  off-plan item), and the revision binds the normalized request.
+- **Publication:** `bulk_publication.native_proposal` carries the creations,
+  and `sequence_transfer_operations._build` records them.
+  - Each off-plan item gets the native `creation` planning event, built by the
+    new `unplanned_creation.creation_event`, which single-item `add` now uses
+    too.
+  - The events are added to the final state before it is validated, in both
+    the plain and compound paths.
+  - Each event's operation ID is `hash_data(['bulk-creation',
+    transfer operation ID, ident])[:32]`, and its time and HEAD are the
+    transfer's, so recovery reproduces it exactly. The bulk attachment schema
+    is unchanged.
+  - `normalized_retry` resolves `resolution_target` exactly as `prepare` does,
+    so exact retry and recovery recognise `$ref` targets.
+
+Docs: BULK-PREVIEWS.md ("Off-plan creation (46.02)"), PYTHON-API-CONTRACT.md
+(create fields) and CHANGELOG. tests/scopes.json registers
+test_bulk_offplan_creation as routine.
+
+Checks:
+- tests/test_bulk_offplan_creation.py, 4 tests, all OK:
+  - **Mixed batch:** a batch of 1 planned, 2 unplanned and 2 rejected items
+    (duplicate-of, and failed-attempt with evidence) previews and applies as
+    one sequence-transfer publication with 4 creation events with the derived
+    IDs.
+  - **Equivalence with `add`:** the events equal native single-item `add`'s
+    except for publication identity. Each item's status context equals `add`'s
+    except for project path, metadata text order (a long-standing bulk-versus-
+    add difference for planned creates) and decision identity. The forecast is
+    equal.
+  - **Checks and retry:** `check --generated --strict-evidence` is ok, and an
+    exact retry is already_applied with the state unchanged.
+  - **Refusals before publication, no file changes:** rejected without a
+    reason, a reason on planned work, a resolution on unplanned work, an
+    off-plan gate, off-plan `in_milestone`, an unknown disposition, an
+    oversized off-plan description, a link resolution without a target, an
+    off-plan item in a new sequence, and a mixed joint unit.
+  - **`$ref` links:** a `duplicate-of` resolution targets another create with
+    `$ref`.
+  - **Interruption:** publication interrupted after the receipt. No created
+    item is in TASKS.md (none exposed as planned), capture reports
+    recovery_pending, and `sync` completes with the dispositions and
+    deterministic creation-event IDs. A retry is already_applied.
+- Regression run over 69 modules (bulk preview and publication, Python bulk
+  workflow, unplanned capture, commitments, lifecycle and recovery, rejected
+  authoring, resolutions and lifecycle, sequence transfers and moves,
+  disposition publication, transitions and state, milestone reorganization,
+  compact previews, Python API, claims, planning-lifecycle qualification;
+  installation modules excluded): 1,081 tests OK.
+- test_docs and test_test_scopes: OK. check --generated --strict-evidence: OK.
+- **Plymux scale:** the architect's batch file
+  (/tmp/plymux-research-02-update) is not on this machine, and the batch is
+  not in Plymux main 69f586c. Instead, an equivalent batch of 23 items (19
+  unplanned and 4 rejected wont-fix, built from Plymux's own creation records:
+  build/46.02/plymux_batch.py and batch-request.json) was applied to a copy of
+  the current tracker:
+  - it applied as one complete publication (preview 16.9 s, apply 126.3 s)
+    with 23 creation events, dispositions 19 unplanned and 4 rejected, and
+    `check --generated` ok;
+  - single-item `add` of the same items took 76.6 s each under the same host
+    load;
+  - the results are in build/46.02/plymux-batch.json;
+  - Plymux's `check --strict-evidence` fails before any change because of
+    older completions without managed evidence (the architect's 113 historical
+    warnings), so that check was left out there.
+
+Not run: installation modules, the full suite and the packaging, release and
+platform matrices.
+<!-- /task-completion: 46.02 cycle=cd96e8390f9a43369dac3e8683241a3a 273a2d2a3b487f95c9f8ca23f76e023cf13052e2b06f459293fc814e5c3d9930 -->

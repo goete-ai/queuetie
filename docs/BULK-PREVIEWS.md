@@ -78,6 +78,47 @@ captured files/path/configuration/evidence, Git/day, normalized intent, candidat
 allocation and final proposal. Explicit model validation additionally binds its
 native authority observations, excluding transient invocation IDs and timings.
 
+## Off-plan creation (46.02)
+
+A create row can capture unplanned or rejected work, with the same fields and
+rules as native `add --disposition`:
+
+```json
+{"kind": "create", "ref": "idea", "title": "Try a faster parser",
+ "disposition": "unplanned", "reason": "Worth revisiting after 1.0."}
+{"kind": "create", "ref": "dup", "title": "Parse faster", "disposition": "rejected",
+ "reason": "Same as the idea above.", "resolution": "duplicate-of", "resolution_target": "$idea"}
+```
+
+**Fields and rules:**
+- `disposition` is `planned` (the default), `unplanned` or `rejected`.
+- `reason` is optional for unplanned work and required for rejected work.
+- `resolution` is one of `wont-fix`, `infeasible`, `failed-attempt`,
+  `duplicate-of` or `superseded-by`, for rejected work only.
+  `resolution_target` (for `duplicate-of` and `superseded-by`) may name an
+  existing task or `$ref` another create. `evidence_notes` and
+  `evidence_message` are for `failed-attempt`.
+- Off-plan work must not be a gate, join a milestone (`in_milestone` or a
+  delivery body), join a sequence, or share a joint unit with planned work. Its
+  description has the native capture size limit.
+- A planned create with a reason or resolution is refused.
+- Every violation is refused when the proposal is previewed, before anything
+  is written.
+
+**Publication:**
+- The preview lists each off-plan create under `creations` (disposition,
+  reason and resolution), and the field diff shows its `disposition`.
+- One publication creates every item. Off-plan items appear in the catalogue
+  only with their disposition and are never published as planned work, even
+  after an interruption: recovery or `sync` finishes the whole proposal.
+- Each off-plan item gets the same native `creation` planning event as `add`
+  would record. Only the publication's identity differs: its operation ID is
+  derived from the bulk transfer, and its time and HEAD are the transfer's.
+- An exact retry of the request returns the original result without new
+  events.
+- Per-item retry keys (`request_id` of a keyed rejected `add`) don't apply,
+  because the bulk request's own key covers the whole proposal.
+
 ## Resolution and final validation
 
 Resolve existing aliases against the captured catalogue, even when another edit

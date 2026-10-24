@@ -1,5 +1,17 @@
 # Changelog
 
+## Task 46.02 — Off-plan creation in bulk proposals
+
+* Bulk create rows accept `disposition` (`unplanned` or `rejected`), `reason`,
+  `resolution`, `resolution_target` (an ID or `$ref`), `evidence_notes` and
+  `evidence_message`, with native `add`'s rules. Planned, unplanned and
+  rejected items are created in one revision-bound publication with exact
+  retry and recovery. Off-plan items are never published as planned work.
+* Each off-plan item records the same native creation planning event as `add`.
+  On a copy of Plymux's tracker, a 23-item batch (19 unplanned, 4 rejected)
+  took about 2.4 minutes as one proposal, against about 77 s per item when
+  added one at a time.
+
 ## Task 46.01 — Compact previews by default, with detail on request
 
 * Bulk previews no longer include the full resulting catalogue, the references

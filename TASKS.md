@@ -4624,7 +4624,7 @@ Detailed expansion (unchanged references, the full resulting catalogue, detailed
 
 <a id="todo-46-02"></a>
 
-- [ ] **46.02 — Create planned, unplanned and rejected items in one bulk proposal**
+- [x] **46.02 — Create planned, unplanned and rejected items in one bulk proposal**
 
 <!-- task: {"requires": [], "after": [], "priority": 85, "unit": null, "labels": ["bulk", "planning", "plymux-adoption"]} -->
 

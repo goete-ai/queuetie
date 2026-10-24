@@ -89,24 +89,18 @@ def _revision(tracker, files, candidate, creation, request):
                      if tracker.config.raw is not None else None, policy=tracker.optional_policy))
 
 
-def _build(tracker, files, candidate, ident, creation, reason, *, identity=None):
+def creation_event(include_optional, candidate, journal, ident, creation, reason, *, identity,
+                   before_tasks, after_tasks, revision):
+    """The native planning event recording one off-plan creation; shared by add and bulk (46.02)."""
     from .disposition_transitions import ACTIONS, _task_context
-    journal = validate_journal(tracker, files[tracker.config.done])
-    state = upgrade(tracker, journal)
-    request = _request(ident, reason, tracker.include_optional, creation['disposition'],
+    request = _request(ident, reason, include_optional, creation['disposition'],
                        creation.get('resolution'), creation.get('request_id'))
-    identity = identity or dict(operation_id=uuid.uuid4().hex,
-                                recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),
-                                head=tracker.head)
-    before_hash = digest(files[tracker.config.tasks])
-    after_hash = digest(candidate.catalogue_text.encode('utf-8'))
-    revision = _revision(tracker, files, candidate, creation, request)
     event = dict(operation='planning', kind='creation', **identity, request_id=request['request_id'],
                  targets=[ident], changes={ident: dict(before=None, after=creation['disposition'], changed=True)},
                  reason=request['reason'], actions=dict(requested=deepcopy(request['actions']),
                      effects={key: {} for key in ACTIONS}), placement={},
                  cycle_context={ident: dict(completion_count=0, cycles=[], lifecycle_count=0, complete=False)},
-                 source_context=dict(before_tasks=before_hash, after_tasks=after_hash,
+                 source_context=dict(before_tasks=before_tasks, after_tasks=after_tasks,
                      revision=revision, request=request,
                      impact=dict(targets={ident: dict(before=None, after=_task_context(candidate, ident))},
                                  gates={}, sequences={}, reopen=[], dependency_changes={}),
@@ -114,6 +108,21 @@ def _build(tracker, files, candidate, ident, creation, reason, *, identity=None)
                      creation=deepcopy(creation)), completion_evidence=False)
     if 'resolution' in creation:
         event['resolutions'] = {ident: deepcopy(creation['resolution'])}
+    return event
+
+
+def _build(tracker, files, candidate, ident, creation, reason, *, identity=None):
+    journal = validate_journal(tracker, files[tracker.config.done])
+    state = upgrade(tracker, journal)
+    request = _request(ident, reason, tracker.include_optional, creation['disposition'],
+                       creation.get('resolution'), creation.get('request_id'))
+    identity = identity or dict(operation_id=uuid.uuid4().hex,
+                                recorded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),
+                                head=tracker.head)
+    event = creation_event(tracker.include_optional, candidate, journal, ident, creation, reason, identity=identity,
+                           before_tasks=digest(files[tracker.config.tasks]),
+                           after_tasks=digest(candidate.catalogue_text.encode('utf-8')),
+                           revision=_revision(tracker, files, candidate, creation, request))
     state['planning_events'].append(event)
     updated = Tracker(tracker.root, config=tracker.config,
                       policy=(tracker.optional_policy, tracker.policy_bytes), state=state,

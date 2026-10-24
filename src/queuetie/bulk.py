@@ -11,7 +11,7 @@ import hashlib
 import json
 import re
 
-from .bulk_requests import FIELDS, MAX_REFERENCES, canonical, need
+from .bulk_requests import CREATION_FIELDS, FIELDS, MAX_REFERENCES, canonical, need
 from .catalogue import ID, Task, serialize_metadata, validate_metadata, structure_text
 from .errors import TaskError, require
 from .labels import LABEL_DELTAS, label_edit, normalize_label_changes
@@ -293,6 +293,42 @@ def _compact_effects(impact, written):
     return effects
 
 
+def _creations(final, normalized, resolution, offplan):
+    """Each off-plan create's native creation record and reason, validated as `add` validates them."""
+    if not offplan:
+        return {}
+    from .disposition_transitions import _execution_invariants, normalize_reason
+    from .resolutions import canonical as canonical_resolution
+    from .text_input import CAPTURE_DESCRIPTION_MAX_BYTES, CAPTURE_REASON_MAX_BYTES, bounded_text
+    _execution_invariants(final)
+    rows = {resolution.created[row['ref']]: row for row in normalized['operations'] if row['kind'] == 'create'}
+    result = {}
+    for ident, plan in offplan.items():
+        disposition, task, row = plan['disposition'], final.tasks[ident], rows[ident]
+        require(ident not in final.milestone_membership, f'{ident}: off-plan capture cannot have milestone placement',
+                code='invalid_arguments')
+        description = row.get('description', '')
+        bounded_text(description, CAPTURE_DESCRIPTION_MAX_BYTES, 'off-plan description')
+        reason = normalize_reason(plan.get('reason'), required=disposition == 'rejected')
+        if reason is not None:
+            bounded_text(reason, CAPTURE_REASON_MAX_BYTES, 'capture reason')
+        value = canonical_resolution(final, disposition, plan.get('resolution'), target=plan.get('resolution_target'),
+                                     evidence_notes=plan.get('evidence_notes', ()),
+                                     evidence_message=plan.get('evidence_message'), targets=[ident])
+        metadata = task.metadata
+        creation = dict(title=task.title, description=description, priority=metadata['priority'],
+                        requires=list(metadata['requires']), after=list(metadata['after']), unit=metadata['unit'],
+                        labels=list(metadata.get('labels', [])), aliases=list(metadata.get('aliases', [])),
+                        parent=metadata.get('parent'), model_override=deepcopy(metadata.get('model_override')),
+                        disposition=disposition,
+                        **({'test_guidance': deepcopy(metadata['test_guidance'])} if 'test_guidance' in metadata else {}),
+                        **({'resolution': value} if value is not None else {}))
+        from .disposition_state import validate_creation
+        validate_creation(creation)
+        result[ident] = dict(creation=creation, reason=reason)
+    return result
+
+
 COMPACT_OMISSIONS = ['catalogue', 'references of unchanged owners',
                      'effects.target_contexts of unchanged tasks', 'effects.gate_effects of unchanged gates']
 
@@ -316,7 +352,7 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
     newline = '\r\n' if '\r\n' in before.catalogue_text else '\n'
     tasks, sequences = dict(before.tasks), dict(before.sequences)
     normalized = deepcopy(request)
-    delivery_row, appends, models = None, {}, []
+    delivery_row, appends, models, offplan = None, {}, [], {}
     for index, row in enumerate(normalized['operations']):
         resolution.index = index
         kind = row['kind']
@@ -329,6 +365,19 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
                     ident = resolution.created[row['ref']]
                     fields = resolution.fields({k:v for k,v in row.items() if k in FIELDS})
                     for field in FIELDS: resolution.write(ident, field)
+                    plan = {k: row[k] for k in CREATION_FIELDS if k in row}
+                    disposition = plan.get('disposition', 'planned')
+                    if disposition != 'planned':
+                        require(not ident.startswith('G'), 'gate objects must remain planned', code='conflict',
+                                details={'reason': 'gate_target', 'operation': index})
+                        need('in_milestone' not in row, 'unsupported_combination', operation=index)
+                        if plan.get('resolution_target') is not None:
+                            plan['resolution_target'] = row['resolution_target'] = resolution.task(plan['resolution_target'])
+                        fields['disposition'] = disposition
+                        offplan[ident] = plan
+                    else:
+                        # Reasons and resolutions describe off-plan capture only, as for native add.
+                        need(not set(plan) - {'disposition'}, 'unsupported_combination', operation=index)
                     tasks[ident] = _new(ident, len(tasks), fields, before.config.defaults['priority'], newline)
                     row.update(fields)
                     if 'in_milestone' in row: appends.setdefault(_name(row['in_milestone']), []).append(ident)
@@ -447,6 +496,7 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
     final = rendered
     final._bulk_edits = edits
     final._bulk_transfer = transfer
+    final._bulk_creations = _creations(final, normalized, resolution, offplan)
     from .sequence_size import review as size_review, annotate
     assessment = size_review(before, final, kind=_size_kind, reopened=required['reopen'])
     written = list(dict.fromkeys(entity for entity, field in resolution.writes if entity in tasks))
@@ -462,7 +512,10 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
                   changed=text != before.catalogue_text, can_apply=can_apply and assessment['can_apply'], required_actions=required,
                   missing_actions=missing, unexpected_actions=extra,
                   effects=_compact_effects(impact, set(written)) if explain == 'compact' else impact,
-                  delivery=delivery_review, planning_changes=changes, publication='not-started', recovery='none')
+                  delivery=delivery_review, planning_changes=changes, publication='not-started', recovery='none',
+                  creations={ident: dict(disposition=row['creation']['disposition'], reason=row['reason'],
+                                         resolution=deepcopy(row['creation'].get('resolution')))
+                             for ident, row in final._bulk_creations.items()})
     if explain == 'full':
         report.update(catalogue=text, detail='full', omitted=[])
     elif explain == 'compact':

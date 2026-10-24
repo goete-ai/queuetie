@@ -205,13 +205,29 @@ def _build(tracker, files, request, proposal, *, identity=None, legacy_signature
     identity = identity or dict(operation_id=uuid.uuid4().hex,
                                 recorded_at=(stamp(tracker.now) if tracker.state['schema'] >= 10 else datetime.now(timezone.utc).isoformat(timespec='seconds')), head=tracker.head)
     composition = None
+    creations = []
+    if proposal.get('creations'):
+        # Bulk off-plan creations (46.02) record the same native planning event as
+        # `add`, each identified from this transfer so recovery reproduces it.
+        from .unplanned_creation import creation_event
+        final = proposal['tracker']
+        before_tasks = digest(tracker.catalogue_text.encode('utf-8'))
+        after_tasks = digest(final.catalogue_text.encode('utf-8'))
+        for ident, row in sorted(proposal['creations'].items()):
+            child = dict(operation_id=hash_data(['bulk-creation', identity['operation_id'], ident])[:32],
+                         recorded_at=identity['recorded_at'], head=identity['head'])
+            creations.append(creation_event(final.include_optional, final, journal, ident, row['creation'], row['reason'],
+                                            identity=child, before_tasks=before_tasks, after_tasks=after_tasks,
+                                            revision=bulk_revision))
     if request and ('delivery' in request or request['planning'] is not None or any(request['actions'].values())):
         from .sequence_transfer_composition import build_compound
         updated, composition = build_compound(tracker, files, request, proposal, journal,
                                              identity=identity, retained=retained_composition)
         state = updated.state
+        state['planning_events'].extend(creations)
     else:
         state = advance_epochs(upgrade(tracker, journal), tracker, proposal['tracker'])
+        state['planning_events'].extend(creations)
         updated = _updated(proposal['tracker'], state=state)
     updated._files = {**files, updated.config.tasks: updated.catalogue_text.encode('utf-8')}
     event = dict(operation='sequence_transfer', **identity, request_id=bulk['request']['request_id'] if bulk else request['request_id'],
