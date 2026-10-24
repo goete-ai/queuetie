@@ -149,9 +149,10 @@ class BulkPreview(QueryResult):
     def effects(self): return self.data['effects']
 
     def to_dict(self):
+        # `effects` stays in `data` only; it is not repeated beside it (46.01).
         return {**QueryResult.to_dict(self), **{key: getattr(self, key) for key in (
             'request_id', 'created_ids', 'can_apply', 'required_actions', 'missing_actions',
-            'unexpected_actions', 'effects')}}
+            'unexpected_actions')}}
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -408,8 +409,10 @@ class Project:
         except (TaskError, OSError, KeyboardInterrupt) as error:
             raise _error(error) from error
 
-    def preview(self, request: dict, *, snapshot: Snapshot | None = None) -> BulkPreview:
+    def preview(self, request: dict, *, snapshot: Snapshot | None = None, detail: bool = False) -> BulkPreview:
+        """A compact review by default; `detail=True` adds the resulting catalogue and every explanation."""
         try:
+            require(type(detail) is bool, 'detail must be boolean', code='invalid_arguments')
             from .bulk_requests import admit
             from .bulk import prepare
             request = admit(request)
@@ -427,9 +430,10 @@ class Project:
                 data = dict(result(previous, tracker=snapshot._tracker, already=True, request=request),
                     can_apply=True, required_actions=previous['request'].get('actions',empty),
                     missing_actions=empty, unexpected_actions=empty, effects={}, files=[], catalogue_diff='',
-                    catalogue=snapshot._tracker.catalogue_text)
+                    detail='full' if detail else 'compact', omitted=[] if detail else ['catalogue'],
+                    **({'catalogue': snapshot._tracker.catalogue_text} if detail else {}))
                 return BulkPreview(self.root, data['revision'], data)
-            _, data = prepare(snapshot._tracker, request)
+            _, data = prepare(snapshot._tracker, request, explain='full' if detail else 'compact')
             return BulkPreview(self.root, data['revision'], data)
         except (TaskError, OSError, KeyboardInterrupt) as error:
             raise _error(error) from error
@@ -457,19 +461,21 @@ class Project:
             raise _error(error, publication=publication) from error
 
     def command(self, name: str, arguments: dict | None = None, *,
-                expected_revision: str | None = None, dry_run: bool = False) -> OperationResult:
+                expected_revision: str | None = None, dry_run: bool = False, detail: bool = False) -> OperationResult:
         before = None
         entered = False
         try:
             require(type(name) is str and name in _COMMANDS, 'unsupported API command', code='invalid_arguments',
                     details={'reason': 'unsupported_operation'})
             require(type(dry_run) is bool, 'dry_run must be boolean', code='invalid_arguments')
+            require(type(detail) is bool and (dry_run or not detail), 'detail applies to dry_run previews',
+                    code='invalid_arguments')
             require(expected_revision is None or type(expected_revision) is str and re.fullmatch(r'[0-9a-f]{64}', expected_revision),
                     'expected_revision must be a snapshot revision', code='invalid_arguments')
             args = _plain({} if arguments is None else arguments)
             require(type(args) is dict, 'command arguments must be an object', code='invalid_arguments')
             require(not any(k.startswith('_') or k.endswith('_file') or k in
-                    ('root', 'include_optional', 'dry_run', 'expected_revision') for k in args),
+                    ('root', 'include_optional', 'dry_run', 'expected_revision', 'detail') for k in args),
                     'private hooks, streams, files and command context are not argument fields', code='invalid_arguments')
             module, attr = _COMMANDS[name]
             function = getattr(import_module('.' + module, __package__), attr)
@@ -511,7 +517,8 @@ class Project:
             revision = (CommandRevision(self._root, tuple(before._files.items()), before.head, before.today, before.now)
                         if expected_revision is not None or dry_run else None)
             entered = True
-            with guard(revision):
+            from .preview import detailed
+            with guard(revision), detailed(detail):
                 returned = function(self._root, **args)
             tracker, data = _outcome(name, original, returned, dry_run)
             if validator is not None:

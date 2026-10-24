@@ -135,7 +135,7 @@ def rebuild(before, event):
     from .sequence_transfer_operations import retained_delivery_version
     final, report = prepare(before, bulk['request'], _snapshot_revision=bulk['snapshot_revision'],
                             _validation=(None, bulk['validation'], None), _size_kind='recovery',
-                            _delivery_version=retained_delivery_version(event))
+                            _delivery_version=retained_delivery_version(event), explain=None)
     require(report['can_apply'] and report['changed'] and report['revision'] == event['revision'] and
             report['created_ids'] == bulk['created_ids'] and hash_data(report['request']) == bulk['intent'] and
             before.aliases == bulk['aliases'], 'bulk receipt differs from reproduced intent', code='conflict')
@@ -172,7 +172,7 @@ def apply(project, request, expected_revision, *, before):
             return tracker, result(previous, tracker=tracker, already=True, request=request)
     previous = retry(before, request)
     if previous is not None: return before, result(previous, tracker=before, already=True, request=request)
-    final, report = prepare(before, request)
+    final, report = prepare(before, request, explain=None)
     require(report['revision'] == expected_revision, 'bulk review changed; preview again', code='conflict',
             details={'reason':'stale_revision','publication':'not-started'})
     from .sequence_size import require_admission, annotate
@@ -204,7 +204,7 @@ def apply(project, request, expected_revision, *, before):
         previous = retry(tracker, request)
         if previous is not None: return tracker, result(previous, tracker=tracker, already=True, request=request)
         generation.validate(root)
-        final, reviewed = prepare(tracker, request, _validation=observation)
+        final, reviewed = prepare(tracker, request, _validation=observation, explain=None)
         require(reviewed['revision'] == expected_revision and reviewed['can_apply'],
                 'bulk review changed under the writer lock', code='conflict',
                 details={'reason':'stale_revision','publication':'not-started'})

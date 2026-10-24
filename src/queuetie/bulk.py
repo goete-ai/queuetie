@@ -279,8 +279,33 @@ def _render(before, after, delivery_edits, *, _edits=None):
     return ''.join(parts)
 
 
-def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size_kind='authoring', _delivery_version=None):
-    """Return the internal final candidate and detached review; no I/O or writes."""
+def _compact_effects(impact, written):
+    """Effects without the context of unchanged tasks and gates (46.01)."""
+    effects = dict(impact)
+    effects['target_contexts'] = {
+        i: row for i, row in impact['target_contexts'].items()
+        if i in written or row['effective_before'] != row['effective_after']
+        or row['group_gates_before'] != row['group_gates_after']}
+    effects['gate_effects'] = {
+        i: row for i, row in impact['gate_effects'].items()
+        if row['before'] != row['after'] or row['dependencies_before'] != row['dependencies_after']
+        or row['context_changed'] or row['reopen_required'] or row['complete_before'] != row['complete_after']}
+    return effects
+
+
+COMPACT_OMISSIONS = ['catalogue', 'references of unchanged owners',
+                     'effects.target_contexts of unchanged tasks', 'effects.gate_effects of unchanged gates']
+
+
+def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size_kind='authoring', _delivery_version=None,
+            explain='compact'):
+    """Return the internal final candidate and detached review; no I/O or writes.
+
+    `explain` is 'compact' (the default preview), 'full' (every explanation,
+    including the resulting catalogue) or None: publication and recovery need
+    only the decisions and the revision, never the human-facing report.
+    """
+    require(explain in ('compact', 'full', None), 'invalid bulk explanation level')
     from .hierarchy import index_parents
     from .identities import alias_index
     from .milestone_reorganization import stage, review
@@ -415,25 +440,33 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
     # graph. It never reloads project files, and its count is independent of rows.
     rendered = Tracker(before.root, config=before.config, policy=(before.optional_policy, before.policy_bytes),
         catalogue_text=text, state=deepcopy(final.state), include_optional=before.include_optional,
-        _skip_planning_history=True, _head=before.head, _today=before.today, _now=before.now)
+        _skip_planning_history=True, _head=before.head, _today=before.today, _now=before.now, _settled=before)
     require({i:(t.title,t.description,t.metadata,t.done) for i,t in rendered.tasks.items()} ==
             {i:(t.title,t.description,t.metadata,t.done) for i,t in final.tasks.items()},
             'rendered proposal differs from staged task definitions', code='invalid_data')
     final = rendered
     final._bulk_edits = edits
     final._bulk_transfer = transfer
-    from .sequence_size import review as size_review
+    from .sequence_size import review as size_review, annotate
     assessment = size_review(before, final, kind=_size_kind, reopened=required['reopen'])
-    from .preview import describe
-    from .operations import _state_text
-    outputs = [(before.config.tasks, text), (before.config.state, _state_text(final, before._files)),
-               (before.config.todo, final.markdown())]
-    report = describe(before, final, outputs, operation='bulk',
-                      tasks=list(dict.fromkeys(entity for entity, field in resolution.writes if entity in tasks)))
+    written = list(dict.fromkeys(entity for entity, field in resolution.writes if entity in tasks))
+    if explain is None:
+        report = annotate(final, {})
+    else:
+        from .preview import describe
+        from .operations import _state_text
+        outputs = [(before.config.tasks, text), (before.config.state, _state_text(final, before._files)),
+                   (before.config.todo, final.markdown())]
+        report = describe(before, final, outputs, operation='bulk', tasks=written, detail=explain == 'full')
     report.update(request=normalized, request_id=request['request_id'], created_ids=resolution.created,
                   changed=text != before.catalogue_text, can_apply=can_apply and assessment['can_apply'], required_actions=required,
-                  missing_actions=missing, unexpected_actions=extra, effects=impact, delivery=delivery_review,
-                  planning_changes=changes, catalogue=text, publication='not-started', recovery='none')
+                  missing_actions=missing, unexpected_actions=extra,
+                  effects=_compact_effects(impact, set(written)) if explain == 'compact' else impact,
+                  delivery=delivery_review, planning_changes=changes, publication='not-started', recovery='none')
+    if explain == 'full':
+        report.update(catalogue=text, detail='full', omitted=[])
+    elif explain == 'compact':
+        report.update(detail='compact', omitted=list(COMPACT_OMISSIONS))
     if models:
         observation = _model_review(final, models, request.get('model_validation')) if _validation is None else _validation
         report['model_validation'], report['model_validation_revision'], _ = observation

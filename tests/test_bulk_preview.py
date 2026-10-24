@@ -308,7 +308,7 @@ class BulkPreviewTests(unittest.TestCase):
         self.assertFalse(noop.data['changed'])
         self.assertFalse(any(row['changed'] for row in noop.data['files']))
         result = project.preview(request(edit('03.01',title='New 雪',description='First\nSecond'),
-            dict(kind='create',ref='a',id='03.02',title='Created')))
+            dict(kind='create',ref='a',id='03.02',title='Created')), detail=True)
         raw = result.data['catalogue'].encode()
         self.assertNotIn(b'\n',raw.replace(b'\r\n',b''))
         self.assertIn('data/catalogue.md',[row['path'] for row in result.data['files']])

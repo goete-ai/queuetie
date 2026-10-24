@@ -9,20 +9,19 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 4.
+**Remaining required tasks:** 3.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 230 planned; 4 unplanned; 3 rejected.
-**Planned pending tasks:** 4.
+**Planned pending tasks:** 3.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [46.01](TASKS.md#todo-46-01) — Keep previews compact by default, with detail on request (ready now).
-2. [46.02](TASKS.md#todo-46-02) — Create planned, unplanned and rejected items in one bulk proposal (ready now).
-3. [46.03](TASKS.md#todo-46-03) — Profile and remove redundant work from small mutations at Plymux scale (after earlier forecast work).
-4. [46.04](TASKS.md#todo-46-04) — Report progress phases of long operations on request (after earlier forecast work).
+1. [46.02](TASKS.md#todo-46-02) — Create planned, unplanned and rejected items in one bulk proposal (ready now).
+2. [46.03](TASKS.md#todo-46-03) — Profile and remove redundant work from small mutations at Plymux scale (ready now).
+3. [46.04](TASKS.md#todo-46-04) — Report progress phases of long operations on request (after earlier forecast work).
 
 ## Deferrals
 
@@ -252,7 +251,6 @@ The grouped catalogue below is not a promised execution order. Use `queuetie sta
 
 ### Group 46
 
-- [46.01](TASKS.md#todo-46-01) — Keep previews compact by default, with detail on request
 - [46.02](TASKS.md#todo-46-02) — Create planned, unplanned and rejected items in one bulk proposal
 - [46.03](TASKS.md#todo-46-03) — Profile and remove redundant work from small mutations at Plymux scale
 - [46.04](TASKS.md#todo-46-04) — Report progress phases of long operations on request

@@ -41,17 +41,38 @@ with TemporaryDirectory() as folder:
 ```
 
 Use `preview.data["catalogue_diff"]`, `fields`, `dependencies`, `sequences`,
-`milestones`, `references` and `releases` to inspect the native before/after
-projection. `catalogue` contains the proposed Markdown and `files` names the
-configured outputs it would affect. `effects` explains dependency witnesses,
-selection, retained holds, completed prefixes, acceptance records and the old/new
-claim graphs. `delivery` includes exact obligation destinations, missing or
+`milestones`, `reference_changes`, `references` and `releases` to inspect the
+native before/after projection. `files` names the configured outputs it would
+affect. `effects` explains dependency witnesses, selection, retained holds,
+completed prefixes, acceptance records and the old/new claim graphs.
+
+**Compact and detailed previews (46.01).** `project.preview(request)` is compact.
+It reports every change, decision and required action, and the revision, but
+leaves out explanations of what does not change:
+- the full resulting catalogue (the `catalogue_diff` remains);
+- the references of owners whose bindings don't change;
+- the `effects.target_contexts` of tasks whose effective dependencies and gates
+  don't change;
+- the `effects.gate_effects` of unchanged gates.
+
+`data["detail"]` is `"compact"`, and `data["omitted"]` names those omissions.
+`project.preview(request, detail=True)` adds them back (`detail: "full"`):
+`catalogue` contains the proposed Markdown, and every reference and context is
+explained. Both forms carry the same revision. Neither is built when a reviewed
+proposal is applied or recovered: those need only its decisions and revision.
+
+On a copy of Plymux's tracker (1,435 tasks, 105 milestones, 13 releases), a
+one-description edit took 47–64 s to preview and produced 38.8 MB before 46.01
+(29 MB of reference expansions, 5.3 MB of catalogue, effects twice). The
+compact preview took 15–19 s and produced 55 KB; applying it took 61 s rather
+than 237 s. Timings were taken under host load. `delivery` includes exact obligation destinations, missing or
 invalid withdrawals, ownership, conversion and acceptance-closure review.
 Hypothetical correction effects are not durable lifecycle/planning events.
 
 `BulkPreview` has the QueryResult fields plus `request_id`, `created_ids`,
 `can_apply`, `required_actions`, `missing_actions`, `unexpected_actions` and
-`effects`; these also appear in `to_dict()`. All nested values are detached on
+`effects`. All but `effects` also appear at the top level of `to_dict()`; since
+46.01, `effects` appears there only within `data`. All nested values are detached on
 access. The opaque 64-character revision binds canonical root, API/policy,
 captured files/path/configuration/evidence, Git/day, normalized intent, candidate
 allocation and final proposal. Explicit model validation additionally binds its

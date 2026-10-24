@@ -4585,7 +4585,7 @@ They also fail at d61e1f6 without any 45.03 change, and when run in isolation. A
 
 <a id="todo-46-01"></a>
 
-- [ ] **46.01 — Keep previews compact by default, with detail on request**
+- [x] **46.01 — Keep previews compact by default, with detail on request**
 
 <!-- task: {"requires": [], "after": [], "priority": 80, "unit": null, "labels": ["api", "bulk", "performance", "plymux-adoption"]} -->
 

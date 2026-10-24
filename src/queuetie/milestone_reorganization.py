@@ -9,7 +9,8 @@ from copy import deepcopy
 from dataclasses import replace
 import re
 
-from .acceptance import fingerprint
+import hashlib
+from .acceptance import canonical, fingerprint
 from .errors import require
 from .milestones import metadata, read_milestones
 from .sequences import SEQUENCE_ID
@@ -162,25 +163,49 @@ def closure(tracker, gate):
     return reached - {gate}
 
 
+def _assembled(pieces):
+    """canonical() of a dict, from its keys and their values' cached canonical texts."""
+    return '{' + ','.join(canonical(key) + ':' + text for key, text in sorted(pieces.items())) + '}'
+
+
 def review_contexts(tracker, contexts):
-    """Extend only new delivery reviews; old transfer receipts keep their shape."""
+    """Extend only new delivery reviews; old transfer receipts keep their shape.
+
+    Each scope_revision is exactly the fingerprint of the documented nested
+    dict. Canonical JSON sorts keys, so the text is assembled from each task's,
+    milestone's, release's and owner's canonical text, computed once (46.01).
+    """
     from .acceptance import scope, shared
     result = deepcopy(contexts)
     common = shared(tracker) if result else None  # project-wide, so computed once for every gate
+    cache = {}
+
+    def text(kind, key, value):
+        if (kind, key) not in cache:
+            cache[kind, key] = canonical(value())
+        return cache[kind, key]
+
+    def digest(value):
+        return hashlib.sha256(value.encode('utf-8')).hexdigest()
     for gate, context in result.items():
         reached = {gate, *closure(tracker, gate)}
-        context['scope_revision'] = fingerprint(dict(
-            edges={i: tracker.edges[i] for i in sorted(reached)},
-            units={i: sorted(tracker.units[tracker.tasks[i].key]) for i in sorted(reached)},
-            contracts={i: tracker.tasks[i].description for i in sorted(reached) if tracker.tasks[i].gate},
-            milestones={name: dict(gate=m.gate, items=sorted(m.items), description=m.description)
-                        for name, m in tracker.milestones.items() if m.gate in reached}))
+        base = ('{"contracts":' + _assembled({i: text('contract', i, lambda i=i: tracker.tasks[i].description)
+                                              for i in reached if tracker.tasks[i].gate}) +
+                ',"edges":' + _assembled({i: text('edges', i, lambda i=i: tracker.edges[i]) for i in reached}) +
+                ',"milestones":' + _assembled({name: text('milestone', name, lambda m=tracker.milestones[name]:
+                                                         dict(gate=m.gate, items=sorted(m.items), description=m.description))
+                                               for name, m in tracker.milestones.items() if m.gate in reached}) +
+                ',"units":' + _assembled({i: text('unit', i, lambda i=i: sorted(tracker.units[tracker.tasks[i].key]))
+                                          for i in reached}) + '}')
+        context['scope_revision'] = digest(base)
         if reached.intersection(tracker.release_gates):
-            context['scope_revision'] = fingerprint(dict(base=context['scope_revision'],
-                releases={g:scope(tracker,g,**common)['release'] for g in sorted(reached.intersection(tracker.release_gates))}))
-        typed = {i: rows for i, rows in common['typed'].items() if i in reached}
-        if typed:
-            context['scope_revision'] = fingerprint(dict(base=context['scope_revision'], references=typed))
+            context['scope_revision'] = digest('{"base":' + canonical(context['scope_revision']) + ',"releases":' +
+                _assembled({g: text('release', g, lambda g=g: scope(tracker, g, **common)['release'])
+                            for g in reached.intersection(tracker.release_gates)}) + '}')
+        owners = {i: text('references', i, lambda i=i: common['typed'][i]) for i in common['typed'] if i in reached}
+        if owners:
+            context['scope_revision'] = digest('{"base":' + canonical(context['scope_revision']) +
+                                               ',"references":' + _assembled(owners) + '}')
     return result
 
 

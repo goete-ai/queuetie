@@ -134,6 +134,10 @@ for link validation, evidence, legacy compatibility and native recovery semantic
 | `note_task` | `ident`, `message`, optional `request_id`; a retained keyed note sets uniform `already_applied=True`. |
 | `select`, `defer`, `undefer`, `sync` | Native `ident`/reason/lifetime/count as appropriate. Selection clearing is `select` with `clear=True`. Sync finishes native recovery. |
 
+`detail=True` with `dry_run=True` expands unchanged entities in the preview
+([compact previews](PREVIEWS.md)); `project.preview(request, detail=True)` does
+the same for bulk proposals ([bulk previews](BULK-PREVIEWS.md)).
+
 Use `dry_run=True` only where the native operation supports preview: task,
 sequence/delivery/release, prerequisite, planning, note, claim and lifecycle operations,
 and `select`, `defer` and `undefer` ([state previews](STATE-PREVIEWS.md)).

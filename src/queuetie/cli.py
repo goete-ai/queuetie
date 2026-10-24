@@ -471,6 +471,9 @@ def build_parser(*, json_mode=False):
             sub.add_argument('--generated', action='store_true', help='also require the queue and all configured roadmap views to match the captured inputs')
         if name == 'compare':
             sub.add_argument('catalogue', type=Path)
+        if any('--dry-run' in action.option_strings for action in sub._actions):
+            sub.add_argument('--detail', action='store_true',
+                             help='with --dry-run, explain unchanged entities too (all references; the full catalogue for bulk)')
         if name in ('revision', 'watch'):
             if name == 'revision':
                 sub.add_argument('--since', metavar='CURSOR',
@@ -1131,7 +1134,11 @@ def _run(argv=None, *, parser=None):
     model_validator = None
     from contextlib import ExitStack
     reviewed = ExitStack()
+    if getattr(args, 'detail', False) and not getattr(args, 'dry_run', False):
+        parser.error('--detail requires --dry-run')
     try:
+        from .preview import detailed
+        reviewed.enter_context(detailed(getattr(args, 'detail', False)))
         if command == 'edit':
             from .labels import LABEL_FIELDS, normalize_label_changes
             normalize_label_changes({key:getattr(args,key) for key in LABEL_FIELDS if getattr(args,key,None) is not None})

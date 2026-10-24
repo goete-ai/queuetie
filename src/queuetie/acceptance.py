@@ -23,11 +23,12 @@ def fingerprint(value):
     return hashlib.sha256(canonical(value).encode('utf-8')).hexdigest()
 
 
-def scope(tracker, gate, *, gates=None, typed=None):
+def scope(tracker, gate, *, gates=None, typed=None, coverages=None):
     """Canonical effective closure; unordered source order and labels are inert.
 
     A caller computing many scopes of one tracker may pass its project-wide
     `acceptance_gates` and `references.bindings` once; the scope only reads them.
+    `coverages` caches release coverage by release for that one tracker (46.01).
     """
     name = tracker.milestone_gates.get(gate)
     release_name = tracker.release_gates.get(gate)
@@ -47,8 +48,14 @@ def scope(tracker, gate, *, gates=None, typed=None):
     def release_contract(ident):
         from .releases import coverage
         release = tracker.releases[tracker.release_gates[ident]]
+        if coverages is None:
+            covered = coverage(tracker, release.id)
+        else:
+            if release.id not in coverages:
+                coverages[release.id] = coverage(tracker, release.id)
+            covered = deepcopy(coverages[release.id])
         return dict(id=release.id, description=release.description,
-                    commitments=deepcopy(list(release.commitments)), coverage=coverage(tracker, release.id))
+                    commitments=deepcopy(list(release.commitments)), coverage=covered)
     for ident in sorted(reached):
         if tracker.tasks[ident].gate:
             member = tracker.milestone_gates.get(ident)
@@ -83,7 +90,7 @@ def scope(tracker, gate, *, gates=None, typed=None):
 def shared(tracker):
     """Project-wide inputs of every scope of one tracker, computed once for a loop over gates."""
     from .references import bindings
-    return dict(gates=tracker.acceptance_gates, typed=bindings(tracker))
+    return dict(gates=tracker.acceptance_gates, typed=bindings(tracker), coverages={})
 
 
 def scope_changes(before, after):

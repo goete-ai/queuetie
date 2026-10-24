@@ -125,12 +125,14 @@ class StatePreviewTests(unittest.TestCase):
                 if code:
                     self.assertEqual(applied['code'], code)
         self.assertEqual(files(self.root), before)
-        self.project.command('claim_task', dict(ident='01.03', claimant='agent.alpha', lease='1s', request_id='c.1'))
+        # Long enough for the refusal below to run while the lease is live, even under load.
+        self.project.command('claim_task', dict(ident='01.03', claimant='agent.alpha', lease='20s', request_id='c.1'))
         refused = self.cli('select', '01.03', '--reason', 'Mine.', '--claimant', 'agent.beta', '--dry-run', code=2)['error']
         self.assertEqual(refused['details']['reason'], 'claimed_by_other')
         preview = self.project.command('select', dict(ident='01.03', reason='Mine.', claimant='agent.alpha'), dry_run=True)
-        time.sleep(1.2)   # the lease expires between review and apply
-        with self.assertRaises(ApiError) as caught:
+        later = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(seconds=30)
+        with mock.patch('queuetie.clock.now_utc', return_value=later), self.assertRaises(ApiError) as caught:
+            # The lease expires between review and apply.
             self.project.command('select', dict(ident='01.03', reason='Mine.', claimant='agent.alpha'),
                                  expected_revision=preview.revision)
         self.assertEqual(caught.exception.reason, 'stale_revision')

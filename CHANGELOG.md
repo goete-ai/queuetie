@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 46.01 — Compact previews by default, with detail on request
+
+* Bulk previews no longer include the full resulting catalogue, the references
+  of unchanged owners or the effects of unchanged tasks and gates, unless
+  `project.preview(request, detail=True)` asks for them. `effects` is no longer
+  repeated at the top level of `BulkPreview.to_dict()`. On a copy of Plymux's
+  tracker, a one-description preview fell from 38.8 MB to 55 KB.
+* Native `--dry-run` previews expand only changed or named owners' references;
+  `--detail` (API `detail=True`) expands all of them.
+* Applying or recovering a bulk proposal no longer rebuilds its explanation.
+  Release coverage and acceptance-scope fingerprints are computed once per
+  analysis, and reference bindings reuse shared closures, with identical
+  results. The same preview fell from 47–64 s to 15–19 s, and apply from 237 s
+  to 61 s.
+
 ## Task 44.07 — First-run allowances in the remaining fresh-launcher tests
 
 * The notes, rejection and planning-lifecycle installation tests now give the

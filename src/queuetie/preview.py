@@ -1,8 +1,28 @@
 """Explain an already validated proposal without reserving identities or writing files."""
 from __future__ import annotations
+from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import deepcopy
 import difflib
 from .catalogue import read_tasks
+
+# Previews are compact unless detail is requested (46.01): explanations of
+# unchanged entities are omitted, never computed and then discarded.
+_DETAIL = ContextVar('queuetie_preview_detail', default=False)
+
+
+@contextmanager
+def detailed(flag):
+    """Request full preview detail for native previews made within this block."""
+    token = _DETAIL.set(bool(flag))
+    try:
+        yield
+    finally:
+        _DETAIL.reset(token)
+
+
+def detail_requested():
+    return _DETAIL.get()
 
 
 def _record(tracker, ident):
@@ -21,13 +41,22 @@ def _record(tracker, ident):
             'sequence': tracker.sequence_membership.get(ident)}
 
 
+def _status(tracker, ident):
+    """The status row's label without building the row: live eligibility, or an archived identity."""
+    from .inventory import eligibility_fields
+    return eligibility_fields(tracker, ident)['status'] if ident in tracker.tasks else 'removed'
+
+
 def _edges(tracker):
     return {(owner, target, kind) for owner, targets in tracker.edges.items()
             for target, kinds in targets.items() for kind in kinds}
 
 
-def describe(before, after, outputs, *, operation, tasks=(), sequence=None, completion=None):
+def describe(before, after, outputs, *, operation, tasks=(), sequence=None, completion=None, detail=None):
     """The caller supplies the *same* proposed generation used by execution.
+
+    Typed references are expanded for owners whose bindings change or that the
+    operation authors; `detail` (default: the requested detail) expands all.
 
     UUIDs and timestamps can be created in memory for full proposal validation;
     they are intentionally not promises, receipts or externally usable IDs.
@@ -43,8 +72,8 @@ def describe(before, after, outputs, *, operation, tasks=(), sequence=None, comp
                  if (old.get(key) if old else None) != (new.get(key) if new else None)}
         if delta:
             fields[ident] = delta
-        old_status = before.status(ident)['status'] if old else None
-        new_status = after.status(ident)['status'] if new else None
+        old_status = _status(before, ident) if old else None
+        new_status = _status(after, ident) if new else None
         if old_status != new_status:
             eligibility.append({'task': ident, 'before': old_status, 'after': new_status})
     sequences = {}
@@ -87,11 +116,16 @@ def describe(before, after, outputs, *, operation, tasks=(), sequence=None, comp
     if completion is not None:
         result['completion'] = completion
     from .references import changes, bindings, inspect
-    typed = bindings(after)
-    if typed or bindings(before):
-        result['reference_changes'] = changes(before, after)
+    typed, previous = bindings(after), bindings(before)
+    if typed or previous:
+        detail = _DETAIL.get() if detail is None else detail
+        result['reference_changes'] = changed = changes(before, after, old=previous, new=typed)
+        shown = typed if detail else {owner: rows for owner, rows in typed.items()
+                                      if owner in changed or owner in tasks}
         result['references'] = {owner: [dict(inspect(after, row['reference']), relation=row['relation'])
-                                       for row in rows] for owner, rows in typed.items()}
+                                       for row in rows] for owner, rows in shown.items()}
+        if not detail:
+            result['references_scope'] = 'changed'  # absent from a detailed report, whose shape predates 46.01
     from .barriers import preview as barriers
     # Absent unless either generation declares a barrier: membership changes
     # through any authoring path show exactly which barriers members gain/lose.

@@ -23,6 +23,15 @@ and a localized catalogue diff. Completion previews show the normalized message
 or explicit omission and whether the request is an exact retry or a new event.
 The CLI result is wrapped in the [version-1 JSON contract](CLI-CONTRACT.md).
 
+Previews are compact by default (46.01). `reference_changes` lists every typed
+reference binding that changes, and `references` expands only the owners that
+change or that the operation names (`references_scope: "changed"`). Add
+`--detail` to a `--dry-run` (API: `dry_run=True, detail=True`) to expand every
+owner's references; that detailed report keeps its earlier shape, without
+`references_scope`. The expansion is computed only
+when requested, and `--detail` without `--dry-run` is a usage error. Bulk
+previews have their own compact form; see [bulk previews](BULK-PREVIEWS.md).
+
 Previewing publishes no project files or receipts, takes no exclusive writer
 lock, creates no absent lock inode, reserves no task/cycle/event identities, and
 never runs recovery. A missing/corrupt project is not initialized. Existing

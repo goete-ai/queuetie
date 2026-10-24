@@ -7089,3 +7089,95 @@ Checks:
 
 Not run: the full suite and the packaging, release and platform matrices.
 <!-- /task-completion: 44.07 cycle=27df497c247c436680c42b8df47f1027 78ab798102b46bc37659ac605cfee355b479f8633535df42c343f6d7e33bce93 -->
+
+<a id="todo-46-01"></a>
+## 46.01 — Keep previews compact by default, with detail on request
+
+### Completion recorded 2026-10-24T21:39:24+00:00
+
+Canonical task: [46.01](TASKS.md#todo-46-01). Recorded at HEAD `63e55b6c126f2a55ed6f6c47bc2ab5a7285e645a`.
+
+<!-- task-completion: 46.01 cycle=e95ba69f47cb44048aeae2b799789d6c cbebcb08ae9aca2e864d3b79581084a5fd55f1ca0332cd5881a6a7bb3cd66e81 -->
+46.01: Compact previews by default, with detail on request.
+
+The change:
+- **Bulk previews** (`Project.preview`) are compact by default.
+  - Left out: the resulting `catalogue` (the `catalogue_diff` stays), the
+    references of unchanged owners, and `effects.target_contexts` and
+    `effects.gate_effects` for unchanged tasks and gates.
+  - `data.detail` and `data.omitted` say what was left out.
+  - `detail=True` restores everything, with the same revision.
+  - `BulkPreview.to_dict()` no longer repeats `effects` at the top level.
+- **Native previews** (`describe`) expand `references` only for owners whose
+  bindings change or that the operation names (`references_scope: "changed"`).
+  `--detail` on any `--dry-run` command (API `command(..., dry_run=True,
+  detail=True)`) gives the earlier full report in its earlier shape.
+  `--detail` without `--dry-run` is invalid. The expansion is never computed
+  only to be discarded.
+- **Apply and recovery** (`bulk.apply` twice, then `rebuild`) call `prepare`
+  with `explain=None`, so no explanation is built when applying.
+- **Redundant work removed, results identical:**
+  - Release coverage is cached per scope loop (`shared()` gains `coverages`).
+  - `review_contexts` assembles each `scope_revision` from cached canonical
+    pieces; it is the same fingerprint as before, checked on all 137 Plymux
+    gates and in a test.
+  - `references.bindings` shares closures and sorted edges between rows, with
+    rows still detached.
+  - `describe` takes status labels from the eligibility projection, and
+    reference changes reuse computed bindings.
+  - The rendered bulk tracker reuses the settled validation of its source.
+
+Measurements on a copy of Plymux's current tracker (69f586c: 1,435 tasks, 105
+milestones, 13 releases), one-description bulk edit, under host load average
+about 7:
+- Before: preview 47–64 s, 38.8 MB (references 29.0 MB, catalogue 5.3 MB,
+  effects 2.2 MB twice), `to_dict` 2.8 s; apply 237 s.
+- After, compact: preview 15–19 s, 55 KB, `to_dict` about 0 s; apply 61 s.
+  Detailed: 36.6 MB, the earlier content.
+- Capture: 3.3–4.2 s.
+
+The remaining preview time is graph analysis, roadmap view rendering for the
+`files` summary and state validation, which is 46.03's profiling scope.
+Scripts and results are in build/46.01/ (measure.py, measure_apply.py,
+check_scope_revisions.py, *.json).
+
+Docs: PREVIEWS.md, BULK-PREVIEWS.md (compact and detailed forms, to_dict and
+measurements), PYTHON-API.md and CHANGELOG. tests/scopes.json registers
+test_compact_previews as routine.
+
+Checks:
+- tests/test_compact_previews.py, 6 tests, all OK:
+  - the compact bulk preview equals the detailed one except for its documented
+    omissions, with the same revision;
+  - compact effects are a subset with unchanged rows, and changed contexts are
+    kept;
+  - `to_dict` has no duplicate effects;
+  - apply and retry with `describe` patched to fail;
+  - CLI and API `--detail` and its refusal without `--dry-run`;
+  - scope revisions equal the original formula, and bindings are equal and
+    detached;
+  - expansion is computed only on request: with `references.inspect` counted,
+    compact bulk and native previews of an unrelated edit expand no
+    references, and detailed ones expand every owner's rows exactly once.
+- Regression run over 97 modules (bulk, Python API, prerequisites, milestones,
+  releases, delivery, roadmap, dispositions, sequence moves and transfers,
+  scope history, labels, previews, commands, contract, shell completion and
+  the 45.x modules; installation modules excluded): 1,438 tests. The four
+  failures were then fixed and rerun:
+  - test_bulk_preview read the full catalogue and now passes `detail=True`;
+  - test_start_barriers_cli's differential against the pre-barrier commit
+    compared default previews. It now compares `--detail` previews, minus the
+    `generation_revision` that 45.03 added; that difference had gone unnoticed
+    because 45.03's run left this module out;
+  - test_state_previews used a 1 s lease that expired under load before the
+    CLI refusal (a 45.02 test flake). It now uses a 20 s lease and a mocked
+    clock for the expiry.
+- Rerun of those and related modules (bulk preview, start barriers, state and
+  compact previews, previews, entity prerequisites CLI and API, docs, test
+  scopes): 99 tests; the remaining differential failure was then fixed, and
+  test_start_barriers_cli passes (6 OK).
+- check --generated --strict-evidence: OK.
+
+Not run: installation modules, the full suite and the packaging, release and
+platform matrices.
+<!-- /task-completion: 46.01 cycle=e95ba69f47cb44048aeae2b799789d6c cbebcb08ae9aca2e864d3b79581084a5fd55f1ca0332cd5881a6a7bb3cd66e81 -->

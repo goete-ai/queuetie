@@ -112,15 +112,27 @@ def bindings(tracker, *, graph=True):
             for ident, task in tracker.tasks.items()
             if any(parse(ref) for kind in ('requires', 'after') for ref in task.metadata[kind])}
     if graph:
+        # Rows sharing targets share one closure, and each task's edges are sorted
+        # once; every row still gets its own detached lists (46.01).
+        reached, edges = {}, {}
         for rows in result.values():
             for row in rows:
-                row['prerequisites'] = {i: {t: sorted(k) for t, k in sorted(tracker.edges[i].items())}
-                                        for i in closure(tracker, row['targets'])}
+                key = tuple(row['targets'])
+                if key not in reached:
+                    reached[key] = closure(tracker, row['targets'])
+                prerequisites = {}
+                for i in reached[key]:
+                    if i not in edges:
+                        edges[i] = [(t, sorted(k)) for t, k in sorted(tracker.edges[i].items())]
+                    prerequisites[i] = {t: list(k) for t, k in edges[i]}
+                row['prerequisites'] = prerequisites
     return result
 
 
-def changes(before, after):
-    old, new = bindings(before), bindings(after)
+def changes(before, after, *, old=None, new=None):
+    """`old`/`new` are the generations' bindings when the caller already has them."""
+    old = bindings(before) if old is None else old
+    new = bindings(after) if new is None else new
     return {i: dict(before=old.get(i, []), after=new.get(i, [])) for i in sorted(old.keys() | new.keys())
             if old.get(i, []) != new.get(i, [])}
 

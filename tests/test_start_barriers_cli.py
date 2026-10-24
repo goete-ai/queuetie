@@ -195,7 +195,8 @@ class NoBarrierDifferentialTests(unittest.TestCase):
         # 39.01 deliberately changed delivery-report blockers: the default is now
         # the nearest-blocker frontier, and reports name their blocker_detail. The
         # old complete content is --blocker-paths; compare that, without the two
-        # added self-describing fields. Every other view stays byte-identical.
+        # added self-describing fields. Every other view stays byte-identical
+        # (previews with 46.01's --detail).
         reports = {('status', '--delivery', '--json'), ('status', '--milestone', 'r2', '--json'),
                    ('status', '--release', 'v1', '--json')}
 
@@ -214,6 +215,14 @@ class NoBarrierDifferentialTests(unittest.TestCase):
                     new = _cli(self.new, project, *view, *page, '--blocker-paths')
                     self.assertEqual((old[0], old[2]), (new[0], new[2]))
                     self.assertEqual(json.loads(old[1]), without_detail(json.loads(new[1])))
+                elif '--dry-run' in view:
+                    # 46.01 made previews compact by default; --detail is the earlier report.
+                    # 45.03 added the generation_revision its --expected-revision applies.
+                    old, new = _cli(self.old, project, *view), _cli(self.new, project, *view, '--detail')
+                    self.assertEqual((old[0], old[2]), (new[0], new[2]))
+                    added = json.loads(new[1])
+                    self.assertRegex(added['data'].pop('generation_revision'), '^[0-9a-f]{64}$')
+                    self.assertEqual(json.loads(old[1]), added)
                 else:
                     self.assertEqual(_cli(self.old, project, *view), _cli(self.new, project, *view))
         self.assertEqual(before, {p.name: p.read_bytes() for p in project.iterdir() if p.is_file()})
