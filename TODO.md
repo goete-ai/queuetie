@@ -11,7 +11,7 @@ Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed 
 
 **Remaining required tasks:** 0.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 226 planned; 0 unplanned; 3 rejected.
+**Planning dispositions (live):** 226 planned; 4 unplanned; 3 rejected.
 **Planned pending tasks:** 0.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -250,12 +250,19 @@ The grouped catalogue below is not a promised execution order. Use `queuetie sta
 
 ## Unplanned review
 
-Retained items: 0. Retained for an explicit planning decision; these items are outside implementation scope.
+Retained items: 4. Retained for an explicit planning decision; these items are outside implementation scope.
 Inventory: `queuetie status --disposition unplanned --state pending --state done`.
 
 Review page: `queuetie status --review --limit 50 --offset 0`. Inventory order, not delivery.
 
-None.
+- [01.07](TASKS.md#todo-01-07) — <code>Document or expose API v1 commit-lifetime deferral</code>
+  Planning reason: <code>Public API deferral lifetime contract is incomplete for a TUI client; investigate without guessing native internals.</code>. Recorded decision 73013521ca7c4cf0917b8dc0d442ef5f at 2026-10-23T19:27:08+00:00; provenance: 59870a949803312bd19274ff90e2f21d3033b7ce. Not completion evidence.
+- [01.08](TASKS.md#todo-01-08) — <code>Frame streamed CLI text before remote reviewed publication</code>
+  Planning reason: <code>06.03 SSH authoring investigation: safe large streamed mutations need a native input-integrity contract.</code>. Recorded decision 10e8271426da4d40b2bfd0aa865e1613 at 2026-10-24T00:42:43+00:00; provenance: 59870a949803312bd19274ff90e2f21d3033b7ce. Not completion evidence.
+- [01.09](TASKS.md#todo-01-09) — <code>Bound large-project milestone status latency for remote clients</code>
+  Planning reason: <code>Observed during queuetie-tui 06.04; native performance/capability work remains in core.</code>. Recorded decision 4726f93a314b49ec9235b385fbe6ba06 at 2026-10-24T16:44:03+00:00; provenance: 59870a949803312bd19274ff90e2f21d3033b7ce. Not completion evidence.
+- [01.10](TASKS.md#todo-01-10) — <code>Expose coherent batched read reports for remote UI caches</code>
+  Planning reason: <code>Capture the requested architecture option for evaluation; implementation remains outside planned delivery until chosen.</code>. Recorded decision 8c1612b106b94d538323fb1dd45b5ccb at 2026-10-24T17:43:41+00:00; provenance: 59870a949803312bd19274ff90e2f21d3033b7ce. Not completion evidence.
 
 ## Rejected decisions
 

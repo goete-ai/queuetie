@@ -213,6 +213,62 @@ These lower-priority items are explicitly excluded by default. Date-based deferr
 
 **Dependencies and boundaries:** Depends on coherent snapshot reading. Comparison stays a focused inspection verb, not a bidirectional synchronization or merging framework. 06.01 owns shared machine-error formatting.
 
+<a id="todo-01-07"></a>
+
+- [ ] **01.07 — Document or expose API v1 commit-lifetime deferral**
+
+<!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "disposition": "unplanned"} -->
+
+Observed while implementing queuetie-tui 03.02 through API v1. PYTHON-API.md lists defer native ident/reason/lifetime/count as appropriate, but does not give a supported recipe for CLI --for-commits N. Public probes: Project.command("defer", {"ident":"01.01", "reason":"Wait", "count":2}, dry_run=True) succeeds with deferral.after.mode=indefinite and for_commits=null; for_commits, commits, mode and lifetime keyword arguments are rejected as unexpected. Date deferral with until works. No tracker internals were inspected, and the client does not send count with guessed semantics.
+
+Please document and qualify the exact supported API v1 arguments for all three deferral lifetimes; if commit mode is not expressible, expose it. Avoid silently converting an explicitly requested commit wait into an indefinite wait. Acceptance: a public-API-only example on a Git-backed disposable project previews/applies a two-commit wait with the same refusal/result semantics as documented CLI JSON, including positive-count/no-HEAD validation and guarded stale-review refusal. Give an explicit input-shape example in PYTHON-API.md or STATE-PREVIEWS.md.
+
+Priority 60; unplanned follow-up. TUI 03.02 can deliver its required select/defer/undefer/done workflows with documented indefinite/date waits, while leaving commit-count entry unavailable pending a supported recipe. Probe records: /tmp/queuetie-tui/verification/03.02-fj3ttp87/evidence/*probe.json; retained with the TUI verification case when completed. Core HEAD 59870a949803312bd19274ff90e2f21d3033b7ce.
+
+<a id="todo-01-08"></a>
+
+- [ ] **01.08 — Frame streamed CLI text before remote reviewed publication**
+
+<!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "disposition": "unplanned", "labels": ["cli", "input-integrity", "ssh"]} -->
+
+**Outcome:** CLI JSON clients can stream large descriptions, notes and completion evidence without accepting a truncated but valid prefix as the reviewed request.
+
+**Finding:** queuetie-tui 06.03 reproduced a native note preview containing BEGIN plus END, followed by an actual SSH invocation of note --message-file=- --expected-revision=<generation> with EOF after the valid BEGIN prefix. Native command exited 0 and history recorded only the prefix. This is the existing stdin EOF contract, not a generation-token failure: the revision binds project inputs, not the body. Raw command, stdout/history and limits are retained for 06.03 under /tmp/queuetie-tui/verification/06.03-7hsqzy44/evidence/core-stdin-probe (temporary; the TUI Ledgislate case will retain it).
+
+**Scope:** Design and document an optional native framing or expected-byte-length/digest contract for CLI text inputs; validate the complete input before publication. Preserve Unicode/multiline bytes and normal native normalization. Bind framing assertions to preview/apply intent and keep typed diagnostics, expected revisions, keyed-note retries and gate acceptance semantics. Do not require remote client helpers or raw tracker writes.
+
+**Acceptance:** EOF/truncation, length/digest mismatch, invalid UTF-8 and interruption before complete input produce no mutation. Complete input has the same result/refusal as existing native operations. Real stdin/SSH tests cover loss before and during acquisition and concurrency before publication. Document finite bounds and safe recovery.
+
+**Priority/boundary:** Priority 60, unplanned capability proposal. Larger streaming authoring in queuetie-tui requires this contract. Current 06.03 uses the supported literal CLI operands in a complete SSH exec request, limited to 64 KiB after quoting, and refuses oversized inputs without writing; it does not depend on a private framing workaround. No core implementation or task completion is requested by this capture.
+
+<a id="todo-01-09"></a>
+
+- [ ] **01.09 — Bound large-project milestone status latency for remote clients**
+
+<!-- task: {"requires": [], "after": [], "priority": 30, "unit": null, "disposition": "unplanned", "labels": ["api", "performance"]} -->
+
+**Problem:** During queuetie-tui 06.04 diagnosis on a real 1,428-task tracker, the supported remote CLI command `queuetie --root PROJECT status --milestone --json` exceeded the TUI's 30-second command deadline. Version/status/watch worked; bounded inventory pages took roughly 6–12 seconds each. The exact timing/command/error capture is under /tmp/queuetie-tui/verification/ssh-startup-o4h19dim/evidence/latour-browse/28.command.json. The corresponding TUI repair loads only the requested view and 50 task rows, so a slow unrequested milestone query no longer prevents initial browsing.
+
+**Investigation/scope:** Reproduce large-project milestone-summary cost with public API/CLI inputs, profile native work and output separately from SSH overhead, and optimize or expose a documented bounded summary/paging capability as needed. Retain scoped acceptance, readiness and canonical IDs. Do not require clients to read tracker internals or synthesize native reports.
+
+**Acceptance:** Document and verify a practical latency/output bound for large milestone listings, preserve public-report parity, and retain a scalable reusable fixture and measured results. This is a prioritized follow-up, not a claim that the slow remote installation has been repaired or that a particular algorithm is at fault.
+
+<a id="todo-01-10"></a>
+
+- [ ] **01.10 — Expose coherent batched read reports for remote UI caches**
+
+<!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "disposition": "unplanned", "labels": ["api", "performance", "ssh"]} -->
+
+**Need:** queuetie-tui 07.08/07.10 proposes loading a coherent task/relationship cache and keeping it current over SSH so detail, tag and graph navigation need not issue a new expensive command for each interaction.
+
+**Observed public boundary:** API v1 Project.capture creates an in-process Snapshot with native inventory/status/dependencies/plan/container queries. Documented CLI status --all is a complete single-report inventory, and watch --json provides revision start/change envelopes, but the documented facade has no portable Snapshot export/import or coherent multi-query bootstrap/subscribe transport. Do not serialize Snapshot internals, copy tracker files or reimplement scheduling to fill this gap. Full inventory alone may suffice for some views; preserve it as the simple fallback.
+
+**Proposed scope:** An additive, documented read-only batch/bootstrap interface returning selected native reports from one capture/revision, with capability/schema negotiation and a supported handoff to causal changes. Prefer detached public reports over a new client-side scheduler. Explicitly support large task descriptions and effective relationship/barrier data needed for graphs, and a native forecast when requested, while making expensive histories/containers optional. Bounded/chunked responses need completeness and consistent revision semantics, cancellation and a documented restart path when no retained generation is available.
+
+**Acceptance for a future implementation:** API/CLI parity against the same capture, no mixed-generation results during concurrent writers, a bootstrap/watch handoff without missed changes, explicit limits/omitted values/reset recovery, and no tracker writes or private-state exposure. Measure first-result/full-cache latency, bytes, capture/query count and memory on 1,500+ task projects. Keep core dependency-free and existing clients working; any TUI cache may derive presentation indexes but not silently substitute different planning/filter semantics.
+
+**Priority/context:** Unplanned capability proposal, priority 60, requested by the TUI workspace discussion. Related core 01.09 records a real 30-second milestone-status timeout; this batch proposal does not replace that performance repair. Deliverable selection needs a supported interface decision; no implementation or completion is claimed here. Sources: docs/PYTHON-API.md, docs/DISCOVERY.md and docs/CHANGE-REPORTS.md.
+
 <a id="todo-g01-1"></a>
 
 - [x] **G01.1 — Verify the integrated evidence and recovery contract**
