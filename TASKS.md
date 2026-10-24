@@ -4581,3 +4581,131 @@ They also fail at d61e1f6 without any 45.03 change, and when run in isolation. A
 
 **Boundaries:** Native core contract and validators own this behavior. Do not implement it by inspecting tracker internals in a UI, simulating mutations, or taking/releasing hidden temporary claims. Do not rewrite historical Group 36 acceptance.
 
+## 46 — Tasks
+
+<a id="todo-46-01"></a>
+
+- [ ] **46.01 — Keep previews compact by default, with detail on request**
+
+<!-- task: {"requires": [], "after": [], "priority": 80, "unit": null, "labels": ["api", "bulk", "performance", "plymux-adoption"]} -->
+
+**Outcome:** A preview of a small change produces a compact report that is complete for review, at a cost proportional to the change rather than to the project.
+
+**Observed problem:** The Plymux architect (Queuetie 6b5d0ed; about 1,500 records, 105 milestones, 13 releases) previewed a bulk proposal changing one task's description:
+- a 4,492-byte request took 68 s to preview and 5.5 s for `to_dict()`;
+- the result was 36.19 MB, against an 865-byte catalogue diff;
+- 26.72 MB was the expanded `references` field, 5.34 MB the full resulting catalogue, and 2.05 MB of `effects` appeared twice.
+
+Source check:
+- `preview.describe` sets `references` by running `inspect()` on every typed reference in the project whenever any exist, even when `reference_changes` is empty;
+- bulk previews carry the whole catalogue;
+- `BulkPreview.to_dict()` copies `effects` beside `data`.
+
+Measurement record: /tmp/queuetie-research02-preview-diagnostic.json.
+
+**Implementation scope:** By default, report every change without the bulk:
+- the catalogue diff;
+- changed fields, eligibility, dependency, milestone and release changes;
+- `reference_changes` and the references of changed owners only;
+- required, missing and unexpected actions;
+- the token.
+
+Detailed expansion (unchanged references, the full resulting catalogue, detailed effects) is available on explicit request through the API and CLI. Never compute the expansion and discard it. Remove the `effects` duplication. Applying a reviewed proposal checks its token and required decisions without rebuilding the human-facing explanation. Document the compact and detailed forms and the compatibility of existing fields.
+
+**Acceptance criteria:**
+- On a Plymux-scale fixture, a one-description preview is bounded in size (kilobytes, not megabytes) and in time relative to a capture.
+- Every change that the full report would show is still identifiable from the compact one.
+- Requested expansion reproduces the current detail.
+- Apply semantics, revision checks and recovery are unchanged.
+
+**Verification:** Size and time measurements before and after on the scale fixture. Tests that compact and detailed previews agree on every change, that expansion runs only when requested, and that bulk and individual preview and apply still work.
+
+**Dependencies and boundaries:** Separate from the earlier task-state.json size work. Do not weaken validation.
+
+<a id="todo-46-02"></a>
+
+- [ ] **46.02 — Create planned, unplanned and rejected items in one bulk proposal**
+
+<!-- task: {"requires": [], "after": [], "priority": 85, "unit": null, "labels": ["bulk", "planning", "plymux-adoption"]} -->
+
+**Outcome:** One atomic bulk proposal can create planned, unplanned and rejected items together, each with its own reason and resolution, without ever publishing off-plan items as planned.
+
+**Observed problem:** Single-item `add` supports `--disposition unplanned|rejected`, reasons and rejection resolutions. Bulk create does not accept those fields (`bulk_requests.py:94`, `bulk.py:348`). The delivery/planning companion only withdraws existing planned tasks, so the workaround needs separate publications and temporarily introduces executable work. The Plymux architect therefore added 19 unplanned and 4 rejected items one at a time (14 minutes).
+
+Their batch: /tmp/plymux-research-02-update/new-items.json, with its sequential runner add-items.py. Reproduce on a disposable checkout where those IDs don't exist.
+
+**Implementation scope:**
+- Accept disposition, reason and resolution fields (resolution targets and evidence notes or messages) per created item in bulk requests.
+- Reuse the single-item off-plan creation validation and limits.
+- Support allocated identities, the revision-bound preview, request-key exact retry and interrupted-publication recovery through the existing bulk machinery.
+- Record planning events as native single-item creation does.
+- Document the request shape and Python and CLI examples.
+
+**Acceptance criteria:**
+- The architect's mixed batch applies as one publication.
+- No intermediate generation exposes an off-plan item as planned.
+- Results, history and planning events match the equivalent single-item creations.
+- Invalid off-plan fields are refused before publication.
+- Retries and recovery keep one identity per item.
+
+**Verification:** Bulk preview, apply, retry and recovery tests for mixed dispositions, compared with single-item creation, plus the architect's batch on a scale fixture.
+
+**Dependencies and boundaries:** Does not change gate rules: gates must remain planned.
+
+<a id="todo-46-03"></a>
+
+- [ ] **46.03 — Profile and remove redundant work from small mutations at Plymux scale**
+
+<!-- task: {"requires": [], "after": ["46.01"], "priority": 95, "unit": null, "labels": ["performance", "plymux-adoption"]} -->
+
+**Outcome:** Small native mutations on a Plymux-scale tracker take seconds, not tens of seconds, with redundant work removed rather than validation weakened.
+
+**Observed problem:** Adding 19 unplanned and 4 rejected items sequentially through the CLI took 34–49 s each (median 37.5 s) under host load on Plymux (Queuetie 6b5d0ed, about 1,500 records). The architect found work worth profiling:
+- off-plan creation prepares its candidate repeatedly, including through its immediate recovery path;
+- the creation builder renders TODO and discards it, and publication renders it again;
+- bulk apply prepares the proposal and builds full preview reports repeatedly, including during publication and recovery;
+- the bulk result renders generated views again to decide staleness.
+
+The 45.02/45.03 `--dry-run` path also captures one extra generation to report `generation_revision`. Paths: unplanned_creation.py, bulk_publication.py, operations.py.
+
+**Implementation scope:**
+- Build a Plymux-scale benchmark fixture, extending journal_scale_fixture.
+- Time parsing, validation, planning, report building, rendering and filesystem publication separately for add, edit, note, done, off-plan add and bulk apply.
+- Within one unchanged generation, reuse validated preparation, rendered views and generated bytes.
+- Keep revision checks, journal validation, scope history and interrupted-publication recovery intact.
+- Record the measurements in the docs.
+
+**Acceptance criteria:**
+- Measured per-phase costs before and after.
+- A small mutation on the fixture meets a documented time budget, enforced by a scale test with headroom.
+- Every native mutation and recovery test still passes.
+
+**Verification:** The benchmark before and after, the scale budget test, and the existing completion, creation, bulk and recovery suites.
+
+**Dependencies and boundaries:** Do 46.01 first: compact previews remove the largest bulk cost. No caching across generations, and no relaxed validation.
+
+<a id="todo-46-04"></a>
+
+- [ ] **46.04 — Report progress phases of long operations on request**
+
+<!-- task: {"requires": [], "after": ["46.03"], "priority": 120, "unit": null, "labels": ["api", "cli", "plymux-adoption"]} -->
+
+**Outcome:** Long operations report their progress in a machine-readable form, so a slow command can be told apart from a stalled one.
+
+**Observed problem:** The Plymux architect found that commands print nothing until they finish, so a 40-second mutation looked like a hang.
+
+**Implementation scope:**
+- An opt-in progress stream, such as `--progress`, writing one JSON object per phase to stderr. The phases are validation, report building, authoritative publication and generated-view publication, using the boundaries found in 46.03.
+- An equivalent callback or event option in the Python API.
+- The final JSON response stays unchanged.
+- Without the option, output is unchanged.
+
+**Acceptance criteria:**
+- Mutations and bulk apply emit ordered phase events with timings when asked.
+- stdout JSON is byte-identical with and without the option.
+- Errors still produce the normal failure envelope.
+
+**Verification:** CLI and API tests for event order and content, unchanged stdout, and behaviour on error and interruption.
+
+**Dependencies and boundaries:** After 46.03, whose profiling defines the phases. Lower priority once mutations are fast.
+
