@@ -282,8 +282,14 @@ def _preview_generation(tracker, files, request, proposal, revision):
     return _build(tracker, files, hypothetical, proposal, identity=identity, retained_composition=retained)[0]
 
 
-def recover_transfer(root, *, requested=None, count=None, include_optional=False, expected_revision=None, _bulk_request=None):
-    """Finish only the semantically reproduced intent under a held writer lock."""
+def recover_transfer(root, *, requested=None, count=None, include_optional=False, expected_revision=None, _bulk_request=None,
+                     _prepared=None):
+    """Finish only the semantically reproduced intent under a held writer lock.
+
+    `_prepared` is the bulk (generation, event, edits) the same command built
+    just before publishing this receipt. It replaces the rebuild only when the
+    receipt holds exactly that event and edits, after every input check (46.03).
+    """
     root = Path(root).resolve()
     config = Config.load(root)
     files = snapshot(config.managed_paths())
@@ -338,13 +344,17 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
     before_files = {**files, config.tasks: before_text.encode('utf-8')}
     tracker._files = before_files
     if bulk is not None:
-        from .bulk_publication import rebuild, result
-        proposal, edits = rebuild(tracker, event)
-        require(edits == receipt['edits'], 'bulk receipt edits differ from reproduced proposal', code='conflict')
-        identity = {key:event[key] for key in ('operation_id','recorded_at','head')}
-        updated, rebuilt = _build(tracker, before_files, request, proposal, identity=identity,
-            retained_composition=event.get('composition'), bulk=bulk, bulk_revision=event['revision'])
-        require(rebuilt == event, 'bulk native event differs from reproduced proposal', code='conflict')
+        from .bulk_publication import result
+        if _prepared is not None and _prepared[1] == event and _prepared[2] == receipt['edits']:
+            updated = _prepared[0]
+        else:
+            from .bulk_publication import rebuild
+            proposal, edits = rebuild(tracker, event)
+            require(edits == receipt['edits'], 'bulk receipt edits differ from reproduced proposal', code='conflict')
+            identity = {key:event[key] for key in ('operation_id','recorded_at','head')}
+            updated, rebuilt = _build(tracker, before_files, request, proposal, identity=identity,
+                retained_composition=event.get('composition'), bulk=bulk, bulk_revision=event['revision'])
+            require(rebuilt == event, 'bulk native event differs from reproduced proposal', code='conflict')
         _publish(updated, files, operation='move', outputs=[(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
                                  (config.todo, updated.markdown(count))])
         return updated, result(event, tracker=updated, recovered=True)

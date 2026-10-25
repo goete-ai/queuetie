@@ -24,13 +24,14 @@ class DispositionFoundationIntegrationTests(ProductCase):
 
     def test_fresh_and_reused_wrapper_foundation_workflow(self):
         sys.path.insert(0, str(ROOT / 'scripts'))
-        from release_support import clean_environment, copy_sources
+        from release_support import FIRST_LAUNCH_TIMEOUT, clean_environment, copy_sources
         source = self.root / 'source with spaces'
         copy_sources(ROOT, source)
         env = clean_environment(python=sys.executable)
         wrapper = source / 'queuetie'
+        # The copied wrapper's first run waits for macOS to scan its new executables (44.07).
         first = subprocess.run([str(wrapper), '--version'], cwd=self.root, env=env,
-                               text=True, capture_output=True, timeout=90)
+                               text=True, capture_output=True, timeout=FIRST_LAUNCH_TIMEOUT)
         self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
         marker = source / '.venv/.queuetie-bootstrap.json'
         stamp = marker.read_bytes(), marker.stat().st_mtime_ns

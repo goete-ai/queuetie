@@ -48,8 +48,15 @@ def _finished(tracker, state, event, ident, catalogue):
     return _updated(tracker, state=final, catalogue=catalogue)
 
 
-def recover_completion(root, *, requested=None, payload=None, count=None, include_optional=False, expected_acceptance=None):
-    """Roll forward a known generation under the caller's exclusive writer lock."""
+def recover_completion(root, *, requested=None, payload=None, count=None, include_optional=False, expected_acceptance=None,
+                       _prepared=None):
+    """Roll forward a known generation under the caller's exclusive writer lock.
+
+    `_prepared` is the finished generation the same command validated just before
+    publishing this receipt. It replaces the rebuild only when the receipt, the
+    reproduced catalogue and the receipt-free state are exactly what it was built
+    from (46.03); recovery after an interruption always rebuilds.
+    """
     config = Config.load(root)
     files = snapshot(config.managed_paths())
     if files[config.state] is None:
@@ -100,7 +107,13 @@ def recover_completion(root, *, requested=None, payload=None, count=None, includ
         require(not task.done, 'pending completion before-catalogue is already complete', code='conflict')
         catalogue = catalogue[:task.checkbox_offset] + 'x' + catalogue[task.checkbox_offset + 1:]
     require(digest(catalogue.encode('utf-8')) == after['tasks'], 'completion receipt cannot reproduce its catalogue generation')
-    updated = _finished(tracker, state, event, ident, catalogue)
+    updated = None
+    if _prepared is not None and _prepared.completion_cycle == event['cycle'] and _prepared.catalogue_text == catalogue:
+        plain = dict(state, pending_completion=None)
+        if state_digest(plain) == receipt['state_sha256']:
+            updated = _prepared
+    if updated is None:
+        updated = _finished(tracker, state, event, ident, catalogue)
     validate_journal(updated, journal_text.encode('utf-8'))
     rendered = updated.markdown(count)
     _publish(updated, files, operation='done', outputs=[(config.done, journal_text), (config.tasks, catalogue),
@@ -246,5 +259,6 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
             receipt.update(schema=2, acceptance=accepted)
         state['pending_completion'] = receipt
         _publish(updated, files, [(config.state, dumps_state(state))])
+        updated.completion_cycle = event['cycle']
         return recover_completion(root, requested=ident, payload=payload, include_optional=include_optional,
-                                  expected_acceptance=expected_acceptance)
+                                  expected_acceptance=expected_acceptance, _prepared=updated)

@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 46.03 — Faster small mutations at Plymux scale
+
+* On a copy of Plymux's tracker, in CPU seconds: a note fell from 12.8 to 6.1,
+  an edit from 11.8 to 8.5, a planned add from 23.5 to 8.8, done from 25.0 to
+  16.3, an off-plan add from 33.0 to 18.4, and a bulk edit from 53.8 to 33.2.
+  A capture took 2.1 s. Validation, revision checks and recovery are unchanged.
+* What was removed: scope comparisons when no scope input changed, scope
+  fingerprints nobody read, revalidation of byte-identical transfer history
+  within a process, rebuilding the just-validated generation in immediate
+  recovery (done, off-plan add, bulk apply), and re-preparing the same proposal
+  under the lock. `Project.command` no longer builds a whole tracker before an
+  unreviewed command.
+* `tests/test_mutation_budgets.py` enforces a per-mutation budget in captures
+  on a Plymux-shaped fixture. See docs/PERFORMANCE.md.
+
 ## Task 46.02 — Off-plan creation in bulk proposals
 
 * Bulk create rows accept `disposition` (`unplanned` or `rejected`), `reason`,

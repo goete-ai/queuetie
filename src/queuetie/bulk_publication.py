@@ -207,7 +207,9 @@ def apply(project, request, expected_revision, *, before):
         previous = retry(tracker, request)
         if previous is not None: return tracker, result(previous, tracker=tracker, already=True, request=request)
         generation.validate(root)
-        final, reviewed = prepare(tracker, request, _validation=observation, explain=None)
+        # The validated generation is byte-identical to the one prepared above, so
+        # that preparation is this generation's (46.03); no second build is needed.
+        reviewed = report
         require(reviewed['revision'] == expected_revision and reviewed['can_apply'],
                 'bulk review changed under the writer lock', code='conflict',
                 details={'reason':'stale_revision','publication':'not-started'})
@@ -230,7 +232,8 @@ def apply(project, request, expected_revision, *, before):
             if error.code == 'conflict' and error.details.get('reason') == 'model_validation_stale':
                 error.details.update(reason='validation_changed', native_reason='model_validation_stale')
             raise
-        updated, data = recover_transfer(root, _bulk_request=request, expected_revision=expected_revision)
+        updated, data = recover_transfer(root, _bulk_request=request, expected_revision=expected_revision,
+                                         _prepared=(updated, event, final._bulk_edits))
         data['recovered'] = False
         if 'sequence_size' in reviewed:
             data.update(sequence_size=deepcopy(reviewed['sequence_size']), warnings=deepcopy(reviewed['warnings']))

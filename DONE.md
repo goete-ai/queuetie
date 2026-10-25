@@ -7277,3 +7277,98 @@ Checks:
 Not run: installation modules, the full suite and the packaging, release and
 platform matrices.
 <!-- /task-completion: 46.02 cycle=cd96e8390f9a43369dac3e8683241a3a 273a2d2a3b487f95c9f8ca23f76e023cf13052e2b06f459293fc814e5c3d9930 -->
+
+<a id="todo-46-03"></a>
+## 46.03 — Profile and remove redundant work from small mutations at Plymux scale
+
+### Completion recorded 2026-10-25T00:37:10+00:00
+
+Canonical task: [46.03](TASKS.md#todo-46-03). Recorded at HEAD `0c8b85f68d7e6076123c2ebdc6ef2ce26830d9bc`.
+
+<!-- task-completion: 46.03 cycle=021d30aeae2e4756bede4d0fac1c7ce7 ed3268b86cc479768e57ec4c0d442e8cc6e8e291cbefb3629e1b846c14af0c34 -->
+46.03: Profiled small mutations at Plymux scale and removed redundant work.
+
+Measurements (docs/PERFORMANCE.md; scripts in build/46.03): on a copy of
+Plymux 69f586c (1,435 tasks, 105 milestones, 13 releases), in-process, CPU
+seconds, before and after at the same host load (capture 2.1 s in both):
+
+| Operation | Before | After |
+|---|---|---|
+| note | 12.8 | 6.1 |
+| edit | 11.8 | 8.5 |
+| planned add | 23.5 | 8.8 |
+| done | 25.0 | 16.3 |
+| off-plan add | 33.0 | 18.4 |
+| bulk edit (preview and apply) | 53.8 | 33.2 |
+
+Per-phase profiles are recorded in the docs for add, edit, note, done, off-plan
+add and bulk apply: catalogue parsing, state decoding and encoding, state
+validation, completed-scope checks, graph analysis, forecast planning, report
+building (bulk prepare), journal validation, view rendering, scope history and
+file writes (build/46.03/phases.py, phases-after.json). For bulk apply, report
+building (32.3 profiled s, including 13.4 s of graph analysis) dominates.
+
+Removed, with validation, revision checks and recovery unchanged:
+- **Completed-scope checks:** `milestone_ops.validate_completed_scopes` skips
+  when the catalogue, config, optional policy, completions and removed records
+  are unchanged. `acceptance.scope_changes(fingerprints=False)` returns only
+  which gates changed.
+- **Transfer history:** `sequence_transfer_state` reuses a process's last
+  validated snapshots of byte-identical transfer events with known identities
+  (the existing derived-tracker rule, per process).
+- **Evidence-first republication:** completion (`_prepared` in
+  `recover_completion`), off-plan creation (`recover_creation`) and bulk apply
+  (`recover_transfer`) reuse the generation validated just before publishing
+  the receipt, when the receipt, digests and edits match exactly. An
+  interrupted publication still rebuilds.
+- **Off-plan creation:** `publish_creation` no longer re-prepares a candidate
+  prepared from the same tracker under the lock.
+- **Bulk apply:** reuses its preparation under the lock once the generation is
+  verified byte-identical.
+- **`Project.command`:** without an expected revision or a dry run, it
+  captures bytes only, not a whole validated tracker.
+
+Budget: tests/mutation_scale_fixture.py builds a Plymux-shaped fixture through
+native operations (40 milestones of 12 tasks with gates, 8 releases, typed
+references, completions and notes; about 28 s).
+tests/test_mutation_budgets.py (integration scope) requires the median CPU
+time to stay within these captures:
+
+| Operation | Budget | Before | After |
+|---|---|---|---|
+| note | 4 | 5.4 | 2.7 |
+| edit | 5.5 | 5.7 | 4.7 |
+| planned add | 7.5 | 9.6 | 5.0 |
+| done | 10 | 11.7 | 8.1 |
+| off-plan add | 10.5 | 12.8 | 8.7 |
+
+It passes (38 s), and fails on all five budgets with the code before 46.03.
+
+Checks:
+- Focused tests after each change:
+  - unplanned capture, creation recovery, completion cycles and recovery,
+    notes, Python API, milestone acceptance and CLI, bulk off-plan creation:
+    126 OK;
+  - bulk publication and preview, Python bulk workflow, bulk off-plan
+    creation, sequence-transfer and milestone-reorganization publication,
+    compact previews: 98 OK.
+- Broad regression over 138 modules (the 46.01 set plus completion, notes,
+  reopen, lifecycle, claims, deferrals, unplanned, rejected, journal, product,
+  removal, baselines and state-load scale; installation modules excluded):
+  1,930 tests, with 3 failures, all now resolved:
+  - **test_state_load_scale:** it asserted exactly-once validation per
+    command after an earlier load in the same process. It now measures each
+    command from a cold cache; 5 OK.
+  - **test_disposition_foundation_integration:** a fresh wrapper's first run
+    timed out after 90 s, the 44.07 macOS first-execution scan, which this
+    module also has. It now uses `FIRST_LAUNCH_TIMEOUT`, listed in TESTING.md;
+    2 OK.
+- test_docs and test_test_scopes: OK. check --generated --strict-evidence: OK.
+
+Remaining cost (repeated whole-state encoding, view rendering, scope history's
+decode and re-encode) is recorded as backlog item 46.05 (priority 110, after
+46.03).
+
+Not run: installation modules, the full suite and the packaging, release and
+platform matrices.
+<!-- /task-completion: 46.03 cycle=021d30aeae2e4756bede4d0fac1c7ce7 ed3268b86cc479768e57ec4c0d442e8cc6e8e291cbefb3629e1b846c14af0c34 -->

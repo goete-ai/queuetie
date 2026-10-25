@@ -33,6 +33,7 @@
     "test_cli_reviewed_revisions": "routine",
     "test_compact_previews": "routine",
     "test_bulk_offplan_creation": "routine",
+    "test_mutation_budgets": "integration",
     "test_roadmap_scale": "integration",
     "test_roadmap_split": "integration",
     "test_roadmap_workflow": "integration",

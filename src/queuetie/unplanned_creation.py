@@ -37,6 +37,7 @@ def candidate_creation(tracker, catalogue_text, ident, *, disposition='unplanned
             'off-plan capture must add exactly one non-gate definition')
     from .disposition_transitions import _execution_invariants
     _execution_invariants(candidate)
+    candidate._prepared_from = tracker  # this exact generation; publication need not rebuild it (46.03)
     return candidate
 
 
@@ -225,7 +226,10 @@ def publish_creation(tracker, files, candidate, ident, *, reason=None, _model_re
     """Publish an already reviewed add under the caller's ordinary writer lock."""
     from .operations import _publish
     creation = deepcopy(candidate.creation_arguments)
-    rebuilt = _rebuild_candidate(tracker, ident, creation, reason)
+    # A candidate prepared from this very tracker under the caller's lock is already
+    # the canonical add; any other proposal is rebuilt and compared (46.03).
+    rebuilt = (candidate if getattr(candidate, '_prepared_from', None) is tracker
+               else _rebuild_candidate(tracker, ident, creation, reason))
     require(rebuilt.catalogue_text == candidate.catalogue_text and candidate.state == tracker.state,
             'off-plan creation proposal changed before publication', code='conflict',
             details={'publication': 'not-started'})
@@ -247,12 +251,17 @@ def publish_creation(tracker, files, candidate, ident, *, reason=None, _model_re
             include_optional=tracker.include_optional, _allow_pending_planning=True,
             _head=tracker.head, _today=tracker.today, _now=tracker.now)
     _publish(updated, files, [(config.state, dumps_state(state))], _model_receipt=_model_receipt)
-    result, _ = recover_creation(tracker.root, requested=receipt['request'])
+    result, _ = recover_creation(tracker.root, requested=receipt['request'], _prepared=(updated, event))
     return result
 
 
-def recover_creation(root, *, requested=None, count=None, include_optional=False):
-    """Finish only the recorded native creation; preserve conflicting inputs."""
+def recover_creation(root, *, requested=None, count=None, include_optional=False, _prepared=None):
+    """Finish only the recorded native creation; preserve conflicting inputs.
+
+    `_prepared` is the (generation, event) the same command built just before
+    publishing this receipt; it replaces the rebuild only when the receipt holds
+    that event and the inputs pass every check below (46.03).
+    """
     from .config import Config
     from .disposition_operations import _event_report
     from .lifecycle import _apply
@@ -293,14 +302,19 @@ def recover_creation(root, *, requested=None, count=None, include_optional=False
     before_files = {**files, config.tasks: before_text.encode('utf-8')}
     tracker._files = before_files
     ident, = event['targets']
-    candidate = _rebuild_candidate(tracker, ident, receipt['creation'], request['reason'])
-    require(_edits(before_text, candidate.catalogue_text) == receipt['edits'] and
-            digest(candidate.catalogue_text.encode('utf-8')) == receipt['after_tasks'],
-            'creation receipt differs from canonical localized add')
-    identity = {key: event[key] for key in ('operation_id', 'recorded_at', 'head')}
-    updated, rebuilt = _build(tracker, before_files, candidate, ident, receipt['creation'],
-                              request['reason'], identity=identity)
-    require(rebuilt == event, 'creation event differs from the validated add proposal')
+    if (_prepared is not None and _prepared[1] == event and
+            digest(_prepared[0].catalogue_text.encode('utf-8')) == receipt['after_tasks'] and
+            _edits(before_text, _prepared[0].catalogue_text) == receipt['edits']):
+        updated = _prepared[0]
+    else:
+        candidate = _rebuild_candidate(tracker, ident, receipt['creation'], request['reason'])
+        require(_edits(before_text, candidate.catalogue_text) == receipt['edits'] and
+                digest(candidate.catalogue_text.encode('utf-8')) == receipt['after_tasks'],
+                'creation receipt differs from canonical localized add')
+        identity = {key: event[key] for key in ('operation_id', 'recorded_at', 'head')}
+        updated, rebuilt = _build(tracker, before_files, candidate, ident, receipt['creation'],
+                                  request['reason'], identity=identity)
+        require(rebuilt == event, 'creation event differs from the validated add proposal')
     _publish(updated, files, operation='add', outputs=[(config.tasks, updated.catalogue_text),
                              (config.state, dumps_state(updated.state)), (config.todo, updated.markdown(count))])
     return updated, _event_report(event, recovered=True)

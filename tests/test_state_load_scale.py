@@ -48,6 +48,9 @@ class StateLoadScaleTests(ProductCase):
                 project.apply(raw, expected_revision=project.preview(raw).revision)
 
     def measured(self, action):
+        # Measure each command cold: an earlier load in this process would let it
+        # reuse byte-identical validated events (46.03), as a fresh process cannot.
+        sequence_transfer_state._LAST_SETTLED = None
         decodes, validations = [], []
         decode, validate = state_storage.decode_json, sequence_transfer_state.validate_event
         with mock.patch.object(state_storage, 'decode_json', side_effect=lambda raw, name: decodes.append(name) or decode(raw, name)), \

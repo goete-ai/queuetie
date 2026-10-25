@@ -503,14 +503,23 @@ class Project:
                 args['operation'] = name
             _bind(function, self._root, **args)
             if name != 'initialize':
-                # Public capture diagnoses pending publication. A native command
-                # must still reach its own exact-retry/sync admission rules.
-                captured = Snapshot._from_tracker(Tracker(self._root, include_optional=self.include_optional,
-                    _allow_pending_completion=True, _allow_pending_lifecycle=True,
-                    _allow_pending_removal=True, _allow_pending_planning=True, _allow_pending_transfer=True, _allow_pending_claim=True))
-                before = captured._tracker
-                require(expected_revision is None or expected_revision == captured.revision,
-                        'API snapshot changed; capture again', code='conflict', details={'reason': 'stale_revision'})
+                if expected_revision is not None or dry_run:
+                    # Public capture diagnoses pending publication. A native command
+                    # must still reach its own exact-retry/sync admission rules.
+                    captured = Snapshot._from_tracker(Tracker(self._root, include_optional=self.include_optional,
+                        _allow_pending_completion=True, _allow_pending_lifecycle=True,
+                        _allow_pending_removal=True, _allow_pending_planning=True, _allow_pending_transfer=True, _allow_pending_claim=True))
+                    before = captured._tracker
+                    require(expected_revision is None or expected_revision == captured.revision,
+                            'API snapshot changed; capture again', code='conflict', details={'reason': 'stale_revision'})
+                else:
+                    # Without a review the command validates its own generation under
+                    # its lock; reporting needs only the captured bytes (46.03).
+                    from types import SimpleNamespace
+                    from .snapshots import capture_project
+                    generation = capture_project(self._root)
+                    before = SimpleNamespace(root=generation.config.root, config=generation.config,
+                                             _files=dict(generation.files))
             else:
                 require(expected_revision is None, 'initialize has no existing snapshot revision', code='invalid_arguments')
             from .api_revision import CommandRevision, guard

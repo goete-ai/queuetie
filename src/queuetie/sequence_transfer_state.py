@@ -165,6 +165,12 @@ def validate_event(event, known):
         validate_composition(event, known)
 
 
+# The last validated (snapshots, known) in this process. An event's checks depend
+# only on its content and the identities it names, so any earlier validation of a
+# byte-identical event against a subset of today's identities still holds (46.03).
+_LAST_SETTLED = None
+
+
 def validate_state(state, known, *, settled=None):
     """Validate transfer history and return what a derived state may reuse.
 
@@ -193,6 +199,9 @@ def validate_state(state, known, *, settled=None):
     seen.update(row['operation_id'] for row in state.get('planning_events', []))
     keys = {row['request_id'] for row in [*state.get('notes', []), *state.get('planning_events', [])]
             if row['request_id'] is not None}
+    global _LAST_SETTLED
+    if settled is None:
+        settled = _LAST_SETTLED
     previous = settled[0] if settled is not None and settled[1] <= known else ()
     snapshots = []
     def event_check(event, pending_known=known, *, index=None):
@@ -213,6 +222,7 @@ def validate_state(state, known, *, settled=None):
     if state['pending_transfer'] is None:
         validate_associations(state, known, seen)
     result = (snapshots, set(known))
+    _LAST_SETTLED = result
     pending = state['pending_transfer']
     if pending is None:
         return result

@@ -93,14 +93,16 @@ def shared(tracker):
     return dict(gates=tracker.acceptance_gates, typed=bindings(tracker), coverages={})
 
 
-def scope_changes(before, after):
+def scope_changes(before, after, *, fingerprints=True):
+    """Gates whose scope differs, with before/after fingerprints unless only the gates are needed."""
     old_shared, new_shared = shared(before), shared(after)
     result = {}
     for gate in old_shared['gates'] | new_shared['gates']:
         old = scope(before, gate, **old_shared) if gate in old_shared['gates'] else None
         new = scope(after, gate, **new_shared) if gate in new_shared['gates'] else None
         if old != new:
-            result[gate] = dict(before=fingerprint(old) if old else None, after=fingerprint(new) if new else None)
+            result[gate] = (dict(before=fingerprint(old) if old else None, after=fingerprint(new) if new else None)
+                            if fingerprints else {})
     return result
 
 

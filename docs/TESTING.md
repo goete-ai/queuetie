@@ -537,7 +537,8 @@ each (`first_executions_timeout(count)`):
   `test_provider_worker_integration`, `test_provider_worker_limits_integration`,
   the first documented example in `test_docs`, and (44.07) the fresh-wrapper and
   fresh-launcher scenarios in `test_notes_integration`, `test_rejected_integration`
-  and `test_planning_lifecycle_integration`. The scenario runners in
+  `test_planning_lifecycle_integration`
+  and `test_disposition_foundation_integration` (46.03). The scenario runners in
   `notes_scenario.py`, `rejected_authoring_scenario.py` and
   `planning_lifecycle_scenario.py` take a `first_timeout` for the command's
   first run; other runs keep their 90- or 120-second bounds;

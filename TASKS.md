@@ -4654,7 +4654,7 @@ Their batch: /tmp/plymux-research-02-update/new-items.json, with its sequential 
 
 <a id="todo-46-03"></a>
 
-- [ ] **46.03 — Profile and remove redundant work from small mutations at Plymux scale**
+- [x] **46.03 — Profile and remove redundant work from small mutations at Plymux scale**
 
 <!-- task: {"requires": [], "after": ["46.01"], "priority": 95, "unit": null, "labels": ["performance", "plymux-adoption"]} -->
 
@@ -4708,4 +4708,26 @@ The 45.02/45.03 `--dry-run` path also captures one extra generation to report `g
 **Verification:** CLI and API tests for event order and content, unchanged stdout, and behaviour on error and interruption.
 
 **Dependencies and boundaries:** After 46.03, whose profiling defines the phases. Lower priority once mutations are fast.
+
+<a id="todo-46-05"></a>
+
+- [ ] **46.05 — Encode and render task state once per publication**
+
+<!-- task: {"requires": [], "after": ["46.03"], "priority": 110, "unit": null, "labels": ["performance", "plymux-adoption", "state-storage"]} -->
+
+**Outcome:** A small mutation encodes and renders task state once per publication, so its cost approaches a capture's.
+
+**Observed cost:** After 46.03 (docs/PERFORMANCE.md), on a copy of Plymux's tracker, done takes about 7.8 captures and an off-plan add about 8.8. Profiles show the remaining time in work done more than once per publication:
+- The whole compact task state is encoded for the intent receipt, again for the final state, and again when scope history records its event (up to 11 profiled seconds for done).
+- Scope history decodes the proposed state text that its caller has just encoded.
+- The roadmap view is rendered on every publication (about 4 profiled seconds).
+- Off-plan creation validates its pending state as a separate tracker.
+
+**Implementation scope:** Encode the final state once per publication, for example by letting scope history record into the caller's state object before encoding. Avoid decoding text the caller already holds as an object. Measure whether the roadmap view can be rendered once and reused across the intent and final publication. Keep receipt-first ordering, recovery and byte-identical outputs.
+
+**Acceptance criteria:** Measured per-phase reductions on the Plymux copy. Tighter budgets in tests/test_mutation_budgets.py. Every publication, recovery and state-storage test still passes, with identical published bytes.
+
+**Verification:** build/46.03 benchmark and phase scripts before and after; the mutation budget test; the state-storage, completion, creation, bulk and transfer suites.
+
+**Dependencies and boundaries:** Follows 46.03. Storage format and recovery semantics must not change.
 

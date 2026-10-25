@@ -71,12 +71,16 @@ def _effects(before, after):
 
 def validate_completed_scopes(before, after):
     """Ordinary field edits cannot silently revise an already completed scope."""
-    if (after.catalogue_text == before.catalogue_text and after.state == before.state and
-            after.config is before.config and after.include_optional == before.include_optional):
-        return  # the same inputs: every scope and binding is unchanged
+    if (after.catalogue_text == before.catalogue_text and after.config is before.config and
+            after.include_optional == before.include_optional and
+            all(after.state.get(key) == before.state.get(key) for key in ('completions', 'removed'))):
+        # Scopes and bindings read only the catalogue, configuration, optional policy,
+        # completion records (acceptance gates) and archives: a note, selection or
+        # deferral changes none of them (46.03).
+        return
     from .acceptance import scope_changes
     from .disposition_transitions import _closure
-    changed = scope_changes(before, after)
+    changed = scope_changes(before, after, fingerprints=False)  # only which gates changed is needed
     from .references import changes
     changed.update(changes(before, after))
     if not changed:
