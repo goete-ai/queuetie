@@ -12,6 +12,7 @@ from release_support import digest
 
 
 SOURCE = support.SOURCE
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class PythonBulkInstallationTests(support.PythonApiInstallationTests):

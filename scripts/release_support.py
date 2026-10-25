@@ -12,6 +12,7 @@ from pathlib import Path
 import signal
 import stat
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -186,6 +187,93 @@ def first_executions_timeout(count):
 # ensurepip; and `bin/python`, which the bootstrap probes. amfid assesses the
 # second path separately although it names the same interpreter.
 FIRST_LAUNCH_TIMEOUT = first_executions_timeout(3)
+
+# Executables this process has already run (or seen run by a launcher), by path.
+_EXECUTED = set()
+
+
+def _temporary(path):
+    """Whether `path` lies in a temporary directory, where tests create new executables."""
+    real = os.path.realpath(os.path.dirname(path))
+    roots = {os.path.realpath(tempfile.gettempdir())}
+    if os.environ.get('TMPDIR'):
+        roots.add(os.path.realpath(os.environ['TMPDIR']))
+    return any(real == root or real.startswith(root + os.sep) for root in roots)
+
+
+def first_execution_bound(argv, timeout):
+    """`timeout`, raised to the allowance for each first execution `argv` makes (44.09).
+
+    A new executable is one in a temporary directory that this process has not
+    run before. The final path component is not resolved: macOS assesses a venv's
+    `bin/python` link separately from its target. A copied launcher whose venv
+    does not exist yet also makes the venv's two first executions
+    (FIRST_LAUNCH_TIMEOUT), and `-m venv` runs the new interpreter (ensurepip).
+    Repeated runs keep `timeout`; `None` stays unbounded.
+    """
+    argv = [str(a) for a in argv]
+    executable = os.path.abspath(argv[0])
+    count = 0
+    if executable not in _EXECUTED and _temporary(executable):
+        _EXECUTED.add(executable)
+        count += 1
+        launcher = Path(executable)
+        venv = launcher.parent / '.venv' / 'bin'
+        if launcher.name == 'queuetie' and (launcher.parent / 'scripts/bootstrap.py').exists() and not venv.exists():
+            count += 2
+            _EXECUTED.update(str(venv / name) for name in ('python', 'python3', f'python3.{sys.version_info[1]}'))
+    if argv[1:3] == ['-m', 'venv']:
+        count += 1
+        if len(argv) > 3:
+            target = Path(os.path.abspath(argv[-1])) / 'bin'
+            _EXECUTED.add(str(target / f'python3.{sys.version_info[1]}'))
+    if timeout is None or count == 0:
+        return timeout
+    return max(timeout, first_executions_timeout(count))
+
+
+def run(argv, *args, timeout=None, **kwargs):
+    """`subprocess.run` that allows for the first executions `argv` makes (first_execution_bound)."""
+    return subprocess.run(argv, *args, timeout=_bound(argv, timeout), **kwargs)
+
+
+def _bound(argv, timeout):
+    if isinstance(argv, (str, bytes, os.PathLike)):
+        argv = [argv]
+    return first_execution_bound(argv, timeout) if argv else timeout
+
+
+@contextmanager
+def first_execution_allowance():
+    """Within this context, every `subprocess.run` (and so `check_output` and
+    `check_call`) and every `Popen.communicate`/`Popen.wait` timeout applies
+    first_execution_bound, including calls made by scenario runners, so
+    installation tests need no per-call allowances (44.09)."""
+    original_run, original_popen = subprocess.run, subprocess.Popen
+
+    def bounded(args, *rest, timeout=None, **kwargs):
+        return original_run(args, *rest, timeout=_bound(args, timeout), **kwargs)
+
+    class BoundedPopen(original_popen):
+        def __init__(self, args, *rest, **kwargs):
+            # 0 unless this starts a first execution; run() has already counted its own.
+            self._first_execution = _bound(args, 0)
+            super().__init__(args, *rest, **kwargs)
+
+        def _allowing(self, timeout):
+            return timeout if timeout is None else max(timeout, self._first_execution)
+
+        def communicate(self, input=None, timeout=None):
+            return super().communicate(input, self._allowing(timeout))
+
+        def wait(self, timeout=None):
+            return super().wait(self._allowing(timeout))
+
+    subprocess.run, subprocess.Popen = bounded, BoundedPopen
+    try:
+        yield
+    finally:
+        subprocess.run, subprocess.Popen = original_run, original_popen
 
 
 @contextmanager

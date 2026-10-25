@@ -9,6 +9,7 @@ from model_cli_contract_scenario import run_scenario
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 from release_support import clean_environment, copy_sources, manifest
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class ModelCLIContractIntegrationTests(unittest.TestCase):

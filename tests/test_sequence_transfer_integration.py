@@ -12,6 +12,7 @@ from sequence_transfer_scenario import run_scenario
 SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE / 'scripts'))
 from release_support import FIRST_LAUNCH_TIMEOUT, copy_sources, clean_environment, first_executions_timeout
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class SequenceTransferIntegrationTests(unittest.TestCase):

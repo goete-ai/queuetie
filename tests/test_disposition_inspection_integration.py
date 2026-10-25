@@ -8,6 +8,7 @@ import sys
 from disposition_inspection_scenario import run_scenario
 from test_product import ProductCase, ROOT
 from path_fixtures import located, within
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class DispositionInspectionIntegrationTests(ProductCase):

@@ -530,33 +530,37 @@ tests passed later with no code change, inside and outside the agent sandbox.
 `scripts/release_support.FIRST_EXECUTION_TIMEOUT` (300 seconds) is the allowance
 for one first execution of a new executable. Each new executable is assessed
 separately, so a run that makes several first executions gets one allowance for
-each (`first_executions_timeout(count)`):
-- the selected-shell test in `test_release_tools`: two new scripts;
-- a fresh launcher's first run, `FIRST_LAUNCH_TIMEOUT` (three allowances), in
-  `test_provider_results_integration`, `test_provider_sdk_integration`,
-  `test_provider_worker_integration`, `test_provider_worker_limits_integration`,
-  the first documented example in `test_docs`, (44.07) the fresh-wrapper and
-  fresh-launcher scenarios in `test_notes_integration`, `test_rejected_integration`
-  and `test_planning_lifecycle_integration`, `test_disposition_foundation_integration`
-  (46.03), and (44.08) `test_disposition_publication`,
-  `test_model_publication_integration`, `test_model_stale_publication_integration`,
-  `test_sequence_transfer_integration`, `test_sequence_transfer_graph_integration`,
-  `test_sequence_transfer_composition_integration`, `test_sequence_move_integration`
-  and `test_unplanned_capture_integration`, `test_unplanned_commitment_integration`
-  and `test_unplanned_lifecycle_integration`. The scenario runners in
-  `notes_scenario.py`, `rejected_authoring_scenario.py`,
-  `planning_lifecycle_scenario.py`, `model_publication_scenario.py`,
-  `sequence_move_cli_scenario.py` and the three `unplanned_*_scenario.py`
-  runners take a `first_timeout` for the command's first run; other runs keep
-  their 60-, 90- or 120-second bounds;
-- in the offline sdist-built wheel tests of the rejection, planning-lifecycle,
-  sequence-transfer, graph, composition, move and three unplanned modules, one
-  allowance each for creating the venv (its new interpreter runs `ensurepip`),
-  the first `pip install` through its `bin/python`, and the installed
-  `bin/queuetie` entry point's first run.
+each (`first_executions_timeout(count)`).
 
-Other installation modules that copy sources or create a venv still use fixed
-bounds; backlog item 44.09 extends the allowance to them.
+Every test module that copies sources or creates a venv applies it through one
+module fixture (44.09):
+
+```python
+from first_execution import setUpModule
+```
+
+While the module's tests run, every `subprocess.run` (and so `check_output` and
+`check_call`) and every `Popen.communicate` or `Popen.wait` timeout, including
+those inside scenario runners, goes through `release_support.first_execution_bound`:
+- an executable in a temporary directory that the process has not run before
+  gets one allowance;
+- a copied launcher whose `.venv` does not exist yet gets three
+  (`FIRST_LAUNCH_TIMEOUT`): the script, the new venv's `bin/python3.x`, and
+  `bin/python`;
+- `-m venv` adds one for the new interpreter, which runs `ensurepip`.
+
+A larger bound is never lowered, an unbounded run stays unbounded, and later
+runs of the same executable keep their own short bounds. Real stalls still fail
+within the allowance. `release_support.run` applies the same bound to a single
+call.
+
+`test_first_execution_bounds` checks the bound and requires the fixture in every
+module that copies sources or creates a venv. It exempts `test_release_tools`,
+which tests `copy_sources` itself and grants its selected-shell scripts
+`first_executions_timeout(2)` explicitly, and `test_five_provider_qualification`,
+which mocks `copy_sources`. Modules from 44.03–44.08 also keep their explicit
+`FIRST_LAUNCH_TIMEOUT` and `first_timeout` arguments, which the fixture never
+lowers.
 
 In 44.07 (2026-10-23) a copied wrapper's first `--version` took 218 s of wall
 time and 0.19 s of CPU; its second took 0.17 s.

@@ -13,6 +13,7 @@ from test_roadmap_workflow import qualified
 SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE / 'scripts'))
 from release_support import clean_environment, copy_sources, digest, manifest
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class RoadmapWorkflowInstallationTests(unittest.TestCase):

@@ -8,6 +8,7 @@ import unittest
 
 from provider_worker_limits_scenario import run_scenario
 ROOT=Path(__file__).resolve().parents[1]
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class ProviderWorkerLimitsIntegrationTests(unittest.TestCase):

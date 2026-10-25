@@ -30,6 +30,7 @@ from path_fixtures import located, within
 
 
 REPORT_CASES = json.loads((Path(__file__).parent / 'fixtures/planning_dispositions/reports.json').read_text())['cases']
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 def ids(rows):

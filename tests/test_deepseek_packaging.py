@@ -52,6 +52,7 @@ print(json.dumps({
     'result': result.to_dict(),
 }, ensure_ascii=True, allow_nan=False, sort_keys=True))
 '''
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 @unittest.skipUnless(importlib.util.find_spec('setuptools'),

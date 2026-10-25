@@ -37,6 +37,7 @@ from path_fixtures import located, within
 
 KEY = 'planning.24.03:publication-1'
 REASON = 'Reconsider café\r\nKeep every earlier observation.'
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 def digest(text):

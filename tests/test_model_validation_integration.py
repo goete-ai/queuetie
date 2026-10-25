@@ -9,6 +9,7 @@ from model_validation_scenario import run_scenario
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 from release_support import copy_sources,clean_environment,manifest
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 class ModelValidationIntegrationTests(unittest.TestCase):
     def test_source_cli_policy_scenario(self):

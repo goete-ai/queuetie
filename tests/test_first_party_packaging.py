@@ -49,6 +49,7 @@ FILES = tuple(sorted(['__init__.py', *(
 )]))
 MODES = ('source', 'source_zip', 'sdist', 'wheel', 'editable', 'relocated', 'wrapper')
 PROBE = guarded_probe((ROOT / 'tests/first_party_packaging_probe.py').read_text(encoding='utf-8'))
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 def portable_digest(value):

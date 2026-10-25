@@ -1,5 +1,17 @@
 # Changelog
 
+## Task 44.09 — First-run scan time in every installation test
+
+* Every test module that copies sources or creates a venv imports one module
+  fixture, `from first_execution import setUpModule`. While its tests run,
+  each `subprocess.run` and each `Popen` timeout, including those in scenario
+  runners, grants the
+  macOS first-run scan allowance to the first execution of a new executable:
+  three for a fresh launcher, and one for a new venv's interpreter.
+  Later runs keep their short bounds.
+* `test_first_execution_bounds` checks the bound and requires the fixture in
+  every such module. See docs/TESTING.md.
+
 ## Task 44.08 — First-run scan time in more fresh-launcher tests
 
 * Ten more installation test modules allow for macOS's first-run scan of a new

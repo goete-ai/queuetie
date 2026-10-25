@@ -4536,7 +4536,7 @@ The first six still timed out when run alone. Two were rerun on unmodified HEAD 
 
 <a id="todo-44-09"></a>
 
-- [ ] **44.09 — Allow first-run scan time in every installation test**
+- [x] **44.09 — Allow first-run scan time in every installation test**
 
 <!-- task: {"requires": [], "after": ["44.08"], "priority": 160, "unit": null, "labels": ["macos", "testing"]} -->
 

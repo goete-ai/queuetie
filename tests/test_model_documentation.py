@@ -38,6 +38,7 @@ REQUIRED_TASKS = ({f'{group:02d}.{item:02d}' for group in range(13, 17)
                   | {f'{group:02d}.{item:02d}' for group in range(17, 22)
                      for item in range(1, 4)}
                   | {f'22.{item:02d}' for item in range(1, 7)})
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 def blocks(path, language):

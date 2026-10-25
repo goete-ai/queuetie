@@ -7616,3 +7616,81 @@ Checks (each module run alone, sequentially, on macOS, load average about
 Not run: the other installation modules (44.09), the full suite and the
 packaging, release and platform matrices.
 <!-- /task-completion: 44.08 cycle=18c767c3b3cd4595a51a6e5b37b38002 d253e32668c6e6b145242a8d6fad2096800f8e370ce7214f2434625100a029cc -->
+
+<a id="todo-44-09"></a>
+## 44.09 — Allow first-run scan time in every installation test
+
+### Completion recorded 2026-10-25T04:36:16+00:00
+
+Canonical task: [44.09](TASKS.md#todo-44-09). Recorded at HEAD `0290a78cfea7d693a6002ae6d804dde209730af7`.
+
+<!-- task-completion: 44.09 cycle=9f5d3696b941440d8d38e055fac32adb d5392c44e922555cd4cac6c8ea8874182ade1e452244a7bca03b4f56121d0cc7 -->
+44.09: Every installation test allows for macOS's first-run scan through one shared module fixture.
+
+The change:
+- **`scripts/release_support.first_execution_bound(argv, timeout)`:** raises a
+  bound to `FIRST_EXECUTION_TIMEOUT` per first execution.
+  - An executable in a temporary directory that the process has not run before
+    gets one allowance.
+  - A copied launcher without a `.venv` gets three (its venv interpreters are
+    then known).
+  - `-m venv` adds one.
+  - Larger bounds are never lowered, `None` stays unbounded, and repeat runs
+    keep their bounds.
+  - `release_support.run` applies it to one call.
+  - `first_execution_allowance()` applies it within a context to every
+    `subprocess.run` (and so `check_output`/`check_call`) and to every
+    `Popen.communicate`/`Popen.wait` timeout (through a `Popen` subclass),
+    including calls in scenario runners. A review found that
+    `test_first_party_packaging` runs venvs and installs through `Popen`, so
+    the first version, which patched only `subprocess.run`, missed them.
+- **`tests/first_execution.py`:** a `setUpModule` that enters that context.
+  Every test module that copies sources or creates a venv imports it
+  (65 modules, a one-line import each).
+- **`tests/test_first_execution_bounds.py`** (routine; registered in
+  scopes.json), 7 tests:
+  - a new executable's allowance, given once;
+  - existing executables unchanged;
+  - fresh launcher = 3 allowances;
+  - venv creation and its new links;
+  - the context bounds every run, then restores `subprocess.run`;
+  - the context bounds `Popen` timeouts once per new executable, then
+    restores `subprocess.Popen`;
+  - **structural search:** every `tests/test_*.py` module that copies sources
+    or creates a venv imports the fixture. Exemptions: `test_release_tools`,
+    which tests `copy_sources` and grants its scripts explicitly, and
+    `test_five_provider_qualification`, which mocks `copy_sources`.
+- **Docs:** docs/TESTING.md describes the fixture, the rules and the
+  exemptions; CHANGELOG entry.
+
+Checks (after the Popen change; each module run alone, under host load
+average 8–28):
+- test_first_execution_bounds: 7 tests OK. test_release_tools and
+  test_test_scopes: OK.
+- **6 other routine modules,** all OK: disposition foundation and inspection
+  integration; provider configuration, results, SDK and worker integration.
+- **All 19 integration-scope modules with the fixture,** all OK: disposition
+  publication, scheduling and storage integration; hardening; input
+  integrity; labels; model authoring, checks, CLI contract, describe,
+  inspection, override storage, presentation, publication, resolved
+  inspection, stale publication, units and validation integration;
+  provider worker limits.
+- **Release-scope sample,** all OK: test_provider_admin_integration (70 s),
+  test_python_api_installation (15 s),
+  test_milestone_workflow_installation (30 s), and
+  test_first_party_packaging (266 s, 484 commands in 7 distribution modes,
+  through the Popen path).
+- **Environment, not 44.09:** test_first_party_packaging first failed with
+  "wheel source mode differs: queuetie/__init__.py". The agent shell's
+  umask was 077, and files the agent wrote had mode 0600 (69 tracked files).
+  docs/RELEASING.md requires `umask 022` and working-tree modes that match
+  Git. An unmodified HEAD worktree under umask 077 also fails ("the source
+  wrapper must be executable"). After restoring the tracked modes to Git's
+  (0644/0755) and running under umask 022, it passes.
+- test_docs OK. check --generated --strict-evidence: OK.
+
+Not run: the other 36 release-scope modules that import the fixture. Per the
+task's verification, they run at the next release checkpoint, under
+`umask 022`. Also not run: the full suite and the packaging, release and
+platform matrices.
+<!-- /task-completion: 44.09 cycle=9f5d3696b941440d8d38e055fac32adb d5392c44e922555cd4cac6c8ea8874182ade1e452244a7bca03b4f56121d0cc7 -->

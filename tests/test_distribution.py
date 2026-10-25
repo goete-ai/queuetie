@@ -15,6 +15,7 @@ import zipfile
 from path_fixtures import located, within
 
 SOURCE = Path(__file__).resolve().parents[1]
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 @unittest.skipUnless(importlib.util.find_spec('setuptools'), 'distribution verification needs setuptools (requirements-dev.txt)')

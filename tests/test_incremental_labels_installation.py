@@ -9,6 +9,7 @@ from incremental_labels_scenario import run_scenario
 from release_support import clean_environment,copy_sources,digest,manifest
 
 SOURCE=support.SOURCE
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class IncrementalLabelsInstallationTests(support.PythonApiInstallationTests):

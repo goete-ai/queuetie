@@ -19,6 +19,7 @@ import build_bundle
 import release_support
 import verify_bundle
 from release_scenario import run_scenario
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class BundleTests(unittest.TestCase):

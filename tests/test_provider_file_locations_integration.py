@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 from release_support import clean_environment, copy_sources, manifest
 from path_fixtures import located
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class FileProviderIntegrationTests(unittest.TestCase):
