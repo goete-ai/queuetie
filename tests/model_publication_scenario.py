@@ -20,7 +20,9 @@ if os.environ.get('QT_MODEL_CAPTURE_FD'):
 '''
 
 
-def run_scenario(command, root, *, env=None, startup_directory=None):
+def run_scenario(command, root, *, env=None, startup_directory=None, first_timeout=60):
+    """`first_timeout` bounds the command's first run, which may be a fresh
+    launcher's first execution (44.08)."""
     root = Path(root)
     root.mkdir(parents=True, exist_ok=False)
     environment = dict(os.environ if env is None else env)
@@ -48,8 +50,11 @@ def run_scenario(command, root, *, env=None, startup_directory=None):
         assert result['ok'] == (not expected) and result['exit_code'] == expected, row
         return result['error'] if expected else result['data']
 
+    first = [first_timeout]
+
     def run(*args, expected=0):
-        return result_record(args, subprocess.run(argv(args), cwd=root, env=environment, capture_output=True, timeout=60), expected)
+        return result_record(args, subprocess.run(argv(args), cwd=root, env=environment, capture_output=True,
+                                                  timeout=first.pop() if first else 60), expected)
 
     def files():
         return {str(p.relative_to(root)):(p.read_bytes(), p.stat().st_mtime_ns, p.stat().st_mode)

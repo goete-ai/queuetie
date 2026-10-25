@@ -11,7 +11,7 @@ Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed 
 
 **Remaining required tasks:** 1.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 232 planned; 4 unplanned; 3 rejected.
+**Planning dispositions (live):** 233 planned; 4 unplanned; 3 rejected.
 **Planned pending tasks:** 1.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -19,7 +19,7 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [44.08](TASKS.md#todo-44-08) — Allow first-run scan time in the remaining fresh-launcher installation tests (ready now).
+1. [44.09](TASKS.md#todo-44-09) — Allow first-run scan time in every installation test (ready now).
 
 ## Deferrals
 
@@ -249,7 +249,7 @@ The grouped catalogue below is not a promised execution order. Use `queuetie sta
 
 ### Group 44
 
-- [44.08](TASKS.md#todo-44-08) — Allow first-run scan time in the remaining fresh-launcher installation tests
+- [44.09](TASKS.md#todo-44-09) — Allow first-run scan time in every installation test
 
 
 ## Unplanned review

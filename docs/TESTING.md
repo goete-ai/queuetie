@@ -535,17 +535,28 @@ each (`first_executions_timeout(count)`):
 - a fresh launcher's first run, `FIRST_LAUNCH_TIMEOUT` (three allowances), in
   `test_provider_results_integration`, `test_provider_sdk_integration`,
   `test_provider_worker_integration`, `test_provider_worker_limits_integration`,
-  the first documented example in `test_docs`, and (44.07) the fresh-wrapper and
+  the first documented example in `test_docs`, (44.07) the fresh-wrapper and
   fresh-launcher scenarios in `test_notes_integration`, `test_rejected_integration`
-  `test_planning_lifecycle_integration`
-  and `test_disposition_foundation_integration` (46.03). The scenario runners in
-  `notes_scenario.py`, `rejected_authoring_scenario.py` and
-  `planning_lifecycle_scenario.py` take a `first_timeout` for the command's
-  first run; other runs keep their 90- or 120-second bounds;
-- in the offline sdist-built wheel tests of the last two modules, one allowance
-  each for creating the venv (its new interpreter runs `ensurepip`), the first
-  `pip install` through its `bin/python`, and the installed `bin/queuetie`
-  entry point's first run.
+  and `test_planning_lifecycle_integration`, `test_disposition_foundation_integration`
+  (46.03), and (44.08) `test_disposition_publication`,
+  `test_model_publication_integration`, `test_model_stale_publication_integration`,
+  `test_sequence_transfer_integration`, `test_sequence_transfer_graph_integration`,
+  `test_sequence_transfer_composition_integration`, `test_sequence_move_integration`
+  and `test_unplanned_capture_integration`, `test_unplanned_commitment_integration`
+  and `test_unplanned_lifecycle_integration`. The scenario runners in
+  `notes_scenario.py`, `rejected_authoring_scenario.py`,
+  `planning_lifecycle_scenario.py`, `model_publication_scenario.py`,
+  `sequence_move_cli_scenario.py` and the three `unplanned_*_scenario.py`
+  runners take a `first_timeout` for the command's first run; other runs keep
+  their 60-, 90- or 120-second bounds;
+- in the offline sdist-built wheel tests of the rejection, planning-lifecycle,
+  sequence-transfer, graph, composition, move and three unplanned modules, one
+  allowance each for creating the venv (its new interpreter runs `ensurepip`),
+  the first `pip install` through its `bin/python`, and the installed
+  `bin/queuetie` entry point's first run.
+
+Other installation modules that copy sources or create a venv still use fixed
+bounds; backlog item 44.09 extends the allowance to them.
 
 In 44.07 (2026-10-23) a copied wrapper's first `--version` took 218 s of wall
 time and 0.19 s of CPU; its second took 0.17 s.

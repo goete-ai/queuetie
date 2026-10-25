@@ -4509,7 +4509,7 @@ They also fail at d61e1f6 without any 45.03 change, and when run in isolation. A
 
 <a id="todo-44-08"></a>
 
-- [ ] **44.08 — Allow first-run scan time in the remaining fresh-launcher installation tests**
+- [x] **44.08 — Allow first-run scan time in the remaining fresh-launcher installation tests**
 
 <!-- task: {"requires": [], "after": [], "priority": 150, "unit": null, "labels": ["macos", "testing"]} -->
 
@@ -4533,6 +4533,24 @@ The first six still timed out when run alone. Two were rerun on unmodified HEAD 
 **Verification:** Run the listed modules alone and under load.
 
 **Dependencies and boundaries:** Test infrastructure only; product behaviour does not change. Found while verifying 46.05.
+
+<a id="todo-44-09"></a>
+
+- [ ] **44.09 — Allow first-run scan time in every installation test**
+
+<!-- task: {"requires": [], "after": ["44.08"], "priority": 160, "unit": null, "labels": ["macos", "testing"]} -->
+
+**Outcome:** Every remaining installation test that runs a fresh launcher, a new venv or an installed entry point allows for macOS's first-run scan, so none of them times out because of host load.
+
+**Observed problem:** 44.07 and 44.08 added the first-execution allowance (`FIRST_LAUNCH_TIMEOUT`, `first_executions_timeout`) module by module, as each module timed out. About 45 other modules that copy sources or create a venv still bound those first runs with fixed 60–120 s timeouts. Examples: the claims, labels, milestone, roadmap, scope-history, Python API, Python bulk and sequence-size installation modules; the provider admin, conformance, discovery, entry-point, file-location, invocation, registry, resolution and trust integration modules; the model checks, CLI contract, documentation, presentation, resolved-inspection and validation modules; and the disposition inspection, scheduling and storage modules. To list them, search `tests/` for `copy_sources` without `FIRST_LAUNCH_TIMEOUT`. They will time out the same way under load.
+
+**Implementation scope:** Prefer a shared mechanism to more per-module edits. For example, a `release_support` helper that runs a command and grants the allowance on the first execution of each new executable it has not run before. Otherwise apply the 44.08 pattern to each remaining module and its scenario runner. Warm runs keep their short bounds.
+
+**Acceptance criteria:** No installation module bounds a first execution of a new executable by less than its allowance; a search finds no such call. Real stalls still fail within the allowance.
+
+**Verification:** Run the affected integration modules. Release-scope modules can run at the next release checkpoint.
+
+**Dependencies and boundaries:** After 44.08. Test infrastructure only.
 
 ## 45 — Tasks
 

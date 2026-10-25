@@ -544,12 +544,12 @@ class DispositionTransitionIntegrationTests(ProductCase):
         from disposition_transition_scenario import run_scenario
         from test_product import ROOT
         sys.path.insert(0, str(ROOT / 'scripts'))
-        from release_support import clean_environment, copy_sources
+        from release_support import FIRST_LAUNCH_TIMEOUT, clean_environment, copy_sources
         source = self.root / 'source with spaces'
         copy_sources(ROOT, source)
         env = clean_environment(python=sys.executable)
         bootstrap = subprocess.run([str(source / 'queuetie'), '--version'], cwd=self.root,
-                                   env=env, text=True, capture_output=True, timeout=90)
+                                   env=env, text=True, capture_output=True, timeout=FIRST_LAUNCH_TIMEOUT)
         self.assertEqual(bootstrap.returncode, 0, bootstrap.stdout + bootstrap.stderr)
         python = source / '.venv/bin/python'
         # bootstrap.py runs checkout sources via PYTHONPATH; it deliberately

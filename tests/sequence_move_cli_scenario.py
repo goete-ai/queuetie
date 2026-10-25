@@ -21,12 +21,15 @@ def snapshot(root):
             for path in root.rglob('*') if path.is_file()}
 
 
-def run_scenario(command, python, root, *, env, fixtures=None):
+def run_scenario(command, python, root, *, env, fixtures=None, first_timeout=90):
+    """`first_timeout` bounds the command's first run, which may be the first
+    execution of an installed entry point (44.08)."""
     root = Path(root); root.mkdir(parents=True)
     fixtures = Path(fixtures or Path(__file__).parent)
     driver = fixtures/'sequence_move_process_fixture.py'
     records = []; failures = set(); origins = set()
     command = list(map(str, command))
+    first = [first_timeout]
 
     def observed(argv, p, expected, *, verb='move'):
         records.append(dict(argv=list(map(str, argv)), exit=p.returncode, stdout=p.stdout, stderr=p.stderr))
@@ -43,7 +46,7 @@ def run_scenario(command, python, root, *, env, fixtures=None):
     def run(project, *args, expected=0, stdin=None):
         argv = [*command, '--root', str(project), *map(str, args), '--json']
         p = subprocess.run(argv, env=env, cwd=root, input=stdin, text=True, encoding='utf-8',
-                           capture_output=True, timeout=90)
+                           capture_output=True, timeout=first.pop() if first else 90)
         return observed(argv, p, expected, verb=args[0])
 
     def setup(name, mode='ordinary'):

@@ -11,13 +11,14 @@ from queuetie import __version__
 
 SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE / 'scripts'))
-from release_support import copy_sources, clean_environment, manifest, digest
+from release_support import (FIRST_LAUNCH_TIMEOUT, copy_sources, clean_environment, manifest, digest,
+                             first_executions_timeout)
 
 
 class TransferGraphInstallationTests(unittest.TestCase):
-    def command(self, command, cwd, env):
+    def command(self, command, cwd, env, timeout=120):
         result = subprocess.run(list(map(str, command)), cwd=cwd, env=env, text=True,
-                                capture_output=True, timeout=120)
+                                capture_output=True, timeout=timeout)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result
 
@@ -33,7 +34,7 @@ class TransferGraphInstallationTests(unittest.TestCase):
             root = Path(directory); source = root / 'source with spaces'
             copy_sources(SOURCE, source)
             env = clean_environment(python=sys.executable)
-            self.command([source / 'queuetie', '--version'], root, env)
+            self.command([source / 'queuetie', '--version'], root, env, timeout=FIRST_LAUNCH_TIMEOUT)
             marker = source / '.venv/.queuetie-bootstrap.json'
             original = marker.read_bytes(), marker.stat().st_mtime_ns
             for name in ('fresh graph cases', 'reused graph cases'):
@@ -80,14 +81,16 @@ class TransferGraphInstallationTests(unittest.TestCase):
                           'import sys; build_wheel(sys.argv[1])', dist], delivered, env)
             wheel, = dist.glob('*.whl')
             installed = root / 'isolated environment'
-            self.command([sys.executable, '-m', 'venv', installed], root, env)
+            self.command([sys.executable, '-m', 'venv', installed], root, env, timeout=first_executions_timeout(1))
             python = installed / 'bin/python'
             self.command([python, '-m', 'pip', 'install', '--disable-pip-version-check',
-                          '--no-index', '--no-deps', wheel], root, env)
+                          '--no-index', '--no-deps', wheel], root, env, timeout=first_executions_timeout(1))
             report = run_scenario(python, root / 'graph cases', env=env)
             self.assertTrue(report['passed'])
             self.assertTrue(Path(report['graph_origin']).resolve().is_relative_to(Path(installed).resolve()))
             self.assertIn('site-packages', report['graph_origin'])
             for project in ('closed', 'diamond'):
+                # The first check is the installed entry point's first execution (44.08).
                 self.command([installed / 'bin/queuetie', '--root', root / 'graph cases' / project,
-                              'check', '--generated', '--strict-evidence'], root, env)
+                              'check', '--generated', '--strict-evidence'], root, env,
+                             timeout=first_executions_timeout(1) if project == 'closed' else 120)

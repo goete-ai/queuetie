@@ -52,19 +52,23 @@ def snapshot(root):
             for p in root.rglob('*') if p.is_file()}
 
 
-def run_scenario(command, python, root, *, env, fixtures=None):
+def run_scenario(command, python, root, *, env, fixtures=None, first_timeout=120):
+    """`first_timeout` bounds the command's first run, which may be the first
+    execution of an installed entry point (44.08)."""
     root = Path(root)
     root.mkdir(parents=True)
     project = root / 'commitment review café'
     fixtures = Path(fixtures or Path(__file__).parent)
     driver = fixtures / Path(__file__).name
     command = list(map(str, command))
+    first_runs = [first_timeout]
     records, refusals, decisions = [], [], []
 
     def process(argv, stdin=None):
         argv = list(map(str, argv))
-        result = subprocess.run(argv, cwd=root, env=env, input=stdin, text=True,
-                                encoding='utf-8', capture_output=True, timeout=120)
+        launched = argv[:len(command)] == command
+        result = subprocess.run(argv, cwd=root, env=env, input=stdin, text=True, encoding='utf-8',
+                                capture_output=True, timeout=first_runs.pop() if launched and first_runs else 120)
         records.append(dict(argv=argv, exit_code=result.returncode))
         return result
 

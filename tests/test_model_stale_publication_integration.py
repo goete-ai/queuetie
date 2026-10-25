@@ -7,7 +7,7 @@ import unittest
 from model_stale_publication_scenario import run_scenario
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
-from release_support import clean_environment,copy_sources,manifest
+from release_support import FIRST_LAUNCH_TIMEOUT,clean_environment,copy_sources,manifest
 
 class ModelStalePublicationIntegrationTests(unittest.TestCase):
     def mode(self,wrapper):
@@ -15,7 +15,7 @@ class ModelStalePublicationIntegrationTests(unittest.TestCase):
             work=Path(directory);source=work/'source';before=copy_sources(ROOT,source)
             env=clean_environment(python=sys.executable)
             if wrapper:
-                p=subprocess.run([source/'queuetie','--version'],cwd=work,env=env,capture_output=True,timeout=90)
+                p=subprocess.run([source/'queuetie','--version'],cwd=work,env=env,capture_output=True,timeout=FIRST_LAUNCH_TIMEOUT)
                 self.assertEqual(p.returncode,0,p.stderr)
                 marker=source/'.venv/.queuetie-bootstrap.json';stamp=(marker.read_bytes(),marker.stat().st_mtime_ns)
                 command=[source/'queuetie']

@@ -10,13 +10,14 @@ from unplanned_capture_scenario import run_scenario
 
 SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE / 'scripts'))
-from release_support import clean_environment, copy_sources, digest, manifest
+from release_support import (FIRST_LAUNCH_TIMEOUT, clean_environment, copy_sources, digest, manifest,
+                             first_executions_timeout)
 
 
 class UnplannedCaptureInstallationTests(unittest.TestCase):
-    def command(self, argv, *, cwd, env):
+    def command(self, argv, *, cwd, env, timeout=120):
         result = subprocess.run(list(map(str, argv)), cwd=cwd, env=env, text=True,
-                                capture_output=True, timeout=120)
+                                capture_output=True, timeout=timeout)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result
 
@@ -49,7 +50,7 @@ class UnplannedCaptureInstallationTests(unittest.TestCase):
             source = root / 'fresh source with spaces'
             copy_sources(SOURCE, source)
             env = clean_environment(python=sys.executable)
-            self.command([source / 'queuetie', '--version'], cwd=root, env=env)
+            self.command([source / 'queuetie', '--version'], cwd=root, env=env, timeout=FIRST_LAUNCH_TIMEOUT)
             marker = source / '.venv/.queuetie-bootstrap.json'
             original = marker.read_bytes(), marker.stat().st_mtime_ns
             for name in ('fresh capture', 'reused capture'):
@@ -97,13 +98,16 @@ class UnplannedCaptureInstallationTests(unittest.TestCase):
                           'import sys; build_wheel(sys.argv[1])', dist], cwd=delivered, env=env)
             wheel, = dist.glob('*.whl')
             installed = root / 'isolated environment'
-            self.command([sys.executable, '-m', 'venv', installed], cwd=root, env=env)
+            self.command([sys.executable, '-m', 'venv', installed], cwd=root, env=env,
+                         timeout=first_executions_timeout(1))
             python = installed / 'bin/python'
             self.command([python, '-m', 'pip', 'install', '--disable-pip-version-check',
-                          '--no-index', '--no-deps', wheel], cwd=root, env=env)
+                          '--no-index', '--no-deps', wheel], cwd=root, env=env,
+                         timeout=first_executions_timeout(1))
             self.assertNotIn('PYTHONPATH', env)
             report = run_scenario([installed / 'bin/queuetie'], python, root / 'qualification',
-                                  env=env, fixtures=delivered / 'tests')
+                                  env=env, fixtures=delivered / 'tests',
+                                  first_timeout=first_executions_timeout(1))
             self.qualified(report)
             self.assertTrue(Path(report['operation_origin']).resolve().is_relative_to(Path(installed).resolve()))
             self.assertIn('site-packages', Path(report['operation_origin']).parts)

@@ -1,5 +1,15 @@
 # Changelog
 
+## Task 44.08 — First-run scan time in more fresh-launcher tests
+
+* Ten more installation test modules allow for macOS's first-run scan of a new
+  executable. They cover disposition and model publication, stale model
+  publication, sequence transfers, graphs, composition and moves, and
+  unplanned capture, commitment and lifecycle. A fresh launcher's first run, a
+  new venv, its first `pip install` and an installed entry point's first run
+  each get the per-executable allowance; later runs keep their short bounds.
+  Backlog item 44.09 covers the remaining modules.
+
 ## Task 46.04 — Progress phases on request
 
 * `--progress` writes one JSON event per line on stderr when each phase starts

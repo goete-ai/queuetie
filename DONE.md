@@ -7561,3 +7561,58 @@ Checks:
 Not run: other integration and installation modules, the full suite and the
 packaging, release and platform matrices.
 <!-- /task-completion: 46.04 cycle=2242fa601ea74452ada4a1cf44c6a194 445935610bf623d975dbb096d24ae0aee03200619a8322bdf19d72cc68d41aec -->
+
+<a id="todo-44-08"></a>
+## 44.08 — Allow first-run scan time in the remaining fresh-launcher installation tests
+
+### Completion recorded 2026-10-25T03:41:20+00:00
+
+Canonical task: [44.08](TASKS.md#todo-44-08). Recorded at HEAD `95fba2b31733893089853c4cafc63697596b5dd5`.
+
+<!-- task-completion: 44.08 cycle=18c767c3b3cd4595a51a6e5b37b38002 d253e32668c6e6b145242a8d6fad2096800f8e370ce7214f2434625100a029cc -->
+44.08: First-run scan time in ten more fresh-launcher installation modules.
+
+The change applies the 44.07 pattern. Later runs keep their 60–120 s bounds,
+and assertions are unchanged.
+- **Fresh launchers:** a fresh launcher's first `--version` (or first command)
+  gets `FIRST_LAUNCH_TIMEOUT` in `test_disposition_publication`,
+  `test_model_publication_integration` (through
+  `model_publication_scenario.run_scenario(first_timeout=)`),
+  `test_model_stale_publication_integration`,
+  `test_sequence_transfer_integration`,
+  `test_sequence_transfer_graph_integration`,
+  `test_sequence_transfer_composition_integration`,
+  `test_sequence_move_integration` and the three
+  `test_unplanned_{capture,commitment,lifecycle}_integration` modules.
+- **Offline wheel tests** of the transfer, graph, composition, move and three
+  unplanned modules: `first_executions_timeout(1)` each for venv creation,
+  the first `pip install` and the installed entry point's first run, through
+  a `first_timeout` in `sequence_move_cli_scenario.py` and the three
+  `unplanned_*_scenario.py` runners, or the first `check` call.
+- **Docs:** docs/TESTING.md lists the modules and runners; CHANGELOG entry.
+- **Follow-up:** about 45 other modules that copy sources or create venvs
+  still use fixed bounds. Backlog item 44.09 (priority 160, after 44.08)
+  covers them, preferably with a shared helper.
+
+Checks (each module run alone, sequentially, on macOS, load average about
+3.5–8):
+- test_model_publication_integration OK (192 s);
+- test_model_stale_publication_integration OK (175 s);
+- test_sequence_transfer_composition_integration OK (191 s);
+- test_sequence_transfer_graph_integration OK (503 s);
+- test_sequence_move_integration OK (515 s);
+- test_unplanned_lifecycle_integration OK (222 s);
+- test_unplanned_commitment_integration OK (377 s);
+- test_sequence_transfer_integration OK (350 s);
+- test_disposition_publication OK (255 s);
+- test_unplanned_capture_integration: the first run had 4 errors
+  (`TypeError: pop expected at least 1 argument`). The new `first` list
+  collided with the scenario's existing `first` variable. I renamed it
+  `first_runs` in all three unplanned runners; rerun alone: OK (311 s).
+- The six tests that timed out in 46.05 (on HEAD too) now pass in isolation.
+  A real stall is still bounded, by 300 s for each first execution.
+- test_docs and test_test_scopes: OK. check --generated --strict-evidence: OK.
+
+Not run: the other installation modules (44.09), the full suite and the
+packaging, release and platform matrices.
+<!-- /task-completion: 44.08 cycle=18c767c3b3cd4595a51a6e5b37b38002 d253e32668c6e6b145242a8d6fad2096800f8e370ce7214f2434625100a029cc -->

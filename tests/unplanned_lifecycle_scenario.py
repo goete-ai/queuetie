@@ -66,7 +66,9 @@ def inspect(root, *, interrupt=False):
                     journal=tracker.file_bytes('done').hex())
 
 
-def run_scenario(command, python, root, *, env, fixtures=None):
+def run_scenario(command, python, root, *, env, fixtures=None, first_timeout=120):
+    """`first_timeout` bounds the command's first run, which may be the first
+    execution of an installed entry point (44.08)."""
     root = Path(root)
     root.mkdir(parents=True)
     project = root / 'lifecycle project café'
@@ -75,13 +77,14 @@ def run_scenario(command, python, root, *, env, fixtures=None):
     driver = fixtures / Path(__file__).name
     command = list(map(str, command))
     records = []
+    first_runs = [first_timeout]
 
     def cli(*words, expected=0, pure=False, target=None):
         target = target or project
         before = snapshot(target) if pure else None
         result = subprocess.run([*command, '--root', str(target), *map(str, words), '--json'],
                                 cwd=root, env=env, text=True, encoding='utf-8',
-                                capture_output=True, timeout=120)
+                                capture_output=True, timeout=first_runs.pop() if first_runs else 120)
         records.append(dict(args=list(map(str, words)), exit_code=result.returncode,
                             expected=expected, readonly=pure))
         assert result.returncode == expected, (records[-1], result.stdout, result.stderr)
