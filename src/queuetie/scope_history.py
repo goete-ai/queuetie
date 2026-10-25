@@ -160,35 +160,42 @@ def record_publication(tracker, files, outputs, operation=None, *, decoded=None)
     is updated in place on the tracker, which already describes the generation.
     `decoded`, when given, receives {final state text: its state} for later
     read-only use in the same publication, so that text is not decoded again.
+    A final state given as a `ProposedState` is used without decoding, and a
+    recorded state is returned as one, for the publication to encode once.
     """
     decoded = {} if decoded is None else decoded
     config = tracker.config
     if files.get(config.state) is None or files.get(config.tasks) is None:
         return outputs  # initialization; no generation to observe yet
-    from .state_storage import decode_state, dumps_state
+    from .state_storage import decode_state, ProposedState
     indexes = [i for i, (path, _) in enumerate(outputs) if path == config.state]
-    state = (decode_state(outputs[indexes[-1]][1].encode('utf-8'), 'proposed state') if indexes
-             else deepcopy(tracker.state))
-    if indexes:
-        decoded[outputs[indexes[-1]][1]] = state  # advance() copies before changing it
+    final = outputs[indexes[-1]][1] if indexes else None
+    if isinstance(final, ProposedState):
+        state = final.state  # the caller's object, not encoded yet (46.05)
+    elif indexes:
+        state = decode_state(final.encode('utf-8'), 'proposed state')
+        decoded[final] = state
+    else:
+        state = tracker.state
     if _pending(state):
         return outputs
     old_text = files[config.tasks].decode('utf-8')
     new_text = next((text for path, text in reversed(outputs) if path == config.tasks), old_text)
     if state.get('scope_history') is None and new_text == old_text:
         return outputs
+    if state.get('scope_history') is None:
+        state = deepcopy(state)  # starting history may upgrade it in place; advance() copies otherwise
     state, changed = advance(tracker, files, state, operation=operation, outputs=outputs)
     if not changed:
         return outputs
     tracker.state = state
-    text = dumps_state(state)
     decoded.clear()
-    decoded[text] = state
     outputs = list(outputs)
+    # The publication encodes the recorded state once, as the canonical encoding.
     if indexes:
-        outputs[indexes[-1]] = (config.state, text)
+        outputs[indexes[-1]] = (config.state, ProposedState(state))
     else:
-        outputs.append((config.state, text))
+        outputs.append((config.state, ProposedState(state)))
     # Publish the catalogue before the state that records it, so an interruption
     # leaves the change to be recorded (as unattributed) rather than recorded early.
     catalogue = max((i for i, (path, _) in enumerate(outputs) if path == config.tasks), default=-1)
@@ -227,7 +234,7 @@ def advance(tracker, files, state, *, operation=None, outputs=(), start=False):
     def journal():
         from .validation import validate_journal
         combined = dict(files)
-        combined.update({path: text.encode('utf-8') for path, text in outputs})
+        combined.update({path: text.encode('utf-8') for path, text in outputs if path != config.state})
         return validate_journal(tracker, combined[config.done])
 
     when = dict(recorded_at=_stamp(tracker.now), head=tracker.head)

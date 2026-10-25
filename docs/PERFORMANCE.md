@@ -1,9 +1,9 @@
-# Mutation cost at scale (46.03)
+# Mutation cost at scale (46.03, 46.05)
 
 This records what small native mutations cost on a large tracker, what 46.03
-removed, and the budget a test now enforces.
+and 46.05 removed, and the budget a test now enforces.
 
-## Measurements
+## Measurements (46.03)
 
 The benchmark is a copy of Plymux's tracker at 69f586c: 1,435 tasks, 105
 milestones, 13 releases, 2 MB of task state and 1.8 MB of journal, with a
@@ -43,7 +43,7 @@ A dash is under 0.05 s: an edit changes no task state, and file writes are
 always small. The bulk column includes its preview. The scripts are in
 `build/46.03/`: `bench.py`, `phases.py` and `calibrate.py`.
 
-## What was removed
+## What 46.03 removed
 
 Each item is work that ran again on unchanged inputs. Revision checks,
 validation and recovery are unchanged.
@@ -76,34 +76,107 @@ validation and recovery are unchanged.
 46.01 had already made previews compact, stopped apply rebuilding its
 explanation, and cached release coverage and scope fingerprints.
 
+## One encoding per publication (46.05)
+
+A publication now encodes its final task state once. Callers hand `_publish`
+the state as an object (`state_storage.ProposedState`) instead of text. Scope
+history records its events into that object, and the publication then encodes
+it, keeping the caller's encoding rules: unchanged bytes are kept, and sync
+writes the compact layout. Before, scope history decoded the caller's
+freshly encoded text and, when it recorded an event, encoded the whole state
+again. Intent receipts are passed the same way, so scope history no longer
+decodes a receipt to learn that it is pending.
+
+Immediate recovery reuses what the command already holds:
+
+- **Done:** recovery uses the receipt state just published instead of
+  decoding identical bytes. The check for a pending receipt at the start
+  hands its decoded state to the command's load.
+- **Bulk and native transfers:** recovery likewise uses the receipt state just
+  published.
+- **Off-plan creation:** recovery reuses the receipt generation validated
+  before publishing it, while the bytes, catalogue and optional policy are
+  unchanged. When the prepared generation matches the receipt, it no longer
+  builds and validates the input generation it would rebuild from.
+- **Bulk reports:** the bulk result reuses the views its publication has just
+  rendered from the same tracker and generation, instead of rendering them
+  again to report stale views. A retry or recovery from another process still
+  renders.
+
+Published bytes are unchanged. `build/46.05/identical.py` runs each
+publication through the code before 46.05 on the same inputs and compares
+its outputs. It covers note, edit, add, select, defer, undefer, claim,
+release, done, reopen, off-plan and rejected add, sync, disposition, removal
+and bulk edit. All 24 publications were identical, on the budget fixture and
+on the Plymux copy with its roadmap view.
+
+Whole-state work per mutation on the Plymux copy, before and after 46.05:
+
+| Mutation | Encodings | Decodings | View renderings |
+| --- | --- | --- | --- |
+| note | 1 → 1 | 2 → 1 | 1 → 1 |
+| edit | 0 → 0 | 2 → 2 | 1 → 1 |
+| planned add | 1 → 1 | 1 → 1 | 1 → 1 |
+| done | 3 → 2 | 5 → 1 | 1 → 1 |
+| off-plan add | 3 → 2 | 4 → 1 | 1 → 1 |
+| bulk edit (preview and apply) | 3 → 2 | 7 → 4 | 3 → 2 |
+
+The remaining encodings are the intent receipt and the final state, which
+evidence-first publication writes as two generations. Planned add encoded
+once before as well; its scope history no longer decodes the proposed state.
+
+Profiled seconds by phase, before and after 46.05, in one session
+(`build/46.05/phases.py`; profiling roughly doubles times, and host load
+varies):
+
+| Phase | note | edit | add | done | off-plan add | bulk |
+| --- | --- | --- | --- | --- | --- | --- |
+| total | 18.2 → 18.3 | 25.7 → 27.4 | 29.8 → 27.6 | 66.4 → 52.1 | 79.6 → 57.9 | 107.1 → 88.0 |
+| state encoding | 3.7 → 4.2 | – | 5.4 → 4.9 | 18.3 → 11.4 | 17.7 → 11.6 | 14.4 → 7.8 |
+| state decoding | 1.6 → 1.0 | 2.3 → 2.6 | 1.1 → 1.1 | 6.5 → 1.0 | 5.6 → 1.2 | 7.6 → 4.8 |
+| scope history | 2.1 → 1.4 | 4.0 → 2.7 | 9.4 → 2.4 | 12.6 → 3.2 | 11.7 → 2.7 | 9.0 → 2.0 |
+| state validation | 1.9 → 2.4 | 2.9 → 3.1 | 2.6 → 2.9 | 6.8 → 6.1 | 18.9 → 12.5 | 14.3 → 12.9 |
+| view rendering | 5.1 → 4.2 | 6.2 → 7.9 | 6.0 → 5.3 | 8.0 → 8.4 | 6.9 → 6.5 | 13.2 → 11.5 |
+
+In CPU seconds without profiling (`build/46.03/bench.py`, both runs under a
+host load of about 15, capture 2.75 s): done 21.7 → 19.2, off-plan add
+24.2 → 19.2, bulk edit 44.1 → 37.7, note 8.2 → 7.7, edit 11.1 → 10.7 and
+planned add 11.6 → 11.4.
+
 ## Budget
 
 `tests/test_mutation_budgets.py` (integration scope) builds a Plymux-shaped
 fixture through native operations (`tests/mutation_scale_fixture.py`: about
 530 tasks, 40 milestones with gates, 8 releases, typed references, completions
 and notes). It requires each mutation's median CPU time to stay within a
-multiple of a capture of the same generation.
+multiple of a capture of the same generation. Medians in captures, with the
+46.03 and 46.05 columns remeasured in one session:
 
-| Mutation | Budget | Before 46.03 | After |
-| --- | --- | --- | --- |
-| note | 4 | 5.4 | 2.7 |
-| edit | 5.5 | 5.7 | 4.7 |
-| planned add | 7.5 | 9.6 | 5.0 |
-| done | 10 | 11.7 | 8.1 |
-| off-plan add | 10.5 | 12.8 | 8.7 |
+| Mutation | Budget | Before 46.03 | After 46.03 | After 46.05 |
+| --- | --- | --- | --- | --- |
+| note | 3.5 | 5.4 | 2.5 | 2.5 |
+| edit | 5.5 | 5.7 | 3.2 | 3.2 |
+| planned add | 6 | 9.6 | 3.6 | 3.5 |
+| done | 9 | 11.7 | 6.0 | 5.6 |
+| off-plan add | 7.5 | 12.8 | 8.6 | 6.0 |
 
-The ratio holds on faster and slower machines and under load. Every budget
-fails with the code before 46.03 and passes after it.
+The ratio holds on faster and slower machines, but a median still varies by
+up to about 1.5 captures under heavy host load (edit measured 3.0 to 5.0).
+46.05 tightened the note, planned add, done and off-plan add budgets.
+Every budget fails with the code before 46.03. The off-plan add budget also
+fails with the code before 46.05: 9.1 and 9.4 captures under load, against 3
+passing runs after it. The fixture has no generated views, and its state is
+smaller than Plymux's. As a result, the 46.05 savings for done and planned add
+there are within run-to-run variation, and their budgets keep headroom for
+that variation.
 
 ## What remains
 
-Most of what remains is necessary work done more than once per publication:
-
-- **State encoding:** each publication encodes the whole compact task state,
-  once for the intent receipt, once for the final state, and again when scope
-  history records an event. That is up to 11 profiled seconds for done.
-- **View rendering:** the roadmap view is rendered on every publication.
-- **Scope history:** it decodes and re-encodes the proposed state.
-
-Making these incremental needs storage changes rather than redundancy removal,
-and is tracked as backlog item 46.05.
+- **Evidence-first publication** encodes the whole state twice: once for the
+  intent receipt and once for the final state. Making either incremental
+  needs a storage format that can append to the state rather than rewrite it.
+- **View rendering** runs once per publication, plus once in a bulk preview.
+  It is a full render of the roadmap.
+- **Edit** decodes the published state once more to check that the view
+  snapshot matches it, because an edit writes no state of its own.
+- **Bulk reports** (graph analysis and report building) dominate bulk apply.

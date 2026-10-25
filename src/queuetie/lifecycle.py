@@ -18,7 +18,7 @@ from .impact import decisions, effective_dependencies, require_decisions
 from .lifecycle_state import counts, intent_digest, state_digest, upgrade
 from .operations import _load, _policy, _publish, _updated, _resolve_requested
 from .removal import _restoration_edits
-from .state_storage import decode_state, dumps_state
+from .state_storage import decode_state, dumps_state, ProposedState
 from .storage import snapshot, state_lock
 from .tracker import Tracker
 from .validation import validate_journal
@@ -123,7 +123,7 @@ def recover_lifecycle(root, *, requested=None, count=None, include_optional=Fals
     require(digest(catalogue.encode('utf-8')) == receipt['after_tasks'], 'cannot reproduce lifecycle output generation')
     updated = _finish(tracker, plain, event, catalogue)
     validate_journal(updated, files[config.done])
-    _publish(updated, files, [(config.tasks, catalogue), (config.state, dumps_state(updated.state)),
+    _publish(updated, files, [(config.tasks, catalogue), (config.state, ProposedState(updated.state)),
                              (config.todo, updated.markdown(count))])
     from .sequence_size import annotate
     return updated, annotate(updated, _report(event, recovered=True))
@@ -225,7 +225,7 @@ def _correct(root, operation, ident, *, reason, also=(), dry_run=False, include_
                        after_tasks=digest(catalogue.encode('utf-8')), state_sha256=state_digest(state), files=dict(config.names))
         receipt['intent_sha256'] = intent_digest(receipt)
         state['pending_lifecycle'] = receipt
-        _publish(updated, files, [(config.state, dumps_state(state))])
+        _publish(updated, files, [(config.state, ProposedState(state))])
         finished, report = recover_lifecycle(root, requested=(operation, ident, also, reason), include_optional=include_optional)
         report['recovered'] = False
         return finished, report

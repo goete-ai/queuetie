@@ -7372,3 +7372,120 @@ decode and re-encode) is recorded as backlog item 46.05 (priority 110, after
 Not run: installation modules, the full suite and the packaging, release and
 platform matrices.
 <!-- /task-completion: 46.03 cycle=021d30aeae2e4756bede4d0fac1c7ce7 ed3268b86cc479768e57ec4c0d442e8cc6e8e291cbefb3629e1b846c14af0c34 -->
+
+<a id="todo-46-05"></a>
+## 46.05 — Encode and render task state once per publication
+
+### Completion recorded 2026-10-25T02:25:19+00:00
+
+Canonical task: [46.05](TASKS.md#todo-46-05). Recorded at HEAD `c4fe679498d3a67a2bcd38f33200712f0e634880`.
+
+<!-- task-completion: 46.05 cycle=8c0f82ddcb314278bed3ed15c7470525 63171a809e692c8208478ce1d00e7f4165beffe8a91613a258c4b18ebb4a970c -->
+46.05: A publication encodes its final task state once.
+
+The change:
+- **`state_storage.ProposedState`:** a publication output may carry the
+  final state as an object.
+  - `scope_history.record_publication` records into it without decoding,
+    and returns a recorded state as one.
+  - `operations._publish` then encodes it once, with the caller's rules:
+    `_proposed_state` keeps `_state_text`'s byte preservation and sync
+    compaction, and the default is `dumps_state`.
+  - Final and intent publications pass objects: note, select, defer, undefer,
+    sync, add, done (final, receipt, already-complete), off-plan creation,
+    claims, disposition, lifecycle, removal, native transfers and bulk.
+    Dry runs still describe text.
+- **Immediate recovery:**
+  - done (`recover_completion`) and bulk and native transfers
+    (`recover_transfer`) use the receipt state just published (`_decoded`)
+    when the bytes on disk are those bytes;
+  - done's pending-receipt check hands its decoded state to the command's
+    `_load`;
+  - off-plan creation (`recover_creation`, `_published`) reuses the receipt
+    generation validated before publishing. With a matching `_prepared`, it
+    no longer builds the input generation.
+- **Views:** a bulk result reuses the views its publication just rendered from
+  the same tracker and files (`_published_views`). A retry or another
+  process still renders.
+
+Measurements on the Plymux copy (build/46.01/plymux-current, 1,435 tasks,
+roadmap view), before and after:
+- **Whole-state encodings, decodings and view renders per mutation**
+  (build/46.05/phases.py):
+  - done: 3/5/1 → 2/1/1;
+  - off-plan add: 3/4/1 → 2/1/1;
+  - bulk edit: 3/7/3 → 2/4/2;
+  - note: decodings 2 → 1;
+  - edit and planned add: unchanged.
+- **Profiled seconds:**
+  - done: total 66.4 → 52.1; encoding 18.3 → 11.4; scope history 12.6 → 3.2;
+  - off-plan add: total 79.6 → 57.9; validation 18.9 → 12.5;
+  - planned add: scope history 9.4 → 2.4;
+  - bulk: total 107.1 → 88.0.
+- **CPU seconds** (build/46.03/bench.py, host load about 15): done 21.7 → 19.2,
+  off-plan add 24.2 → 19.2, bulk 44.1 → 37.7, note 8.2 → 7.7, edit 11.1 →
+  10.7, planned add 11.6 → 11.4.
+
+Identical bytes: build/46.05/identical.py runs each publication's inputs
+through the code before 46.05 (scope history from build/46.05/src-before) and
+compares the outputs. It covers note, edit, add, select, defer, undefer,
+claim, release, done, reopen, off-plan and rejected add, sync, disposition,
+removal and bulk. All 24 publications were identical, both on the budget
+fixture and on the Plymux copy with its roadmap view.
+
+Budgets (tests/test_mutation_budgets.py), changed from
+note 4, edit 5.5, add 7.5, done 10, off-plan 10.5 to note 3.5, edit 5.5,
+add 6, done 9, off-plan 7.5:
+- after the change: 3 of 3 runs passed;
+- with the code before 46.05: 2 of 2 runs failed on off-plan add (9.1 and 9.4
+  captures);
+- a first, tighter attempt (edit 4.5, done 7.5) failed after the change under
+  load (edit 5.0 captures), so those budgets keep headroom for that variation.
+
+Checks:
+- **40 focused modules:** state storage (and its integration and scale
+  tests), state-load scale, scope history (and its contract, JSON and
+  workflow tests), completion cycles and recovery, unplanned capture
+  (with CLI and integration) and creation recovery, bulk off-plan, preview
+  and publication, Python bulk workflow, compact previews, sequence-transfer
+  publication and integration, composition publication, milestone
+  reorganization publication, notes, claims, lifecycle, rejected, disposition
+  and commitment recovery, removal, previews, state previews and roadmap.
+  - 471 tests: 1 failure and 4 errors.
+  - The failure was test_state_load_scale, which asserted 2 decodes for sync;
+    sync now decodes once. The test now expects sync to decode only on load
+    and edit to decode once more in the view check: 5 OK.
+  - The 4 errors were fresh-launcher and wheel timeouts under load (macOS
+    first-execution scan). Rerun alone: 4 OK.
+- test_docs and test_test_scopes: OK. check --generated --strict-evidence: OK.
+
+Remaining (docs/PERFORMANCE.md, "What remains"):
+- evidence-first publications still encode twice (receipt and final), which
+  needs an appendable storage format;
+- one roadmap render per publication;
+- edit's view check decodes the unchanged state once.
+
+- **39 further modules for the acceptance scope:** disposition storage and
+  its integration, model-override storage, model publication and stale
+  publication (the `_model_receipt` path, with their integration modules),
+  Python API, contract and workflow, baselines, entity prerequisites, every
+  sequence-transfer module (barriers, composition and its barriers,
+  compatibility and integration, contract, engine, graph and its freshness
+  and integration, inputs), sequence-move completion, integration and
+  qualification recovery, product, deferrals, reopen, restore, journal,
+  reviewed revisions in the CLI, scope reports, disposition, rejected and
+  unplanned lifecycle (with integration), planning-lifecycle qualification
+  and unplanned-commitment integration.
+  - 768 tests: 0 failures and 7 errors, all `TimeoutExpired` on a fresh
+    wrapper's first command.
+  - Unrelated baseline failure: rerun alone, 6 still time out
+    (model publication and stale publication integration, the composition,
+    graph and move launcher scenarios, and unplanned lifecycle integration);
+    unplanned commitment integration passed. Two of them were run on an
+    unmodified HEAD c4fe679 worktree and time out the same way there. This is
+    the macOS first-execution scan (44.07). It is recorded as backlog item
+    44.08 (priority 150) and is outside 46.05's change.
+
+Not run: other installation and release modules, the full suite and the
+packaging, release and platform matrices.
+<!-- /task-completion: 46.05 cycle=8c0f82ddcb314278bed3ed15c7470525 63171a809e692c8208478ce1d00e7f4165beffe8a91613a258c4b18ebb4a970c -->

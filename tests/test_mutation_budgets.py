@@ -1,11 +1,14 @@
-"""Small native mutations stay within a budget relative to a capture (46.03).
+"""Small native mutations stay within a budget relative to a capture (46.03, 46.05).
 
 Budgets are ratios of CPU time, mutation / capture of the same generation in
 the same process, so they hold on faster and slower machines and under load.
-Medians on this fixture (docs/PERFORMANCE.md), before and after 46.03: note
-5.4 and 2.7 captures, edit 5.7 and 4.7, planned add 9.6 and 5.0, completion
-11.7 and 8.1, off-plan add 12.8 and 8.7. Each budget leaves headroom above the
-current cost and below the earlier one, so returning redundant work fails.
+Medians on this fixture (docs/PERFORMANCE.md), before 46.03, after 46.03 and
+after 46.05: note 5.4, 2.5 and 2.5 captures, edit 5.7, 3.2 and 3.2, planned add
+9.6, 3.6 and 3.5, completion 11.7, 6.0 and 5.6, off-plan add 12.8, 8.6 and 6.0.
+Each budget leaves headroom above the current cost, which varies by up to
+about 1.5 captures under host load, and below the cost before 46.03, so
+returning redundant work fails. Off-plan add's budget also fails the code
+before 46.05, which decoded, encoded and validated its receipt state twice.
 """
 import shutil
 import tempfile
@@ -17,7 +20,7 @@ from queuetie.api import Project
 from mutation_scale_fixture import build
 
 # Maximum CPU time of each mutation, in captures of the same generation.
-BUDGETS = {'note': 4, 'edit': 5.5, 'add': 7.5, 'done': 10, 'offplan': 10.5}
+BUDGETS = {'note': 3.5, 'edit': 5.5, 'add': 6, 'done': 9, 'offplan': 7.5}
 FIXTURE = dict(groups=40, tasks=12, releases=8)  # about 530 tasks, 40 milestones, 8 releases
 MEDIAN_OF = 3
 

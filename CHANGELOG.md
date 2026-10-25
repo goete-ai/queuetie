@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 46.05 — One state encoding per publication
+
+* A publication now encodes its final task state once. Scope history records
+  into the state object before encoding, instead of decoding the caller's text
+  and encoding it again. Immediate recovery uses the receipt it has just
+  published instead of decoding it, and off-plan creation no longer validates
+  its receipt and input generations twice. A bulk result reuses the views its
+  publication rendered.
+* On a copy of Plymux's tracker, done drops from 3 encodings and 5 decodings
+  of the whole state to 2 and 1, and off-plan add from 3 and 4 to 2 and 1. In
+  CPU seconds, done fell from 21.7 to 19.2, off-plan add from 24.2 to 19.2 and
+  bulk edit from 44.1 to 37.7. Published bytes are unchanged.
+* `tests/test_mutation_budgets.py` has tighter budgets. See
+  docs/PERFORMANCE.md.
+
 ## Task 46.03 — Faster small mutations at Plymux scale
 
 * On a copy of Plymux's tracker, in CPU seconds: a note fell from 12.8 to 6.1,

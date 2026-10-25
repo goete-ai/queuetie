@@ -72,8 +72,10 @@ class StateLoadScaleTests(ProductCase):
             seconds, decodes, validations = self.measured(action)
             rows[name] = (seconds, len(decodes), len(validations))
             with self.subTest(command=name):
-                self.assertEqual(len(decodes), 2, decodes)
-                self.assertEqual(decodes.count('proposed state'), 1, decodes)
+                # Sync publishes its state as an object, encoded once and never decoded
+                # (46.05); an edit writes no state, so the view check reads it once.
+                self.assertEqual(decodes.count('proposed state'), 1 if name == 'edit' else 0, decodes)
+                self.assertEqual(len(decodes), 1 + decodes.count('proposed state'), decodes)
                 # Each settled event is validated by the one tracker load; derived trackers reuse it.
                 self.assertEqual(sorted(validations), sorted(events))
                 self.assertLess(seconds, BOUND)

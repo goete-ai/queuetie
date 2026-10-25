@@ -13,7 +13,7 @@ from .completion_state import digest
 from .config import Config
 from .errors import TaskError, require
 from .operations import _load, _policy, _publish
-from .state_storage import decode_state, dumps_state
+from .state_storage import decode_state, ProposedState
 from .storage import snapshot, state_lock
 from .tracker import Tracker
 from .validation import validate_journal
@@ -156,7 +156,7 @@ def recover_claim(root, *, requested=None, count=None, include_optional=False):
                      identity={k:event[k] for k in ('operation_id','recorded_at','head')})
     require(rebuilt == event, 'claim receipt differs from native command semantics')
     updated = _apply(tracker, files, event)
-    _publish(updated, files, operation='claim', outputs=[(config.state, dumps_state(updated.state)), (config.todo, updated.markdown(count))])
+    _publish(updated, files, operation='claim', outputs=[(config.state, ProposedState(updated.state)), (config.todo, updated.markdown(count))])
     return updated, _report(updated, event, recovered=True)
 
 
@@ -217,7 +217,7 @@ def claim_task(root, ident, *, claimant, lease=None, force=False, reason=None, r
             state_sha256=hash_data(state))
         receipt['intent_sha256'] = hash_data(receipt)
         state['pending_claim'] = receipt
-        _publish(updated, files, [(tracker.config.state, dumps_state(state))])
+        _publish(updated, files, [(tracker.config.state, ProposedState(state))])
         result, report = recover_claim(root, requested=request, include_optional=include_optional)
         report['recovered'] = False
         return result, report

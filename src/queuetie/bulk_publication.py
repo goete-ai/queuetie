@@ -116,7 +116,8 @@ def result(event, *, tracker, already=False, recovered=False, request=None):
     bulk = event['bulk']
     operations = bulk['request']['operations'] if 'request' in bulk else request['operations']
     from .views import render_views
-    outputs = {tracker.config.todo:tracker.markdown(), **render_views(tracker, tracker._files)}
+    views = getattr(tracker, '_published_views', None)  # just published from this tracker (46.05)
+    outputs = {tracker.config.todo:tracker.markdown(), **(render_views(tracker, tracker._files) if views is None else views)}
     stale = sorted(str(path.relative_to(tracker.root)) for path,text in outputs.items()
                    if tracker._files.get(path) != text.encode('utf-8'))
     data = dict(operation='bulk', result='ok', request_id=event['request_id'],
@@ -153,7 +154,7 @@ def apply(project, request, expected_revision, *, before):
     from .operations import _load, _publish
     from .sequence_transfer_operations import _build, recover_transfer
     from .sequence_transfer_state import upgrade, state_digest, intent_digest
-    from .state_storage import dumps_state
+    from .state_storage import ProposedState
     from .storage import state_lock
     from .validation import validate_journal
 
@@ -226,14 +227,15 @@ def apply(project, request, expected_revision, *, before):
         receipt['intent_sha256'] = intent_digest(receipt)
         state['pending_transfer'] = receipt
         try:
-            _publish(updated, files, [(tracker.config.state, dumps_state(state))],
+            _publish(updated, files, [(tracker.config.state, ProposedState(state))],
                      _model_receipt=observation[2] if observation else None)
         except TaskError as error:
             if error.code == 'conflict' and error.details.get('reason') == 'model_validation_stale':
                 error.details.update(reason='validation_changed', native_reason='model_validation_stale')
             raise
         updated, data = recover_transfer(root, _bulk_request=request, expected_revision=expected_revision,
-                                         _prepared=(updated, event, final._bulk_edits))
+                                         _prepared=(updated, event, final._bulk_edits),
+                                         _decoded=(updated._files[tracker.config.state], state))
         data['recovered'] = False
         if 'sequence_size' in reviewed:
             data.update(sequence_size=deepcopy(reviewed['sequence_size']), warnings=deepcopy(reviewed['warnings']))

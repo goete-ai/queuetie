@@ -18,8 +18,8 @@ from .config import Config
 from .claim_state import stamp
 from .errors import require
 from .evidence import completion_evidence
-from .operations import _load, _policy, _publish, _require_planned, _state_text, _text_file, _updated
-from .state_storage import decode_state, dumps_state
+from .operations import _load, _policy, _proposed_state, _publish, _require_planned, _state_text, _text_file, _updated
+from .state_storage import decode_state, dumps_state, ProposedState
 from .storage import snapshot, state_lock
 from .tracker import Tracker
 from .validation import validate_journal
@@ -49,21 +49,27 @@ def _finished(tracker, state, event, ident, catalogue):
 
 
 def recover_completion(root, *, requested=None, payload=None, count=None, include_optional=False, expected_acceptance=None,
-                       _prepared=None):
+                       _prepared=None, _decoded=None):
     """Roll forward a known generation under the caller's exclusive writer lock.
 
     `_prepared` is the finished generation the same command validated just before
     publishing this receipt. It replaces the rebuild only when the receipt, the
     reproduced catalogue and the receipt-free state are exactly what it was built
-    from (46.03); recovery after an interruption always rebuilds.
+    from (46.03); recovery after an interruption always rebuilds. `_decoded` is
+    [state bytes, state]: the receipt the same command just published, used
+    instead of decoding identical bytes, and on return without a receipt, the
+    decoded state for the caller's next load (46.05).
     """
     config = Config.load(root)
     files = snapshot(config.managed_paths())
     if files[config.state] is None:
         return None
-    state = decode_state(files[config.state], str(config.state))
+    state = (_decoded[1] if _decoded and _decoded[0] == files[config.state] else
+             decode_state(files[config.state], str(config.state)))
     receipt = state.get('pending_completion') if isinstance(state, dict) else None
     if receipt is None:
+        if _decoded is not None:
+            _decoded[:] = [files[config.state], state]
         return None
     require(files[config.tasks] is not None, 'missing catalogue during completion recovery; restore its recorded generation')
     tracker = Tracker(root, config=config, policy=_policy(config, files), state=state,
@@ -117,7 +123,7 @@ def recover_completion(root, *, requested=None, payload=None, count=None, includ
     validate_journal(updated, journal_text.encode('utf-8'))
     rendered = updated.markdown(count)
     _publish(updated, files, operation='done', outputs=[(config.done, journal_text), (config.tasks, catalogue),
-                             (config.state, dumps_state(updated.state)), (config.todo, rendered)])
+                             (config.state, ProposedState(updated.state)), (config.todo, rendered)])
     return updated
 
 
@@ -156,12 +162,13 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
         if expected_revision is not None:
             captured, _ = _load(root, read_only=dry_run)
             expected_revision.validate(captured, operation='done', ident=requested_ident, sequence=sequence)
+        decoded = []
         if not dry_run:
             recovered = recover_completion(root, requested=ident, payload=payload, include_optional=include_optional,
-                                           expected_acceptance=expected_acceptance)
+                                           expected_acceptance=expected_acceptance, _decoded=decoded)
             if recovered is not None:
                 return recovered
-        tracker, files = _load(root, read_only=dry_run)
+        tracker, files = _load(root, read_only=dry_run, decoded=decoded or None)
         config = tracker.config
         if not sequence:
             require(tracker.resolve_id(requested_ident) == ident, 'task alias changed while reading; retry', code='conflict')
@@ -212,7 +219,8 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
                     tracker.tasks[state['current']['task']].disposition == 'planned':
                 state['current'] = None
             updated = _updated(tracker, state=state)
-            outputs = [(config.state, _state_text(updated, files)), (config.todo, updated.markdown())]
+            outputs = [(config.state, (_state_text if dry_run else _proposed_state)(updated, files)),
+                       (config.todo, updated.markdown())]
             if dry_run:
                 from .preview import describe
                 updated.preview = describe(tracker, updated, outputs, operation='done', tasks=[ident],
@@ -258,7 +266,8 @@ def record_completion(root, ident, *, message=None, message_file=None, no_messag
         if accepted is not None:
             receipt.update(schema=2, acceptance=accepted)
         state['pending_completion'] = receipt
-        _publish(updated, files, [(config.state, dumps_state(state))])
+        _publish(updated, files, [(config.state, ProposedState(state))])
         updated.completion_cycle = event['cycle']
         return recover_completion(root, requested=ident, payload=payload, include_optional=include_optional,
-                                  expected_acceptance=expected_acceptance, _prepared=updated)
+                                  expected_acceptance=expected_acceptance, _prepared=updated,
+                                  _decoded=[updated._files[config.state], state])

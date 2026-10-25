@@ -558,3 +558,18 @@ def _splices(kind, base, previous, items):
 def dumps_state(value):
     """Write the canonical physical task-state representation, with a newline."""
     return layout(encode_state(value))
+
+
+class ProposedState:
+    """A final task state that its publication encodes once (46.05).
+
+    A publication output may carry this instead of text. Scope history records
+    into `state` before anything is encoded, and the publication then calls
+    `encode()` once for the bytes to write: by default the canonical encoding.
+    The state is the caller's; it is not changed in place.
+    """
+    __slots__ = ('state', 'encode')
+
+    def __init__(self, state, encode=None):
+        self.state = state
+        self.encode = encode or (lambda: dumps_state(state))

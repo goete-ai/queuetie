@@ -20,7 +20,7 @@ from .lifecycle import _apply
 from .operations import _load, _policy, _publish, _updated
 from .sequence_transfers import _propose, affected_sequences, canonical_request, fail
 from .sequence_transfer_state import advance_epochs, hash_data, intent_digest, state_digest, upgrade
-from .state_storage import decode_state, dumps_state
+from .state_storage import decode_state, dumps_state, ProposedState
 from .storage import snapshot, state_lock
 from .tracker import Tracker
 from .validation import validate_journal
@@ -283,19 +283,22 @@ def _preview_generation(tracker, files, request, proposal, revision):
 
 
 def recover_transfer(root, *, requested=None, count=None, include_optional=False, expected_revision=None, _bulk_request=None,
-                     _prepared=None):
+                     _prepared=None, _decoded=None):
     """Finish only the semantically reproduced intent under a held writer lock.
 
     `_prepared` is the bulk (generation, event, edits) the same command built
     just before publishing this receipt. It replaces the rebuild only when the
     receipt holds exactly that event and edits, after every input check (46.03).
+    `_decoded` is (state bytes, state): the receipt the same command just
+    published, used instead of decoding identical bytes (46.05).
     """
     root = Path(root).resolve()
     config = Config.load(root)
     files = snapshot(config.managed_paths())
     if files[config.state] is None:
         return None
-    state = decode_state(files[config.state], str(config.state))
+    state = (_decoded[1] if _decoded is not None and _decoded[0] == files[config.state] else
+             decode_state(files[config.state], str(config.state)))
     receipt = state.get('pending_transfer') if isinstance(state, dict) else None
     if receipt is None:
         return None
@@ -355,7 +358,7 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
             updated, rebuilt = _build(tracker, before_files, request, proposal, identity=identity,
                 retained_composition=event.get('composition'), bulk=bulk, bulk_revision=event['revision'])
             require(rebuilt == event, 'bulk native event differs from reproduced proposal', code='conflict')
-        _publish(updated, files, operation='move', outputs=[(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
+        _publish(updated, files, operation='move', outputs=[(config.tasks, updated.catalogue_text), (config.state, ProposedState(updated.state)),
                                  (config.todo, updated.markdown(count))])
         return updated, result(event, tracker=updated, recovered=True)
     require(canonical_request(tracker, request) == request, 'transfer receipt has noncanonical bindings')
@@ -371,7 +374,7 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
                               legacy_signature=legacy, composition_contract=composition_contract,
                               retained_composition=event.get('composition'))
     require(rebuilt == event, 'sequence-transfer event differs from the reproduced proposal')
-    _publish(updated, files, operation='move', outputs=[(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
+    _publish(updated, files, operation='move', outputs=[(config.tasks, updated.catalogue_text), (config.state, ProposedState(updated.state)),
                              (config.todo, updated.markdown(count))])
     return updated, _event_report(event, recovered=True, proposal=proposal, tracker=updated)
 
@@ -495,8 +498,8 @@ def transfer_tasks(root, request, *, dry_run=False, _text_input=None):
                        files=dict(tracker.config.names), state_sha256=state_digest(state))
         receipt['intent_sha256'] = intent_digest(receipt)
         state['pending_transfer'] = receipt
-        _publish(updated, files, [(tracker.config.state, dumps_state(state))])
-        result, report = recover_transfer(root, requested=fresh)
+        _publish(updated, files, [(tracker.config.state, ProposedState(state))])
+        result, report = recover_transfer(root, requested=fresh, _decoded=(updated._files[tracker.config.state], state))
         report['recovered'] = False
         if 'sequence_size' in proposal:
             report.update(sequence_size=deepcopy(proposal['sequence_size']), warnings=deepcopy(proposal['warnings']))

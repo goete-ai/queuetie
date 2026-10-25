@@ -15,7 +15,7 @@ from .completion_state import digest
 from .disposition_state import (intent_digest, postconditions, state_digest,
                                 upgrade, validate_creation, validate_current)
 from .errors import require
-from .state_storage import decode_state, dumps_state
+from .state_storage import decode_state, ProposedState
 from .tracker import Tracker
 from .validation import validate_journal
 
@@ -246,21 +246,25 @@ def publish_creation(tracker, files, candidate, ident, *, reason=None, _model_re
                    state_sha256=state_digest(state), files=dict(config.names))
     receipt['intent_sha256'] = intent_digest(receipt)
     state['pending_planning'] = receipt
-    Tracker(tracker.root, config=config, policy=(tracker.optional_policy, tracker.policy_bytes),
-            state=state, catalogue_text=tracker.catalogue_text,
-            include_optional=tracker.include_optional, _allow_pending_planning=True,
-            _head=tracker.head, _today=tracker.today, _now=tracker.now)
-    _publish(updated, files, [(config.state, dumps_state(state))], _model_receipt=_model_receipt)
-    result, _ = recover_creation(tracker.root, requested=receipt['request'], _prepared=(updated, event))
+    receipt_generation = Tracker(tracker.root, config=config, policy=(tracker.optional_policy, tracker.policy_bytes),
+                                 state=state, catalogue_text=tracker.catalogue_text,
+                                 include_optional=tracker.include_optional, _allow_pending_planning=True,
+                                 _head=tracker.head, _today=tracker.today, _now=tracker.now)
+    _publish(updated, files, [(config.state, ProposedState(state))], _model_receipt=_model_receipt)
+    result, _ = recover_creation(tracker.root, requested=receipt['request'], _prepared=(updated, event),
+                                 _published=(updated._files[config.state], state, receipt_generation))
     return result
 
 
-def recover_creation(root, *, requested=None, count=None, include_optional=False, _prepared=None):
+def recover_creation(root, *, requested=None, count=None, include_optional=False, _prepared=None, _published=None):
     """Finish only the recorded native creation; preserve conflicting inputs.
 
     `_prepared` is the (generation, event) the same command built just before
     publishing this receipt; it replaces the rebuild only when the receipt holds
-    that event and the inputs pass every check below (46.03).
+    that event and the inputs pass every check below (46.03). Neither the
+    rebuild nor its input generation is then built again. `_published` is
+    (state bytes, state, tracker): the receipt generation that command validated
+    before publishing it, reused while those are the bytes (46.05).
     """
     from .config import Config
     from .disposition_operations import _event_report
@@ -272,10 +276,15 @@ def recover_creation(root, *, requested=None, count=None, include_optional=False
     files = snapshot(config.managed_paths())
     require(files[config.state] is not None and files[config.tasks] is not None,
             'missing native creation inputs', code='conflict')
-    state = decode_state(files[config.state], str(config.state))
-    published = Tracker(root, config=config, policy=_policy(config, files), state=state,
-                        catalogue_text=files[config.tasks].decode('utf-8'),
-                        include_optional=include_optional, _allow_pending_planning=True)
+    if (_published is not None and _published[0] == files[config.state] and
+            _published[2].include_optional == include_optional and
+            _published[2].catalogue_text.encode('utf-8') == files[config.tasks]):
+        _, state, published = _published
+    else:
+        state = decode_state(files[config.state], str(config.state))
+        published = Tracker(root, config=config, policy=_policy(config, files), state=state,
+                            catalogue_text=files[config.tasks].decode('utf-8'),
+                            include_optional=include_optional, _allow_pending_planning=True)
     receipt = state.get('pending_planning')
     require(receipt is not None and receipt['schema'] == 2,
             'no pending native off-plan creation', code='recovery_pending')
@@ -296,17 +305,17 @@ def recover_creation(root, *, requested=None, count=None, include_optional=False
     plain = deepcopy(state)
     plain['pending_planning'] = None
     require(state_digest(plain) == receipt['state_sha256'], 'creation state input changed', code='conflict')
-    tracker = Tracker(root, config=config, policy=_policy(config, files), state=plain,
-                      catalogue_text=before_text, include_optional=request['include_optional'],
-                      _head=event['head'], _today=published.today, _now=published.now)
-    before_files = {**files, config.tasks: before_text.encode('utf-8')}
-    tracker._files = before_files
     ident, = event['targets']
     if (_prepared is not None and _prepared[1] == event and
             digest(_prepared[0].catalogue_text.encode('utf-8')) == receipt['after_tasks'] and
             _edits(before_text, _prepared[0].catalogue_text) == receipt['edits']):
         updated = _prepared[0]
     else:
+        tracker = Tracker(root, config=config, policy=_policy(config, files), state=plain,
+                          catalogue_text=before_text, include_optional=request['include_optional'],
+                          _head=event['head'], _today=published.today, _now=published.now)
+        before_files = {**files, config.tasks: before_text.encode('utf-8')}
+        tracker._files = before_files
         candidate = _rebuild_candidate(tracker, ident, receipt['creation'], request['reason'])
         require(_edits(before_text, candidate.catalogue_text) == receipt['edits'] and
                 digest(candidate.catalogue_text.encode('utf-8')) == receipt['after_tasks'],
@@ -316,5 +325,5 @@ def recover_creation(root, *, requested=None, count=None, include_optional=False
                                   request['reason'], identity=identity)
         require(rebuilt == event, 'creation event differs from the validated add proposal')
     _publish(updated, files, operation='add', outputs=[(config.tasks, updated.catalogue_text),
-                             (config.state, dumps_state(updated.state)), (config.todo, updated.markdown(count))])
+                             (config.state, ProposedState(updated.state)), (config.todo, updated.markdown(count))])
     return updated, _event_report(event, recovered=True)

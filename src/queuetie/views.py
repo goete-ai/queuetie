@@ -469,6 +469,7 @@ def publication_outputs(tracker, files, outputs, *, decoded=None):
         return outputs
     require(state == tracker.state, 'proposed state differs from view snapshot')
     rendered = render_views(tracker, combined)
+    tracker._rendered_views = rendered
     return [(p, text) for p, text in outputs if p not in rendered] + list(rendered.items())
 
 

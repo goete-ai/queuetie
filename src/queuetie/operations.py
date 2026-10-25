@@ -12,7 +12,7 @@ from .labels import normalize_labels, normalize_label_changes, label_edit, LABEL
 from .identities import normalize_aliases, TOKEN
 from .storage import atomic_write, decode_json, publish, snapshot, state_lock
 from .tracker import Tracker, empty_state
-from .state_storage import decode_state, expand_state, encode_state, dumps_state, layout
+from .state_storage import decode_state, expand_state, encode_state, dumps_state, layout, ProposedState
 
 
 def _json(value) -> str:
@@ -102,11 +102,26 @@ def _state_text(tracker, files, *, compact=False):
     return dumps_state(tracker.state)
 
 
+def _proposed_state(tracker, files, *, compact=False):
+    """`_state_text` for a publication, which encodes it only once scope history is recorded (46.05)."""
+    return ProposedState(tracker.state, lambda: _state_text(tracker, files, compact=compact))
+
+
+def _encoded(text, decoded):
+    if not isinstance(text, ProposedState):
+        return text
+    encoded = text.encode()
+    decoded[encoded] = text.state
+    return encoded
+
+
 def _publish(tracker, files, outputs, *, operation=None, _model_receipt=None):
     from .scope_history import record_publication
     from .views import publication_outputs
     decoded = {}  # the final state text, decoded once for both steps
     outputs = record_publication(tracker, files, list(outputs), operation, decoded=decoded)
+    outputs = [(path, _encoded(text, decoded)) for path, text in outputs]
+    tracker._rendered_views = None
     outputs = publication_outputs(tracker, files, outputs, decoded=decoded)
     if _model_receipt is not None:
         # Last host-only precondition after rendering and before any publication.
@@ -121,6 +136,9 @@ def _publish(tracker, files, outputs, *, operation=None, _model_receipt=None):
                          'recovery': 'inspect task status; run sync for a pending receipt or stale generated views'}
         raise
     tracker._files = {**files, **{path: None if text is None else text.encode('utf-8') for path, text in outputs}}
+    # Views rendered from this tracker and generation, which a report need not render again (46.05).
+    tracker._published_views = (None if tracker._rendered_views is None else
+                                {path: text for path, text in tracker._rendered_views.items() if text is not None})
 
 
 def initialize(root, *, paths=None, optional_groups=None):
@@ -684,7 +702,8 @@ def add_task(root, ident=None, *, title, description='', description_file=None, 
                 # reference its identity. If publication stops here, the old
                 # counters with the new catalogue remain readable; the changed
                 # list already invalidates old transfer postconditions.
-                outputs.insert(1, (updated.config.state, dumps_state(updated.state)))
+                outputs.insert(1, (updated.config.state, dumps_state(updated.state) if dry_run else
+                                   ProposedState(updated.state)))
             if dry_run:
                 from .preview import describe
                 updated.preview = describe(tracker, updated, outputs, operation='add', tasks=[ident])
@@ -851,8 +870,8 @@ def change_state(root, operation, *, ident=None, clear=False, reason='',
             state = change(tracker, state, journal, ident, reason=reason,
                            interval=interval, until=until, cancel=operation == 'undefer')
         updated = _updated(tracker, state=state)
-        outputs = [(updated.config.state, _state_text(updated, files, compact=operation == 'sync')),
-                   (updated.config.todo, updated.markdown(count))]
+        outputs = [(updated.config.state, (_state_text if dry_run else _proposed_state)(
+                       updated, files, compact=operation == 'sync')), (updated.config.todo, updated.markdown(count))]
         if dry_run:
             updated.preview = _state_preview(tracker, updated, outputs, operation, ident, revision)
             return updated

@@ -133,7 +133,7 @@ def note_task(root, ident, *, message=None, message_file=None, request_id=None,
     source = acquire_text(root, message_file, 'note') if message_file is not None else None
     payload = message_text(source.text if source else message, kind='note')
     # Delay imports to keep state validation usable while Tracker is importing.
-    from .operations import _load, _updated, _publish, _state_text
+    from .operations import _load, _updated, _publish, _proposed_state, _state_text
     from .storage import state_lock
     from .validation import validate_journal
     from .lifecycle_state import upgrade
@@ -182,7 +182,7 @@ def note_task(root, ident, *, message=None, message_file=None, request_id=None,
             state['notes'].append(note)
             updated = _updated(tracker, state=state)
             validate_journal(updated, files[tracker.config.done])
-            outputs = [(tracker.config.state, _state_text(updated, files))]
+            outputs = [(tracker.config.state, (_state_text if dry_run else _proposed_state)(updated, files))]
         if dry_run:
             preview = describe(tracker, updated, outputs, operation='note', tasks=[ident])
             preview['note'] = dict(message=payload, request_id=request_id, new_event=previous is None,

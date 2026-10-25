@@ -4507,6 +4507,33 @@ They also fail at d61e1f6 without any 45.03 change, and when run in isolation. A
 
 **Dependencies and boundaries:** Test infrastructure only. Product behaviour does not change. Found while verifying 45.03.
 
+<a id="todo-44-08"></a>
+
+- [ ] **44.08 — Allow first-run scan time in the remaining fresh-launcher installation tests**
+
+<!-- task: {"requires": [], "after": [], "priority": 150, "unit": null, "labels": ["macos", "testing"]} -->
+
+**Outcome:** The remaining fresh-launcher installation tests allow for a new executable's first-run scan, so they pass on macOS without timeouts that depend on host load.
+
+**Observed failure:** 44.07 gave three modules the first-run allowance. Tests in other modules still error with `subprocess.TimeoutExpired` on a fresh wrapper's first command (`--version` after 90–120 s, or `init` after 60 s):
+- `test_model_publication_integration.ModelPublicationIntegrationTests.test_fresh_wrapper_model_publication`
+- `test_model_stale_publication_integration.ModelStalePublicationIntegrationTests.test_fresh_reused_wrapper_stale_publication`
+- `test_sequence_transfer_composition_integration.TransferCompositionInstallationTests.test_fresh_and_reused_launcher_composition_scenario`
+- `test_sequence_transfer_graph_integration.TransferGraphInstallationTests.test_fresh_and_reused_launcher_graph_scenario`
+- `test_sequence_move_integration.MoveInstallationTests.test_fresh_and_reused_launcher_move_scenario`
+- `test_unplanned_lifecycle_integration.UnplannedLifecycleInstallationTests.test_connected_lifecycle_from_fresh_and_reused_launcher`
+- `test_unplanned_commitment_integration`, `test_unplanned_capture_integration`, `test_sequence_transfer_integration` and `test_disposition_publication` (fresh-wrapper tests); these passed on a rerun.
+
+The first six still timed out when run alone. Two were rerun on unmodified HEAD c4fe679 and timed out the same way there. This is the macOS first-execution assessment diagnosed in 44.02, 44.03 and 44.07.
+
+**Implementation scope:** Use `FIRST_LAUNCH_TIMEOUT` or `first_executions_timeout` for each newly created executable's first run in these modules' scenarios and support code, including the graph launcher helper they share. Keep the ordinary timeouts for warm commands.
+
+**Acceptance criteria:** Each listed test passes in isolation on macOS when the first-run scan is slow. A real stall still fails within the stated allowance.
+
+**Verification:** Run the listed modules alone and under load.
+
+**Dependencies and boundaries:** Test infrastructure only; product behaviour does not change. Found while verifying 46.05.
+
 ## 45 — Tasks
 
 <a id="todo-45-01"></a>
@@ -4711,7 +4738,7 @@ The 45.02/45.03 `--dry-run` path also captures one extra generation to report `g
 
 <a id="todo-46-05"></a>
 
-- [ ] **46.05 — Encode and render task state once per publication**
+- [x] **46.05 — Encode and render task state once per publication**
 
 <!-- task: {"requires": [], "after": ["46.03"], "priority": 110, "unit": null, "labels": ["performance", "plymux-adoption", "state-storage"]} -->
 

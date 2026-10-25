@@ -11,7 +11,7 @@ Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed 
 
 **Remaining required tasks:** 2.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 231 planned; 4 unplanned; 3 rejected.
+**Planning dispositions (live):** 232 planned; 4 unplanned; 3 rejected.
 **Planned pending tasks:** 2.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
@@ -19,8 +19,8 @@ This generated snapshot may lag commits or UTC date boundaries. Run `queuetie pl
 
 ## Recommended next work
 
-1. [46.05](TASKS.md#todo-46-05) — Encode and render task state once per publication (ready now).
-2. [46.04](TASKS.md#todo-46-04) — Report progress phases of long operations on request (ready now).
+1. [46.04](TASKS.md#todo-46-04) — Report progress phases of long operations on request (ready now).
+2. [44.08](TASKS.md#todo-44-08) — Allow first-run scan time in the remaining fresh-launcher installation tests (ready now).
 
 ## Deferrals
 
@@ -248,10 +248,13 @@ Parentage is organization only, not dependency or execution order. Completed par
 
 The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.
 
+### Group 44
+
+- [44.08](TASKS.md#todo-44-08) — Allow first-run scan time in the remaining fresh-launcher installation tests
+
 ### Group 46
 
 - [46.04](TASKS.md#todo-46-04) — Report progress phases of long operations on request
-- [46.05](TASKS.md#todo-46-05) — Encode and render task state once per publication
 
 
 ## Unplanned review

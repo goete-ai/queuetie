@@ -18,7 +18,7 @@ from .claim_state import stamp
 from .errors import TaskError, require
 from .lifecycle import _apply
 from .operations import _load, _policy, _publish
-from .state_storage import decode_state, dumps_state
+from .state_storage import decode_state, dumps_state, ProposedState
 from .storage import snapshot, state_lock
 from .tracker import Tracker
 from .validation import validate_journal
@@ -372,7 +372,7 @@ def recover_planning(root, *, requested=None, count=None, include_optional=False
     identity['correction_id'] = event['source_context']['correction_id']
     updated, rebuilt = _build(tracker, before_files, request, proposal, identity=identity)
     require(rebuilt == event, 'planning event differs from the validated proposal')
-    _publish(updated, files, operation='disposition', outputs=[(config.tasks, updated.catalogue_text), (config.state, dumps_state(updated.state)),
+    _publish(updated, files, operation='disposition', outputs=[(config.tasks, updated.catalogue_text), (config.state, ProposedState(updated.state)),
                              (config.todo, updated.markdown(count))])
     return updated, _event_report(event, recovered=True, tracker=updated)
 
@@ -491,7 +491,7 @@ def transition_tasks(root, targets, disposition, *, reason=None, actions=None, p
                        state_sha256=state_digest(state), files=dict(config.names))
         receipt['intent_sha256'] = intent_digest(receipt)
         state['pending_planning'] = receipt
-        _publish(updated, files, [(config.state, dumps_state(state))])
+        _publish(updated, files, [(config.state, ProposedState(state))])
         result, report = recover_planning(root, requested=request, include_optional=include_optional)
         report['recovered'] = False
         if 'sequence_size' in proposal:
