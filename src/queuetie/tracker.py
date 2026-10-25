@@ -2,6 +2,7 @@
 from __future__ import annotations
 from copy import deepcopy
 from datetime import date
+from .progress import phased
 from . import clock
 from pathlib import Path
 import re
@@ -21,6 +22,7 @@ def empty_state():
 
 
 class Tracker:
+    @phased('validation')
     def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _allow_pending_planning=False, _allow_pending_transfer=False, _allow_pending_claim=False, _skip_planning_history=False, _head=_UNSET, _today=_UNSET, _now=_UNSET, _settled=None):
         self.root = Path(root).resolve()
         self._files = None
@@ -566,6 +568,7 @@ class Tracker:
             result['size_policy'] = diagnostic(self, ident)
         return result
 
+    @phased('rendering')
     def markdown(self, count=None):
         from .rendering import render_todo
         return render_todo(self, count)

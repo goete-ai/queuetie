@@ -333,6 +333,26 @@ def _publication(before):
         return 'unknown'
 
 
+def _progressive(method):
+    """Add `progress=None`: a callable receiving each phase event of the call (46.04).
+
+    Events are detached dictionaries, as `queuetie --progress` writes them; see
+    queuetie.progress. Results and errors are the same with or without it.
+    """
+    import functools
+    @functools.wraps(method)
+    def wrapper(self, *args, progress=None, **kwargs):
+        if progress is not None and not callable(progress):
+            raise _error(TaskError('progress must be callable or None', code='invalid_arguments'))
+        from .progress import reporting
+        with reporting(progress):
+            return method(self, *args, **kwargs)
+    signature = inspect.signature(method)
+    wrapper.__signature__ = signature.replace(parameters=[*signature.parameters.values(), inspect.Parameter(
+        'progress', inspect.Parameter.KEYWORD_ONLY, default=None)])
+    return wrapper
+
+
 class Project:
     """An explicit canonical root and optional policy; construction writes nothing."""
     __slots__ = ('_root', '_include_optional')
@@ -409,6 +429,7 @@ class Project:
         except (TaskError, OSError, KeyboardInterrupt) as error:
             raise _error(error) from error
 
+    @_progressive
     def preview(self, request: dict, *, snapshot: Snapshot | None = None, detail: bool = False) -> BulkPreview:
         """A compact review by default; `detail=True` adds the resulting catalogue and every explanation."""
         try:
@@ -438,6 +459,7 @@ class Project:
         except (TaskError, OSError, KeyboardInterrupt) as error:
             raise _error(error) from error
 
+    @_progressive
     def apply(self, request: dict, *, expected_revision: str) -> BulkResult:
         before, entered = None, False
         try:
@@ -460,6 +482,7 @@ class Project:
                                == event['after_tasks'] else 'intent-recorded')
             raise _error(error, publication=publication) from error
 
+    @_progressive
     def command(self, name: str, arguments: dict | None = None, *,
                 expected_revision: str | None = None, dry_run: bool = False, detail: bool = False) -> OperationResult:
         before = None

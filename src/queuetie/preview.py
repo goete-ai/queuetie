@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
 import difflib
+from .progress import phased
 from .catalogue import read_tasks
 
 # Previews are compact unless detail is requested (46.01): explanations of
@@ -52,6 +53,7 @@ def _edges(tracker):
             for target, kinds in targets.items() for kind in kinds}
 
 
+@phased('report')
 def describe(before, after, outputs, *, operation, tasks=(), sequence=None, completion=None, detail=None):
     """The caller supplies the *same* proposed generation used by execution.
 

@@ -4713,7 +4713,7 @@ The 45.02/45.03 `--dry-run` path also captures one extra generation to report `g
 
 <a id="todo-46-04"></a>
 
-- [ ] **46.04 — Report progress phases of long operations on request**
+- [x] **46.04 — Report progress phases of long operations on request**
 
 <!-- task: {"requires": [], "after": ["46.03"], "priority": 120, "unit": null, "labels": ["api", "cli", "plymux-adoption"]} -->
 

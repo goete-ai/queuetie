@@ -11,6 +11,7 @@ import hashlib
 import json
 import re
 
+from .progress import phased
 from .bulk_requests import CREATION_FIELDS, FIELDS, MAX_REFERENCES, canonical, need
 from .catalogue import ID, Task, serialize_metadata, validate_metadata, structure_text
 from .errors import TaskError, require
@@ -333,6 +334,7 @@ COMPACT_OMISSIONS = ['catalogue', 'references of unchanged owners',
                      'effects.target_contexts of unchanged tasks', 'effects.gate_effects of unchanged gates']
 
 
+@phased('report')
 def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size_kind='authoring', _delivery_version=None,
             explain='compact'):
     """Return the internal final candidate and detached review; no I/O or writes.

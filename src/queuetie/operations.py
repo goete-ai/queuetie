@@ -12,6 +12,7 @@ from .labels import normalize_labels, normalize_label_changes, label_edit, LABEL
 from .identities import normalize_aliases, TOKEN
 from .storage import atomic_write, decode_json, publish, snapshot, state_lock
 from .tracker import Tracker, empty_state
+from .progress import phase, phased
 from .state_storage import decode_state, expand_state, encode_state, dumps_state, layout, ProposedState
 
 
@@ -53,6 +54,7 @@ def _resolve_requested(root, ids, *, dry_run=False):
     return [tracker.resolve_id(i) for i in ids]
 
 
+@phased('validation')
 def _updated(tracker, *, state=None, catalogue=None):
     result = Tracker(tracker.root, include_optional=tracker.include_optional,
                      config=tracker.config, policy=(tracker.optional_policy, tracker.policy_bytes),
@@ -115,12 +117,27 @@ def _encoded(text, decoded):
     return encoded
 
 
+def _write(tracker, files, outputs):
+    """Publish outputs in order, reporting authoritative files and the trailing generated views as phases (46.04)."""
+    generated = {tracker.config.todo, *(tracker._rendered_views or ())}
+    split = len(outputs)
+    while split and outputs[split - 1][0] in generated:
+        split -= 1
+    expected = dict(files)
+    for name, part in (('publication', outputs[:split]), ('views', outputs[split:])):
+        if part:
+            with phase(name):
+                publish(part, expected, writer=atomic_write, validate_paths=tracker.config.validate_paths)
+            expected.update((path, None if text is None else text.encode('utf-8')) for path, text in part)
+
+
 def _publish(tracker, files, outputs, *, operation=None, _model_receipt=None):
     from .scope_history import record_publication
     from .views import publication_outputs
     decoded = {}  # the final state text, decoded once for both steps
-    outputs = record_publication(tracker, files, list(outputs), operation, decoded=decoded)
-    outputs = [(path, _encoded(text, decoded)) for path, text in outputs]
+    with phase('publication'):  # recording scope history and encoding the state to write
+        outputs = record_publication(tracker, files, list(outputs), operation, decoded=decoded)
+        outputs = [(path, _encoded(text, decoded)) for path, text in outputs]
     tracker._rendered_views = None
     outputs = publication_outputs(tracker, files, outputs, decoded=decoded)
     if _model_receipt is not None:
@@ -129,7 +146,7 @@ def _publish(tracker, files, outputs, *, operation=None, _model_receipt=None):
         from .provider_publication import assert_publication_current
         assert_publication_current(_model_receipt)
     try:
-        publish(outputs, files, writer=atomic_write, validate_paths=tracker.config.validate_paths)
+        _write(tracker, files, outputs)
     except (TaskError, OSError) as error:
         error.details = {**getattr(error, 'details', {}), 'publication': 'may-have-started',
                          'files': [str(p.relative_to(tracker.root)) for p, _ in outputs],

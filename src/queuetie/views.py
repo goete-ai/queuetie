@@ -468,7 +468,9 @@ def publication_outputs(tracker, files, outputs, *, decoded=None):
     if any(state.get('pending_' + op) for op in ('completion', 'removal', 'lifecycle', 'planning', 'transfer', 'claim')):
         return outputs
     require(state == tracker.state, 'proposed state differs from view snapshot')
-    rendered = render_views(tracker, combined)
+    from .progress import phase
+    with phase('rendering'):
+        rendered = render_views(tracker, combined)
     tracker._rendered_views = rendered
     return [(p, text) for p, text in outputs if p not in rendered] + list(rendered.items())
 

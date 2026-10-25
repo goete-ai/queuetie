@@ -81,6 +81,7 @@ generated forecast, and [DONE.md](../DONE.md) retains completion evidence.
 | Source ownership, coherent reads, and recoverable writes | [Architecture](ARCHITECTURE.md) |
 | Tests, focused checks, and evidence limits | [Testing](TESTING.md), [platform verification](PLATFORMS.md) |
 | Mutation cost at scale and its budget | [Performance](PERFORMANCE.md) |
+| Progress phases of long commands (`--progress`, API `progress=`) | [Progress](PROGRESS.md) |
 | Commit message style | [Commit messages](COMMITS.md) |
 | Source bundles, distributions, and release verification | [Releasing](RELEASING.md) |
 | Historical implementation and acceptance updates | [Development notes](DEVELOPMENT-NOTES.md), [changelog](../CHANGELOG.md) |

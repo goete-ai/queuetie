@@ -1,5 +1,15 @@
 # Changelog
 
+## Task 46.04 — Progress phases on request
+
+* `--progress` writes one JSON event per line on stderr when each phase starts
+  and ends: validation, report, rendering, publication of authoritative files,
+  and publication of generated views. Each event carries timings. stdout,
+  files and failure envelopes are unchanged. Without the option nothing is
+  reported.
+* `Project.command`, `Project.preview` and `Project.apply` accept
+  `progress=callable`, which receives the same events. See docs/PROGRESS.md.
+
 ## Task 46.05 — One state encoding per publication
 
 * A publication now encodes its final task state once. Scope history records

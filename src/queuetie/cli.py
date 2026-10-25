@@ -32,6 +32,9 @@ def _common(parser, *, suppress=False):
     parser.add_argument('--include-optional', action='store_true',
                         default=argparse.SUPPRESS if suppress else False,
                         help='include explicitly optional groups in selection/planning/completion')
+    parser.add_argument('--progress', action='store_true', default=argparse.SUPPRESS if suppress else False,
+                        help='report each phase (validation, report, rendering, publication, views) as one '
+                             'JSON line on stderr; stdout is unchanged')
 
 
 class _Once(argparse.Action):
@@ -1134,6 +1137,9 @@ def _run(argv=None, *, parser=None):
     model_validator = None
     from contextlib import ExitStack
     reviewed = ExitStack()
+    if args.progress:
+        from .progress import reporting, stderr_lines
+        reviewed.enter_context(reporting(stderr_lines))
     if getattr(args, 'detail', False) and not getattr(args, 'dry_run', False):
         parser.error('--detail requires --dry-run')
     try:

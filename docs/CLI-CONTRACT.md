@@ -10,6 +10,8 @@ machine use, editor output is captured privately until publication succeeds.
 Failures retain it at `error.details.editor_output_path`, leaving one error
 document on stderr. Interactive editors retain TTY access when stderr is a terminal.
 Bootstrap diagnostics precede application startup and are not application errors.
+With `--progress`, stderr also carries one JSON progress event per line before
+any error document; stdout is unchanged ([progress phases](PROGRESS.md)).
 
 Success has `schema_version: 1`, `command` (canonical verb), `ok: true`,
 `exit_code`, and `data`. Error has the same version, command (nullable before a canonical verb has been parsed), `ok: false`, `exit_code`, and `error` with `code`,

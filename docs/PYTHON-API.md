@@ -152,7 +152,9 @@ native writer and preserves independent concurrent edits. With one, the facade
 checks the full generation at admission and again after obtaining the native
 writer lock. A cooperating edit, root/policy/scope/configuration change, relevant
 Git/day change or consumed allocation rejects stale review before publication.
-No new lock protocol or client callback runs under that lock. Repeated ordinary
+No new lock protocol or client callback runs under that lock, except an opt-in
+observer: `command`, `preview` and `apply` accept `progress=callable`, which
+receives each [progress phase](PROGRESS.md) event and must not call queuetie. Repeated ordinary
 assignments report `changed=False` when the native operation preserves bytes.
 
 Individual `edit_task` changes also accept `add_labels` and `remove_labels`.

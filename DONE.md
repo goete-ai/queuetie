@@ -7489,3 +7489,75 @@ Remaining (docs/PERFORMANCE.md, "What remains"):
 Not run: other installation and release modules, the full suite and the
 packaging, release and platform matrices.
 <!-- /task-completion: 46.05 cycle=8c0f82ddcb314278bed3ed15c7470525 63171a809e692c8208478ce1d00e7f4165beffe8a91613a258c4b18ebb4a970c -->
+
+<a id="todo-46-04"></a>
+## 46.04 — Report progress phases of long operations on request
+
+### Completion recorded 2026-10-25T02:40:14+00:00
+
+Canonical task: [46.04](TASKS.md#todo-46-04). Recorded at HEAD `5251a632d8ed1a7d2e32b04813351c34ab8cf221`.
+
+<!-- task-completion: 46.04 cycle=2242fa601ea74452ada4a1cf44c6a194 445935610bf623d975dbb096d24ae0aee03200619a8322bdf19d72cc68d41aec -->
+46.04: Long commands report their progress phases on request.
+
+The change:
+- **`queuetie.progress`:** phases are validation, report, rendering,
+  publication and views.
+  - Each top-level phase emits `started`, then `finished`, `failed` or
+    `interrupted`.
+  - Events carry `sequence`, `elapsed_seconds` and, on ending events,
+    `duration_seconds`.
+  - Nested phases belong to the outer phase, so events never overlap.
+  - Receivers only observe: an exception they raise is ignored.
+  - Without a receiver nothing is reported.
+- **Boundaries:**
+  - validation: Tracker construction, `_updated` (including scope checks)
+    and `validate_journal`;
+  - report: `preview.describe` and `bulk.prepare`;
+  - rendering: `Tracker.markdown` and view rendering;
+  - publication: scope history, state encoding and writing authoritative
+    files;
+  - views: the trailing TODO and generated view outputs, written by a split
+    `_publish` write with identical per-file CAS checks.
+- **CLI:** `--progress` on every command writes one compact JSON line per
+  event on stderr, flushed. stdout is unchanged, and the failure envelope
+  follows the events.
+- **API:** `Project.command`, `preview` and `apply` accept `progress=callable`
+  (`invalid_arguments` otherwise).
+- **Docs:** docs/PROGRESS.md (new), CLI-CONTRACT.md, PYTHON-API.md (the
+  observer exception to "no client callback under the lock"), README.md and
+  the CHANGELOG. tests/scopes.json registers test_progress as routine.
+
+Plymux scale: `done --progress` on a copy of Plymux 69f586c (1,435 tasks)
+reported 14 phases over 33 s, and no gap between phases exceeded 2.1 s
+(build/46.04/plymux-done-progress.jsonl). The first boundaries left 11 s gaps;
+they were widened to cover scope checks, journal validation, TODO rendering,
+scope history and encoding.
+
+Checks:
+- **tests/test_progress.py:** 7 tests, all OK.
+  - **CLI edit:** ordered, non-overlapping phases ending in rendering,
+    publication and views. stdout is identical with and without `--progress`,
+    and so are the published files.
+  - **Dry run:** a report phase, no publication, nothing written, identical
+    stdout.
+  - **Error:** the events, then the unchanged failure envelope, exit 2.
+  - **Interruption during publication:** `publication` ends `interrupted`,
+    followed by the `interrupted` envelope, exit 130.
+  - **Without the option:** empty stderr.
+  - **API:** command, bulk preview and apply report phases with identical
+    results.
+  - **Receivers:** a non-callable `progress` is refused, a raising receiver
+    leaves the outcome unchanged, and errors keep their code.
+- **Focused regression over 35 modules:** progress, shell completion,
+  CLI-reviewed revisions, commands, product, Python API (with contract and
+  workflow), previews, state and compact previews, bulk preview, publication
+  and off-plan, completion cycles and recovery, notes, unplanned capture,
+  creation recovery, sequence-transfer publication, claims, removal, roadmap,
+  scope history, state storage, state-load scale, capture, discovery, legacy,
+  native workflow, model checks and describe, mutation budgets, docs and test
+  scopes. 669 tests, all OK.
+
+Not run: other integration and installation modules, the full suite and the
+packaging, release and platform matrices.
+<!-- /task-completion: 46.04 cycle=2242fa601ea74452ada4a1cf44c6a194 445935610bf623d975dbb096d24ae0aee03200619a8322bdf19d72cc68d41aec -->

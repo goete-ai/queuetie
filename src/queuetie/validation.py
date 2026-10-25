@@ -1,9 +1,11 @@
 """Project checks distinguish corrupt managed evidence from unknown history."""
 from __future__ import annotations
+from .progress import phased
 from .errors import require
 from .journal import decode_journal
 
 
+@phased('validation')
 def validate_journal(tracker, raw):
     name = tracker.config.names['done']
     require(raw is not None, f'{name}: completion journal is missing; restore it from a trusted copy '
