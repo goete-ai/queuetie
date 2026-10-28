@@ -115,6 +115,71 @@ Correction to the 01.04 completion note: its before/after-write matrix contains 
 Build/runtime: queuetie 0.5.0, Python 3.13.5, Linux-6.18.44-x86_64-with-glibc2.41. Python 3.11 grammar syntax checks are not execution on Python 3.11. Neither that runtime nor macOS was executed; 07.01 remains pending. Lifecycle and usability features remain with their existing owners. The root tracker passed strict evidence and generated-view validation before this completion; completion itself updates the checkbox, journal, state and TODO and clears the active gate.
 <!-- /task-completion: G01.1 cycle=2d29db70ffa64b1baa85d07f6b521ad7 94fa173fc54bf186c97534bcb2070cd77d348898467eeec6c67d4ba308fad3e9 -->
 
+### Completion recorded 2026-10-28T19:25:43+00:00
+
+Canonical task: [G01.1](TASKS.md#todo-g01-1). Recorded at HEAD `9ea045e3653d34e860fe4de04d32ffebc67990ec`.
+
+<!-- task-completion: G01.1 cycle=1796edbb3e6f4b03a3d7cde56e12b395 f97b5dfefc430d10b453bb0c7cbaf50a41f846510355a10410ffc8fac6480377 -->
+G01.1: Re-verified the integrated evidence and recovery contract after 01.15 joined group 01.
+
+Context: this gate was completed in 0.5.0 (group 01.01–01.06) and reopened on
+2026-10-28 when 01.15 was promoted to planned. All planned members (01.01–01.06
+and 01.15) are complete. 01.07–01.14 are unplanned and outside this gate's
+implementation scope. No product code changed in this gate.
+
+Integrated scenario (build/G01.1/gate.py; results in
+build/G01.1/gate-wrapper.json and gate-wheel.json):
+- **Build:** queuetie 0.21.0 at HEAD 9ea045e, through two public CLIs:
+  - the checkout's `queuetie` launcher;
+  - a wheel built offline from the checkout and installed into an isolated
+    venv, with no source on PYTHONPATH (origin in that venv's
+    site-packages).
+- **Projects:** each CLI ran a fresh project (`init`, three added tasks) and
+  a populated handwritten catalogue (the retained Plymux fixture, adopted
+  with `init --optional-group 13`), giving mixed handwritten and managed
+  history.
+- **Steps for each project:**
+  - a note;
+  - an idle watch: it reported the completion as a change and stopped with
+    exit 0 within 0.15 s of its reader closing (01.15);
+  - normal completion, adding one managed record;
+  - an exact duplicate retry: no new record;
+  - an interruption injected after the completion receipt, through the
+    public entry point with the second `atomic_write` failing. The command
+    fails, `state` keeps `pending_completion`, and `status` diagnoses
+    "interrupted completion" with exit 2;
+  - `sync`: completes the recorded cycle once, and a retry adds nothing;
+  - the note is retained in history;
+  - checks:
+    - fresh: `check --generated --strict-evidence` ok;
+    - populated: `check --generated` ok, and strict evidence honestly refuses
+      the 113 handwritten completions without managed evidence, never this
+      run's managed ones;
+  - deliberate payload corruption of a managed record: `check` refuses it
+    ("recorded payload was altered (SHA-256 digest mismatch)"), and is ok
+    after restoration;
+  - metadata-only comparison: an identical copy shows no changes; a
+    priority-only edit is reported as one `metadata_changes` row (exit 1,
+    the catalogues differ), with no false equivalence;
+  - ownership: TASKS authoritative; TODO lists neither completed task; DONE
+    keeps the entire handwritten journal byte-for-byte as its prefix; no
+    unresolved receipt in state.
+- **Result:** 25 of 25 steps passed in each mode (50 in total).
+
+Focused evidence for the members, rerun on this build (90 tests OK):
+test_journal, test_journal_index, test_completion_cycles,
+test_completion_recovery, test_snapshots, test_catalogue_snapshot,
+test_comparison, test_watch_lifetime, test_change_reports. 01.15's 60-cycle
+pipe and loopback-SSH acceptance (build/01.15) is reused unchanged.
+
+`check --generated --strict-evidence` on queuetie's own tracker: ok.
+
+Limitations: macOS (Darwin 25.6.0) with Python 3.14.5 only. Linux, Windows
+and other Python versions were not executed here. Not run: the full suite and
+the packaging, release and platform matrices. The gate's wheel is a local
+offline build, not a release artifact.
+<!-- /task-completion: G01.1 cycle=1796edbb3e6f4b03a3d7cde56e12b395 f97b5dfefc430d10b453bb0c7cbaf50a41f846510355a10410ffc8fac6480377 -->
+
 <a id="todo-02-01"></a>
 ## 02.01 — Compute lifecycle impact and require explicit choices for affected completed claims
 
