@@ -119,6 +119,24 @@ def run_scenario(command, root, *, env=None, cwd=None, runner=None):
     run('defer', '02.01', '--reason', 'Waiting on an external decision')
     assert run('status', '02.01')['deferred']
     run('undefer', '02.01')
+    # Cooperative claims (36.02) coordinate who works on a unit; they never complete it.
+    claimed = run('claim', '02.01', '--claimant', 'alice', '--lease', '1h')
+    assert not claimed.get('completion_evidence')
+    run('renew', '02.01', '--claimant', 'alice', '--lease', '2h')
+    run('takeover', '02.01', '--claimant', 'bob', '--force', '--reason', 'Alice is away')
+    run('release', '02.01', '--claimant', 'bob')
+    assert not run('status', '02.01')['complete']
+    # Change detection (45.01): a revision probe and a bounded watch write nothing.
+    before_watch = bytes_()
+    probe = run('revision')
+    started = run('watch', '--timeout', '0.2', '--interval', '0.05')
+    assert started['event'] == 'start' and started['revision'] == probe['revision']
+    assert bytes_() == before_watch
+    # Review baselines (38.03) report scope changes since a named point.
+    run('baseline', 'record', 'release-review', '--note', 'Walkthrough review point')
+    run('add', '02.02', '--title', 'Scope added after the review')
+    report = run('baseline', 'report', '--since', 'release-review', '--identities')
+    assert '02.02' in json.dumps(report)
     run('select', '02.01')
     run('select', '--clear')
     run('remove', '02.01')

@@ -581,6 +581,94 @@ Verification: the candidate's complete 563-test run passed, including both exact
 The crosswalk explicitly identifies outstanding real Python 3.11/macOS execution in 07.01 and final acceptance G07.1. It does not claim either is complete. Group 90 remains optional and unimplemented; no accounts, cloud sync, calendars/reminders, time tracking, automatic task/test execution, AI agents, service sync, plugins or workflow scripting were added. These developer scripts verify queuetie itself, not user tasks.
 <!-- /task-completion: 07.03 cycle=6063229c3c064e209fb2f68834ffa54b 2e375a1695d8bd63d0108539841aa2926653e2ae99854e06fcdec4e24849d91b -->
 
+### Completion recorded 2026-10-28T20:09:14+00:00
+
+Canonical task: [07.03](TASKS.md#todo-07-03). Recorded at HEAD `a367d87191a0113f2eb173280880a8a9b35b3d4d`.
+
+<!-- task-completion: 07.03 cycle=92da457d27cf4f42b1a13c43be390d90 181990a1659964d6ef995cc392256ef8fc2509e86b2e83dfcfb92d7dc2c808a4 -->
+07.03: Brought the core product crosswalk and boundary up to the delivered product.
+
+Context: 07.03 was completed in 0.11.0 and reopened on 2026-10-28 by the
+promotion of 01.15. Since its crosswalk was last updated, groups 24–46 and 01.15
+have been delivered.
+
+Changes (docs/PRODUCT.md and the release walkthrough fixture; no product code changed):
+- **13 new crosswalk rows.** Each names the public interface, the live
+  owning tasks or gates, and existing focused tests:
+  - off-plan capture/review/commitment (G24.1, G26.1);
+  - rejection and reconsideration (G27.1);
+  - Python API and bulk proposals (G28.1, 46.02);
+  - milestones, releases and delivery reports (G31.1);
+  - per-task test guidance (33.01);
+  - start barriers (G37.1);
+  - scope history and baselines (G38.1);
+  - roadmap views (G40.1, 42.01);
+  - scheduling bands and balance (44.01–44.02, 44.05–44.06);
+  - `revision`/`watch` with consumer lifetime (45.01, 01.15);
+  - reviewed revisions, state previews and claim admission (45.02–45.04);
+  - compact previews and progress phases (46.01, 46.04).
+- **Stale statement corrected:** "Scope history … planned as Group 38" now
+  says Groups 38 and 40 are delivered, and links their acceptance records.
+- **Boundary clarified:** claims coordinate people or agents but queuetie runs
+  no agent; test guidance describes requirements but queuetie runs no tests;
+  `watch` reports to a client that asked and is not a notification service or
+  daemon. The existing deliberate exclusions are unchanged.
+- **Structural checks of the new rows:**
+  - all 18 linked TASKS anchors exist;
+  - every documented flag or subcommand appears in the current `--help`:
+    `add --disposition/--milestone/--test-guidance/--start-requires/--start-after`,
+    `status --review/--rejected/--delivery/--context/--roadmap`,
+    `select/defer --dry-run`, `done --claimant`,
+    `edit --detail/--progress/--expected-revision`,
+    `baseline record|list|show|retire|report`, `disposition --to`;
+  - every linked test and document exists.
+
+- **Stale verb count fixed.** PRODUCT.md said the release walkthrough asserts
+  "all 22 canonical verbs", but the CLI now has 29.
+  `test_bundles.ReleaseWalkthroughTests` requires the walkthrough's verbs to
+  equal `queuetie.cli.COMMANDS`. It was failing on unchanged HEAD because
+  claim, renew, release, takeover, baseline, revision and watch were never
+  exercised; that is release-scope, so not caught routinely.
+  - tests/release_scenario.py now exercises them on pending planned work:
+    - a claim, renewal, forced takeover with a reason and release, with no
+      completion evidence and the task still incomplete;
+    - a `revision` probe and a bounded `watch` that write nothing, and whose
+      start revision matches the probe;
+    - a recorded review baseline whose report names an item added after it.
+  - PRODUCT.md now states the rule ("every canonical verb … a new verb fails
+    until the walkthrough uses it") instead of a count.
+
+Verification:
+- **Fresh source extraction:** test_docs ran the newcomer and maintainer
+  examples through a freshly copied source launcher and resolved the
+  maintained local documentation links. test_docs, test_product,
+  test_contract and test_test_scopes: 84 tests OK.
+- **Isolated install** (build/07.03/installed_workflows.py; report in
+  build/07.03/installed-workflows.log): a wheel built offline from a fresh
+  copy of the sources (queuetie-0.21.0-py3-none-any.whl), installed into a
+  new venv with no source on PYTHONPATH (origin in that venv's
+  site-packages). Both examples ran with exit 0 from fresh directories, and
+  each project passed `check --generated --strict-evidence`.
+- **Group 90:** `task-policy.json` declares only Group 90 optional; 90.01–90.04
+  are optional and complete. The default `plan` lists only 07.03, 07.01 and
+  G07.1, with no Group 90 item.
+- **Release walkthrough and its reusers,** rerun because the shared scenario
+  changed (each module alone, umask 022):
+  - test_bundles: OK (218 s), including ReleaseWalkthroughTests with all 29
+    verbs, which failed before the fixture change;
+  - test_first_party_packaging: OK (872 s);
+  - test_distribution test_sdist_wheel_and_offline_installed_cli_without_source_pythonpath:
+    OK (975 s).
+- test_docs and test_test_scopes rerun after the final PRODUCT.md edit: OK.
+- `check --generated --strict-evidence` on queuetie's tracker: ok.
+
+Remaining owners, unchanged and not claimed here: real minimum-Python/macOS and
+Linux platform rows (07.01) and final acceptance (G07.1).
+
+Limitations: macOS (Darwin 25.6.0) with Python 3.14.5 only. Not run: the full
+suite and the packaging, release and platform matrices.
+<!-- /task-completion: 07.03 cycle=92da457d27cf4f42b1a13c43be390d90 181990a1659964d6ef995cc392256ef8fc2509e86b2e83dfcfb92d7dc2c808a4 -->
+
 <a id="todo-90-01"></a>
 ## 90.01 — Optionally support simple defer-until dates without a scheduler
 

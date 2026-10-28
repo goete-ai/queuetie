@@ -36,6 +36,18 @@ executable coverage; [DONE.md](../DONE.md) retains the actual recorded evidence.
 | Small persistent defaults and optional Bash completion | TOML defaults; packaged shell asset | [06.03–06.04](../TASKS.md#todo-06-03) | [Defaults](../tests/test_defaults.py), [completion](../tests/test_shell_completion.py) |
 | Reproducible source bundles and source-free installation | Developer release scripts, ordinary installed `queuetie` | [07.02](../TASKS.md#todo-07-02) | [Bundles](../tests/test_bundles.py), [distribution](../tests/test_distribution.py) |
 | Honest platform acceptance | Developer platform runner; manual CI matrix | [07.01.1](../TASKS.md#todo-07-01-1), [07.01](../TASKS.md#todo-07-01) | [Runner](../tests/test_release_tools.py); [actual rows and unexecuted combinations](PLATFORMS.md#current-campaign-evidence-0701) |
+| Off-plan capture, review and explicit delivery commitment | `add --disposition unplanned`, `status --review`, `disposition` | [G24.1](../TASKS.md#todo-g24-1), [G26.1](../TASKS.md#todo-g26-1) | [Capture](../tests/test_unplanned_capture.py), [review](../tests/test_unplanned_review.py), [lifecycle](../tests/test_planning_lifecycle_acceptance.py) |
+| Rejection decisions and reversible reconsideration | `add --disposition rejected`, `status --rejected`, `disposition` | [G27.1](../TASKS.md#todo-g27-1) | [Rejected authoring](../tests/test_rejected_authoring.py), [lifecycle](../tests/test_rejected_lifecycle.py) |
+| Supported Python API and heterogeneous bulk proposals | `queuetie.api.Project` (`capture`, `command`, `preview`, `apply`) | [G28.1](../TASKS.md#todo-g28-1), [46.02](../TASKS.md#todo-46-02) | [API](../tests/test_python_api.py), [bulk workflow](../tests/test_python_bulk_workflow.py), [off-plan bulk](../tests/test_bulk_offplan_creation.py) |
+| Milestones, releases and delivery reports | `add/edit/status --milestone/--release`, `status --delivery` | [G31.1](../TASKS.md#todo-g31-1) | [Milestone acceptance](MILESTONE-ACCEPTANCE.md), [release order](../tests/test_release_order.py) |
+| Per-task test requirements for automation clients | `add/edit --test-guidance`, `status ID --context` | [33.01](../TASKS.md#todo-33-01) | [Test guidance](../tests/test_test_guidance.py) |
+| Container start barriers | `--start-requires`, `--start-after` | [G37.1](../TASKS.md#todo-g37-1) | [Barriers](../tests/test_start_barriers.py), [CLI](../tests/test_start_barriers_cli.py) |
+| Scope history and review baselines | `baseline record/show/report` | [G38.1](../TASKS.md#todo-g38-1) | [Scope history](../tests/test_scope_history.py), [baselines](../tests/test_baselines.py), [reports](../tests/test_scope_reports.py) |
+| Release and milestone roadmap views | `status --roadmap`; configured `[views]` | [G40.1](../TASKS.md#todo-g40-1), [42.01](../TASKS.md#todo-42-01) | [Roadmap](../tests/test_roadmap.py), [split views](../tests/test_roadmap_split.py) |
+| Optional scheduling bands and category balance | project scheduling policy | [44.01–44.02](../TASKS.md#todo-44-01), [44.05–44.06](../TASKS.md#todo-44-05) | [Scheduling policy](../tests/test_scheduling_policy.py) |
+| Cheap change detection; watches that stop with their consumer | `revision`, `watch` | [45.01](../TASKS.md#todo-45-01), [01.15](../TASKS.md#todo-01-15) | [Change reports](../tests/test_change_reports.py), [watch lifetime](../tests/test_watch_lifetime.py) |
+| Reviewed revisions, state previews and claim-aware lifecycle admission | `--expected-revision`, `select/defer --dry-run`, `--claimant` | [45.02–45.04](../TASKS.md#todo-45-02) | [Reviewed revisions](../tests/test_cli_reviewed_revisions.py), [state previews](../tests/test_state_previews.py), [claim admission](../tests/test_claim_admission.py) |
+| Compact previews and progress phases on request | `--dry-run [--detail]`, `--progress`, API `progress=` | [46.01](../TASKS.md#todo-46-01), [46.04](../TASKS.md#todo-46-04) | [Compact previews](../tests/test_compact_previews.py), [progress](../tests/test_progress.py) |
 
 The syntax slashes in this table separate choices, not combined flag spellings.
 
@@ -80,9 +92,12 @@ For an actual project, use `plan` and `status ID --context` before selecting wor
 Completion messages must describe actual implementation and verification results.
 A preview is not a reservation; execution rechecks current inputs. A failed or
 unexecuted check is not passing evidence. The [release walkthrough fixture](../tests/release_scenario.py)
-additionally asserts all 22 canonical verbs, configured paths, byte-preserving previews,
-Unicode stdin, same-message completion cycles, explicit dependency failure,
-semantic comparison and unchanged handwritten notes through public commands.
+additionally exercises every canonical verb (`test_bundles` requires its verbs to
+equal the CLI's command list, so a new verb fails until the walkthrough uses it),
+including claims, review baselines, `revision` and `watch`. It also asserts configured
+paths, byte-preserving previews, Unicode stdin, same-message completion cycles,
+explicit dependency failure, semantic comparison and unchanged handwritten notes
+through public commands.
 
 ## File authority and correction
 
@@ -123,7 +138,9 @@ records: [Python API](PYTHON-API-ACCEPTANCE.md),
 [labels](LABEL-ACCEPTANCE.md),
 [sequence size](SEQUENCE-SIZE-ACCEPTANCE.md) and
 [milestones](MILESTONE-ACCEPTANCE.md).
-Scope history, review baselines and progress reports are planned as Group 38.
+Scope history, review baselines and progress reports are delivered by Group 38
+([acceptance](SCOPE-HISTORY-ACCEPTANCE.md)), and roadmap views by Group 40
+([acceptance](ROADMAP-ACCEPTANCE.md)).
 The browser and terminal interfaces are separate client projects, [queuetie-web](https://gitgud.com/name.natechan/tool/queuetie-web) and
 [queuetie-tui](https://gitgud.com/name.natechan/tool/queuetie-tui).
 
@@ -133,7 +150,10 @@ real-time collaboration, Kanban/Gantt/calendar systems, reminders/recurrence,
 estimates, time tracking, workload or productivity analytics, automatic task or
 test execution, AI agents, issue-service synchronization, general-purpose
 plugins, or arbitrary workflow scripting. The developer test/release scripts test queuetie itself; they
-are not task-runner features.
+are not task-runner features. Claims and leases coordinate people or agents
+that choose work; queuetie runs no agent. Test guidance tells an automation
+client what a task requires; queuetie runs no tests. `watch` reports changes
+to a client that asked; it is not a notification service or daemon.
 
 The implemented [native-model feature](NATIVE-MODELS.md) is the single narrow
 plugin exception: independently authorized code locally validates and interprets
