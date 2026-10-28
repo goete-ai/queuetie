@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import json
+import os
+import select
 import sys
+import threading
 import time
 
 from . import changes
@@ -43,12 +46,65 @@ def _line(value, json_mode):
               + (f'; tasks {tasks}' if tasks else ''), flush=True)
 
 
+# How often an idle watch checks for a vanished consumer, independent of --interval (01.15).
+CONSUMER_CHECK_SECONDS = 0.2
+
+
+def consumer_gone_check(stream=None):
+    """A function reporting whether `stream`'s reader has gone away, or None where it cannot be observed.
+
+    Closing the read end of a pipe, socket or terminal is otherwise only seen at
+    the next write, which an idle watch may never make. poll() reports it as
+    POLLHUP or POLLERR on the write end (POLLOUT must be requested on macOS).
+    Regular files never hang up, and a descriptor poll() cannot observe (such as
+    /dev/null on macOS, POLLNVAL) or a platform without poll() disables the check.
+    """
+    stream = sys.stdout if stream is None else stream
+    if not hasattr(select, 'poll'):
+        return None
+    try:
+        descriptor = stream.fileno()
+        poller = select.poll()
+        poller.register(descriptor, select.POLLOUT)
+        if any(events & select.POLLNVAL for _, events in poller.poll(0)):
+            return None
+    except (AttributeError, OSError, ValueError):
+        return None
+
+    def gone():
+        try:
+            return any(events & (select.POLLHUP | select.POLLERR) for _, events in poller.poll(0))
+        except OSError:
+            return True
+    return gone
+
+
+def _stop_when_gone(gone):
+    """Exit as soon as the consumer goes away, whether idle, probing or reporting.
+
+    Only this thread polls the output (a poll object is not shared between
+    threads). A probe of a large tracker can take seconds, so checking between
+    probes would notice late. A watch only reads (a probe's reader lock is
+    released by the kernel at exit) and has nobody left to write to, so it exits
+    at once with code 0.
+    """
+    def monitor():
+        while True:
+            time.sleep(CONSUMER_CHECK_SECONDS)
+            if gone():
+                os._exit(0)
+    threading.Thread(target=monitor, name='queuetie-watch-consumer', daemon=True).start()
+
+
 def watch(root, args):
     """Hold one captured generation and print a report whenever the probe sees another.
 
     Unchanged polls only probe. A failure (such as an interrupted publication)
     is printed once per distinct error and watching continues from the last
-    good generation, so no change between the two is lost.
+    good generation, so no change between the two is lost. When the output's
+    reader goes away (a closed pipe, a disconnected SSH client), the watch exits
+    with code 0 within about CONSUMER_CHECK_SECONDS, without writing, whether
+    it is idle or probing (01.15).
     """
     from .tracker import Tracker
     changes.check_limit(args.limit)
@@ -56,6 +112,9 @@ def watch(root, args):
     current = changes.tracker_probe(held)
     _line(success('watch', dict(event='start', revision=current.revision, cursor=current.cursor)), args.json)
     reported, last_error = 0, None
+    gone = consumer_gone_check()
+    if gone is not None:
+        _stop_when_gone(gone)
     deadline = None if args.timeout is None else time.monotonic() + args.timeout
     while args.max_reports is None or reported < args.max_reports:
         if deadline is not None:

@@ -9,17 +9,20 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 0.
+**Remaining required tasks:** 4.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 233 planned; 4 unplanned; 3 rejected.
-**Planned pending tasks:** 0.
+**Planning dispositions (live):** 234 planned; 8 unplanned; 3 rejected.
+**Planned pending tasks:** 4.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-No selectable recommendation: no-planned-work.
+1. [G01.1](TASKS.md#todo-g01-1) — Verify the integrated evidence and recovery contract (ready now).
+2. [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary (after earlier forecast work).
+3. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (after earlier forecast work).
+4. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (after earlier forecast work).
 
 ## Deferrals
 
@@ -37,9 +40,9 @@ No remaining items.
 
 ### integrity — Trustworthy journals, recovery, reads, and comparison
 
-7/7 complete.
+6/7 complete.
 
-No remaining items.
+- [G01.1](TASKS.md#todo-g01-1) — Verify the integrated evidence and recovery contract
 
 ### lifecycle — Correct mistakes without losing history
 
@@ -73,9 +76,11 @@ No remaining items.
 
 ### release — Verify and document a complete small product
 
-5/5 complete.
+2/5 complete.
 
-No remaining items.
+- [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary
+- [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix
+- [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep
 
 ### followups — Optional, demand-led improvements
 
@@ -250,7 +255,7 @@ The grouped catalogue below is not a promised execution order. Use `queuetie sta
 
 ## Unplanned review
 
-Retained items: 4. Retained for an explicit planning decision; these items are outside implementation scope.
+Retained items: 8. Retained for an explicit planning decision; these items are outside implementation scope.
 Inventory: `queuetie status --disposition unplanned --state pending --state done`.
 
 Review page: `queuetie status --review --limit 50 --offset 0`. Inventory order, not delivery.
@@ -263,6 +268,14 @@ Review page: `queuetie status --review --limit 50 --offset 0`. Inventory order, 
   Planning reason: <code>Observed during queuetie-tui 06.04; native performance/capability work remains in core.</code>. Recorded decision 4726f93a314b49ec9235b385fbe6ba06 at 2026-10-24T16:44:03+00:00; provenance: 59870a949803312bd19274ff90e2f21d3033b7ce. Not completion evidence.
 - [01.10](TASKS.md#todo-01-10) — <code>Expose coherent batched read reports for remote UI caches</code>
   Planning reason: <code>Capture the requested architecture option for evaluation; implementation remains outside planned delivery until chosen.</code>. Recorded decision 8c1612b106b94d538323fb1dd45b5ccb at 2026-10-24T17:43:41+00:00; provenance: 59870a949803312bd19274ff90e2f21d3033b7ce. Not completion evidence.
+- [01.11](TASKS.md#todo-01-11) — <code>Expose supported notification targets and semantic wakeup deadlines</code>
+  Planning reason: <code>Public notification-plan gap identified during TUI 07.09; avoid client tracker internals and retain polling fallback.</code>. Recorded decision bf91410747934a8e900e9a0e7299e902 at 2026-10-26T23:05:47+00:00; provenance: a99e8f70f779bddc18062828d28304059f929641. Not completion evidence.
+- [01.12](TASKS.md#todo-01-12) — <code>Reduce unchanged revision-probe cost on large projects</code>
+  Planning reason: <code>07.09 measured idle CPU exceeds its existing budget even with no full captures or rendering; investigate in the native owner.</code>. Recorded decision c13179bb139645ca9f14d1a3f3eb0548 at 2026-10-26T23:27:02+00:00; provenance: a99e8f70f779bddc18062828d28304059f929641. Not completion evidence.
+- [01.13](TASKS.md#todo-01-13) — <code>Expose an optional client-owned query and watch session</code>
+  Planning reason: <code>07.10 investigates session cost and ownership; native protocol support must precede product integration.</code>. Recorded decision 80733688f55e4fe39eb716cc81d4aee5 at 2026-10-27T00:14:02+00:00; provenance: a99e8f70f779bddc18062828d28304059f929641. Not completion evidence.
+- [01.14](TASKS.md#todo-01-14) — <code>Investigate public writer cost on large projects with active readers</code>
+  Planning reason: <code>Measured performance finding needs a core planning decision; no implementation or delivery-scope change is authorized here.</code>. Recorded decision ffd7ac1c7b884abcb7035e5027f24648 at 2026-10-27T05:16:27+00:00; provenance: a99e8f70f779bddc18062828d28304059f929641. Not completion evidence.
 
 ## Rejected decisions
 

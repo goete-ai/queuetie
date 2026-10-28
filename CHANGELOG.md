@@ -1,5 +1,16 @@
 # Changelog
 
+## Task 01.15 — Idle watches stop when their consumer goes away
+
+* `queuetie watch` exits with code 0 once its output's reader has gone away:
+  a closed pipe, a cancelled or disconnected SSH client, or a closed terminal.
+  It checks every 0.2 s, independent of `--interval` and even during a slow
+  probe, and needs no further tracker change to notice. Previously an idle watcher could run,
+  probing, for hours after its consumer had gone.
+* Output envelopes, revision semantics, `--timeout`, `--max-reports` and
+  signal handling are unchanged, and no heartbeat lines are added. See
+  docs/CHANGE-REPORTS.md.
+
 ## Task 44.09 — First-run scan time in every installation test
 
 * Every test module that copies sources or creates a venv imports one module

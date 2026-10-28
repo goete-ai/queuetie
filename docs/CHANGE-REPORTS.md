@@ -72,6 +72,20 @@ queuetie watch --json [--interval 1] [--limit 100] [--max-reports N] [--timeout 
   - **Stopping:** `--max-reports` and `--timeout` end the stream with exit code 0,
     so `watch --max-reports 1 --timeout 30` waits up to 30 seconds for the next
     change (a long poll).
+  - **Consumer lifetime (01.15):** a watch stops with exit code 0, writing
+    nothing more, once its output's reader has gone away: a closed pipe, a
+    cancelled or disconnected SSH client, or a closed terminal. It checks every
+    0.2 seconds, whatever `--interval` is and even while a probe of a large
+    tracker is running, so no further tracker change is needed to notice the
+    loss (a watch only reads, so stopping mid-probe is safe). SIGINT still ends it with exit code
+    130 and the `interrupted` error envelope, and SIGTERM and SIGHUP still end
+    it as usual. No heartbeat lines are added. Output to a regular file or a
+    device such as `/dev/null` has no reader to lose, so the watch runs until
+    its options or a signal end it.
+  - **Platform limits:** the check needs `poll()` and an output that reports a
+    hang-up (pipes, sockets and terminals on macOS and Linux). Elsewhere, such
+    as on Windows, a watch still notices a lost consumer only when it next
+    writes a change; bound it with `--timeout` or `--max-reports`.
 
 A `watch` report is identical to `Project.changes(snapshot)` between the same
 two generations.

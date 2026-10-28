@@ -257,7 +257,7 @@ Priority 60; unplanned follow-up. TUI 03.02 can deliver its required select/defe
 
 - [ ] **01.10 — Expose coherent batched read reports for remote UI caches**
 
-<!-- task: {"requires": [], "after": [], "priority": 60, "unit": null, "disposition": "unplanned", "labels": ["api", "performance", "ssh"]} -->
+<!-- task: {"requires": [], "after": [], "priority": 40, "unit": null, "disposition": "unplanned", "labels": ["api", "performance", "ssh"]} -->
 
 **Need:** queuetie-tui 07.08/07.10 proposes loading a coherent task/relationship cache and keeping it current over SSH so detail, tag and graph navigation need not issue a new expensive command for each interaction.
 
@@ -267,11 +267,123 @@ Priority 60; unplanned follow-up. TUI 03.02 can deliver its required select/defe
 
 **Acceptance for a future implementation:** API/CLI parity against the same capture, no mixed-generation results during concurrent writers, a bootstrap/watch handoff without missed changes, explicit limits/omitted values/reset recovery, and no tracker writes or private-state exposure. Measure first-result/full-cache latency, bytes, capture/query count and memory on 1,500+ task projects. Keep core dependency-free and existing clients working; any TUI cache may derive presentation indexes but not silently substitute different planning/filter semantics.
 
-**Priority/context:** Unplanned capability proposal, priority 60, requested by the TUI workspace discussion. Related core 01.09 records a real 30-second milestone-status timeout; this batch proposal does not replace that performance repair. Deliverable selection needs a supported interface decision; no implementation or completion is claimed here. Sources: docs/PYTHON-API.md, docs/DISCOVERY.md and docs/CHANGE-REPORTS.md.
+**Priority/context:** Unplanned capability proposal, priority 40 after the 07.08 measurements, requested by the TUI workspace discussion. Related core 01.09 records a real 30-second milestone-status timeout; this batch proposal does not replace that performance repair. Deliverable selection needs a supported interface decision; no implementation or completion is claimed here. Sources: docs/PYTHON-API.md, docs/DISCOVERY.md and docs/CHANGE-REPORTS.md.
+
+**07.08 measured refinement (2026-10-26):** The 1,502-item / 3,077-effective-edge seed 715 fixture matched native reports over real loopback SSH. Single documented status --all was 4,290,688 bytes (1 command, p50/p95 1.946/2.218 s with an explicit test-only 32 MiB response bound), exceeding the current TUI 1 MiB cap. An installed API-v1 experiment returned first 50 planned/pending rows, native next/refusal, complete inventory, native 20-unit forecast request, eight native tag reports, and one context/dependency report from one capture: bulk first/cache p95 9.572 s and about 9.063 MB; first-view-first p95 4.443 s, covered-cache p95 11.541 s and about 9.204 MB. Both used 1 SSH command / 14 native queries; actual cancellation 40.500 ms and worker peak <= 110.157 MiB. Hydration input p95 161.028 ms missed 50 ms; the tested default remains demand loading. These are bounded prototype/memory-sink results, not portable client transport or physical-display qualification.
+
+**Required refinement before a TUI can enable hydration:** Make requested-view report ordering explicit; bound both chunks and aggregate bytes/count/time, with completeness tokens per requested native query/forecast prefix, cancellation/backpressure and one-generation identity. Specify a gap-free revision/cursor handoff or explicit inability/restart, including concurrent publication, omitted values, coalesced/scoped/reset reports, HEAD/day/lease changes and interrupted native publication. A result must not imply all arbitrary queries/graph/acceptance/history coverage merely because inventory is complete. Enforce native sorting/filtering/forecast authority and compatibility fallback. Do not ship an unbounded JSON object or undocumented Python script as a client API. Measure both consumer responsiveness during chunk admission and producer query/capture cost on the shared fixture; report unavailable physical/client integration work separately.
+
+**Follow-through:** Related TUI 07.17 is an unplanned integration proposal dependent on TUI 07.08 and availability of this documented core capability. This core item remains unplanned at priority 40; no interface implementation or promotion is implied. Evidence is retained in /tmp/queuetie-tui/verification/07.08-snapshot-u9xmr3xf, with candidate/core hashes, exact commands and raw JSON/terminal records; TUI 07.08 progress will cite the Ledgislate case/results. The temporary path is not a durable substitute for those owned ledger artifacts.
+
+<a id="todo-01-11"></a>
+
+- [ ] **01.11 — Expose supported notification targets and semantic wakeup deadlines**
+
+<!-- task: {"requires": ["45.01"], "after": [], "priority": 40, "unit": null, "disposition": "unplanned", "labels": ["api", "performance", "watch"]} -->
+
+**Need:** queuetie-tui 07.09 is evaluating optional filesystem-event wakeups around public Project.probe/changes. API v1 and CLI revision/watch provide authoritative revisions but no documented complete watch-target plan or next semantic time boundary. CLI status files is a useful file-location summary, not a contract covering config/optional files, Git common-dir/worktree refs/packed refs, absent/recreated parents, recovery artifacts or UTC/claim lease wakeups. Clients must not inspect tracker or Snapshot internals or assume a recursive ordinary-root watch is complete.
+
+**Scope:** Define an additive read-only API/CLI JSON notification plan, bound to project/capability/revision, for external event adapters. Supply supported target directories/files (including external Git identity inputs and nonexistent-parent coverage), plan invalidation/reconfiguration semantics, and a native next-deadline or conservative maximum reconciliation interval covering UTC day and earliest active lease expiry. Return explicit unsupported/uncertain states. Events stay wakeup hints; native probe/change reports own all semantics. Core stays dependency-free and existing polling/watch clients keep working.
+
+**Acceptance:** Public API/CLI parity; alternate configured locations; nested Git roots, worktrees and common dirs; atomic replace/rename/delete/recreate; root/config/optional-policy changes; interrupted native publication; time-only UTC/lease transitions; bounded planning cost and no private state exposure. Document periodic reconciliation, event loss/overflow and fallback semantics. Use 1500+ task fixtures and exact revision/causal parity. Coordinate with core 01.10's portable helper/bootstrap without making either implementation silently mandatory.
+
+**Disposition/priority:** Unplanned, priority 40. Needed before a portable client may rely on selective notification targets or relax its existing time-driven safety polling. TUI 07.09 will record measured whole-root experiments using explicit test-owned targets; this proposal is not an implementation or a blocker to that investigation.
+
+<a id="todo-01-12"></a>
+
+- [ ] **01.12 — Reduce unchanged revision-probe cost on large projects**
+
+<!-- task: {"requires": ["45.01"], "after": [], "priority": 25, "unit": null, "disposition": "unplanned", "labels": ["api", "performance", "watch"]} -->
+
+**Finding/owner:** TUI 07.09's local notification investigation observes that unchanged native Project.changes(snapshot) / probe work dominates the existing one-second local polling budget on the shared 07.15 1,500-task, 3,077-edge fixture. The retained 07.15 macOS client idle sample was 16.626% CPU; 07.09 is collecting separate macOS/Linux paired cohorts under /tmp/queuetie-tui/verification/07.09-watch-j0r8dxma. The current five-second Linux baseline sample also exceeds the predeclared <5% client idle CPU budget. No catalogue queries, full captures, layout work or terminal writes occur during those idle polls. Absolute I/O bytes/syscalls and isolated core-only CPU are not established by process block counters. Investigate the native unchanged probe cost, not a TUI rendering workaround.
+
+**Scope:** Profile public Project.probe/changes and CLI revision/watch on the same stable large inputs. Separate file observation/hash/decoding, revision/time evaluation, lock/publication checks and process overhead. Implement a measured core optimization if chosen, preserving authoritative opaque revision and causal-change semantics for existing API-v1 and CLI clients. TUI consumers must not parse tracker internals or implement their own mtime/time-based revision. Coordinate with core 01.11's supported target/deadline plan; do not make fswatch a mandatory core dependency or merely move polling into a daemon and call it free.
+
+**Dependencies/priority:** Requires 45.01; priority 25, unplanned pending selection. 07.09 is an investigation and does not silently implement this optimization. Final measurements and Ledgislate references will be linked from its repository decision.
+
+**Acceptance:** Retain pre-optimization raw measurements and use the same seeded 1,502-row/3,077-edge fixture, declared Python/OS/core identities, one-second polling and three paired idle/burst samples on macOS and Linux. Demonstrate unchanged public responses and native CLI/API parity; unchanged probes must avoid full catalogue parsing/query work and all writes. Aim for the existing <5% client idle CPU bound in the actual TUI, reporting core-only and total client/child costs separately and naming unavailable counters. Preserve detection of atomic replacement, content restored with misleading size/mtime, rename/delete/recreate, configured paths, optional policy, external Git/worktree changes, UTC day and lease expiry without filesystem writes, active/interrupted publication and coherent recovery refusals. Keep documented read-only guarantees and stale-cursor/reset behavior. Record actual outcomes and source-bound evidence; never weaken correctness or time freshness to manufacture a cheaper probe.
+
+<a id="todo-01-13"></a>
+
+- [ ] **01.13 — Expose an optional client-owned query and watch session**
+
+<!-- task: {"requires": ["01.10", "45.01"], "after": [], "priority": 45, "unit": null, "disposition": "unplanned", "labels": ["api", "performance", "ssh"]} -->
+
+**Need:** TUI 07.10 evaluates amortizing capture/process startup across queries while retaining native causal reports over one client-owned SSH channel. Core 01.10 covers coherent bootstrap/batch semantics, but there is no documented duplex query/watch session command with owned lifetime, cancellation and bounded backpressure. Do not ship a client-injected script or read private tracker storage as a substitute.
+
+**Scope:** An optional additive, dependency-free native session transport over SSH stdio, capability/version negotiated, one project/optional-policy identity and session nonce. Reuse 01.10 for coherent requested-report bootstrap, then ordered native changes with explicit revision, sequence and completeness. Bound frames, aggregate queued bytes, outstanding requests, query cost and retained generations. Define duplicate/request replay, gap/reset recovery, cancellation acknowledgements versus actual in-call cancellation, heartbeat/idle expiry and disconnect behavior. Immutable snapshots and expected-revision write preview/apply remain authoritative; a read-only session may explicitly refuse writes and leave existing CLI mutations in use.
+
+**Ownership:** Default to one channel-owned process per client, no port or daemon installation. EOF, channel loss, idle expiry and normal stop release only that session's resources. Never stop another client's process or terminate an uncertain write. If sharing is proposed later, scope identity by authenticated OS principal, project/config/policy and protocol; use server-issued leases, authorization and per-client bounds, and separately specify host service installation/upgrade/authentication. Retain ordinary CLI plus watch fallback for unsupported cores.
+
+**Dependencies/priority:** Requires 01.10 and 45.01; priority 45, unplanned. This is a capability proposal before the TUI experiment, not authorization for a persistent service. Core 01.11's target/time plan is needed only for optional notification wakeups; retain one-second native polling without it.
+
+**Acceptance:** API/CLI parity and coherent bootstrap/change handoff under concurrent writers, bounded malformed/oversized/flooded input/output, slow-reader backpressure, request cancellation and idempotent cleanup, client crash/EOF/idle expiry, independent concurrent clients, stale sessions and reconnect. Keep cached data explicitly stale/read-only and forbid blind mutation replay. Compare startup and steady CPU, sampled/peak memory, native capture/query counts, SSH command count and response latency on the shared 1,500-task TUI fixture; retain failures and measurement boundaries. Required behavior must be documented and available as a native command before client activation.
+
+<a id="todo-01-14"></a>
+
+- [ ] **01.14 — Investigate public writer cost on large projects with active readers**
+
+<!-- task: {"requires": [], "after": [], "priority": 25, "unit": null, "disposition": "unplanned", "labels": ["api", "performance"]} -->
+
+**Outcome sought:** Determine and bound the public API cost of a single-field edit on a large tracker while a documented reader is active. This is a core performance investigation proposal; it does not adopt a cache, watcher or helper design.
+
+**Observed failure:** G07.1's 1,502-item/3,077-edge seeded workspace fixture timed out at its 180-second writer safety deadline. Six public preview/apply/probe cycles ultimately completed in 51.088, 40.852, 40.773, 38.631, 46.376 and 33.691 seconds wall time. Writer-thread CPU was 8.975–10.019 seconds per cycle, excluding other reader-thread CPU but including the whole preview/apply/probe cycle. This does not isolate apply alone. The warm production reader used Project.changes/capture/status/inventory with a 25 ms stress admission loop; inclusive Project.changes calls reached 24.430 seconds. No valid final publication-to-reader freshness measurement was obtained because polling stopped at timeout. All disposable titles were restored through the API and native fixture validation passed.
+
+**Environment/reproduction:** Python 3.14.5, macOS 26.6.2 arm64; core HEAD a99e8f70f779bddc18062828d28304059f929641, actual source-set sha256 154fa8627d5da8ff3f0b144cfb3d16cbaeebf7f69810ae28da4c593c1963f3bd; API v1/core 0.21.0. Host load was uncontrolled (initial 24.9/27.9/26.2); no quiet-host or unchanged-HEAD A/B reproduction is claimed. Exact source identities, public calls, thread CPU/publication samples, raw trace and driver are retained in /tmp/queuetie-tui/verification/G07.1-rows-m27cna8v/writer-final and writer_probe.py. Driver invocation: PYTHONPATH=src:tests:../queuetie/src /tmp/queuetie-tui/verification/05.01-80blvmff/final/wheel314/bin/python -B /tmp/queuetie-tui/verification/G07.1-rows-m27cna8v/writer_probe.py, from queuetie-tui. Ledgislate candidate qual_2f2cb996a6608667c80ad655350f9521; result reference follows in a note after owned evidence import. Reusable inputs are queuetie-tui/tests/performance_fixture.py, seed 715/count 1500; captured state is not a required fixture source.
+
+**Implementation scope:** First reproduce and separate preview, apply, revision probe, observer, competing-reader and scheduling costs through the supported API/CLI. Compare idle-reader and warm-reader cases on fixed input sizes before choosing a core optimization. Do not infer a lock defect or bypass native publication semantics from inclusive durations. Core 01.12 owns unchanged probes and 01.10 coherent read batches; coordinate rather than duplicating their interfaces. TUI 07.20 owns reader convergence after the final publication.
+
+**Acceptance / verification:** Retain exact core/input/runtime identities and all failures; measure at least three repeated single-field and six-edit campaigns on the shared small/1500 fixtures with and without the reader, including writer-thread CPU and per-operation wall time. Declare latency/resource targets before implementing an optimization, retaining the existing TUI <2 s publication-to-admission bound as a separate constraint. Preserve reviewed revisions, stale refusal, atomic publication/recovery, no-op behavior, causal changes, API/CLI parity and read-only guarantees. Test changed behavior and supported deployment paths; report unobservable counters and reference-host limits explicitly.
+
+**Boundary:** Priority 25, unplanned pending a core planning decision. No core implementation, prerequisite change, TUI scope expansion or acceptance waiver follows from this capture.
+
+<a id="todo-01-15"></a>
+
+- [x] **01.15 — Stop idle watch processes when their output consumer disconnects**
+
+<!-- task: {"requires": [], "after": [], "priority": 10, "unit": null, "labels": ["cli", "performance", "resource-lifetime", "watch"]} -->
+
+G07.1 found idle native watch processes surviving their consumers. Fifteen watch
+processes still referenced disposable queuetie-tui verification projects; fourteen
+had parent PID 1, with elapsed lifetimes of roughly one to five hours and ongoing
+CPU use. Their exact filtered process records are retained in
+`/tmp/queuetie-tui/verification/G07.1-writer-boundary-lrbn1e08/surviving-fixture-watchers.json`.
+This is a resource-lifetime defect, distinct from 01.12's cost per revision probe
+and 01.13's optional query-session proposal. No undocumented tracker or remote
+shell workaround was added to the TUI.
+
+A direct reproduction using the documented CLI starts `watch --interval .25
+--limit 100 --json` on a disposable 42-item tracker, reads its valid start
+envelope, closes the stdout consumer, and observes the process still running
+after three seconds with an unchanged tracker. The reproduction always terminates
+and reaps the process it created. Exact command, start envelope, process state,
+cleanup and input fingerprint assertion are retained in
+`watch-pipe-reproduction.json` and `watch-pipe-command.json` beside the script.
+Ledgislate case: `qual_0483038a7a8020d1cea9d33c243231fd` under
+`/tmp/queuetie-tui/ledgislate` (manually imported provenance).
+
+Investigate and deliver a supported watch-consumer lifetime contract. An idle
+watch must stop after its output consumer goes away, including an SSH client
+cancellation/disconnect; it must not need another tracker change to notice the
+closed output. Preserve documented CLI JSON v1 start/change/error envelopes and
+revision semantics. Do not add unsolicited heartbeat envelopes, require private
+storage inspection, or make a speculative daemon/session architecture a prerequisite.
+If a distinct bounded lease or disconnect capability is needed, expose and
+document it through the supported API/CLI for the TUI to consume.
+
+Acceptance: on disposable small and 1,500-item fixtures, run repeated start/idle/
+disconnect cycles via a pipe and real loopback SSH. With a 250 ms interval, require
+no live native watcher within two seconds of consumer loss, no growing process or
+descriptor count, and no continuing probe CPU. Include unchanged and concurrently
+modified trackers, normal SIGINT/termination, existing timeout/max-report options,
+valid output/error envelopes and read-only fingerprints. Record exact process
+ownership and cleanup; do not kill unrelated processes. Report platform limits
+explicitly. The task is an unplanned priority-10 follow-up, not a waiver or an
+automatic expansion/completion of queuetie-tui G07.1.
 
 <a id="todo-g01-1"></a>
 
-- [x] **G01.1 — Verify the integrated evidence and recovery contract**
+- [ ] **G01.1 — Verify the integrated evidence and recovery contract**
 
 <!-- task: {"requires": ["01.06"], "after": [], "priority": 80, "unit": null} -->
 
@@ -701,7 +813,7 @@ Priority 60; unplanned follow-up. TUI 03.02 can deliver its required select/defe
 
 <a id="todo-07-01"></a>
 
-- [x] **07.01 — Run a modest supported-platform and minimum-Python verification matrix**
+- [ ] **07.01 — Run a modest supported-platform and minimum-Python verification matrix**
 
 <!-- task: {"requires": ["00.01", "07.01.1"], "after": [], "priority": 70, "unit": null} -->
 
@@ -739,7 +851,7 @@ Priority 60; unplanned follow-up. TUI 03.02 can deliver its required select/defe
 
 <a id="todo-07-03"></a>
 
-- [x] **07.03 — Close the core usability crosswalk and document the deliberate product boundary**
+- [ ] **07.03 — Close the core usability crosswalk and document the deliberate product boundary**
 
 <!-- task: {"requires": ["07.02", "G01.1", "G02.1", "G03.1", "G04.1", "G05.1", "G06.1"], "after": [], "priority": 80, "unit": null} -->
 
@@ -777,7 +889,7 @@ Priority 60; unplanned follow-up. TUI 03.02 can deliver its required select/defe
 
 <a id="todo-g07-1"></a>
 
-- [x] **G07.1 — Accept the verified small-product release without optional scope creep**
+- [ ] **G07.1 — Accept the verified small-product release without optional scope creep**
 
 <!-- task: {"requires": ["07.03", "G08.1", "G09.1"], "after": [], "priority": 80, "unit": null} -->
 

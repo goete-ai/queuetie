@@ -7694,3 +7694,101 @@ task's verification, they run at the next release checkpoint, under
 `umask 022`. Also not run: the full suite and the packaging, release and
 platform matrices.
 <!-- /task-completion: 44.09 cycle=9f5d3696b941440d8d38e055fac32adb d5392c44e922555cd4cac6c8ea8874182ade1e452244a7bca03b4f56121d0cc7 -->
+
+<a id="todo-01-15"></a>
+## 01.15 — Stop idle watch processes when their output consumer disconnects
+
+### Completion recorded 2026-10-28T19:16:05+00:00
+
+Canonical task: [01.15](TASKS.md#todo-01-15). Recorded at HEAD `a99e8f70f779bddc18062828d28304059f929641`.
+
+<!-- task-completion: 01.15 cycle=600a7b33301b48c381160f86c95bc7c8 dfe1987996b2ba2610a64aed282959e5fd63b8e76f87ba297ec9bd762d16cf54 -->
+01.15: An idle `watch` stops within a fraction of a second when its output consumer goes away.
+
+Cause: an idle watch writes only when the tracker changes, and a closed pipe,
+socket or terminal reader is otherwise only seen at the next write. So a
+watcher whose consumer had gone (for example a disconnected SSH client) kept
+probing indefinitely.
+
+The change (src/queuetie/change_cli.py):
+- **`consumer_gone_check(stream)`:** polls stdout with POLLOUT requested and
+  treats POLLHUP or POLLERR as consumer loss. macOS reports a hang-up only when
+  POLLOUT is requested. The check is disabled (returns None) where it cannot
+  observe: no `poll()` (for example Windows), or POLLNVAL (for example
+  `/dev/null` on macOS). Regular files never hang up.
+- **A daemon thread, the only caller of that poller,** checks every 0.2 s
+  regardless of `--interval` and ends the process with `os._exit(0)` when the
+  consumer has gone, including mid-probe. A watch only reads (the kernel
+  releases the reader lock at exit) and writes nothing more.
+- **Unchanged:** JSON v1 start/change/error envelopes, revision semantics,
+  `--timeout`, `--max-reports`, SIGINT (exit 130 with the `interrupted`
+  envelope) and SIGTERM. No heartbeat lines and no new options; no private
+  storage, daemon or session machinery.
+- **Docs:** docs/CHANGE-REPORTS.md documents the consumer-lifetime contract and
+  its platform limits; CHANGELOG entry.
+- **Tests:** tests/test_watch_lifetime.py (routine; registered in
+  scopes.json), 7 tests:
+  - the check on a pipe, socketpair and pty;
+  - no false loss on a regular file or `/dev/null`;
+  - idle loss within 2 s with exit 0, empty stderr and unchanged files;
+  - `--interval 60` still stops promptly;
+  - loss after a change event;
+  - loss during a simulated 5-second probe;
+  - `/dev/null` output runs to its `--timeout`.
+
+Two problems found and fixed during verification:
+- **Late exit on a large tracker:** an early version checked only between
+  probes. One cycle on the 1,435-task tracker outlived the 2 s limit while
+  probing (probes took 1.0–1.5 s at load average about 25), so the check
+  moved into the thread.
+- **Crash under concurrent polling:** checking from both the main loop and
+  the thread raised `RuntimeError: concurrent poll() invocation` in 3 of 25
+  change cycles, so only the thread polls now. 30 of 30 change cycles then
+  passed.
+
+Acceptance (build/01.15/lifetime.py; records in
+build/01.15/lifetime-records.json; macOS Darwin 25.6.0, Python 3.14.5, load
+average 18–27):
+- **Fixtures:** a disposable 42-item tracker, and a copy of Plymux's tracker
+  (1,435 tasks, 105 milestones, 13 releases, about 1,550 items).
+- **60 start/idle/disconnect cycles,** `--interval .25 --limit 100 --json`:
+  5 each of {pipe, loopback SSH, loopback SSH with pty} ×
+  {unchanged, concurrently modified} × 2 trackers.
+  - **SSH:** a private, unprivileged sshd on 127.0.0.1:2299 with its own host
+    and client keys under /tmp/qt-sshd. The client is cancelled with SIGTERM
+    and the remote watcher's PID tracked. That sshd (PID 3084) was stopped
+    afterwards.
+  - **Results:** every watcher gone within 0.35 s of consumer loss (limit
+    2 s). Pipe watchers exited 0. No leftover processes for the fixtures. The
+    harness's descriptor count stayed at 4 throughout. Unchanged trackers
+    were byte-identical (read-only). The only stderr was ssh's "Connection to
+    127.0.0.1 closed." message.
+  - **CPU:** with no watcher left, there is no continuing probe CPU.
+- **Other cases:**
+  - SIGINT: exit 130 with the `interrupted` envelope;
+  - SIGTERM: terminated (-15);
+  - `--timeout 1`: exit 0 after 1.45 s with only a start event;
+  - `--max-reports 1`: exit 0 after its change;
+  - stdout to `/dev/null` or a regular file: runs to `--timeout 1.5`
+    (1.94/1.95 s), exit 0.
+- **Ownership:** only processes the harness started were signalled, and each
+  PID is recorded. One stuck watcher of the first, superseded version (PID
+  32576) was killed by the harness.
+- **Before the fix,** on unmodified HEAD: the watcher was still running 3 s
+  after its pipe reader closed (reproduced, then that process was terminated).
+- **Platform limits:** verified on macOS with pipes, socket-backed SSH channels
+  and ptys. Linux reports the same POLLHUP/POLLERR (not run here). Without
+  `poll()` (Windows), loss is still noticed only at the next write, so bound
+  such watches with `--timeout` or `--max-reports`.
+
+Checks: test_watch_lifetime (7) and test_change_reports, 18 tests OK;
+test_docs and test_test_scopes OK; check --generated --strict-evidence OK.
+
+Not run: Linux and Windows hosts, the full suite and the packaging, release
+and platform matrices.
+
+Side effect: an initial probe of the system sshd (`ssh -o
+StrictHostKeyChecking=accept-new localhost`) added localhost's existing host
+key to ~/.ssh/known_hosts. Authentication was refused, and no account
+configuration was changed.
+<!-- /task-completion: 01.15 cycle=600a7b33301b48c381160f86c95bc7c8 dfe1987996b2ba2610a64aed282959e5fd63b8e76f87ba297ec9bd762d16cf54 -->
