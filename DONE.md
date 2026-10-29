@@ -5613,6 +5613,74 @@ Evidence: verification/task-G07.1/README.md, acceptance.json, EVIDENCE-MANIFEST.
 Limits: no repeated platform matrix/baseline, hosted x86/Intel or extra runtime rows, Windows/network filesystems, live vendors or publication. Unplanned 32.01–32.03 remain excluded; no optional planned work remains pending. This evidence binds the frozen pre-completion ZIP, not a rebuilt post-hook artifact. Unrelated BACKLOG/AGENTS bytes and modes are preserved; the archive used committed BACKLOG prose. Committing remains for a later hook.
 <!-- /task-completion: G07.1 cycle=dbea22f9429c44c4852cb8487315053a 5eb041cd7ec9b040a3b47def9f0b59a43fabcde94f539aa2a599685567165348 -->
 
+### Completion recorded 2026-10-29T09:14:15+00:00
+
+Canonical task: [G07.1](TASKS.md#todo-g07-1). Recorded at HEAD `9ca126aeaeeaae0d714605215d9d910fd5852739`.
+
+<!-- task-completion: G07.1 cycle=5265d6f8be334c0787df14f3c3842486 ff3c73545d8a4c6bda53d9d5912daa4707961a2fa9d6f8407d197a6cffeb0c86 -->
+G07.1: Accepted the verified small-product release on the current code.
+
+Context: reopened on 2026-10-28 by the promotion of 01.15, together with G01.1,
+07.03 and 07.01. Every Group 07 implementation item (07.01, 07.01.1, 07.02,
+07.03) and the listed prerequisites G08.1 and G09.1 are complete, as `status
+G07.1 --dependencies` confirms. No product code changed in this gate.
+
+Reused current evidence:
+- **Group 01 integration (G01.1):** mixed handwritten and managed catalogue,
+  source launcher and installed wheel, 50 steps.
+- **Product crosswalk (07.03):** 13 new rows; both example workflows from
+  source and from an installed wheel; the release walkthrough now covers all
+  29 commands.
+- **Platform rows (07.01):** macOS 26.6.2 arm64 with CPython 3.11.17, and
+  Ubuntu 24.04.4 aarch64 with CPython 3.12.3. Each passed 4,982/4,982 cases on
+  identical inputs.
+
+Exact release archive (local record:
+verification/task-G07.1-2026-10-29/; command.sh):
+- **Build:** build_bundle.py from a fresh copy of the source plus release
+  evidence (manifest(evidence=True), 28,926 files), path with spaces, private
+  HOME/XDG/TMP under $TMPDIR, umask 022, CPython 3.11.17 with setuptools 84.0.0
+  and wheel 0.48.0.
+- **Archive:** queuetie 0.21.0 ZIP, SHA-256
+  2d9362db18128fbb72dc21ddb22ccbcebe7300726a422f5d776834127ca0f587,
+  98,936,293 bytes; BUNDLE-MANIFEST.json is retained.
+- **verify_bundle.py PASS** (--bash /bin/bash --workers 3, with
+  QT_BASELINE_ARCHIVES):
+  - all 28,926 manifest entries' bytes, modes and membership verified;
+  - a fresh wrapper created its venv, and a second run reused it;
+  - the bundled tracker passed check --generated --strict-evidence;
+  - the clean-source user workflow passed: the release walkthrough,
+    56 commands through every canonical verb, from fresh and populated
+    projects;
+  - the full suite in the extracted archive: 4,982/4,982 cases in 324 modules,
+    with 0 failures, errors, skips, expected failures or unexpected successes,
+    in 7,164.7 s;
+  - case accounting exact, identity and supervision matched, inputs
+    unchanged.
+- **First attempt** (first-attempt/result.json): it differed only in 1 skip.
+  The start-barrier differential needs its baseline archive in the extracted
+  ZIP, which has no Git history, and I had not supplied it.
+  - docs/RELEASING.md and docs/TESTING.md now include the baseline archive
+    in the release and platform recipes, plus the temporary-directory
+    warning.
+  - The bundle was rebuilt with those docs and passed.
+- **Ownership contract:** TASKS authoritative, TODO only pending work, DONE
+  history retained, no unresolved receipt. It was checked in the archive (the
+  strict check and the walkthrough's ownership assertions) and on this
+  tracker; check --generated --strict-evidence is OK.
+- **After verification:** completion changes only TASKS, DONE, TODO and
+  task-state.json, the tracker-only difference that docs/RELEASING.md
+  describes.
+
+Pending work outside this gate, all off-plan: unplanned 01.07–01.14 and
+rejected 32.01–32.03. Optional Group 90 is complete.
+
+Limitations (not executed): Linux x86-64, Intel macOS, Apple Silicon macOS with
+Python 3.13 or newer, Linux with Python 3.11, the hosted CI rows, other
+versions and architectures, native Windows, network filesystems and live vendor
+services. No registry publication, tag or version change was made.
+<!-- /task-completion: G07.1 cycle=5265d6f8be334c0787df14f3c3842486 ff3c73545d8a4c6bda53d9d5912daa4707961a2fa9d6f8407d197a6cffeb0c86 -->
+
 <a id="todo-35-05"></a>
 ## 35.05 — Preserve full-suite cancellation through nested qualification helpers
 

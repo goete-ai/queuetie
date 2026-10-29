@@ -659,11 +659,12 @@ unsafe inherited user-state ancestors are setup failures, not passing skips.
 # Individual test outcomes as well as the human log:
 python3 scripts/test.py --json-report /tmp/queuetie-tests.json
 # One real platform row, including clean source copy and full suite:
-python3 scripts/verify_platform.py --bash /bin/bash --workers 4 --timeout 10800 \
-  --output /tmp/queuetie-row
+QT_BASELINE_ARCHIVES=/tmp/queuetie-baselines python3 scripts/verify_platform.py --bash /bin/bash \
+  --workers 4 --timeout 10800 --output /tmp/queuetie-row
 # Build and verify exactly what will be delivered:
 python3 scripts/build_bundle.py --output /tmp/queuetie-source.zip
-python3 scripts/verify_bundle.py /tmp/queuetie-source.zip --output /tmp/queuetie-archive-check
+QT_BASELINE_ARCHIVES=/tmp/queuetie-baselines python3 scripts/verify_bundle.py /tmp/queuetie-source.zip \
+  --output /tmp/queuetie-archive-check  # baseline archive: see docs/RELEASING.md
 ```
 
 Choose new output paths; existing evidence is not overwritten. The release runner

@@ -83,9 +83,19 @@ change afterwards, the audit fails again and the refresh is repeated.
 
 ```bash
 python3 scripts/build_bundle.py --output /tmp/queuetie-source.zip
-python3 scripts/verify_bundle.py /tmp/queuetie-source.zip \
+mkdir /tmp/queuetie-baselines
+git archive 671ed5676b042d7ceb29a615f7020a0093fc624f src \
+  > /tmp/queuetie-baselines/671ed5676b042d7ceb29a615f7020a0093fc624f-src.tar
+QT_BASELINE_ARCHIVES=/tmp/queuetie-baselines python3 scripts/verify_bundle.py /tmp/queuetie-source.zip \
   --bash /bin/bash --workers 4 --output /tmp/queuetie-source-check
 ```
+
+The extracted ZIP has no Git history. The start-barrier differential (37.01)
+therefore needs its pre-barrier baseline supplied as a `git archive`, whose
+contents it verifies against a pinned digest. Without that archive, the test
+skips and the verification fails. Use temporary directories with no queuetie
+catalogue (`TASKS.md`) in any ancestor: provider trust correctly refuses a trust
+store inside another project ([platforms](PLATFORMS.md#run-one-real-row)).
 
 The first command creates the ZIP and its `.zip.sha256` sidecar. It refuses an
 existing destination/sidecar, output inside the source tree, source/version
