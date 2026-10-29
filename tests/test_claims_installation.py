@@ -79,6 +79,9 @@ class ClaimsInstallationTests(unittest.TestCase):
             python=installation/'bin/python'
             self.command([python,'-m','pip','install','--no-index','--no-deps',wheel],cwd=root,env=env)
             self.assertNotIn('PYTHONPATH',env)
+            # The scenario's own driver process runs the entry point, beyond this module's
+            # first-execution fixture; its first execution happens here instead (07.01).
+            self.command([installation/'bin/queuetie','--version'],cwd=root,env=env)
             report=run_scenario(python,root/'project',cli=[installation/'bin/queuetie'],env=env,
                                 scenario_path=delivered/'tests/claims_scenario.py')
             self.qualified(report)

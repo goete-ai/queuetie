@@ -44,6 +44,8 @@ def exercise(root):
         saved=files(root)
         native=cli('edit','first','--also','01.02',*args,'--dry-run')
         preview=project.command('edit_task',dict(ident='first',also=['01.02'],changes=changes),dry_run=True)
+        # 45.03: the CLI preview names the reviewed generation that the API reports as its revision.
+        assert native.pop('generation_revision')==preview.revision
         assert preview.data==native and files(root)==saved
         if through_cli:cli('edit','first','--also','01.02',*args)
         else:project.command('edit_task',dict(ident='first',also=['01.02'],changes=changes),expected_revision=preview.revision)

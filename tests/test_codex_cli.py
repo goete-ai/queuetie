@@ -18,6 +18,7 @@ sys.path.insert(0, str(SOURCE / 'scripts'))
 import verify_codex_provider as runner
 from codex_cli_scenario import CHECKS, PHASES, command_plan, scenario_passed
 from codex_cli_support import EXAMPLES, RAW, WORKER_CONTROLS
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class CodexCLIQualificationTests(unittest.TestCase):

@@ -1,4 +1,5 @@
 """First executions of new executables get macOS's scan allowance (44.09)."""
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -21,6 +22,9 @@ EXEMPT = {
     'test_release_tools',
     # Replaces copy_sources with a mock; it runs no copied executable.
     'test_five_provider_qualification',
+    # Runs the qualification runner on small synthetic test trees with the current
+    # interpreter; it creates no executable and has its own module fixture.
+    'test_test_scopes',
 }
 
 
@@ -46,6 +50,16 @@ class FirstExecutionBoundTests(unittest.TestCase):
         # A larger bound is never lowered, and an unbounded run stays unbounded.
         self.assertEqual(first_execution_bound([self.executable('other')], 900), 900)
         self.assertIsNone(first_execution_bound([self.executable('third')], None))
+
+    def test_bare_names_resolve_through_path_not_the_current_directory(self):
+        previous = os.getcwd()
+        self.addCleanup(os.chdir, previous)
+        os.chdir(self.root)  # a temporary directory, as in a platform row
+        self.executable('tool')
+        self.assertEqual(first_execution_bound(['tool', '--version'], 60), 60)  # not on PATH
+        self.assertEqual(first_execution_bound(['sh', '-c', 'true'], 60), 60)
+        with mock.patch.dict(os.environ, PATH=str(self.root)):
+            self.assertEqual(first_execution_bound(['tool'], 60), FIRST_EXECUTION_TIMEOUT)
 
     def test_existing_executables_keep_their_bounds(self):
         self.assertEqual(first_execution_bound([sys.executable, '-c', 'pass'], 60), 60)
@@ -100,10 +114,25 @@ class FirstExecutionBoundTests(unittest.TestCase):
         self.assertEqual(waits, [FIRST_EXECUTION_TIMEOUT, 30])
 
     def test_every_installation_module_uses_the_allowance(self):
+        # Scripts that create executables, directly or through another such script
+        # (a test using verify_codex_provider reaches verify_model_cli's launchers; 07.01).
+        scripts = {p.stem: p.read_text(encoding='utf-8') for p in (ROOT / 'scripts').glob('*.py')}
+        creating = {name for name, text in scripts.items()
+                    if name != 'release_support' and CREATES_EXECUTABLES.search(text)}
+        # release_support is the shared helper library (its allowance code names venvs);
+        # using it creates no executable.
+        while True:
+            more = {name for name, text in scripts.items() if name not in creating | {'release_support'} and any(
+                re.search(rf'\b{re.escape(other)}\b', text) for other in creating)}
+            if not more:
+                break
+            creating |= more
+        uses_script = re.compile(r'\b(?:' + '|'.join(map(re.escape, sorted(creating))) + r')\b')
         missing = []
         for path in sorted((ROOT / 'tests').glob('test_*.py')):
             text = path.read_text(encoding='utf-8')
-            if path.stem not in EXEMPT and CREATES_EXECUTABLES.search(text) and FIXTURE not in text:
+            creates = CREATES_EXECUTABLES.search(text) or uses_script.search(text)
+            if path.stem not in EXEMPT and creates and FIXTURE not in text:
                 missing.append(path.stem)
         self.assertEqual(missing, [], 'add `from first_execution import setUpModule` (see docs/TESTING.md)')
         for name in EXEMPT:

@@ -555,10 +555,19 @@ within the allowance. `release_support.run` applies the same bound to a single
 call.
 
 `test_first_execution_bounds` checks the bound and requires the fixture in every
-module that copies sources or creates a venv. It exempts `test_release_tools`,
+module that copies sources or creates a venv, or that uses a script under
+`scripts/` that does, directly or through another such script. A provider CLI
+test reaches the launchers that `verify_model_cli` creates; 07.01 found the
+first, direct-only rule missed them. It exempts `test_release_tools`,
 which tests `copy_sources` itself and grants its selected-shell scripts
-`first_executions_timeout(2)` explicitly, and `test_five_provider_qualification`,
-which mocks `copy_sources`. Modules from 44.03–44.08 also keep their explicit
+`first_executions_timeout(2)` explicitly, `test_five_provider_qualification`,
+which mocks `copy_sources`, and `test_test_scopes`, which runs the qualification
+runner on synthetic trees with the current interpreter.
+
+The fixture cannot reach a scenario's separate driver process. A test that hands
+a new installed entry point to such a driver runs it once with `--version`
+first, so the driver only sees a warm executable (the claims and milestone
+installation tests). Modules from 44.03–44.08 also keep their explicit
 `FIRST_LAUNCH_TIMEOUT` and `first_timeout` arguments, which the fixture never
 lowers.
 

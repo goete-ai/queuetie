@@ -15,6 +15,7 @@ import model_cli_workflow_scenario as scenario
 from model_cli_workflow_support import offline_environment
 
 IDENTITY=dict(python='3.13.5',system='Linux',machine='x86_64')
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class ModelCLIWorkflowRunnerTests(unittest.TestCase):

@@ -148,27 +148,36 @@ planned add 11.6 → 11.4.
 `tests/test_mutation_budgets.py` (integration scope) builds a Plymux-shaped
 fixture through native operations (`tests/mutation_scale_fixture.py`: about
 530 tasks, 40 milestones with gates, 8 releases, typed references, completions
-and notes). It requires each mutation's median CPU time to stay within a
-multiple of a capture of the same generation. Medians in captures, with the
-46.03 and 46.05 columns remeasured in one session:
+and notes). It requires each mutation's CPU time, the best of five samples, to
+stay within a multiple of a capture of the same generation. The best sample
+replaced the median of three in 07.01, because contention on a loaded host only
+adds cost. The table's measurements are medians in captures, with the 46.03
+and 46.05 columns remeasured in one session:
 
 | Mutation | Budget | Before 46.03 | After 46.03 | After 46.05 |
 | --- | --- | --- | --- | --- |
 | note | 3.5 | 5.4 | 2.5 | 2.5 |
-| edit | 5.5 | 5.7 | 3.2 | 3.2 |
+| edit | 7 | 5.7 | 3.2 | 3.2 |
 | planned add | 6 | 9.6 | 3.6 | 3.5 |
 | done | 9 | 11.7 | 6.0 | 5.6 |
-| off-plan add | 7.5 | 12.8 | 8.6 | 6.0 |
+| off-plan add | 11 | 12.8 | 8.6 | 6.0 |
 
 The ratio holds on faster and slower machines, but a median still varies by
 up to about 1.5 captures under heavy host load (edit measured 3.0 to 5.0).
-46.05 tightened the note, planned add, done and off-plan add budgets.
-Every budget fails with the code before 46.03. The off-plan add budget also
-fails with the code before 46.05: 9.1 and 9.4 captures under load, against 3
-passing runs after it. The fixture has no generated views, and its state is
-smaller than Plymux's. As a result, the 46.05 savings for done and planned add
-there are within run-to-run variation, and their budgets keep headroom for
-that variation.
+The table's medians are CPython 3.14. Relative costs differ by interpreter: on
+CPython 3.11, the supported minimum, the same fixture measured note 2.5, edit
+3.5, planned add 4.0, done 6.4 and off-plan add 8.2 captures. In the loaded
+07.01 platform row (four module workers, host load average above 100), edit
+reached 5.8 and off-plan add 9.5. The 46.05 budgets of 5.5 for edit and 7.5 for
+off-plan add, calibrated on 3.14 alone, failed there. They are now 7 and 11, so
+every budget holds on each supported runtime under that load.
+
+Note, planned add, done and off-plan add budgets still fail with the code
+before 46.03. Off-plan add no longer separates the code before 46.05, which
+measured 8.1 to 9.4 on 3.14, and edit's budget only bounds gross regressions.
+The fixture has no generated views, and its state is smaller than Plymux's. As
+a result, the 46.05 savings for done and planned add there are within
+run-to-run variation, and their budgets keep headroom for that variation.
 
 ## What remains
 

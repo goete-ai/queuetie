@@ -310,9 +310,12 @@ def run_scenario(python, root, *, env=None):
     root.mkdir(parents=True, exist_ok=False)
     driver = root / 'disposition_inspection_driver.py'
     driver.write_text(DRIVER, encoding='utf-8')
+    # The whole workflow runs in one driver process: about 13 s of CPU, but 55 s of
+    # wall time at load average 50 and over 120 s in a loaded 4-CPU VM (07.01).
+    # This bounds a hang; it is not a duration target.
     result = subprocess.run([str(python), '-B', str(driver)], cwd=root,
                             env=dict(os.environ if env is None else env), text=True,
-                            encoding='utf-8', capture_output=True, timeout=120)
+                            encoding='utf-8', capture_output=True, timeout=600)
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stderr == '', result.stderr
     report = json.loads(result.stdout)

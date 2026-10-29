@@ -18,6 +18,7 @@ sys.path.insert(0, str(SOURCE / 'scripts'))
 import verify_claude_provider as runner
 from claude_cli_scenario import CHECKS, PHASES, command_plan, scenario_passed, validate_completed_report
 from claude_cli_support import EXAMPLES, PLUGIN_EXAMPLES, RAW, WORKER_CONTROLS
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class ClaudeCLIQualificationTests(unittest.TestCase):

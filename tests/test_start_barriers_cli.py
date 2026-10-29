@@ -1,4 +1,5 @@
 """37.01 CLI parity, filtered reports, publication recovery and no-barrier differential."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -25,6 +26,31 @@ from test_product import ProductCase
 SOURCE = Path(__file__).resolve().parents[1]
 # Last commit before container start barriers; the differential baseline.
 BASELINE = '671ed5676b042d7ceb29a615f7020a0093fc624f'
+# Digest of the baseline's src/ contents (sorted relative paths and file SHA-256s).
+# It verifies a supplied archive whatever Git version wrote its tar bytes.
+BASELINE_SRC_DIGEST = 'ab3f579453848a79030425d80801090445949045d5e73e4fc63fa0ec24a86637'
+# A source copy without Git history (such as a platform row, 07.01) can supply
+# `git archive BASELINE src` as $QT_BASELINE_ARCHIVES/<BASELINE>-src.tar.
+BASELINE_ARCHIVES = 'QT_BASELINE_ARCHIVES'
+
+
+def _baseline_archive():
+    archive = subprocess.run(['git', '-C', str(SOURCE), 'archive', BASELINE, 'src'], capture_output=True)
+    if not archive.returncode:
+        return archive.stdout, None
+    supplied = os.environ.get(BASELINE_ARCHIVES)
+    path = Path(supplied) / f'{BASELINE}-src.tar' if supplied else None
+    if path is None or not path.is_file():
+        return None, ('baseline commit unavailable (' + archive.stderr.decode(errors='replace').strip() +
+                      f'); supply `git archive {BASELINE} src` as ${BASELINE_ARCHIVES}/{BASELINE}-src.tar')
+    return path.read_bytes(), None
+
+
+def _src_digest(root):
+    digest = hashlib.sha256()
+    for path in sorted(p for p in root.rglob('*') if p.is_file()):
+        digest.update(str(path.relative_to(root)).encode() + b'\0' + hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
 
 
 class StartBarrierCliTests(ProductCase):
@@ -159,10 +185,12 @@ class NoBarrierDifferentialTests(unittest.TestCase):
         self.tmp = Path(folder.name)
         baseline = self.tmp / 'baseline'
         baseline.mkdir()
-        archive = subprocess.run(['git', '-C', str(SOURCE), 'archive', BASELINE, 'src'], capture_output=True)
-        if archive.returncode:
-            self.skipTest('baseline commit unavailable: ' + archive.stderr.decode(errors='replace'))
-        subprocess.run(['tar', '-x', '-C', str(baseline)], input=archive.stdout, check=True)
+        data, missing = _baseline_archive()
+        if missing:
+            self.skipTest(missing)
+        subprocess.run(['tar', '-x', '-C', str(baseline)], input=data, check=True)
+        # A supplied archive must be exactly the baseline commit's sources.
+        self.assertEqual(_src_digest(baseline / 'src'), BASELINE_SRC_DIGEST)
         self.old, self.new = baseline / 'src', SOURCE / 'src'
 
     def test_all_planned_differential_against_pre_barrier_commit(self):

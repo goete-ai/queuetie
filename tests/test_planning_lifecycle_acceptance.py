@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import check_planning_lifecycle as checker
 from release_support import digest, manifest
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class PlanningLifecycleAcceptanceMapTests(unittest.TestCase):

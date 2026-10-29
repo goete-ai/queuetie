@@ -63,6 +63,9 @@ class MilestoneWorkflowInstallationTests(unittest.TestCase):
             python = installation / 'bin/python'
             self.command([python, '-m', 'pip', 'install', '--no-index', '--no-deps', wheel], cwd=root, env=env)
             self.assertNotIn('PYTHONPATH', env)
+            # The scenario's own driver process runs the entry point, beyond this module's
+            # first-execution fixture; its first execution happens here instead (07.01).
+            self.command([installation / 'bin/queuetie', '--version'], cwd=root, env=env)
             report = run_scenario([installation / 'bin/queuetie'], python, root / 'qualification',
                                   env=env, scenario=delivered / 'tests/milestone_workflow_scenario.py')
             qualified(self, report)

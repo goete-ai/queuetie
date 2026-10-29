@@ -388,9 +388,11 @@ def run_scenario(python, root, *, env=None):
     (root / 'foundation_cli.py').write_text(CLI_DRIVER, encoding='utf-8')
     driver = root / 'foundation_driver.py'
     driver.write_text(DRIVER, encoding='utf-8')
+    # The whole workflow runs in one driver process; under load it can exceed 90 s
+    # (a loaded 4-CPU VM, 07.01). This bounds a hang; it is not a duration target.
     result = subprocess.run([str(python), '-B', str(driver)], cwd=root,
                             env=dict(os.environ if env is None else env), text=True,
-                            encoding='utf-8', capture_output=True, timeout=90)
+                            encoding='utf-8', capture_output=True, timeout=600)
     assert result.returncode == 0, result.stdout + result.stderr
     assert not result.stderr, result.stderr
     report = json.loads(result.stdout)

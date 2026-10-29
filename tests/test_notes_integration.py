@@ -8,6 +8,7 @@ from notes_scenario import run_scenario
 from test_product import ProductCase, ROOT
 sys.path.insert(0, str(ROOT / 'scripts'))
 from release_support import FIRST_LAUNCH_TIMEOUT
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class NotesIntegrationTests(ProductCase):

@@ -5492,6 +5492,92 @@ Only the two actual ARM/runtime rows above are qualified. Configured Linux x86-6
 Native status/context and history confirmed 07.01 selected/incomplete with no previous completion cycle and all prerequisites complete. Complete only 07.01 through ./queuetie; leave other tasks and committing to later hooks.
 <!-- /task-completion: 07.01 cycle=b3995565d2ff4b35a6235b2e22812584 f58fe6891e1c20ab74b5a9c92bdab4a39d634ae5d37f2eebbbb3080a55213ac1 -->
 
+### Completion recorded 2026-10-29T05:01:46+00:00
+
+Canonical task: [07.01](TASKS.md#todo-07-01). Recorded at HEAD `4ee90d09f3d845f414f482710ae29d1886146c03`.
+
+<!-- task-completion: 07.01 cycle=0726d8e45cdf4577ac722368874e7fc5 35b6b1d4ea34560ad087164be7052f1ded7237d5ae9e1d8e6554ff006cee5520 -->
+07.01: Requalified the current code on macOS with CPython 3.11 and on Linux with CPython 3.12; both rows pass.
+
+Context: reopened on 2026-10-28 by the promotion of 01.15. The October 19
+campaign qualified earlier source, so the current code needed fresh rows. This is
+the designated platform checkpoint in docs/TESTING.md. Execution record:
+verification/task-07.01-2026-10-28/README.md (local evidence, as in October).
+
+Actual rows (scripts/verify_platform.py, 3 module workers, 21,600 s hang guard,
+`env -i` allowlist, fresh mode-0700 HOME/XDG/TMP, umask 022, system Bash, a
+source copy in a path with spaces):
+- **macOS 26.6.2 arm64, CPython 3.11.17, Bash 3.2.57:** PASS. All 4,982
+  discovered cases in 324 modules ran, with 0 failures, errors, skips,
+  expected failures or unexpected successes; 6,453.2 s.
+- **Ubuntu 24.04.4 LTS, Linux 6.8.0-147 aarch64 (Lima VM), CPython 3.12.3,
+  Bash 5.2.21:** PASS. 4,982/4,982 cases in 324 modules, 0 non-passes;
+  6,233.9 s.
+- **Environment:** requirements-dev.txt in isolated environments (setuptools
+  84.0.0 and 84.2.1, wheel 0.48.0).
+- **Same inputs:** both rows qualified the same 1,006 inputs (manifest
+  b99131830ed1…), a snapshot identical to the working tree. Their case-ID sets
+  are identical.
+- **Audit:** audit_final.py, the October audit with current counts, verified
+  every case ID, module receipt, log hash, runtime identity, supervisor group,
+  unchanged source and required acceptance case: final-audit.json.
+- **Real behaviour executed:** offline installation from an sdist-built wheel,
+  fresh and reused wrappers, writer locks, file replacement and recovery.
+
+Inventory and repairs: first rows on unmodified HEAD 4ee90d0 found these
+failures. Each was diagnosed with its module, and none was a product defect;
+product code is unchanged.
+- **test_batch_edits:** a stale command count, now 29 (45.01 added revision
+  and watch).
+- **release_support.first_execution_bound:** bare names were resolved against
+  the current directory (temporary in a row). They now resolve via PATH, with a
+  regression test.
+- **Incremental-labels and label-workflow scenarios:** stale CLI/API preview
+  comparisons from before 45.03. They now assert generation_revision equals
+  the API revision.
+- **Four disposition scenarios:** whole-workflow driver hang guards raised
+  from 90–120 s to 600 s (measured 55 s wall for 13 s CPU at load average
+  50; over 120 s in the loaded VM).
+- **test_mutation_budgets:** calibrated on 3.14 only, it failed on 3.11.
+  - It now takes the best of five samples; the edit budget is 7 and the
+    off-plan add budget 11.
+  - Three runs each on 3.11.17 and 3.14.5 passed.
+  - docs/PERFORMANCE.md is updated, including that the off-plan budget no
+    longer separates pre-46.05 code.
+- **test_start_barriers_cli:** the differential skipped without Git history.
+  It now uses a supplied `git archive` (QT_BASELINE_ARCHIVES), verified
+  against a pinned content digest; it executed in both rows.
+- **First-execution fixture (44.09) gaps:**
+  - the structural rule now also follows scripts that create executables,
+    transitively; 19 modules gained the fixture, and test_test_scopes is
+    exempt with a reason;
+  - the claims and milestone installation tests warm a new entry point before
+    handing it to an out-of-process driver.
+- **Environmental (no code change):**
+  - provider worker and suite timeouts at host load averages of 80–170. The
+    rows then ran one at a time, with limits and cases unchanged.
+  - an unrelated /tmp/TASKS.md from another project made trust stores under
+    /tmp project-controlled. The file was left alone; the macOS private
+    directories moved to $TMPDIR, and docs/PLATFORMS.md documents the trap.
+
+Checks after the repairs, before the final rows: 212 focused tests OK
+(disposition modules, docs, scopes, start barriers, bounds, batch edits, label
+workflows); 50 tests OK (wrapper, docs, date waiting, notes, model structural,
+scopes, bounds, planning acceptance); the claims and milestone installation
+tests OK. After the docs update: test_docs and test_test_scopes OK;
+check --generated --strict-evidence OK.
+
+Docs: docs/PLATFORMS.md (current evidence, baseline archive in the recipe,
+project-ancestor warning), docs/TESTING.md (transitive fixture rule, driver
+warm-up), docs/PERFORMANCE.md, CHANGELOG. Only PLATFORMS.md and the CHANGELOG
+changed after qualification.
+
+Limitations (not executed): Linux x86-64, Intel macOS, Apple Silicon macOS
+with Python 3.13 or newer, Linux with Python 3.11, the hosted CI rows, other
+versions and architectures, native Windows, network filesystems, live vendor
+services and the final exact source archive. G07.1 owns release acceptance.
+<!-- /task-completion: 07.01 cycle=0726d8e45cdf4577ac722368874e7fc5 35b6b1d4ea34560ad087164be7052f1ded7237d5ae9e1d8e6554ff006cee5520 -->
+
 <a id="todo-g07-1"></a>
 ## G07.1 — Accept the verified small-product release without optional scope creep
 

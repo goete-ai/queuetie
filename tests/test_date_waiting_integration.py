@@ -5,6 +5,7 @@ import shutil
 import sys
 from date_waiting_scenario import run_scenario
 from test_product import ProductCase, ROOT
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class DateWaitingIntegrationTests(ProductCase):

@@ -16,8 +16,10 @@ python3.11 -m venv /tmp/queuetie-python311
 /tmp/queuetie-python311/bin/python -m pip install -r requirements-dev.txt
 qt_row_dir="$(mktemp -d)"
 mkdir -m 700 "$qt_row_dir/home" "$qt_row_dir/config" "$qt_row_dir/state" \
-  "$qt_row_dir/cache" "$qt_row_dir/data" "$qt_row_dir/tmp"
-env -i PATH="$PATH" LANG=en_US.UTF-8 \
+  "$qt_row_dir/cache" "$qt_row_dir/data" "$qt_row_dir/tmp" "$qt_row_dir/baselines"
+git archive 671ed5676b042d7ceb29a615f7020a0093fc624f src \
+  > "$qt_row_dir/baselines/671ed5676b042d7ceb29a615f7020a0093fc624f-src.tar"
+env -i PATH="$PATH" LANG=en_US.UTF-8 QT_BASELINE_ARCHIVES="$qt_row_dir/baselines" \
   HOME="$qt_row_dir/home" XDG_CONFIG_HOME="$qt_row_dir/config" \
   XDG_STATE_HOME="$qt_row_dir/state" XDG_CACHE_HOME="$qt_row_dir/cache" \
   XDG_DATA_HOME="$qt_row_dir/data" TMPDIR="$qt_row_dir/tmp" \
@@ -28,6 +30,10 @@ env -i PATH="$PATH" LANG=en_US.UTF-8 \
 ```
 
 Use the actual OS and architecture, and a **new** output directory for each run.
+The row tests a source copy without Git history. The start-barrier differential
+(37.01) compares against the commit before barriers, so the recipe supplies that
+commit's `git archive` as an explicit input. The test verifies the archive's
+contents against a pinned digest; without it, the test skips and the row fails.
 On Linux the system is `Linux`; Apple Silicon macOS reports `arm64`. The runner
 checks the requested identity against the executing Python rather than trusting
 a report label. Supplying a nonexistent interpreter to a shell command cannot
@@ -37,7 +43,11 @@ Use an installed UTF-8 locale: the macOS example uses `en_US.UTF-8`; the Linux
 campaign uses `C.UTF-8`. The recipe creates fresh user-owned mode-0700 HOME,
 XDG and temporary directories outside the project for reproducible isolation.
 An inherited group-writable state ancestor is a setup error: provider trust correctly rejects it, even when
-the final trust store does not exist. Prepare private directories rather than
+the final trust store does not exist. So is a private directory below another
+queuetie project. A shared `/tmp` containing some other project's `TASKS.md`
+makes every trust store under it project-controlled (`project_controlled_trust_store`),
+as a 07.01 row found in October 2026. Prefer the per-user `mktemp -d` location
+(`$TMPDIR` on macOS) and check that no ancestor holds a catalogue. Prepare private directories rather than
 changing permissions on the user's existing home or relaxing trust validation.
 The per-command environment above also excludes ambient credentials and startup
 overrides. Keep the private directory until its execution evidence is collected.
@@ -146,50 +156,47 @@ these services.
 
 ## Current campaign evidence (07.01)
 
-The October 19, 2026 campaign uses the available local ARM hosts. Its
-[execution record](../verification/task-07.01/README.md) retains exact commands,
-source manifests, per-case/module receipts, setup details and earlier failures.
+The October 28, 2026 campaign requalified the current code on the available
+local ARM hosts after 07.01 was reopened. Its
+[execution record](../verification/task-07.01-2026-10-28/README.md) keeps the
+exact commands, source manifest, per-case and per-module receipts, the audit,
+and every failure the campaign found and repaired.
 
 | Actual host | Python | System Bash | Module workers | Complete discovery | Outcome |
 | --- | --- | --- | --- | --- | --- |
-| macOS 26.6.2, arm64 | CPython 3.11.17 | 3.2.57(1)-release | 6 | 4,710 cases / 288 modules | PASS |
-| Ubuntu 24.04.4 LTS / Linux 6.8.0-134-generic, aarch64 VM | CPython 3.13.16 | 5.2.21(1)-release | 3 | 4,710 cases / 288 modules | PASS |
+| macOS 26.6.2, arm64 | CPython 3.11.17 | 3.2.57(1)-release | 3 | 4,982 cases / 324 modules | PASS |
+| Ubuntu 24.04.4 LTS / Linux 6.8.0-147-generic, aarch64 VM | CPython 3.12.3 | 5.2.21(1)-release | 3 | 4,982 cases / 324 modules | PASS |
 
-The macOS row exited successfully in 3,315.903153 seconds and the
-Linux row in 4,759.840725 seconds. Both recorded zero failures,
-errors, skips, expected failures or unexpected successes. An independent audit
-checked every unique case ID and module receipt, exact runtime identities, log
-hashes, supervisor groups and unchanged frozen/copy source inputs. The actual
-sdist-built offline installation, system-Bash wrappers in paths containing spaces,
-writer locks and file replacement are included.
-
-Each raw row retains its exact frozen inputs. After macOS qualification, the
-file-discovery and installed-entry-point root-mutation fixtures were made
-deterministic on coarse inode clocks. Every original assertion remains and
-production code is unchanged. Their current 30-case and 39-case modules
-separately passed on both actual runtimes, each with 100 successful Linux
-repetitions and a verified negative control. The macOS full result is reused
-with both current-fixture supplements; the final Linux full row contains both
-current fixtures. No failed raw row is merged or relabelled as passing.
-
-The current manual CI setup was subsequently aligned with the private-directory
-recipe. Its existing configuration case, system-Bash syntax and environment
-setup probes passed separately. Those checks bind the current workflow
-bytes without claiming hosted execution or changing the raw platform manifests.
-The final Linux snapshot includes this current workflow configuration.
-
-Both environments supplied setuptools 84.0.0 and wheel 0.48.0. The macOS command
-inherited its caller's HOME; the Linux row used fresh private HOME/XDG/TMP
-directories after an earlier inherited group-writable state ancestor was correctly
-rejected. A focused rerun of the complete installed-distribution case then passed.
-No ownership/trust checks, cases or repetitions were removed.
+- **Exits:** the macOS row exited successfully in 6,453.2 seconds and the
+  Linux row in 6,233.9 seconds.
+- **Outcomes:** both recorded zero failures, errors, skips, expected failures
+  or unexpected successes.
+- **Same inputs:** both qualified the same 1,006 source inputs (manifest
+  b99131830ed1…), and their case-ID sets are identical.
+- **Audit:** an independent audit checked every unique case ID and module
+  receipt, exact runtime identities, log hashes, supervisor groups and
+  unchanged sources.
+- **Real behaviour:** the sdist-built offline installation, system-Bash
+  wrappers in paths containing spaces, writer locks and file replacement all
+  executed.
+- **One row at a time:** the rows ran sequentially. Running them
+  concurrently, at host load averages of 80–170, had starved provider workers
+  past their unchanged 5-second limit.
+- **Repairs:** a first pair of rows on unmodified HEAD inventoried the
+  failures. All were test-infrastructure faults: stale counts and
+  comparisons, too-short hang guards, single-interpreter budget calibration,
+  a skip without Git history, and gaps in the first-execution fixture. They
+  were repaired without changing product code or removing a case.
 
 These local ARM runs do not execute the configured hosted Linux x86-64 or Intel
-macOS rows, or Apple Silicon macOS/Python 3.13. Linux/Python 3.11 preflight and
-Python 3.14 environment setup are not full qualification. Other versions and
-architectures, native Windows, network-filesystem durability, live vendor services
-and the final exact source ZIP remain explicit limitations. G07.1 owns final
-release acceptance.
+macOS rows, Apple Silicon macOS with Python 3.13 or newer, or Linux with Python
+3.11. Other versions and architectures, native Windows, network-filesystem
+durability, live vendor services and the final exact source archive remain
+explicit limitations. G07.1 owns final release acceptance.
+
+The October 19, 2026 campaign (CPython 3.11.17 on macOS and 3.13.16 on Linux,
+4,710 cases in 288 modules, both PASS) qualified the earlier source; its
+[record](../verification/task-07.01/README.md) is retained unchanged.
 
 ## Historical platform evidence
 

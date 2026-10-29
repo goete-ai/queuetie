@@ -12,6 +12,7 @@ import unittest
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 def run_examples(command, destination, *, env):

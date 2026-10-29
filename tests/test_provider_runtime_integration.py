@@ -12,6 +12,7 @@ sys.path.insert(0,str(ROOT/'scripts'))
 from verify_provider_runtime import qualify_mode
 from provider_runtime_corpus import FAULTS
 from provider_runtime_scenario import ORDINARY, PROBES, CONTROLS, validate_scenario
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 @unittest.skipUnless(importlib.util.find_spec('setuptools'),'runtime wheel qualification needs the local build backend')

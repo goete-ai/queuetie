@@ -15,6 +15,7 @@ SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE/'scripts'))
 from release_support import digest
 import verify_model_metadata as runner
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 def complete_report():

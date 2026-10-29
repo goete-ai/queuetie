@@ -9,18 +9,17 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 2.
+**Remaining required tasks:** 1.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 234 planned; 8 unplanned; 3 rejected.
-**Planned pending tasks:** 2.
+**Planned pending tasks:** 1.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (ready now).
-2. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (after earlier forecast work).
+1. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (ready now).
 
 ## Deferrals
 
@@ -74,9 +73,8 @@ No remaining items.
 
 ### release — Verify and document a complete small product
 
-3/5 complete.
+4/5 complete.
 
-- [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix
 - [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep
 
 ### followups — Optional, demand-led improvements

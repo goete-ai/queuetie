@@ -9,6 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 from verify_provider_discovery import qualify_mode
 from provider_installation_scenario import PHASES, CONTROLS, PHASE_COUNTS
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 @unittest.skipUnless(importlib.util.find_spec('setuptools'), 'discovery qualification requires the build backend')

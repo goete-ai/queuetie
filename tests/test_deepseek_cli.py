@@ -25,6 +25,7 @@ from deepseek_cli_scenario import (
 from deepseek_cli_support import EXAMPLES, PLUGIN_EXAMPLES, RAW, WORKER_CONTROLS
 from path_fixtures import within
 from release_support import same_location
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class DeepSeekCLIQualificationTests(unittest.TestCase):

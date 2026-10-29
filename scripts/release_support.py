@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import signal
 import stat
 import subprocess
@@ -212,7 +213,13 @@ def first_execution_bound(argv, timeout):
     Repeated runs keep `timeout`; `None` stays unbounded.
     """
     argv = [str(a) for a in argv]
-    executable = os.path.abspath(argv[0])
+    executable = argv[0]
+    if os.sep not in executable:
+        # Like exec: a bare name comes from PATH, never from the current directory.
+        executable = shutil.which(executable)
+        if executable is None:
+            return timeout
+    executable = os.path.abspath(executable)
     count = 0
     if executable not in _EXECUTED and _temporary(executable):
         _EXECUTED.add(executable)
@@ -238,7 +245,9 @@ def run(argv, *args, timeout=None, **kwargs):
 
 
 def _bound(argv, timeout):
-    if isinstance(argv, (str, bytes, os.PathLike)):
+    if isinstance(argv, (str, bytes)):
+        return timeout  # a shell command line names no single executable
+    if isinstance(argv, os.PathLike):
         argv = [argv]
     return first_execution_bound(argv, timeout) if argv else timeout
 

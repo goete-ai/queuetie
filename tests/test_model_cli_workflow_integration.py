@@ -15,6 +15,7 @@ SOURCE=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(SOURCE/'scripts'))
 import verify_model_cli as runner
 from model_cli_workflow_scenario import PHASE_COUNTS, scenario_passed
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class ModelCLIWorkflowSourceEvidenceTests(unittest.TestCase):

@@ -5,10 +5,14 @@ the same process, so they hold on faster and slower machines and under load.
 Medians on this fixture (docs/PERFORMANCE.md), before 46.03, after 46.03 and
 after 46.05: note 5.4, 2.5 and 2.5 captures, edit 5.7, 3.2 and 3.2, planned add
 9.6, 3.6 and 3.5, completion 11.7, 6.0 and 5.6, off-plan add 12.8, 8.6 and 6.0.
-Each budget leaves headroom above the current cost, which varies by up to
-about 1.5 captures under host load, and below the cost before 46.03, so
-returning redundant work fails. Off-plan add's budget also fails the code
-before 46.05, which decoded, encoded and validated its receipt state twice.
+The test itself uses each mutation's best of five samples. Those medians are CPython 3.14. Relative costs differ by interpreter: on
+CPython 3.11, the supported minimum, the same fixture measured note 2.5, edit
+3.5, planned add 4.0, completion 6.4 and off-plan add 8.2. In a loaded platform
+row with four module workers (07.01), edit reached 5.8 and off-plan add 9.5.
+Each budget leaves headroom above the current cost on every supported runtime
+and under that load. Note, planned add, completion and off-plan add stay below
+their cost before 46.03, so returning that redundant work fails; edit's budget
+(7) only bounds gross regressions.
 """
 import shutil
 import tempfile
@@ -20,9 +24,11 @@ from queuetie.api import Project
 from mutation_scale_fixture import build
 
 # Maximum CPU time of each mutation, in captures of the same generation.
-BUDGETS = {'note': 3.5, 'edit': 5.5, 'add': 6, 'done': 9, 'offplan': 7.5}
+BUDGETS = {'note': 3.5, 'edit': 7, 'add': 6, 'done': 9, 'offplan': 11}
 FIXTURE = dict(groups=40, tasks=12, releases=8)  # about 530 tasks, 40 milestones, 8 releases
-MEDIAN_OF = 3
+# Best of five: contention on a loaded host only adds cost, and inflated the
+# median of three past every budget at load average 190 on 8 cores (07.01).
+SAMPLES = 5
 
 
 def cpu(call):
@@ -50,11 +56,11 @@ class MutationBudgetTests(unittest.TestCase):
 
     def ratio(self, operation):
         samples = []
-        for run in range(MEDIAN_OF):
+        for run in range(SAMPLES):
             project = self.project(f'{operation}-{run}')
             capture = cpu(project.capture)
             samples.append(cpu(lambda: operation_call(project, operation)) / capture)
-        return sorted(samples)[len(samples) // 2]
+        return min(samples)
 
     def test_small_mutations_stay_within_their_budgets(self):
         for operation, budget in BUDGETS.items():

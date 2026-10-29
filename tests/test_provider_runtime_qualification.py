@@ -15,6 +15,7 @@ from provider_runtime_scenario import RUNTIME_GUARD, CONTROLS, ORDINARY, PROBES,
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 import verify_provider_runtime as qualification
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 def matrix_evidence():

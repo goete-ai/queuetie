@@ -11,6 +11,7 @@ import tempfile
 import unittest
 
 SOURCE = Path(__file__).resolve().parents[1]
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class WrapperTests(unittest.TestCase):

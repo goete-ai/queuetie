@@ -10,6 +10,7 @@ from model_structural_scenario import PHASES
 
 ROOT = Path(__file__).resolve().parents[1]
 COVERAGE = json.loads((ROOT/'tests/fixtures/model_overrides/structural-coverage.json').read_text(encoding='utf-8'))
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class ModelStructuralOwnershipTests(unittest.TestCase):

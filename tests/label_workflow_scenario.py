@@ -53,6 +53,8 @@ def exercise(directory):
     native=cli('edit','01.01','--add-labels','review','--remove-labels','obsolete','--dry-run')
     called=project.command('edit_task',dict(ident='01.01',
         changes=dict(add_labels=['review'],remove_labels=['obsolete'])),dry_run=True)
+    # 45.03: the CLI preview names the reviewed generation that the API reports as its revision.
+    assert native.pop('generation_revision')==called.revision
     assert native==called.data and files(root)==saved
     cli('edit','01.01','--add-labels','review','--remove-labels','obsolete')
     assert cli('status','01.01')['labels']==['kept','review']

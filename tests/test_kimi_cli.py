@@ -19,6 +19,7 @@ sys.path.insert(0, str(SOURCE / 'scripts'))
 import verify_kimi_provider as runner
 from kimi_cli_scenario import CHECKS, PHASES, command_plan, scenario_passed, validate_completed_report
 from kimi_cli_support import EXAMPLES, PLUGIN_EXAMPLES, RAW, WORKER_CONTROLS
+from first_execution import setUpModule  # first executions get the scan allowance (44.09)
 
 
 class KimiCLIQualificationTests(unittest.TestCase):

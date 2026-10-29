@@ -1,5 +1,22 @@
 # Changelog
 
+## Task 07.01 — Platform requalification of the current code
+
+* Both rows passed all 4,982 cases in 324 modules on the same 1,006 source
+  inputs: macOS 26.6.2 arm64 with CPython 3.11.17 and system Bash 3.2, and
+  Ubuntu 24.04.4 aarch64 with CPython 3.12.3 and Bash 5.2. There were no
+  failures, errors or skips.
+* Test-infrastructure repairs found by the campaign; no product code changed:
+  * a stale command count and two stale preview comparisons;
+  * 600-second hang guards for whole-workflow scenario drivers;
+  * mutation budgets that hold on CPython 3.11, measured as the best of five
+    samples;
+  * the start-barrier differential runs without Git history from a verified
+    baseline archive (`QT_BASELINE_ARCHIVES`);
+  * the first-execution fixture now covers modules that create executables
+    through helper scripts.
+* See docs/PLATFORMS.md.
+
 ## Task 01.15 — Idle watches stop when their consumer goes away
 
 * `queuetie watch` exits with code 0 once its output's reader has gone away:
