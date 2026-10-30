@@ -180,6 +180,28 @@ the packaging, release and platform matrices. The gate's wheel is a local
 offline build, not a release artifact.
 <!-- /task-completion: G01.1 cycle=1796edbb3e6f4b03a3d7cde56e12b395 f97b5dfefc430d10b453bb0c7cbaf50a41f846510355a10410ffc8fac6480377 -->
 
+### Completion recorded 2026-10-30T21:46:56+00:00
+
+Canonical task: [G01.1](TASKS.md#todo-g01-1). Recorded at HEAD `663a8b5565d1da96aa489cdb2ba55e0aecaead9a`.
+
+<!-- task-completion: G01.1 cycle=d4d6de4b5184487eaf64b715c0d01af7 e76bf51377461893480774becea4be64f5b41f310bda5e2863d257a9c96d64dc -->
+Group 01's integrated evidence and recovery contract was re-verified after 01.16–01.19, through the public CLI on HEAD 663a8b5 (macOS 26.6.2 arm64, CPython 3.14.5).
+
+- Change: the gate driver build/G01.1/gate.py gains a 01.16 step; `read --method status` must report the same revision as `revision`. No product code changed.
+- Commands: `PYTHONPATH= .venv/bin/python -B build/G01.1/gate.py "/tmp/qt-g011-wrapper dir" wrapper`, and the same with `wheel` (offline wheel, isolated venv, no source path).
+- Results: wrapper 27/27 PASS, wheel 27/27 PASS. Each mode ran a fresh project and the populated, handwritten Plymux fixture adopted with `init`. Steps:
+  - a note, normal completion and an exact duplicate retry with no extra record;
+  - an idle watch reporting the change and stopping on reader close;
+  - an injected interruption that readers diagnose, then `sync` completing it once, and a retry adding nothing;
+  - the captured read and the retained note;
+  - a deliberate DONE payload corruption refused, then restored;
+  - a metadata-only comparison (identical copy equivalent, priority-only change not);
+  - file ownership: TASKS authoritative, TODO without the completed IDs, DONE keeping its handwritten prefix, no pending receipt.
+- Strict evidence: on the populated catalogue it refuses only its 113 handwritten completions, never this run's managed ones; on the fresh project it passes.
+- Reused unchanged focused evidence from 01.16, 01.17, 01.18 and 01.19. All group-01 items and prerequisites are complete.
+- Not run: full suite, platform matrix, release packaging, Linux and other Python rows (07.01, G07.1). Records: build/G01.1/rerun.md, rerun-*.log and rerun-*.json.
+<!-- /task-completion: G01.1 cycle=d4d6de4b5184487eaf64b715c0d01af7 e76bf51377461893480774becea4be64f5b41f310bda5e2863d257a9c96d64dc -->
+
 <a id="todo-02-01"></a>
 ## 02.01 — Compute lifecycle impact and require explicit choices for affected completed claims
 

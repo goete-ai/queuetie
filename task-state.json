@@ -240,7 +240,8 @@
     {"task": "01.18", "reason": "", "at_commit": "ee6907be82e19cad06bf915a69fa06ce5cd9e2b1"},
     {"task": "01.16", "reason": "", "at_commit": "31cf23eb15f67e07fdf7d8f1bba3419716119e60"},
     {"task": "01.17", "reason": "", "at_commit": "76d0580aa4a257cede30e0d925b0caeb264e011d"},
-    {"task": "01.19", "reason": "", "at_commit": "ab92c32a8ae5ae546384dd58884349ea43dedb43"}
+    {"task": "01.19", "reason": "", "at_commit": "ab92c32a8ae5ae546384dd58884349ea43dedb43"},
+    {"task": "G01.1", "reason": "", "at_commit": "663a8b5565d1da96aa489cdb2ba55e0aecaead9a"}
   ],
   "removed": {},
   "pending_removal": null,
@@ -259,7 +260,8 @@
     ],
     "G01.1": [
       {"cycle": "2d29db70ffa64b1baa85d07f6b521ad7", "digest": "94fa173fc54bf186c97534bcb2070cd77d348898467eeec6c67d4ba308fad3e9", "recorded_at": "2026-09-16T01:36:26+00:00", "head": null},
-      {"cycle": "1796edbb3e6f4b03a3d7cde56e12b395", "digest": "f97b5dfefc430d10b453bb0c7cbaf50a41f846510355a10410ffc8fac6480377", "recorded_at": "2026-10-28T19:25:43+00:00", "head": "9ea045e3653d34e860fe4de04d32ffebc67990ec"}
+      {"cycle": "1796edbb3e6f4b03a3d7cde56e12b395", "digest": "f97b5dfefc430d10b453bb0c7cbaf50a41f846510355a10410ffc8fac6480377", "recorded_at": "2026-10-28T19:25:43+00:00", "head": "9ea045e3653d34e860fe4de04d32ffebc67990ec"},
+      {"cycle": "d4d6de4b5184487eaf64b715c0d01af7", "digest": "e76bf51377461893480774becea4be64f5b41f310bda5e2863d257a9c96d64dc", "recorded_at": "2026-10-30T21:46:56+00:00", "head": "663a8b5565d1da96aa489cdb2ba55e0aecaead9a"}
     ],
     "02.01": [
       {"cycle": "cfd5c5fda8af4ab7aee6cb8ae1c12860", "digest": "e534d9581e665b0678e37186254b20cf51d3926d0e5b311e78a31ff9642276a7", "recorded_at": "2026-09-16T02:44:53+00:00", "head": null}
@@ -1649,7 +1651,8 @@
       {"position": 200, "recorded_at": "2026-10-30T20:18:55+00:00", "head": "ee6907be82e19cad06bf915a69fa06ce5cd9e2b1", "change": "record", "record": {"ledger": "completions", "task": "01.18", "cycle": "85f862aa258c433ab3949ce3dbec3bab"}, "cause": {"operation": "done", "operation_id": null}},
       {"position": 201, "recorded_at": "2026-10-30T20:45:47+00:00", "head": "31cf23eb15f67e07fdf7d8f1bba3419716119e60", "change": "record", "record": {"ledger": "completions", "task": "01.16", "cycle": "410b64f40c89427291389a6e39d98c06"}, "cause": {"operation": "done", "operation_id": null}},
       {"position": 202, "recorded_at": "2026-10-30T21:02:21+00:00", "head": "76d0580aa4a257cede30e0d925b0caeb264e011d", "change": "record", "record": {"ledger": "completions", "task": "01.17", "cycle": "68b3c637c42044ebb69570f61e22678d"}, "cause": {"operation": "done", "operation_id": null}},
-      {"position": 203, "recorded_at": "2026-10-30T21:44:36+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43", "change": "record", "record": {"ledger": "completions", "task": "01.19", "cycle": "7569cdc4d995472cbf31de938a90427d"}, "cause": {"operation": "done", "operation_id": null}}
+      {"position": 203, "recorded_at": "2026-10-30T21:44:36+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43", "change": "record", "record": {"ledger": "completions", "task": "01.19", "cycle": "7569cdc4d995472cbf31de938a90427d"}, "cause": {"operation": "done", "operation_id": null}},
+      {"position": 204, "recorded_at": "2026-10-30T21:46:56+00:00", "head": "663a8b5565d1da96aa489cdb2ba55e0aecaead9a", "change": "record", "record": {"ledger": "completions", "task": "G01.1", "cycle": "d4d6de4b5184487eaf64b715c0d01af7"}, "cause": {"operation": "done", "operation_id": null}}
     ]
   },
   "planning_evidence": {

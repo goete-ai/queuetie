@@ -449,7 +449,7 @@ automatic expansion/completion of queuetie-tui G07.1.
 
 <a id="todo-g01-1"></a>
 
-- [ ] **G01.1 — Verify the integrated evidence and recovery contract**
+- [x] **G01.1 — Verify the integrated evidence and recovery contract**
 
 <!-- task: {"requires": ["01.06"], "after": [], "priority": 80, "unit": null} -->
 

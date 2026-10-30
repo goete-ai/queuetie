@@ -9,20 +9,19 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 4.
+**Remaining required tasks:** 3.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 239 planned; 7 unplanned; 3 rejected.
-**Planned pending tasks:** 4.
+**Planned pending tasks:** 3.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [G01.1](TASKS.md#todo-g01-1) — Verify the integrated evidence and recovery contract (ready now).
-2. [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary (after earlier forecast work).
-3. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (after earlier forecast work).
-4. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (after earlier forecast work).
+1. [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary (ready now).
+2. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (after earlier forecast work).
+3. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (after earlier forecast work).
 
 ## Deferrals
 
@@ -40,9 +39,9 @@ No remaining items.
 
 ### integrity — Trustworthy journals, recovery, reads, and comparison
 
-6/7 complete.
+7/7 complete.
 
-- [G01.1](TASKS.md#todo-g01-1) — Verify the integrated evidence and recovery contract
+No remaining items.
 
 ### lifecycle — Correct mistakes without losing history
 
