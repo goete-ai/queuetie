@@ -293,7 +293,7 @@ Priority 60; unplanned follow-up. TUI 03.02 can deliver its required select/defe
 
 - [ ] **01.12 — Reduce unchanged revision-probe cost on large projects**
 
-<!-- task: {"requires": ["45.01"], "after": [], "priority": 25, "unit": null, "disposition": "unplanned", "labels": ["api", "performance", "watch"]} -->
+<!-- task: {"requires": ["45.01"], "after": [], "priority": 25, "unit": null, "labels": ["api", "performance", "watch"]} -->
 
 **Finding/owner:** TUI 07.09's local notification investigation observes that unchanged native Project.changes(snapshot) / probe work dominates the existing one-second local polling budget on the shared 07.15 1,500-task, 3,077-edge fixture. The retained 07.15 macOS client idle sample was 16.626% CPU; 07.09 is collecting separate macOS/Linux paired cohorts under /tmp/queuetie-tui/verification/07.09-watch-j0r8dxma. The current five-second Linux baseline sample also exceeds the predeclared <5% client idle CPU budget. No catalogue queries, full captures, layout work or terminal writes occur during those idle polls. Absolute I/O bytes/syscalls and isolated core-only CPU are not established by process block counters. Investigate the native unchanged probe cost, not a TUI rendering workaround.
 
@@ -381,9 +381,73 @@ ownership and cleanup; do not kill unrelated processes. Report platform limits
 explicitly. The task is an unplanned priority-10 follow-up, not a waiver or an
 automatic expansion/completion of queuetie-tui G07.1.
 
+<a id="todo-01-16"></a>
+
+- [ ] **01.16 — Expose captured revision identity on bounded CLI read reports**
+
+<!-- task: {"requires": ["45.01"], "after": [], "priority": 25, "unit": null, "labels": ["api", "performance", "ssh"]} -->
+
+**Outcome:** Expose the generation identity of individual native CLI read reports so remote clients can validate coherent report sets without separate full revision probes around every read. This is a required repair for queuetie-tui G07.1 / 07.20, not adoption of snapshot hydration or a helper.
+
+**Observed failure:** On the shared seed-715 1,502-item fixture, TUI overlap/cancellation repairs preserve native parity but SSH writer convergence remains 2515.204 / 2894.368 / 2705.201 ms against the predeclared <2000 ms target. Each separate CLI read captures and parses the tracker, including the before/after probes; the versioned CLI currently returns report data without its capture revision. Evidence: /tmp/queuetie-tui/verification/G07.1-query-cost-9p78_bh0, Ledgislate qual_aed0cf0d4047e7d678abef2f21581023. The prior supported API already returns QueryResult.root/revision/data; the TUI must not read private storage or ship remote Python snippets.
+
+**Implementation scope:** Add a documented, bounded read-only CLI command for the existing API-v1 status, inventory and next_task reports, including same-capture root/revision/cursor and typed report refusals. Advertise its version/methods in the documented watch start event so older clients ignore it and newer clients can fall back against older cores. Strictly validate method/args/options before dispatch; bind only supported public methods, keep existing commands unchanged, and bound request/response bytes. No scheduler, cache serialization, batch/bootstrap/daemon or implicit unlimited inventory. Related larger batch/hydration proposal 01.10 remains separate and unplanned.
+
+**Acceptance:** Compare status context/dependencies/history, bounded inventory filters/pages and next/refusal data with API-v1 reports from the identified generation. Confirm exactly one capture per read and no recapture merely for its identity. Retain captured identity if a native writer publishes after capture, so clients reject mismatched generations; demonstrate watch/cursor recovery without claiming an atomic cross-command transaction. Reject malformed/oversized/unsupported requests, preserve typed errors and zero tracker writes, and leave old CLI outputs unchanged. Test the current TUI admission, cancellation and old-core fallback at the public boundary, then measure the same large SSH writer workload and retain both passing and failed budgets. Keep core dependency-free. Full-cache hydration, physical-display and broad release/platform qualification are out of scope.
+
+**Verification:** Focused CLI/API parity, limits, concurrent publication and compatibility tests; exact candidate/input/environment and raw results retained under /tmp/queuetie-tui/ledgislate. No completion/commit during the repair turn.
+
+<a id="todo-01-17"></a>
+
+- [ ] **01.17 — Avoid duplicate planning-event retention in snapshot inspection**
+
+<!-- task: {"requires": ["45.01"], "after": [], "priority": 25, "unit": null, "labels": ["inspection", "performance", "tui"]} -->
+
+**Finding:** G07.1/07.16 ownership census on the common 1,500-task fixture identifies redundant full planning-event copies in Tracker._planning_inspection_cache. The cache reaches 99,871 objects / 10,420,383 bytes including already-owned state (83,880 objects / 8,466,371 bytes). Snapshot state and the cache survive until TUI teardown. Kernel clocks separate model release from interpreter finalization; ordinary Linux full-process exit still has a retained 224.280006 ms failure against 200 ms. Evidence: /tmp/queuetie-tui/verification/G07.1-finalize-6_okzad7 and preceding Ledgislate qual_fa97971bb484aa9ed85e4f660f6b631a.
+
+**Repair scope:** Measure and remove redundant planning-event copies in the snapshot-local internal inspection index while preserving the standalone detached planning_index behavior and all public API v1 / CLI JSON outputs. Cache reuse must remain tied to state/list identity, append count and final event identity. Native command/history/lifecycle semantics and detached caller outputs must remain unchanged. No TUI private-storage access, new cache architecture, GC-policy change or timing-boundary change.
+
+**Acceptance:** Focused disposition-inspection/history and public API/regression checks pass, including mutation isolation of returned decisions/history and standalone indexes, historical snapshots, append/replacement invalidation and API/CLI parity. Retain before/after ownership and full-process exit measurements on unchanged seeded inputs; establish the reduction in redundant retained structures directly, without claiming it alone meets the 200 ms TUI budget. Keep previous failed budgets, exact commands/candidate hashes and Ledgislate references. This necessary priority-25 core repair contributes to G07.1; no completion or commit in the work turn.
+
+<a id="todo-01-18"></a>
+
+- [ ] **01.18 — Diagnose and repair unreadable Plymux retained transfer history**
+
+<!-- task: {"requires": [], "after": [], "priority": 20, "unit": null, "labels": ["bug", "history", "recovery"]} -->
+
+**Outcome:** Restore supported native inspection of the Plymux tracker after diagnosing its rejected retained sequence-transfer record; preserve historical decisions and validation guarantees.
+
+**Observed failure:** On 2026-10-30, the real SSH command `ssh -T -n -oBatchMode=yes -oStrictHostKeyChecking=yes -oConnectTimeout=10 root@100.67.182.34 'exec /mnt/queuetie/queuetie --root /mnt/plymux status --json'` reproducibly exits 2 with `invalid_data: invalid retained sequence-transfer request: delivery reorganization admits explicit withdrawal, not fresh planning`. The TUI correctly surfaces this as `No remote data | remote_command`. SSH authentication and the explicit executable path work. Remote Queuetie HEAD is 42fa8ed0db89a50d6edbe32e4ac6c9a91ee564ef; the two relevant validator modules have no remote diff from HEAD.
+
+**Finding:** `sequence_transfer_state.validate_event` feeds retained canonical requests into `sequence_transfers.normalize_request`; a request containing delivery plus planning disposition planned is rejected. The wrapper loses the offending event identity and underlying structured error details. The rule existed when delivery reorganization was introduced (484635e); an upgrade regression, writer bug, migration fault or hand-edited record has NOT been established. No remote tracker files were read directly or changed, and no validator bypass was attempted.
+
+**Scope:** Locate the offending operation/request using an appropriate supported core diagnostic; establish the original writer and schema semantics. If a valid historical native record is rejected, implement narrow compatible validation and regression coverage. If the record is malformed, provide an auditable supported recovery preserving unrelated task, completion, planning and delivery history. Improve the public error to identify the offending retained operation and cause without exposing unrelated content. Do not simply allow forbidden fresh planning in delivery reorganization, silently drop receipts, or add a TUI storage workaround.
+
+**Acceptance/verification:** Retain the failing reproduction and candidate identity; cover a minimized matching receipt and legitimate historical round trips, malformed-record rejection, pending recovery and unchanged neighboring history. On a repaired disposable candidate, native status and strict generated/evidence checks pass and the TUI can obtain remote data using documented JSON. Any real project recovery must be separately reviewed against its exact inputs. Preserve the current core selection, runner checkpoints and unrelated work; no broad qualification rerun or unsupported deployment is implied.
+
+**Priority/evidence:** Priority 20 because all native reads of the affected project fail. Ledgislate /tmp/queuetie-tui/ledgislate: qual_4ee13d654e6e4305aced1ceaece93ee4 / result:4d7148de2d9f50a19b802282fe18d5b6 (FAILED remote status, not completion). Exact read-only commands/stdout/stderr, remote HEAD and validator sources retained as owned captures from /tmp/queuetie-tui/verification/plymux-retained-transfer-1617h45g. Manual import of executed diagnostics; no product repair has yet been validated.
+
+<a id="todo-01-19"></a>
+
+- [ ] **01.19 — Support atomic planning promotion with delivery reorganization**
+
+<!-- task: {"requires": ["31.06"], "after": [], "priority": 25, "unit": null, "labels": ["delivery", "planning", "recovery"]} -->
+
+**Outcome:** Support an explicit promotion to planned and delivery reorganization in one atomic native operation, through the supported Python API and documented CLI JSON. A caller can commit previously unplanned work and place it into a sequence or milestone, with the associated gate obligations, without requiring an intermediate separately published planning transition.
+
+**User request/context (2026-10-30):** Support the combination currently rejected as `delivery reorganization admits explicit withdrawal, not fresh planning`. Related [01.18](#todo-01-18) diagnoses and recovers the unreadable Plymux historical receipt; this item deliberately extends the supported authoring contract. Coordinate historical validation with that investigation without assuming every existing rejected receipt is valid.
+
+**Implementation scope:** Extend composed sequence/delivery requests to admit an explicit planning companion with disposition planned. Resolve task identities, planning changes, sequence placement, milestone ownership, gate obligations and effective dependencies against the same proposed final state. Keep explicit source/placement assertions, reasons, expected revision and required gate acknowledgements/reopens; reject cycles, invalid membership, partial joint units and incompatible decisions before publication. Define supported source dispositions, including explicit reconsideration of rejected work under the existing rejection rules. Preview the complete combined impact and publish either the whole operation or none. Preserve request identity, idempotent retries, interrupted-publication recovery and associated planning/transfer audit history. Document the updated API/CLI and retained-record compatibility contract.
+
+**Acceptance:** A real public preview/apply can promote unplanned work and place it into a sequence or milestone with valid gate updates in one publication. Reopening the project, native status/history and strict generated/evidence checks accept the resulting retained receipt. Request retries create no duplicate events; injected interruption recovers the same intended state. Stale revisions, cycles, invalid ownership/placement, missing acknowledgement/reopen, unsupported source dispositions and malformed receipts remain rejected with no partial changes. Existing withdrawal-only reorganization and valid older receipts continue to work. The combined planning and delivery changes are explicit in preview and history.
+
+**Verification:** Focused native request/proposal, API/CLI parity, publication/retry/recovery and retained-history compatibility tests using reusable fixtures. Include both settled and pending combined receipts and representative valid older records. Reuse unaffected results and retain exact candidate-bound evidence; a blanket relaxation of the normalizer is insufficient.
+
+**Priority/boundary:** Planned, priority 25, following existing delivery-reorganization capability 31.06. Related 01.18 remains the higher-priority incident diagnosis/recovery task. No automatic promotion, silent rewrite/deletion of historical records, client-side tracker access, or deployment is part of this planning change.
+
 <a id="todo-g01-1"></a>
 
-- [x] **G01.1 — Verify the integrated evidence and recovery contract**
+- [ ] **G01.1 — Verify the integrated evidence and recovery contract**
 
 <!-- task: {"requires": ["01.06"], "after": [], "priority": 80, "unit": null} -->
 
@@ -813,7 +877,7 @@ automatic expansion/completion of queuetie-tui G07.1.
 
 <a id="todo-07-01"></a>
 
-- [x] **07.01 — Run a modest supported-platform and minimum-Python verification matrix**
+- [ ] **07.01 — Run a modest supported-platform and minimum-Python verification matrix**
 
 <!-- task: {"requires": ["00.01", "07.01.1"], "after": [], "priority": 70, "unit": null} -->
 
@@ -851,7 +915,7 @@ automatic expansion/completion of queuetie-tui G07.1.
 
 <a id="todo-07-03"></a>
 
-- [x] **07.03 — Close the core usability crosswalk and document the deliberate product boundary**
+- [ ] **07.03 — Close the core usability crosswalk and document the deliberate product boundary**
 
 <!-- task: {"requires": ["07.02", "G01.1", "G02.1", "G03.1", "G04.1", "G05.1", "G06.1"], "after": [], "priority": 80, "unit": null} -->
 
@@ -889,7 +953,7 @@ automatic expansion/completion of queuetie-tui G07.1.
 
 <a id="todo-g07-1"></a>
 
-- [x] **G07.1 — Accept the verified small-product release without optional scope creep**
+- [ ] **G07.1 — Accept the verified small-product release without optional scope creep**
 
 <!-- task: {"requires": ["07.03", "G08.1", "G09.1"], "after": [], "priority": 80, "unit": null} -->
 
