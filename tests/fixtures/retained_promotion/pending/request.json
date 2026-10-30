@@ -1,0 +1,38 @@
+{
+ "targets": [
+  "02.01"
+ ],
+ "source": {
+  "02.01": null
+ },
+ "destination": null,
+ "position": null,
+ "reason": "Schedule the reviewed idea in the current release.",
+ "request_id": "planning:idea-promotion",
+ "planning": {
+  "targets": [
+   "02.01"
+  ],
+  "disposition": "planned",
+  "reason": "The user approved this scope."
+ },
+ "delivery": {
+  "milestones": {
+   "current": {
+    "items": [
+     "01.01",
+     "01.02",
+     "02.01"
+    ]
+   }
+  }
+ },
+ "actions": {
+  "acknowledge_gates": [
+   "G42.1"
+  ],
+  "reopen": [],
+  "clear_selection": [],
+  "cancel_deferrals": []
+ }
+}

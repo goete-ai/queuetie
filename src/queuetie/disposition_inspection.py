@@ -90,7 +90,31 @@ def inspection_planning(tracker, ident, *, history=False, index=None):
     if history:
         result['planning_history'] = [_event_row(event, ident, applied=applied)
                                       for event, applied in index.history.get(ident, ())]
+        _link_publications(tracker, ident, result['planning_history'])
     return result
+
+
+def _link_publications(tracker, ident, rows):
+    """Name the transfer that published a planning child with its placement (01.19).
+
+    A promotion or withdrawal composed with sequence or milestone changes is one
+    publication; its history row shows that task's placement from the same event.
+    """
+    wanted = {row['operation_id'] for row in rows}
+    published = {}
+    for event in tracker.state.get('sequence_transfers', ()):
+        child = (event.get('composition') or {}).get('planning_event')
+        if child is not None and child['operation_id'] in wanted:
+            published[child['operation_id']] = event
+    for row in rows:
+        event = published.get(row['operation_id'])
+        if event is None:
+            continue
+        delivery = event['composition'].get('delivery') or {}
+        row['publication'] = dict(operation='sequence_transfer', operation_id=event['operation_id'],
+                                  request_id=event['request_id'],
+                                  sequence=deepcopy(event['memberships'].get(ident)),
+                                  milestones=deepcopy(delivery.get('ownership', {}).get(ident)))
 
 
 def captured_planning(tracker, ident, *, lifecycle_count, disposition, index=None):

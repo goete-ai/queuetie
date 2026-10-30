@@ -1,5 +1,21 @@
 # Testing and verification
 
+## Promotion with delivery reorganization (01.19)
+
+`test_milestone_promotion.py` covers explicit unplanned and rejected promotion
+with required ownership, sequence placement and milestone ownership together,
+and preserved identities, history and active selection. It checks exact
+retries, CLI/Python parity, the combined preview summary and history link, and
+interrupted publication recovery. These are refused with no partial changes:
+off-plan reconsideration; a missing intent, owner, acknowledgement or reopen;
+an unknown or invalid placement; cycles; stale previews; and changed request
+keys. `test_retained_promotion.py` reads the settled and pending receipts
+written by the unreleased b5fce74 build (`tests/fixtures/retained_promotion`).
+Run both with the milestone reorganization and publication, reorganization
+summary, sequence composition and disposition inspection modules. This does not
+require a distribution rebuild or the full suite, and does not extend the
+heterogeneous bulk API.
+
 ## Container start barrier gate review (G37.1)
 
 The [Group 37 acceptance review](START-BARRIERS-ACCEPTANCE.md) maps 37.01 to its
@@ -146,17 +162,6 @@ watch formats. Clients are covered in the sibling queuetie-tui repository:
 modules, and the loopback-SSH project switching and authoring cases. The
 seed-715 SSH writer exercise measures freshness against its <2000 ms budget;
 retain failing trials as well as passing ones.
-
-## Retained promote-and-place receipts (01.18)
-
-`test_retained_promotion.py` writes a minimized Plymux-shaped receipt with a
-simulated b5fce74 writer. It checks that the receipt round-trips through native
-reads and strict generated/evidence checks, and that new requests and retries
-are still refused without changes. It also checks that malformed receipts are
-refused with identity-only error details, that an interrupted publication
-recovers once under the current core, and that a later withdrawal leaves the
-retained history intact. Run it with the sequence-transfer state and
-milestone-reorganization modules it affects.
 
 ## Sequence size configuration and diagnostic checks (30.01)
 

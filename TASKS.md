@@ -429,7 +429,7 @@ automatic expansion/completion of queuetie-tui G07.1.
 
 <a id="todo-01-19"></a>
 
-- [ ] **01.19 — Support atomic planning promotion with delivery reorganization**
+- [x] **01.19 — Support atomic planning promotion with delivery reorganization**
 
 <!-- task: {"requires": ["31.06"], "after": [], "priority": 25, "unit": null, "labels": ["delivery", "planning", "recovery"]} -->
 

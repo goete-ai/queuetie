@@ -81,6 +81,8 @@ preview permits or refuses:
 
 | Field | Content | Agrees with |
 | --- | --- | --- |
+| `planning_changes` | Each task whose planning disposition changes, such as a promotion to `planned` (01.19) | `planning_changes` |
+| `sequence_changes` | Each target whose sequence changes, before and after (`null` when unsequenced) | `memberships` |
 | `ownership_changes` | Each task whose milestone ownership changes, before and after | `delivery.ownership` |
 | `gate_obligations` | For each gate, prerequisites its acceptance scope gains and loses | `delivery.acceptance_closure` |
 | `newly_blocked`, `newly_unblocked` | Pending planned work whose blockers appear or disappear in the proposed generation | Both generations' prerequisites |
@@ -190,8 +192,57 @@ A `planning` companion can withdraw explicitly named planned tasks to `unplanned
 or `rejected`, with its own nonblank reason. Native incoming-commitment and whole
 unit checks apply. Sequenced withdrawals must name their actual transfer sources
 and detach; held withdrawals require exact cancellation consent. Renewed and
-expired holds keep their retained history. Fresh planning, reconsideration,
-completion, retirement and restoration remain separate operations.
+expired holds keep their retained history.
+
+A companion may also explicitly promote unplanned or rejected tasks to `planned`
+while the same proposal places them (01.19). This is the atomic route under
+required ownership: separate promotion would leave an unowned commitment, and
+separate membership would admit an off-plan member. Every newly planned task
+must appear in `targets` with its actual `source`. A named `destination` and
+`position` place it in that sequence; a null `destination` chooses fresh
+group-only placement. Supply its owner in `delivery.milestones`, the exact gate
+acknowledgements reported by preview, and a nonblank `planning.reason`. The
+final graph still enforces required ownership, whole units, prerequisites,
+active selection and affected acceptance; prior decisions and identity remain.
+
+Supported companion transitions are exactly:
+
+| Source | Companion | Meaning |
+| --- | --- | --- |
+| `planned` | `unplanned` or `rejected` | Withdrawal, as above |
+| `unplanned` | `planned` | Promotion with fresh placement |
+| `rejected` | `planned` | Reconsideration under the [rejection rules](REJECTED-AUTHORING.md#reconsider-a-rejected-feature): explicit, with a reason, keeping the earlier rejection in history and reviving no old position, selection or hold |
+
+Any other change, such as `unplanned` to `rejected`, is refused with
+`incompatible_actions` before publication. Use `disposition` for it.
+
+The preview's `summary` lists `planning_changes` and `sequence_changes` beside
+ownership and gate obligations. In `status ID --history`, the promoted task's
+planning entry carries a `publication` link naming the transfer and the task's
+sequence and milestone changes. An exact retry returns the recorded result;
+an interrupted publication recovers through `sync`. Receipts written by the
+unreleased b5fce74 build use the same shape and remain valid. For example, with
+an existing empty milestone `next` at `G43.1`:
+
+```json
+{
+  "targets": ["02.01"], "source": {"02.01": null},
+  "destination": null, "position": null,
+  "request_id": "delivery:plan-idea",
+  "planning": {"targets": ["02.01"], "disposition": "planned",
+               "reason": "Schedule this useful reviewed subset."},
+  "delivery": {"milestones": {"next": {"items": ["02.01"]}}},
+  "actions": {"acknowledge_gates": ["G43.1"]}
+}
+```
+
+Review actual acknowledgements; this example assumes no additional affected
+consumer. New milestone creation may be combined with the same explicit
+promotion and gate conversion. Off-plan-to-off-plan reconsideration, reason
+amendment, completion, retirement and restoration remain separate operations.
+The heterogeneous bulk API still admits only withdrawal companions; use the
+standalone `move` or `Project.command("move_tasks", {"request": proposal})` path
+for fresh planning with ownership.
 
 Association of completed historical implementation never reopens that
 implementation or fabricates acceptance. Changing a completed gate's scope or

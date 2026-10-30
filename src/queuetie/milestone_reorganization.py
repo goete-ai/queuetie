@@ -471,6 +471,12 @@ def impact_summary(before, after, proposal, *, length=FORECAST_LENGTH):
     the current tracker with the proposed, unpublished one.
     """
     review_row = proposal['delivery']
+    # 01.19: a promotion or withdrawal and its placement publish together; show both.
+    planning = [dict(task=ident, before=row['before'], after=row['after'])
+                for ident, row in sorted(proposal['planning_changes'].items()) if row['changed']]
+    placement = [dict(task=ident, before=row['before'] and row['before']['sequence'],
+                      after=row['after'] and row['after']['sequence'])
+                 for ident, row in sorted(proposal['memberships'].items()) if row['before'] != row['after']]
     ownership = [dict(task=ident, before=row['before'], after=row['after'])
                  for ident, row in sorted(review_row['ownership'].items())]
     obligations = []
@@ -496,6 +502,7 @@ def impact_summary(before, after, proposal, *, length=FORECAST_LENGTH):
                         moved=[dict(task=t, before=old[t] + 1, after=new[t] + 1)
                                for t in forecast_after if t in old and old[t] != new[t]])
     return dict(
+        planning_changes=planning, sequence_changes=placement,
         ownership_changes=ownership, gate_obligations=obligations,
         newly_blocked=[i for i in pending if i in blocked_after and i not in blocked_before],
         newly_unblocked=[i for i in pending if i in blocked_before and i not in blocked_after],
@@ -511,6 +518,13 @@ def impact_summary(before, after, proposal, *, length=FORECAST_LENGTH):
 def summary_lines(summary):
     """Plain-text rendering of an impact summary for terminals."""
     lines = ['Reorganization impact summary (preview; nothing published):', '']
+    if summary.get('planning_changes'):
+        lines.append(f'Planning changes: {len(summary["planning_changes"])}')
+        lines.extend(f'  {row["task"]}: {row["before"]} -> {row["after"]}' for row in summary['planning_changes'])
+    if summary.get('sequence_changes'):
+        lines.append(f'Sequence changes: {len(summary["sequence_changes"])}')
+        lines.extend(f'  {row["task"]}: {row["before"] or "unsequenced"} -> {row["after"] or "unsequenced"}'
+                     for row in summary['sequence_changes'])
     lines.append(f'Ownership changes: {len(summary["ownership_changes"])}')
     for row in summary['ownership_changes']:
         lines.append(f'  {row["task"]}: {", ".join(row["before"]) or "unowned"} -> {", ".join(row["after"]) or "unowned"}')

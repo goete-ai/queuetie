@@ -129,7 +129,7 @@ def validate_event(event, known):
     def sequence(name):
         require(isinstance(name, str) and re.fullmatch(SEQUENCE_ID, name), 'invalid retained sequence name')
     try:
-        normalized = normalize_request(request, resolve, sequence, retained=True)
+        normalized = normalize_request(request, resolve, sequence)
     except TaskError as error:
         where = _retained_identity(event)
         raise TaskError(f"invalid retained sequence-transfer request in operation {where['operation_id']} "

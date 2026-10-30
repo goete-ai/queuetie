@@ -167,6 +167,15 @@ retain the original whole-batch fields. Source is `task-state`; provenance is
 `git` or `no-git` according to the actual captured HEAD. These are explicit
 inspection projections, not newly allocated publication receipts.
 
+A history entry whose decision was published inside a composed `move` (a
+promotion or withdrawal placed with a sequence or milestone change) adds
+`publication` (01.19). It names that transfer's `operation_id` and
+`request_id`, the task's `sequence` membership change (`before`/`after`, each
+`{sequence, position}` or null), and its milestone ownership change in
+`milestones`. Either change is null when the task's membership or ownership did
+not change. The text view prints one "Published with" line. Other entries omit
+the field.
+
 Removal history reads the archived definition and the decision applicable at
 that captured lifecycle position. Later restoration, reconsideration or
 rejection cannot rewrite that capture. A legacy captured definition without a

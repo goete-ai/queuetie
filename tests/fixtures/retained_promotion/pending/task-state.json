@@ -1,0 +1,363 @@
+{
+  "schema": 11,
+  "current": null,
+  "deferrals": {},
+  "selections": [],
+  "removed": {},
+  "pending_removal": null,
+  "completions": {},
+  "pending_completion": null,
+  "lifecycle": [],
+  "pending_lifecycle": null,
+  "deferral_events": [],
+  "notes": [],
+  "planning_events": [
+    {"operation": "planning", "kind": "creation", "operation_id": "4034d9c26c9249f291e766e6df658b3c", "recorded_at": "2026-10-30T21:04:08+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43", "request_id": null, "targets": ["02.01"], "changes": {"02.01": {"before": null, "after": "unplanned", "changed": true}}, "reason": "Not yet scheduled.", "actions": {"requested": {"clear_selection": [], "cancel_deferrals": [], "detach": [], "acknowledge_gates": [], "reopen": []}, "effects": {"clear_selection": {}, "cancel_deferrals": {}, "detach": {}, "acknowledge_gates": {}, "reopen": {}}}, "placement": {}, "cycle_context": {"$defaulted": "cycle", "items": ["02.01"]}, "source_context": {"before_tasks": "27c0077e3371ba1ed979a882fd2b54904677d5465515cd21af21cb5550451421", "after_tasks": "169681e97883c5685ea578b7ebbb5ee23e83468ce0f453c5ac175bdc27d4bec6", "revision": "41132757a346d698bf5c9cf64517faca865b35cbd9f75fab338ce94ba802e4fe", "request": {"targets": ["02.01"], "disposition": "unplanned", "reason": "Not yet scheduled.", "actions": {"clear_selection": [], "cancel_deferrals": [], "detach": [], "acknowledge_gates": [], "reopen": []}, "placement": {}, "amend_reason": false, "request_id": null, "include_optional": false}, "impact": {"targets": {"02.01": {"before": null, "after": {"disposition": "unplanned", "complete": false, "selection": null, "deferral": null, "sequence": null, "requires": [], "after": [], "effective_dependencies": []}}}, "gates": {}, "sequences": {}, "reopen": [], "dependency_changes": {}}, "postconditions": {"$defaulted": "post", "items": ["02.01"]}, "correction_id": null, "creation": {"title": "Idea", "description": "", "priority": 100, "requires": [], "after": [], "unit": null, "labels": [], "aliases": [], "parent": null, "model_override": null, "disposition": "unplanned"}}, "completion_evidence": false},
+    {"operation": "planning", "kind": "creation", "operation_id": "e554b3f44bab433295ea0d273da93f1d", "recorded_at": "2026-10-30T21:04:08+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43", "request_id": null, "targets": ["02.02"], "changes": {"02.02": {"before": null, "after": "unplanned", "changed": true}}, "reason": "Unrelated decision.", "actions": {"requested": {"clear_selection": [], "cancel_deferrals": [], "detach": [], "acknowledge_gates": [], "reopen": []}, "effects": {"clear_selection": {}, "cancel_deferrals": {}, "detach": {}, "acknowledge_gates": {}, "reopen": {}}}, "placement": {}, "cycle_context": {"$defaulted": "cycle", "items": ["02.02"]}, "source_context": {"before_tasks": "169681e97883c5685ea578b7ebbb5ee23e83468ce0f453c5ac175bdc27d4bec6", "after_tasks": "3529f74cb1fa7615c010f9dc6dca5822c675cff431d8837a61c5d76e35c127fe", "revision": "6f9e92939d94d74711c819936a2b6d137a6a9a87f0417f89c183e77b616a4679", "request": {"targets": ["02.02"], "disposition": "unplanned", "reason": "Unrelated decision.", "actions": {"clear_selection": [], "cancel_deferrals": [], "detach": [], "acknowledge_gates": [], "reopen": []}, "placement": {}, "amend_reason": false, "request_id": null, "include_optional": false}, "impact": {"targets": {"02.02": {"before": null, "after": {"disposition": "unplanned", "complete": false, "selection": null, "deferral": null, "sequence": null, "requires": [], "after": [], "effective_dependencies": []}}}, "gates": {}, "sequences": {}, "reopen": [], "dependency_changes": {}}, "postconditions": {"$defaulted": "post", "items": ["02.02"]}, "correction_id": null, "creation": {"title": "Other idea", "description": "", "priority": 100, "requires": [], "after": [], "unit": null, "labels": [], "aliases": [], "parent": null, "model_override": null, "disposition": "unplanned"}}, "completion_evidence": false}
+  ],
+  "pending_planning": null,
+  "sequence_transfers": [],
+  "pending_transfer": {
+    "schema": 2,
+    "event": {
+      "operation": "sequence_transfer",
+      "operation_id": "e551d41a030d43c18ba746446ee01933",
+      "recorded_at": "2026-10-30T21:04:08+00:00",
+      "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43",
+      "request_id": "planning:idea-promotion",
+      "request": {
+        "targets": ["02.01"],
+        "source": {
+          "02.01": null
+        },
+        "destination": null,
+        "position": null,
+        "reason": "Schedule the reviewed idea in the current release.",
+        "actions": {
+          "acknowledge_gates": ["G42.1"],
+          "reopen": [],
+          "clear_selection": [],
+          "cancel_deferrals": []
+        },
+        "planning": {
+          "targets": ["02.01"],
+          "disposition": "planned",
+          "reason": "The user approved this scope."
+        },
+        "request_id": "planning:idea-promotion",
+        "include_optional": false,
+        "delivery": {
+          "milestones": {
+            "current": {
+              "items": ["01.01", "01.02", "02.01"]
+            }
+          },
+          "gates": {},
+          "convert_gates": [],
+          "obligations": []
+        }
+      },
+      "sequences": {},
+      "memberships": {
+        "02.01": {
+          "before": null,
+          "after": null
+        }
+      },
+      "before_tasks": "3529f74cb1fa7615c010f9dc6dca5822c675cff431d8837a61c5d76e35c127fe",
+      "after_tasks": "f8940bc10d605570f42b2f0871f6e71f3b256fb662cc85f9b96acd7e4b15c51d",
+      "revision": "3c3bd5b5a1e33575746b1312ebdba47c6da174b2374bdc0cd71310bc20901f8a",
+      "post_revision": "1044d04a72f7f3cbc6da3c5d4e5e2c690a543126b895e3040642b39ff8728c05",
+      "completion_evidence": false,
+      "composition": {
+        "version": 3,
+        "actions": {
+          "acknowledge_gates": {
+            "G42.1": {
+              "before": {
+                "group_members": ["01.01", "01.02"],
+                "earlier_gates": [],
+                "closing_sequences": {},
+                "scope_revision": "b9a959bc2e54b1af7219058b5b137cc919ff4f226e6bee167efd8806ddb4b3be"
+              },
+              "after": {
+                "group_members": ["01.01", "01.02", "02.01"],
+                "earlier_gates": [],
+                "closing_sequences": {},
+                "scope_revision": "a7992226f3dad350cea3c1021544dc28d93a8944d097dbb5703dbf39e704f02d"
+              }
+            }
+          },
+          "reopen": {},
+          "clear_selection": {},
+          "cancel_deferrals": {}
+        },
+        "planning_changes": {
+          "02.01": {
+            "before": "unplanned",
+            "after": "planned",
+            "changed": true
+          }
+        },
+        "planning_event": {
+          "operation": "planning",
+          "kind": "transition",
+          "operation_id": "728b7a63178740b0bef2aff057e79793",
+          "request_id": null,
+          "recorded_at": "2026-10-30T21:04:08+00:00",
+          "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43",
+          "targets": ["02.01"],
+          "changes": {
+            "02.01": {
+              "before": "unplanned",
+              "after": "planned",
+              "changed": true
+            }
+          },
+          "reason": "The user approved this scope.",
+          "actions": {
+            "requested": {
+              "acknowledge_gates": ["G42.1"],
+              "reopen": [],
+              "clear_selection": [],
+              "cancel_deferrals": [],
+              "detach": []
+            },
+            "effects": {
+              "acknowledge_gates": {
+                "G42.1": {
+                  "before": ["01.01", "01.02"],
+                  "after": ["01.01", "01.02", "02.01"]
+                }
+              },
+              "reopen": {},
+              "clear_selection": {},
+              "cancel_deferrals": {},
+              "detach": {}
+            }
+          },
+          "placement": {
+            "02.01": "group-only"
+          },
+          "cycle_context": {
+            "$defaulted": "cycle",
+            "items": ["02.01"]
+          },
+          "source_context": {
+            "before_tasks": "3529f74cb1fa7615c010f9dc6dca5822c675cff431d8837a61c5d76e35c127fe",
+            "after_tasks": "f8940bc10d605570f42b2f0871f6e71f3b256fb662cc85f9b96acd7e4b15c51d",
+            "revision": "cd13da736017189f48d7c24c45b0ac23e43c82b03bfc48ee4cd72f15a81a7556",
+            "request": {
+              "targets": ["02.01"],
+              "disposition": "planned",
+              "reason": "The user approved this scope.",
+              "actions": {
+                "acknowledge_gates": ["G42.1"],
+                "reopen": [],
+                "clear_selection": [],
+                "cancel_deferrals": [],
+                "detach": []
+              },
+              "placement": {
+                "02.01": "group-only"
+              },
+              "amend_reason": false,
+              "request_id": null,
+              "include_optional": false
+            },
+            "impact": {
+              "targets": {
+                "02.01": {
+                  "before": {
+                    "disposition": "unplanned",
+                    "complete": false,
+                    "selection": null,
+                    "deferral": null,
+                    "sequence": null,
+                    "requires": [],
+                    "after": [],
+                    "effective_dependencies": []
+                  },
+                  "after": {
+                    "disposition": "planned",
+                    "complete": false,
+                    "selection": null,
+                    "deferral": null,
+                    "sequence": null,
+                    "requires": [],
+                    "after": [],
+                    "effective_dependencies": []
+                  }
+                }
+              },
+              "gates": {
+                "G42.1": {
+                  "before": ["01.01", "01.02"],
+                  "after": ["01.01", "01.02", "02.01"]
+                }
+              },
+              "sequences": {},
+              "reopen": [],
+              "dependency_changes": {
+                "G42.1": {
+                  "before": {
+                    "$planning_sequence": 0
+                  },
+                  "after": {
+                    "$planning_sequence": 1
+                  }
+                }
+              }
+            },
+            "postconditions": {
+              "$defaulted": "post",
+              "items": ["02.01", "G42.1"]
+            },
+            "correction_id": null,
+            "composition": {
+              "transfer_id": "e551d41a030d43c18ba746446ee01933",
+              "correction_reason": null
+            }
+          },
+          "completion_evidence": false
+        },
+        "correction_event": null,
+        "cycle_context": {
+          "$defaulted": "cycle",
+          "items": ["02.01", "G42.1"]
+        },
+        "postconditions": {
+          "$defaulted": "post",
+          "items": ["02.01", "G42.1"]
+        },
+        "delivery": {
+          "version": 2,
+          "milestones": {
+            "before": {
+              "current": {
+                "title": "Current",
+                "description": "",
+                "items": ["01.01", "01.02"],
+                "gate": "G42.1"
+              }
+            },
+            "after": {
+              "current": {
+                "title": "Current",
+                "description": "",
+                "items": ["01.01", "01.02", "02.01"],
+                "gate": "G42.1"
+              }
+            }
+          },
+          "gate_prerequisites": {
+            "$unchanged": {
+              "requires": [],
+              "after": []
+            },
+            "items": ["G42.1"]
+          },
+          "ownership": {
+            "02.01": {
+              "before": [],
+              "after": ["current"]
+            }
+          },
+          "conversions": [],
+          "obligations": [],
+          "missing_obligations": [],
+          "unexpected_obligations": [],
+          "invalid_obligations": [],
+          "decisions_valid": true,
+          "explicit_replacements": [],
+          "acceptance_closure": {
+            "G42.1": {
+              "before": ["01.01", "01.02"],
+              "after": ["01.01", "01.02", "02.01"],
+              "gates_before": [],
+              "gates_after": []
+            }
+          },
+          "sequence_order": {},
+          "holds": {},
+          "unchanged": {
+            "gates": 0,
+            "sequences": 0,
+            "holds": 0
+          }
+        }
+      }
+    },
+    "edits": [
+      {"start": 633, "before": "{\"items\": [\"01.01\", \"01.02\"], \"gate\": \"G42.1\"}", "after": "{\"items\": [\"01.01\", \"01.02\", \"02.01\"], \"gate\": \"G42.1\"}"},
+      {"start": 760, "before": "{\"requires\": [], \"after\": [], \"priority\": 100, \"unit\": null, \"disposition\": \"unplanned\"}", "after": "{\"requires\": [], \"after\": [], \"priority\": 100, \"unit\": null}"}
+    ],
+    "inputs": {
+      "queuetie.toml": "bff944d270eb5b7ce71aeba517da79c1553bee1a0ece42f6547c9212c605b09e",
+      "TASKS.md": "3529f74cb1fa7615c010f9dc6dca5822c675cff431d8837a61c5d76e35c127fe",
+      "TODO.md": "70cc434ecbe5c676d442f7cb235c39c64b179e445a88e408b0ce13619dbf03fc",
+      "DONE.md": "afafe09133ac61adc2528a3715d0008f1d1573b0d22a92ce0d7985fd46cdb7cf",
+      "task-policy.json": null
+    },
+    "files": {
+      "tasks": "TASKS.md",
+      "todo": "TODO.md",
+      "done": "DONE.md",
+      "state": "task-state.json",
+      "policy": "task-policy.json"
+    },
+    "state_sha256": "643dabb8436c628f35617fd46b5d77bd851ff75fde320e79b97a9bc0e4286af0",
+    "intent_sha256": "cd6efc812bf7898b163ecf60ee830ab6d514e8cda67073dee773ec8b9c56e42b"
+  },
+  "sequence_epochs": {
+    "sequences": {},
+    "tasks": {}
+  },
+  "claims": {},
+  "claim_events": [],
+  "pending_claim": null,
+  "scope_history": {
+    "history_id": "0d87974968b345a58200ce63ed42c65e",
+    "start": {
+      "recorded_at": "2026-10-30T21:04:08+00:00",
+      "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43",
+      "membership": {
+        "project": [],
+        "label": {},
+        "sequence": {},
+        "milestone": {},
+        "release": {}
+      },
+      "tasks": {
+        "done": [],
+        "gates": [],
+        "dispositions": {}
+      },
+      "ledgers": {
+        "planning_events": 0,
+        "lifecycle": 0,
+        "sequence_transfers": 0,
+        "completions": {}
+      }
+    },
+    "events": [
+      {"position": 1, "recorded_at": "2026-10-30T21:04:08+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43", "scope": {"kind": "project", "name": null}, "change": "added", "task": "01.01", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 2, "recorded_at": "2026-10-30T21:04:08+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43", "scope": {"kind": "project", "name": null}, "change": "added", "task": "01.02", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 3, "recorded_at": "2026-10-30T21:04:08+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43", "scope": {"kind": "project", "name": null}, "change": "added", "task": "G42.1", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 4, "recorded_at": "2026-10-30T21:04:08+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43", "scope": {"kind": "milestone", "name": "current"}, "change": "added", "task": "01.01", "cause": {"operation": "milestone-add", "operation_id": null}},
+      {"position": 5, "recorded_at": "2026-10-30T21:04:08+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43", "scope": {"kind": "milestone", "name": "current"}, "change": "added", "task": "01.02", "cause": {"operation": "milestone-add", "operation_id": null}},
+      {"position": 6, "recorded_at": "2026-10-30T21:04:08+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43", "scope": {"kind": "project", "name": null}, "change": "added", "task": "02.01", "cause": {"operation": "add", "operation_id": "4034d9c26c9249f291e766e6df658b3c"}},
+      {"position": 7, "recorded_at": "2026-10-30T21:04:08+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43", "change": "record", "record": {"ledger": "planning_events", "operation_id": "4034d9c26c9249f291e766e6df658b3c"}, "cause": {"operation": "add", "operation_id": "4034d9c26c9249f291e766e6df658b3c"}},
+      {"position": 8, "recorded_at": "2026-10-30T21:04:08+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43", "scope": {"kind": "project", "name": null}, "change": "added", "task": "02.02", "cause": {"operation": "add", "operation_id": "e554b3f44bab433295ea0d273da93f1d"}},
+      {"position": 9, "recorded_at": "2026-10-30T21:04:08+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43", "change": "record", "record": {"ledger": "planning_events", "operation_id": "e554b3f44bab433295ea0d273da93f1d"}, "cause": {"operation": "add", "operation_id": "e554b3f44bab433295ea0d273da93f1d"}}
+    ]
+  },
+  "planning_evidence": {
+    "schema": 3,
+    "values": [],
+    "sequences": [
+      {"kind": "edges", "items": [{"task": null, "prerequisite": "01.01", "member": null, "kinds": ["milestone current"]}, {"task": null, "prerequisite": "01.02", "member": null, "kinds": ["milestone current"]}]},
+      {"kind": "edges", "base": 0, "prefix": 2, "suffix": 0, "items": [{"task": null, "prerequisite": "02.01", "member": null, "kinds": ["milestone current"]}]}
+    ]
+  }
+}

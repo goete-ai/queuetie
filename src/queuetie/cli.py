@@ -529,6 +529,21 @@ def _human_disposition_counts(result):
               f'{counts["unplanned"]} unplanned; {counts["rejected"]} rejected.')
 
 
+def _human_publication(publication):
+    """One line naming the transfer that published a planning child and its placement (01.19)."""
+    def place(value):
+        return 'unsequenced' if value is None else f"{value['sequence']} position {value['position']}"
+    parts = [f"sequence transfer {publication['operation_id']}"]
+    if publication['request_id'] is not None:
+        parts.append('request ' + publication['request_id'])
+    if publication['sequence'] is not None:
+        parts.append(f"sequence: {place(publication['sequence']['before'])} -> {place(publication['sequence']['after'])}")
+    if publication['milestones'] is not None:
+        parts.append('milestones: ' + (', '.join(publication['milestones']['before']) or 'none') + ' -> '
+                     + (', '.join(publication['milestones']['after']) or 'none'))
+    print('     Published with:', '; '.join(parts))
+
+
 def _human_planning_decision(result, *, indent=''):
     _human_claim(result, indent=indent)
     decision = result.get('planning_decision')
@@ -796,6 +811,8 @@ def _human_history(result):
             _human_resolution({'resolution': value}, indent='     ')
         print('     Operation:', event['operation_id'], 'at', event['recorded_at'],
               '; provenance:', event['head'] or event.get('provenance', 'no-git'))
+        if event.get('publication'):
+            _human_publication(event['publication'])
         if not event.get('applied', True):
             print('     Unchanged batch participant; does not replace the applicable decision.')
     if not result['planning_history']:

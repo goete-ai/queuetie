@@ -1,5 +1,23 @@
 # Changelog
 
+## Task 01.19 — Promote and place work in one delivery reorganization
+
+* A `move` request with `delivery` can carry a `planning` companion that
+  promotes unplanned or rejected work to `planned`. The same publication places
+  it in a sequence or group-only, assigns its milestone owner and records gate
+  obligations. Previously it failed with "delivery reorganization admits
+  explicit withdrawal, not fresh planning". Reconsidering rejected work keeps
+  its earlier rejection in history. Off-plan-to-off-plan companions are still
+  refused, and the heterogeneous bulk API is unchanged.
+* This merges the unreleased fix b5fce74, which Plymux ran on October 28.
+  Retained settled and pending receipts from that build validate, recover and
+  retry unchanged; 01.18's read-only compatibility path is no longer needed.
+* Reorganization summaries add `planning_changes` and `sequence_changes`.
+  `status ID --history` links a planning decision to the transfer that
+  published it, with the task's sequence and milestone changes.
+* The public command vocabulary in docs/USAGE.md and two command-count tests
+  now include `read`, added by 01.16.
+
 ## Task 01.17 — Share retained planning events in snapshot inspection
 
 * A snapshot's private planning-inspection index shares the snapshot's

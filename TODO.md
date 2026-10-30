@@ -9,21 +9,20 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 5.
+**Remaining required tasks:** 4.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 239 planned; 7 unplanned; 3 rejected.
-**Planned pending tasks:** 5.
+**Planned pending tasks:** 4.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [01.19](TASKS.md#todo-01-19) — Support atomic planning promotion with delivery reorganization (ready now).
-2. [G01.1](TASKS.md#todo-g01-1) — Verify the integrated evidence and recovery contract (after earlier forecast work).
-3. [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary (after earlier forecast work).
-4. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (after earlier forecast work).
-5. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (after earlier forecast work).
+1. [G01.1](TASKS.md#todo-g01-1) — Verify the integrated evidence and recovery contract (ready now).
+2. [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary (after earlier forecast work).
+3. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (after earlier forecast work).
+4. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (after earlier forecast work).
 
 ## Deferrals
 
@@ -252,10 +251,6 @@ Parentage is organization only, not dependency or execution order. Completed par
 ## All remaining planned unsequenced tasks by group
 
 The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.
-
-### Group 01
-
-- [01.19](TASKS.md#todo-01-19) — Support atomic planning promotion with delivery reorganization
 
 
 ## Unplanned review

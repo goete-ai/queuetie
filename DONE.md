@@ -8261,3 +8261,29 @@ Snapshot planning inspection no longer keeps a second copy of retained planning 
 - Focused tests (test_disposition_inspection, _history, _cli, _integration, _review, test_python_api, test_python_api_contract, test_inventory): 129 OK on macOS CPython 3.14.5 and 129 OK on Linux CPython 3.12.3. test_docs also passes.
 - Evidence: build/01.17/ and /tmp/queuetie-tui/verification/01.17-retention-*. Not run: the full suite and SSH, startup or macOS resource qualification.
 <!-- /task-completion: 01.17 cycle=68b3c637c42044ebb69570f61e22678d 929356f998bcc4357ffdee4ad79bd11d3736f9a0cac25119ecfcffa30e34c7c7 -->
+
+<a id="todo-01-19"></a>
+## 01.19 — Support atomic planning promotion with delivery reorganization
+
+### Completion recorded 2026-10-30T21:44:36+00:00
+
+Canonical task: [01.19](TASKS.md#todo-01-19). Recorded at HEAD `ab92c32a8ae5ae546384dd58884349ea43dedb43`.
+
+<!-- task-completion: 01.19 cycle=7569cdc4d995472cbf31de938a90427d f3ebb7e79357f9373fd21815f04c704f73a342dc558384f081939b8b114ea445 -->
+A delivery reorganization can now promote unplanned or rejected work to planned, place it in a sequence or group-only, and assign its milestone owner and gate obligations, all in one publication.
+
+- Base: merged unreleased b5fce74 (its stale 31.06 trailer now credits 01.19). Companions commit (unplanned/rejected to planned) or withdraw (planned to unplanned/rejected). Off-plan-to-off-plan companions are refused with incompatible_actions, and the bulk API is unchanged. Removed 01.18's retained-only flag.
+- Rejected sources: explicit reconsideration with a reason, keeping the earlier rejection in history and reviving no old position.
+- Preview: summary adds planning_changes and sequence_changes, also in text.
+- History: `status ID --history` links a planning row to the transfer that published it, with the task's sequence and milestone changes ("Published with" in text).
+- Docs: MILESTONE-REORGANIZATION (transition table), SEQUENCE-TRANSFERS, PLANNING-INSPECTIONS, MILESTONES, UNPLANNED-COMMITMENTS, MILESTONE-PLANNING-REPAIR, TESTING, CHANGELOG.
+- Fixtures: tests/fixtures/retained_promotion holds settled and pending receipts written by the actual b5fce74 build.
+- 01.16 gaps fixed: `read` added to test_commands, test_batch_edits (30 commands), docs/USAGE.md and tests/release_scenario.py.
+- Checks (macOS CPython 3.14.5, PYTHONPATH=src:tests), all OK:
+  - test_milestone_promotion (10): unplanned/rejected promotion with sequence and owner, preview/history; refusals of missing acknowledgement, reopen and owner, unknown sequence, invalid position, cycle, stale revision and off-plan changes with no partial changes; retries, parity, interrupted recovery.
+  - test_retained_promotion (7): older receipts round-trip, retry, sync, malformed refusal and identity-only errors.
+  - test_milestone_reorganization(_publication), test_reorganization_summary, test_milestones, test_disposition_inspection(_history,_cli,_integration,_review), test_python_api(_contract,_workflow,_installation), test_bulk_publication, all 15 test_sequence_transfer_* modules.
+  - test_test_scopes, test_docs, test_commands, test_batch_edits, test_rejected_inputs, test_unplanned_capture_cli, test_sequence_move_cli, test_unplanned_commitment_inputs, test_bundles.ReleaseWalkthroughTests.
+- Plymux copy (eb7c24f): status and check --generated pass; 06.616 history links transfer 6d07be7f6c2f4fdeaa08fcdf63a4e90e.
+- Not run: full test_bundles (release tier; stopped at a 10-minute background limit after its walkthrough gap was found and fixed), test_distribution, test_first_party_packaging, full suite, platforms. Record: build/01.19/verification.md.
+<!-- /task-completion: 01.19 cycle=7569cdc4d995472cbf31de938a90427d f3ebb7e79357f9373fd21815f04c704f73a342dc558384f081939b8b114ea445 -->

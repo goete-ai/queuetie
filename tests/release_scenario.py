@@ -131,6 +131,9 @@ def run_scenario(command, root, *, env=None, cwd=None, runner=None):
     probe = run('revision')
     started = run('watch', '--timeout', '0.2', '--interval', '0.05')
     assert started['event'] == 'start' and started['revision'] == probe['revision']
+    # A captured read (01.16) carries the identity of its own single capture.
+    captured = run('read', '--method', 'status', '--args', '["02.01"]')
+    assert captured['snapshot']['revision'] == probe['revision'] and captured['report']['task'] == '02.01'
     assert bytes_() == before_watch
     # Review baselines (38.03) report scope changes since a named point.
     run('baseline', 'record', 'release-review', '--note', 'Walkthrough review point')

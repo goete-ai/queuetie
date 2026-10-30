@@ -31,7 +31,10 @@ must be a retained destination member, not a joining target. IDs or exact aliase
 resolve again at publication. A batch inserts its newly planned members as one
 ordered block using the shared sequence-transfer membership algebra. It never
 restores a remembered old position or transfers unchanged planned companions.
-Use `move` for an already planned item's membership change.
+Use `move` for an already planned item's membership change. With required
+milestone ownership, use [combined milestone reorganization](MILESTONE-REORGANIZATION.md)
+with explicit fresh `planning` and `delivery.milestones` together; standalone
+promotion cannot temporarily leave the task unowned.
 
 ```sh
 queuetie disposition 01.01 --also 01.02 01.03 --to planned \

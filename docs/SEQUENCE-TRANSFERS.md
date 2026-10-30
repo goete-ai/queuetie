@@ -346,19 +346,16 @@ notes and unaffected prose edits may be recaptured without losing them or
 needlessly rejecting the proposal. Raw compare-and-swap still protects the final
 publication from a later detectable external edit.
 
-### Retained promote-and-place receipts (01.18)
+### Promotion with delivery reorganization (01.19)
 
-A delivery reorganization admits a planning companion only to withdraw planned
-work: new requests with a `planned` companion and `delivery` fail with
-`incompatible_actions`. An unreleased build (b5fce74, October 28, 2026) did
-publish that shape, and Plymux retains two such settled receipts. Retained
-validation therefore admits a `planned` companion beside `delivery` in a
-settled or pending receipt, provided it still carries its native composition
-evidence, normalizes exactly and matches its delivery record. `sync` recovers a
-pending receipt of this shape by reproducing the recorded proposal exactly. Its
-writer's remaining rule still applies: a companion that moves work between
-off-plan dispositions is refused. Authoring, previews and exact retries of the
-same request are still refused; 01.19 owns any supported authoring contract.
+A delivery reorganization may carry a planning companion in either direction:
+it withdraws planned work, or it promotes unplanned or rejected work to
+`planned` while the same proposal places it. See
+[MILESTONE-REORGANIZATION.md](MILESTONE-REORGANIZATION.md#explicit-companion-actions).
+A companion that moves work between off-plan dispositions is refused with
+`incompatible_actions`. The unreleased b5fce74 build (October 28, 2026) wrote
+this shape first, and Plymux retains its receipts (01.18). Settled and pending
+receipts from that build validate, recover and retry unchanged.
 
 A retained request that fails normalization raises `invalid_data`. The message
 names the event's operation ID and request ID. `details` adds `operation_id`,

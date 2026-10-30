@@ -183,8 +183,10 @@ Reopening historical work must retain or establish one complete current owner;
 multiple completed references never choose it automatically. Assign an unowned
 completed unit to its chosen scope before reopening. Fresh planning, withdrawal
 and restoration cannot bypass coverage or leave off-plan milestone members.
-Compound placement/withdrawal and ownership transfers use [31.06](MILESTONE-REORGANIZATION.md); unsupported
-incomplete proposals are refused before publication.
+Compound placement/withdrawal and ownership transfers use [31.06](MILESTONE-REORGANIZATION.md).
+Its explicit `planning` companion can promote reviewed work and assign its owner
+and sequence in one final proposal, including under required ownership (01.19). Unsupported incomplete
+proposals are refused before publication.
 
 If manually configured required coverage has missing owners, milestone/task
 inspection still identifies them. Execution/checking refuses uncovered work;

@@ -44,14 +44,11 @@ def reason_text(value, *, required=False):
     return value.strip()
 
 
-def normalize_request(request, resolve, sequence, *, retained=False):
+def normalize_request(request, resolve, sequence):
     """One shape boundary, also used to validate retained canonical intent.
 
     Resolution callbacks distinguish captured live references from historical
     canonical references without teaching the request format about storage.
-    `retained` admits the historical promote-and-place shape (01.18): an
-    unreleased b5fce74 build published delivery reorganizations with a planned
-    companion, and their receipts must stay readable. New requests still refuse it.
     """
     if not isinstance(request, dict) or set(request) - (REQUEST_FIELDS | {'expected_revision'}):
         fail('invalid_request')
@@ -122,13 +119,11 @@ def normalize_request(request, resolve, sequence, *, retained=False):
                 reason=reason_text(request.get('reason')), actions=actions, planning=companion,
                 request_id=key, include_optional=optional)
     if delivery is not None:
-        if companion is not None and companion['disposition'] == 'planned' and not retained:
-            fail('incompatible_actions', 'delivery reorganization admits explicit withdrawal, not fresh planning')
         result['delivery'] = delivery
     return result
 
 
-def canonical_request(tracker, request, *, retained=False):
+def canonical_request(tracker, request):
     # Container-facing gate edits still author the one task metadata record.
     # A simultaneous milestone retarget resolves against its proposed binding.
     from .references import parse, dependent
@@ -158,7 +153,7 @@ def canonical_request(tracker, request, *, retained=False):
     def sequence(name):
         if name not in tracker.sequences:
             fail('unknown_identity', kind='sequence', value=name)
-    result = normalize_request(request, resolve, sequence, retained=retained)
+    result = normalize_request(request, resolve, sequence)
     for ident in result['targets']:
         if tracker.tasks[ident].gate:
             fail('gate_target', task=ident)
@@ -207,8 +202,7 @@ def gate_contexts(tracker):
             for ident, task in tracker.tasks.items() if task.gate}
 
 
-def _propose(tracker, request, *, legacy_recovery=False, _size_kind='authoring', _delivery_version=None,
-             _retained=False):
+def _propose(tracker, request, *, legacy_recovery=False, _size_kind='authoring', _delivery_version=None):
     """One captured generation for membership, planning and exact consent."""
     from .sequence_transfer_impact import analyze_graph
     from .disposition_transitions import (transition_definitions, _latest_reason,
@@ -235,11 +229,11 @@ def _propose(tracker, request, *, legacy_recovery=False, _size_kind='authoring',
             if tracker.tasks[ident].gate:
                 fail('gate_target', task=ident)
         definitions = transition_definitions(tracker, companion['targets'], companion['disposition'])
-        # Recovery replays a retained b5fce74 promotion exactly; it never authors one (01.18).
-        # Its writer still refused off-plan-to-off-plan companions.
-        if 'delivery' in request and any(row['before'] != 'planned' and not (_retained and row['after'] == 'planned')
+        # A fresh commitment can acquire its owner in the same final graph.
+        # Off-plan-to-off-plan edits have no delivery placement to reconcile.
+        if 'delivery' in request and any(row['before'] != 'planned' and row['after'] != 'planned'
                                          for row in definitions['changes'].values()):
-            fail('incompatible_actions', 'delivery companions withdraw planned commitments; other planning transitions remain separate')
+            fail('incompatible_actions', 'delivery companions commit or withdraw work; off-plan reconsideration remains separate')
         if definitions['changed']:
             reason_text(companion['reason'], required=True)
         elif companion['reason'] is not None and not all(
