@@ -237,7 +237,8 @@
     {"task": "01.12", "reason": "Continue its planned native probe/change-cost optimization for G07.1: measured large snapshot/report cost remains after01.16; preserve both unfinished repairs.", "at_commit": "42fa8ed0db89a50d6edbe32e4ac6c9a91ee564ef"},
     {"task": "01.17", "reason": "Necessary G07.1/07.16 repair of measured duplicated inspection-event retention; preserve unfinished 01.12 and runner checkpoint.", "at_commit": "42fa8ed0db89a50d6edbe32e4ac6c9a91ee564ef"},
     {"task": "01.12", "reason": "Restore native current task after necessary G07.1 planning-retention repair; preserve unfinished runner checkpoint and completion cycles.", "at_commit": "42fa8ed0db89a50d6edbe32e4ac6c9a91ee564ef"},
-    {"task": "01.18", "reason": "", "at_commit": "ee6907be82e19cad06bf915a69fa06ce5cd9e2b1"}
+    {"task": "01.18", "reason": "", "at_commit": "ee6907be82e19cad06bf915a69fa06ce5cd9e2b1"},
+    {"task": "01.16", "reason": "", "at_commit": "31cf23eb15f67e07fdf7d8f1bba3419716119e60"}
   ],
   "removed": {},
   "pending_removal": null,
@@ -952,6 +953,9 @@
     ],
     "01.18": [
       {"cycle": "85f862aa258c433ab3949ce3dbec3bab", "digest": "73d81b7b4eb8da5c5f9eb159bbddaad48decf2b90387908047bb5b8817a0356c", "recorded_at": "2026-10-30T20:18:55+00:00", "head": "ee6907be82e19cad06bf915a69fa06ce5cd9e2b1"}
+    ],
+    "01.16": [
+      {"cycle": "410b64f40c89427291389a6e39d98c06", "digest": "e6e515842036c9a645936b59cd8070b144ace3c418a9b75e8fd73d8f06a82a33", "recorded_at": "2026-10-30T20:45:47+00:00", "head": "31cf23eb15f67e07fdf7d8f1bba3419716119e60"}
     ]
   },
   "pending_completion": null,
@@ -1634,7 +1638,8 @@
       {"position": 197, "recorded_at": "2026-10-30T16:48:45+00:00", "head": "42fa8ed0db89a50d6edbe32e4ac6c9a91ee564ef", "scope": {"kind": "label", "name": "planning"}, "change": "added", "task": "01.19", "cause": {"operation": "add", "operation_id": null}},
       {"position": 198, "recorded_at": "2026-10-30T16:48:45+00:00", "head": "42fa8ed0db89a50d6edbe32e4ac6c9a91ee564ef", "scope": {"kind": "label", "name": "recovery"}, "change": "added", "task": "01.19", "cause": {"operation": "add", "operation_id": null}},
       {"position": 199, "recorded_at": "2026-10-30T19:55:23+00:00", "head": "3a3099da23ae81de0ebc6012ef9591bc0b0d2270", "change": "record", "record": {"ledger": "completions", "task": "01.12", "cycle": "4ee20456bc0f4ebba8e53a5c2f2714a9"}, "cause": {"operation": "done", "operation_id": null}},
-      {"position": 200, "recorded_at": "2026-10-30T20:18:55+00:00", "head": "ee6907be82e19cad06bf915a69fa06ce5cd9e2b1", "change": "record", "record": {"ledger": "completions", "task": "01.18", "cycle": "85f862aa258c433ab3949ce3dbec3bab"}, "cause": {"operation": "done", "operation_id": null}}
+      {"position": 200, "recorded_at": "2026-10-30T20:18:55+00:00", "head": "ee6907be82e19cad06bf915a69fa06ce5cd9e2b1", "change": "record", "record": {"ledger": "completions", "task": "01.18", "cycle": "85f862aa258c433ab3949ce3dbec3bab"}, "cause": {"operation": "done", "operation_id": null}},
+      {"position": 201, "recorded_at": "2026-10-30T20:45:47+00:00", "head": "31cf23eb15f67e07fdf7d8f1bba3419716119e60", "change": "record", "record": {"ledger": "completions", "task": "01.16", "cycle": "410b64f40c89427291389a6e39d98c06"}, "cause": {"operation": "done", "operation_id": null}}
     ]
   },
   "planning_evidence": {

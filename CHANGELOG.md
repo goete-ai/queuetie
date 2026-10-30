@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 01.16 — Captured read reports
+
+* `read --json --method status|inventory|next_task` returns one bounded
+  API-v1 report with the root, revision and recovery cursor of the single
+  capture it came from. Typed refusals carry the same identity. Requests are
+  limited to 16 KiB; a response over 1 MiB, or an error over 64 KiB, is
+  refused whole. `watch` start events advertise `read_reports`; older servers
+  omit it, and existing command outputs are unchanged. See
+  docs/CLI-CONTRACT.md.
+* On the TUI's seed-715 1,500-task SSH writer workload with the current core,
+  all three bursts met the <2000 ms freshness budget: 1,096, 623 and 626 ms,
+  with native parity. The 01.16-only candidate measured 1,837 ms (pass), then
+  3,081 and 3,512 ms (fail); those results are retained.
+
 ## Task 01.18 — Read retained promote-and-place transfer receipts
 
 * Projects holding delivery reorganizations with a planned companion are

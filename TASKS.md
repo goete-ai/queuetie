@@ -383,7 +383,7 @@ automatic expansion/completion of queuetie-tui G07.1.
 
 <a id="todo-01-16"></a>
 
-- [ ] **01.16 — Expose captured revision identity on bounded CLI read reports**
+- [x] **01.16 — Expose captured revision identity on bounded CLI read reports**
 
 <!-- task: {"requires": ["45.01"], "after": [], "priority": 25, "unit": null, "labels": ["api", "performance", "ssh"]} -->
 

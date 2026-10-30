@@ -133,6 +133,20 @@ batch, planning/transfer publication and retained legacy receipts own affected
 regressions. Reuse applicable passing results; source/installed connected
 qualification is owned by 30.03 above. These checks establish no full-suite or release pass.
 
+## Captured read reports (01.16)
+
+`test_captured_reads.py` checks API-v1 parity for status, inventory and
+next_task, one capture per read with no writes, and identity retained across a
+later publication with cursor recovery. It also covers typed refusals carrying
+the snapshot, bounded request and response refusal, and the watch capability.
+`test_change_reports`, `test_watch_lifetime`, `test_contract`,
+`test_shell_completion` and `test_test_scopes` own the neighbouring CLI and
+watch formats. Clients are covered in the sibling queuetie-tui repository:
+`test_captured_remote` with its remote browsing, lazy loading and startup
+modules, and the loopback-SSH project switching and authoring cases. The
+seed-715 SSH writer exercise measures freshness against its <2000 ms budget;
+retain failing trials as well as passing ones.
+
 ## Retained promote-and-place receipts (01.18)
 
 `test_retained_promotion.py` writes a minimized Plymux-shaped receipt with a

@@ -8217,3 +8217,24 @@ Plymux's retained history is readable again. Its two rejected receipts are nativ
   - check --strict-evidence refuses only Plymux's handwritten pre-adoption completions, with the same message under the b5fce74 writer.
 - Not done: no real project recovery or deployment.
 <!-- /task-completion: 01.18 cycle=85f862aa258c433ab3949ce3dbec3bab 73d81b7b4eb8da5c5f9eb159bbddaad48decf2b90387908047bb5b8817a0356c -->
+
+<a id="todo-01-16"></a>
+## 01.16 — Expose captured revision identity on bounded CLI read reports
+
+### Completion recorded 2026-10-30T20:45:47+00:00
+
+Canonical task: [01.16](TASKS.md#todo-01-16). Recorded at HEAD `31cf23eb15f67e07fdf7d8f1bba3419716119e60`.
+
+<!-- task-completion: 01.16 cycle=410b64f40c89427291389a6e39d98c06 e6e515842036c9a645936b59cd8070b144ace3c418a9b75e8fd73d8f06a82a33 -->
+The captured `read` command (f407c68) is verified on the current core, and the large SSH writer workload now meets its budget.
+
+- Command: `read --json --method status|inventory|next_task` returns one bounded API-v1 report with its single capture's root, revision and cursor. Typed refusals carry the same identity. Requests are limited to 16 KiB, success responses to 1 MiB and errors to 64 KiB. Watch start events advertise `read_reports`; old outputs are unchanged.
+- This turn: tests/scopes.json classifies test_retained_promotion, an 01.18 gap; added a TESTING.md scope note and a CHANGELOG entry. No product code changed.
+- Core checks (PYTHONPATH=src:tests unittest) pass: test_captured_reads, test_change_reports, test_contract, test_watch_lifetime, test_shell_completion and test_test_scopes. test_test_scopes first failed on the scopes gap, then passed after the fix.
+- TUI checks, with a fresh env whose installed core matches src: 57 tests in test_captured_remote, test_remote, test_remote_lazy, test_remote_browsing and test_remote_startup pass, covering parity, generation binding, pagination, cursor recovery and old-core fallback. The 4 loopback-SSH switching, reconnect, cancellation and stale-review cases also pass.
+- SSH writer exercise (seed 715, 1,500 tasks, 3 bursts, /tmp/queuetie-tui/verification/01.16-writer-ssh-1500-*):
+  - Qualifying run: passed with inputs unchanged at 1096/623/626 ms against the <2000 ms budget, with native parity, exact VT damage, 0 blank frames and a 240 ms natural shutdown.
+  - An earlier run is non-qualifying because docs/TESTING.md was edited mid-run; its bursts were 630/1304/651 ms.
+  - Retained prior 01.16-only results (Ledgislate qual_107868717b133c7cc4b738488f887391): 1837 pass, 3081 fail, 3512 fail.
+- Limits: memory-emission freshness only, not physical display; no load subtraction; no full suite or platform matrix.
+<!-- /task-completion: 01.16 cycle=410b64f40c89427291389a6e39d98c06 e6e515842036c9a645936b59cd8070b144ace3c418a9b75e8fd73d8f06a82a33 -->

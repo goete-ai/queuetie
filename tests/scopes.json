@@ -282,6 +282,7 @@
     "test_removal": "integration",
     "test_reopen": "integration",
     "test_restore": "integration",
+    "test_retained_promotion": "routine",
     "test_sequence_move_acceptance": "integration",
     "test_sequence_move_barriers": "routine",
     "test_sequence_move_cli": "routine",
