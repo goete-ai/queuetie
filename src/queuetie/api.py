@@ -355,7 +355,7 @@ def _progressive(method):
 
 class Project:
     """An explicit canonical root and optional policy; construction writes nothing."""
-    __slots__ = ('_root', '_include_optional')
+    __slots__ = ('_root', '_include_optional', '_last_probe')
 
     def __init__(self, root: str | Path, *, include_optional: bool = False):
         try:
@@ -364,6 +364,7 @@ class Project:
             require(type(include_optional) is bool, 'include_optional must be boolean', code='invalid_arguments')
             self._root = Path(root).resolve()
             self._include_optional = include_optional
+            self._last_probe = None
         except (TaskError, OSError) as error:
             raise _error(error) from error
 
@@ -384,9 +385,19 @@ class Project:
         if snapshot._tracker.include_optional != self.include_optional:
             raise ApiError('snapshot optional policy differs', code='conflict', reason='policy_mismatch')
 
-    def _probe(self):
-        from .changes import probe
-        return probe(self._root, include_optional=self._include_optional)
+    def _probe(self, *, retain_capture=False):
+        from .changes import Probe, probe
+        current = probe(self._root, include_optional=self._include_optional, previous=self._last_probe,
+                        retain_capture=retain_capture)
+        # Concurrent callers may replace this hint out of order. Reuse is still
+        # safe because probe compares it with newly captured, exact state bytes.
+        self._last_probe = Probe(current.revision, current.components, current._state)
+        return current
+
+    def _from_probe(self, current, previous):
+        return Snapshot._from_tracker(Tracker(self._root, include_optional=self._include_optional,
+                                             _captured=current._captured, _previous=previous._tracker,
+                                             _decoded=current._decoded))
 
     def probe(self) -> QueryResult:
         """The current opaque revision and a change cursor, without rebuilding the catalogue."""
@@ -401,8 +412,10 @@ class Project:
         if snapshot is not None:
             self._own(snapshot)
             try:
-                if self._probe().revision == snapshot.revision:
+                current = self._probe(retain_capture=True)
+                if current.revision == snapshot.revision:
                     return snapshot
+                return self._from_probe(current, snapshot)
             except (TaskError, OSError, KeyboardInterrupt) as error:
                 raise _error(error) from error
         return self.capture()
@@ -414,7 +427,7 @@ class Project:
             changes.check_limit(limit)
             if type(since) is not str:
                 self._own(since)
-            current = self._probe()
+            current = self._probe(retain_capture=type(since) is not str)
             if type(since) is str:
                 old_revision, parts = changes.decode_cursor(since)
                 data = changes.scoped_report(old_revision, parts, current, limit=limit)
@@ -422,10 +435,10 @@ class Project:
             if current.revision == since.revision:
                 data = changes.unchanged(since.revision, limit=limit)
                 return ChangeReport(self.root, since.revision, {**data, 'cursor': current.cursor}, since)
-            snapshot = self.capture()
-            data = changes.report(since._tracker, snapshot._tracker, limit=limit)
-            cursor = changes.tracker_probe(snapshot._tracker).cursor
-            return ChangeReport(self.root, snapshot.revision, {**data, 'cursor': cursor}, snapshot)
+            snapshot = self._from_probe(current, since)
+            probes = changes.tracker_probe(since._tracker), changes.tracker_probe(snapshot._tracker)
+            data = changes.report(since._tracker, snapshot._tracker, limit=limit, probes=probes)
+            return ChangeReport(self.root, snapshot.revision, {**data, 'cursor': probes[1].cursor}, snapshot)
         except (TaskError, OSError, KeyboardInterrupt) as error:
             raise _error(error) from error
 

@@ -45,10 +45,39 @@ snapshot = project.refresh(snapshot)     # `snapshot` itself if nothing changed
   - **Since a cursor:** the report names the changed scopes only, and
     `report.snapshot` is `None`.
 
-An unchanged probe, refresh or report reads and hashes the managed files and
-decodes task state. It does not parse the catalogue, build a tracker or compute
-any report. On the Plymux tracker (926 items) a probe took about 45 ms, against
-about 390 ms for a capture.
+An unchanged probe, refresh or report reads and hashes the managed files. Within
+one `Project` or `watch` session, it reuses validated state-field digests and
+claim data when the newly captured task-state bytes match exactly. It retains
+only the latest byte string and those projections, not expanded history. Changed
+bytes must be decoded and validated again; file timestamps never establish
+sameness. Errors are not cached. Each probe still uses the native reader lock,
+checks all configured inputs and observes Git HEAD, UTC date and lease expiry.
+It does not parse the catalogue, build a tracker or compute a task report.
+Independent CLI `revision` invocations have no shared cache.
+
+On a changed generation, `Project.changes(snapshot)`, `Project.refresh(snapshot)`
+and `watch` build the new native tracker from the probe's already captured bytes,
+configuration, policy, HEAD and clock. They do not perform a second filesystem
+capture and relabel the first observation. If task-state bytes exactly match
+the held snapshot, its semantic state is copied for the new tracker instead of
+decoded again. The old snapshot remains independent, and all normal catalogue,
+state and graph validation still runs. When the probe decodes changed state,
+it transfers that value together with its exact source bytes to the new tracker;
+the tracker does not decode those bytes a second time. Its normal semantic
+validation still runs. The probe's retained claim projection is independent of
+the transferred state. Timestamps and sizes never establish equivalence. A writer publishing after
+the capture is observed on the following probe, not mixed into this report.
+This retains no additional expanded-history cache outside the held snapshots.
+The watch retains its already computed previous-generation probe, and computes
+one new tracker probe per update for both the change report and the next cursor.
+The Python report likewise shares its new probe with its returned cursor. This
+avoids serializing the same captured state repeatedly; the report's validated
+captures and public fields are unchanged.
+Strict JSON decoding checks finite floats during parsing and validates the input
+as UTF-8. Only inputs containing possible surrogate escapes need a second walk
+of decoded strings. Duplicate decoded keys are still refused, including keys
+written with different escapes; valid objects avoid formatting an error for
+every key. These decoding savings do not skip state or catalogue validation.
 
 ## CLI
 

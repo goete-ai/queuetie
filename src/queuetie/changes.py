@@ -11,7 +11,7 @@ no record stays unattributed. Nothing is written, upgraded or repaired.
 from __future__ import annotations
 
 import base64
-from dataclasses import dataclass, fields as dataclass_fields
+from dataclasses import dataclass, field, fields as dataclass_fields
 import hashlib
 import json
 import re
@@ -79,7 +79,12 @@ def _require_settled(state):
                 code='recovery_pending', details={'reason': 'recovery_pending', 'pending': name})
 
 
-def components(root, include_optional, config, files, state, head, today, claims, now):
+def _state_components(state):
+    return {'state.' + key: _digest(_canonical(value).encode('utf-8'))[:16]
+            for key, value in sorted(state.items())}
+
+
+def components(root, include_optional, config, files, state, head, today, claims, now, *, state_parts=None):
     """Short digests of each separately invalidated input: files, state fields, Git, day and leases."""
     def short(raw):
         return None if raw is None else _digest(raw)[:16]
@@ -95,8 +100,7 @@ def components(root, include_optional, config, files, state, head, today, claims
         elif name is not None:
             result[name] = short(raw) or ''
     result['generated_views'] = short(_canonical(views).encode('utf-8'))
-    for key, value in sorted(state.items()):
-        result['state.' + key] = short(_canonical(value).encode('utf-8'))
+    result.update(_state_components(state) if state_parts is None else state_parts)
     if claims:
         from .claim_state import expired
         result['claim_phases'] = short(_canonical({k: expired(v, now) for k, v in claims.items()}).encode('utf-8'))
@@ -104,9 +108,25 @@ def components(root, include_optional, config, files, state, head, today, claims
 
 
 @dataclass(frozen=True)
+class _StateProbe:
+    """One successfully decoded byte string; no expanded history is retained.
+
+    Only probe owners hold this private value. Each call still captures current
+    bytes under the reader lock; neither stat metadata nor a timeout establishes
+    sameness. Claims are reevaluated against each capture's clock.
+    """
+    raw: bytes
+    claims: dict
+    parts: dict
+
+
+@dataclass(frozen=True)
 class Probe:
     revision: str
     components: dict
+    _state: _StateProbe | None = field(default=None, repr=False, compare=False)
+    _captured: object | None = field(default=None, repr=False, compare=False)
+    _decoded: tuple | None = field(default=None, repr=False, compare=False)
 
     @property
     def cursor(self):
@@ -116,21 +136,32 @@ class Probe:
         return dict(revision=self.revision, cursor=self.cursor)
 
 
-def probe(root, *, include_optional=False):
+def probe(root, *, include_optional=False, previous=None, retain_capture=False):
     """The current revision from captured bytes only: no catalogue parse, no tracker."""
     from .snapshots import capture_project
-    from .state_storage import decode_state, expand_state
+    from .state_storage import decode_state
     captured = capture_project(root)
     config, files = captured.config, captured.files
     require(files[config.tasks] is not None, f'{config.tasks}: missing catalogue; run queuetie init')
     require(files[config.state] is not None, f'{config.state}: missing task state; run queuetie init')
-    state = expand_state(decode_state(files[config.state], str(config.state)))
-    _require_settled(state)
+    raw = files[config.state]
+    saved = previous._state if previous is not None else None
+    decoded = None
+    if saved is None or saved.raw != raw:
+        state = decode_state(raw, str(config.state))
+        _require_settled(state)
+        # The changed-capture path transfers this freshly decoded value to its
+        # tracker. Keep the long-lived probe hint independent of that owner.
+        from copy import deepcopy
+        saved = _StateProbe(raw, deepcopy(state.get('claims') or {}), _state_components(state))
+        if retain_capture:
+            decoded = (raw, state)
     root = config.root
-    claims = state.get('claims') or {}
+    claims = saved.claims
     revision = revision_of(root, include_optional, captured.head, captured.today, files, claims, captured.now)
-    return Probe(revision, components(root, include_optional, config, files, state, captured.head,
-                                      captured.today, claims, captured.now))
+    return Probe(revision, components(root, include_optional, config, files, None, captured.head,
+                                      captured.today, claims, captured.now, state_parts=saved.parts), saved,
+                 captured if retain_capture else None, decoded)
 
 
 def tracker_probe(tracker):
@@ -385,10 +416,16 @@ def _container_rows(old, new):
     return rows
 
 
-def report(old, new, *, limit=REPORT_LIMIT):
-    """Net changes from captured tracker `old` to captured tracker `new`, bounded by `limit` rows each."""
+def report(old, new, *, limit=REPORT_LIMIT, probes=None):
+    """Net changes between captures, with optional probes owned by those captures.
+
+    Watch already holds its previous probe and needs the new one for its next
+    iteration. API callers also need the new cursor. Share those values rather
+    than hashing/serializing the same captured state again for each consumer.
+    This is an internal handoff; no live-file or timestamp cache is involved.
+    """
     check_limit(limit)
-    before, after = tracker_probe(old), tracker_probe(new)
+    before, after = probes if probes is not None else (tracker_probe(old), tracker_probe(new))
     scopes = changed_scopes(before.components, after.components) if before.revision != after.revision else []
     result = _base(before.revision, after.revision, scopes, limit)
     if result['precision'] != 'precise':

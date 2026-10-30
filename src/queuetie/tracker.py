@@ -23,7 +23,7 @@ def empty_state():
 
 class Tracker:
     @phased('validation')
-    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _allow_pending_planning=False, _allow_pending_transfer=False, _allow_pending_claim=False, _skip_planning_history=False, _head=_UNSET, _today=_UNSET, _now=_UNSET, _settled=None):
+    def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _allow_pending_planning=False, _allow_pending_transfer=False, _allow_pending_claim=False, _skip_planning_history=False, _head=_UNSET, _today=_UNSET, _now=_UNSET, _settled=None, _captured=None, _previous=None, _decoded=None):
         self.root = Path(root).resolve()
         self._files = None
         # A validated tracker this one derives from: transfer events identical to
@@ -32,7 +32,8 @@ class Tracker:
         self._validated_transfers = None
         if all(value is None for value in (state, catalogue_text, config, policy)):
             from .snapshots import capture_project
-            captured = capture_project(self.root)
+            captured = _captured if _captured is not None else capture_project(self.root)
+            require(captured.config.root == self.root, 'captured project belongs to another root')
             config, policy, _head = captured.config, captured.policy, captured.head
             if _today is _UNSET:
                 _today = captured.today
@@ -42,7 +43,22 @@ class Tracker:
             require(self._files[config.tasks] is not None, f'{config.tasks}: missing catalogue; run queuetie init')
             require(self._files[config.state] is not None, f'{config.state}: missing task state; run queuetie init')
             catalogue_text = self._files[config.tasks].decode('utf-8')
-            state = decode_state(self._files[config.state], str(config.state))
+            if _decoded is not None:
+                require(_captured is not None and _decoded[0] == self._files[config.state],
+                        'decoded state belongs to another captured generation')
+                # A transient probe owns the newly decoded value; adopting it
+                # avoids decoding the same captured bytes twice. All normal
+                # state/catalogue validation below still applies.
+                state = _decoded[1]
+            elif (_previous is not None and _previous._files is not None
+                    and _previous.root == self.root
+                    and _previous._files.get(config.state) == self._files[config.state]):
+                # The prior captured tracker already owns this exact state's
+                # semantic value. Detach it before normal validation/settling;
+                # never mutate the held generation or skip current validation.
+                state = deepcopy(_previous.state)
+            else:
+                state = decode_state(self._files[config.state], str(config.state))
         self.today = clock.today_utc() if _today is _UNSET else _today
         self.now = clock.now_utc() if _now is _UNSET else _now
         from .claim_state import stamp

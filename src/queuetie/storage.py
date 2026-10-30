@@ -6,9 +6,12 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import stat
 import tempfile
 from .errors import TaskError, require
+
+_SURROGATE_ESCAPE = re.compile(r'\\u[dD][89a-fA-F]')
 
 
 def read_json(path: Path):
@@ -19,31 +22,45 @@ def decode_json(raw: bytes | str, name: str):
     """One strict UTF-8/JSON boundary for files and embedded metadata.
 
     Do not change process-wide parser limits. Numeric conversion/depth failures
-    are expected invalid input, not uncaught programming errors. Validate strings
-    and finite floats iteratively after parsing; JSON escapes can otherwise admit
-    lone surrogates even when the original bytes were valid UTF-8.
+    are expected invalid input, not uncaught programming errors. Validate finite
+    floats as they are decoded. Valid UTF-8 input can acquire lone surrogates only
+    through Unicode escapes; those inputs also need iterative string validation.
     """
     def unique(pairs):
+        # The common case needs no Python loop or per-key error formatting.
+        # On a duplicate, retain the first repeated key's existing diagnostic.
+        result = dict(pairs)
+        if len(result) == len(pairs):
+            return result
         result = {}
         for key, value in pairs:
-            require(key not in result, f'{name}: duplicate JSON key {key!r}')
+            if key in result:
+                raise TaskError(f'{name}: duplicate JSON key {key!r}')
             result[key] = value
         return result
 
     def invalid_constant(value):
         raise TaskError(f'{name}: non-finite JSON number {value} is not permitted')
 
+    def finite_float(text):
+        value = float(text)
+        require(math.isfinite(value), f'{name}: non-finite JSON number is not permitted')
+        return value
+
     require(isinstance(raw, (bytes, str)), f'{name}: expected UTF-8 JSON bytes or text')
     try:
-        value = json.loads(raw.decode('utf-8') if isinstance(raw, bytes) else raw,
-                           object_pairs_hook=unique, parse_constant=invalid_constant)
+        text = raw.decode('utf-8') if isinstance(raw, bytes) else raw
+        if isinstance(raw, str):
+            text.encode('utf-8')
+        value = json.loads(text, object_pairs_hook=unique, parse_constant=invalid_constant,
+                           parse_float=finite_float)
+        if not _SURROGATE_ESCAPE.search(text):
+            return value
         pending = [value]
         while pending:
             item = pending.pop()
             if isinstance(item, str):
                 item.encode('utf-8')
-            elif isinstance(item, float):
-                require(math.isfinite(item), f'{name}: non-finite JSON number is not permitted')
             elif isinstance(item, dict):
                 pending.extend(item.keys())
                 pending.extend(item.values())

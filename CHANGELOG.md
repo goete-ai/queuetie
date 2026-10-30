@@ -1,5 +1,23 @@
 # Changelog
 
+## Task 01.12 — Reuse validated state in unchanged probes
+
+* Repeated public `Project` probes and `watch` polls retain state-field digests
+  and claim data while freshly captured task-state bytes match exactly. They
+  keep the native reader lock and still check all managed inputs, Git HEAD,
+  UTC date and lease expiry. Changed or malformed bytes are validated again;
+  timestamps and cached errors never determine freshness.
+* Expanded history is released after validation. Revision and change-report
+  envelopes are unchanged; independent CLI invocations share no cache. See
+  docs/CHANGE-REPORTS.md.
+* Change reports share captured probe values with cursor generation. Watches
+  retain the previous probe and compute each new tracker probe once, avoiding
+  repeated serialization of the same state without skipping validation.
+* Strict JSON decoding avoids per-key diagnostic formatting on valid objects
+  and a second traversal when UTF-8 input cannot contain decoded surrogates.
+  Duplicate keys, invalid Unicode and non-finite numbers are still rejected;
+  captured state, metadata and publication validation retain the same rules.
+
 ## Task 07.01 — Platform requalification of the current code
 
 * Both rows passed all 4,982 cases in 324 modules on the same 1,006 source

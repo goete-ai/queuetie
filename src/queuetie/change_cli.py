@@ -111,7 +111,7 @@ def watch(root, args):
     held = Tracker(root, include_optional=args.include_optional)
     current = changes.tracker_probe(held)
     _line(success('watch', dict(event='start', revision=current.revision, cursor=current.cursor)), args.json)
-    reported, last_error = 0, None
+    reported, last_error, previous_probe = 0, None, None
     gone = consumer_gone_check()
     if gone is not None:
         _stop_when_gone(gone)
@@ -125,21 +125,30 @@ def watch(root, args):
         else:
             time.sleep(args.interval)
         try:
-            if changes.probe(root, include_optional=args.include_optional).revision == current.revision:
+            observed = changes.probe(root, include_optional=args.include_optional, previous=previous_probe,
+                                     retain_capture=True)
+            # Keep only the thin exact-byte hint between polls, not an expanded
+            # state or whole captured project. The changed tracker owns those.
+            previous_probe = changes.Probe(observed.revision, observed.components, observed._state)
+            if observed.revision == current.revision:
                 last_error = None
                 continue
-            fresh = Tracker(root, include_optional=args.include_optional)
-            report = changes.report(held, fresh, limit=args.limit)
+            fresh = Tracker(root, include_optional=args.include_optional,
+                            _captured=observed._captured, _previous=held, _decoded=observed._decoded)
+            fresh_probe = changes.tracker_probe(fresh)
+            report = changes.report(held, fresh, limit=args.limit, probes=(current, fresh_probe))
         except TaskError as error:
             key = (error.code, str(error))
             if key != last_error:
                 _line(failure('watch', error), args.json)
                 last_error = key
             continue
+        finally:
+            observed = None
         last_error = None
         if not report['changed']:
             continue
-        held, current = fresh, changes.tracker_probe(fresh)
+        held, current = fresh, fresh_probe
         _line(success('watch', dict(event='change', revision=current.revision, cursor=current.cursor,
                                     report=report)), args.json)
         reported += 1

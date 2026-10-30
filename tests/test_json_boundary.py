@@ -14,6 +14,36 @@ from test_product import ProductCase, ROOT
 
 
 class JSONBoundaryTests(ProductCase):
+    def test_plain_and_escaped_inputs_preserve_values_and_object_order(self):
+        values = [None, True, False, 0, -12, 1.25, -0.0, 1e308, 1e-308,
+                  'café 😀', r'literal \ud800 text', {'z': ['café', 2.5], 'a': {'😀': None}}]
+        for value in values:
+            for ascii_only in (False, True):
+                text = json.dumps(value, ensure_ascii=ascii_only)
+                for raw in (text, text.encode('utf-8')):
+                    with self.subTest(value=value, ascii_only=ascii_only, kind=type(raw)):
+                        result = decode_json(raw, 'input')
+                        self.assertEqual(result, value)
+                        # Preserve insertion order and negative zero as well.
+                        self.assertEqual(json.dumps(result), json.dumps(value))
+
+    def test_nested_duplicate_keys_report_the_first_repeated_decoded_key(self):
+        for raw in ('{"outer":{"z":0,"a":1,"z":2,"a":3}}',
+                    '[{"z":0,"\\u007a":1}]'):
+            with self.subTest(raw=raw), self.assertRaisesRegex(TaskError, "duplicate JSON key 'z'"):
+                decode_json(raw, 'input')
+
+    def test_all_lone_surrogate_escapes_fail_but_pairs_and_literal_backslashes_survive(self):
+        for number in range(0xd800, 0xe000):
+            escape = '\\u' + format(number, '04X')
+            for raw in ('["' + escape + '"]', '{"' + escape + '":0}'):
+                with self.subTest(raw=raw), self.assertRaises(TaskError):
+                    decode_json(raw, 'input')
+        for raw, value in ((r'"\uD800\uDC00"', '\U00010000'),
+                           (r'"\uDBFF\uDFFF"', '\U0010ffff'),
+                           (r'"\\ud800"', r'\ud800')):
+            self.assertEqual(decode_json(raw, 'input'), value)
+
     def test_valid_utf8_escapes_numbers_and_duplicate_key_diagnostics(self):
         value = decode_json(b'{"emoji":"\\ud83d\\ude00", "n":123, "f":1.25, "ok":true}', 'input')
         self.assertEqual(value, {'emoji': '\U0001f600', 'n': 123, 'f': 1.25, 'ok': True})
@@ -23,9 +53,10 @@ class JSONBoundaryTests(ProductCase):
 
     def test_reject_nonfinite_constants_and_overflow(self):
         for value in ('NaN','Infinity','-Infinity','1e9999','-1e9999'):
-            with self.subTest(value=value), self.assertRaisesRegex(TaskError, 'non-finite') as caught:
-                decode_json('{"n":' + value + '}', 'input')
-            self.assertEqual(caught.exception.code, 'invalid_data')
+            for text in (value, '[' + value + ']', '{"n":' + value + '}'):
+                with self.subTest(text=text), self.assertRaisesRegex(TaskError, 'non-finite') as caught:
+                    decode_json(text, 'input')
+                self.assertEqual(caught.exception.code, 'invalid_data')
 
     def test_surrogates_in_values_or_keys_fail_as_typed_data_errors(self):
         for text in ('{"value":"\\ud800"}', '{"\\udfff":"x"}', '[{"n":["\\ud800"]}]', '{"value":"\ud800"}'):
@@ -49,10 +80,11 @@ class JSONBoundaryTests(ProductCase):
         self.assertEqual(before, (sys.getrecursionlimit(), sys.get_int_max_str_digits()))
 
     def test_iterative_postparse_validation_handles_supported_nesting(self):
-        value = decode_json('['*200 + '"valid"' + ']'*200, 'source')
-        for _ in range(200):
-            value = value[0]
-        self.assertEqual(value, 'valid')
+        for body, expected in (('"valid"', 'valid'), ('"\\ud83d\\ude00"', '😀')):
+            value = decode_json('['*200 + body + ']'*200, 'source')
+            for _ in range(200):
+                value = value[0]
+            self.assertEqual(value, expected)
 
     def test_large_numeric_task_metadata_is_a_structured_cli_error_without_writes(self):
         self.setup_tasks()
