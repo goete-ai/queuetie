@@ -8194,3 +8194,26 @@ Not run: Windows, Intel or other platforms, the full suite, and packaging or
 release matrices. These local measurements share one physical host (the
 Linux VM runs on it), so host load is uncontrolled.
 <!-- /task-completion: 01.12 cycle=4ee20456bc0f4ebba8e53a5c2f2714a9 17018d878955b90110cf7145dc8a850af33380e1a35c7ec5b9362c3269a28bc3 -->
+
+<a id="todo-01-18"></a>
+## 01.18 — Diagnose and repair unreadable Plymux retained transfer history
+
+### Completion recorded 2026-10-30T20:18:55+00:00
+
+Canonical task: [01.18](TASKS.md#todo-01-18). Recorded at HEAD `ee6907be82e19cad06bf915a69fa06ce5cd9e2b1`.
+
+<!-- task-completion: 01.18 cycle=85f862aa258c433ab3949ce3dbec3bab 73d81b7b4eb8da5c5f9eb159bbddaad48decf2b90387908047bb5b8817a0356c -->
+Plymux's retained history is readable again. Its two rejected receipts are native output of the unreleased b5fce74 writer (origin/fix/planned-milestone-placement, which Plymux pinned on 2026-10-28), not corruption.
+
+- Diagnosis: on Plymux origin/main eb7c24f, events 36 (65ef85b517df4bfcb6e46bc654ecc101, planning:spreadsheet-1-1-promotion) and 38 (6d07be7f6c2f4fdeaa08fcdf63a4e90e, planning:ideas44-52-provider) are delivery reorganizations with a planned companion, which b5fce74 allowed.
+- Repair: normalize_request(retained=True) admits that shape only for retained settled and pending receipts, which still need their composition evidence and canonical form. Pending recovery replays them exactly and still refuses off-plan-to-off-plan companions. New requests, previews and retries are still refused; 01.19 owns authoring.
+- Error: a rejected retained request now names its operation ID and request ID, and its details add position, cause and reason without echoing content.
+- Checks:
+  - `python -m unittest test_retained_promotion` passes: 6 tests covering a minimized receipt, round trip with strict checks, the refusal of new requests, malformed records, pending recovery and neighbouring history. Each half of the fix is needed for them to pass.
+  - 26 neighbouring modules pass: sequence_transfer_*, milestone_reorganization*, bulk_publication, bulk_offplan_creation, milestones, scope_history, sequence_size_admission, sequence_move_qualification_recovery and state_storage*/state_load_scale.
+- Candidate: a disposable copy of Plymux eb7c24f.
+  - On HEAD, `status` reproduces the reported error and the TUI's RemoteClient (through a local ssh shim) fails with remote_command.
+  - On the patched core, status, revision, paged read inventory/status and check --generated pass, and the TUI's RemoteClient reads 1,604 rows. The copy's files are unchanged after reads.
+  - check --strict-evidence refuses only Plymux's handwritten pre-adoption completions, with the same message under the b5fce74 writer.
+- Not done: no real project recovery or deployment.
+<!-- /task-completion: 01.18 cycle=85f862aa258c433ab3949ce3dbec3bab 73d81b7b4eb8da5c5f9eb159bbddaad48decf2b90387908047bb5b8817a0356c -->

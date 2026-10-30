@@ -133,6 +133,17 @@ batch, planning/transfer publication and retained legacy receipts own affected
 regressions. Reuse applicable passing results; source/installed connected
 qualification is owned by 30.03 above. These checks establish no full-suite or release pass.
 
+## Retained promote-and-place receipts (01.18)
+
+`test_retained_promotion.py` writes a minimized Plymux-shaped receipt with a
+simulated b5fce74 writer. It checks that the receipt round-trips through native
+reads and strict generated/evidence checks, and that new requests and retries
+are still refused without changes. It also checks that malformed receipts are
+refused with identity-only error details, that an interrupted publication
+recovers once under the current core, and that a later withdrawal leaves the
+retained history intact. Run it with the sequence-transfer state and
+milestone-reorganization modules it affects.
+
 ## Sequence size configuration and diagnostic checks (30.01)
 
 `test_sequence_size.py` owns disabled/project-only settings, strict configuration

@@ -94,6 +94,14 @@ def _ids(value, known):
             and len(set(value)) == len(value), 'invalid sequence-transfer identity list')
 
 
+def _retained_identity(event):
+    """Locate a rejected retained event by identity only, never by its content (01.18)."""
+    operation, key = event.get('operation_id'), event.get('request_id')
+    return dict(operation_id=operation if _hex(operation, 32) else None,
+                request_id=key if isinstance(key, str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._:-]*', key) else None,
+                position=None)
+
+
 def validate_event(event, known):
     require(isinstance(event, dict) and set(event) in (EVENT_FIELDS, EVENT_FIELDS | {'composition'},
             EVENT_FIELDS | {'bulk'}, EVENT_FIELDS | {'bulk','composition'}), 'invalid sequence-transfer event fields')
@@ -121,9 +129,12 @@ def validate_event(event, known):
     def sequence(name):
         require(isinstance(name, str) and re.fullmatch(SEQUENCE_ID, name), 'invalid retained sequence name')
     try:
-        normalized = normalize_request(request, resolve, sequence)
+        normalized = normalize_request(request, resolve, sequence, retained=True)
     except TaskError as error:
-        raise TaskError('invalid retained sequence-transfer request: ' + str(error)) from error
+        where = _retained_identity(event)
+        raise TaskError(f"invalid retained sequence-transfer request in operation {where['operation_id']} "
+                        f"(request {where['request_id']}): {error}",
+                        details=dict(where, cause=error.code, reason=error.details.get('reason'))) from error
     require(normalized == request and event['request_id'] == request['request_id'] and
             not any(i.startswith('G') for i in request['targets']) and
             ('composition' in event or request['planning'] is None and not any(request['actions'].values())), 'noncanonical or unsupported retained sequence-transfer request')
@@ -208,7 +219,12 @@ def validate_state(state, known, *, settled=None):
         if index is not None:
             snapshots.append(marshal.dumps(event, 2))
         if index is None or index >= len(previous) or snapshots[index] != previous[index]:
-            validate_event(event, pending_known)
+            try:
+                validate_event(event, pending_known)
+            except TaskError as error:
+                if 'position' in error.details:  # locate a rejected retained request
+                    error.details['position'] = 'pending' if index is None else index
+                raise
         require(event['operation_id'] not in seen, 'duplicate sequence-transfer operation ID')
         seen.add(event['operation_id'])
         key = event['request_id']

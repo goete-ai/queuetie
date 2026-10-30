@@ -411,7 +411,7 @@ automatic expansion/completion of queuetie-tui G07.1.
 
 <a id="todo-01-18"></a>
 
-- [ ] **01.18 — Diagnose and repair unreadable Plymux retained transfer history**
+- [x] **01.18 — Diagnose and repair unreadable Plymux retained transfer history**
 
 <!-- task: {"requires": [], "after": [], "priority": 20, "unit": null, "labels": ["bug", "history", "recovery"]} -->
 

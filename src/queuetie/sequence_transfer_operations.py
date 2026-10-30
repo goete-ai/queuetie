@@ -361,12 +361,12 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
         _publish(updated, files, operation='move', outputs=[(config.tasks, updated.catalogue_text), (config.state, ProposedState(updated.state)),
                                  (config.todo, updated.markdown(count))])
         return updated, result(event, tracker=updated, recovered=True)
-    require(canonical_request(tracker, request) == request, 'transfer receipt has noncanonical bindings')
+    require(canonical_request(tracker, request, retained=True) == request, 'transfer receipt has noncanonical bindings')
     legacy = (event['revision'] != _signature(tracker, request) and
               event['revision'] == _signature(tracker, request, legacy=True))
     composition_contract = event['revision'] == _signature(tracker, request)
     proposal = _propose(tracker, request, legacy_recovery=legacy, _size_kind='recovery',
-                        _delivery_version=retained_delivery_version(event))
+                        _delivery_version=retained_delivery_version(event), _retained=True)
     require(proposal['can_apply'] and proposal['changed'] and proposal['edits'] == receipt['edits'],
             'sequence-transfer receipt differs from the validated proposal')
     identity = {key: event[key] for key in ('operation_id', 'recorded_at', 'head')}

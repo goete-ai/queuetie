@@ -1,5 +1,18 @@
 # Changelog
 
+## Task 01.18 — Read retained promote-and-place transfer receipts
+
+* Projects holding delivery reorganizations with a planned companion are
+  readable again. Unreleased build b5fce74 wrote these receipts; Plymux retains
+  two of them. Every native read refused them with "delivery reorganization
+  admits explicit withdrawal, not fresh planning".
+* Retained settled and pending receipts of that shape now validate and recover
+  exactly. They still need their composition evidence and canonical form. New
+  requests, previews and retries are still refused.
+* A rejected retained transfer request now names its operation ID, request ID,
+  position and underlying cause, without echoing the record's content. See
+  docs/SEQUENCE-TRANSFERS.md.
+
 ## Task 01.12 — Reuse validated state in unchanged probes
 
 * Repeated public `Project` probes and `watch` polls retain state-field digests
