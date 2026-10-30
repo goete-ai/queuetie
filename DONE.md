@@ -8238,3 +8238,26 @@ The captured `read` command (f407c68) is verified on the current core, and the l
   - Retained prior 01.16-only results (Ledgislate qual_107868717b133c7cc4b738488f887391): 1837 pass, 3081 fail, 3512 fail.
 - Limits: memory-emission freshness only, not physical display; no load subtraction; no full suite or platform matrix.
 <!-- /task-completion: 01.16 cycle=410b64f40c89427291389a6e39d98c06 e6e515842036c9a645936b59cd8070b144ace3c418a9b75e8fd73d8f06a82a33 -->
+
+<a id="todo-01-17"></a>
+## 01.17 — Avoid duplicate planning-event retention in snapshot inspection
+
+### Completion recorded 2026-10-30T21:02:21+00:00
+
+Canonical task: [01.17](TASKS.md#todo-01-17). Recorded at HEAD `76d0580aa4a257cede30e0d925b0caeb264e011d`.
+
+<!-- task-completion: 01.17 cycle=68b3c637c42044ebb69570f61e22678d 929356f998bcc4357ffdee4ad79bd11d3736f9a0cac25119ecfcffa30e34c7c7 -->
+Snapshot planning inspection no longer keeps a second copy of retained planning events. The repair is in cb108b3; this turn re-measured it on the current core.
+
+- Repair: the private inspection index shares the snapshot's events, and inventory rows no longer recursively copy the per-task detail row. Public decisions, history, standalone planning_index results and inventory rows stay detached, and cache invalidation is unchanged. This turn added docs/PERFORMANCE.md and CHANGELOG entries.
+- Ownership census, in the Linux VM with CPython 3.12.3 on the seed-715 fixture copy (task-state sha256 906d3218…, unchanged after every run). Before is HEAD with the two 01.17 files from cb108b3^; repeats were identical.
+  - Planning cache: 99,871 objects / 10,420,383 B before, 85,071 / 8,587,551 B after.
+  - Beyond the shared state: 15,991 / 1,954,012 B before, 1,191 / 121,180 B after.
+  - Shared state: 83,880 / 8,466,371 B on both sides.
+  - 14,800 objects and 1.83 MB removed (shallow sizes, not RSS).
+- Full-process exit of `python -B -m queuetie_tui`, with no child observer, in three alternating pairs:
+  - before 92.552/72.839/92.364 ms, after 88.606/70.517/58.000 ms; all under 200 ms, with 0 idle bytes, input restored and the fixture unchanged.
+  - No speedup or budget claim. Earlier failures (224.280006, 231.061581, 485.952886 ms; Ledgislate qual_80ecf2d00d77bf4bb477e340c3d8ec05, qual_fa97971bb484aa9ed85e4f660f6b631a) remain recorded.
+- Focused tests (test_disposition_inspection, _history, _cli, _integration, _review, test_python_api, test_python_api_contract, test_inventory): 129 OK on macOS CPython 3.14.5 and 129 OK on Linux CPython 3.12.3. test_docs also passes.
+- Evidence: build/01.17/ and /tmp/queuetie-tui/verification/01.17-retention-*. Not run: the full suite and SSH, startup or macOS resource qualification.
+<!-- /task-completion: 01.17 cycle=68b3c637c42044ebb69570f61e22678d 929356f998bcc4357ffdee4ad79bd11d3736f9a0cac25119ecfcffa30e34c7c7 -->

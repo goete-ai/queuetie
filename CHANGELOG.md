@@ -1,5 +1,15 @@
 # Changelog
 
+## Task 01.17 — Share retained planning events in snapshot inspection
+
+* A snapshot's private planning-inspection index shares the snapshot's
+  retained events instead of copying them. Inventory rows no longer
+  recursively copy the per-task detail row a second time. Public decisions,
+  history, standalone indexes and inventory rows remain detached, and cache
+  invalidation is unchanged.
+* On the TUI's 1,502-row fixture the cache retains 14,800 fewer objects
+  (1.83 MB). See docs/PERFORMANCE.md.
+
 ## Task 01.16 — Captured read reports
 
 * `read --json --method status|inventory|next_task` returns one bounded

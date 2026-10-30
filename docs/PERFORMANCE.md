@@ -210,6 +210,34 @@ gains only from faster decoding; process startup dominates it. No run wrote a
 file during unchanged probes. System-call and read-byte counts are not
 measured: the platforms' process counters do not report them reliably.
 
+## Snapshot planning-inspection retention (01.17)
+
+A snapshot's private planning-inspection index copied every retained planning
+event, so a long-lived snapshot kept two copies of its planning history. The
+index now shares the snapshot's own events. Public decisions and history, and
+standalone `planning_index` results, still return detached copies. Inventory
+rows stop recursively copying the per-task detail row a second time. Cache
+reuse remains tied to state and list identity, append count and the final
+event.
+
+Measured on the TUI's seed-715 fixture (1,502 rows) in the Linux 6.8 aarch64
+VM with CPython 3.12.3. The before tree is the current source with the 01.17
+files reverted. After inventory, status and next-task reads, measured as
+objects reachable through `gc.get_referents`:
+
+| Retained by one snapshot | Before | After |
+| --- | --- | --- |
+| planning-inspection cache, total | 99,871 objects / 10,420,383 bytes | 85,071 / 8,587,551 |
+| the same, beyond the shared state | 15,991 / 1,954,012 | 1,191 / 121,180 |
+| whole tracker beyond the state | 59,984 / 9.83 MB | 45,184 / 8.00 MB |
+
+That removes 14,800 redundant objects and 1.83 MB. Shallow sizes overlap and
+are not RSS. Full-process exit of the real TUI module, in three alternating
+pairs, measured 92.6, 72.8 and 92.4 ms before and 88.6, 70.5 and 58.0 ms
+after. All are under the TUI's 200 ms budget on a quiet VM, but the sample is
+too small to establish a speedup. Earlier loaded-host exit failures (224–486 ms)
+remain recorded under the TUI's 07.16.
+
 ## What remains
 
 - **Evidence-first publication** encodes the whole state twice: once for the

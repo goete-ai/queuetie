@@ -399,7 +399,7 @@ automatic expansion/completion of queuetie-tui G07.1.
 
 <a id="todo-01-17"></a>
 
-- [ ] **01.17 — Avoid duplicate planning-event retention in snapshot inspection**
+- [x] **01.17 — Avoid duplicate planning-event retention in snapshot inspection**
 
 <!-- task: {"requires": ["45.01"], "after": [], "priority": 25, "unit": null, "labels": ["inspection", "performance", "tui"]} -->
 
