@@ -917,7 +917,7 @@ automatic expansion/completion of queuetie-tui G07.1.
 
 <a id="todo-07-03"></a>
 
-- [ ] **07.03 — Close the core usability crosswalk and document the deliberate product boundary**
+- [x] **07.03 — Close the core usability crosswalk and document the deliberate product boundary**
 
 <!-- task: {"requires": ["07.02", "G01.1", "G02.1", "G03.1", "G04.1", "G05.1", "G06.1"], "after": [], "priority": 80, "unit": null} -->
 

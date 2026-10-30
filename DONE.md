@@ -691,6 +691,24 @@ Limitations: macOS (Darwin 25.6.0) with Python 3.14.5 only. Not run: the full
 suite and the packaging, release and platform matrices.
 <!-- /task-completion: 07.03 cycle=92da457d27cf4f42b1a13c43be390d90 181990a1659964d6ef995cc392256ef8fc2509e86b2e83dfcfb92d7dc2c808a4 -->
 
+### Completion recorded 2026-10-30T22:31:40+00:00
+
+Canonical task: [07.03](TASKS.md#todo-07-03). Recorded at HEAD `936da22842978270ab6a653dc47bc9f9d60b9748`.
+
+<!-- task-completion: 07.03 cycle=4a96504d3a5c495a81b261548596aaa3 206a4be8586fbcebbcaadfb128353998f60afc68a6441a5ad134fd0a73aa658f -->
+The capability crosswalk again matches the delivered product after 01.12 and 01.16–01.19, and its acceptance checks passed from a fresh source extraction and isolated installs.
+
+- Change (docs/PRODUCT.md): new rows map captured reads (`read`, 01.16, test_captured_reads) and combined promotion with sequence placement and milestone owner, plus readable older receipts (`move` with planning and delivery, 01.19/01.18, test_milestone_promotion, test_retained_promotion). The change-detection row credits 01.12, and the walkthrough paragraph names `read`. Exclusions and optional Group 90 labels are unchanged.
+- Checks (macOS 26.6.2 arm64, CPython 3.14.5):
+  - build/07.03/installed_workflows.py: fresh copy_sources extraction, offline wheel, isolated venv; the docs/examples newcomer and maintainer workflows both pass check --generated --strict-evidence.
+  - test_docs, test_commands, test_contract, test_shell_completion, test_unplanned_commitment_inputs, test_batch_edits, test_defaults: 112 OK.
+  - test_bundles: 26 OK (walkthrough with every verb, including read).
+  - test_distribution sdist/wheel/offline installed CLI case: OK.
+  - test_first_party_packaging: OK across 7 modes and 561 commands, on the third run. The first run failed (wheel source mode differs: read_cli.py) because 18 working-tree files were 0600 under this environment's umask 077 (Git records 0644); they were restored. The second run, without umask 022, failed the same way on __init__.py.
+  - Default plan: optional_groups ["90"] and no Group 90 task forecast.
+- Not run: full suite, platform matrix (07.01), release acceptance (G07.1). Record: build/07.03/rerun/verification.md.
+<!-- /task-completion: 07.03 cycle=4a96504d3a5c495a81b261548596aaa3 206a4be8586fbcebbcaadfb128353998f60afc68a6441a5ad134fd0a73aa658f -->
+
 <a id="todo-90-01"></a>
 ## 90.01 — Optionally support simple defer-until dates without a scheduler
 

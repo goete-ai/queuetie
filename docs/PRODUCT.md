@@ -45,7 +45,9 @@ executable coverage; [DONE.md](../DONE.md) retains the actual recorded evidence.
 | Scope history and review baselines | `baseline record/show/report` | [G38.1](../TASKS.md#todo-g38-1) | [Scope history](../tests/test_scope_history.py), [baselines](../tests/test_baselines.py), [reports](../tests/test_scope_reports.py) |
 | Release and milestone roadmap views | `status --roadmap`; configured `[views]` | [G40.1](../TASKS.md#todo-g40-1), [42.01](../TASKS.md#todo-42-01) | [Roadmap](../tests/test_roadmap.py), [split views](../tests/test_roadmap_split.py) |
 | Optional scheduling bands and category balance | project scheduling policy | [44.01–44.02](../TASKS.md#todo-44-01), [44.05–44.06](../TASKS.md#todo-44-05) | [Scheduling policy](../tests/test_scheduling_policy.py) |
-| Cheap change detection; watches that stop with their consumer | `revision`, `watch` | [45.01](../TASKS.md#todo-45-01), [01.15](../TASKS.md#todo-01-15) | [Change reports](../tests/test_change_reports.py), [watch lifetime](../tests/test_watch_lifetime.py) |
+| Cheap change detection; watches that stop with their consumer | `revision`, `watch` | [45.01](../TASKS.md#todo-45-01), [01.15](../TASKS.md#todo-01-15), [01.12](../TASKS.md#todo-01-12) | [Change reports](../tests/test_change_reports.py), [watch lifetime](../tests/test_watch_lifetime.py) |
+| Bounded reads carrying the identity of their own capture | `read --method status/inventory/next_task --json` | [01.16](../TASKS.md#todo-01-16) | [Captured reads](../tests/test_captured_reads.py) |
+| Promotion with its sequence placement and milestone owner in one publication; readable older receipts | `move` with `planning` and `delivery` | [01.19](../TASKS.md#todo-01-19), [01.18](../TASKS.md#todo-01-18) | [Promotion](../tests/test_milestone_promotion.py), [retained receipts](../tests/test_retained_promotion.py) |
 | Reviewed revisions, state previews and claim-aware lifecycle admission | `--expected-revision`, `select/defer --dry-run`, `--claimant` | [45.02–45.04](../TASKS.md#todo-45-02) | [Reviewed revisions](../tests/test_cli_reviewed_revisions.py), [state previews](../tests/test_state_previews.py), [claim admission](../tests/test_claim_admission.py) |
 | Compact previews and progress phases on request | `--dry-run [--detail]`, `--progress`, API `progress=` | [46.01](../TASKS.md#todo-46-01), [46.04](../TASKS.md#todo-46-04) | [Compact previews](../tests/test_compact_previews.py), [progress](../tests/test_progress.py) |
 
@@ -94,7 +96,7 @@ A preview is not a reservation; execution rechecks current inputs. A failed or
 unexecuted check is not passing evidence. The [release walkthrough fixture](../tests/release_scenario.py)
 additionally exercises every canonical verb (`test_bundles` requires its verbs to
 equal the CLI's command list, so a new verb fails until the walkthrough uses it),
-including claims, review baselines, `revision` and `watch`. It also asserts configured
+including claims, review baselines, `revision`, `read` and `watch`. It also asserts configured
 paths, byte-preserving previews, Unicode stdin, same-message completion cycles,
 explicit dependency failure, semantic comparison and unchanged handwritten notes
 through public commands.
