@@ -83,15 +83,23 @@ class InventoryTests(CatalogueCase):
     def test_inventory_rows_do_not_alias_snapshot_metadata_edges_or_archives(self):
         self.catalogue(task('01.01'), task('01.02', requires=['01.01']), task('01.03'))
         remove_tasks(self.root, ['01.03'])
+        from queuetie.api import Project
+        project = Project(self.root)
+        project.command('edit_task', dict(ident='01.01', changes={'labels': ['retained']}))
+        project.command('claim_task', dict(ident='01.01', claimant='reader-test'))
+        project.command('defer', dict(ident='01.02', indefinite=True, reason='Detached wait'))
         tracker = self.tracker()
         before = deepcopy(tracker.inventory())
-        for row in tracker.inventory()['items']:
-            row['metadata']['requires'].append('99.99')
-            row['members'].append('99.99')
-            for edge in row['dependencies']:
-                edge['kinds'].append('not a relationship')
-            if row['archive']:
-                row['archive']['complete'] = True
+        def poison(value):
+            if isinstance(value, dict):
+                for child in list(value.values()):
+                    poison(child)
+                value['foreign'] = 'caller mutation'
+            elif isinstance(value, list):
+                for child in list(value):
+                    poison(child)
+                value.append('caller mutation')
+        poison(tracker.inventory())
         self.assertEqual(tracker.inventory(), before)
 
     def test_completed_joint_member_is_not_active_or_deferred_with_pending_partner(self):

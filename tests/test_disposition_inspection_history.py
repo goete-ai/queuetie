@@ -148,6 +148,42 @@ class DispositionInspectionHistoryTests(WaitingCase):
         self.assertEqual(tracker.state, before)
         self.assertEqual(inspection_planning(tracker, ids[0])['planning_decision']['reason'], 'A shared review decision')
 
+    def test_cached_decisions_follow_snapshot_append_and_replacement(self):
+        self.setup_tasks()
+        transition_tasks(self.root, ['01.01'], 'unplanned', reason='Initial review')
+        original = Tracker(self.root)
+        before = deepcopy(original.state)
+        transition_tasks(self.root, ['01.01'], 'rejected', reason='Later decision')
+        later = deepcopy(Tracker(self.root).state['planning_events'][-1])
+        for change in ('append', 'list', 'state', 'last'):
+            with self.subTest(change=change):
+                tracker = Tracker(self.root)
+                tracker.state = deepcopy(before)
+                if change == 'last':
+                    tracker.state['planning_events'].append(deepcopy(later))
+                initial = inspection_planning(tracker, '01.01', history=True)
+                updated = deepcopy(later)
+                updated['reason'] = 'Replacement ' + change
+                if change == 'append':
+                    tracker.state['planning_events'].append(updated)
+                elif change == 'list':
+                    tracker.state['planning_events'] = [updated]
+                elif change == 'state':
+                    tracker.state = {**tracker.state, 'planning_events': [updated]}
+                else:
+                    tracker.state['planning_events'][-1] = updated
+                result = inspection_planning(tracker, '01.01', history=True)
+                self.assertEqual(result['planning_decision']['reason'], updated['reason'])
+                self.assertEqual(result['planning_history'][-1]['reason'], updated['reason'])
+                result['planning_decision']['change']['after'] = 'planned'
+                result['planning_history'][-1]['changes']['01.01']['after'] = 'planned'
+                self.assertEqual(inspection_planning(tracker, '01.01')['planning_decision']['change']['after'],
+                                 'rejected')
+                self.assertEqual(initial['planning_decision']['reason'],
+                                 'Later decision' if change == 'last' else 'Initial review')
+        self.assertEqual(original.state, before)
+        self.assertEqual(inspection_planning(original, '01.01')['planning_decision']['reason'], 'Initial review')
+
     def test_comparison_exposes_all_changed_definitions_without_importing_incoming_history(self):
         self.setup_tasks()
         add_task(self.root, '01.03', title='Only local')

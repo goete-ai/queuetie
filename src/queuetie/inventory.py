@@ -75,8 +75,11 @@ def item_record(tracker, ident: str) -> dict:
                 'catalogue': str(tracker.config.tasks), 'head': tracker.head}
     detail = tracker._task_detail(ident)
     task = tracker.tasks[ident]
-    return {**deepcopy(detail),
-            'description': task.description, 'metadata': deepcopy(task.metadata), 'labels': task.labels,
+    # _task_detail already owns its metadata, relationships, planning/claim
+    # projections and delivery membership. Do not recursively copy that row a
+    # second time (or copy metadata a third time) for every inventory/change row.
+    return {**detail,
+            'description': task.description, 'labels': task.labels,
             'sequence': tracker.sequence_membership.get(ident), 'archive': None,
             'catalogue': str(tracker.config.tasks), 'head': tracker.head}
 

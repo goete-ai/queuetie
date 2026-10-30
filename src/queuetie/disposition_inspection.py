@@ -18,12 +18,12 @@ class PlanningIndex:
     decisions: dict
 
 
-def planning_index(state):
+def planning_index(state, *, _borrow_events=False):
     """Index all decisions once, preserving no-op participation separately."""
     latest, history, positions, decisions = {}, {}, {}, {}
     from .resolutions import applies
     for retained in state.get('planning_events', []):
-        event = deepcopy(retained)
+        event = retained if _borrow_events else deepcopy(retained)
         for ident, change in event['changes'].items():
             previous = latest.get(ident)
             applied = applies(event, ident, previous)
@@ -45,7 +45,10 @@ def _index(tracker):
     last = events[-1] if size else None
     cached = getattr(tracker, '_planning_inspection_cache', None)
     if cached is None or cached[0] is not state or cached[1] is not events or cached[2] != size or cached[3] is not last:
-        cached = (state, events, size, last, planning_index(state))
+        # This private cache shares its owning snapshot's immutable retained
+        # events. Public projections below still detach every exposed value;
+        # standalone indexes keep their independent event copies by default.
+        cached = (state, events, size, last, planning_index(state, _borrow_events=True))
         tracker._planning_inspection_cache = cached
     return cached[-1]
 
