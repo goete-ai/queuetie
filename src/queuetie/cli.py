@@ -228,6 +228,7 @@ COMMANDS = {
     'check': 'validate tracker files without changing them',
     'compare': 'compare another catalogue without modifying either one',
     'revision': 'print the opaque project revision and change cursor without rebuilding the catalogue',
+    'read': 'return one bounded API report with its captured revision identity (JSON only)',
     'watch': 'stream bounded change reports whenever the project revision changes',
     'providers': 'inspect providers, explicitly load/check them, and administer user trust',
     'model': 'describe a standalone model specification with optional explicit project context',
@@ -251,6 +252,10 @@ def build_parser(*, json_mode=False):
                           'requests where supported; check --models checks the catalogue. '
                           'See docs/MODEL-PRESENTATION.md for status meanings and safe completion.')
         _common(sub, suppress=True)
+        if name == 'read':
+            sub.add_argument('--method', action=_Once, required=True, choices=('status', 'inventory', 'next_task'))
+            sub.add_argument('--args', action=_Once, default='[]', help='JSON array of positional arguments')
+            sub.add_argument('--options', action=_Once, default='{}', help='JSON object of named arguments')
         if name in {'claim', 'renew', 'release', 'takeover'}:
             from .claim_operations import add_arguments
             add_arguments(sub, once=_Once, operation=name)
@@ -1157,6 +1162,9 @@ def _run(argv=None, *, parser=None):
             return run_cli(root, args)
         if command in ('revision', 'watch'):
             from .change_cli import run_cli
+            return run_cli(root, args)
+        if command == 'read':
+            from .read_cli import run_cli
             return run_cli(root, args)
         if milestone or release or delivery:
             from .milestone_cli import run_cli as milestone_cli

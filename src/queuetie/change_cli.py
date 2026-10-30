@@ -110,7 +110,9 @@ def watch(root, args):
     changes.check_limit(args.limit)
     held = Tracker(root, include_optional=args.include_optional)
     current = changes.tracker_probe(held)
-    _line(success('watch', dict(event='start', revision=current.revision, cursor=current.cursor)), args.json)
+    from .read_cli import capability
+    _line(success('watch', dict(event='start', revision=current.revision, cursor=current.cursor,
+                               read_reports=capability())), args.json)
     reported, last_error, previous_probe = 0, None, None
     gone = consumer_gone_check()
     if gone is not None:

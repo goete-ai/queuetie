@@ -28,6 +28,7 @@
     "test_release_order": "routine",
     "test_scheduling_policy": "routine",
     "test_change_reports": "routine",
+    "test_captured_reads": "routine",
     "test_claim_admission": "routine",
     "test_state_previews": "routine",
     "test_cli_reviewed_revisions": "routine",

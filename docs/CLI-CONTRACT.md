@@ -19,6 +19,55 @@ Success has `schema_version: 1`, `command` (canonical verb), `ok: true`,
 object keys; never interpret English `message` strings as an error category.
 This is the sole JSON format; there is no old-output mode or command-alias dispatcher.
 
+## Captured read reports (01.16)
+
+`read --json --method METHOD [--args JSON_ARRAY] [--options JSON_OBJECT]`
+returns one bounded API-v1 report and its captured identity. `args` defaults to
+`[]`, `options` to `{}`. The allowlist is:
+
+| Method | Arguments | Options |
+| --- | --- | --- |
+| `status` | One nonempty task ID | Boolean `context`, `history`, `dependencies` |
+| `inventory` | None | Native inventory filters, sort and pagination; explicit integer `limit` from 1 to 1000 required |
+| `next_task` | None | Optional native `claimant` string |
+
+Inventory options use API names (`states`, `dispositions`, `parents`, `groups`,
+`labels`, `providers` as arrays of strings; `label_mode`, `search`, `sort` as
+text; `has_model` as boolean; `min_priority`, `max_priority`, `offset`, `limit`
+as integers). Native filter validation still applies. Unknown methods/options,
+wrong shapes, duplicate JSON keys, nonfinite numbers and invalid Unicode are
+refused. Combined UTF-8 `--args`/`--options` input is at most 16,384 bytes.
+Requests execute no providers, mutations or arbitrary methods.
+
+Success `data` is `{snapshot: {version: 1, root, revision, cursor}, report}`.
+`report` equals the existing API-v1 query result data. The root is canonical and
+absolute. Revision and recovery cursor identify the **same single capture** as
+the report; no later probe supplies its identity. A publication after capture
+does not relabel that report. Typed query refusals retain native error fields
+and add `error.details.snapshot` with the same identity. Failures before capture
+(including malformed requests or unreadable state) have no snapshot identity.
+For claimant-aware `next_task`, native `all-claimed` data is a successful report
+with exit 0, unlike the convenience `next` command's exit 3.
+
+The command is JSON-only and emits a compact envelope. Success is at most 1 MiB,
+error output at most 64 KiB. A larger report is refused whole, with exit 2,
+code `invalid_arguments`, reason `response_too_large`, limit and captured
+identity in error details; no partial rows or truncated Markdown are emitted.
+There is no implicit unlimited inventory, batching or cached snapshot handle.
+
+`watch` start events advertise `read_reports: {version: 1, methods: [...]}`.
+Clients may use only recognized advertised methods. Older servers omit this
+key; retain revision-probe validation of their original commands. Independent
+read calls are not an atomic transaction: admit a set only when each success
+or refusal matches the expected root/revision and cursor, and still reject
+superseded watch/session results. Use `revision --since CURSOR` for stream gaps.
+Existing `status`, `next`, `revision` and API query formats are unchanged.
+
+```sh
+queuetie read --method status --args '["01.01"]' --options '{"context":true}' --json
+queuetie read --method inventory --options '{"states":["pending"],"limit":50,"offset":0}' --json
+```
+
 ## Exit status
 
 | Code | Meaning |

@@ -94,6 +94,12 @@ queuetie watch --json [--interval 1] [--limit 100] [--max-reports N] [--timeout 
   - **Output:** one compact JSON envelope per line. It starts with
     `{"event": "start", "revision", "cursor"}`, then prints
     `{"event": "change", "revision", "cursor", "report"}` for each change.
+    Start events also advertise optional `read_reports: {version: 1, methods:
+    ["status", "inventory", "next_task"]}` for [captured CLI reports](CLI-CONTRACT.md#captured-read-reports-0116).
+    Older servers omit this capability. These individual read reports identify
+    their own capture so clients need no separate probes around a set whose
+    identities all match the expected watch generation. They are not a shared
+    cross-command snapshot or a replacement for gap recovery.
   - **Polling:** unchanged polls only probe.
   - **Errors:** an error, such as an interrupted publication, is printed once as
     an ordinary failure envelope, and watching continues from the last good
