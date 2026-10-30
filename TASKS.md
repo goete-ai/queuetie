@@ -291,7 +291,7 @@ Priority 60; unplanned follow-up. TUI 03.02 can deliver its required select/defe
 
 <a id="todo-01-12"></a>
 
-- [ ] **01.12 — Reduce unchanged revision-probe cost on large projects**
+- [x] **01.12 — Reduce unchanged revision-probe cost on large projects**
 
 <!-- task: {"requires": ["45.01"], "after": [], "priority": 25, "unit": null, "labels": ["api", "performance", "watch"]} -->
 

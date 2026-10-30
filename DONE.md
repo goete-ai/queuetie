@@ -8099,3 +8099,98 @@ StrictHostKeyChecking=accept-new localhost`) added localhost's existing host
 key to ~/.ssh/known_hosts. Authentication was refused, and no account
 configuration was changed.
 <!-- /task-completion: 01.15 cycle=600a7b33301b48c381160f86c95bc7c8 dfe1987996b2ba2610a64aed282959e5fd63b8e76f87ba297ec9bd762d16cf54 -->
+
+<a id="todo-01-12"></a>
+## 01.12 — Reduce unchanged revision-probe cost on large projects
+
+### Completion recorded 2026-10-30T19:55:23+00:00
+
+Canonical task: [01.12](TASKS.md#todo-01-12). Recorded at HEAD `3a3099da23ae81de0ebc6012ef9591bc0b0d2270`.
+
+<!-- task-completion: 01.12 cycle=4ee20456bc0f4ebba8e53a5c2f2714a9 17018d878955b90110cf7145dc8a850af33380e1a35c7ec5b9362c3269a28bc3 -->
+01.12: Unchanged revision probes cost about a tenth as much, and the terminal client's idle CPU is under its 5% budget.
+
+Implementation (committed in 5369034):
+- **Probe reuse:** Project probes and watch polls reuse validated state-field
+  digests and claim data while the freshly captured task-state bytes are
+  identical.
+- **One capture per changed generation:** a changed generation is built from
+  the probe's own capture.
+- **Shared probes:** a report and its cursor share each computed probe, and
+  watch keeps the previous probe.
+- **Strict JSON decoding:** floats are validated while parsing, and decoded
+  strings are walked only when surrogate escapes are possible.
+
+Unchanged guarantees: the reader lock, reading and hashing of every managed
+file, Git HEAD, UTC date, lease expiry and every validation. Revision and
+report envelopes are the same. No fswatch dependency and no daemon.
+
+This turn:
+- **New test** test_reused_probes_follow_configured_paths_without_writing:
+  with configured non-default catalogue, state, journal and TODO paths, probe
+  reuse detects an atomic replacement with same size and restored mtime,
+  returns to the original revision when the bytes are restored, refuses a
+  moved-away state file, and writes nothing.
+- **Existing tests** cover: misleading size/mtime, rename/delete/recreate,
+  atomic replacement, optional policy and configuration, Git/day/lease
+  scopes, interrupted publication, stale and invalid cursors, CLI/API parity,
+  concurrent writers, and out-of-order probes.
+
+Measurements (local record verification/task-01.12-2026-10-30/), on the TUI's
+seed-715 fixture (1,502 rows, 3,077 edges, from its own generator):
+- **Core only** (core_probe_bench.py): three paired samples per platform on
+  fresh copies, alternating order, comparing pre-optimization 42fa8ed with
+  HEAD. CPU per unchanged call, or steady idle CPU of `watch --interval 1`
+  (the difference of 5 s and 35 s runs).
+  - macOS 26.6.2 arm64, CPython 3.14.5:
+    - Project.probe 113–137 → 11–13 ms;
+    - Project.changes 109–125 → 11–12 ms;
+    - revision process 364–405 → 222–254 ms;
+    - watch idle 9.2–11.9% → 1.7–1.9%.
+  - Ubuntu 24.04.4 VM, Linux 6.8.0-147 aarch64, CPython 3.12.3:
+    - probe 87–120 → 5.7–6.7 ms;
+    - changes 88–112 → 5.7–7.0 ms;
+    - revision process 262–351 → 248–275 ms;
+    - watch idle 7.7–10.0% → 0.7–1.0%.
+  - Every run confirmed that unchanged probes wrote nothing and that the CLI
+    revision equals the API probe.
+- **Actual TUI** (queuetie-tui 8b4edd5, its 07.09 watch_study protocol): three
+  trials per mode, each with 5 s idle, 100-file churn and a six-publication
+  writer burst, at one-second polling, in a measurement copy
+  (watch_study_diag.py).
+  - Poll-mode idle client CPU, budget 5%:
+    - macOS 3.46/3.14/3.00%, before (07.09) 12.44/12.74/15.68%;
+    - Linux 3.57/3.74/3.63%, before 13.88/32.76/15.21%.
+  - Writer freshness 397–666 ms, under 2,000 ms; 4 native probes per idle
+    phase; inputs unchanged.
+  - The optional fswatch `event-safe` mode passed on macOS (3.17–3.34%). On
+    Linux, one of three trials missed at 5.42% (others 3.44% and 3.33%;
+    before 12.1–18.1%). It is recorded as a failed sample, not averaged away.
+  - Reported separately: core-only per-call and process CPU (above) and
+    total client CPU (the TUI study).
+  - Not measured: system-call counts and read bytes, which the platforms'
+    process counters do not report reliably.
+
+Finding in the TUI repository, not queuetie: watch_study.py's
+"Workspace/native query parity" assertion compares the workspace's reduced
+cached rows with full native rows, so it fails identically on the
+pre-optimization core, the 01.12-only core and HEAD (1,203 rows, each missing
+the same 25 fields; stale-tui-parity/). The measurement copy checks row
+identity and order, report fields, and every field the workspace keeps. The
+TUI repository was not modified.
+
+Checks: test_change_reports (with the new test), test_captured_reads,
+test_json_boundary, test_watch_lifetime, test_contract, test_state_storage
+(and its integration test), test_journal, test_python_api (and its
+contract), test_snapshots, test_claims, test_previews, test_state_previews,
+test_config_admission, test_completion_recovery, test_scope_history,
+test_inventory, test_disposition_inspection_history, test_test_scopes and
+test_docs: 313 tests OK. test_docs OK after the docs update.
+
+Docs: docs/PERFORMANCE.md "Unchanged revision probes (01.12)" with the
+measurement table; CHANGELOG measured line.
+
+Not run: Windows, Intel or other platforms, the full suite, and packaging or
+release matrices. These local measurements share one physical host (the
+Linux VM runs on it), so host load is uncontrolled.
+<!-- /task-completion: 01.12 cycle=4ee20456bc0f4ebba8e53a5c2f2714a9 17018d878955b90110cf7145dc8a850af33380e1a35c7ec5b9362c3269a28bc3 -->

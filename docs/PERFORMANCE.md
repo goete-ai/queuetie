@@ -179,6 +179,37 @@ The fixture has no generated views, and its state is smaller than Plymux's. As
 a result, the 46.05 savings for done and planned add there are within
 run-to-run variation, and their budgets keep headroom for that variation.
 
+## Unchanged revision probes (01.12)
+
+A terminal client polling once a second spent most of its idle CPU in native
+unchanged probes: the TUI's 07.09 study measured 12.4–15.7% client CPU on
+macOS and 13.9–32.8% on Linux, against its 5% budget. 01.12 reuses validated
+state within a `Project` or `watch` session while the captured task-state bytes
+are identical, builds a changed generation from the probe's own capture, shares
+each computed probe between a report and its cursor, and decodes strict JSON
+with one pass where possible. Every probe still takes the reader lock, reads
+and hashes every managed file, and observes Git HEAD, the UTC date and lease
+expiry. [Change reports](CHANGE-REPORTS.md) describes the contract.
+
+Measured on the TUI's seed-715 fixture (1,502 rows, 3,077 dependency edges),
+three paired samples per platform on fresh fixture copies, before (42fa8ed)
+and after, CPU per call or steady idle CPU at one-second polling:
+
+| Measure | macOS 26.6.2, CPython 3.14.5, before → after | Linux 6.8 aarch64 VM, CPython 3.12.3, before → after |
+| --- | --- | --- |
+| unchanged `Project.probe()` | 113–137 ms → 11–13 ms | 87–120 ms → 5.7–6.7 ms |
+| unchanged `Project.changes(snapshot)` | 109–125 ms → 11–12 ms | 88–112 ms → 5.7–7.0 ms |
+| fresh `queuetie revision` process | 364–405 ms → 222–254 ms | 262–351 ms → 248–275 ms |
+| idle `queuetie watch --interval 1` | 9.2–11.9% → 1.7–1.9% | 7.7–10.0% → 0.7–1.0% |
+| actual TUI idle client CPU, poll mode | 12.4–15.7% → 3.0–3.5% | 13.9–32.8% → 3.6–3.7% |
+
+The core rows isolate queuetie in one process; the TUI rows are the whole
+client, measured by its own study with idle, churn and writer phases and
+writer freshness under 2 s. A fresh `revision` process shares no cache, so it
+gains only from faster decoding; process startup dominates it. No run wrote a
+file during unchanged probes. System-call and read-byte counts are not
+measured: the platforms' process counters do not report them reliably.
+
 ## What remains
 
 - **Evidence-first publication** encodes the whole state twice: once for the

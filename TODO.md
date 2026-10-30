@@ -9,25 +9,24 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 9.
+**Remaining required tasks:** 8.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 239 planned; 7 unplanned; 3 rejected.
-**Planned pending tasks:** 9.
+**Planned pending tasks:** 8.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
-**Current:** [01.12](TASKS.md#todo-01-12) — Reduce unchanged revision-probe cost on large projects. Restore native current task after necessary G07.1 planning-retention repair; preserve unfinished runner checkpoint and completion cycles.
+**Current:** no task selected.
 
 ## Recommended next work
 
-1. [01.12](TASKS.md#todo-01-12) — Reduce unchanged revision-probe cost on large projects (ready now).
-2. [01.18](TASKS.md#todo-01-18) — Diagnose and repair unreadable Plymux retained transfer history (ready now).
-3. [01.16](TASKS.md#todo-01-16) — Expose captured revision identity on bounded CLI read reports (ready now).
-4. [01.17](TASKS.md#todo-01-17) — Avoid duplicate planning-event retention in snapshot inspection (ready now).
-5. [01.19](TASKS.md#todo-01-19) — Support atomic planning promotion with delivery reorganization (ready now).
-6. [G01.1](TASKS.md#todo-g01-1) — Verify the integrated evidence and recovery contract (after earlier forecast work).
-7. [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary (after earlier forecast work).
-8. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (after earlier forecast work).
-9. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (after earlier forecast work).
+1. [01.18](TASKS.md#todo-01-18) — Diagnose and repair unreadable Plymux retained transfer history (ready now).
+2. [01.16](TASKS.md#todo-01-16) — Expose captured revision identity on bounded CLI read reports (ready now).
+3. [01.17](TASKS.md#todo-01-17) — Avoid duplicate planning-event retention in snapshot inspection (ready now).
+4. [01.19](TASKS.md#todo-01-19) — Support atomic planning promotion with delivery reorganization (ready now).
+5. [G01.1](TASKS.md#todo-g01-1) — Verify the integrated evidence and recovery contract (after earlier forecast work).
+6. [07.03](TASKS.md#todo-07-03) — Close the core usability crosswalk and document the deliberate product boundary (after earlier forecast work).
+7. [07.01](TASKS.md#todo-07-01) — Run a modest supported-platform and minimum-Python verification matrix (after earlier forecast work).
+8. [G07.1](TASKS.md#todo-g07-1) — Accept the verified small-product release without optional scope creep (after earlier forecast work).
 
 ## Deferrals
 
@@ -259,7 +258,6 @@ The grouped catalogue below is not a promised execution order. Use `queuetie sta
 
 ### Group 01
 
-- [01.12](TASKS.md#todo-01-12) — Reduce unchanged revision-probe cost on large projects
 - [01.16](TASKS.md#todo-01-16) — Expose captured revision identity on bounded CLI read reports
 - [01.17](TASKS.md#todo-01-17) — Avoid duplicate planning-event retention in snapshot inspection
 - [01.18](TASKS.md#todo-01-18) — Diagnose and repair unreadable Plymux retained transfer history

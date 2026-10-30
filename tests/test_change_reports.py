@@ -96,6 +96,38 @@ class ChangeReportTests(unittest.TestCase):
         self.assertNotEqual(self.project.probe().revision, original.revision)
         self.assertEqual(self.project.probe().data, self.cli('revision')['data'])
 
+    def test_reused_probes_follow_configured_paths_without_writing(self):
+        # 01.12: probe reuse keys on the configured files' exact bytes, wherever they live.
+        root = self.root.parent / 'configured'
+        project = Project(root)
+        project.command('initialize', dict(paths=dict(tasks='plan/Work.md', state='state/current.json',
+                                                      done='history/Done.md', todo='views/Todo.md')))
+        project.command('add_task', dict(ident='01.01', title='Configured'))
+        original = project.probe()
+        before = files(root)
+        self.assertEqual(project.probe().data, original.data)
+        self.assertEqual(files(root), before)
+        catalogue = root / 'plan/Work.md'
+        raw, stamp = catalogue.read_bytes(), catalogue.stat()
+        changed = raw.replace(b'Configured', b'Configurex', 1)
+        self.assertEqual(len(raw), len(changed))
+        replacement = root / 'plan/replacement'
+        replacement.write_bytes(changed)
+        os.utime(replacement, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+        replacement.replace(catalogue)
+        self.assertNotEqual(project.probe().revision, original.revision)
+        replacement.write_bytes(raw)
+        os.utime(replacement, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+        replacement.replace(catalogue)
+        self.assertEqual(project.probe().data, original.data)
+        state = root / 'state/current.json'
+        state.rename(root / 'state/moved.json')
+        with self.assertRaises(ApiError):
+            project.probe()
+        (root / 'state/moved.json').rename(state)
+        self.assertEqual(project.probe().data, original.data)
+        self.assertEqual({k: v for k, v in files(root).items()}, before)
+
     def test_changed_catalogue_uses_one_capture_and_detaches_unchanged_state(self):
         from queuetie.snapshots import capture_project
         held = self.project.capture()

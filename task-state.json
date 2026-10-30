@@ -1,10 +1,6 @@
 {
   "schema": 11,
-  "current": {
-    "task": "01.12",
-    "reason": "Restore native current task after necessary G07.1 planning-retention repair; preserve unfinished runner checkpoint and completion cycles.",
-    "at_commit": "42fa8ed0db89a50d6edbe32e4ac6c9a91ee564ef"
-  },
+  "current": null,
   "deferrals": {},
   "selections": [
     {"task": "01.01", "reason": "Implement the next integrity item: a lossless journal parser and corruption diagnostics.", "at_commit": null},
@@ -949,6 +945,9 @@
     ],
     "01.15": [
       {"cycle": "600a7b33301b48c381160f86c95bc7c8", "digest": "dfe1987996b2ba2610a64aed282959e5fd63b8e76f87ba297ec9bd762d16cf54", "recorded_at": "2026-10-28T19:16:05+00:00", "head": "a99e8f70f779bddc18062828d28304059f929641"}
+    ],
+    "01.12": [
+      {"cycle": "4ee20456bc0f4ebba8e53a5c2f2714a9", "digest": "17018d878955b90110cf7145dc8a850af33380e1a35c7ec5b9362c3269a28bc3", "recorded_at": "2026-10-30T19:55:23+00:00", "head": "3a3099da23ae81de0ebc6012ef9591bc0b0d2270"}
     ]
   },
   "pending_completion": null,
@@ -1629,7 +1628,8 @@
       {"position": 195, "recorded_at": "2026-10-30T16:48:45+00:00", "head": "42fa8ed0db89a50d6edbe32e4ac6c9a91ee564ef", "scope": {"kind": "project", "name": null}, "change": "added", "task": "01.19", "cause": {"operation": "add", "operation_id": null}},
       {"position": 196, "recorded_at": "2026-10-30T16:48:45+00:00", "head": "42fa8ed0db89a50d6edbe32e4ac6c9a91ee564ef", "scope": {"kind": "label", "name": "delivery"}, "change": "added", "task": "01.19", "cause": {"operation": "add", "operation_id": null}},
       {"position": 197, "recorded_at": "2026-10-30T16:48:45+00:00", "head": "42fa8ed0db89a50d6edbe32e4ac6c9a91ee564ef", "scope": {"kind": "label", "name": "planning"}, "change": "added", "task": "01.19", "cause": {"operation": "add", "operation_id": null}},
-      {"position": 198, "recorded_at": "2026-10-30T16:48:45+00:00", "head": "42fa8ed0db89a50d6edbe32e4ac6c9a91ee564ef", "scope": {"kind": "label", "name": "recovery"}, "change": "added", "task": "01.19", "cause": {"operation": "add", "operation_id": null}}
+      {"position": 198, "recorded_at": "2026-10-30T16:48:45+00:00", "head": "42fa8ed0db89a50d6edbe32e4ac6c9a91ee564ef", "scope": {"kind": "label", "name": "recovery"}, "change": "added", "task": "01.19", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 199, "recorded_at": "2026-10-30T19:55:23+00:00", "head": "3a3099da23ae81de0ebc6012ef9591bc0b0d2270", "change": "record", "record": {"ledger": "completions", "task": "01.12", "cycle": "4ee20456bc0f4ebba8e53a5c2f2714a9"}, "cause": {"operation": "done", "operation_id": null}}
     ]
   },
   "planning_evidence": {

@@ -17,6 +17,10 @@
   and a second traversal when UTF-8 input cannot contain decoded surrogates.
   Duplicate keys, invalid Unicode and non-finite numbers are still rejected;
   captured state, metadata and publication validation retain the same rules.
+* On the TUI's 1,502-row fixture, an unchanged probe fell from 113–137 ms to
+  11–13 ms of CPU on macOS and from 87–120 ms to 6–7 ms on Linux, and the
+  terminal client's idle CPU at one-second polling from 12–33% to 3.0–3.7%,
+  under its 5% budget. See docs/PERFORMANCE.md.
 
 ## Task 07.01 — Platform requalification of the current code
 
