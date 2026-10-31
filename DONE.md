@@ -5740,6 +5740,27 @@ versions and architectures, native Windows, network filesystems and live vendor
 services. No registry publication, tag or version change was made.
 <!-- /task-completion: G07.1 cycle=5265d6f8be334c0787df14f3c3842486 ff3c73545d8a4c6bda53d9d5912daa4707961a2fa9d6f8407d197a6cffeb0c86 -->
 
+### Completion recorded 2026-10-31T06:52:14+00:00
+
+Canonical task: [G07.1](TASKS.md#todo-g07-1). Recorded at HEAD `583c47ba9bda37c31fa6f6023fa3b2ec879252bf`.
+
+<!-- task-completion: G07.1 cycle=aa0a6eb6292545e2bab04c05f0514bca 4a3556a7d81df42074e7df44b15f2a4aba53a67333020b8d72890f280abaabca -->
+The verified 0.21.0 small-product release is accepted again on the current code after 01.12, 01.16–01.19, G01.1, 07.03 and 07.01. No source or documentation change was needed.
+
+- Build: HEAD 583c47b. Recipe build/G07.1/run-bundle3.sh (the documented release commands in a private env -i HOME/XDG/TMP, umask 022, CPython 3.11.17, system Bash 3.2.57, macOS 26.6.2 arm64, pinned start-barrier baseline).
+- Copy: fresh copy of source plus release evidence, 32,017 files, unchanged before and after.
+- scripts/build_bundle.py: exact ZIP sha256 d2e820f153b947518430c4b364aface3b6a6074b93632c5d4481986fdab2c520, 108,024,117 bytes.
+- scripts/verify_bundle.py --bash /bin/bash --workers 3 --timeout 21600: passed.
+  - All 32,017 manifest entries verified; fresh venv created and reused by the wrapper.
+  - The bundled tracker passes its strict check.
+  - The clean-source walkthrough ran 57 commands covering every canonical verb including read. Previews preserved files, handwritten history and lifecycle cycles were preserved, optional work was excluded and no receipt was left unresolved.
+  - The complete suite in the extraction passed 5,023/5,023 cases with 0 failures, errors or skips (7,631.6 s); inputs unchanged.
+- Reused current evidence (unchanged code inputs): 07.01 macOS 3.11.17 and Linux 3.12.3 aarch64, 5,023 cases each, PASS; 07.03 crosswalk, isolated-install workflows, test_bundles, test_distribution and test_first_party_packaging; G01.1 wrapper and wheel gate 27/27 each; 07.02 bundle tooling.
+- Prerequisites: Group 07 items, G01.1, G08.1 and G09.1 are complete. G07.1 was the only enabled pending task.
+- Not release obligations: unplanned 01.07–01.11, 01.13 and 01.14; rejected 32.01–32.03; optional Group 90 excluded by policy, with none pending.
+- Limitations (not executed): Linux x86-64, Intel macOS, macOS with Python 3.13+, Linux with Python 3.11, hosted CI rows, other versions and architectures, Windows, network filesystems, live vendor services. The exact archive's suite ran on macOS only; Linux evidence is 07.01's same-source row. Record: build/G07.1/acceptance3.md.
+<!-- /task-completion: G07.1 cycle=aa0a6eb6292545e2bab04c05f0514bca 4a3556a7d81df42074e7df44b15f2a4aba53a67333020b8d72890f280abaabca -->
+
 <a id="todo-35-05"></a>
 ## 35.05 — Preserve full-suite cancellation through nested qualification helpers
 

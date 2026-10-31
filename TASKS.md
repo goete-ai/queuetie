@@ -955,7 +955,7 @@ automatic expansion/completion of queuetie-tui G07.1.
 
 <a id="todo-g07-1"></a>
 
-- [ ] **G07.1 — Accept the verified small-product release without optional scope creep**
+- [x] **G07.1 — Accept the verified small-product release without optional scope creep**
 
 <!-- task: {"requires": ["07.03", "G08.1", "G09.1"], "after": [], "priority": 80, "unit": null} -->
 
