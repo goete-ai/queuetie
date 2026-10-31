@@ -1,5 +1,16 @@
 # Changelog
 
+## Task 07.01 — Platform requalification after 01.12 and 01.16–01.19
+
+* Both rows passed all 5,023 cases in 327 modules on the same 1,025 source
+  inputs: macOS 26.6.2 arm64 with CPython 3.11.17 and system Bash 3.2, and
+  Ubuntu 24.04.4 aarch64 with CPython 3.12.3 and Bash 5.2. See
+  docs/PLATFORMS.md and verification/task-07.01-2026-10-30/.
+* The mutation budgets are recalibrated (edit 8, planned add 8, done 11).
+  01.12 made captures about 19% cheaper without changing mutation CPU, so the
+  ratios rose past the old budgets. They still fail on the work removed by
+  46.03.
+
 ## Task 01.19 — Promote and place work in one delivery reorganization
 
 * A `move` request with `delivery` can carry a `planning` companion that

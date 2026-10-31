@@ -5618,6 +5618,25 @@ versions and architectures, native Windows, network filesystems, live vendor
 services and the final exact source archive. G07.1 owns release acceptance.
 <!-- /task-completion: 07.01 cycle=0726d8e45cdf4577ac722368874e7fc5 35b6b1d4ea34560ad087164be7052f1ded7237d5ae9e1d8e6554ff006cee5520 -->
 
+### Completion recorded 2026-10-31T04:35:09+00:00
+
+Canonical task: [07.01](TASKS.md#todo-07-01). Recorded at HEAD `200e80ffada4d7fbdff9a905214dc654150597bd`.
+
+<!-- task-completion: 07.01 cycle=e05804c125ce443a82af2e401082c44d 33964c75519acef36116a79de51f5496b8d309925700f8086a3deaab03b0c010 -->
+The Python 3.11+ POSIX support rows were requalified on the current code after 01.12 and 01.16–01.19. Both rows passed every case on identical inputs.
+
+- macOS 26.6.2 arm64, CPython 3.11.17, system Bash 3.2.57: 5,023/5,023 cases, 327 modules, PASS in 6,810.1 s.
+- Ubuntu 24.04.4 / Linux 6.8.0-147 aarch64 VM, CPython 3.12.3, Bash 5.2.21: 5,023/5,023 cases, 327 modules, PASS in 4,825.0 s.
+- Both rows: 0 failures, errors or skips. Workers 3, hang guard 21600 s, env -i, private mode-0700 HOME/XDG/TMP, umask 022; rows ran sequentially.
+- Exercised: offline wheel-from-sdist install, system-Bash wrappers in paths with spaces, writer locks, file replacement and recovery.
+- Commands: verification/task-07.01-2026-10-30/{macos311,linux312}-command.sh, running scripts/verify_platform.py on the copy_sources snapshot (HEAD 200e80f plus the budget repair).
+- Inputs: 1,025 inputs, manifest 0c1f06dd2c3b8332e543eb86e4db10760d53ad68be33f7f80d401b8dcd166318. The Linux copy was byte- and mode-checked against it.
+- Audit: verification/task-07.01-2026-10-30/audit_final.py checked case IDs, module receipts, runtime identities, log hashes, supervision, unchanged sources and the required acceptance cases (including 01.12, 01.16, 01.18 and 01.19 owners). Both rows have the identical case-ID set 09bec5ae150822d6… and passed (final-audit.json).
+- Failure found and repaired: the first macOS row on unmodified HEAD failed only test_mutation_budgets (planned add 6.1 > 6, done 9.6 > 9). Diagnosis on 3.11 against the 4ee90d0 core showed unchanged mutation CPU and about 19% cheaper captures from 01.12. Budgets are now edit 8, add 8, done 11, still below the pre-46.03 cost, with rationale in the test docstring and docs/PERFORMANCE.md. The test passed on 3.11.17 and 3.14.5, then both rows reran. The first run is kept in inventory-0701b/, and its Linux row was stopped before any result.
+- Docs: docs/PLATFORMS.md current campaign section, CHANGELOG. test_docs OK.
+- Not executed (limitations): Linux x86-64, Intel macOS, macOS with Python 3.13+, Linux with Python 3.11, hosted CI rows, Windows, network filesystems, live vendor services, the final release archive. G07.1 owns release acceptance.
+<!-- /task-completion: 07.01 cycle=e05804c125ce443a82af2e401082c44d 33964c75519acef36116a79de51f5496b8d309925700f8086a3deaab03b0c010 -->
+
 <a id="todo-g07-1"></a>
 ## G07.1 — Accept the verified small-product release without optional scope creep
 

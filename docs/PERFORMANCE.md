@@ -157,9 +157,9 @@ and 46.05 columns remeasured in one session:
 | Mutation | Budget | Before 46.03 | After 46.03 | After 46.05 |
 | --- | --- | --- | --- | --- |
 | note | 3.5 | 5.4 | 2.5 | 2.5 |
-| edit | 7 | 5.7 | 3.2 | 3.2 |
-| planned add | 6 | 9.6 | 3.6 | 3.5 |
-| done | 9 | 11.7 | 6.0 | 5.6 |
+| edit | 8 | 5.7 | 3.2 | 3.2 |
+| planned add | 8 | 9.6 | 3.6 | 3.5 |
+| done | 11 | 11.7 | 6.0 | 5.6 |
 | off-plan add | 11 | 12.8 | 8.6 | 6.0 |
 
 The ratio holds on faster and slower machines, but a median still varies by
@@ -171,6 +171,15 @@ CPython 3.11, the supported minimum, the same fixture measured note 2.5, edit
 reached 5.8 and off-plan add 9.5. The 46.05 budgets of 5.5 for edit and 7.5 for
 off-plan add, calibrated on 3.14 alone, failed there. They are now 7 and 11, so
 every budget holds on each supported runtime under that load.
+
+01.12 then made a capture about 19% cheaper (on 3.11, about 115 to 95 ms)
+without changing the mutations' CPU, so every ratio rose. The 2026-10-30 macOS
+platform row measured planned add 6.1 and done 9.6, over their budgets of 6 and
+9. A diagnosis at load average 20–60 on CPython 3.11 measured, as best of five,
+the current core at edit 6.4, planned add 6.5 and done 9.1. The pre-01.12 core
+measured 5.6, 5.5 and 8.3, with the same mutation CPU time. Edit, planned add
+and done budgets are now 8, 8 and 11. Planned add and done stay below their
+cost before 46.03.
 
 Note, planned add, done and off-plan add budgets still fail with the code
 before 46.03. Off-plan add no longer separates the code before 46.05, which

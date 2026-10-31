@@ -9,10 +9,15 @@ The test itself uses each mutation's best of five samples. Those medians are CPy
 CPython 3.11, the supported minimum, the same fixture measured note 2.5, edit
 3.5, planned add 4.0, completion 6.4 and off-plan add 8.2. In a loaded platform
 row with four module workers (07.01), edit reached 5.8 and off-plan add 9.5.
+01.12 made a capture about 19% cheaper (faster strict JSON decoding) while the
+mutations' CPU stayed the same, so every ratio rose. On CPython 3.11 at load
+average 20–60, the best of five then measured note 2.8, edit 6.4, planned add
+6.5, completion 9.1–9.6 and off-plan add 9.2. In the same conditions the
+pre-01.12 core measured 2.5, 5.6, 5.5, 8.3 and 8.3 (07.01, 2026-10-30).
 Each budget leaves headroom above the current cost on every supported runtime
 and under that load. Note, planned add, completion and off-plan add stay below
-their cost before 46.03, so returning that redundant work fails; edit's budget
-(7) only bounds gross regressions.
+their CPython 3.14 cost before 46.03 (5.4, 9.6, 11.7 and 12.8), so returning
+that redundant work fails; edit's budget (8) only bounds gross regressions.
 """
 import shutil
 import tempfile
@@ -24,7 +29,7 @@ from queuetie.api import Project
 from mutation_scale_fixture import build
 
 # Maximum CPU time of each mutation, in captures of the same generation.
-BUDGETS = {'note': 3.5, 'edit': 7, 'add': 6, 'done': 9, 'offplan': 11}
+BUDGETS = {'note': 3.5, 'edit': 8, 'add': 8, 'done': 11, 'offplan': 11}
 FIXTURE = dict(groups=40, tasks=12, releases=8)  # about 530 tasks, 40 milestones, 8 releases
 # Best of five: contention on a loaded host only adds cost, and inflated the
 # median of three past every budget at load average 190 on 8 cores (07.01).

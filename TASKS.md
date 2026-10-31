@@ -879,7 +879,7 @@ automatic expansion/completion of queuetie-tui G07.1.
 
 <a id="todo-07-01"></a>
 
-- [ ] **07.01 — Run a modest supported-platform and minimum-Python verification matrix**
+- [x] **07.01 — Run a modest supported-platform and minimum-Python verification matrix**
 
 <!-- task: {"requires": ["00.01", "07.01.1"], "after": [], "priority": 70, "unit": null} -->
 

@@ -156,37 +156,36 @@ these services.
 
 ## Current campaign evidence (07.01)
 
-The October 28, 2026 campaign requalified the current code on the available
-local ARM hosts after 07.01 was reopened. Its
-[execution record](../verification/task-07.01-2026-10-28/README.md) keeps the
+The October 30, 2026 campaign requalified the code after 01.12 and 01.16–01.19
+on the available local ARM hosts. Its
+[execution record](../verification/task-07.01-2026-10-30/README.md) keeps the
 exact commands, source manifest, per-case and per-module receipts, the audit,
-and every failure the campaign found and repaired.
+and the failure it found and repaired.
 
 | Actual host | Python | System Bash | Module workers | Complete discovery | Outcome |
 | --- | --- | --- | --- | --- | --- |
-| macOS 26.6.2, arm64 | CPython 3.11.17 | 3.2.57(1)-release | 3 | 4,982 cases / 324 modules | PASS |
-| Ubuntu 24.04.4 LTS / Linux 6.8.0-147-generic, aarch64 VM | CPython 3.12.3 | 5.2.21(1)-release | 3 | 4,982 cases / 324 modules | PASS |
+| macOS 26.6.2, arm64 | CPython 3.11.17 | 3.2.57(1)-release | 3 | 5,023 cases / 327 modules | PASS |
+| Ubuntu 24.04.4 LTS / Linux 6.8.0-147-generic, aarch64 VM | CPython 3.12.3 | 5.2.21(1)-release | 3 | 5,023 cases / 327 modules | PASS |
 
-- **Exits:** the macOS row exited successfully in 6,453.2 seconds and the
-  Linux row in 6,233.9 seconds.
+- **Exits:** the macOS row exited successfully in 6,810.1 seconds and the
+  Linux row in 4,825.0 seconds.
 - **Outcomes:** both recorded zero failures, errors, skips, expected failures
   or unexpected successes.
-- **Same inputs:** both qualified the same 1,006 source inputs (manifest
-  b99131830ed1…), and their case-ID sets are identical.
+- **Same inputs:** both qualified the same 1,025 source inputs (manifest
+  0c1f06dd2c3b…), and their case-ID sets are identical.
 - **Audit:** an independent audit checked every unique case ID and module
-  receipt, exact runtime identities, log hashes, supervisor groups and
-  unchanged sources.
+  receipt, exact runtime identities, log hashes, supervisor groups, unchanged
+  sources and the explicit acceptance cases.
 - **Real behaviour:** the sdist-built offline installation, system-Bash
   wrappers in paths containing spaces, writer locks and file replacement all
   executed.
-- **One row at a time:** the rows ran sequentially. Running them
-  concurrently, at host load averages of 80–170, had starved provider workers
-  past their unchanged 5-second limit.
-- **Repairs:** a first pair of rows on unmodified HEAD inventoried the
-  failures. All were test-infrastructure faults: stale counts and
-  comparisons, too-short hang guards, single-interpreter budget calibration,
-  a skip without Git history, and gaps in the first-execution fixture. They
-  were repaired without changing product code or removing a case.
+- **One row at a time:** the rows ran sequentially.
+- **Repair:** a first macOS row on the unmodified snapshot failed only
+  `test_mutation_budgets` (planned add 6.1, budget 6; done 9.6, budget 9).
+  01.12 had made a capture about 19% cheaper without changing mutation CPU, so
+  the ratios rose. The budgets were recalibrated, still below the cost before
+  46.03, and both rows reran on the new snapshot. No product code changed and
+  no case was removed.
 
 These local ARM runs do not execute the configured hosted Linux x86-64 or Intel
 macOS rows, Apple Silicon macOS with Python 3.13 or newer, or Linux with Python
@@ -194,6 +193,9 @@ macOS rows, Apple Silicon macOS with Python 3.13 or newer, or Linux with Python
 durability, live vendor services and the final exact source archive remain
 explicit limitations. G07.1 owns final release acceptance.
 
+The October 28, 2026 campaign (the same runtimes, 4,982 cases in 324 modules,
+both PASS) qualified the earlier source; its
+[record](../verification/task-07.01-2026-10-28/README.md) is retained unchanged.
 The October 19, 2026 campaign (CPython 3.11.17 on macOS and 3.13.16 on Linux,
 4,710 cases in 288 modules, both PASS) qualified the earlier source; its
 [record](../verification/task-07.01/README.md) is retained unchanged.
