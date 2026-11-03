@@ -133,8 +133,33 @@ class _Frontier:
                 self.counts[dropped] -= 1
 
 
-def forecast(tracker, count=None, *, policy=None):
-    """Advisory forecast; `policy` previews another `[planning]` table without changing anything."""
+def excluded_model_units(tracker, pending, requests):
+    """Pending units with an unfinished member whose exact stored request is in `requests`."""
+    wanted = {(provider, spec) for provider, spec in requests}
+    return {key for key, members in pending.items()
+            if any(override is not None and (override['provider'], override['spec']) in wanted
+                   for override in (tracker.tasks[ident].model_override for ident in members))}
+
+
+def _model_requests(requests):
+    """Validate caller-supplied exact pairs. Availability is the caller's knowledge, not ours."""
+    rows = []
+    for pair in requests:
+        require(type(pair) in (list, tuple) and len(pair) == 2 and
+                all(type(part) is str and part for part in pair),
+                'an excluded model must be a nonempty provider and specification',
+                code='invalid_arguments')
+        rows.append(tuple(pair))
+    return rows
+
+
+def forecast(tracker, count=None, *, policy=None, exclude_models=()):
+    """Advisory forecast; `policy` previews another `[planning]` table without changing anything.
+
+    `exclude_models` leaves out units needing those exact requests. They stay pending, so
+    their dependants stay blocked, and nothing about the filter is stored.
+    """
+    exclude_models = _model_requests(exclude_models)
     count = tracker.config.defaults['forecast_length'] if count is None else count
     require(type(count) is int and count > 0, 'next count must be positive')
     settings = tracker.config.planning if policy is None else scheduling.validate_settings(policy)
@@ -189,7 +214,10 @@ def forecast(tracker, count=None, *, policy=None):
     def admit(key):
         frontier.add(prefix[key], group[key], (priority[key], position[key], key))
 
-    ready = {key for key in pending if not missing[key]}
+    excluded = excluded_model_units(tracker, pending, exclude_models)
+    excluded_ready = sorted(key for key in excluded if not missing[key])
+    excluded_count = len(excluded)
+    ready = {key for key in pending if not missing[key] and key not in excluded}
     original_ready = ready - deferred
     ready_rows = [{'unit': key, 'tasks': members, 'deferrals': waits[key]}
                   for key, members in pending.items() if key in ready]
@@ -236,7 +264,8 @@ def forecast(tracker, count=None, *, policy=None):
             break
         best = frontier.best()
         if best is None:
-            remaining = 'all ready work deferred' if ready else 'unmet prerequisites'
+            remaining = ('all ready work deferred' if ready else
+                         'all ready work excluded by model' if excluded_ready else 'unmet prerequisites')
             break
         chosen_prefix, chosen, (_, _, key) = best
         reasons = skipped(chosen_prefix, chosen) if categories else None
@@ -266,7 +295,7 @@ def forecast(tracker, count=None, *, policy=None):
         for ident in members:
             for owner in dependants.get(ident, ()):
                 missing[owner] -= 1
-                if not missing[owner]:
+                if not missing[owner] and owner not in excluded:
                     ready.add(owner)
                     if owner not in deferred or owner == active_key:
                         admit(owner)
@@ -280,7 +309,8 @@ def forecast(tracker, count=None, *, policy=None):
     # Alternatives do NOT enter the frontier or release their dependants. Keep
     # incomparable deferral clocks grouped by the same shared display policy.
     if len(entries) < count:
-        candidates = [entry(key, members, fallback=True) for key, members in pending.items() if key in deferred]
+        candidates = [entry(key, members, fallback=True) for key, members in pending.items()
+                      if key in deferred and key not in excluded]
         candidates.sort(key=lambda row: (*expiry_order(row), row['priority'], position[row['unit']]))
         entries.extend(candidates[:count-len(entries)])
 
@@ -288,8 +318,9 @@ def forecast(tracker, count=None, *, policy=None):
     deferred_rows.sort(key=lambda row: (*expiry_order(row), tracker.tasks[row['task']].position))
     queue_status = ('active' if current else 'ready' if original_ready else
                     'ineligible' if pending_tasks else 'no-planned-work' if off_plan else 'drained')
-    # Annotate only the final output. Model requests never enter the frontier,
-    # rank, readiness, deferral evaluation or hypothetical-completion state.
+    # Annotate only the final output. Apart from a caller's explicit exclusions, model
+    # requests never enter the frontier, rank, readiness, deferral evaluation or
+    # hypothetical-completion state.
     # Build separate detached reports even for a unit shown in multiple places.
     for row in [*entries, *ready_rows]:
         row['unit_model'] = tracker.unit_model(row['unit'])
@@ -304,6 +335,10 @@ def forecast(tracker, count=None, *, policy=None):
             'forecast': entries, 'deferred': deferred_rows, 'ready': ready_rows,
             'after_forecast': remaining, 'advisory': True, 'optional_included': tracker.include_optional,
             **({'order': 'release'} if by_release else {}),
+            **({'model_exclusions': {'requests': [{'provider': provider, 'spec': spec}
+                                                  for provider, spec in exclude_models],
+                                     'pending_units': excluded_count,
+                                     'ready_units': excluded_ready}} if exclude_models else {}),
             **({'scheduling': _report(tracker, settings, policy, window_status if categories else None)}
                if bands or categories else {}), **off_plan}
 

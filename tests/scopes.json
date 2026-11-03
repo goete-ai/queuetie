@@ -27,6 +27,7 @@
     "test_roadmap": "routine",
     "test_release_order": "routine",
     "test_scheduling_policy": "routine",
+    "test_plan_model_exclusion": "routine",
     "test_change_reports": "routine",
     "test_captured_reads": "routine",
     "test_claim_admission": "routine",

@@ -78,7 +78,7 @@ formats, repair a pending publication or create a missing lock.
 | `status(ident, context=False, history=False, dependencies=False)` | Exact item/alias, unit context or retained history/dependencies. |
 | `tree(root=None)`, `inventory(**filters)`, `review(**filters)`, `rejected(**filters)` | Organizational and planning inventories with native filters/pagination. |
 | `label_status(scope="all", member_limit=50, blocker_detail="summary", **filters)` | Used labels, overlapping current groups (at most `member_limit` members listed each) and distinct task/gate/unit totals before group pagination. |
-| `ready_units()`, `next_task()`, `plan(count=None)` | The same advisory graph and deferrals used by the CLI. |
+| `ready_units(exclude_models=())`, `next_task()`, `plan(count=None, exclude_models=())` | The same advisory graph and deferrals used by the CLI. `exclude_models` holds exact `(provider, spec)` pairs, as with `plan --exclude-model`. |
 | `sequence_status(ident=None)` | Real execution order and closing gate. |
 | `milestone_status(ident=None, **filters)`, `release_status(ident=None, **filters)`, `delivery_status(**filters)` | Ownership, implementation, acceptance, complete coverage and blockers at `blocker_detail` `"summary"` (default), `"frontier"` or `"paths"`; `delivery_status` pages members 50 at a time unless `limit=None`. See [blocker detail](DELIVERY-REPORTS.md#blocker-detail-and-report-size). |
 | `baseline_status(name=None, include_retired=False, scope=None)` | Lists review baselines, or compares one with current membership: per-scope counts, or with `scope` (`label:NAME`, `sequence:NAME`, `milestone:NAME`, `release:NAME` or `project`) the identities added and removed. See [baseline commands](SCOPE-HISTORY.md#baseline-commands). |

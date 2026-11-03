@@ -233,9 +233,10 @@ class Snapshot:
     def label_status(self, **filters): return self._query('label_status', **filters)
     def review(self, **filters): return self._query('review', **filters)
     def rejected(self, **filters): return self._query('rejected', **filters)
-    def ready_units(self): return self._query('ready_units')
+    def ready_units(self, exclude_models=()): return self._query('ready_units', exclude_models=exclude_models)
     def next_task(self, **options): return self._query('next_task', **options)
-    def plan(self, count=None, policy=None): return self._query('plan', count, policy=policy)
+    def plan(self, count=None, policy=None, exclude_models=()):
+        return self._query('plan', count, policy=policy, exclude_models=exclude_models)
     def sequence_status(self, ident=None): return self._query('sequence_status', ident)
     def milestone_status(self, ident=None, **filters): return self._query('milestone_status', ident, **filters)
     def release_status(self, ident=None, **filters): return self._query('release_status', ident, **filters)

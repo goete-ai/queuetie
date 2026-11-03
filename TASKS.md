@@ -4730,6 +4730,33 @@ The first six still timed out when run alone. Two were rerun on unmodified HEAD 
 
 **Dependencies and boundaries:** After 44.08. Test infrastructure only.
 
+<a id="todo-44-10"></a>
+
+- [x] **44.10 — Exclude unavailable model requests from plans**
+
+<!-- task: {"requires": [], "after": [], "priority": 105, "unit": null, "labels": ["planning"]} -->
+
+`plan` ranks work without knowing whether an executor can run a task's model request. When a model is out of capacity, a runner has no way to ask for the best work it can actually run, so it either stalls on the top recommendation or filters results itself and loses the ranking.
+
+Add a repeatable `plan --exclude-model PROVIDER SPEC` to `plan`, `plan --next`, `plan --id` and `plan --ready`, plus the matching Python API argument. The caller supplies exact stored provider and specification pairs; queuetie never decides availability, interprets specifications or stores the filter.
+
+Acceptance:
+- A unit with an unfinished member whose request matches exactly is left out of the forecast and ready list. Units without a matching request, including those that delegate the choice, are unaffected.
+- Excluded units stay pending and keep their dependants blocked, including in later forecast rows.
+- The current selection is still reported even when its unit is excluded, and `select` is unaffected.
+- JSON reports the exclusions, so an empty result cannot be mistaken for finished work. `plan --id` exits 3 when only excluded or otherwise unavailable work remains.
+- Without the option, output is unchanged. `next` is unchanged, because it refuses to skip ahead by design.
+
+<a id="todo-44-11"></a>
+
+- [ ] **44.11 — Repair routine failures on CPython 3.14 in release tools and provider checks**
+
+<!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["testing"]} -->
+
+Twelve tests fail on macOS CPython 3.14.5 when run from a Claude Code session, on clean 4311ed3 and whether or not PYTHONPATH is set: nine in test_release_tools (seven KeyError on `suite_report_sha256`, two "fixture module never entered its test"), and one each in test_provider_resolution (`add --model-provider example` refused with model_validation_failed), test_model_integration_gate (startup probe not passing) and test_unplanned_capture_cli. 07.01 passed all cases on 2026-10-30 with CPython 3.11 and 3.12, so the cause may be the Python version or this environment; that has not been established.
+
+Acceptance: establish the cause and either repair the tests or code, or document the environment they require, with the routine scope passing.
+
 ## 45 — Tasks
 
 <a id="todo-45-01"></a>

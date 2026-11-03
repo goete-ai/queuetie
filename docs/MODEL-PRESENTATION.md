@@ -30,7 +30,8 @@ argument error. Inventory cannot combine with an addressed task, sequence, tree,
 context, history, impact or dependencies. This preserves complete organizational
 ancestry in `--tree` rather than silently dropping parents through filtering.
 Trees retain compact request indicators. Filtering does not change scheduling,
-unit membership or the next recommendation. Ordinary inventory does not perform
+unit membership or the next recommendation; only `plan --exclude-model`, an explicit
+caller view described in [USAGE](USAGE.md), leaves requests out of a recommendation. Ordinary inventory does not perform
 provider discovery or interpretation; completion is a separate advisory lookup.
 
 ## Raw and resolved views

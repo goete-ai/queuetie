@@ -244,7 +244,8 @@
     {"task": "G01.1", "reason": "", "at_commit": "663a8b5565d1da96aa489cdb2ba55e0aecaead9a"},
     {"task": "07.03", "reason": "", "at_commit": "936da22842978270ab6a653dc47bc9f9d60b9748"},
     {"task": "07.01", "reason": "", "at_commit": "200e80ffada4d7fbdff9a905214dc654150597bd"},
-    {"task": "G07.1", "reason": "", "at_commit": "583c47ba9bda37c31fa6f6023fa3b2ec879252bf"}
+    {"task": "G07.1", "reason": "", "at_commit": "583c47ba9bda37c31fa6f6023fa3b2ec879252bf"},
+    {"task": "44.10", "reason": "Runners need ranked work they can run while a model is out of capacity", "at_commit": "4311ed3f5c88c2a64b83e808fd5bd412211fe4bb"}
   ],
   "removed": {},
   "pending_removal": null,
@@ -972,6 +973,9 @@
     ],
     "01.19": [
       {"cycle": "7569cdc4d995472cbf31de938a90427d", "digest": "f3ebb7e79357f9373fd21815f04c704f73a342dc558384f081939b8b114ea445", "recorded_at": "2026-10-30T21:44:36+00:00", "head": "ab92c32a8ae5ae546384dd58884349ea43dedb43"}
+    ],
+    "44.10": [
+      {"cycle": "c964f1b613a74a378af8323a62394514", "digest": "191c088dda6e87c02283e2c742984edfe0775cbedf9248115e640f597476c7ac", "recorded_at": "2026-11-03T16:58:00+00:00", "head": "4311ed3f5c88c2a64b83e808fd5bd412211fe4bb"}
     ]
   },
   "pending_completion": null,
@@ -1661,7 +1665,12 @@
       {"position": 204, "recorded_at": "2026-10-30T21:46:56+00:00", "head": "663a8b5565d1da96aa489cdb2ba55e0aecaead9a", "change": "record", "record": {"ledger": "completions", "task": "G01.1", "cycle": "d4d6de4b5184487eaf64b715c0d01af7"}, "cause": {"operation": "done", "operation_id": null}},
       {"position": 205, "recorded_at": "2026-10-30T22:31:40+00:00", "head": "936da22842978270ab6a653dc47bc9f9d60b9748", "change": "record", "record": {"ledger": "completions", "task": "07.03", "cycle": "4a96504d3a5c495a81b261548596aaa3"}, "cause": {"operation": "done", "operation_id": null}},
       {"position": 206, "recorded_at": "2026-10-31T04:35:09+00:00", "head": "200e80ffada4d7fbdff9a905214dc654150597bd", "change": "record", "record": {"ledger": "completions", "task": "07.01", "cycle": "e05804c125ce443a82af2e401082c44d"}, "cause": {"operation": "done", "operation_id": null}},
-      {"position": 207, "recorded_at": "2026-10-31T06:52:14+00:00", "head": "583c47ba9bda37c31fa6f6023fa3b2ec879252bf", "change": "record", "record": {"ledger": "completions", "task": "G07.1", "cycle": "aa0a6eb6292545e2bab04c05f0514bca"}, "cause": {"operation": "done", "operation_id": null}}
+      {"position": 207, "recorded_at": "2026-10-31T06:52:14+00:00", "head": "583c47ba9bda37c31fa6f6023fa3b2ec879252bf", "change": "record", "record": {"ledger": "completions", "task": "G07.1", "cycle": "aa0a6eb6292545e2bab04c05f0514bca"}, "cause": {"operation": "done", "operation_id": null}},
+      {"position": 208, "recorded_at": "2026-11-03T16:44:45+00:00", "head": "4311ed3f5c88c2a64b83e808fd5bd412211fe4bb", "scope": {"kind": "project", "name": null}, "change": "added", "task": "44.10", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 209, "recorded_at": "2026-11-03T16:44:45+00:00", "head": "4311ed3f5c88c2a64b83e808fd5bd412211fe4bb", "scope": {"kind": "label", "name": "planning"}, "change": "added", "task": "44.10", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 210, "recorded_at": "2026-11-03T16:58:00+00:00", "head": "4311ed3f5c88c2a64b83e808fd5bd412211fe4bb", "change": "record", "record": {"ledger": "completions", "task": "44.10", "cycle": "c964f1b613a74a378af8323a62394514"}, "cause": {"operation": "done", "operation_id": null}},
+      {"position": 211, "recorded_at": "2026-11-03T16:58:01+00:00", "head": "4311ed3f5c88c2a64b83e808fd5bd412211fe4bb", "scope": {"kind": "project", "name": null}, "change": "added", "task": "44.11", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 212, "recorded_at": "2026-11-03T16:58:01+00:00", "head": "4311ed3f5c88c2a64b83e808fd5bd412211fe4bb", "scope": {"kind": "label", "name": "testing"}, "change": "added", "task": "44.11", "cause": {"operation": "add", "operation_id": null}}
     ]
   },
   "planning_evidence": {

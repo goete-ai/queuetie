@@ -408,12 +408,15 @@ class Tracker:
         from .model_units import unit_model
         return unit_model(self, key)
 
-    def ready_units(self):
+    def ready_units(self, exclude_models=()):
         from .milestones import require_ownership
+        from .planning import _model_requests, excluded_model_units
         require_ownership(self)
         rows = []
-        for key, members in self.pending_units().items():
-            if not self.blockers(key):
+        pending = self.pending_units()
+        excluded = excluded_model_units(self, pending, _model_requests(exclude_models))
+        for key, members in pending.items():
+            if key not in excluded and not self.blockers(key):
                 rows.append({'unit': key, 'tasks': members, 'deferrals': self.unit_deferrals(key),
                              'unit_model': self.unit_model(key)})
                 from .claim_state import projection
@@ -424,12 +427,12 @@ class Tracker:
         from .selection import next_task
         return next_task(self, claimant=claimant)
 
-    def plan(self, count=None, policy=None):
+    def plan(self, count=None, policy=None, exclude_models=()):
         """Advisory forecast; `policy` previews another `[planning]` table read-only."""
         from .milestones import require_ownership
         require_ownership(self)
         from .planning import forecast
-        return forecast(self, count, policy=policy)
+        return forecast(self, count, policy=policy, exclude_models=exclude_models)
 
     def _task_detail(self, ident):
         require(ident in self.tasks, f'unknown task {ident}', code='unknown_identity')

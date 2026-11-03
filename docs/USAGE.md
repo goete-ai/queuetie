@@ -328,6 +328,14 @@ first; see [release order](RELEASE-ORDER.md). A [scheduling policy](SCHEDULING-P
 can add priority bands and interleave label-selected categories by weight;
 `plan --policy FILE` previews one without changing anything.
 
+When a caller cannot run some model right now, `plan --exclude-model PROVIDER SPEC`
+leaves out units with an unfinished member storing that exact request. It works with
+`--next`, `--id` and `--ready`, and can be repeated. Queuetie does not judge
+availability or interpret the specification, and stores nothing. Excluded units stay
+pending and keep their dependants blocked, so they never count as finished: JSON
+reports them under `model_exclusions`, and `plan --id` exits 3 when no other work can
+be recommended. `next` is unchanged, because it refuses to skip ahead.
+
 ### Journal checks and catalogue comparison
 
 Normal `check` validates the configured completion journal, including exact UTF-8

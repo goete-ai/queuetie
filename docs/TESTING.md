@@ -1,5 +1,14 @@
 # Testing and verification
 
+## Model request exclusion in plans (44.10)
+
+`test_plan_model_exclusion.py` covers `plan --exclude-model` through the CLI and
+the Python API: exact matching only, repeats, `--ready` and `--id`, exit 3 when
+only excluded work remains, dependants staying blocked, joint units, a current
+selection, deferred candidates, malformed pairs, and unchanged files and output.
+Run it with the model unit, planner frontier, scheduling policy, Python API,
+shell completion, command and documentation modules.
+
 ## Promotion with delivery reorganization (01.19)
 
 `test_milestone_promotion.py` covers explicit unplanned and rejected promotion

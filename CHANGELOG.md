@@ -1,5 +1,14 @@
 # Changelog
 
+## Task 44.10 — Exclude unavailable model requests from plans
+
+* `plan --exclude-model PROVIDER SPEC`, also on `--next`, `--id` and `--ready`,
+  leaves out units needing that exact stored request, so a runner that cannot use
+  a model gets ranked work it can run. Excluded units stay pending and keep their
+  dependants blocked. Queuetie does not judge availability, and stores nothing.
+* JSON reports `model_exclusions`, and `plan --id` exits 3 when nothing else can
+  be recommended. The Python API's `plan` and `ready_units` take `exclude_models`.
+
 ## Task 07.01 — Platform requalification after 01.12 and 01.16–01.19
 
 * Both rows passed all 5,023 cases in 327 modules on the same 1,025 source

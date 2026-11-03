@@ -8367,3 +8367,22 @@ A delivery reorganization can now promote unplanned or rejected work to planned,
 - Plymux copy (eb7c24f): status and check --generated pass; 06.616 history links transfer 6d07be7f6c2f4fdeaa08fcdf63a4e90e.
 - Not run: full test_bundles (release tier; stopped at a 10-minute background limit after its walkthrough gap was found and fixed), test_distribution, test_first_party_packaging, full suite, platforms. Record: build/01.19/verification.md.
 <!-- /task-completion: 01.19 cycle=7569cdc4d995472cbf31de938a90427d f3ebb7e79357f9373fd21815f04c704f73a342dc558384f081939b8b114ea445 -->
+
+<a id="todo-44-10"></a>
+## 44.10 — Exclude unavailable model requests from plans
+
+### Completion recorded 2026-11-03T16:58:00+00:00
+
+Canonical task: [44.10](TASKS.md#todo-44-10). Recorded at HEAD `4311ed3f5c88c2a64b83e808fd5bd412211fe4bb`.
+
+<!-- task-completion: 44.10 cycle=c964f1b613a74a378af8323a62394514 191c088dda6e87c02283e2c742984edfe0775cbedf9248115e640f597476c7ac -->
+- Added repeatable `plan --exclude-model PROVIDER SPEC` for plan, --next, --id and --ready, and `exclude_models` on the Python API's `plan` and `ready_units`.
+- Matching is on the exact stored pair for unfinished members. Excluded units stay pending and keep dependants blocked; nothing is stored. JSON adds `model_exclusions` only when the option is given. `after_forecast` gains "all ready work excluded by model". `next` is unchanged because it refuses to skip ahead.
+- Docs: USAGE, MODEL-PRESENTATION, PYTHON-API, TESTING, CHANGELOG.
+- Checks (macOS CPython 3.14.5):
+  - test_plan_model_exclusion: 14 passed.
+  - test_model_units, test_model_units_integration, test_planner_frontier, test_scheduling_policy, test_python_api, test_python_api_contract, test_shell_completion, test_commands, test_docs, test_test_scopes, test_model_presentation_integration, test_disposition_scheduling: 227 passed.
+  - scripts/test.py --scope routine: 2856 run, 12 not passing, all in test_release_tools (9), test_provider_resolution, test_model_integration_gate and test_unplanned_capture_cli. The same 12 fail identically on a clean checkout of 4311ed3, so this change did not cause them. Recorded as a backlog item.
+  - Real launcher against a temporary tracker: `plan --id` printed the runnable task, and exited 3 with "all ready work excluded by model" once only excluded work remained.
+- Not run: integration and release scopes, platform rows, installed package.
+<!-- /task-completion: 44.10 cycle=c964f1b613a74a378af8323a62394514 191c088dda6e87c02283e2c742984edfe0775cbedf9248115e640f597476c7ac -->

@@ -433,6 +433,10 @@ def build_parser(*, json_mode=False):
             view.add_argument('--ready', action='store_true', help='list current prerequisite-ready units, including labeled deferrals')
             sub.add_argument('--policy', action=_Once, metavar='FILE',
                              help='preview the forecast under the [planning] table of this TOML file; changes nothing')
+            sub.add_argument('--exclude-model', action='append', nargs=2, dest='exclude_models', default=[],
+                             metavar=('PROVIDER', 'SPEC'),
+                             help='leave out units needing this exact stored model request, such as one the '
+                                  'caller cannot run now; repeatable; changes nothing')
         if name == 'init':
             for field in ('tasks', 'todo', 'done', 'state', 'policy'):
                 sub.add_argument('--' + field + '-file', dest=field + '_file',
@@ -895,7 +899,12 @@ def _human_plan(result):
         if skipped_label(row):
             print('   Skipped: ' + skipped_label(row))
         _human_claim(row, indent='   ')
-    if not result['forecast'] or result['after_forecast'] in {'all ready work deferred', 'unmet prerequisites'}:
+    exclusions = result.get('model_exclusions')
+    if exclusions:
+        print(f'Excluded by model request: {exclusions["pending_units"]} pending unit(s), '
+              f'{len(exclusions["ready_units"])} ready now.')
+    if not result['forecast'] or result['after_forecast'] in {'all ready work deferred', 'all ready work excluded by model',
+                                                              'unmet prerequisites'}:
         print('Forecast status:', result['after_forecast'])
     print('\nDeferrals:')
     for row in result['deferred']:
@@ -1383,7 +1392,8 @@ def _run(argv=None, *, parser=None):
                     policy = read_preview(Path(args.policy))
                 else:
                     policy = None
-                result = tracker.ready_units() if args.ready else tracker.plan(args.next, policy=policy)
+                result = (tracker.ready_units(exclude_models=args.exclude_models) if args.ready else
+                          tracker.plan(args.next, policy=policy, exclude_models=args.exclude_models))
                 if args.id and not args.json:
                     if result['forecast']:
                         if result['forecast'][0]['fallback']:
@@ -1513,6 +1523,8 @@ def _run(argv=None, *, parser=None):
                     plan = tracker.plan(1)
                     if plan['queue_status'] == 'no-planned-work':
                         print('No authorized planned implementation work.')
+                    elif args.exclude_models:
+                        print('No prerequisite-ready work units without an excluded model request.')
                     else:
                         print('No prerequisite-ready work units.')
                     _human_off_plan(plan)

@@ -9,17 +9,17 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 0.
+**Remaining required tasks:** 1.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 239 planned; 7 unplanned; 3 rejected.
-**Planned pending tasks:** 0.
+**Planning dispositions (live):** 241 planned; 7 unplanned; 3 rejected.
+**Planned pending tasks:** 1.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-No selectable recommendation: no-planned-work.
+1. [44.11](TASKS.md#todo-44-11) — Repair routine failures on CPython 3.14 in release tools and provider checks (ready now).
 
 ## Deferrals
 
@@ -246,6 +246,10 @@ Parentage is organization only, not dependency or execution order. Completed par
 ## All remaining planned unsequenced tasks by group
 
 The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.
+
+### Group 44
+
+- [44.11](TASKS.md#todo-44-11) — Repair routine failures on CPython 3.14 in release tools and provider checks
 
 
 ## Unplanned review
