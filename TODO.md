@@ -9,17 +9,26 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 1.
+**Remaining required tasks:** 17.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 241 planned; 7 unplanned; 3 rejected.
-**Planned pending tasks:** 1.
+**Planning dispositions (live):** 257 planned; 7 unplanned; 3 rejected.
+**Planned pending tasks:** 17.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [44.11](TASKS.md#todo-44-11) — Repair routine failures on CPython 3.14 in release tools and provider checks (ready now).
+1. [47.01](TASKS.md#todo-47-01) — Report declaration order changes that alter selection in compare (ready now).
+2. [47.02](TASKS.md#todo-47-02) — Lead dependency cycle errors with the explicit edges (ready now).
+3. [44.11](TASKS.md#todo-44-11) — Repair routine failures on CPython 3.14 in release tools and provider checks (ready now).
+4. [49.01](TASKS.md#todo-49-01) — Show milestone and release obligations with their member tasks (ready now).
+5. [48.01](TASKS.md#todo-48-01) — Decide the CLI interface for bulk proposals and repeated reads (ready now).
+6. [48.02](TASKS.md#todo-48-02) — Apply bulk proposals from the CLI (after earlier forecast work).
+7. [48.03](TASKS.md#todo-48-03) — Allow promotion companions in bulk delivery operations (after earlier forecast work).
+8. [48.04](TASKS.md#todo-48-04) — Admit an unplanned group as a release in one bulk proposal (after earlier forecast work).
+9. [48.05](TASKS.md#todo-48-05) — Serve repeated reads from one capture over stdin (after earlier forecast work).
+10. [G48.1](TASKS.md#todo-g48-1) — Accept CLI scripting at scale (after earlier forecast work).
 
 ## Deferrals
 
@@ -233,6 +242,30 @@ No remaining items.
 
 No remaining items.
 
+### container-renames — Declaration order, renames and reordering
+
+0/8 complete.
+
+- [47.01](TASKS.md#todo-47-01) — Report declaration order changes that alter selection in compare
+- [47.03](TASKS.md#todo-47-03) — Decide rename and reorder semantics for releases, sequences and milestones
+- [47.04](TASKS.md#todo-47-04) — Rename releases natively, including swaps
+- [47.08](TASKS.md#todo-47-08) — Give releases a version field instead of version text
+- [47.05](TASKS.md#todo-47-05) — Rename sequences and milestones natively
+- [47.06](TASKS.md#todo-47-06) — Reorder sequence, milestone and release declarations
+- [47.07](TASKS.md#todo-47-07) — Insert a release into a release chain
+- [G47.1](TASKS.md#todo-g47-1) — Accept declaration order, renames and reordering
+
+### cli-scripting — CLI scripting at scale
+
+0/6 complete.
+
+- [48.01](TASKS.md#todo-48-01) — Decide the CLI interface for bulk proposals and repeated reads
+- [48.02](TASKS.md#todo-48-02) — Apply bulk proposals from the CLI
+- [48.03](TASKS.md#todo-48-03) — Allow promotion companions in bulk delivery operations
+- [48.04](TASKS.md#todo-48-04) — Admit an unplanned group as a release in one bulk proposal
+- [48.05](TASKS.md#todo-48-05) — Serve repeated reads from one capture over stdin
+- [G48.1](TASKS.md#todo-g48-1) — Accept CLI scripting at scale
+
 
 ## Organizational hierarchy
 
@@ -250,6 +283,14 @@ The grouped catalogue below is not a promised execution order. Use `queuetie sta
 ### Group 44
 
 - [44.11](TASKS.md#todo-44-11) — Repair routine failures on CPython 3.14 in release tools and provider checks
+
+### Group 47
+
+- [47.02](TASKS.md#todo-47-02) — Lead dependency cycle errors with the explicit edges
+
+### Group 49
+
+- [49.01](TASKS.md#todo-49-01) — Show milestone and release obligations with their member tasks
 
 
 ## Unplanned review

@@ -275,6 +275,8 @@ Priority 60; unplanned follow-up. TUI 03.02 can deliver its required select/defe
 
 **Follow-through:** Related TUI 07.17 is an unplanned integration proposal dependent on TUI 07.08 and availability of this documented core capability. This core item remains unplanned at priority 40; no interface implementation or promotion is implied. Evidence is retained in /tmp/queuetie-tui/verification/07.08-snapshot-u9xmr3xf, with candidate/core hashes, exact commands and raw JSON/terminal records; TUI 07.08 progress will cite the Ledgislate case/results. The temporary path is not a durable substitute for those owned ledger artifacts.
 
+**Split (2026-11-27):** An implementor on another project asked for fast repeated reads from scripts. That smaller, script-facing read loop is planned as 48.05, with its interface decided in 48.01. This item keeps the remote UI cache and bootstrap scope.
+
 <a id="todo-01-11"></a>
 
 - [ ] **01.11 — Expose supported notification targets and semantic wakeup deadlines**
@@ -4980,4 +4982,488 @@ The 45.02/45.03 `--dry-run` path also captures one extra generation to report `g
 **Verification:** build/46.03 benchmark and phase scripts before and after; the mutation budget test; the state-storage, completion, creation, bulk and transfer suites.
 
 **Dependencies and boundaries:** Follows 46.03. Storage format and recovery semantics must not change.
+
+## 47 — Tasks
+
+<a id="todo-47-01"></a>
+
+- [ ] **47.01 — Report declaration order changes that alter selection in compare**
+
+<!-- task: {"requires": [], "after": [], "priority": 40, "unit": null, "labels": ["bug", "comparison"]} -->
+
+**Outcome:** `compare` reports every catalogue difference that changes strict `next` or the advisory forecast, so it never calls two catalogues equivalent when they would select different work.
+
+**Observed failure:** On 2026-11-27 (HEAD 24c3e03, macOS 26.6.2, CPython 3.14.5), a scratch project declared sequence `release-v2` (member 01.01) before `release-v1` (member 02.01), and `next` returned 01.01. A copy of TASKS.md with only the two sequence declaration blocks swapped gave `queuetie compare moved.md --json` exit 0 with no `*_changes` or `only_*` entries. After installing that copy and running `sync`, `next` returned 02.01. `compare_catalogues` documents "Sequence declaration order and JSON object-key order are not" meaningful, yet `selection.ordered_ids` walks `tracker.sequences` in declaration order. Releases are compared per name in sorted order (`comparison.py`), so release declaration order is likewise unreported, although it ranks the forecast under `[planning] order = "release"` ([release order](docs/RELEASE-ORDER.md)); this part was read from the code, not executed. Context: a Plymux user reordered release and sequence blocks in TASKS.md by hand; neither a line-level check nor `compare` would show that the reorder changes selection.
+
+**Implementation scope:** Report sequence declaration order changes, and release declaration order changes, as explicit `compare` differences with the local and incoming order, and exit 1 as for other differences. Check whether any other catalogue declaration order feeds selection or ranking and treat it the same way. JSON object-key order and dependency list order stay non-meaningful. Correct the docstring and the compare documentation (docs/USAGE.md, docs/FORMAT.md where it applies). The CLI and Python API report the same result.
+
+**Acceptance:** The reproduction above reports the sequence order change and exits 1. A release reorder is reported. Identical catalogues and changes only in JSON key or dependency order remain equivalent. Existing comparison tests pass.
+
+**Verification:** Focused `test_comparison` and the other compare owners (`test_catalogue_snapshot`, `test_delivery_reports`, `test_contract`), plus the metadata-comparison step of the G01.1 integration gate. Record exact commands and results.
+
+**Boundaries:** No change to `next` or forecast semantics, and no new reorder command (see 47.06). Compare is owned by Group 01; this repair is scheduled in post-release Group 47 so the accepted 0.21.0 gates (G01.1, G07.1) stay closed.
+
+<a id="todo-47-02"></a>
+
+- [ ] **47.02 — Lead dependency cycle errors with the explicit edges**
+
+<!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "labels": ["diagnostics", "prerequisites"]} -->
+
+**Outcome:** When a change would create a dependency cycle, the error names the explicit `requires` and `after` edges in the loop first and condenses each run of implicit sequence edges, so the edge to change is obvious.
+
+**Observed failure:** On 2026-11-27, at HEAD 24c3e03 (macOS 26.6.2, CPython 3.14.5), a scratch tracker had a sequence `long` of 01.04 through 01.10. `edit 01.04 --after 01.10` exits 2 with:
+
+`dependency cycle: 01.04 --after--> 01.10 ; 01.10 --sequence long--> 01.09 ; 01.09 --sequence long--> 01.08 ; 01.08 --sequence long--> 01.07 ; 01.07 --sequence long--> 01.06 ; 01.06 --sequence long--> 01.05 ; 01.05 --sequence long--> 01.04`
+
+There is one explicit edge, and the message prints it no differently from the six implicit ones. JSON `details.cycle` lists each edge with its `kinds`, so a script can filter it, but the message cannot be filtered. An implementor on another project reports cycles of 30 or more edges, mostly sequence edges, usually with exactly one explicit edge, and hit three of them in one session. The message is built in `src/queuetie/tracker.py` (`raise TaskError('dependency cycle: ' ...)`), so every path that validates the graph shares it.
+
+**Implementation scope:**
+- Put the explicit edges first in the message: `requires`, `after`, and declared barrier or gate edges.
+- Condense consecutive implicit edges of the same kind into one clause, such as `01.10 → 01.04 by sequence long order (6 edges)`.
+- Keep `details.cycle` complete and in loop order. Add a field listing only the explicit edges if that helps scripts.
+- Update the documentation of the error if any exists.
+
+**Acceptance:**
+- In the reproduction, the message names `01.04 --after--> 01.10` first and reports the sequence run as one clause.
+- A cycle made only of implicit edges still reads correctly.
+- `details.cycle` is unchanged.
+- Exit codes and error codes are unchanged.
+
+**Verification:**
+- The tests and fixtures that match the cycle text or details: `test_sequences`, `test_workflow`, `test_hierarchy`, `test_disposition_graph`, `test_bulk_preview`, `test_sequence_transfer_graph`, `test_graph_scale`, and the Python API and sequence-transfer contract fixtures.
+- `test_contract`.
+
+**Boundaries:** Cycle detection, which edges count, and the edges stored are unchanged. Release-chain rewiring is 47.07.
+
+<a id="todo-47-03"></a>
+
+- [ ] **47.03 — Decide rename and reorder semantics for releases, sequences and milestones**
+
+<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames", "design"]} -->
+
+**Outcome:** The decisions that native rename, reorder and release insertion (47.04–47.07) depend on are recorded with reasons before implementation, and those tasks' descriptions are updated to match.
+
+**User report (2026-11-27):** A Plymux user renamed releases by editing their `## Release` headings in TASKS.md and running `sync`, because queuetie has no rename command. To satisfy a project rule that sequences be declared in release order, they also moved release and sequence blocks by hand and checked that no lines were lost or changed.
+
+**Findings:** Editing TASKS.md is the documented route: [roadmap views](docs/ROADMAP-VIEWS.md) say releases are renamed or removed "by editing `TASKS.md`", [delivery reports](docs/DELIVERY-REPORTS.md) state there is no release remove or rename operation, and `tests/test_roadmap_split.py` uses that edit. It bypasses the writer lock, reviewed revisions and impact previews. Scope history records a rename at the next write as an `unattributed` removal of the old release's commitments plus an addition under the new name, so baselines and progress reports lose continuity. An accepted release's scope snapshot includes the release ID, so renaming a release whose gate is done should make its acceptance stale (read from `acceptance.py`, not executed). Typed `release:` references must be rewritten by hand. Sequences (`change_sequence` add/edit/remove) and milestones (the single-milestone editor has no rename) have the same gap. No command reorders declarations, although sequence declaration order drives strict `next` and release declaration order ranks the forecast under `order = "release"`. Related defect: 47.01 (`compare` does not report declaration order).
+
+**Second report (2026-11-27):** An implementor on another project, working a release chain, asked for the same operations:
+- `edit --release OLD --rename NEW`. Swapping two release names today takes two passes through temporary names to avoid collisions.
+- `move --sequence X --before Y`, because declaration order is the scheduling tie-break and their project checks it against release order. Today they move Milestone, Sequence and Release blocks in TASKS.md by hand, then run `sync`.
+- `move --release X --after G15.1`, to insert a release into a chain by rewiring the barrier edges (the first member's `after`, the release gate's `requires`) of the moved release and its new neighbours. Done as separate edits in the wrong order, this formed a dependency cycle three times.
+
+**Already available for the chain case:** `prerequisites --request-file` stages up to 1,000 edge edits against one generation and validates the final graph once, so reversing edges publishes no intermediate cycle ([entity prerequisites](docs/ENTITY-PREREQUISITES.md#different-assignments-in-one-final-graph)). A container start barrier such as `release:v2:start --requires release:v1:acceptance` (37.01) stores the chain link once on the release instead of on each first member.
+
+**Decisions to record:**
+1. **Identity continuity.** How scope history and baselines represent a rename (for example a rename event linking the old and new names) instead of a removal plus an addition.
+2. **Accepted scopes.** Whether renaming a container whose gate is accepted is refused, requires an explicit reopen, or is allowed. The release acceptance contract includes the release `id`.
+3. **References.** Which references are rewritten: typed `release:`, `milestone:` and `sequence:` references, start barriers, release commitments, roadmap configuration.
+4. **Set renames.** One operation renaming several containers, so names can be swapped without temporary names.
+5. **Reorder.** Which declarations can be reordered, the command shape (for example `--before`/`--after` another container), and what the preview shows, including changes to strict `next` and the release-ordered forecast.
+6. **Insertion.** What "insert release X after Y" rewires (declaration order, start barriers, gate prerequisites), and how it relates to `prerequisites --request-file`.
+7. **Hand edits.** Whether `sync` keeps accepting hand-edited renames and reorders, and how they are reported.
+
+**Acceptance:**
+- A design document (for example `docs/CONTAINER-RENAMES.md`) answers 1–7 with reasons, and links to [roadmap views](docs/ROADMAP-VIEWS.md) and [delivery reports](docs/DELIVERY-REPORTS.md).
+- 47.04–47.07 are updated with `./queuetie edit` wherever a decision changes their scope.
+
+**Boundaries:** No implementation. 47.01 (compare) and 47.02 (cycle messages) are independent.
+
+<a id="todo-47-04"></a>
+
+- [ ] **47.04 — Rename releases natively, including swaps**
+
+<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames", "releases"]} -->
+
+**Outcome:** One previewed, revision-checked operation renames one or several releases. It rewrites references and views and keeps scope-history continuity, so a release no longer has to be renamed by editing its `## Release` heading and running `sync`.
+
+**Implementation scope:**
+- Follow 47.03's decisions. A candidate shape is `edit --release OLD --rename NEW`, accepting several pairs so names can be swapped in one publication.
+- Rewrite the references 47.03 lists.
+- Apply 47.03's rule for accepted releases.
+- Record continuity in scope history.
+- Update [roadmap views](docs/ROADMAP-VIEWS.md) and [delivery reports](docs/DELIVERY-REPORTS.md), which today say releases have no native rename, plus USAGE, FORMAT and the CLI contract.
+- Keep Python API parity.
+
+**Acceptance:**
+- Renaming a pending release previews and applies.
+- Two release names can be swapped in one call.
+- An accepted release is handled as 47.03 decides.
+- Baselines and progress reports follow the renamed release without an `unattributed` removal and addition.
+- `check --generated --strict-evidence` passes afterwards.
+
+**Verification:** New tests, plus `test_roadmap_split` (its hand-edit route stays covered), `test_delivery_reports`, the scope-history tests and `test_contract`.
+
+**Boundaries:** Releases only. Sequences and milestones are 47.05.
+
+<a id="todo-47-05"></a>
+
+- [ ] **47.05 — Rename sequences and milestones natively**
+
+<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames", "milestones", "sequences"]} -->
+
+**Outcome:** Sequences and milestones can be renamed through the same previewed, revision-checked operation as releases (47.04), including swaps.
+
+**Implementation scope:**
+- Extend 47.04's rename to `change_sequence` and the milestone editor, following 47.03's decisions.
+- Rewrite typed references, release commitments naming the milestone, and start barriers.
+- Record continuity in scope history.
+- Apply the accepted-scope rule to milestone gates and sequence final gates.
+- Update the documentation and keep Python API parity.
+
+**Acceptance:**
+- Renaming and swapping sequences and milestones previews and applies.
+- References are rewritten.
+- History stays continuous.
+- Accepted scopes are handled as decided.
+- `check --generated --strict-evidence` passes.
+
+**Verification:** New tests, plus the sequence and milestone authoring tests, `test_contract` and the batch edit tests.
+
+**Boundaries:** No reordering (47.06).
+
+<a id="todo-47-06"></a>
+
+- [ ] **47.06 — Reorder sequence, milestone and release declarations**
+
+<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames", "releases", "sequences"]} -->
+
+**Outcome:** A native operation moves a sequence, milestone or release declaration before or after another. Its preview shows the resulting strict `next` and forecast changes, so projects no longer move blocks in TASKS.md by hand.
+
+**Implementation scope:**
+- Follow 47.03's command shape and supported kinds.
+- Move whole declaration blocks without changing their content.
+- Preview the changes to strict `next` order and, under `[planning] order = "release"`, to the release-ordered forecast.
+- Record the reorder so that `compare` (47.01) and history report it.
+- Update FORMAT, USAGE, [release order](docs/RELEASE-ORDER.md) and the CLI contract.
+
+**Acceptance:**
+- In the 47.01 reproduction, moving `release-v1` before `release-v2` through the command changes `next` from 01.01 to 02.01, and the preview shows that.
+- Every block is byte-identical apart from its position.
+- `compare` against the previous catalogue reports the change.
+
+**Verification:** New tests, plus `test_comparison`, the release-order and selection tests and `test_contract`.
+
+**Boundaries:** No rename (47.04, 47.05) and no barrier rewiring (47.07).
+
+<a id="todo-47-07"></a>
+
+- [ ] **47.07 — Insert a release into a release chain**
+
+<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames", "prerequisites", "releases"]} -->
+
+**Outcome:** One operation inserts a release into a chain. It updates declaration order and rewires the barriers of the inserted release and its new neighbours in one final graph, so no intermediate cycle is published.
+
+**User report (2026-11-27):** The implementor asked for something like `move --release X --after G15.1`. Today they rewire the moved release's and its neighbours' barrier edges by hand: the first member's `after` and the release gate's `requires`. Done in the wrong order, the separate edits formed a dependency cycle three times in one session.
+
+**Implementation scope:**
+- Follow 47.03's insertion decision.
+- Compute the rewiring of the chain links, whether they are start barriers (`release:NAME:start`, 37.01) or member and gate edges.
+- Stage it with the declaration reorder (47.06) in one publication, reusing the final-graph validation of `prerequisites --request-file`.
+- Preview every rewired edge.
+- Document how to convert per-member chain edges to start barriers.
+
+**Acceptance:**
+- Given a chain r1 → r2 → r3, inserting r1b after r1 leaves r1b waiting for r1 and r2 waiting for r1b, with no cycle.
+- The preview lists every added and removed edge.
+- A stale review publishes nothing.
+
+**Verification:** New tests, plus the entity-prerequisite tests, `test_contract`, and 47.06's tests.
+
+**Boundaries:** No automatic renumbering of release names or versions (see 47.08).
+
+<a id="todo-47-08"></a>
+
+- [ ] **47.08 — Give releases a version field instead of version text**
+
+<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["authoring", "releases"]} -->
+
+**Outcome:** A release declares its version as data. Inserting or renumbering a release then changes one field on each later release, not version text in task, gate and container titles.
+
+**User report (2026-11-27):** An implementor on another project inserts releases into a chain. Each insertion shifts every later version, so they substitute the version text through the members, gates, milestone, sequence and release text of every later release. That was about 300 edits per round, plus fixes where the substitution wrongly shifted references to other releases' versions. They asked for a release version field that titles and descriptions can reference, such as `{release.version}`, or a version derived from sequence order.
+
+**Findings:**
+- A release declaration is `## Release NAME — TITLE` with metadata limited to `commitments`, `gate` and `start` (`src/queuetie/releases.py`). There is no version field.
+- Task, gate and container titles and descriptions are literal text, so a version appears wherever an author typed it.
+- When the version is embedded in release names, renaming them is 47.04.
+
+**Decision (2026-11-27):** The user confirmed this scope: an optional version field, with no references expanded in text and no versions derived from declaration order. Release names stay stable and version-free.
+
+**Implementation scope:**
+- Accept an optional nonblank, single-line `version` string in release metadata, beside `commitments`, `gate` and `start`.
+- Show it in roadmap and delivery views, release reports and member task status.
+- Edit it with the release editor, with preview and `--expected-revision`.
+- Add it to the release acceptance contract only when declared, so existing acceptance snapshots stay valid, and changing an accepted release's version needs its gate reopened.
+- Document it in FORMAT, [delivery reports](docs/DELIVERY-REPORTS.md) and [roadmap views](docs/ROADMAP-VIEWS.md), with a migration note:
+  - keep release names stable;
+  - rename existing version-named releases with 47.04;
+  - stop putting versions in task titles;
+  - older queuetie versions refuse the key, as they refuse the `[planning]` table (44.01).
+
+**Acceptance:**
+- A release with a `version` round-trips through `sync` and `check --generated --strict-evidence`.
+- `compare` reports a version change.
+- Views and member status show the version.
+- Editing it previews and applies. On an accepted release, the edit requires reopening.
+- A release without a `version` behaves exactly as today, including existing acceptance snapshots.
+
+**Verification:** New tests, plus `test_delivery_reports`, the roadmap view and acceptance tests, `test_comparison`, `test_catalogue_snapshot` and `test_contract`.
+
+**Boundaries:** No templates in titles or descriptions, no derived versions, and no automatic renumbering.
+
+<a id="todo-g47-1"></a>
+
+- [ ] **G47.1 — Accept declaration order, renames and reordering**
+
+<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames"]} -->
+
+**Outcome:** Accept only the implemented and verified scope of 47.01–47.08.
+
+**Implementation scope:**
+1. Review each member's outcome and evidence against its acceptance criteria.
+2. Replay the user-reported scenarios end to end through the CLI:
+   - rename and swap releases;
+   - rename a sequence and a milestone;
+   - reorder declarations, with `compare` reporting the change;
+   - insert a release into a chain without a cycle;
+   - change a release version with no task text edits;
+   - a cycle error that names the explicit edge first.
+3. Check the documentation, CLI and Python parity, and that existing behaviour and retained history are preserved.
+4. Record acceptance commentary only after every member is complete, stating limitations.
+
+**Acceptance criteria:** Every member is implemented, with passing applicable checks and no unacknowledged regression. Gate completion is explicit.
+
+**Verification and completion evidence:** Reuse current member evidence and run any missing integration checks. Never fabricate a full-suite or platform claim.
+
+**Dependencies and boundaries:** Does not accept other gates.
+
+## Sequence container-renames — Declaration order, renames and reordering
+
+<!-- sequence: {"items": ["47.01", "47.03", "47.04", "47.08", "47.05", "47.06", "47.07", "G47.1"]} -->
+
+## 48 — Tasks
+
+<a id="todo-48-01"></a>
+
+- [ ] **48.01 — Decide the CLI interface for bulk proposals and repeated reads**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["cli-scripting", "design"]} -->
+
+**Outcome:** The CLI interface for bulk proposals and repeated reads (48.02–48.05) is decided and recorded with reasons before implementation, and those tasks' descriptions are updated to match.
+
+**Batch report (2026-11-27):** An implementor on another project asked for batch transactions: many edits, dispositions and moves applied as one validated change, for example `queuetie batch --file ops.json` or begin/commit. Today every call reloads, validates, rewrites and regenerates everything, so adding one paragraph to 210 task descriptions took 210 full cycles. They also asked that `disposition` and `move` stop needing a dry run before every apply.
+
+**Batch findings:**
+- The Python API already does this. `Project.preview(request)` and `Project.apply(request, expected_revision=...)` (28.04, [bulk publication](docs/BULK-PUBLICATION.md)) accept `create`, `edit`, `sequence` and `delivery` operations, validate the final graph once and publish one generation. No CLI command reaches them: in `src/queuetie/cli.py`, "bulk" appears only in a help string.
+- `edit ID --also ...` batches only identical field values, so 210 different descriptions need the bulk API.
+- Scale, from [performance](docs/PERFORMANCE.md), on a 1,435-task Plymux copy: one edit costs 8.5 CPU s, and a bulk preview plus apply 33.2 s. 210 separate edits therefore take about 30 minutes, against one bulk call.
+- The dry-run complaint does not reproduce as reported. It was tested in a scratch tracker at HEAD 24c3e03 (macOS 26.6.2, CPython 3.14.5):
+  - `disposition 01.02 --to unplanned --reason ... --detach-from-sequence 01.02` and `move 01.03 --source 01.03=s2:0 --to s1 --position 0` both applied without `--expected-revision`.
+  - The applied disposition's JSON includes the new `revision`.
+  - The extra call comes from exact consent. Without `--detach-from-sequence`, the refusal is `reconciliation_required`, and `details.missing_actions` names the actions. A script can name them on retry without a dry run.
+  - The `disposition --help` epilogue ("then capture that complete request again and apply with --expected-revision") reads as if the token were required.
+
+**Admission report (2026-11-27):** An implementor on another project gave two cases.
+- **Admitting an unplanned group as a release.** This means restoring or creating the release gate, adding the milestone gate, milestone, sequence and release, planning the members in order, setting their parents and updating their delivery contract. It takes about 15 calls per release. Along the way they switch milestone ownership to `--ownership report` and back to `required` to get past the "milestone ownership required" check.
+- **Joining unplanned tasks to an existing release.** They switch ownership the same way, run a disposition with `--before-item`, replace the whole `--items` list, then edit each task's parent and priority.
+
+**Admission findings:**
+- Joining an existing milestone and sequence already takes one call (01.19). `move --request-file` with a `planning` companion promotes unplanned or rejected tasks to planned while placing them in a sequence and a milestone. It is the documented route under required ownership ([milestone reorganization](docs/MILESTONE-REORGANIZATION.md#explicit-companion-actions)), so the ownership switch is not needed. Parent and priority edits are still separate calls; `edit --also` handles them only when the values are shared.
+- Creating the containers is not one call. Release declarations, milestones (`change_milestone add`), gates and sequences are each separate operations, and bulk proposals refuse promotion. Reproduced at HEAD 24c3e03: `Project.preview` on a request combining an `edit` operation with a `delivery` operation whose `planning.disposition` is `planned` raises `ApiError invalid_arguments "bulk proposal: unsupported combination"` (`operation: 1`). `src/queuetie/bulk_requests.py` accepts only `unplanned` or `rejected` companions.
+
+**Read report (2026-11-27):** An implementor on another project says a single `status ID --json` takes about 3 s on their tracker, and nearly every script they write reads a task before editing it. They asked for a persistent mode (for example `--serve` over stdin) or cached state.
+
+**Read findings:**
+- [Performance](docs/PERFORMANCE.md) records a 2.1 s capture on a 1,435-task Plymux copy.
+- Here, on 253 tasks at HEAD 24c3e03 (macOS 26.6.2, CPython 3.14.5), `status 47.01 --json` took 0.26–0.32 s and `revision --json` 0.22 s. A one-task read pays for a whole capture.
+- In-process, calling `Project.capture()` once and querying many tasks avoids that cost, and an unchanged `Project.probe()` costs 11–13 ms (01.12). Each CLI process captures again.
+- 01.10 (unplanned) covers the larger remote UI cache and bootstrap contract for the TUI.
+
+**Decisions to record:**
+1. **Batch entry point.** A new verb, or an existing verb accepting bulk request files. The [CLI contract](docs/CLI-CONTRACT.md) lists exactly 30 public verbs and no aliases.
+2. **Request schema.** Keep the Python bulk schema (`schema_version` 1) or version it for the new operation kinds.
+3. **Operation kinds.** Promotion in `delivery` operations (48.03), milestone and release declarations and gate restoration (48.04), and whether plain dispositions or `remove` are needed.
+4. **Begin/commit sessions.** In or out of scope. They would need state held across processes.
+5. **Read loop.** The protocol (for example JSON lines over stdin and stdout, each response carrying its captured revision as `read` does), the refresh rule (reuse the capture until the probe reports a change), bounds, and termination on EOF. Also why a caller-owned loop is not the daemon or notification service that [PRODUCT](docs/PRODUCT.md) excludes.
+6. **Relation to 01.10.** What the read loop covers of the remote UI cache proposal, and what it leaves.
+
+**Acceptance:**
+- A design document (for example `docs/CLI-SCRIPTING.md`) answers 1–6 with reasons.
+- 48.02–48.05 are updated with `./queuetie edit` wherever a decision changes their scope.
+
+**Boundaries:** No implementation.
+
+<a id="todo-48-02"></a>
+
+- [ ] **48.02 — Apply bulk proposals from the CLI**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["bulk", "cli-scripting", "performance"]} -->
+
+**Outcome:** A CLI script previews and applies a bulk request file with the same semantics as `Project.preview` and `Project.apply`. The catalogue and state are written once and the views regenerated once.
+
+**Implementation scope:**
+- Implement the entry point decided in 48.01:
+  - `--dry-run --json` returns `required_actions` and the review `revision`;
+  - applying needs `--expected-revision`;
+  - same `request_id` retry, writer lock, recovery and `--progress` phases as the Python API.
+- Document it in USAGE, the CLI contract and [bulk publication](docs/BULK-PUBLICATION.md).
+- Correct the `disposition --help` epilogue, which reads as if `--expected-revision` were required. Disposition and move both apply without it.
+
+**Acceptance:**
+- The reporter's case, appending one paragraph to 210 task descriptions, takes one preview and one apply.
+- The CLI and Python API give the same result for the same request.
+- A stale revision or invalid member publishes nothing.
+- Exact retry reports `already_applied`.
+- On a large fixture, the cost is recorded against 210 separate edits.
+
+**Verification:** `test_bulk_preview`, `test_bulk_publication`, `test_contract`, the CLI vocabulary tests and `test_mutation_budgets`.
+
+**Boundaries:** No new operation kinds (48.03, 48.04).
+
+<a id="todo-48-03"></a>
+
+- [ ] **48.03 — Allow promotion companions in bulk delivery operations**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["bulk", "cli-scripting", "milestones"]} -->
+
+**Outcome:** A bulk `delivery` operation can promote unplanned or rejected tasks to planned while placing them, under the same rules as `move --request-file` (01.19). One proposal can then join tasks to an existing release and set their parents and priorities.
+
+**Observed failure:**
+- Reproduced at HEAD 24c3e03: `Project.preview` on a request combining an `edit` operation with a `delivery` operation whose `planning.disposition` is `planned` raises `ApiError invalid_arguments "bulk proposal: unsupported combination"` (`operation: 1`).
+- `src/queuetie/bulk_requests.py` accepts only `unplanned` or `rejected` companions.
+
+**Implementation scope:**
+- Accept `planned` companions in bulk `delivery` operations, with 01.19's rules: every newly planned task appears in `targets` with its actual `source`, has an owner in `delivery.milestones` and a nonblank reason, and its gate acknowledgements are named exactly.
+- Allow them alongside `edit` operations.
+- Update [bulk previews](docs/BULK-PREVIEWS.md) and [milestone reorganization](docs/MILESTONE-REORGANIZATION.md).
+
+**Acceptance:**
+- The reporter's join case is one request: promote unplanned tasks, place them at a position in an existing sequence, add them to the milestone under required ownership, and set their parents and priorities. No ownership switching.
+- The retained 01.19 receipts still read and retry (`test_retained_promotion`).
+
+**Verification:** `test_bulk_preview`, `test_bulk_publication`, `test_milestone_promotion`, `test_retained_promotion` and `test_contract`.
+
+<a id="todo-48-04"></a>
+
+- [ ] **48.04 — Admit an unplanned group as a release in one bulk proposal**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["bulk", "cli-scripting", "releases"]} -->
+
+**Outcome:** One bulk proposal admits an unplanned group as a new release. It creates or restores the release gate; adds the milestone gate, milestone, sequence and release; promotes the members in order; and sets their parents. This replaces about 15 calls per release.
+
+**Implementation scope:**
+- Add milestone and release declaration operations to bulk requests, and gate restoration if 48.01 includes it.
+- Let later operations refer to identities created earlier in the same request, as `$ref` creations do today.
+- Satisfy required ownership in the final graph, so no ownership switching is needed.
+- Preview all required actions at once.
+- Update the documentation.
+
+**Acceptance:**
+- The reporter's admission case is one preview and one apply.
+- The result matches what the separate commands produce.
+- A stale review publishes nothing.
+- `check --generated --strict-evidence` passes.
+
+**Verification:** `test_bulk_preview`, `test_bulk_publication`, the milestone and release authoring tests and `test_contract`.
+
+**Boundaries:** Admission into an existing release is 48.03.
+
+<a id="todo-48-05"></a>
+
+- [ ] **48.05 — Serve repeated reads from one capture over stdin**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["cli-scripting", "performance"]} -->
+
+**Outcome:** A script can read many tasks from one CLI process. A read loop answers status, inventory and next-task requests from one capture, and refreshes only when the revision probe reports a change.
+
+**Read report (2026-11-27):** An implementor on another project says a single `status ID --json` takes about 3 s on their tracker, and nearly every script they write reads a task before editing it. They asked for a persistent mode (for example `--serve` over stdin) or cached state.
+
+**Read findings:**
+- [Performance](docs/PERFORMANCE.md) records a 2.1 s capture on a 1,435-task Plymux copy.
+- Here, on 253 tasks at HEAD 24c3e03 (macOS 26.6.2, CPython 3.14.5), `status 47.01 --json` took 0.26–0.32 s and `revision --json` 0.22 s. A one-task read pays for a whole capture.
+- In-process, calling `Project.capture()` once and querying many tasks avoids that cost, and an unchanged `Project.probe()` costs 11–13 ms (01.12). Each CLI process captures again.
+- 01.10 (unplanned) covers the larger remote UI cache and bootstrap contract for the TUI.
+
+**Implementation scope:**
+- Implement the protocol decided in 48.01, reusing the `read` report shapes and their captured revision identity.
+- Refresh through the probe after a change.
+- Bound each response.
+- Exit on EOF.
+- Never write tracker files.
+- Document it in USAGE, the CLI contract and [change reports](docs/CHANGE-REPORTS.md).
+
+**Acceptance:**
+- Responses match separate `read --method` calls at the same revision.
+- After a concurrent write, the next response reflects the new revision.
+- On a 1,435-task copy, per-request latency for unchanged reads is recorded in [performance](docs/PERFORMANCE.md) against a fresh process.
+- No tracker writes.
+
+**Verification:** New tests, plus the `read` CLI tests, the change-report tests and `test_contract`.
+
+**Boundaries:** Not 01.10's remote bootstrap and cache contract. Not a background service.
+
+<a id="todo-g48-1"></a>
+
+- [ ] **G48.1 — Accept CLI scripting at scale**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["cli-scripting"]} -->
+
+**Outcome:** Accept only the implemented and verified scope of 48.01–48.05.
+
+**Implementation scope:**
+1. Review each member's outcome and evidence against its acceptance criteria.
+2. Replay the user-reported scenarios end to end through the CLI:
+   - one paragraph appended to 210 task descriptions in one batch;
+   - unplanned tasks joined to an existing release at a position;
+   - an unplanned group admitted as a new release in one proposal;
+   - many task reads through one read loop.
+3. Check the documentation, CLI and Python parity, and that existing behaviour and retained history are preserved.
+4. Record acceptance commentary only after every member is complete, stating limitations.
+
+**Acceptance criteria:** Every member is implemented, with passing applicable checks and no unacknowledged regression. Gate completion is explicit.
+
+**Verification and completion evidence:** Reuse current member evidence and run any missing integration checks. Never fabricate a full-suite or platform claim.
+
+**Dependencies and boundaries:** Does not accept 01.10 or other gates.
+
+## Sequence cli-scripting — CLI scripting at scale
+
+<!-- sequence: {"items": ["48.01", "48.02", "48.03", "48.04", "48.05", "G48.1"]} -->
+
+## 49 — Tasks
+
+<a id="todo-49-01"></a>
+
+- [ ] **49.01 — Show milestone and release obligations with their member tasks**
+
+<!-- task: {"requires": [], "after": [], "priority": 115, "unit": null, "labels": ["authoring", "milestones", "releases"]} -->
+
+**Outcome:** Wherever a task's description is returned, the descriptions of its containing milestones, releases and sequences appear with it as inherited context. A policy written once in a milestone or release description then reaches every member without being copied, and changes in one place.
+
+**User report (2026-11-27):** An implementor on another project copies obligation sections, such as web delivery, application integration, IR parity and client coverage, into each member task's description. One policy change means editing hundreds of descriptions, and the copies can drift.
+
+**Findings:**
+- Container start barriers (37.01) solved the same problem for prerequisites. A barrier is stored once on a sequence, milestone or release, and every current and future member inherits it, because per-member copies drifted ([entity prerequisites](docs/ENTITY-PREREQUISITES.md#container-start-barriers-3701)).
+- Text has no equivalent. Milestones carry their own description ([milestones](docs/MILESTONES.md)), but members do not inherit it and member views do not show it. Labels have no text. Acceptance contracts already include milestone, release and sequence descriptions (`src/queuetie/acceptance.py`), so changing an accepted container's description already makes its acceptance stale.
+
+**Decision (2026-11-27):** The user confirmed the narrow scope: show the existing container descriptions. There is no new storage, no label obligations and no change to completion evidence or acceptance rules. Completed member tasks are unaffected, as with start barriers. A policy shared by unrelated containers belongs in a document that tasks link to.
+
+**Implementation scope:**
+- Add an additive inherited-context field to `status ID` (human and JSON), the `read` status report and every other report that returns a task's description, such as `next --json` if it does.
+  - List each containing sequence, milestone and release, with its source and description, in a stable order.
+  - Derive release membership as start barriers do: task commitments plus the items of committed milestones ([derivation](docs/ENTITY-PREREQUISITES.md#container-start-barriers-3701)).
+  - Omit containers with empty descriptions.
+- Show container descriptions in generated views once per container, not once per task, and only where those views already show containers.
+- Document, in USAGE, MILESTONES and FORMAT, how to write obligation sections in container descriptions, that acceptance already covers them, and that completed tasks are unaffected.
+
+**Acceptance:**
+- A task in a milestone and a release shows both descriptions, with their sources, in `status ID`, `read --method status`, and each other affected report.
+- Editing the milestone description changes what members show without writing to any member.
+- Changing the description of an accepted milestone still makes its acceptance stale.
+- Tasks in no container are unchanged.
+- Existing JSON fields are unchanged.
+
+**Verification:** New tests, plus the status and `read` tests, the Python API contract fixtures, the milestone and delivery report tests and `test_contract`.
+
+**Boundaries:** No text on labels, no new metadata keys and no change to evidence or acceptance rules.
 
