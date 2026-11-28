@@ -36,6 +36,7 @@ preview:
 | `add`/`edit --milestone` or `--release` | The proposal `revision` from its `--dry-run`. |
 | `add --disposition rejected` | The creation review `revision`. |
 | `disposition`, `move`, `prerequisites` | Their proposal `revision`. |
+| `apply` | Required: the proposal `revision` from `apply --dry-run`, or a whole-generation token, which binds the inputs but not the request (48.02). |
 | `claim`, `renew`, `release`, `takeover` | The claim proposal `revision`. |
 | `baseline record`/`retire` | The baseline proposal `revision`. |
 | `done` on a scoped gate | `--expected-acceptance`, alongside an optional generation token. |

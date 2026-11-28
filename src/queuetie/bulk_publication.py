@@ -148,6 +148,19 @@ def rebuild(before, event):
     return proposal, final._bulk_edits
 
 
+def reviewed_revision(before, report, token):
+    """Map either accepted token kind to the proposal revision that binds publication (48.02).
+
+    A proposal revision from preview binds the reviewed request and its inputs.
+    A whole-generation token (``queuetie revision``, ``Snapshot.revision``) binds
+    the inputs only, so a script need not pay for a preview; every consequence
+    must then already be consented to in the request's ``actions``, which the
+    unchanged reconciliation check enforces. Any other token stays stale.
+    """
+    from .api import _revision
+    return report['revision'] if token in (report['revision'], _revision(before)) else token
+
+
 def apply(project, request, expected_revision, *, before):
     from .api import _revision
     from .api_revision import CommandRevision
@@ -177,6 +190,7 @@ def apply(project, request, expected_revision, *, before):
     previous = retry(before, request)
     if previous is not None: return before, result(previous, tracker=before, already=True, request=request)
     final, report = prepare(before, request, explain=None)
+    expected_revision = reviewed_revision(before, report, expected_revision)
     require(report['revision'] == expected_revision, 'bulk review changed; preview again', code='conflict',
             details={'reason':'stale_revision','publication':'not-started'})
     from .sequence_size import require_admission, annotate

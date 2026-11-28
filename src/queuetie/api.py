@@ -475,13 +475,21 @@ class Project:
 
     @_progressive
     def apply(self, request: dict, *, expected_revision: str) -> BulkResult:
+        """Publish one bulk proposal reviewed at `expected_revision` (28.04, 48.02).
+
+        The token is the preview's proposal revision, which binds the request and
+        its inputs, or a whole-generation revision (`Snapshot.revision`,
+        `probe()`, `queuetie revision`), which binds the inputs only. Either way,
+        any concurrent change makes it stale, and consequences need consent in
+        the request's `actions`.
+        """
         before, entered = None, False
         try:
             from .bulk_requests import admit
             from .bulk_publication import apply
             request = admit(request)
             require(type(expected_revision) is str and re.fullmatch(r'[0-9a-f]{64}',expected_revision),
-                    'apply requires a preview revision', code='invalid_arguments')
+                    'apply requires a preview or generation revision', code='invalid_arguments')
             before = Tracker(self._root, include_optional=self.include_optional, _allow_pending_transfer=True)
             entered = True
             _, data = apply(self, request, expected_revision, before=before)

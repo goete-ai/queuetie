@@ -3,7 +3,7 @@
 This records the interface decisions for Group 48: a CLI entry point for bulk
 proposals (48.02), promotion in bulk requests (48.03), admitting work as a
 release in one proposal (48.04) and a read loop for repeated reads (48.05).
-Nothing here is implemented yet; each section names the task that builds it.
+Each section names the task that builds it. `apply` (48.02) is implemented; the rest is not yet.
 
 ## Why
 

@@ -247,6 +247,28 @@ after. All are under the TUI's 200 ms budget on a quiet VM, but the sample is
 too small to establish a speedup. Earlier loaded-host exit failures (224–486 ms)
 remain recorded under the TUI's 07.16.
 
+## Many edits from the CLI (48.02)
+
+`queuetie apply` publishes a bulk request in one CLI process. The script that
+reported the problem appended one paragraph to 210 task descriptions with 210
+separate `edit` calls. The same change was measured three ways, in real CLI
+processes, on a [synthetic fixture](../tests/mutation_scale_fixture.py) of 999
+tasks, 55 milestones and 9 releases. The fixture is built in one bulk request,
+whose 1,000-operation limit keeps it below Plymux's 1,435 tasks. The run used
+CPython 3.14.5 on macOS 26.6.2 arm64 (`build/48.02/bench.py`):
+
+| Route | Wall s | CPU s |
+| --- | --- | --- |
+| 210 separate `edit` calls (mean of 10, times 210) | 318.8 | 307.0 |
+| `queuetie revision` plus one `apply` of 210 edits | 3.1 | 3.1 |
+| `apply --dry-run` plus one `apply` of 210 edits | 6.1 | 5.8 |
+
+One separate edit took 1.39–1.75 s. A whole-generation token from
+`queuetie revision` costs 0.2 s, so applying with it instead of a preview
+token halves the bulk route. The fixture is smaller and simpler than Plymux's
+tracker, so absolute times on Plymux are higher, but each separate edit
+repeats the same full cycle that one `apply` performs once.
+
 ## What remains
 
 - **Evidence-first publication** encodes the whole state twice: once for the

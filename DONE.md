@@ -8501,3 +8501,31 @@ The CLI interface for bulk proposals and repeated reads is decided in docs/CLI-S
 - Checks: no executable behavior changed, so no behavioral tests are needed. `python3 -B scripts/test.py --pattern test_docs.py` passed (2) on both runs, including after the last doc edit. `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Saved descriptions: build/48.01/.
 - Not applicable: implementation (48.02–48.05); no changelog entry until then.
 <!-- /task-completion: 48.01 cycle=e27162262b8a4628bb079874a78f4f20 0fad91f35e0fc7079f5efbad85384f414d19f513a289a2ea83328d4cf29a22b3 -->
+
+<a id="todo-48-02"></a>
+## 48.02 — Apply bulk proposals from the CLI
+
+### Completion recorded 2026-11-28T03:18:41+00:00
+
+Canonical task: [48.02](TASKS.md#todo-48-02). Recorded at HEAD `dab3a81f61e236d70d2066844394200cfe1b090a`.
+
+<!-- task-completion: 48.02 cycle=46832e33973d47229d9db248d6cc28ec a545d0ed174046b5ff25ee909a9178dd5c8e4c73d9a8deb9e610d022d94d2b52 -->
+`queuetie apply` brings bulk proposals to the CLI: many creations, edits, sequence and delivery changes become one validated publication, with files written and views regenerated once.
+
+- New verb `apply --request-file FILE|- [--dry-run [--detail]] [--expected-revision TOKEN]` (src/queuetie/apply_cli.py). It calls `Project.preview`/`Project.apply` directly, so CLI and Python data match. Output is JSON or a short text summary (the dry run prints the exact apply command); `--progress` phases pass through. Argument errors (missing token, token with `--dry-run`, `--detail` without `--dry-run`, malformed JSON) are refused before project work.
+- Two token kinds: `bulk_publication.reviewed_revision` maps a whole-generation token (`queuetie revision`, `Snapshot.revision`) to the proposal revision. The existing stale, under-lock, consent, receipt and recovery checks are unchanged, so concurrent changes still give `stale_revision` and missing consent still gives `missing_actions`. Recovery maps a token equal to the pending receipt's `snapshot_revision`, so an interrupted apply recovers on retry with either token. `Project.apply` accepts both, as documented in its docstring and message.
+- Vocabulary is 31 verbs (`COMMANDS`; shell completion follows it). Docs: USAGE verb row and count, CLI-CONTRACT result row and "Bulk request files" section, REVIEWED-REVISIONS token row, BULK-PUBLICATION CLI use and freshness, CLI-SCRIPTING status, CHANGELOG. The `disposition --help` epilogue no longer implies `--expected-revision` is required.
+- Cost (build/48.02/bench.py; 999 tasks, 55 milestones, 9 releases; CPython 3.14.5, macOS 26.6.2), recorded in docs/PERFORMANCE.md. The fixture is sized by the 1,000-operation bulk limit used to build it and by G9x release-gate IDs.
+  - 210 separate CLI edits: 318.8 s wall, extrapolated from 10 at 1.39–1.75 s each.
+  - `queuetie revision` plus one `apply`: 3.1 s.
+  - Preview plus apply: 6.1 s.
+- New tests/test_bulk_cli.py (routine in tests/scopes.json), 5 tests:
+  - 210 descriptions in one revision plus one apply, with one retained event;
+  - preview writes nothing; `--dry-run`/`--detail` equal `Project.preview`; text output; Python on a copied project gives the same result and the same TASKS.md bytes; Python accepts a generation token;
+  - stale generation and proposal tokens after a concurrent edit, an invalid member, and a missing gate acknowledgement publish nothing, then the request applies once actions are named;
+  - exact retry reports `already_applied`; an apply interrupted after its catalogue write is recovered once with the same generation token;
+  - argument and JSON refusals, and `--progress` phases.
+  - test_contract's per-verb success test gained an `apply --dry-run` case.
+- Checks (`python3 -B scripts/test.py --pattern ...`), all OK: test_bulk_cli (5), test_bulk_preview (19), test_bulk_publication (24), test_contract (18), test_commands (18), test_batch_edits (29), test_shell_completion (21), test_mutation_budgets (1), test_unplanned_commitment_inputs (12), test_python_bulk_workflow (1), test_sequence_transfer_publication (34), test_milestone_reorganization_publication (10), test_test_scopes (22), test_docs (2). `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/48.02/.
+- Not run: full suite and packaging; test_python_bulk_installation needs requirements-dev.txt.
+<!-- /task-completion: 48.02 cycle=46832e33973d47229d9db248d6cc28ec a545d0ed174046b5ff25ee909a9178dd5c8e4c73d9a8deb9e610d022d94d2b52 -->

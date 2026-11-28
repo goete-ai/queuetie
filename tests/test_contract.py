@@ -43,7 +43,11 @@ class ContractTests(unittest.TestCase):
         self.assertTrue(result['passed'])
 
     def test_every_canonical_command_has_a_versioned_success(self):
+        bulk = self.root.parent / (self.root.name + '-bulk.json')
+        bulk.write_text(json.dumps(dict(schema_version=1, request_id='contract:bulk',
+                                        operations=[dict(kind='edit', target='01.01', changes=dict(priority=11))])))
         cases = [('init',), ('add', '--title', 'Café'), ('edit', '01.01', '--priority', '12'),
+                 ('apply', '--request-file', str(bulk), '--dry-run'),
                  ('prerequisites', 'task:01.01:completion'),
                  ('disposition', '01.01', '--to', 'unplanned', '--reason', 'Review', '--dry-run'),
                  ('move', '01.01', '--source', '01.01=none', '--detach'),

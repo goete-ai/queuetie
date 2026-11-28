@@ -1,5 +1,22 @@
 # Changelog
 
+## Task 48.02 — Apply bulk proposals from the CLI
+
+* New verb `queuetie apply --request-file FILE` (or `-` for stdin). It runs the
+  Python bulk proposal from the CLI: many creations, edits, sequence changes
+  and delivery changes become one validated publication, so TASKS.md and
+  task-state.json are written once and views regenerated once. `--dry-run` is
+  `Project.preview` and applying is `Project.apply`, so both give the same data
+  for the same request.
+* Applying requires `--expected-revision`. That can be the preview's proposal
+  revision, or the whole-generation token from `queuetie revision`, which
+  binds the inputs but not the request, so a script can apply without paying
+  for a preview. `Project.apply` accepts both. Any concurrent change makes
+  either token stale, and consequences still need consent in the request's
+  `actions`. An interrupted apply recovers on a retry with either token.
+* The public vocabulary is now 31 verbs. The `disposition --help` epilogue no
+  longer implies that `--expected-revision` is required.
+
 ## Task 49.01 — Show container obligations with their member tasks
 
 * `status ID`, `status ID --context` and `read --method status` add

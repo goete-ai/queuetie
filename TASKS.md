@@ -5295,7 +5295,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-48-02"></a>
 
-- [ ] **48.02 — Apply bulk proposals from the CLI**
+- [x] **48.02 — Apply bulk proposals from the CLI**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["bulk", "cli-scripting", "performance"]} -->
 

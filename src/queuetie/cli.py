@@ -213,6 +213,7 @@ COMMANDS = {
     'edit': 'change explicit items with shared fields, or edit a sequence container',
     'disposition': 'explicitly withdraw, reject or reconsider work, or make a fresh planned commitment',
     'move': 'atomically transfer existing sequence members with explicit placement and associated decisions',
+    'apply': 'preview or publish one bulk proposal from a request file as a single validated change',
     'reopen': 'return completed work to pending with explicit affected-item decisions',
     'restore': 'recover a removed task as the same archived identity',
     'done': 'record completion and a required message (unless explicitly omitted)',
@@ -270,6 +271,9 @@ def build_parser(*, json_mode=False):
             add_arguments(sub, once=_Once)
         if name == 'move':
             from .moves import add_arguments
+            add_arguments(sub, once=_Once)
+        if name == 'apply':
+            from .apply_cli import add_arguments
             add_arguments(sub, once=_Once)
         if name == 'providers':
             _provider_commands(sub, json_mode=json_mode)
@@ -1194,6 +1198,9 @@ def _run(argv=None, *, parser=None):
             return run_cli(root, args)
         if command == 'baseline':
             from .baselines import run_cli
+            return run_cli(root, args)
+        if command == 'apply':
+            from .apply_cli import run_cli
             return run_cli(root, args)
         if command in ('revision', 'watch'):
             from .change_cli import run_cli

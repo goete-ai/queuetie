@@ -7,9 +7,13 @@ writer lock, transfer intent, planning/correction children and journal as the
 CLI. One invalid member, missing decision or stale review prevents the entire
 new publication. Completion remains a separate explicit operation.
 
-These proposals are Python-only for now. [CLI scripting](CLI-SCRIPTING.md)
-records the planned `queuetie apply` entry point (48.02) and the operation
-kinds it will add (48.03, 48.04).
+From the CLI, `queuetie apply --request-file FILE` runs the same proposal:
+`--dry-run` is `Project.preview` and applying is `Project.apply` (48.02). Both
+accept, as `expected_revision`, either the preview's proposal revision or a
+whole-generation revision (`Snapshot.revision`, `Project.probe()`, `queuetie
+revision`). The second binds the inputs only, so a script can apply without a
+preview. A concurrent change still makes it stale, and consequences still need
+consent in the request's `actions`. See [CLI scripting](CLI-SCRIPTING.md).
 
 ## A complete mixed script
 
@@ -63,7 +67,8 @@ with TemporaryDirectory() as folder:
 
 ## Freshness and exact identity
 
-Every fresh apply requires the opaque preview revision. Apply captures and builds
+Every fresh apply requires the opaque preview revision, or a whole-generation
+revision of the same inputs (48.02). Apply captures and builds
 the final proposal, validates explicit model pairs outside locks, then obtains the
 native writer lock and rebuilds from current inputs without running providers.
 It compares managed bytes/path bindings, configuration, optional policy, Git/day,

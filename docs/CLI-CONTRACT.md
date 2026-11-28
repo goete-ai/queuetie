@@ -210,6 +210,7 @@ These details are diagnostics, not authorization or transactional rollback.
 | `note ID` | Object with operation/result, task, already_recorded and note event; note events explicitly have completion_evidence false. |
 | `check` | Counts, journal record count, evidence policy and warnings. |
 | `compare` | Named difference arrays/objects; all empty means equal. Without `--json`, the existing diff object is printed directly. |
+| `apply --dry-run` / `apply` | The `Project.preview` report (`can_apply`, `required_actions`, `missing_actions`, `unexpected_actions`, compact changes, proposal `revision`) or the `Project.apply` result (`changed`, `already_applied`, `created_ids`, `operation_id`, `publication`, `recovery`). |
 
 Lifecycle state is separate from eligibility. Archived completion is historical,
 not a live checkbox. Dates, HEAD and event identities remain null when unknown;
@@ -697,6 +698,21 @@ runs. Success, incomplete decision previews, true no-ops and exact retries use
 the same envelope. Retried reports distinguish retained receipt contexts from
 live graph analysis. See [the full move contract](SEQUENCE-MOVE-CLI.md) for
 input bounds, companion consent, revision/editor interactions and recovery.
+
+## Bulk request files (48.02)
+
+`apply --request-file FILE` (or `-` for stdin) runs the Python bulk proposal
+on the unchanged request schema, so the CLI and `Project.preview`/`Project.apply`
+give the same data for the same request and token. `--dry-run` previews and
+writes nothing; `--detail` adds the resulting catalogue. Applying requires
+`--expected-revision`: the preview's proposal `revision`, or the whole-generation
+token from `queuetie revision`. Any concurrent change makes either token stale
+(`conflict`, reason `stale_revision`, `publication: not-started`). Consequences
+need consent in the request's `actions`, otherwise apply refuses with
+`reconciliation_required` and `missing_actions`. An exact retry under the same
+`request_id` reports `already_applied` with exit 0. Errors use the ordinary
+error envelope and exit codes. See [CLI scripting](CLI-SCRIPTING.md) and
+[bulk publication](BULK-PUBLICATION.md).
 
 ## Explicit rejection (27.01)
 

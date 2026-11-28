@@ -24,8 +24,9 @@ def add_arguments(parser, *, once):
     parser.epilog = (
         'Change commitment, not completion. Use --also for an explicit ordered batch. '
         'Fresh planning requires --group-only or --in-sequence with exactly one position. '
-        'Review required actions with --dry-run, name the approved effects, then capture '
-        'that complete request again and apply with --expected-revision. '
+        'Name every required effect (for example --detach-from-sequence or --acknowledge-gate); '
+        'a refusal lists any that are missing. --dry-run previews them, and passing its revision '
+        'as --expected-revision optionally binds the apply to that exact review. '
         'Use --request-id to retry the same request safely. Providers never run. '
         'Rejection requires a nonblank reason; --reason-editor explicitly edits it. '
         'Reconsider a rejected feature with --to unplanned (review only) or --to planned '

@@ -319,6 +319,10 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
             require(matches,
                     'another bulk request is pending; retry its exact intent or sync', code='recovery_pending',
                     details={'reason':'recovery_pending'})
+        if expected_revision is not None and expected_revision == bulk.get('snapshot_revision'):
+            # A retry with the whole-generation token the apply ran against (48.02)
+            # names the same review as the retained proposal revision.
+            expected_revision = event['revision']
         require(expected_revision is None or expected_revision == event['revision'],
                 'pending bulk review differs from retained revision', code='conflict', details={'reason':'stale_revision'})
     else:
