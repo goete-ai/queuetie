@@ -137,7 +137,8 @@ def describe(before, after, outputs, *, operation, tasks=(), sequence=None, comp
         from .releases import coverage
         def releases(tracker):
             return {name:dict(title=r.title,description=r.description,gate=r.gate,
-                    commitments=deepcopy(list(r.commitments)),coverage=coverage(tracker,name))
+                    commitments=deepcopy(list(r.commitments)),coverage=coverage(tracker,name),
+                    **({} if r.version is None else {'version': r.version}))
                     for name,r in tracker.releases.items()}
         old,new = releases(before),releases(after)
         result['releases'] = {name:dict(before=old.get(name),after=new.get(name))

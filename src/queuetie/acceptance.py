@@ -54,8 +54,10 @@ def scope(tracker, gate, *, gates=None, typed=None, coverages=None):
             if release.id not in coverages:
                 coverages[release.id] = coverage(tracker, release.id)
             covered = deepcopy(coverages[release.id])
+        # A declared version joins the contract (47.08); without one, snapshots are unchanged.
         return dict(id=release.id, description=release.description,
-                    commitments=deepcopy(list(release.commitments)), coverage=covered)
+                    commitments=deepcopy(list(release.commitments)), coverage=covered,
+                    **({} if release.version is None else {'version': release.version}))
     for ident in sorted(reached):
         if tracker.tasks[ident].gate:
             member = tracker.milestone_gates.get(ident)

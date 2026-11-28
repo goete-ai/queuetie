@@ -320,6 +320,8 @@ def render_views(tracker, files):
                           '| --- | --- | --- | --- | --- |'])
             for row in [*report['milestones'], *report['releases']]:
                 name = row.get('milestone',row.get('release'))
+                if 'version' in row:  # a declared release version (47.08)
+                    name += ' (version ' + diagnostic_text(row['version']).replace('|', '\\|') + ')'
                 lines.append(f'| {name} | {row["done"]}/{row["total"]} | {row["counts"]["implementation"]["runnable"]} | '
                              f'{row["acceptance"]["state"]} | {", ".join(row["coverage"].get("missing_gates",[])) or "none"} |')
             lines.append('')

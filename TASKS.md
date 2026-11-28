@@ -5353,7 +5353,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-47-08"></a>
 
-- [ ] **47.08 — Give releases a version field instead of version text**
+- [x] **47.08 — Give releases a version field instead of version text**
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["authoring", "releases"]} -->
 

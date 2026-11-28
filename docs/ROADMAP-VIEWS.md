@@ -92,7 +92,10 @@ A roadmap has these sections, in this order:
 1. **Releases.** Each declared release shows its acceptance gate and state, then
    each milestone it commits to, as resolved by the release report's
    `coverage.commitments` (commitment, owning milestone, required gate,
-   covered).
+   covered). A release with a declared version (47.08) shows `Version X.` under
+   its heading, `version` in the JSON row and `(version X)` in the split
+   index. Releases without one are shown as before. To move versions out of
+   titles, see the [migration note](DELIVERY-REPORTS.md#release-versions-4708).
    Uncovered commitments and missing gates appear as coverage errors in place,
    never silently dropped.
 2. **Milestones in no release.** Milestones that no release commits to, so

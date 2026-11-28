@@ -137,6 +137,7 @@ def roadmap_status(tracker, *, releases=None, milestones=None, labels=(), label_
         accepted = acceptance_state(tracker, journal, tracker.releases[name].gate, **context)
         release_rows.append(dict(
             release=name, title=tracker.releases[name].title, description=tracker.releases[name].description,
+            **({} if tracker.releases[name].version is None else {'version': tracker.releases[name].version}),
             gate=_gate(tracker, tracker.releases[name].gate),
             acceptance=dict(state=accepted['state'], accepted=accepted['accepted']),
             implementation=_counts(tracker, cov['implementation']),
@@ -252,6 +253,8 @@ def _sections(report, link, *, plain):
     releases = []
     for release in report['releases']:
         lines = [f'## Release {release["release"]} — {text(release["title"])}', '', *description(release)]
+        if 'version' in release:
+            lines += [f'Version {text(release["version"])}.', '']
         implementation = release['implementation']
         lines += [f'Implementation {implementation["done"]}/{implementation["total"]} done (each task once). '
                   f'Gate {ref(release["gate"]["task"])} — prerequisites '
@@ -261,7 +264,9 @@ def _sections(report, link, *, plain):
         if not coverage['valid'] or coverage['missing_gates']:
             lines += ['**Coverage errors:** ' + ', '.join(
                 [p['code'] for p in coverage['problems']] + [f'missing gate {g}' for g in coverage['missing_gates']]) + '.', '']
-        uncovered = [c['milestone'] for c in coverage['commitments'] if not c['covered']]
+        # A task commitment owned by no milestone has no milestone to name (47.08 found the crash).
+        uncovered = [c['milestone'] or 'task ' + c['commitment'].get('task', '?')
+                     for c in coverage['commitments'] if not c['covered']]
         if uncovered:
             lines += ['Commitments not covered by the release gate: ' + ', '.join(uncovered) + '.', '']
         for entry in release['milestones']:
@@ -331,7 +336,9 @@ def render_split(report, index_link, page_link, page_href):
     for release, _ in index['releases']:
         implementation = release['implementation']
         lines.append(f'- [Release {release["release"]}]({page_href(split_name(release["release"]))}) '
-                     f'{text(release["title"])} — implementation {implementation["done"]}/{implementation["total"]} '
+                     f'{text(release["title"])}'
+                     + (f' (version {text(release["version"])})' if 'version' in release else '') +
+                     f' — implementation {implementation["done"]}/{implementation["total"]} '
                      f'done; acceptance: {release["acceptance"]["state"]}; {len(release["milestones"])} milestone(s).')
     if not index['releases']:
         lines.append('None.')

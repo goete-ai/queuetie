@@ -16,7 +16,7 @@ FIELDS = frozenset({'title', 'description', 'priority', 'requires', 'after', 'un
                     'parent', 'labels', 'aliases', 'model_override', 'test_guidance'})
 # A release declaration's fields, as for native `change_release` (48.04).
 RELEASE_FIELDS = frozenset({'title', 'description', 'commitments', 'gate', 'convert_gate', 'requires', 'after',
-                            'start_requires', 'start_after'})
+                            'start_requires', 'start_after', 'version'})
 # Create-only planning fields, as for native `add` (46.02).
 CREATION_FIELDS = frozenset({'disposition', 'reason', 'resolution', 'resolution_target',
                              'evidence_notes', 'evidence_message'})
@@ -126,7 +126,7 @@ def admit(value):
             need(type(fields) is dict and bool(fields) and not set(fields) - RELEASE_FIELDS, 'unsupported_field', operation=index)
             need(row['operation'] != 'add' or {'title', 'gate'} <= fields.keys(), operation=index)
             need(type(fields.get('convert_gate', False)) is bool, operation=index)
-            for key in ('title', 'description', 'gate'):
+            for key in ('title', 'description', 'gate', 'version'):
                 need(type(fields.get(key, '')) is str, operation=index)
             for key in ('commitments', 'requires', 'after', 'start_requires', 'start_after'):
                 need(type(fields.get(key, [])) is list, operation=index)

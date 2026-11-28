@@ -1,5 +1,27 @@
 # Changelog
 
+## Task 47.08 — Give releases a version field instead of version text
+
+* A release can declare its version as data: `"version"` in its metadata, set
+  with `add`/`edit NAME --release --release-version VERSION` (`""` clears it),
+  `change_release(version=...)` or a bulk `release` operation. The value is
+  nonblank, single-line printable text, kept exactly as written.
+* The version is shown in:
+  - `status --release` and the delivery and roadmap reports;
+  - the generated delivery table, roadmap pages and the split index;
+  - each member task's `status ID` (`release_versions`).
+
+  `compare` reports a version change.
+* A declared version joins the release acceptance contract, so an accepted
+  release's version changes only after its gate is reopened. Releases without
+  a version, their output and their acceptance snapshots are unchanged.
+  queuetie versions before 47.08 refuse a release that declares a version.
+* The roadmap no longer fails to render a release whose task commitment no
+  milestone owns; it names the task as uncovered.
+* Migration: keep release names stable, rename version-named releases with
+  `queuetie rename`, and stop putting versions in titles. See
+  docs/DELIVERY-REPORTS.md.
+
 ## Task 47.04 — Rename releases natively, including swaps
 
 * `queuetie rename --release OLD=NEW` (repeatable) renames releases as one

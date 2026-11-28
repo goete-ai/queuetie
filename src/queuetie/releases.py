@@ -31,6 +31,7 @@ class Release:
     title_start: int
     title_end: int
     start_barrier: dict = field(default_factory=dict)
+    version: str | None = None  # declared release version (47.08); absent when not declared
 
 
 def commitments(value, resolve=lambda i: i):
@@ -54,9 +55,22 @@ def commitments(value, resolve=lambda i: i):
     return [row for _, row in sorted(zip(keys, result), key=lambda pair: pair[0])]
 
 
-def metadata(rows, gate, start=None):
+MAX_VERSION = 200
+
+
+def version_value(value, *, code='invalid_data', where='release version'):
+    """A declared version: nonblank single-line text, kept exactly as written (47.08)."""
+    require(isinstance(value, str) and value.strip() and value == value.strip() and len(value) <= MAX_VERSION and
+            not any(ch in value for ch in '\r\n\x00') and all(ch.isprintable() for ch in value),
+            f'{where} must be nonblank single-line printable text without surrounding whitespace '
+            f'(at most {MAX_VERSION} characters)', code=code)
+    return value
+
+
+def metadata(rows, gate, start=None, version=None):
     from .barriers import field as barrier
-    return json.dumps(dict(commitments=commitments(rows), gate=gate, **barrier(start)), ensure_ascii=True).replace('<', r'\u003c').replace('>', r'\u003e')
+    return json.dumps(dict(commitments=commitments(rows), gate=gate, **({} if version is None else {'version': version}),
+                           **barrier(start)), ensure_ascii=True).replace('<', r'\u003c').replace('>', r'\u003e')
 
 
 def read_releases(text):
@@ -77,13 +91,15 @@ def read_releases(text):
         raw = text[marker.start(1):marker.end(1)]
         require('<!--' not in raw, f'{ident}: nested release comment')
         data = decode_json(raw, f'{ident}: release metadata')
-        require(isinstance(data, dict) and {'commitments', 'gate'} <= set(data) <= {'commitments', 'gate', 'start'},
-                'release fields must be commitments, gate and optional start barriers')
+        require(isinstance(data, dict) and {'commitments', 'gate'} <= set(data) <= {'commitments', 'gate', 'version', 'start'},
+                'release fields must be commitments, gate and optional version and start barriers')
+        if 'version' in data:
+            version_value(data['version'], where=f'{ident}: release version')
         gate = data['gate']
         require(isinstance(gate, str) and re.fullmatch(ID, gate) and gate.startswith('G'), 'invalid release gate')
         result[ident] = Release(ident, text[header.start(2):header.end(2)], tuple(commitments(data['commitments'])), gate,
             text[marker.end():end].strip(), header.start(), end, marker.start(1), marker.end(1), marker.end(),
-            header.start(2), header.end(2), _start(data, ident))
+            header.start(2), header.end(2), _start(data, ident), data.get('version'))
     require(len(META.findall(visible)) == len(result) == len(re.findall(r'<!--\s*release:', visible)), 'orphan or malformed release metadata')
     return result
 
@@ -168,7 +184,8 @@ def coverage(tracker, name):
 def validate_frozen(value, scope, gate):
     """Recompute coverage from the captured graph/contracts, never today's owners."""
     from types import SimpleNamespace
-    require(isinstance(value, dict) and set(value) == {'id', 'description', 'commitments', 'coverage'} and
+    require(isinstance(value, dict) and set(value) - {'version'} == {'id', 'description', 'commitments', 'coverage'} and
+            ('version' not in value or isinstance(value['version'], str) and bool(value['version'].strip())) and
             isinstance(value['id'], str) and re.fullmatch(SEQUENCE_ID, value['id']) and
             isinstance(value['description'], str) and commitments(value['commitments']) == value['commitments'],
             'invalid frozen release contract')

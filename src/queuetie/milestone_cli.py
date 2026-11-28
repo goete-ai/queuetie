@@ -16,6 +16,8 @@ def validate_arguments(args, parser):
         parser.error('choose one task, sequence, milestone, release or delivery view')
     if getattr(args, 'commitments_file', None) is not None and not release:
         parser.error('--commitments-file requires --release')
+    if getattr(args, 'release_version', None) is not None and not release:
+        parser.error('--release-version requires --release')
     if release and (getattr(args, 'ownership', None) is not None or getattr(args, 'items', None) is not None):
         parser.error('release uses --commitments-file; ownership and items belong to milestones')
     if release and getattr(args, 'description_file', None) == '-' and getattr(args, 'commitments_file', None) == '-':
@@ -66,7 +68,8 @@ def run_cli(root, args):
         _, result = change_release(root,args.command,args.task,title=args.title,description=args.description,
             description_file=args.description_file,commitments_file=args.commitments_file,gate=args.gate,
             convert_gate=args.convert_gate,requires=args.requires,after=args.after,dry_run=args.dry_run,
-            expected_revision=args.expected_revision,start_requires=args.start_requires,start_after=args.start_after)
+            expected_revision=args.expected_revision,start_requires=args.start_requires,start_after=args.start_after,
+            version=args.release_version)
     else:
         _, result = change_milestone(root, args.command, args.task, title=args.title,
             description=args.description, description_file=args.description_file, items=args.items,

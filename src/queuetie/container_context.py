@@ -43,10 +43,20 @@ def inherited_context(tracker, ident):
     return rows
 
 
+def release_versions(tracker, ident):
+    """Declared versions (47.08) of the releases whose implementation or gate includes the task."""
+    return [dict(release=name, title=release.title, version=release.version)
+            for name, release in tracker.releases.items()
+            if release.version is not None and (ident == release.gate or ident in members(tracker, 'release', name))]
+
+
 def annotate(tracker, ident, result):
-    """Add ``inherited_context`` to an addressed report only when a container contributes."""
+    """Add ``inherited_context`` and ``release_versions`` to an addressed report only when present."""
     if ident in tracker.tasks:
         rows = inherited_context(tracker, ident)
         if rows:
             result['inherited_context'] = rows
+        versions = release_versions(tracker, ident)
+        if versions:
+            result['release_versions'] = versions
     return result

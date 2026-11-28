@@ -8831,3 +8831,63 @@ Releases can be renamed natively, including swaps: `queuetie rename --release OL
   - `./queuetie check --generated --strict-evidence`: ok. `git diff --check`: clean.
 - Not run: integration scope beyond test_roadmap_split, release scope, packaging and platform matrices.
 <!-- /task-completion: 47.04 cycle=9aaf00d3419641f08c1989167cd3a949 e401ae263ee518c74482b9de12fde8c5a03a8ac63a56b29eea63842ea7fdbc3e -->
+
+<a id="todo-47-08"></a>
+## 47.08 — Give releases a version field instead of version text
+
+### Completion recorded 2026-11-28T11:50:37+00:00
+
+Canonical task: [47.08](TASKS.md#todo-47-08). Recorded at HEAD `b6490f4e694be864febb1d888beadbdd1744820a`.
+
+<!-- task-completion: 47.08 cycle=7abfcfa509aa48648d1ba6db8e31da56 84d26068548e2db55a9098c8eec9c4c67bdf580f738cfb02ddf8bbc10b1bfc6d -->
+Releases declare their version as data: an optional `version` in release metadata, edited with previews and review tokens, shown in views, reports and member status, and frozen into the acceptance contract only when declared.
+
+- Format (releases.py):
+  - `"version"` is allowed beside `commitments`, `gate` and `start`. It must be nonblank, single-line printable text without surrounding whitespace, at most 200 characters, kept exactly as written (`version_value`).
+  - `Release.version` defaults to None. `metadata(..., version)` writes the key only when declared, so other releases stay byte-identical.
+  - Older queuetie versions refuse the key, as they refuse unknown release fields.
+- Editing:
+  - `change_release(version=...)`: None leaves it unchanged, `""` clears it. It joins the proposal revision only when given, so existing tokens are unchanged.
+  - CLI: `add/edit NAME --release --release-version VERSION`. `--version` stays the top-level version flag, and `--release-version` without `--release` is refused.
+  - Bulk `release` operations accept `version` (RELEASE_FIELDS and `_stage_releases`), with the same validation.
+  - The release preview shows `version` before and after when declared.
+- Acceptance:
+  - The release contract includes `version` only when declared. `validate_frozen` accepts it, so snapshots of releases without a version are unchanged and stay accepted.
+  - Changing an accepted release's version is refused with `completed_claims` (existing `validate_completed_scopes`) until the gate is reopened.
+- Shown in:
+  - `status --release`, delivery and roadmap report rows (`version`, only when declared);
+  - roadmap Markdown (`Version X.` under the heading; `(version X)` in the split index);
+  - the generated delivery table (`r1 (version 2.1.0)`, with `|` escaped);
+  - addressed task status `release_versions` (`{release, title, version}` for releases whose members or gate include the task), with a human status line.
+  - `compare` includes `version` in release definitions, so a change is a `release_changes` row. Change reports pick it up as a container field.
+- Fixed in place: roadmap rendering crashed (`TypeError` joining None) when a release committed a task no milestone owns. It now names `task ID` among uncovered commitments.
+- Docs:
+  - FORMAT (field and older-reader note; `release_versions`);
+  - DELIVERY-REPORTS (new "Release versions (47.08)" section with commands, display, acceptance and the migration note: keep names stable, rename version-named releases with `queuetie rename`, stop putting versions in titles, no text expansion or derived versions, older versions refuse the key);
+  - ROADMAP-VIEWS, PYTHON-API, BULK-PUBLICATION;
+  - CHANGELOG.
+- Tests: new tests/test_release_versions.py (routine, 12 tests):
+  - round trip through `sync` and `check --generated --strict-evidence`;
+  - a release without a version is written and reported as before;
+  - `compare` reports a version change, and an identical copy is equivalent;
+  - release, delivery, roadmap and member status (JSON and human);
+  - generated roadmap, delivery and split index;
+  - editor preview, apply and clear;
+  - invalid values refused, and a hand-written empty version refused on load;
+  - an accepted release needs reopening, its snapshot contract contains the version, and it can be re-accepted;
+  - acceptance without a version keeps the four-key contract;
+  - bulk set and invalid bulk value;
+  - roadmap names an uncovered task commitment;
+  - a renamed release keeps its version.
+- Checks (`python3 -B scripts/test.py --pattern ...`), all OK:
+  - test_release_versions 12, test_delivery_reports 16, test_delivery_reports_cli 7;
+  - test_roadmap 8, test_roadmap_contract 4, test_roadmap_split 12, test_roadmap_workflow 1;
+  - test_milestone_acceptance 20, test_milestone_acceptance_cli 3;
+  - test_comparison 12, test_catalogue_snapshot 9, test_contract 18;
+  - test_bulk_releases 4, test_bulk_preview 19, test_container_renames 15, test_container_context 4;
+  - test_previews 20, test_docs 2, test_test_scopes 22, test_milestone_cli 5, test_change_reports 23;
+  - test_python_api 14, test_start_barriers 10.
+  - Log: build/47.08/focused.log.
+  - `./queuetie check --generated --strict-evidence`: ok. `git diff --check`: clean.
+- Not run: routine, integration and release scopes, packaging and platform matrices. The changes are additive and conditional on a declared version, and the routine scope passed at 47.04 (b6490f4).
+<!-- /task-completion: 47.08 cycle=7abfcfa509aa48648d1ba6db8e31da56 84d26068548e2db55a9098c8eec9c4c67bdf580f738cfb02ddf8bbc10b1bfc6d -->

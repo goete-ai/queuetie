@@ -122,7 +122,8 @@ def compare_captured(local, text):
             def release_definition(tracker):
                 item = tracker.releases.get(name)
                 return None if item is None else dict(title=item.title,description=_prose(item.description),
-                    gate=item.gate,commitments=deepcopy(list(item.commitments)),**barrier(item))
+                    gate=item.gate,commitments=deepcopy(list(item.commitments)),**barrier(item),
+                    **({} if item.version is None else {'version': item.version}))
             left,right = release_definition(local),release_definition(incoming)
             if left != right: result['release_changes'].append(dict(release=name,local=left,incoming=right))
         result['release_order_changes'] = declaration_order(local.releases, incoming.releases)

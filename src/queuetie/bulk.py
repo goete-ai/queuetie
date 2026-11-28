@@ -250,7 +250,7 @@ def _stage_releases(before, tasks, milestones, delivery_edits, rows, resolution,
     """
     from .lifecycle import _apply
     from .operations import _description, _title
-    from .releases import metadata as release_metadata, read_releases
+    from .releases import metadata as release_metadata, read_releases, version_value
     from .sequences import SEQUENCE_ID
     source = before.catalogue_text
     nl = '\r\n' if '\r\n' in source else '\n'
@@ -270,6 +270,9 @@ def _stage_releases(before, tasks, milestones, delivery_edits, rows, resolution,
         description = _description(fields['description']) if 'description' in fields else old.description if old else ''
         commitments = fields['commitments'] if 'commitments' in fields else list(old.commitments) if old else []
         gate = fields['gate'] if 'gate' in fields else old.gate
+        if fields.get('version'):
+            version_value(fields['version'], code='invalid_arguments')
+        version = (fields['version'] or None) if 'version' in fields else old.version if old else None
         require(tasks[gate].gate, 'name an existing release gate', code='unknown_identity', details={'operation': index})
         require(old is None or old.gate == gate, 'release gate identity cannot be silently reassigned', code='conflict',
                 details={'operation': index})
@@ -295,15 +298,15 @@ def _stage_releases(before, tasks, milestones, delivery_edits, rows, resolution,
         if changed:
             tasks[gate] = replace(tasks[gate], metadata={**tasks[gate].metadata, **changed})
         if old is None:
-            added.append(f'## Release {name} — {title}\n\n<!-- release: {release_metadata(commitments, gate, start)} -->\n\n'
+            added.append(f'## Release {name} — {title}\n\n<!-- release: {release_metadata(commitments, gate, start, version)} -->\n\n'
                          + lines(description).strip('\n') + '\n\n')
             continue
         def edit(begin, end, value):
             if source[begin:end] != value:
                 edits.append(dict(start=begin, before=source[begin:end], after=value))
         if title != old.title: edit(old.title_start, old.title_end, title)
-        if commitments != list(old.commitments) or start != old.start_barrier:
-            edit(old.metadata_start, old.metadata_end, release_metadata(commitments, gate, start))
+        if commitments != list(old.commitments) or start != old.start_barrier or version != old.version:
+            edit(old.metadata_start, old.metadata_end, release_metadata(commitments, gate, start, version))
         if description != old.description:
             edit(old.description_start, old.end, nl * 2 + lines(description).strip('\n').replace('\n', nl) + nl * 2)
     if added:

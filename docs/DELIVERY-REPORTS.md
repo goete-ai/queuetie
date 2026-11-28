@@ -92,6 +92,47 @@ The configured TASKS file owns the declaration:
 Release acceptance contract.
 ```
 
+## Release versions (47.08)
+
+A release can declare its version as data instead of in names and titles:
+
+```sh
+queuetie add v1 --release --title "Version one" --gate G44.1 --convert-gate \
+  --commitments-file commitments.json --release-version 2.1.0
+queuetie edit v1 --release --release-version 2.2.0 --dry-run --json
+queuetie edit v1 --release --release-version ""      # clear it
+```
+
+The metadata gains `"version": "2.1.0"` beside commitments, gate and start
+barriers. The version is nonblank, single-line printable text. It is shown in
+these places:
+- `status --release NAME`, delivery and roadmap reports (`version`);
+- the generated delivery table (`v1 (version 2.1.0)`);
+- roadmap pages and the split index;
+- every member task's `status ID` (`release_versions`, which also covers the
+  release gate).
+
+`compare` reports a version change as a release definition change. Python
+callers pass `version` to `change_release`, and bulk `release` operations
+accept a `version` field.
+
+A declared version joins the release acceptance contract, so changing the
+version of an accepted release is refused with `completed_claims` until its
+gate is reopened. A release without a version has the same contract and
+snapshots as before. Releases without a version, and their output, are
+unchanged.
+
+**Migrating from versions in text:**
+- Keep release names stable and version-free.
+- Rename existing version-named releases with `queuetie rename --release
+  OLD=NEW` ([container renames](CONTAINER-RENAMES.md)), then declare the version.
+- Stop putting versions in task, gate, milestone and sequence titles. Inserting
+  or renumbering a release then changes one `version` field per later release
+  instead of hundreds of text edits.
+- Versions are not expanded in text and not derived from declaration order.
+- queuetie versions before 47.08 refuse a release that declares a version, as
+  versions before 44.01 refuse the `[planning]` table.
+
 Release IDs use lowercase kebab-case. A release and milestone cannot share the
 same acceptance gate. Conversion of a legacy gate is explicit and requires
 preservation of its previous implementation/final-gate obligations through

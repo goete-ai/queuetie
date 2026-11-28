@@ -152,6 +152,7 @@ def _report(tracker, kind, ident, *, journal=None, context=None, **filters):
                for r in journal.by_task.get(gate.id, ()) if r.acceptance is not None]
     inventories = _inventories(tracker)
     return dict(**{kind:ident}, title=entity.title, description=entity.description,
+        **({'version': entity.version} if kind == 'release' and entity.version is not None else {}),
         items=members, members=page, pagination=pagination,
         total=len(members), done=implementation['done'], pending=implementation['remaining'],
         implementation_complete=implementation['remaining'] == 0,

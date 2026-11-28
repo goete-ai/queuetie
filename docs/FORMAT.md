@@ -143,6 +143,11 @@ metadata retains all legacy semantics. No new logical state schema is introduced
 
 [Release declarations](DELIVERY-REPORTS.md) use `## Release NAME — TITLE` followed
 by one `<!-- release: {"commitments": [...], "gate": "Gxx.n"} -->` comment.
+An optional `"version"` (47.08) declares the release's version: nonblank,
+single-line printable text without surrounding whitespace, at most 200
+characters, kept exactly as written. It is written only when declared, so other
+releases are byte-for-byte unchanged. queuetie versions before 47.08 refuse a
+release that declares one, as they refuse unknown release fields.
 Commitments name milestones or ordinary tasks (with an optional milestone
 acceptance context); they create no edges or duplicate ownership. The associated
 gate uses explicit prerequisites and is excluded from implicit numeric scope.
@@ -185,6 +190,9 @@ that kind order and then declaration order. Members are those that inherit
 sequence's non-gate items, a milestone's items, and a release's task
 commitments plus its committed milestones' items, with joint units taken whole.
 The field is absent when no container contributes, and inventory rows omit it.
+Likewise `release_versions` (47.08) lists `{release, title, version}` for each
+release that declares a version and whose members or gate include the task. It
+is absent otherwise.
 It is display only and nothing is copied into member tasks (49.01).
 
 `select` records the current task; choosing a different ready task from the

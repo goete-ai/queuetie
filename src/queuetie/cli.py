@@ -310,6 +310,8 @@ def build_parser(*, json_mode=False):
         if name in {'add', 'edit'}:
             sub.add_argument('--commitments-file', action=_Once, metavar='FILE',
                              help='with --release, UTF-8 JSON commitment list; - reads stdin')
+            sub.add_argument('--release-version', action=_Once, metavar='VERSION',
+                             help='with --release, its declared version (single-line text); an empty string clears it')
             sub.add_argument('--gate', action=_Once, metavar='ID', help='existing acceptance gate for --milestone')
             sub.add_argument('--convert-gate', action=_Once, nargs=0, const=True, default=False,
                              help='explicitly convert a pending legacy gate to the new milestone scope')
@@ -804,6 +806,8 @@ def _human_inherited_context(result):
     for row in result.get('inherited_context', ()):
         print(f"\nInherited from {row['kind']} {row['name']} — {diagnostic_text(row['title'])}:")
         print(display_diff(row['description']))
+    for row in result.get('release_versions', ()):
+        print(f"\nRelease {row['release']} — {diagnostic_text(row['title'])}: version {diagnostic_text(row['version'])}")
 
 
 def _human_history(result):

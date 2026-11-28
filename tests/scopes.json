@@ -18,6 +18,7 @@
     }
   },
   "modules": {
+    "test_release_versions": "routine",
     "test_container_renames": "routine",
     "test_read_loop": "routine",
     "test_bulk_releases": "routine",

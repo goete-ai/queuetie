@@ -126,7 +126,7 @@ for link validation, evidence, legacy compatibility and native recovery semantic
 | `record_baseline`, `retire_baseline` | `name`, optional `note` or `reason` and `request_id`; previews with `dry_run=True`. See [baseline commands](SCOPE-HISTORY.md#baseline-commands). |
 | `initialize` | `paths`, `optional_groups`; creates only missing native files. |
 | `add_task`, `edit_task` | `ident`, creation fields or `changes`; edit accepts `also`. Planned/off-plan capture, aliases, units, parentage and owner placement retain native rules. |
-| `change_sequence`, `change_milestone`, `change_release` | `operation`, `ident`, native declarations and optional `start_requires`/`start_after` barrier lists; milestone conversion and ownership adoption remain explicit. |
+| `change_sequence`, `change_milestone`, `change_release` | `operation`, `ident`, native declarations and optional `start_requires`/`start_after` barrier lists; milestone conversion and ownership adoption remain explicit. `change_release` also takes `version` (47.08): a declared version, or `""` to clear it. |
 | `change_prerequisites`, `move_tasks` | Complete `request` object, with native exact sources, obligations and consent. |
 | `rename_containers` | `renames`: a list of `{"kind": "release", "from": OLD, "to": NEW}` objects, applied simultaneously (47.04; milestones and sequences follow in 47.05). Same report and refusals as `queuetie rename`. |
 | `disposition_tasks` | `targets`, `disposition`, reason, explicit placement/actions and optional retry key; native reconsideration is retained. |
