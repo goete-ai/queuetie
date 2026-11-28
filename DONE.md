@@ -9121,3 +9121,69 @@ A release can be inserted into a release chain in one publication: `queuetie reo
   - `./queuetie check --generated --strict-evidence`: ok. `git diff --check`: clean.
 - Not run: routine, integration and release scopes, packaging and platform matrices. The changes act only on `--chain` and release reorders, plus the one-line version fix, and the routine scope passed in full at 47.06.
 <!-- /task-completion: 47.07 cycle=625c405d3e9345b09307a5fa19aa0ba2 fb9757c2f77eb74deb1b8886396f96cab1775d2c99bc2a49aae03af028f4392c -->
+
+<a id="todo-g47-1"></a>
+## G47.1 — Accept declaration order, renames and reordering
+
+### Completion recorded 2026-11-28T13:38:35+00:00
+
+Canonical task: [G47.1](TASKS.md#todo-g47-1). Recorded at HEAD `a4f709210ecb1ba83a6e9cf3f1c67f997cb8c6ee`.
+
+<!-- task-completion: G47.1 cycle=be2f313dc70344d2acd3ce28e99f2026 7a5758571838f7ba0263fc203d9b811a495456cd7a136c10f9b7be2878c9f5cf -->
+Accepted: the declaration-order, rename and reordering scope of 47.01–47.09.
+- `compare` reports declaration order;
+- cycle errors lead with the explicit edges;
+- the design is recorded;
+- releases, milestones and sequences rename natively and in bulk proposals, with history continuity;
+- releases declare versions as data;
+- declarations reorder natively;
+- releases insert into chains in one final graph.
+
+Members (each complete with recorded evidence; commit):
+- 47.01 `5ae7060`: compare reports sequence and release order changes.
+- 47.02 `5203d7a`: explicit cycle edges come first, with implicit runs condensed.
+- 47.03 `2f0bb56`: design in docs/CONTAINER-RENAMES.md; 47.04–47.07 updated.
+- 47.04 `b6490f4`: `rename --release`, the `renamed` scope-history event (schema 13), lineage in baselines, reports and change reports, accepted-scope and recycled-name refusals. It also fixed a leaked `sys.path` patch in a 44.12 test.
+- 47.05 `0a32252`: `--milestone`/`--sequence` renames, commitments that follow their milestone, sequence epochs.
+- 47.06 `8df49b2`: `reorder` with previews of `next`, forecast or presentation effects, and change-report `reordered` rows.
+- 47.07 `a4f7092`: `reorder --chain`, form-preserving chain rewiring, `ambiguous_chain`. It also fixed a 47.08 regression where `prerequisites` barrier edits dropped a release version.
+- 47.08 `4b4dd41`: an optional release `version`, shown in views and status, frozen into acceptance only when declared.
+- 47.09 `fa7676d`: a leading bulk `rename` operation, with recovery recording the event after an interrupted publication.
+
+Scenario replay: build/G47.1/scenarios.py, run as `python3 -B build/G47.1/scenarios.py build/G47.1/run`, through real CLI processes. All 22 checks passed (build/G47.1/run/result.json).
+1. Rename and swap releases:
+   - `rename --release v1=v2 --release v2=v1` swaps the names and rewrites references;
+   - history gains one `renamed` event, and the baseline shows no removal or addition;
+   - swapping back restores the names;
+   - applying without a review token is refused.
+2. Rename a sequence and a milestone: `rename --sequence s2=build --milestone m2=core`. The release commitment and gate reference follow the milestone.
+3. Rename a release, its milestone and its sequence in one bulk proposal: one `apply` renames v3, m3 and s3 and edits a task using the new name, with one publication and one `renamed` event. The exact retry is `already_applied`.
+4. Reorder declarations with `compare` reporting the change:
+   - in the 47.01 reproduction, `reorder release-v1 --sequence --before release-v2` moves `next` from 01.01 to 02.01, the preview shows it, and `compare` against the saved catalogue reports `sequence_order_changes` (exit 1);
+   - a release reorder is reported as `release_order_changes`;
+   - milestone order is presentation-only.
+5. Insert a release into a chain without a cycle: `reorder v1b --release --after v1 --chain` leaves v1b waiting for v1 and v2 waiting for v1b, while r3 still waits for v2. The preview lists the edge changes and the request-file body.
+6. Change a release version with no task text edits: `edit v1 --release --release-version 2.1.0` changes only v1's release metadata line, and the version appears in release and member status.
+7. Cycle error: in a 7-task sequence, `edit 01.04 --after 01.10` fails with "dependency cycle: explicit edge 01.04 --after--> 01.10; full loop of 7 edges: ... 01.10 to 01.04 by sequence long order (6 edges)", and `details.cycle` keeps all 7 edges.
+- History: four `renamed` events, one per rename operation, all retained in state schema 13. `baseline report --since b0` rows follow the renamed scopes with no additions or removals.
+- `check --generated --strict-evidence`: ok on all three scenario projects.
+
+Qualification on the final tree (HEAD a4f7092; Python 3.14.5, Codette venv `/Users/nate/project/codette/.venv/bin/python3`; macOS 26.6.2 arm64):
+- `python3 -B scripts/test.py --scope routine`: 2960/2960 OK in 805 s (build/G47.1/routine.json).
+- Related integration-tier modules, all OK (build/G47.1/integration.log):
+  - roadmap: test_roadmap_scale 1, test_roadmap_split 12, test_roadmap_workflow 1;
+  - scope history and sequence size: test_scope_history_workflow 1, test_sequence_size_workflow 1, test_sequence_size_admission 13;
+  - bulk and Python API: test_python_bulk_workflow 1, test_bulk_publication 24, test_bulk_preview 19, test_python_api_workflow 1, test_python_api 14;
+  - milestones and delivery: test_milestone_workflow 1, test_delivery_reports_cli 7, test_milestone_acceptance 20, test_milestone_acceptance_cli 3, test_milestone_cli 5, test_milestone_reorganization_publication 10;
+  - sequence moves: test_sequence_move_acceptance 10, test_sequence_move_qualification_recovery 8;
+  - sequence transfers: test_sequence_transfer_barriers 4, test_sequence_transfer_composition 45, test_sequence_transfer_composition_barriers 4, test_sequence_transfer_composition_publication 31, test_sequence_transfer_engine 31, test_sequence_transfer_inputs 47, test_sequence_transfer_publication 34;
+  - test_sequences 26.
+- Docs, CLI and Python parity: test_docs, test_contract and test_commands (33 verbs) are in the routine scope. Each member tests API and CLI parity for its operation. The hand-edit route stays covered by test_roadmap_split, and hand renames stay `unattributed`.
+
+Limitations, recorded in docs/CONTAINER-RENAMES.md:
+- A bulk rename or reorder must lead its request, cannot share it with a `delivery`, and leaves roadmap-filter rewrites to `queuetie rename`.
+- Archived definitions keep old names, and restoring one that names a renamed container is refused. Backlog 44.15 (priority 200) maps references on restore.
+- Chain insertion recognizes links on release and committed-milestone start barriers, members and the release gate only, and refuses branching chains.
+- An interrupted native rename, which has no receipt, is recorded as `unattributed` at the next write.
+- Not run: the full integration scope beyond the modules above, the release scope, packaging and platform matrices. No full-suite or platform claim is made.
+<!-- /task-completion: G47.1 cycle=be2f313dc70344d2acd3ce28e99f2026 7a5758571838f7ba0263fc203d9b811a495456cd7a136c10f9b7be2878c9f5cf -->

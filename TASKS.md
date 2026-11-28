@@ -5422,7 +5422,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-g47-1"></a>
 
-- [ ] **G47.1 — Accept declaration order, renames and reordering**
+- [x] **G47.1 — Accept declaration order, renames and reordering**
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames"]} -->
 
