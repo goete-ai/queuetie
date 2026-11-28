@@ -8638,3 +8638,35 @@ Integration scope (`python3 -B scripts/test.py --scope integration`, detached, H
 
 Limitations: the integration scope ran on Homebrew Python with the failures above. Not run: the release scope, packaging (requirements-dev.txt is not installed) and platform matrices. No full-suite or platform claim is made. Logs: build/G48.1/.
 <!-- /task-completion: G48.1 cycle=9da7eae72047489e8b63d0f3359a5bea e6e78379894f8322eb19dff1d56a301a109145d5027af16ff6ec4a6ac22c8e7c -->
+
+<a id="todo-44-12"></a>
+## 44.12 — Discover providers when installed metadata is symlinked within the interpreter
+
+### Completion recorded 2026-11-28T09:21:18+00:00
+
+Canonical task: [44.12](TASKS.md#todo-44-12). Recorded at HEAD `dd409a1b8102609e228fbb6b30c97561fb3a4946`.
+
+<!-- task-completion: 44.12 cycle=d475f2f27a5442ab8c1a0c0d318c7bcc 0c7e57b3ebbe2e755042e06014e926e903b3a919ae3544fa46abac3a85e036ad -->
+Provider discovery and model validation now work under Homebrew's Python, whose site-packages dist-info files are symlinks into its keg; links leaving the interpreter installation stay refused.
+
+- Cause: installed discovery opened every metadata file with O_NOFOLLOW. Homebrew's symlinked dist-info files (pip, wheel) therefore became `metadata_unavailable`, the scan was incomplete, and every provider, bundled ones included, failed with `provider_discovery_failed`.
+- Fix (provider_entry_points.py): a symlinked metadata file is followed only when it resolves to a regular file inside the real location of the interpreter's prefixes (sys.prefix, base_prefix, exec_prefix, base_exec_prefix) or site directories (`site.getsitepackages()`). Homebrew's keg site-packages is one of these. The link is resolved once; the target is read with the existing bounded, no-follow, generation-checked reader; and the link and its resolution must be unchanged afterwards.
+- Still refused: links leaving the installation (`metadata_link_outside_installation`), dangling links (`metadata_unavailable`, never "absent"), FIFO and directory targets (`unsafe_metadata_file`) and symlinked dist-info directories.
+- Visibility: followed links add `link` to a file's receipt (omitted for ordinary files, so their fingerprints are unchanged), `links` to registrations, and `installed_links` to the discovery report (only when present). They are not issues and do not make discovery incomplete.
+- Decision recorded in docs/PROVIDER-ENTRY-POINTS.md: an incomplete installed scan still blocks every provider, including bundled ones, because an unreadable distribution might register a replacement. Docs also cover the link rule and the new issue code; CHANGELOG updated.
+- Tests: 6 new InstallationLinkTests in tests/test_provider_entry_points.py on a Homebrew-shaped fixture (relative links from prefix/lib/site-packages into prefix/Cellar/...):
+  - links inside the installation are followed and reported, discovery is complete, and claude is provably absent, so a bundled provider is selectable;
+  - ordinary metadata has no link fields;
+  - links leaving the installation are refused and the scan is incomplete;
+  - dangling, directory and FIFO targets are refused;
+  - with no installation roots every link stays refused;
+  - the roots are the interpreter's real prefixes and site directories.
+  - One existing test's patch of private `_read` passes the new keyword arguments through.
+- Checks (`scripts/test.py --pattern ...`), all OK:
+  - under Homebrew /opt/homebrew/opt/python@3.14/bin/python3.14, the previously failing test_claude_provider_integration (17), test_codex_effort_cli (2), test_codex_provider_integration (17), test_model_authoring (47), test_model_authoring_integration (2), test_model_inspection (36), test_provider_resolution (42) and test_unplanned_capture_cli (17);
+  - also under Homebrew: test_provider_entry_points (45), test_provider_entry_points_integration (2 skipped, need setuptools), test_provider_discovery (30), test_provider_discovery_integration (4, 1 skipped, needs setuptools), test_provider_registry (42), test_deepseek_provider_integration (22), test_grok_provider_integration (22), test_kimi_provider_integration (24), test_contract (18);
+  - under the Codette venv: test_provider_entry_points (45), test_provider_discovery (30), test_provider_registry (42);
+  - test_docs (2).
+- Manual check: under Homebrew Python with a temporary HOME, `providers list` reports `installed_complete: true`, no issues and 2 followed links (pip's and wheel's entry_points.txt), and `model describe --provider claude --spec claude-opus-4-6` is `valid`. `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/44.12/.
+- Not run: full suite and packaging. 44.13 (startup probe path identity) and 44.14 (setuptools in source-mode harness) remain separate.
+<!-- /task-completion: 44.12 cycle=d475f2f27a5442ab8c1a0c0d318c7bcc 0c7e57b3ebbe2e755042e06014e926e903b3a919ae3544fa46abac3a85e036ad -->

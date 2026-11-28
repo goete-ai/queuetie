@@ -236,9 +236,9 @@ class InstalledEntryPointTests(unittest.TestCase):
         bad=self.dist('bad.dist-info'); good=self.dist('good.dist-info')
         original=ep._read
         count=0
-        def read(fd,name):
+        def read(fd,name,**options):
             nonlocal count
-            raw=original(fd,name)
+            raw=original(fd,name,**options)
             if name=='entry_points.txt' and raw is not None:
                 count+=1
                 if count==2:return raw+b'\n'
@@ -438,3 +438,91 @@ class InstalledEntryPointTests(unittest.TestCase):
             json.dumps(result.as_dict(), ensure_ascii=False).encode('utf-8')
         finally:
             os.chdir(old_cwd)
+
+
+class InstallationLinkTests(unittest.TestCase):
+    """44.12: Homebrew keeps site-packages dist-info files as relative links into its keg.
+
+    A metadata symlink is followed only when its real target is a regular file
+    inside the interpreter's own prefixes or site directories; anything else
+    stays refused, so installed discovery remains fail-closed.
+    """
+    setUp = InstalledEntryPointTests.setUp
+    dist = InstalledEntryPointTests.dist
+    codes = InstalledEntryPointTests.codes
+
+    def keg(self, files=('METADATA', 'entry_points.txt'), *, name='demo-1.dist-info', target=None):
+        prefix = self.base/'prefix'
+        keg = prefix/'Cellar'/'python'/'1'/'lib'/'site-packages'
+        real = self.dist(name, root=target or keg) if not (target or keg).joinpath(name).exists() else (target or keg)/name
+        linked = prefix/'lib'/'site-packages'/name
+        linked.mkdir(parents=True, exist_ok=True)
+        for filename in files:
+            (linked/filename).symlink_to(os.path.relpath(real/filename, linked))
+        site = linked.parent
+        self.paths.stop()
+        self.paths = patch.object(sys, 'path', [str(site)]); self.paths.start()
+        roots = patch.object(ep, '_installation_roots', return_value=(str(prefix.resolve()),))
+        roots.start(); self.addCleanup(roots.stop)
+        return prefix, real, linked
+
+    def test_links_inside_the_installation_are_followed_and_reported(self):
+        prefix, real, linked = self.keg()
+        result = ep.capture_entry_points()
+        self.assertTrue(result.complete, [i.as_dict() for i in result.issues])
+        candidate, = result.candidates
+        self.assertEqual((candidate.provider_id, candidate.path), ('example', str(linked)))
+        receipts = {r.filename: r.as_dict() for r in candidate.distribution.receipts}
+        self.assertEqual(receipts['METADATA']['link'], str((real/'METADATA').resolve()))
+        self.assertEqual(receipts['entry_points.txt']['link'], str((real/'entry_points.txt').resolve()))
+        self.assertNotIn('link', receipts['RECORD'])
+        self.assertEqual(result.links, tuple(sorted((str(linked/n), str((real/n).resolve()))
+                                                    for n in ('METADATA', 'entry_points.txt'))))
+        self.assertEqual(result.as_dict()['links'][0]['link'], str(linked/'METADATA'))
+        # A complete scan proves absence, so a bundled provider can still be selected.
+        self.assertEqual(result.inspect_provider('claude')['status'], 'absent')
+
+    def test_ordinary_metadata_reports_no_link_fields(self):
+        self.dist()
+        result = ep.capture_entry_points()
+        candidate, = result.candidates
+        self.assertTrue(all('link' not in r.as_dict() for r in candidate.distribution.receipts))
+        self.assertEqual(result.links, ())
+        self.assertNotIn('links', result.as_dict())
+
+    def test_links_leaving_the_installation_are_refused(self):
+        outside = self.base/'outside'; outside.mkdir()
+        self.keg(target=outside)
+        result = ep.capture_entry_points()
+        self.assertFalse(result.complete)
+        self.assertEqual(set(self.codes(result)), {'metadata_link_outside_installation'})
+        self.assertEqual(result.inspect_provider('claude')['status'], 'incomplete')
+
+    def test_dangling_directory_and_fifo_targets_are_refused(self):
+        prefix, real, linked = self.keg(files=('METADATA',))
+        cases = {'dangling': 'metadata_unavailable', 'directory': 'unsafe_metadata_file', 'fifo': 'unsafe_metadata_file'}
+        for case, code in cases.items():
+            with self.subTest(case=case):
+                (linked/'entry_points.txt').unlink(missing_ok=True)
+                target = real/('target-' + case)
+                if case == 'directory':
+                    target.mkdir()
+                elif case == 'fifo':
+                    os.mkfifo(target)
+                (linked/'entry_points.txt').symlink_to(os.path.relpath(target, linked))
+                result = ep.capture_entry_points()
+                self.assertEqual(self.codes(result), [code])
+                self.assertFalse(result.complete)
+
+    def test_without_installation_roots_every_link_stays_refused(self):
+        prefix, real, linked = self.keg()
+        with patch.object(ep, '_installation_roots', return_value=()):
+            result = ep.capture_entry_points()
+        self.assertEqual(self.codes(result), ['metadata_unavailable'])
+
+    def test_installation_roots_are_this_interpreters_real_prefixes_and_site_directories(self):
+        import site
+        roots = ep._installation_roots()
+        for value in (sys.prefix, sys.base_prefix, *site.getsitepackages()):
+            self.assertIn(os.path.realpath(value), roots)
+        self.assertEqual(len(roots), len(set(roots)))

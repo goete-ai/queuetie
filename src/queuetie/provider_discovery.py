@@ -151,7 +151,10 @@ class ProviderDiscovery:
                     project_root=self.project_root,
                     installed_environment=self.installed.environment.as_dict() if self.installed else None,
                     installed_issues=[i.as_dict() for i in self.installed.issues] if self.installed else [],
-                    installed_complete=self.installed.complete if self.installed else None)
+                    installed_complete=self.installed.complete if self.installed else None,
+                    # Followed in-installation metadata links (44.12), shown only when present.
+                    **({'installed_links': [dict(link=l, target=t) for l, t in self.installed.links]}
+                       if self.installed and self.installed.links else {}))
 
 
 def bundled_provider_directory() -> Path:

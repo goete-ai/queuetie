@@ -4761,7 +4761,7 @@ Acceptance: establish the cause and either repair the tests or code, or document
 
 <a id="todo-44-12"></a>
 
-- [ ] **44.12 — Discover providers when installed metadata is symlinked within the interpreter**
+- [x] **44.12 — Discover providers when installed metadata is symlinked within the interpreter**
 
 <!-- task: {"requires": [], "after": [], "priority": 90, "unit": null, "labels": ["bug", "providers"]} -->
 

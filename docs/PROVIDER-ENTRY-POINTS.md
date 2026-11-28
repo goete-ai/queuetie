@@ -134,11 +134,46 @@ registrations do not imply the current worker already supports their loading mod
 
 Filesystem enumeration uses pinned, no-follow directory descriptors. Only fixed
 metadata filenames are opened, as ordinary files, with a 1 MiB per-file limit;
-symlinks, FIFOs and other special metadata files are refused. ZIP metadata is read
+FIFOs and other special metadata files are refused. ZIP metadata is read
 only from fixed named members with the same size bound; duplicates, encryption,
 nonregular entries and broken archives are rejected. A location is limited to
 100,000 immediate directory entries or ZIP central-directory entries. There is
 no recursive traversal or automatic installation/network activity.
+
+### Metadata links inside the interpreter (44.12)
+
+Homebrew's Python keeps each `site-packages` `.dist-info` file as a relative
+symlink into its keg. For example,
+`/opt/homebrew/lib/python3.14/site-packages/pip-26.1.1.dist-info/METADATA` points
+to `/opt/homebrew/Cellar/python@3.14/3.14.5/lib/python3.14/site-packages/...`.
+
+A metadata file that is a symlink is followed only under these conditions:
+- It resolves to a regular file inside the real location of one of the active
+  interpreter's prefixes (`sys.prefix`, `sys.base_prefix`, `sys.exec_prefix`,
+  `sys.base_exec_prefix`) or site directories (`site.getsitepackages()`).
+  Homebrew's keg `site-packages` is one of them.
+- The target passes the ordinary checks: no-follow open, regular file, size
+  limit, generation recheck.
+- The link and its resolution are unchanged after the read.
+
+Everything else stays refused:
+- a link leaving the installation (`metadata_link_outside_installation`);
+- a dangling link (`metadata_unavailable`);
+- a link to a FIFO or directory (`unsafe_metadata_file`);
+- a symlinked `.dist-info` directory.
+
+Followed links are reported, not hidden:
+- receipts gain `link`, the real target; it is omitted for ordinary files, so
+  their fingerprints do not change;
+- registrations list them as `links`, and discovery reports them as
+  `installed_links`.
+
+They are not issues, so they do not make discovery incomplete.
+
+An incomplete installed scan still blocks selecting every provider, including a
+bundled one. An unreadable distribution might register an entry point meant to
+replace that provider, so absence cannot be proven. Failing closed keeps
+selection safe; the remedy is to repair or remove the unreadable distribution.
 
 Files are rechecked for identity/content changes during capture. Observably
 changed metadata discards that distribution; a changed outer location discards
@@ -146,7 +181,7 @@ its partial results. Descriptors close on all ordinary success/error paths.
 Structured issues include `invalid_provider_registration`, `invalid_object_target`,
 `invalid_entry_point_extras`, `invalid_entry_point_metadata`,
 `distribution_identity_missing`, `invalid_distribution_metadata`,
-`metadata_directory_unavailable`, `metadata_unavailable`, `metadata_too_large`,
+`metadata_directory_unavailable`, `metadata_unavailable`, `metadata_link_outside_installation`, `metadata_too_large`,
 `unsafe_metadata_file`, `metadata_changed`, `metadata_root_changed`,
 `metadata_root_unavailable`, `metadata_archive_unavailable`,
 `duplicate_archive_metadata`, `too_many_metadata_entries`, and invalid/unsupported

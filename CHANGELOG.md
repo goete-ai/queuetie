@@ -1,5 +1,20 @@
 # Changelog
 
+## Task 44.12 — Discover providers under Homebrew's Python
+
+* Under Homebrew's Python, every provider failed with
+  `provider_discovery_failed`, including the bundled ones. That broke `model
+  describe`, model validation and model authoring. Homebrew keeps
+  `site-packages` dist-info files as symlinks into its keg, and installed
+  discovery refused all metadata symlinks, so the scan never completed.
+  Discovery now follows a metadata symlink only when it resolves to a regular
+  file inside the active interpreter's own prefixes or site directories, and
+  still refuses links that leave the installation, dangling links and special
+  files.
+* Followed links appear as `link` on metadata receipts and as `installed_links`
+  in discovery reports. Ordinary files report as before. An incomplete scan
+  still blocks every provider.
+
 ## Task 48.05 — Serve repeated reads from one capture over stdin
 
 * `queuetie read --json --stdin` answers one JSON request per input line (`method`,

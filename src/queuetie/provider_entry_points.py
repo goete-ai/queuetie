@@ -10,6 +10,7 @@ from configparser import ConfigParser, Error as ConfigError
 from dataclasses import dataclass, field
 from email.parser import HeaderParser
 from email.policy import default as email_policy
+import errno
 import hashlib
 import importlib.metadata as metadata
 import json
@@ -64,9 +65,13 @@ class MetadataReceipt:
     filename: str
     sha256: str | None
     size: int | None
+    link: str | None = None  # real target of a followed in-installation symlink (44.12)
 
     def as_dict(self) -> dict:
-        return dict(filename=self.filename, sha256=self.sha256, size=self.size)
+        data = dict(filename=self.filename, sha256=self.sha256, size=self.size)
+        if self.link is not None:
+            data['link'] = self.link
+        return data
 
 
 @dataclass(frozen=True, slots=True)
@@ -129,6 +134,9 @@ class InstalledProviderRegistrations:
     environment: InterpreterEnvironment
     candidates: tuple[EntryPointCandidate, ...]
     issues: tuple[EntryPointIssue, ...]
+    # Metadata symlinks followed inside this interpreter's installation, as
+    # (link, real target). Informational: they do not make discovery incomplete.
+    links: tuple[tuple[str, str], ...] = ()
 
     def inspect_provider(self, provider_id: str) -> dict:
         """Presence, not resolution; never select a duplicate or guess another env."""
@@ -147,9 +155,12 @@ class InstalledProviderRegistrations:
         return not self.issues
 
     def as_dict(self) -> dict:
-        return dict(environment=self.environment.as_dict(), complete=self.complete,
+        data = dict(environment=self.environment.as_dict(), complete=self.complete,
                     candidates=[c.as_dict() for c in self.candidates],
                     issues=[i.as_dict() for i in self.issues])
+        if self.links:
+            data['links'] = [dict(link=link, target=target) for link, target in self.links]
+        return data
 
 
 class _MetadataError(Exception):
@@ -181,11 +192,74 @@ def _generation(value: os.stat_result) -> tuple:
     return value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns
 
 
-def _read(fd: int, name: str) -> bytes | None:
-    """Read a bounded ordinary metadata file relative to a pinned directory."""
+def _installation_roots() -> tuple[str, ...]:
+    """Real locations of this interpreter's prefixes and site directories (44.12)."""
+    import site
+    values = [sys.prefix, sys.base_prefix, sys.exec_prefix, sys.base_exec_prefix]
+    try:
+        values.extend(site.getsitepackages())
+    except AttributeError:  # a few embedded site modules omit it
+        pass
+    roots = []
+    for value in values:
+        if type(value) is str and value and '\0' not in value:
+            real = os.path.realpath(value)
+            if real not in roots:
+                roots.append(real)
+    return tuple(roots)
+
+
+def _follow(fd: int, name: str, location: str, roots: tuple[str, ...], links: dict | None) -> bytes:
+    """Read a symlinked metadata file whose real target stays inside this interpreter (44.12).
+
+    Homebrew keeps each site-packages dist-info file as a relative link into the
+    keg's own site directory. The link is resolved once; the target must be a
+    regular file under a real prefix or site directory and is read with the
+    ordinary bounded, no-follow reader. The link and its resolution must be
+    unchanged afterwards. Links leaving the installation are refused.
+    """
+    link = os.stat(name, dir_fd=fd, follow_symlinks=False)
+    path = os.path.join(location, name)
+    target = os.path.realpath(path)
+    if not any(target.startswith(root.rstrip(os.sep) + os.sep) for root in roots):
+        raise _MetadataError('metadata_link_outside_installation')
+    directory, base = os.path.split(target)
+    parent = None
+    try:
+        parent = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+        if _generation(os.fstat(parent)) != _generation(os.stat(directory)):
+            raise _MetadataError('metadata_changed')
+        raw = _read(parent, base)
+    except FileNotFoundError:
+        raise _MetadataError('metadata_unavailable') from None
+    finally:
+        if parent is not None:
+            os.close(parent)
+    if raw is None:  # a dangling link is unreadable metadata, never an absent file
+        raise _MetadataError('metadata_unavailable')
+    if (_generation(link) != _generation(os.stat(name, dir_fd=fd, follow_symlinks=False))
+            or os.path.realpath(path) != target):
+        raise _MetadataError('metadata_changed')
+    if links is not None:
+        links[name] = target
+    return raw
+
+
+def _read(fd: int, name: str, *, location: str | None = None, roots: tuple[str, ...] = (),
+          links: dict | None = None) -> bytes | None:
+    """Read a bounded ordinary metadata file relative to a pinned directory.
+
+    With `location` and `roots`, a symlinked file is followed only inside this
+    interpreter's installation (see `_follow`); otherwise every symlink is refused.
+    """
     child = None
     try:
-        child = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=fd)
+        try:
+            child = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=fd)
+        except OSError as error:
+            if error.errno == errno.ELOOP and location is not None and roots:
+                return _follow(fd, name, location, roots, links)
+            raise
         before = os.fstat(child)
         if not stat.S_ISREG(before.st_mode):
             raise _MetadataError('unsafe_metadata_file')
@@ -262,7 +336,8 @@ def _unique_object(pairs):
     return result
 
 
-def _identity(blobs: dict[str, bytes | None], location: str, root: str, layout: str) -> DistributionIdentity:
+def _identity(blobs: dict[str, bytes | None], location: str, root: str, layout: str,
+              links: dict | None = None) -> DistributionIdentity:
     raw = blobs['METADATA'] if blobs['METADATA'] is not None else blobs['PKG-INFO']
     if raw is None:
         raise _MetadataError('distribution_identity_missing')
@@ -296,14 +371,17 @@ def _identity(blobs: dict[str, bytes | None], location: str, root: str, layout: 
                 layout = 'editable'
     except (UnicodeError, ValueError, TypeError, RecursionError):
         raise _MetadataError('invalid_distribution_metadata') from None
+    links = links or {}
     receipts = tuple(MetadataReceipt(n, _digest(blobs[n]) if blobs[n] is not None else None,
-                                     len(blobs[n]) if blobs[n] is not None else None) for n in _METADATA_FILES)
+                                     len(blobs[n]) if blobs[n] is not None else None, links.get(n))
+                     for n in _METADATA_FILES)
     fingerprint = _digest(_json_bytes([r.as_dict() for r in receipts]))
     return DistributionIdentity(name, re.sub(r'[-_.]+', '-', name).lower(), version, location,
                                 root, layout, requires, requires_python, receipts, fingerprint)
 
 
-def _candidates(read, location: str, root: str, layout: str) -> tuple[list[EntryPointCandidate], list[EntryPointIssue]]:
+def _candidates(read, location: str, root: str, layout: str,
+                links: dict | None = None) -> tuple[list[EntryPointCandidate], list[EntryPointIssue]]:
     raw = read('entry_points.txt')
     eps = _registrations(raw)
     if not eps:
@@ -312,7 +390,7 @@ def _candidates(read, location: str, root: str, layout: str) -> tuple[list[Entry
     # Detect ordinary changes in files already captured, not just additions.
     if any(read(n) != raw for n, raw in blobs.items()):
         raise _MetadataError('metadata_changed')
-    identity = _identity(blobs, location, root, layout)
+    identity = _identity(blobs, location, root, layout, links)
     candidates = []; issues = []
     for ep in eps:
         try:
@@ -326,7 +404,8 @@ def _candidates(read, location: str, root: str, layout: str) -> tuple[list[Entry
     return candidates, issues
 
 
-def _directory(root: Path) -> tuple[list[EntryPointCandidate], list[EntryPointIssue]]:
+def _directory(root: Path, roots: tuple[str, ...] = (),
+               links: list | None = None) -> tuple[list[EntryPointCandidate], list[EntryPointIssue]]:
     found = []; issues = []; fd = None
     try:
         fd = _open_directory_no_follow(root)
@@ -349,12 +428,16 @@ def _directory(root: Path) -> tuple[list[EntryPointCandidate], list[EntryPointIs
             try:
                 child = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=fd)
                 opened = os.fstat(child)
-                rows, errors = _candidates(lambda n: _read(child, n), location, str(root),
-                                           'wheel' if low.endswith('.dist-info') else 'legacy')
+                followed = {}
+                rows, errors = _candidates(
+                    lambda n: _read(child, n, location=location, roots=roots, links=followed), location, str(root),
+                    'wheel' if low.endswith('.dist-info') else 'legacy', followed)
                 final = os.stat(name, dir_fd=fd, follow_symlinks=False)
                 if _generation(opened) != _generation(os.fstat(child)) or _generation(opened) != _generation(final):
                     raise _MetadataError('metadata_changed')
                 found.extend(rows); issues.extend(errors)
+                if links is not None:
+                    links.extend((os.path.join(location, n), target) for n, target in sorted(followed.items()))
             except OSError:
                 issues.append(EntryPointIssue('metadata_directory_unavailable', location))
             except _MetadataError as error:
@@ -464,7 +547,8 @@ def capture_entry_points() -> InstalledProviderRegistrations:
             issues.append(EntryPointIssue('invalid_interpreter_path', field_name))
     env = InterpreterEnvironment(_diagnostic_path(sys.executable), _diagnostic_path(sys.prefix), _diagnostic_path(sys.base_prefix),
                                  platform.python_version(), sys.implementation.name, tuple(paths))
-    candidates = []
+    candidates = []; links = []
+    roots = _installation_roots()
     for value in paths:
         path = Path(value)
         try:
@@ -475,7 +559,7 @@ def capture_entry_points() -> InstalledProviderRegistrations:
         except OSError:
             issues.append(EntryPointIssue('metadata_root_unavailable', value)); continue
         if stat.S_ISDIR(info.st_mode):
-            rows, errors = _directory(path)
+            rows, errors = _directory(path, roots, links)
         elif stat.S_ISREG(info.st_mode):
             rows, errors = _archive(path)
         else:
@@ -483,7 +567,8 @@ def capture_entry_points() -> InstalledProviderRegistrations:
         candidates.extend(rows); issues.extend(errors)
     return InstalledProviderRegistrations(env,
         tuple(sorted(candidates, key=lambda c: (c.provider_id, c.path, c.registration.value, c.candidate_id))),
-        tuple(sorted(issues, key=lambda i: (i.location, i.code, i.registration or ''))))
+        tuple(sorted(issues, key=lambda i: (i.location, i.code, i.registration or ''))),
+        tuple(sorted(set(links))))
 
 
 __all__ = ['ENTRY_POINT_GROUP', 'EntryPointIssue', 'InterpreterEnvironment', 'MetadataReceipt',

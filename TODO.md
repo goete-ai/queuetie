@@ -9,26 +9,25 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 10.
+**Remaining required tasks:** 9.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 260 planned; 7 unplanned; 3 rejected.
-**Planned pending tasks:** 10.
+**Planned pending tasks:** 9.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [44.12](TASKS.md#todo-44-12) — Discover providers when installed metadata is symlinked within the interpreter (ready now).
-2. [44.13](TASKS.md#todo-44-13) — Accept Homebrew's canonical interpreter path in the model integration startup probe (ready now).
-3. [44.14](TASKS.md#todo-44-14) — Run the source-mode model CLI integration without the build backend (ready now).
-4. [47.03](TASKS.md#todo-47-03) — Decide rename and reorder semantics for releases, sequences and milestones (ready now).
-5. [47.04](TASKS.md#todo-47-04) — Rename releases natively, including swaps (after earlier forecast work).
-6. [47.08](TASKS.md#todo-47-08) — Give releases a version field instead of version text (after earlier forecast work).
-7. [47.05](TASKS.md#todo-47-05) — Rename sequences and milestones natively (after earlier forecast work).
-8. [47.06](TASKS.md#todo-47-06) — Reorder sequence, milestone and release declarations (after earlier forecast work).
-9. [47.07](TASKS.md#todo-47-07) — Insert a release into a release chain (after earlier forecast work).
-10. [G47.1](TASKS.md#todo-g47-1) — Accept declaration order, renames and reordering (after earlier forecast work).
+1. [44.13](TASKS.md#todo-44-13) — Accept Homebrew's canonical interpreter path in the model integration startup probe (ready now).
+2. [44.14](TASKS.md#todo-44-14) — Run the source-mode model CLI integration without the build backend (ready now).
+3. [47.03](TASKS.md#todo-47-03) — Decide rename and reorder semantics for releases, sequences and milestones (ready now).
+4. [47.04](TASKS.md#todo-47-04) — Rename releases natively, including swaps (after earlier forecast work).
+5. [47.08](TASKS.md#todo-47-08) — Give releases a version field instead of version text (after earlier forecast work).
+6. [47.05](TASKS.md#todo-47-05) — Rename sequences and milestones natively (after earlier forecast work).
+7. [47.06](TASKS.md#todo-47-06) — Reorder sequence, milestone and release declarations (after earlier forecast work).
+8. [47.07](TASKS.md#todo-47-07) — Insert a release into a release chain (after earlier forecast work).
+9. [G47.1](TASKS.md#todo-g47-1) — Accept declaration order, renames and reordering (after earlier forecast work).
 
 ## Deferrals
 
@@ -276,7 +275,6 @@ The grouped catalogue below is not a promised execution order. Use `queuetie sta
 
 ### Group 44
 
-- [44.12](TASKS.md#todo-44-12) — Discover providers when installed metadata is symlinked within the interpreter
 - [44.13](TASKS.md#todo-44-13) — Accept Homebrew's canonical interpreter path in the model integration startup probe
 - [44.14](TASKS.md#todo-44-14) — Run the source-mode model CLI integration without the build backend
 
