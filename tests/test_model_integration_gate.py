@@ -262,9 +262,53 @@ class ModelIntegrationAdmissionTests(unittest.TestCase):
         self.assertEqual(report['exit_status'], 0)
         self.assertEqual(report['data']['hook'], report['expected_hook'])
         self.assertEqual(report['data']['probe'], report['expected_hook'])
-        self.assertEqual(report['data']['executable'], sys.executable)
+        # Identity is the file: Homebrew's child reports its Cellar path once the
+        # probe hook shadows Homebrew's own sitecustomize (44.13).
+        self.assertTrue(os.path.samefile(report['data']['executable'], sys.executable))
+        self.assertIn(report['executable_match'], ('exact', 'same_file'))
+        self.assertEqual(report['expected_executable'], sys.executable)
         self.assertFalse(Path(report['expected_hook']).parent.exists())
         self.assertEqual(json.loads((self.output / 'startup.stdout').read_text()), report['data'])
+
+    def child_reporting(self, executable, hook=None):
+        """Run startup_check with a child that reports `executable` and loads `hook`."""
+        def run(argv, **options):
+            prefix = options['env']['PYTHONPATH'].split(os.pathsep)[0]
+            expected = str(Path(prefix) / 'sitecustomize.py')
+            stdout = json.dumps(dict(pid=4321, executable=executable,
+                                     hook=hook or expected, probe=hook or expected))
+            return subprocess.CompletedProcess(argv, 0, stdout, '')
+        with patch.object(gate.subprocess, 'run', side_effect=run):
+            return gate.startup_check(self.output, {})
+
+    def test_startup_probe_accepts_the_same_interpreter_through_another_path(self):
+        self.output.mkdir()
+        with tempfile.TemporaryDirectory() as temporary:
+            alias = Path(temporary) / 'python-alias'
+            alias.symlink_to(sys.executable)
+            report = self.child_reporting(str(alias))
+            self.assertTrue(report['passed'], report)
+            self.assertEqual(report['executable_match'], 'same_file')
+            self.assertEqual(report['data']['executable'], str(alias))
+        report = self.child_reporting(sys.executable)
+        self.assertTrue(report['passed'], report)
+        self.assertEqual(report['executable_match'], 'exact')
+
+    def test_startup_probe_refuses_another_interpreter_even_with_its_hook(self):
+        self.output.mkdir()
+        with tempfile.TemporaryDirectory() as temporary:
+            other = Path(temporary) / 'python-other'
+            other.write_bytes(Path(sys.executable).read_bytes()[:64])
+            missing = str(Path(temporary) / 'missing-python')
+            for executable in (str(other), missing, 'python3', '', None, 7):
+                with self.subTest(executable=executable):
+                    report = self.child_reporting(executable)
+                    self.assertFalse(report['passed'])
+                    self.assertIsNone(report['executable_match'])
+        # A matching interpreter with a shadowed hook still fails (unchanged guard).
+        report = self.child_reporting(sys.executable, hook='/global/sitecustomize.py')
+        self.assertFalse(report['passed'])
+        self.assertEqual(report['executable_match'], 'exact')
 
     def test_shadowed_failed_or_malformed_startup_never_claims_product_coverage(self):
         self.output.mkdir()

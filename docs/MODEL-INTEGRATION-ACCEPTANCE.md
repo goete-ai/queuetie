@@ -15,7 +15,11 @@ Use a clean virtual environment when the host interpreter installs global
 `sitecustomize` or `.pth` overrides. The gate first executes a real child probe:
 the temporary first-PYTHONPATH hook must load normally, without replacing or
 removing system hooks. A shadowed hook stops the run before the product suites
-and reports the observed startup path. Install the compatible build backend into
+and reports the observed startup path. The child must also be this interpreter,
+compared as a file rather than a path string (`executable_match` is `exact` or
+`same_file`): Homebrew's own `sitecustomize` normally rewrites `sys.executable`
+to its opt path, so a child whose probe hook shadows it reports the Cellar path
+of the same binary (44.13). Install the compatible build backend into
 the clean environment using the ordinary local/no-index setup available on the
 host; do not alter project pins or weaken the child-receipt assertions.
 

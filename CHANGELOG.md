@@ -1,5 +1,16 @@
 # Changelog
 
+## Task 44.13 — Accept Homebrew's interpreter in the integration startup probe
+
+* The model integration gate's startup probe failed under Homebrew's Python
+  even when the interpreter was clean. Homebrew's `sitecustomize` rewrites
+  `sys.executable` to its opt path. The probe's own hook shadows it, so the
+  child reported the Cellar path of the same binary, and the probe compared the
+  two paths as strings. The probe now compares interpreters as files
+  (`os.path.samefile`) and reports `executable_match` (`exact` or
+  `same_file`). The hook and probe checks are unchanged, so a shadowed hook
+  still stops the gate.
+
 ## Task 44.12 — Discover providers under Homebrew's Python
 
 * Under Homebrew's Python, every provider failed with

@@ -4794,7 +4794,7 @@ Acceptance: establish the cause and either repair the tests or code, or document
 
 <a id="todo-44-13"></a>
 
-- [ ] **44.13 — Accept Homebrew's canonical interpreter path in the model integration startup probe**
+- [x] **44.13 — Accept Homebrew's canonical interpreter path in the model integration startup probe**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["bug", "testing"]} -->
 

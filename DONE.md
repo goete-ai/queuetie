@@ -8670,3 +8670,26 @@ Provider discovery and model validation now work under Homebrew's Python, whose 
 - Manual check: under Homebrew Python with a temporary HOME, `providers list` reports `installed_complete: true`, no issues and 2 followed links (pip's and wheel's entry_points.txt), and `model describe --provider claude --spec claude-opus-4-6` is `valid`. `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/44.12/.
 - Not run: full suite and packaging. 44.13 (startup probe path identity) and 44.14 (setuptools in source-mode harness) remain separate.
 <!-- /task-completion: 44.12 cycle=d475f2f27a5442ab8c1a0c0d318c7bcc 0c7e57b3ebbe2e755042e06014e926e903b3a919ae3544fa46abac3a85e036ad -->
+
+<a id="todo-44-13"></a>
+## 44.13 — Accept Homebrew's canonical interpreter path in the model integration startup probe
+
+### Completion recorded 2026-11-28T09:26:06+00:00
+
+Canonical task: [44.13](TASKS.md#todo-44-13). Recorded at HEAD `af845160f15fadae01250d1af5a7914768899247`.
+
+<!-- task-completion: 44.13 cycle=06d43e5a2ff3417086b67ea2416b922e 277e83b4f3bf019d350b13a44a854b09a2b792c633332cf9da8c858665ecc794 -->
+The model integration gate's startup probe now accepts Homebrew's Python: the child interpreter is compared as a file, not as a path string, and the hook and probe checks are unchanged.
+
+- Cause, reproduced: Homebrew's own `sitecustomize` rewrites `sys.executable` to `/opt/homebrew/opt/python@3.14/bin/python3.14`. The probe's first-PYTHONPATH hook (correctly) shadows it, so the child reported `/opt/homebrew/Cellar/python@3.14/3.14.5/bin/python3.14`, the same binary, and `startup_check` compared the two strings. At HEAD af84516 the real probe under Homebrew returns `passed = False` with that child path.
+- Fix (scripts/check_model_integration.py): new `same_interpreter(reported)` returns `exact`, `same_file` (`os.path.samefile`, so symlinks and hard links resolve to one device and inode) or None (another file, missing, relative, empty or non-string). `startup_check` requires a non-None match and reports `expected_executable` and `executable_match`. The hook and probe comparisons and the shadowing guard are unchanged.
+- Tests (tests/test_model_integration_gate.py): the real-child test asserts same-file identity and the match fields instead of an exact string. New: a symlink alias of the interpreter passes as `same_file` and the exact path as `exact`; a different file, a missing path, a bare name, empty, None and a non-string are refused even with the correct hook; and a matching interpreter with a shadowed hook still fails.
+- Docs: docs/MODEL-INTEGRATION-ACCEPTANCE.md explains the file-identity comparison and `executable_match`; CHANGELOG updated.
+- Checks:
+  - `scripts/test.py --pattern test_model_integration_gate.py` under Homebrew `/opt/homebrew/opt/python@3.14/bin/python3.14`: 21 tests OK, the two new tests included, confirmed with a verbose unittest run.
+  - The same under the Codette venv `/Users/nate/project/codette/.venv/bin/python3`: 21 OK.
+  - The direct real probe under Homebrew: `passed: true`, `executable_match: same_file`.
+  - test_docs OK; `git diff --check` clean.
+  - Logs: build/44.13/tests.log.
+- Not run: the integration gate itself, the full suite and packaging; they are not needed for this probe-only change.
+<!-- /task-completion: 44.13 cycle=06d43e5a2ff3417086b67ea2416b922e 277e83b4f3bf019d350b13a44a854b09a2b792c633332cf9da8c858665ecc794 -->

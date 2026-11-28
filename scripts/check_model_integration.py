@@ -169,6 +169,27 @@ def qualification_environment(output):
             os.environ.update(saved)
 
 
+def same_interpreter(reported):
+    """Return how the child's reported executable matches this interpreter.
+
+    Some interpreters report one binary through different paths: Homebrew's own
+    sitecustomize rewrites sys.executable to its opt path, and the probe hook
+    shadows it, so the child reports the Cellar path. Identity is the file, not
+    the spelling: 'exact', 'same_file' (os.path.samefile, so symlinks and hard
+    links resolve to one device and inode) or None when it is another file.
+    """
+    if not isinstance(reported, str) or not reported:
+        return None
+    if reported == sys.executable:
+        return 'exact'
+    if not os.path.isabs(reported):
+        return None
+    try:
+        return 'same_file' if os.path.samefile(reported, sys.executable) else None
+    except (OSError, ValueError):
+        return None
+
+
 def startup_check(output, env):
     """Fail early when global interpreter hooks shadow the real test guards.
 
@@ -198,12 +219,14 @@ def startup_check(output, env):
             data = json.loads(completed.stdout)
         except (ValueError, TypeError):
             data = None
+        match = same_interpreter(data.get('executable')) if isinstance(data, dict) else None
         passed = (completed.returncode == 0 and isinstance(data, dict)
                   and type(data.get('pid')) is int and data['pid'] > 0
-                  and data.get('executable') == sys.executable
+                  and match is not None
                   and data.get('hook') == str(hook) and data.get('probe') == str(hook))
         return dict(argv=argv, cwd='.', exit_status=completed.returncode, passed=passed,
-                    expected_hook=str(hook), stdout='startup.stdout', stderr='startup.stderr',
+                    expected_hook=str(hook), expected_executable=sys.executable,
+                    executable_match=match, stdout='startup.stdout', stderr='startup.stderr',
                     data=data)
 
 
