@@ -119,6 +119,49 @@ rules as native `add --disposition`:
 - Per-item retry keys (`request_id` of a keyed rejected `add`) don't apply,
   because the bulk request's own key covers the whole proposal.
 
+## Release declarations and admission (48.04)
+
+A `release` operation declares or edits one release, with the fields of the
+native release editor:
+
+```json
+{"kind": "release", "operation": "add", "id": "r2",
+ "fields": {"title": "Release 2", "description": "Group 05 work.",
+            "commitments": [{"milestone": "m2"}], "gate": "$rgate", "convert_gate": true,
+            "requires": ["milestone:m2:acceptance"], "start_requires": ["release:r1:acceptance"]}}
+```
+
+The fields are `title`, `description`, `commitments`, `gate`, `convert_gate`,
+`requires`, `after`, `start_requires` and `start_after`. An `add` needs a title
+and an unassociated gate with `convert_gate: true`. An `edit` changes only the
+fields it names and cannot reassign the gate. `requires` and `after` replace
+the release gate's own prerequisites, which a gate created by the same request
+leaves to its release. Fields may name tasks created earlier in the request as
+`$ref`, and commitments may name a milestone the request creates. Releases are
+staged after milestones and validated with everything else in the final graph.
+
+Milestones need no separate kind. The `delivery` operation's `milestones` map
+already creates a milestone (title, items and gate) and edits its fields under
+the ownership and obligation review. Milestone start barriers and the
+project-wide ownership policy stay with `edit --milestone`.
+
+A `delivery` may insert its targets into a sequence that the same request
+`add`s: the `add` declares the initial items (for example only the closing
+gate), and the transfer places its targets at `position`. Ordinary `sequence`
+operations cannot change a delivery target's membership; the delivery records
+where its targets go.
+
+Together these admit an unplanned group as a new release in one request:
+- `create` makes the milestone and release gates, with explicit `id`s;
+- `edit` sets the members' parents;
+- `sequence` adds the release's sequence, holding the milestone gate;
+- the `delivery` promotes the members into it in order, owned by a new
+  milestone that converts its gate;
+- `release` declares the release.
+
+Restoring a retired gate stays a separate `restore` before the request. See
+[CLI scripting](CLI-SCRIPTING.md).
+
 ## Resolution and final validation
 
 Resolve existing aliases against the captured catalogue, even when another edit

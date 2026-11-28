@@ -83,7 +83,7 @@ def _prefix(items, done):
 
 
 def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False,
-                  tasks=None, planning_roots=(), leaving=(), milestones=None):
+                  tasks=None, planning_roots=(), leaving=(), milestones=None, releases=None):
     """Return detached impact and a validated hypothetical final view.
 
     ``sequences`` is the complete post-transfer mapping, not one edited list.
@@ -104,6 +104,8 @@ def analyze_graph(tracker, sequences, targets, *, legacy_recovery=False,
     # arbitrary invalid-data error by matching its human-readable message.
     if milestones is not None:
         definitions.milestones = milestones
+    if releases is not None:  # staged bulk release declarations (48.04)
+        definitions.releases = releases
     staged = _view(definitions, tasks=definitions.tasks, sequences=sequences, check_completion=False)
     staged.sequence_membership = membership
     old_edges = {i: effective_dependencies(tracker, i) if i in tracker.tasks else [] for i in staged.tasks}

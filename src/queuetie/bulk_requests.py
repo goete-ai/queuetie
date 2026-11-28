@@ -14,6 +14,9 @@ MAX_OPERATIONS = 1000
 MAX_REFERENCES = 10_000
 FIELDS = frozenset({'title', 'description', 'priority', 'requires', 'after', 'unit',
                     'parent', 'labels', 'aliases', 'model_override', 'test_guidance'})
+# A release declaration's fields, as for native `change_release` (48.04).
+RELEASE_FIELDS = frozenset({'title', 'description', 'commitments', 'gate', 'convert_gate', 'requires', 'after',
+                            'start_requires', 'start_after'})
 # Create-only planning fields, as for native `add` (46.02).
 CREATION_FIELDS = frozenset({'disposition', 'reason', 'resolution', 'resolution_target',
                              'evidence_notes', 'evidence_message'})
@@ -113,6 +116,20 @@ def admit(value):
             need(type(fields) is dict and not set(fields) - {'title', 'description', 'items'}, operation=index)
             need(not fields if row['operation'] == 'remove' else bool(fields), operation=index)
             need(row['operation'] != 'add' or {'title', 'items'} <= fields.keys(), operation=index)
+            continue
+        elif kind == 'release':
+            # 48.04: one release declaration, with change_release's fields.
+            need(set(row) == {'kind', 'operation', 'id', 'fields'}, operation=index)
+            need(type(row['operation']) is str and row['operation'] in ('add', 'edit'), operation=index)
+            need(type(row['id']) is str, operation=index)
+            fields = row['fields']
+            need(type(fields) is dict and bool(fields) and not set(fields) - RELEASE_FIELDS, 'unsupported_field', operation=index)
+            need(row['operation'] != 'add' or {'title', 'gate'} <= fields.keys(), operation=index)
+            need(type(fields.get('convert_gate', False)) is bool, operation=index)
+            for key in ('title', 'description', 'gate'):
+                need(type(fields.get(key, '')) is str, operation=index)
+            for key in ('commitments', 'requires', 'after', 'start_requires', 'start_after'):
+                need(type(fields.get(key, [])) is list, operation=index)
             continue
         elif kind == 'delivery':
             need(not delivery, 'unsupported_combination', operation=index)

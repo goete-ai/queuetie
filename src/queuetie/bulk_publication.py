@@ -27,6 +27,14 @@ def normalized_retry(tracker, request, bulk):
                                        tracker.config.defaults['priority'], '\n')
     resolution = Resolution(context, request, created=bulk['created_ids'])
     result = deepcopy(request)
+    # A delivery may fill a sequence the same request adds (48.04). The catalogue
+    # being recovered may not contain it yet, so stage it as created tasks are.
+    from .bulk import _name, _sequence
+    context.sequences = dict(tracker.sequences)
+    for row in result['operations']:
+        if row['kind'] == 'sequence' and row['operation'] == 'add' and _name(row['id']) not in context.sequences:
+            items = resolution.ids(row['fields'].get('items', []))
+            context.sequences[row['id']] = _sequence(None, row['id'], dict(row['fields'], items=items), '\n')
     for row in result['operations']:
         kind = row['kind']
         if kind == 'create':
@@ -36,6 +44,9 @@ def normalized_retry(tracker, request, bulk):
                 row['resolution_target'] = resolution.task(row['resolution_target'])
         elif kind == 'edit':
             row.update(target=resolution.task(row['target']), changes=resolution.fields(row['changes']))
+        elif kind == 'release':
+            from .bulk import release_fields
+            row['fields'] = release_fields(row['fields'], resolution)
         elif kind == 'sequence':
             from .operations import _description, _title
             fields = row['fields']
@@ -100,7 +111,9 @@ def native_proposal(before, final, report):
         clear_selection={i:dict(before=deepcopy(before.state['current']), after=None) for i in actions['clear_selection']},
         cancel_deferrals={i:dict(before=deepcopy(before.state['deferrals'][i]), after=None) for i in actions['cancel_deferrals']})
     return request, dict(tracker=final, catalogue=final.catalogue_text,
-        sequences={n:dict(before=list(before.sequences[n].items), after=list(final.sequences[n].items))
+        # A destination this request adds starts from the list its `add` declared (48.04).
+        sequences={n:dict(before=list(before.sequences[n].items) if n in before.sequences
+                          else list(final._bulk_transfer_lists[n]), after=list(final.sequences[n].items))
                    for n in affected_sequences(request)},
         memberships={i:dict(before=membership(before,i), after=membership(final,i)) for i in request['targets']},
         planning_changes=report['planning_changes'], action_context=context,

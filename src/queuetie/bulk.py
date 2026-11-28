@@ -153,7 +153,12 @@ class Resolution:
             for field in row: self.write('milestone:' + name, field)
         for gate, row in result['delivery']['gates'].items():
             for field in row: self.write(gate, field)
-        for name in affected_sequences(result): self.write('sequence:' + name, 'items')
+        for name in affected_sequences(result):
+            # A sequence this request adds may receive the transfer's targets: the
+            # add sets its initial items and the transfer inserts into them (48.04).
+            # An existing sequence keeps one writer of its items.
+            if name in self.before.sequences:
+                self.write('sequence:' + name, 'items')
         return result
 
 
@@ -216,6 +221,98 @@ def _model_review(final, ids, policy):
     binding = hashlib.sha256(canonical(dict(configuration=configuration, policy=report['policy'],
         origin=report['policy_source'], observations=observations)).encode('utf-8')).hexdigest()
     return report, binding, receipt
+
+
+def release_fields(fields, resolution):
+    """Canonical release fields: identities and typed references resolved (48.04).
+
+    Preview and recovery both use it, so a retry's intent matches the original.
+    """
+    from .releases import commitments as normalize_commitments
+    result = dict(fields)
+    if 'commitments' in fields:
+        result['commitments'] = normalize_commitments(fields['commitments'], resolution.task)
+    if 'gate' in fields:
+        result['gate'] = resolution.task(fields['gate'])
+    for key in ('requires', 'after', 'start_requires', 'start_after'):
+        if key in fields:
+            result[key] = [resolution.ref(value) for value in fields[key]]
+    return result
+
+
+def _stage_releases(before, tasks, milestones, delivery_edits, rows, resolution, created_fields):
+    """Release declarations as catalogue edits, staged after the final milestones (48.04).
+
+    Each operation follows `change_release`: a new release names an unassociated
+    gate and converts it explicitly, an edit keeps its gate, and `requires`/`after`
+    replace the gate's own prerequisites. Returns the tasks, staged releases and
+    edits; the combined graph validates everything once.
+    """
+    from .lifecycle import _apply
+    from .operations import _description, _title
+    from .releases import metadata as release_metadata, read_releases
+    from .sequences import SEQUENCE_ID
+    source = before.catalogue_text
+    nl = '\r\n' if '\r\n' in source else '\n'
+    tasks, edits, added = dict(tasks), [], []
+    def lines(text): return text.replace('\r\n', '\n').replace('\r', '\n')
+    for index, row in rows:
+        resolution.index = index
+        name, operation = row['id'], row['operation']
+        need(re.fullmatch(SEQUENCE_ID, name), 'invalid_request', operation=index)
+        fields = row['fields'] = release_fields(row['fields'], resolution)
+        old = before.releases.get(name)
+        require(old is None if operation == 'add' else old is not None,
+                f'duplicate release {name}' if operation == 'add' else f'unknown release {name}',
+                code='conflict' if operation == 'add' else 'unknown_identity', details={'operation': index})
+        for field in fields: resolution.write('release:' + name, field)
+        title = _title(fields['title']) if 'title' in fields else old.title
+        description = _description(fields['description']) if 'description' in fields else old.description if old else ''
+        commitments = fields['commitments'] if 'commitments' in fields else list(old.commitments) if old else []
+        gate = fields['gate'] if 'gate' in fields else old.gate
+        require(tasks[gate].gate, 'name an existing release gate', code='unknown_identity', details={'operation': index})
+        require(old is None or old.gate == gate, 'release gate identity cannot be silently reassigned', code='conflict',
+                details={'operation': index})
+        converting = gate not in before.scoped_gates
+        require(fields.get('convert_gate', False) == converting and (old is not None or converting),
+                'a new release needs an unassociated gate and explicit convert_gate', code='conflict',
+                details={'reason': 'gate_conversion_required', 'operation': index, 'gates': [gate] if converting else []})
+        require(not converting or not tasks[gate].done, 'reopen a completed legacy gate before release conversion',
+                code='conflict', details={'operation': index})
+        start = dict(old.start_barrier) if old else {}
+        for relation in ('requires', 'after'):
+            if 'start_' + relation in fields:
+                start[relation] = list(fields['start_' + relation])
+        start = {relation: refs for relation, refs in start.items() if refs}
+        changed = {}
+        for relation in ('requires', 'after'):
+            if relation in fields:
+                if relation in created_fields.get(gate, {relation}):
+                    resolution.write(gate, relation)
+                else:  # a gate created by this request leaves its prerequisites to its release
+                    resolution.writes[(gate, relation)] = index
+                changed[relation] = list(fields[relation])
+        if changed:
+            tasks[gate] = replace(tasks[gate], metadata={**tasks[gate].metadata, **changed})
+        if old is None:
+            added.append(f'## Release {name} — {title}\n\n<!-- release: {release_metadata(commitments, gate, start)} -->\n\n'
+                         + lines(description).strip('\n') + '\n\n')
+            continue
+        def edit(begin, end, value):
+            if source[begin:end] != value:
+                edits.append(dict(start=begin, before=source[begin:end], after=value))
+        if title != old.title: edit(old.title_start, old.title_end, title)
+        if commitments != list(old.commitments) or start != old.start_barrier:
+            edit(old.metadata_start, old.metadata_end, release_metadata(commitments, gate, start))
+        if description != old.description:
+            edit(old.description_start, old.end, nl * 2 + lines(description).strip('\n').replace('\n', nl) + nl * 2)
+    if added:
+        ending = (len(source) - len(source.rstrip('\r\n'))) // len(nl)
+        follows = any(row['start'] == len(source) for row in delivery_edits)  # a new milestone block ends in a blank line
+        edits.append(dict(start=len(source), before='',
+                          after=('' if follows else nl * max(0, 2 - ending)) + ''.join(added).replace('\n', nl)))
+    staged = read_releases(_apply(source, sorted([*delivery_edits, *edits], key=lambda e: e['start'])))
+    return tasks, staged, edits
 
 
 def _render(before, after, delivery_edits, *, _edits=None):
@@ -354,7 +451,7 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
     newline = '\r\n' if '\r\n' in before.catalogue_text else '\n'
     tasks, sequences = dict(before.tasks), dict(before.sequences)
     normalized = deepcopy(request)
-    delivery_row, appends, models, offplan = None, {}, [], {}
+    delivery_row, appends, models, offplan, release_rows, created_fields = None, {}, [], {}, [], {}
     for index, row in enumerate(normalized['operations']):
         resolution.index = index
         kind = row['kind']
@@ -362,9 +459,13 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
             if kind == 'delivery':
                 delivery_row = index, row
                 continue
+            if kind == 'release':
+                release_rows.append((index, row))  # staged with the final milestones below
+                continue
             if kind in ('create','edit'):
                 if kind == 'create':
                     ident = resolution.created[row['ref']]
+                    created_fields[ident] = set(row) & FIELDS
                     fields = resolution.fields({k:v for k,v in row.items() if k in FIELDS})
                     for field in FIELDS: resolution.write(ident, field)
                     plan = {k: row[k] for k in CREATION_FIELDS if k in row}
@@ -421,6 +522,11 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
         for ident in transfer['targets']:
             require(membership(before, ident) == transfer['source'][ident], 'stale transfer source', code='conflict', details={'reason':'stale_source','task':ident})
             require(set(context.units[tasks[ident].key]) <= set(transfer['targets']), 'name the whole transfer unit', code='conflict', details={'reason':'partial_unit'})
+            # The delivery alone moves its targets; its receipt records their membership (48.04).
+            staged_at = next(((name, list(seq.items).index(ident)) for name, seq in sequences.items() if ident in seq.items), None)
+            source_at = next(((name, list(seq.items).index(ident)) for name, seq in before.sequences.items() if ident in seq.items), None)
+            need(staged_at == source_at, 'unsupported_combination', target=ident,
+                 detail='an ordinary sequence operation cannot move a delivery target; use the delivery destination')
         if transfer['planning'] is not None:
             # The companion commits or withdraws existing work under the same
             # rules as a native delivery reorganization (01.19, 48.03).
@@ -451,7 +557,8 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
                 require(tasks[ident].disposition == 'planned', 'only planned work can be placed in a delivery sequence',
                         code='invalid_arguments', details={'reason': 'planning_required', 'task': ident})
         names = affected_sequences(transfer)
-        lists = membership_lists({name:list(seq.items) for name,seq in sequences.items() if name in names}, transfer)
+        transfer_lists = {name: list(seq.items) for name, seq in sequences.items() if name in names}
+        lists = membership_lists(transfer_lists, transfer)
         for name, items in lists.items():
             old = before.sequences.get(name)
             require(not old or not old.items or not before.tasks[old.items[-1]].gate or items and items[-1] == old.items[-1],
@@ -463,6 +570,15 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
         need(name in before.milestones, 'unknown_identity', target='milestone:' + name)
         body['milestones'].setdefault(name, {})['items'] = [*before.milestones[name].items, *added]
     tasks, milestones, delivery_edits, _ = stage(before, tasks, body)
+    releases = None
+    if release_rows:
+        try:
+            tasks, releases, release_edits = _stage_releases(before, tasks, milestones, delivery_edits, release_rows,
+                                                             resolution, created_fields)
+        except TaskError as error:
+            error.details.setdefault('operation', resolution.index)
+            raise
+        delivery_edits = [*delivery_edits, *release_edits]
     # Match native metadata writing (notably explicit legacy planned defaults)
     # only when that metadata span is actually authored by this proposal.
     tasks = {ident: replace(task, metadata=json.loads(serialize_metadata(task.metadata, ident=ident)))
@@ -476,14 +592,15 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
                 parts = parse(value)
                 if parts is None or parts[0] == 'task': continue
                 kind, name, boundary = parts
-                entities = sequences if kind == 'sequence' else milestones if kind == 'milestone' else before.releases
+                entities = (sequences if kind == 'sequence' else milestones if kind == 'milestone'
+                            else before.releases if releases is None else releases)
                 need(name in entities, 'unknown_identity', target=value)
                 if kind == 'sequence' and boundary == 'acceptance':
                     items = entities[name].items
                     need(items and tasks[items[-1]].gate, 'unknown_identity', target=value)
     # Native combined graph/claim analysis is the sole correction planner.
     impact = analyze_graph(before, sequences, list(tasks), tasks=tasks, milestones=milestones,
-                           planning_roots=roots, leaving=leaving)
+                           planning_roots=roots, leaving=leaving, releases=releases)
     final = impact.pop('tracker')
     final.parents, final.children, final.depths = context.parents, context.children, context.depths
     final.aliases = alias_index([*final.tasks.values(), *before._archived_tasks.values()])
@@ -517,6 +634,8 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
     final = rendered
     final._bulk_edits = edits
     final._bulk_transfer = transfer
+    # Pre-transfer lists, including a sequence this request adds before the transfer fills it.
+    final._bulk_transfer_lists = transfer_lists if transfer is not None else {}
     final._bulk_creations = _creations(final, normalized, resolution, offplan)
     from .sequence_size import review as size_review, annotate
     assessment = size_review(before, final, kind=_size_kind, reopened=required['reopen'])

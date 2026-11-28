@@ -5348,7 +5348,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-48-04"></a>
 
-- [ ] **48.04 — Admit an unplanned group as a release in one bulk proposal**
+- [x] **48.04 — Admit an unplanned group as a release in one bulk proposal**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["bulk", "cli-scripting", "releases"]} -->
 

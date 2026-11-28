@@ -3,7 +3,8 @@
 This records the interface decisions for Group 48: a CLI entry point for bulk
 proposals (48.02), promotion in bulk requests (48.03), admitting work as a
 release in one proposal (48.04) and a read loop for repeated reads (48.05).
-Each section names the task that builds it. `apply` (48.02) is implemented; the rest is not yet.
+Each section names the task that builds it. `apply` (48.02), promotion (48.03) and
+release declarations (48.04) are implemented; the read loop (48.05) is not yet.
 
 ## Why
 
@@ -106,11 +107,17 @@ Added:
   an owner in `delivery.milestones`, a nonblank reason and exactly the gate
   acknowledgements preview reports. A null `destination` gives group-only
   placement.
-- **Declarations (48.04):** new `milestone` and `release` kinds with `add` and
-  `edit` operations, carrying the fields of `change_milestone` and
-  `change_release`: title, description, items or commitments, gate,
-  `convert_gate`, `requires`, `after`, ownership and start barriers. They may
-  name tasks created earlier in the request as `$ref`.
+- **Declarations (48.04):** a `release` kind with `add` and `edit`, carrying
+  `change_release`'s fields: title, description, commitments, gate,
+  `convert_gate`, `requires`, `after` and start barriers. It may name tasks
+  created earlier in the request as `$ref`.
+  - Implementation showed that milestones need no kind of their own: the
+    `delivery` operation's `milestones` map already creates and edits them
+    under its ownership and obligation review. A second kind would give one
+    milestone two writers.
+  - Milestone start barriers and the project-wide ownership policy stay with
+    `edit --milestone`.
+  - A `delivery` may also fill a sequence the same request adds.
 
 Already available, so nothing is added:
 
@@ -127,8 +134,10 @@ Not added:
 - **`remove`.** `remove ID ...` already retires an explicit set in one
   publication.
 
-The admission example in 48.04 therefore creates or restores its gates first
-only when a gate was retired. Everything else is one request.
+Admission (48.04) is therefore one request, plus a `restore` beforehand only
+when a gate was retired. The request creates the gates, adds the sequence,
+promotes the members into it under a new milestone, sets their parents and
+declares the release; see [bulk previews](BULK-PREVIEWS.md#release-declarations-and-admission-4804).
 
 ## 4. No begin/commit sessions
 

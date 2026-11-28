@@ -8553,3 +8553,29 @@ A bulk `delivery` companion can now promote unplanned or rejected work to planne
 - Checks (macOS 26.6.2, CPython 3.14.5, `python3 -B scripts/test.py --pattern ...`), all OK on the final code: test_bulk_promotion (5), test_bulk_preview (19), test_bulk_publication (24), test_bulk_cli (5), test_milestone_promotion (10), test_retained_promotion (6; retained 01.19 receipts still read and retry), test_milestone_reorganization (19), test_python_bulk_workflow (1), test_python_api_contract (65), test_contract (18), test_test_scopes (22), test_docs (2). `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/48.03/.
 - Not run: full suite and packaging.
 <!-- /task-completion: 48.03 cycle=1806853aabbd410382f4e29585adad20 106443bfdb54e90c28fe8de0d0ad5207da161df7aabf4cc1d4ab0f264c03131d -->
+
+<a id="todo-48-04"></a>
+## 48.04 — Admit an unplanned group as a release in one bulk proposal
+
+### Completion recorded 2026-11-28T04:23:05+00:00
+
+Canonical task: [48.04](TASKS.md#todo-48-04). Recorded at HEAD `223517e2e53de0540b42ef34b8325c750defee96`.
+
+<!-- task-completion: 48.04 cycle=e1e8296e62f143d79f8a3bb8458235ab 25d3db6dd08661036b96e65b40a701d0b8affe409fd21348d7b11adb9e3f9c73 -->
+One bulk proposal now admits retained unplanned work as a new release, replacing about 15 calls and the ownership switching they needed.
+
+- New `release` operation (`add`/`edit`) with the release editor's fields: title, description, commitments, gate, `convert_gate`, `requires`, `after`, `start_requires`, `start_after`. `bulk.prepare` stages releases as catalogue edits after milestones, so a release can commit a milestone the same request creates and name earlier creations as `$ref`. `analyze_graph` takes the staged releases (new optional `releases`), so required actions see the new release gates. A release may set prerequisites on a gate the same request created unless that `create` set them. Preview and recovery share `release_fields` normalization. `schema_version` stays 1, and settled receipts count `release` with the other kinds.
+- No separate `milestone` kind, a refinement of the 48.01 plan recorded in docs/CLI-SCRIPTING.md: the `delivery` operation's `milestones` map already creates and edits milestones under its ownership and obligation review, and a second kind would give a milestone two writers. Milestone start barriers and the project-wide ownership policy stay with `edit --milestone`.
+- A `delivery` may fill a sequence the same request `add`s: the add declares the initial items (the closing gate) and the transfer inserts its targets in order. The receipt's "before" list for a new sequence is the staged list, and recovery (`normalized_retry`) stages added sequences before normalizing.
+- Fixed while building:
+  - An ordinary `sequence` operation that also moved a delivery target passed preview and broke publication; it is now refused at preview with `unsupported_combination`.
+  - A publication that created tasks and also changed planning through a companion crashed recording the planning decision, because `disposition_operations._signature` looked new tasks up among existing ones. It now skips identities created by the same request.
+- Docs: BULK-PREVIEWS (new "Release declarations and admission (48.04)" section), BULK-PUBLICATION (receipts and recovery), CLI-SCRIPTING (declarations decision and status), CHANGELOG.
+- New tests/test_bulk_releases.py (routine in tests/scopes.json), 4 tests:
+  - the admission case in one preview and one apply: G45.1 and G55.1 created; sequence `r2-work` holds the members in order, then G45.1; milestone `m2` owns the members and converts G45.1 under required ownership; release `r2` commits m2, its gate requires `milestone:m2:acceptance` and its start barrier is `release:r1:acceptance`; members planned with parent 01.01; both gate acknowledgements previewed at once; check ok; retry writes nothing; the receipt counts `release`;
+  - the result has the same meaning as the eight-step native route (adds, edits, sequence add, reviewed move, release add);
+  - release edits, and refusals: missing convert_gate, duplicate field, duplicate or unknown release, unsupported field, an ordinary sequence op moving a delivery target; a stale review publishes nothing;
+  - an interrupted admission recovers once through `sync`.
+- Checks (macOS 26.6.2, CPython 3.14.5, `python3 -B scripts/test.py --pattern ...`), all OK: test_bulk_releases (4), test_bulk_promotion (5), test_bulk_preview (19), test_bulk_publication (24), test_bulk_cli (5), test_bulk_offplan_creation (4), test_compact_previews (6), test_python_api_contract (65), test_python_bulk_workflow (1), test_milestone_promotion (10), test_retained_promotion (6), test_milestone_reorganization (19), test_milestones (23), test_milestone_cli (5), test_delivery_reports (16), test_delivery_reports_cli (7), test_entity_prerequisites (17), test_planning_disposition* (218), test_disposition* (324), test_contract (18), test_test_scopes (22), test_docs (2). `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/48.04/.
+- Not run: full suite and packaging.
+<!-- /task-completion: 48.04 cycle=e1e8296e62f143d79f8a3bb8458235ab 25d3db6dd08661036b96e65b40a701d0b8affe409fd21348d7b11adb9e3f9c73 -->

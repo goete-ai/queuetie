@@ -1,5 +1,27 @@
 # Changelog
 
+## Task 48.04 — Admit an unplanned group as a release in one proposal
+
+* Bulk requests gain a `release` operation (`add`/`edit`) with the release
+  editor's fields. Together with promotion (48.03), one request (`Project.apply`
+  or `queuetie apply`) admits retained work as a new release. It creates the
+  milestone and release gates, adds the sequence, promotes the members into it
+  in order under a new milestone, sets their parents and declares the release,
+  with every required action previewed at once. That replaces about 15 calls
+  and the ownership switching they needed. The result has the same meaning as
+  the separate native commands.
+* Milestones are declared through the existing `delivery` operation, so there
+  is no separate `milestone` kind. A `delivery` may now fill a sequence the
+  same request adds. An ordinary `sequence` operation that also moves a
+  delivery target is refused at preview; previously preview accepted it and
+  publication failed.
+* Fixed: a bulk publication that created tasks and also changed planning
+  through a companion failed while recording its planning decision, because
+  the decision's signature looked the new tasks up among the existing ones.
+* Compatibility: requests keep `schema_version` 1, and settled receipts count
+  `release` operations with the other kinds. An interrupted request can be
+  recovered only by a version that knows them.
+
 ## Task 48.03 — Promote work in a bulk proposal
 
 * A bulk `delivery` operation's `planning` companion can now promote

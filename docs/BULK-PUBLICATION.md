@@ -15,6 +15,16 @@ revision`). The second binds the inputs only, so a script can apply without a
 preview. A concurrent change still makes it stale, and consequences still need
 consent in the request's `actions`. See [CLI scripting](CLI-SCRIPTING.md).
 
+`release` operations (48.04) publish in the same generation as the rest of the
+request.
+- **Retained receipts:** a settled receipt counts them with the other operation
+  kinds, and they keep `schema_version` 1.
+- **Recovery:** an interrupted request keeps its full text, so only a version
+  that knows `release` operations can recover it. Recovery also stages any
+  sequence the request adds before its delivery fills it.
+- **Admitting a group:** see
+  [admitting a group as a release](BULK-PREVIEWS.md#release-declarations-and-admission-4804).
+
 ## A complete mixed script
 
 This disposable example creates work, edits an existing value, changes execution

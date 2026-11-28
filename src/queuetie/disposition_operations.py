@@ -123,7 +123,10 @@ def _signature(tracker, request, proposal):
         connected.add(request['resolution']['target'])
     combined_edges = {ident: set(edges) for ident, edges in tracker.edges.items()}
     for ident, change in proposal.get('impact', {}).get('dependency_changes', {}).items():
-        combined_edges[ident].update(edge['prerequisite'] for edge in change['after'])
+        # A task created in the same bulk publication (48.04) has no prior meaning
+        # to bind; the bulk revision binds it through the catalogue.
+        if ident in combined_edges:
+            combined_edges[ident].update(edge['prerequisite'] for edge in change['after'])
     # Membership and incoming/outgoing relationships can transmit gate or cycle
     # impact. Their metadata matters, but unrelated prose is not an edit target.
     while True:
@@ -133,7 +136,8 @@ def _signature(tracker, request, proposal):
                 connected.add(ident)
                 connected.update(edges)
         for ident in list(connected):
-            connected.update(tracker.units[tracker.tasks[ident].key])
+            if ident in tracker.tasks:
+                connected.update(tracker.units[tracker.tasks[ident].key])
         if connected == previous:
             break
     tasks = {ident: {'metadata': deepcopy(tracker.tasks[ident].metadata),
