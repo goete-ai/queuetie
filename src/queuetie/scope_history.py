@@ -26,6 +26,9 @@ UNATTRIBUTED = {'operation': 'unattributed', 'operation_id': None}
 _TIME = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\+00:00')
 _TOKEN = re.compile(r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*')
 _OPERATION = re.compile(r'[a-z][a-z0-9_-]*')
+# Kinds a `renamed` event may carry (47.04: releases; 47.05 adds milestones and sequences).
+RENAMED_KINDS = ('release',)
+RENAMED_SCHEMA = 13  # the first state schema that may hold a `renamed` event
 
 
 def _key(member):
@@ -76,6 +79,32 @@ def _restore(stored):
     return scopes
 
 
+def renamed(scopes, renames):
+    """Membership with every renamed scope moved to its new name, all pairs at once (47.04).
+
+    A pair of an empty scope moves nothing: empty scopes are absent from membership.
+    """
+    result = dict(scopes)
+    moved = {(r['kind'], r['to']): result.pop((r['kind'], r['from'])) for r in renames
+             if (r['kind'], r['from']) in result}
+    result.update(moved)
+    return result
+
+
+def lineage(history, start, end=None):
+    """{(kind, name at `end`): name at `start`} for scopes renamed between two positions."""
+    mapping = {}
+    for event in history['events'][start:end]:
+        if event['change'] == 'renamed':
+            current = {(kind, to): origin for (kind, to), origin in mapping.items()}
+            step = {}
+            for row in event['renames']:
+                step[(row['kind'], row['to'])] = current.pop((row['kind'], row['from']), row['from'])
+            current.update(step)
+            mapping = current
+    return {key: origin for key, origin in mapping.items() if origin != key[1]}
+
+
 def replay(history, *, until=None):
     """Membership at a position (default: the latest); position 0 is the observation start."""
     scopes = _restore(history['start']['membership'])
@@ -83,6 +112,9 @@ def replay(history, *, until=None):
         if until is not None and event['position'] > until:
             break
         if event['change'] == 'record':
+            continue
+        if event['change'] == 'renamed':
+            scopes = renamed(scopes, event['renames'])
             continue
         scope = (event['scope']['kind'], event['scope']['name'])
         member = event['commitment'] if scope[0] == 'release' else event['task']
@@ -152,7 +184,7 @@ def _upgrade(state, journal):
     return upgraded
 
 
-def record_publication(tracker, files, outputs, operation=None, *, decoded=None):
+def record_publication(tracker, files, outputs, operation=None, *, decoded=None, renames=None):
     """Return outputs whose final task state carries this publication's scope events.
 
     Intermediate receipt generations are left exactly as written; their final
@@ -162,6 +194,7 @@ def record_publication(tracker, files, outputs, operation=None, *, decoded=None)
     read-only use in the same publication, so that text is not decoded again.
     A final state given as a `ProposedState` is used without decoding, and a
     recorded state is returned as one, for the publication to encode once.
+    `renames`, from a native rename, carries scopes to their new names (47.04).
     """
     decoded = {} if decoded is None else decoded
     config = tracker.config
@@ -185,7 +218,7 @@ def record_publication(tracker, files, outputs, operation=None, *, decoded=None)
         return outputs
     if state.get('scope_history') is None:
         state = deepcopy(state)  # starting history may upgrade it in place; advance() copies otherwise
-    state, changed = advance(tracker, files, state, operation=operation, outputs=outputs)
+    state, changed = advance(tracker, files, state, operation=operation, outputs=outputs, renames=renames)
     if not changed:
         return outputs
     tracker.state = state
@@ -205,13 +238,16 @@ def record_publication(tracker, files, outputs, operation=None, *, decoded=None)
     return outputs
 
 
-def advance(tracker, files, state, *, operation=None, outputs=(), start=False):
+def advance(tracker, files, state, *, operation=None, outputs=(), start=False, renames=None):
     """Return (state, changed) with the history brought up to `tracker`'s generation.
 
     The old generation is the published one in `files`. With `start`, a project
     without history starts its observation even if no membership changes (an
     explicit history write such as recording a baseline); a legacy state that
     cannot carry schema 11 is then refused rather than left as it is.
+    With `renames`, one `renamed` event carries the renamed scopes to their new
+    names before membership differences are compared, so a rename is not a
+    removal and an addition (state schema 13).
     """
     from .state_storage import decode_state
     config = tracker.config
@@ -268,15 +304,27 @@ def advance(tracker, files, state, *, operation=None, outputs=(), start=False):
     drifted = differences(recorded, before)
     drift = (UNATTRIBUTED if not _pending(old_state()) else cause) if drifted else None
     events = [(change, scope, member, drift) for change, scope, member in drifted]
+    renames = [dict(kind=r['kind'], to=r['to'], **{'from': r['from']}) for r in renames or ()]
+    if renames:
+        events.append(('renamed', None, renames, cause))
+        before = renamed(before, renames)
     events += [(change, scope, member, cause) for change, scope, member in differences(before, after)]
     started = 'scope_history' not in state
     if not events and not records and not started:
         return state, False
     rows = history['events']
     for change, scope, member, reason in events:
+        if change == 'renamed':
+            rows.append(dict(position=len(rows) + 1, **when, change=change,
+                             renames=[{'kind': r['kind'], 'from': r['from'], 'to': r['to']} for r in member],
+                             cause=dict(reason)))
+            continue
         rows.append(dict(position=len(rows) + 1, **when, scope=dict(kind=scope[0], name=scope[1]), change=change,
                          **({'commitment': member} if scope[0] == 'release' else {'task': member}),
                          cause=dict(reason)))
+    if renames:
+        state['schema'] = max(RENAMED_SCHEMA, state['schema'])
+        state.setdefault('baselines', [])
     for record, _ in records:
         rows.append(dict(position=len(rows) + 1, **when, change='record', record=record, cause=dict(cause)))
     state['scope_history'] = history
@@ -370,6 +418,23 @@ def validate_state(state):
             require(existing[key] >= _start_length(ledgers, event['record']),
                     f'{name}: references a record that precedes the observation start')
             referenced.add(key)
+            continue
+        if event.get('change') == 'renamed':
+            require(state['schema'] >= RENAMED_SCHEMA, f'{name}: renamed events need state schema {RENAMED_SCHEMA}')
+            require(set(event) == {'position', 'recorded_at', 'head', 'change', 'renames', 'cause'},
+                    f'{name}: invalid renamed event fields')
+            rows = event['renames']
+            require(isinstance(rows, list) and rows and all(
+                isinstance(r, dict) and set(r) == {'kind', 'from', 'to'} and r['kind'] in RENAMED_KINDS and
+                isinstance(r['from'], str) and isinstance(r['to'], str) and _TOKEN.fullmatch(r['from']) and
+                _TOKEN.fullmatch(r['to']) and r['from'] != r['to'] for r in rows), f'{name}: invalid renames')
+            for field in ('from', 'to'):
+                keys = [(r['kind'], r[field]) for r in rows]
+                require(len(keys) == len(set(keys)), f'{name}: a scope is renamed twice')
+            sources = {(r['kind'], r['from']) for r in rows}
+            require(not any(scopes.get((r['kind'], r['to'])) and (r['kind'], r['to']) not in sources for r in rows),
+                    f'{name}: renamed event does not follow the recorded membership')
+            scopes = {key: members for key, members in renamed(scopes, rows).items() if members}
             continue
         scope = event.get('scope')
         require(isinstance(scope, dict) and set(scope) == {'kind', 'name'} and scope['kind'] in KINDS,

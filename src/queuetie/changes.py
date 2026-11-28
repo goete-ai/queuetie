@@ -395,12 +395,37 @@ def _container_value(container):
             if not (f.name in ('start', 'end') or f.name.endswith('_start') or f.name.endswith('_end'))}
 
 
+def _renames(old, new):
+    """{(kind, new name): old name} for native renames recorded between two captures (47.04)."""
+    later = new.state.get('scope_history')
+    earlier = old.state.get('scope_history')
+    if later is None or earlier is not None and earlier['history_id'] != later['history_id']:
+        return {}
+    from .scope_history import lineage
+    return lineage(later, 0 if earlier is None else len(earlier['events']))
+
+
 def _container_rows(old, new):
     rows = []
+    renames = _renames(old, new)
     for kind, attribute in CONTAINER_KINDS:
         before, after = getattr(old, attribute), getattr(new, attribute)
+        moved_from, moved_to = set(), set()
+        for (renamed_kind, name), origin in sorted(renames.items()):
+            a, b = before.get(origin), after.get(name)
+            if renamed_kind != kind or a is None or b is None:
+                continue
+            va, vb = _container_value(a), _container_value(b)
+            rows.append({'kind': kind, 'name': name, 'change': 'renamed', 'renamed_from': origin,
+                         'fields': sorted(k for k in va.keys() | vb.keys() if k != 'id' and va.get(k) != vb.get(k)),
+                         'source': {'old': [a.start, a.end], 'new': [b.start, b.end]}})
+            moved_from.add(origin)
+            moved_to.add(name)
         for name in [*after, *(n for n in before if n not in after)]:
-            a, b = before.get(name), after.get(name)
+            a = None if name in moved_from else before.get(name)
+            b = None if name in moved_to else after.get(name)
+            if a is None and b is None:
+                continue
             if a is not None and b is not None:
                 va, vb = _container_value(a), _container_value(b)
                 changed = sorted(k for k in va.keys() | vb.keys() if va.get(k) != vb.get(k))

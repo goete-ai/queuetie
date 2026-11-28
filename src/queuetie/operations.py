@@ -131,12 +131,12 @@ def _write(tracker, files, outputs):
             expected.update((path, None if text is None else text.encode('utf-8')) for path, text in part)
 
 
-def _publish(tracker, files, outputs, *, operation=None, _model_receipt=None):
+def _publish(tracker, files, outputs, *, operation=None, _model_receipt=None, renames=None):
     from .scope_history import record_publication
     from .views import publication_outputs
     decoded = {}  # the final state text, decoded once for both steps
     with phase('publication'):  # recording scope history and encoding the state to write
-        outputs = record_publication(tracker, files, list(outputs), operation, decoded=decoded)
+        outputs = record_publication(tracker, files, list(outputs), operation, decoded=decoded, renames=renames)
         outputs = [(path, _encoded(text, decoded)) for path, text in outputs]
     tracker._rendered_views = None
     outputs = publication_outputs(tracker, files, outputs, decoded=decoded)

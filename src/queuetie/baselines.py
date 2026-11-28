@@ -207,24 +207,36 @@ def baseline_status(tracker, name=None, *, include_retired=False, scope=None):
     name = _name(name)
     row = next((r for r in rows if r['name'] == name), None)
     require(row is not None, f'unknown baseline {name}', code='unknown_identity', details={'name': name})
-    then = replay(history, until=row['position'])
+    from .scope_history import lineage
+    # Scopes renamed since the baseline compare under their current names (47.04).
+    origins = lineage(history, row['position'])
+    forward = {(kind, origin): (kind, name) for (kind, name), origin in origins.items()}
+    then = {forward.get(key, key): members for key, members in replay(history, until=row['position']).items()}
     now = tracker_membership(tracker)
     unrecorded = len(differences(replay(history), now))
     result = dict(baseline=_public(row, history), history_id=history['history_id'],
                   position=len(history['events']), unrecorded_changes=unrecorded,
                   notice='Scopes overlap; per-scope counts must not be summed.')
+    if origins:
+        result['renamed'] = [dict(scope=_scope_name(key), renamed_from=_scope_name((key[0], origin)))
+                             for key, origin in sorted(origins.items())]
     if scope is not None:
         key = _scope(scope)
         old, new = then.get(key, {}), now.get(key, {})
         result['scope'] = dict(scope=_scope_name(key), at_baseline=len(old), now=len(new),
                                added=[new[k] for k in sorted(set(new) - set(old))],
                                removed=[old[k] for k in sorted(set(old) - set(new))])
+        if key in origins:
+            result['scope']['renamed_from'] = _scope_name((key[0], origins[key]))
         return result
     changed = {}
     for change, key, member in differences(then, now):
         row = changed.setdefault(key, dict(scope=_scope_name(key), at_baseline=len(then.get(key, {})),
                                            now=len(now.get(key, {})), added=0, removed=0))
         row[change] += 1
+    for key, origin in origins.items():
+        if key in changed:
+            changed[key]['renamed_from'] = _scope_name((key[0], origin))
     result['scopes'] = [changed[key] for key in sorted(changed, key=lambda k: (KINDS.index(k[0]), k[1] or ''))]
     return result
 

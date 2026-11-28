@@ -1,5 +1,28 @@
 # Changelog
 
+## Task 47.04 — Rename releases natively, including swaps
+
+* `queuetie rename --release OLD=NEW` (repeatable) renames releases as one
+  previewed, revision-checked publication. Pairs apply simultaneously, so
+  `--release v1=v2 --release v2=v1` swaps two names without temporary names.
+  The Python API offers the same through `Project.command('rename_containers',
+  {"renames": [...]})`.
+* Typed `release:` references in task and gate prerequisites, dormant ones
+  included, are rewritten in the same publication. So are container start
+  barriers, `views.roadmap_filters.releases` in `queuetie.toml` (rewritten in
+  place) and split roadmap pages. Titles, descriptions, DONE.md, ledgers and
+  archived definitions keep the names of their time.
+* Scope history records one `renamed` event (state schema 13) instead of an
+  `unattributed` removal and addition. Baseline comparisons, scope reports and
+  change reports follow the release and show `renamed_from`.
+* A release whose gate is complete, or a rename that would change another
+  accepted contract, is refused with `completed_claims` and `reopen_required`
+  until reopened. A name recorded in an acceptance snapshot is never given to
+  another release (`recycled_identity`).
+* Previews no longer fail when a publication removes a generated page.
+* Follow-ups: 47.09 (renames in bulk proposals) and 44.15 (restore archived
+  references through renames).
+
 ## Task 44.14 — Run the source-mode model CLI integration without the build backend
 
 * `test_model_cli_workflow_integration` failed in the integration scope on

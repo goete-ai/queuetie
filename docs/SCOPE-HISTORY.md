@@ -153,6 +153,24 @@ the committed milestones' members at that position, never stored twice.
 Sequence **order** is not scope membership and is not recorded here; order
 changes from `move` remain in `sequence_transfers`.
 
+**Renames (47.04, state schema 13).** A native `queuetie rename` appends one
+`renamed` event instead of a removal and an addition:
+
+```json
+{"position": 42, "recorded_at": "...", "head": "...", "change": "renamed",
+ "renames": [{"kind": "release", "from": "v1", "to": "v2"},
+             {"kind": "release", "from": "v2", "to": "v1"}],
+ "cause": {"operation": "rename", "operation_id": null}}
+```
+
+Every pair applies at once, so a swap replays without a collision, and the
+event is recorded even for a release with no commitments. Replay moves each
+scope's members to the new name. The first rename upgrades state to schema 13;
+queuetie versions that read only schemas up to 12 refuse it. Earlier events keep
+the names of their time. A hand edit of a heading is still a removal and an
+addition with cause `unattributed`: nothing infers a rename from matching
+contents. See [container renames](CONTAINER-RENAMES.md).
+
 Disposition, completion and reopening are **not** re-recorded. Reports read
 them from `planning_events`, the `completions` ledger and `lifecycle`. To place
 those records exactly, each publication that writes one also appends a `record`
@@ -270,6 +288,14 @@ position, and now by default). For each scope:
   are absent, not zero.
 - **Bounded output**: reports list identities only on request, with the 39.01
   conventions (counts by default, then pages), and stable JSON for clients.
+- **Renamed scopes** (47.04) are reported under their name at the end of the
+  interval, with `renamed_from` naming them at the start. Their membership is
+  compared across the rename, so a rename alone adds and removes nothing. A
+  requested name means the scope that holds it at the end. A name that was
+  renamed away and is not held at the end means its successor. Daily series use
+  each day's name. `baseline show NAME` compares under current names, adds
+  `renamed_from` to changed rows, and lists every rename since the baseline
+  under `renamed`.
 
 ### Report command
 

@@ -20,7 +20,7 @@ from .model_presentation import (model_text, model_indicator, display_definition
 
 
 # Commands whose --expected-revision is the whole-generation token (45.03).
-GENERATION_COMMANDS = frozenset({'add', 'edit', 'remove', 'reopen', 'restore', 'note', 'done'})
+GENERATION_COMMANDS = frozenset({'add', 'edit', 'remove', 'reopen', 'restore', 'note', 'done', 'rename'})
 
 
 def _common(parser, *, suppress=False):
@@ -214,6 +214,7 @@ COMMANDS = {
     'disposition': 'explicitly withdraw, reject or reconsider work, or make a fresh planned commitment',
     'move': 'atomically transfer existing sequence members with explicit placement and associated decisions',
     'apply': 'preview or publish one bulk proposal from a request file as a single validated change',
+    'rename': 'rename releases as one previewed change that rewrites references and keeps history continuous',
     'reopen': 'return completed work to pending with explicit affected-item decisions',
     'restore': 'recover a removed task as the same archived identity',
     'done': 'record completion and a required message (unless explicitly omitted)',
@@ -279,6 +280,18 @@ def build_parser(*, json_mode=False):
         if name == 'apply':
             from .apply_cli import add_arguments
             add_arguments(sub, once=_Once)
+        if name == 'rename':
+            sub.epilog = ('Pairs apply simultaneously, so --release a=b --release b=a swaps two names. '
+                          'Typed references, start barriers and roadmap filters in queuetie.toml are rewritten; '
+                          'titles, descriptions and retained history are not. Preview with --dry-run, then apply '
+                          'with the generation_revision it reports. A container whose gate is complete must be '
+                          'reopened first. See docs/CONTAINER-RENAMES.md.')
+            sub.add_argument('--release', dest='rename_release', action='append', metavar='OLD=NEW',
+                             help='rename release OLD to NEW (repeatable)')
+            sub.add_argument('--dry-run', action='store_true',
+                             help='preview the renames, rewritten references and history event without writes')
+            sub.add_argument('--expected-revision', action=_Once, metavar='SHA256',
+                             help='required to apply: the generation_revision from --dry-run, or `queuetie revision`')
         if name == 'providers':
             _provider_commands(sub, json_mode=json_mode)
         if name == 'model':
@@ -1291,6 +1304,12 @@ def _run(argv=None, *, parser=None):
         elif command == 'disposition':
             from .commitments import disposition_tasks
             tracker, result = disposition_tasks(root, [args.task, *args.also], args.to, **commitment_arguments)
+        elif command == 'rename':
+            from .renames import cli_pairs, rename_containers
+            require(args.dry_run or generation is not None,
+                    'rename requires --expected-revision: the generation_revision from --dry-run or `queuetie revision`',
+                    code='invalid_arguments')
+            tracker, result = rename_containers(root, cli_pairs(args), dry_run=args.dry_run)
         elif command == 'move':
             from .moves import move_tasks
             tracker, result = move_tasks(root, move_request, request_file=args.request_file,
@@ -1484,6 +1503,9 @@ def _run(argv=None, *, parser=None):
         elif command == 'move':
             from .sequence_transfer_presentation import human_transfer
             print(human_transfer(result), end='')
+        elif command == 'rename':
+            from .renames import human_lines
+            print('\n'.join(human_lines(result)))
         elif getattr(args, 'dry_run', False):
             _human_preview(result)
         elif sequence and command == 'done':

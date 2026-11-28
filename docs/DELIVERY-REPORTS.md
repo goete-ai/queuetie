@@ -98,8 +98,11 @@ preservation of its previous implementation/final-gate obligations through
 authored prerequisites. Reopen completed claims before conversion or semantic
 scope changes; release authoring never supplies implicit lifecycle consent.
 Release gate identities cannot be silently reassigned. There is no release
-remove/rename operation in this increment; native renames, reordering and
-release insertion are designed in [container renames](CONTAINER-RENAMES.md).
+remove operation. `queuetie rename --release OLD=NEW` renames releases,
+including swaps, as one previewed change that rewrites typed references, start
+barriers and roadmap filters and keeps scope history continuous. A release
+whose gate is complete must be reopened first. See
+[container renames](CONTAINER-RENAMES.md).
 
 Commitment forms are `{ "milestone": "name" }`, `{ "task": "01.01" }`, and
 `{ "task": "01.01", "milestone": "name" }`. Task aliases resolve during native

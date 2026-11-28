@@ -77,8 +77,8 @@ class BatchEditTests(unittest.TestCase):
         self.assertIn('01.01, 01.03', out)
         self.assertIn('complete set', out)
         # 22, claim, renew, release, takeover (36.02), baseline (38.03), revision and watch (45.01), read (01.16),
-        # apply (48.02): bulk request files, not wildcard or query batches
-        self.assertEqual(len(COMMANDS), 31)
+        # apply (48.02): bulk request files, not wildcard or query batches; rename (47.04)
+        self.assertEqual(len(COMMANDS), 32)
         self.assertIn('prerequisites', COMMANDS)
         self.assertIn('disposition', COMMANDS)
         self.assertNotIn('batch', COMMANDS)

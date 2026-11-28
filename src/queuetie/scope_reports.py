@@ -13,7 +13,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta, timezone
 
 from .errors import require
-from .scope_history import KINDS, _key, _restore
+from .scope_history import KINDS, _key, _restore, lineage, renamed
 
 OVERLAP = ('Scopes overlap: a task can count in several scope rows. Do not sum rows; '
            'the combined total counts each identity once.')
@@ -42,6 +42,10 @@ class Replay:
         while self.position < position:
             event = self.events[self.position]
             self.position += 1
+            if event['change'] == 'renamed':
+                # A native rename moves the scope; it adds and removes no member (47.04).
+                self.membership = renamed(self.membership, event['renames'])
+                continue
             if event['change'] != 'record':
                 scope = (event['scope']['kind'], event['scope']['name'])
                 member = event['commitment'] if scope[0] == 'release' else event['task']
@@ -160,14 +164,28 @@ def _endpoint(history, state, *, baseline=None, position=None, time=None, label)
     return None
 
 
-def _scopes(replay_from, replay_to, labels, sequences, milestones, releases, project):
+def _scopes(replay_from, replay_to, labels, sequences, milestones, releases, project, origins=None):
+    """Scopes by their names at the end of the interval.
+
+    `origins` maps (kind, end name) to the name at the start for scopes renamed in
+    between (47.04). A requested name means the scope that holds it at the end; a
+    name that was renamed away and is not held at the end means its successor.
+    """
+    origins = origins or {}
+    forward = {(kind, origin): (kind, end) for (kind, end), origin in origins.items()}
     chosen = ([('project', None)] if project else []) + [('label', n) for n in labels] + \
              [('sequence', n) for n in sequences] + [('milestone', n) for n in milestones] + \
              [('release', n) for n in releases]
     if chosen:
-        return list(dict.fromkeys(chosen))
-    every = set(replay_from) | set(replay_to)
+        return list(dict.fromkeys(s if s in origins or s in replay_to or s not in forward else forward[s]
+                                  for s in chosen))
+    every = set(replay_to) | {forward.get(s, s) for s in replay_from}
     return sorted(every, key=lambda s: (KINDS.index(s[0]), s[1] or ''))
+
+
+def _origin(scope, origins):
+    """The scope's identity at the start of the interval."""
+    return (scope[0], origins[scope]) if scope in origins else scope
 
 
 def _name(scope):
@@ -219,10 +237,16 @@ def scope_report(tracker, *, since=None, from_position=None, since_time=None, un
     for side, replay in ((start, first), (end, last)):
         side['recorded_at'] = (history['events'][side['position'] - 1]['recorded_at'] if side['position']
                                else history['start']['recorded_at'])
-    scopes = _scopes(first.membership, last.membership, labels, sequences, milestones, releases, project)
+    origins = lineage(history, start['position'], end['position'])
+    scopes = _scopes(first.membership, last.membership, labels, sequences, milestones, releases, project, origins)
     limit = member_limit if identities else None
-    rows = [_measure(_name(s), first.members(s), last.members(s), first, last, interval, limit,
-                     start['position'] == 0, causes=_causes(s, interval)) for s in scopes]
+    rows = []
+    for s in scopes:
+        row = _measure(_name(s), first.members(_origin(s, origins)), last.members(s), first, last, interval, limit,
+                       start['position'] == 0, causes=_causes(s, interval, origins))
+        if s in origins:
+            row['renamed_from'] = _name(_origin(s, origins))
+        rows.append(row)
     from .scope_history import differences, tracker_membership, replay as replay_membership
     result = dict(history_id=history['history_id'],
                   observation=dict(position=0, recorded_at=history['start']['recorded_at'],
@@ -231,7 +255,7 @@ def scope_report(tracker, *, since=None, from_position=None, since_time=None, un
                   unrecorded_changes=len(differences(replay_membership(history), tracker_membership(tracker))),
                   scopes=rows)
     if len(rows) > 1:
-        union_from = set().union(*(first.members(s) for s in scopes))
+        union_from = set().union(*(first.members(_origin(s, origins)) for s in scopes))
         union_to = set().union(*(last.members(s) for s in scopes))
         result['combined'] = _measure('combined', union_from, union_to, first, last, interval, limit,
                                       start['position'] == 0, causes={})
@@ -242,11 +266,12 @@ def scope_report(tracker, *, since=None, from_position=None, since_time=None, un
     return result
 
 
-def _causes(scope, interval):
+def _causes(scope, interval, origins=None):
+    names = {scope, _origin(scope, origins or {})}
     causes = {}
     for event in interval['membership']:
         kind = event['scope']['kind']
-        if (kind, event['scope']['name']) == scope or scope[0] == 'release' and kind in ('release', 'milestone'):
+        if (kind, event['scope']['name']) in names or scope[0] == 'release' and kind in ('release', 'milestone'):
             member = event.get('task')
             if member is not None:
                 causes[member] = event['cause']
@@ -285,8 +310,9 @@ def _series(state, history, scopes, *, until):
         while index < len(events) and datetime.fromisoformat(events[index]['recorded_at']).date() <= day:
             index += 1
         replay.advance(max(replay.position, index))
+        then = lineage(history, replay.position, until)  # names at this point for scopes renamed later
         for scope in scopes:
-            ends = replay.ends(replay.members(scope))
+            ends = replay.ends(replay.members(_origin(scope, then)))
             points[_name(scope)].append(dict(date=day.isoformat(), position=replay.position,
                                              committed=ends['committed'], done=ends['done']))
         day += timedelta(days=1)

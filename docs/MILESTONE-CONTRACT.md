@@ -32,8 +32,12 @@ operations precede the general Python API in Group 28.
 | Gate | One existing gate-task identity, checkbox and completion history. It accepts a declared contract and can require additional work. |
 | Release | One definition names stable identity, title/description, its gate and declared commitments; explicit prerequisites on that gate determine acceptance. |
 
-Milestone and release IDs are immutable, project-local, lowercase kebab-case
-names in separate typed namespaces. Titles can change without renaming an ID.
+Milestone and release IDs are stable, project-local, lowercase kebab-case
+names in separate typed namespaces. Only the native rename changes an ID
+([container renames](CONTAINER-RENAMES.md); releases since 47.04). It rewrites
+live references in the same publication, records continuity in scope history,
+and is refused while the container's gate, or another accepted contract naming
+it, is complete. Titles can change without renaming an ID.
 They need no numeric relationship to member IDs or gates. Referenced or
 historically accepted identities cannot be recycled to denote another delivery.
 Deleting a container requires explicit handling of live references and

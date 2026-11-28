@@ -653,6 +653,18 @@ recorded_at, head, reason, request_id}`. Nothing is deleted. Request IDs share
 the project-wide namespace with notes, planning decisions, sequence transfers
 and claims. See [baseline commands](SCOPE-HISTORY.md#baseline-commands).
 
+## Renamed scope events and state schema 13
+
+The first native rename (`queuetie rename`, 47.04) upgrades state to schema 13.
+It has the same fields as schema 12. The only addition is that `scope_history` may
+hold `renamed` events, `{position, recorded_at, head, change: "renamed",
+renames: [{kind, from, to}, ...], cause}`, applied simultaneously on replay.
+Validation refuses a `renamed` event in an older schema, an unsupported kind,
+a pair renaming a scope to itself or twice, and a rename onto a scope that
+still has members. Release names are stable: only the native rename changes one,
+and it rewrites live typed references, start barriers and roadmap filters in
+the same publication. See [container renames](CONTAINER-RENAMES.md).
+
 ## Scheduling window (44.02)
 
 A project whose `[planning]` table declares categories keeps an optional

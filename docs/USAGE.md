@@ -70,6 +70,7 @@ normalization, no-ops, conflicting inputs and Python/bulk equivalents.
 | `disposition ID --to planned\|unplanned\|rejected` | Make an explicit commitment, withdraw work into review, or reject it with a reason. |
 | `edit ID ...` | Change title, description, priority, dependency/unit metadata, or organizational parent. |
 | `apply --request-file FILE` | Preview (`--dry-run`) or publish one bulk proposal (creations, edits, sequences, delivery) as a single validated change; see [CLI scripting](CLI-SCRIPTING.md). |
+| `rename --release OLD=NEW ...` | Rename releases as one publication. Pairs apply simultaneously, so names can be swapped. Typed references, start barriers and roadmap filters are rewritten, and scope history stays continuous. Preview with `--dry-run`, then apply with its `generation_revision`. See [container renames](CONTAINER-RENAMES.md). |
 | `note ID -m TEXT` | Append a progress observation; leave definitions, completion and scheduling unchanged. |
 | `done ID -m TEXT` | Record completion and its message, retaining the definition in TASKS. |
 | `reopen ID --reason TEXT` | Return a completion to pending; name affected completed claims with `--also`. |
@@ -96,7 +97,7 @@ and recommendation changes; see [state previews](STATE-PREVIEWS.md). These and
 `revision`, to apply only that reviewed generation; see
 [reviewed CLI revisions](REVIEWED-REVISIONS.md).
 
-There are **31 public verbs and no command aliases** (29 tracker verbs, the
+There are **32 public verbs and no command aliases** (30 tracker verbs, the
 provider-administration family, and standalone `model` inspection). Claims leave
 global selection independent; `next --claimant NAME` explains skips of others'
 live leases. `select`, `defer`, `undefer` and `done` accept `--claimant NAME` to

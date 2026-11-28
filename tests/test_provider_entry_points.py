@@ -461,7 +461,9 @@ class InstallationLinkTests(unittest.TestCase):
             (linked/filename).symlink_to(os.path.relpath(real/filename, linked))
         site = linked.parent
         self.paths.stop()
-        self.paths = patch.object(sys, 'path', [str(site)]); self.paths.start()
+        # A second patch over setUp's: stop it too, or sys.path stays at a deleted
+        # directory and later spawned children of the same run cannot import.
+        self.paths = patch.object(sys, 'path', [str(site)]); self.paths.start(); self.addCleanup(self.paths.stop)
         roots = patch.object(ep, '_installation_roots', return_value=(str(prefix.resolve()),))
         roots.start(); self.addCleanup(roots.stop)
         return prefix, real, linked

@@ -4826,6 +4826,30 @@ Acceptance: establish the cause and either repair the tests or code, or document
 
 **Verification:** `test_model_cli_workflow_integration` with and without setuptools; `test_test_scopes`.
 
+<a id="todo-44-15"></a>
+
+- [ ] **44.15 — Restore archived references through container renames**
+
+<!-- task: {"requires": [], "after": [], "priority": 200, "unit": null, "labels": ["container-renames", "lifecycle"]} -->
+
+**Outcome:** Restoring an archived task whose definition names a release (later also a milestone or sequence) that was renamed natively after the removal brings the task back with its typed references naming the current container.
+
+**Found in 47.04 (2026-11-28):** A native rename rewrites live references only. Archived definitions in `removed` are retained records: validation requires each live removal archive to equal its lifecycle history ("live removal archive differs from its history", `lifecycle_state.py`). Restoring such a task re-inserts the archived block unchanged (`removal.py`), and its `release:OLD:...` reference then fails with `unknown_identity`, so the restore is refused. There is no way to edit the archive first. Read from the code, not executed end to end.
+
+**Implementation scope:**
+- At restore, map typed references in the restored block through the `renamed` scope-history events recorded after the removal (`scope_history.lineage`). Only names that no longer exist are mapped, and a name reused by another container is not remapped silently.
+- Show the mapping in the restore preview.
+- Leave archives and ledgers unchanged.
+
+**Acceptance:**
+- Remove a task that references `release:v1:acceptance`, rename v1 to v2, then restore the task: it references `release:v2:acceptance`, and the preview shows the mapping.
+- A reference whose name was reused is refused with a clear reason.
+- `check --generated --strict-evidence` passes.
+
+**Verification:** New tests in `test_container_renames` and the lifecycle and restore tests.
+
+**Boundaries:** No change to archive or ledger records.
+
 ## 45 — Tasks
 
 <a id="todo-45-01"></a>
@@ -5138,7 +5162,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-47-04"></a>
 
-- [ ] **47.04 — Rename releases natively, including swaps**
+- [x] **47.04 — Rename releases natively, including swaps**
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames", "releases"]} -->
 
@@ -5366,18 +5390,49 @@ There is one explicit edge, and the message prints it no differently from the si
 
 **Boundaries:** No templates in titles or descriptions, no derived versions, and no automatic renumbering.
 
+<a id="todo-47-09"></a>
+
+- [ ] **47.09 — Accept renames in bulk proposals**
+
+<!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["bulk", "container-renames"]} -->
+
+**Outcome:** A bulk proposal can rename releases, milestones and sequences together with other changes, so `queuetie apply` and `Project.apply` publish renames and the edits that use the new names in one generation.
+
+**Origin:** 47.03 planned a `rename` bulk kind as part of 47.04 ([container renames](docs/CONTAINER-RENAMES.md), section 4). 47.04 shipped the native `rename` verb and `rename_containers` for releases. It moved the bulk kind here, after 47.05, so the bulk staging (`bulk.prepare`, which keys staged tasks, sequences, milestones and releases by name, plus transfer receipts and publication) changes once for every kind.
+
+**Implementation scope:**
+- Accept `{"kind": "rename", "renames": [{"kind", "from", "to"}, ...]}` in the bulk request schema (`bulk_requests.py`). Validate it as `renames.normalize` does, and apply the pairs simultaneously.
+- Stage operations in order: later operations in the same request address the new names. Earlier ones address the old names.
+- Reuse the reference rewriting, configuration rewrite, accepted-scope refusals (`completed_claims` with `reopen_required`, `recycled_identity`) and verification of `renames.py`.
+- Pass the renames to publication, so the bulk publication records one `renamed` scope-history event per rename operation. A delivery receipt in the same request records the names it saw.
+- Report the renames, rewritten references and history event in the bulk preview. Exact retry by `request_id` reports `already_applied`.
+- Update CLI-SCRIPTING, BULK-PUBLICATION and the Python API docs.
+
+**Acceptance:**
+- One `apply` renames a release, its milestone and its sequence and edits a task that references them, with one publication and one `renamed` event.
+- A swap works inside a bulk request.
+- An operation after the rename in the same request uses the new name.
+- Accepted scopes are refused as for `rename`.
+- An exact retry is `already_applied`.
+- `check --generated --strict-evidence` passes.
+
+**Verification:** New tests, plus `test_container_renames`, the bulk request, publication and CLI tests, and `test_contract`.
+
+**Boundaries:** No new rename semantics beyond 47.04 and 47.05.
+
 <a id="todo-g47-1"></a>
 
 - [ ] **G47.1 — Accept declaration order, renames and reordering**
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames"]} -->
 
-**Outcome:** Accept only the implemented and verified scope of 47.01–47.08.
+**Outcome:** Accept only the implemented and verified scope of 47.01–47.09.
 
 **Implementation scope:**
 1. Review each member's outcome and evidence against its acceptance criteria.
 2. Replay the user-reported scenarios end to end through the CLI:
    - rename and swap releases;
+   - rename a release, its milestone and its sequence in one bulk proposal;
    - rename a sequence and a milestone;
    - reorder declarations, with `compare` reporting the change;
    - insert a release into a chain without a cycle;
@@ -5394,7 +5449,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 ## Sequence container-renames — Declaration order, renames and reordering
 
-<!-- sequence: {"items": ["47.01", "47.03", "47.04", "47.08", "47.05", "47.06", "47.07", "G47.1"]} -->
+<!-- sequence: {"items": ["47.01", "47.03", "47.04", "47.08", "47.05", "47.09", "47.06", "47.07", "G47.1"]} -->
 
 ## 48 — Tasks
 

@@ -213,9 +213,9 @@ class Tracker:
 
     def validate_state(self):
         value = self.state
-        require(isinstance(value, dict), 'invalid task state fields (expected schema 2 through 12)')
+        require(isinstance(value, dict), 'invalid task state fields (expected schema 2 through 13)')
         schema = value.get('schema')
-        require(type(schema) is int and schema in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12), 'unsupported task state schema')
+        require(type(schema) is int and schema in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13), 'unsupported task state schema')
         fields = {'schema', 'current', 'deferrals', 'selections'}
         if schema >= 3:
             fields |= {'removed', 'pending_removal'}
@@ -240,7 +240,7 @@ class Tracker:
         # The optional advisory scheduling window (44.02) is written only by a
         # project with a scheduling policy; its content never blocks a load.
         optional = {'scheduling'} if schema >= 4 else set()
-        require(set(value) - optional == fields, 'invalid task state fields (expected schema 2 through 12)')
+        require(set(value) - optional == fields, 'invalid task state fields (expected schema 2 through 13)')
         removed = value.get('removed', {})
         require(isinstance(removed, dict), 'removed must be an object')
         self._archived_tasks = {}

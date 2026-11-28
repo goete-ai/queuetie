@@ -259,7 +259,8 @@
     {"task": "44.12", "reason": "", "at_commit": "dd409a1b8102609e228fbb6b30c97561fb3a4946"},
     {"task": "44.13", "reason": "", "at_commit": "af845160f15fadae01250d1af5a7914768899247"},
     {"task": "44.14", "reason": "", "at_commit": "870ba9210fe8011f25a25d1ef3a08970f07c7d89"},
-    {"task": "47.03", "reason": "", "at_commit": "01ac8ae53d71a9017e6d0aa71f54c99a6f3ee83f"}
+    {"task": "47.03", "reason": "", "at_commit": "01ac8ae53d71a9017e6d0aa71f54c99a6f3ee83f"},
+    {"task": "47.04", "reason": "", "at_commit": "2f0bb5685c06f995195e79ceb2b4fd62ff4b9f1a"}
   ],
   "removed": {},
   "pending_removal": null,
@@ -1032,6 +1033,9 @@
     ],
     "47.03": [
       {"cycle": "902b219afbe94ecabe460b9f9fee3d4d", "digest": "31518fb234d78be7a893a5929b21f5beeb1dc01a2ac87268e9bd2b12ff8e70d3", "recorded_at": "2026-11-28T10:25:27+00:00", "head": "01ac8ae53d71a9017e6d0aa71f54c99a6f3ee83f"}
+    ],
+    "47.04": [
+      {"cycle": "9aaf00d3419641f08c1989167cd3a949", "digest": "e401ae263ee518c74482b9de12fde8c5a03a8ac63a56b29eea63842ea7fdbc3e", "recorded_at": "2026-11-28T11:40:54+00:00", "head": "2f0bb5685c06f995195e79ceb2b4fd62ff4b9f1a"}
     ]
   },
   "pending_completion": null,
@@ -1218,24 +1222,25 @@
   "pending_transfer": null,
   "sequence_epochs": {
     "sequences": {
-      "container-renames": 2,
+      "container-renames": 3,
       "cli-scripting": 1
     },
     "tasks": {
-      "47.05": 2,
-      "47.06": 2,
-      "47.01": 2,
-      "47.04": 2,
-      "47.07": 2,
-      "G47.1": 2,
-      "47.03": 2,
+      "47.05": 3,
+      "47.06": 3,
+      "47.01": 3,
+      "47.04": 3,
+      "47.07": 3,
+      "G47.1": 3,
+      "47.03": 3,
       "G48.1": 1,
       "48.01": 1,
       "48.05": 1,
       "48.02": 1,
       "48.03": 1,
       "48.04": 1,
-      "47.08": 1
+      "47.08": 2,
+      "47.09": 1
     }
   },
   "claims": {},
@@ -1842,7 +1847,15 @@
       {"position": 302, "recorded_at": "2026-11-28T09:21:18+00:00", "head": "dd409a1b8102609e228fbb6b30c97561fb3a4946", "change": "record", "record": {"ledger": "completions", "task": "44.12", "cycle": "d475f2f27a5442ab8c1a0c0d318c7bcc"}, "cause": {"operation": "done", "operation_id": null}},
       {"position": 303, "recorded_at": "2026-11-28T09:26:06+00:00", "head": "af845160f15fadae01250d1af5a7914768899247", "change": "record", "record": {"ledger": "completions", "task": "44.13", "cycle": "06d43e5a2ff3417086b67ea2416b922e"}, "cause": {"operation": "done", "operation_id": null}},
       {"position": 304, "recorded_at": "2026-11-28T09:56:34+00:00", "head": "870ba9210fe8011f25a25d1ef3a08970f07c7d89", "change": "record", "record": {"ledger": "completions", "task": "44.14", "cycle": "e63f8f88ecbb45a69739f1c261aa6125"}, "cause": {"operation": "done", "operation_id": null}},
-      {"position": 305, "recorded_at": "2026-11-28T10:25:27+00:00", "head": "01ac8ae53d71a9017e6d0aa71f54c99a6f3ee83f", "change": "record", "record": {"ledger": "completions", "task": "47.03", "cycle": "902b219afbe94ecabe460b9f9fee3d4d"}, "cause": {"operation": "done", "operation_id": null}}
+      {"position": 305, "recorded_at": "2026-11-28T10:25:27+00:00", "head": "01ac8ae53d71a9017e6d0aa71f54c99a6f3ee83f", "change": "record", "record": {"ledger": "completions", "task": "47.03", "cycle": "902b219afbe94ecabe460b9f9fee3d4d"}, "cause": {"operation": "done", "operation_id": null}},
+      {"position": 306, "recorded_at": "2026-11-28T10:42:52+00:00", "head": "2f0bb5685c06f995195e79ceb2b4fd62ff4b9f1a", "scope": {"kind": "project", "name": null}, "change": "added", "task": "47.09", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 307, "recorded_at": "2026-11-28T10:42:52+00:00", "head": "2f0bb5685c06f995195e79ceb2b4fd62ff4b9f1a", "scope": {"kind": "label", "name": "bulk"}, "change": "added", "task": "47.09", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 308, "recorded_at": "2026-11-28T10:42:52+00:00", "head": "2f0bb5685c06f995195e79ceb2b4fd62ff4b9f1a", "scope": {"kind": "label", "name": "container-renames"}, "change": "added", "task": "47.09", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 309, "recorded_at": "2026-11-28T10:42:53+00:00", "head": "2f0bb5685c06f995195e79ceb2b4fd62ff4b9f1a", "scope": {"kind": "project", "name": null}, "change": "added", "task": "44.15", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 310, "recorded_at": "2026-11-28T10:42:53+00:00", "head": "2f0bb5685c06f995195e79ceb2b4fd62ff4b9f1a", "scope": {"kind": "label", "name": "container-renames"}, "change": "added", "task": "44.15", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 311, "recorded_at": "2026-11-28T10:42:53+00:00", "head": "2f0bb5685c06f995195e79ceb2b4fd62ff4b9f1a", "scope": {"kind": "label", "name": "lifecycle"}, "change": "added", "task": "44.15", "cause": {"operation": "add", "operation_id": null}},
+      {"position": 312, "recorded_at": "2026-11-28T10:42:54+00:00", "head": "2f0bb5685c06f995195e79ceb2b4fd62ff4b9f1a", "scope": {"kind": "sequence", "name": "container-renames"}, "change": "added", "task": "47.09", "cause": {"operation": "sequence-edit", "operation_id": null}},
+      {"position": 313, "recorded_at": "2026-11-28T11:40:54+00:00", "head": "2f0bb5685c06f995195e79ceb2b4fd62ff4b9f1a", "change": "record", "record": {"ledger": "completions", "task": "47.04", "cycle": "9aaf00d3419641f08c1989167cd3a949"}, "cause": {"operation": "done", "operation_id": null}}
     ]
   },
   "planning_evidence": {

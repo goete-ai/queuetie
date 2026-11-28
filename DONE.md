@@ -8759,3 +8759,75 @@ Decided rename, reorder and insertion semantics for releases, sequences and mile
   - `git diff --check`: clean.
 - No tests run beyond these: documentation and tracker descriptions only, with no executable behavior changed.
 <!-- /task-completion: 47.03 cycle=902b219afbe94ecabe460b9f9fee3d4d 31518fb234d78be7a893a5929b21f5beeb1dc01a2ac87268e9bd2b12ff8e70d3 -->
+
+<a id="todo-47-04"></a>
+## 47.04 — Rename releases natively, including swaps
+
+### Completion recorded 2026-11-28T11:40:54+00:00
+
+Canonical task: [47.04](TASKS.md#todo-47-04). Recorded at HEAD `2f0bb5685c06f995195e79ceb2b4fd62ff4b9f1a`.
+
+<!-- task-completion: 47.04 cycle=9aaf00d3419641f08c1989167cd3a949 e401ae263ee518c74482b9de12fde8c5a03a8ac63a56b29eea63842ea7fdbc3e -->
+Releases can be renamed natively, including swaps: `queuetie rename --release OLD=NEW` (repeatable) and `Project.command('rename_containers', {"renames": [...]})` publish one previewed, revision-checked change that rewrites live references and keeps scope-history continuity.
+
+- Operation (new src/queuetie/renames.py, CLI verb `rename`, API `rename_containers`):
+  - Pairs are validated and applied simultaneously, so swaps and rotations need no temporary names.
+  - Refusals:
+    - unknown source (`unknown_identity`);
+    - collision with a release not renamed away (`duplicate_identity`);
+    - self-rename, duplicate source or target, or invalid name (`invalid_request`);
+    - unsupported kind (`invalid_arguments`).
+  - The CLI requires `--expected-revision`: the whole-generation `generation_revision` from `--dry-run`, as for `edit`. A reused token is refused with `stale_revision` and writes nothing. A swap applied twice would swap back, so the token is the retry guard.
+- References. In the same publication:
+  - The release heading is renamed. The title, gate and commitments are unchanged.
+  - Typed `release:OLD:*` references in every task's and gate's `requires`/`after` are rewritten by substitution inside metadata spans only. Dormant unplanned and rejected ideas are included.
+  - Container start barriers are rewritten.
+  - `views.roadmap_filters.releases` in `queuetie.toml` is rewritten in place, keeping comments and formatting, and verified by reparsing. A form that cannot be rewritten in place is refused with `configuration_rewrite`.
+  - Split roadmap pages: the new page is written and the old one removed.
+  - The result is reparsed and checked against the intended mapping.
+  - Titles, descriptions, DONE.md, ledgers and archived definitions are not rewritten.
+- Accepted scopes:
+  - A release whose gate is complete is refused with `completed_claims` and `details.reopen_required`. So is a rename that would change another accepted contract: `validate_completed_scopes` catches that, and its refusal gains `reopen_required`.
+  - A name recorded in any DONE.md acceptance snapshot may only be held by that snapshot's gate's container (`recycled_identity`). Renaming back to the container's own old name is allowed.
+- History:
+  - One `renamed` scope-history event per operation, `{change: "renamed", renames: [{kind, from, to}], cause: {operation: "rename"}}`, applied simultaneously on replay and recorded even for releases without commitments. It is written through the publication hook (`_publish(..., renames=)`, `record_publication`, `advance`). The first one upgrades state to schema 13; older readers refuse it.
+  - Validation refuses a `renamed` event that is in an older schema, of an unsupported kind, a self or double rename, empty, or onto a scope that still has members.
+  - `scope_history.lineage()` maps names across positions:
+    - `baseline show` compares under current names, adds `renamed_from` and a `renamed` list;
+    - `baseline report` rows use end names with `renamed_from` and no spurious add or remove, and daily series use each day's name;
+    - change reports show one `renamed` container row with `renamed_from`.
+  - Hand renames through `sync` stay `unattributed` removals and additions.
+- Fixed in place:
+  - `preview.describe` crashed when a publication removed a generated page (`None.encode`); it now reports `removed: true`.
+  - A 44.12 test regression: `InstallationLinkTests.keg()` started a second `sys.path` patch without a cleanup. It leaked a deleted directory into `sys.path`, so later multiprocessing tests in the same routine-scope process failed (13 cases in test_snapshots, test_sequence_move_barriers, test_provider_trust, test_unplanned_lifecycle_freshness and test_release_tools; each passed alone). I reproduced it with the committed file followed by test_snapshots and test_sequence_move_barriers in one process: 4 errors. The fixed file passes.
+- Decisions recorded in docs/CONTAINER-RENAMES.md (marked 47.04):
+  - Archived definitions are retained records, because the live archive must equal its lifecycle history. Restoring one that references a renamed release is refused with `unknown_identity`; new backlog item 44.15 (priority 200) maps it through the lineage.
+  - The preview field is `rewritten_references`, since `reference_changes` keeps its meaning.
+  - The CLI token is the whole-generation revision.
+  - The bulk `rename` kind moved to new task 47.09 (container-renames sequence after 47.05, priority 130). G47.1 now covers 47.01–47.09 and replays a bulk rename.
+- Docs:
+  - CONTAINER-RENAMES status and corrections;
+  - SCOPE-HISTORY (event, schema 13, report lineage);
+  - FORMAT (schema 13);
+  - CHANGE-REPORTS (`renamed` rows);
+  - ROADMAP-VIEWS and DELIVERY-REPORTS (native rename);
+  - MILESTONE-CONTRACT (IDs stable, changed only by native rename);
+  - USAGE (verb table; 32 verbs);
+  - CLI-CONTRACT and PYTHON-API rows;
+  - CHANGELOG.
+- Tests:
+  - New tests/test_container_renames.py (routine, 15 tests): preview then apply with rewritten task, gate and barrier references; token required and stale token refused; swap; invalid requests; API and CLI parity; completed gate refused then allowed after reopen; another accepted scope refused; recycled name refused and own name allowed; roadmap filter and split pages; unrewritable filter refused; one renamed event and schema 13; baselines and reports follow; change-report row; event validation; hand rename unattributed; archive unchanged.
+  - test_contract covers `rename`, and test_commands, test_batch_edits and USAGE count 32 verbs.
+- Checks:
+  - `python3 -B scripts/test.py --scope routine`: 2908/2908 OK (build/47.04/routine-3.json). The two earlier runs found the verb-count tests (fixed) and the 44.12 leak (fixed).
+  - Focused runs, all OK:
+    - test_container_renames 15, test_contract 18, test_commands 18, test_test_scopes 22;
+    - test_scope_history 13, test_baselines 11, test_change_reports 23, test_delivery_reports 16, test_scope_reports 8;
+    - test_roadmap_split 12 (integration tier);
+    - test_compact_previews 6, test_python_api 14, test_previews 20, test_state_previews 4;
+    - test_docs 2, test_shell_completion 21, test_milestone_cli 5, test_bulk_releases 4, test_comparison 12;
+    - test_start_barriers 10, test_entity_prerequisites 17, test_removal 35, test_release_order 8.
+  - Scratch CLI smoke scripts: build/47.04/smoke.py and smoke2.py.
+  - `./queuetie check --generated --strict-evidence`: ok. `git diff --check`: clean.
+- Not run: integration scope beyond test_roadmap_split, release scope, packaging and platform matrices.
+<!-- /task-completion: 47.04 cycle=9aaf00d3419641f08c1989167cd3a949 e401ae263ee518c74482b9de12fde8c5a03a8ac63a56b29eea63842ea7fdbc3e -->

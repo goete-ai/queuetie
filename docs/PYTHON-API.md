@@ -128,6 +128,7 @@ for link validation, evidence, legacy compatibility and native recovery semantic
 | `add_task`, `edit_task` | `ident`, creation fields or `changes`; edit accepts `also`. Planned/off-plan capture, aliases, units, parentage and owner placement retain native rules. |
 | `change_sequence`, `change_milestone`, `change_release` | `operation`, `ident`, native declarations and optional `start_requires`/`start_after` barrier lists; milestone conversion and ownership adoption remain explicit. |
 | `change_prerequisites`, `move_tasks` | Complete `request` object, with native exact sources, obligations and consent. |
+| `rename_containers` | `renames`: a list of `{"kind": "release", "from": OLD, "to": NEW}` objects, applied simultaneously (47.04; milestones and sequences follow in 47.05). Same report and refusals as `queuetie rename`. |
 | `disposition_tasks` | `targets`, `disposition`, reason, explicit placement/actions and optional retry key; native reconsideration is retained. |
 | `done_task` | `ident` and exactly one of `message` or `no_message`; scoped acceptance still needs nonblank evidence. `sequence` and `expected_acceptance` retain native meaning. |
 | `reopen_task`, `restore_task`, `remove_tasks` | Native `ident`/`also`/reason, or `identifiers` and explicit `allow_done`. |

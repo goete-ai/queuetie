@@ -7,10 +7,11 @@ This records the decisions for Group 47's native container operations:
 - reordering declarations (47.06);
 - inserting a release into a release chain (47.07).
 
-Each section names the task that builds it. Nothing here is implemented yet.
-Until those tasks land, [roadmap views](ROADMAP-VIEWS.md) and
-[delivery reports](DELIVERY-REPORTS.md) correctly describe renaming and
-reordering as edits to `TASKS.md`.
+Each section names the task that builds it. 47.04 implements sections 1–4 for
+releases: `queuetie rename --release OLD=NEW` and the `rename_containers` API
+command. The rest is planned, and [roadmap views](ROADMAP-VIEWS.md) and
+[delivery reports](DELIVERY-REPORTS.md) describe what exists. Corrections made
+while implementing 47.04 are marked "(47.04)".
 
 ## Why
 
@@ -117,8 +118,8 @@ contract names it. The rename never reopens anything itself.
   Renaming a sequence recorded in an accepted closure (`sequences` in the
   snapshot) has the same effect, as does renaming a container named by a typed
   reference in an accepted scope.
-- **Mechanism.** The preview lists the affected gates under `reopen_required`.
-  Applying without reopening fails with `completed_claims`.
+- **Mechanism.** The preview and the apply both refuse with `completed_claims`.
+  The refusal's `details.reopen_required` lists the gates to reopen (47.04).
   - A changed contract is caught by `validate_completed_scopes`, which
     already runs on every catalogue change.
   - The own-gate rule is a direct check in the rename operation with the same
@@ -162,9 +163,8 @@ the same publication, and nothing retained.
   - the `requires` and `after` of every task, gates included;
   - container start barriers (`start.requires` and `start.after`, 37.01).
 
-  This covers dormant references on unplanned and rejected ideas and on
-  archived definitions, which can be promoted or restored and must not resurface
-  with a dangling name.
+  This covers dormant references on unplanned and rejected ideas, which can
+  be promoted and must not resurface with a dangling name.
 - Release `commitments` that name a renamed milestone, in both
   `{"milestone"}` and `{"task", "milestone"}` forms.
 - `views.roadmap_filters.releases` and `.milestones` in `queuetie.toml`. The
@@ -179,14 +179,20 @@ the same publication, and nothing retained.
   versions.
 - DONE.md completion messages and acceptance snapshots.
 - task-state.json ledgers and receipts (section 1).
+- Archived task definitions (47.04). Validation requires each live removal
+  archive to equal its lifecycle history, so an archive is a retained record.
+  Restoring an archived task whose definition names a renamed release is
+  refused with `unknown_identity`. Mapping such references through the
+  rename lineage on restore is backlog item 44.15.
 - Bare task IDs and gate IDs. A release's `gate` is a task ID and does not
   change.
 - Derived edge kinds such as `sequence NAME` and `start barrier of release NAME`.
   They are recomputed from the catalogue.
 
 **Preview.** The preview lists:
-- every rewritten reference as `reference_changes` rows (holder, field, before,
-  after);
+- every rewritten reference as `rewritten_references` rows (holder, field,
+  before, after). The existing `reference_changes` field keeps its meaning of
+  changed bindings (47.04);
 - the configuration change;
 - view path changes;
 - the history event;
@@ -211,13 +217,15 @@ them simultaneously, so names can be swapped or rotated in one publication.
 
   `--release`, `--milestone` and `--sequence` are repeatable and can be mixed,
   so a release, its milestone and its sequence are renamed together.
-  `--expected-revision` takes the dry run's proposal revision or a
-  whole-generation token from `queuetie revision`, as `apply` does (48.02).
-- **Python.** `Project.command('rename_containers', {"renames": [...], ...})`
-  and the shared callable behind it. The bulk request schema gains a `rename`
-  operation kind, so `queuetie apply` and `Project.apply` can combine renames
-  with other changes. Operations in a request are staged in order, so later
-  operations use the new names.
+- **Review token (47.04).** Applying requires `--expected-revision`. The token
+  is the whole-generation `generation_revision` that `--dry-run` reports, the
+  same token `queuetie revision` prints, as for `edit` (45.03). Direct Python
+  callers of the shared callable may pass its proposal `revision` instead.
+- **Python.** `Project.command('rename_containers', {"renames": [...]})` and
+  the shared callable behind it. A bulk request kind `rename` will let
+  `queuetie apply` and `Project.apply` combine renames with other changes, with
+  later operations using the new names. 47.04 moved it to 47.09, after 47.05,
+  so it covers every kind at once.
 - **Validation.** All pairs are checked against the final name set:
   - every `from` exists;
   - every `to` matches the name pattern;
@@ -227,9 +235,12 @@ them simultaneously, so names can be swapped or rotated in one publication.
     away;
   - no accepted identity is recycled (section 2).
 
-  A pair whose `from` equals its `to` is refused, and an exact retry after
-  publication reports `already_applied` with no change. Namespaces stay
-  separate per kind: a release and a milestone may share a name, as today.
+  A pair whose `from` equals its `to` is refused. Namespaces stay separate per
+  kind: a release and a milestone may share a name, as today.
+- **Retries (47.04).** A swap applied twice would swap back, so a rename is not
+  idempotent. The required review token is the retry guard: once the rename is
+  published, the same token is refused with `stale_revision` and nothing is
+  written.
 
 **Reasons.** A separate verb, rather than `edit NAME --release --rename NEW`,
 because `edit` addresses one container by its positional name, and swaps need
@@ -400,8 +411,8 @@ are reported as today.
 ## Task scope changes
 
 - **47.04:**
-  - the `rename` verb, the `rename` bulk kind and `rename_containers`, for
-    releases first;
+  - the `rename` verb and `rename_containers`, for releases first. The bulk
+    kind moved to 47.09;
   - the `renamed` scope-history event with lineage in baselines, scope
     reports and change reports;
   - the reference rewriting of section 3, including roadmap filters in
@@ -422,3 +433,7 @@ are reported as today.
 - **47.07:** `--chain` on `reorder` for releases, with the link definition,
   rewiring, refusals and preview of section 6, and the barrier-conversion
   example.
+- **47.09** (added by 47.04): the `rename` bulk request kind for all three
+  kinds.
+- **44.15** (added by 47.04): restoring an archived definition maps typed
+  references through the rename lineage.

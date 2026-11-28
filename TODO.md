@@ -9,22 +9,23 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 6.
+**Remaining required tasks:** 7.
 **Excluded optional tasks:** 0.
-**Planning dispositions (live):** 260 planned; 7 unplanned; 3 rejected.
-**Planned pending tasks:** 6.
+**Planning dispositions (live):** 262 planned; 7 unplanned; 3 rejected.
+**Planned pending tasks:** 7.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [47.04](TASKS.md#todo-47-04) — Rename releases natively, including swaps (ready now).
-2. [47.08](TASKS.md#todo-47-08) — Give releases a version field instead of version text (after earlier forecast work).
-3. [47.05](TASKS.md#todo-47-05) — Rename sequences and milestones natively (after earlier forecast work).
+1. [47.08](TASKS.md#todo-47-08) — Give releases a version field instead of version text (ready now).
+2. [47.05](TASKS.md#todo-47-05) — Rename sequences and milestones natively (after earlier forecast work).
+3. [47.09](TASKS.md#todo-47-09) — Accept renames in bulk proposals (after earlier forecast work).
 4. [47.06](TASKS.md#todo-47-06) — Reorder sequence, milestone and release declarations (after earlier forecast work).
 5. [47.07](TASKS.md#todo-47-07) — Insert a release into a release chain (after earlier forecast work).
 6. [G47.1](TASKS.md#todo-g47-1) — Accept declaration order, renames and reordering (after earlier forecast work).
+7. [44.15](TASKS.md#todo-44-15) — Restore archived references through container renames (ready now).
 
 ## Deferrals
 
@@ -240,11 +241,11 @@ No remaining items.
 
 ### container-renames — Declaration order, renames and reordering
 
-2/8 complete.
+3/9 complete.
 
-- [47.04](TASKS.md#todo-47-04) — Rename releases natively, including swaps
 - [47.08](TASKS.md#todo-47-08) — Give releases a version field instead of version text
 - [47.05](TASKS.md#todo-47-05) — Rename sequences and milestones natively
+- [47.09](TASKS.md#todo-47-09) — Accept renames in bulk proposals
 - [47.06](TASKS.md#todo-47-06) — Reorder sequence, milestone and release declarations
 - [47.07](TASKS.md#todo-47-07) — Insert a release into a release chain
 - [G47.1](TASKS.md#todo-g47-1) — Accept declaration order, renames and reordering
@@ -268,6 +269,10 @@ Parentage is organization only, not dependency or execution order. Completed par
 ## All remaining planned unsequenced tasks by group
 
 The grouped catalogue below is not a promised execution order. Use `queuetie status ID` to inspect prerequisites.
+
+### Group 44
+
+- [44.15](TASKS.md#todo-44-15) — Restore archived references through container renames
 
 
 ## Unplanned review

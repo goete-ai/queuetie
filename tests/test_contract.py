@@ -48,6 +48,7 @@ class ContractTests(unittest.TestCase):
                                         operations=[dict(kind='edit', target='01.01', changes=dict(priority=11))])))
         cases = [('init',), ('add', '--title', 'Café'), ('edit', '01.01', '--priority', '12'),
                  ('apply', '--request-file', str(bulk), '--dry-run'),
+                 ('rename', '--release', 'r1=r2', '--dry-run'),
                  ('prerequisites', 'task:01.01:completion'),
                  ('disposition', '01.01', '--to', 'unplanned', '--reason', 'Review', '--dry-run'),
                  ('move', '01.01', '--source', '01.01=none', '--detach'),
@@ -68,6 +69,10 @@ class ContractTests(unittest.TestCase):
                   '--trust-store', str(self.root.parent / (self.root.name + '-provider-trust')))]
         seen = set()
         for args in cases:
+            if args[0] == 'rename':
+                from queuetie.release_ops import change_release
+                add_task(self.root, 'G09.1', title='Release gate')
+                change_release(self.root, 'add', 'r1', title='Release', gate='G09.1', convert_gate=True)
             with self.subTest(args=args):
                 envelope = self.run_cli(*args)
                 self.assertEqual(envelope['command'], args[0]); seen.add(args[0])

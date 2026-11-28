@@ -168,8 +168,11 @@ Python reports and `revision --since` reports also carry the current `cursor`
 `head` and `catalogue` are the same in every row, so changes to them are
 reported as scopes, not per row.
 
-**Container rows** have `kind`, `name`, `change`, `fields` (other than offsets)
-and `source` ranges.
+**Container rows** have `kind`, `name`, `change` (`added`, `removed`,
+`modified` or `renamed`), `fields` (other than offsets) and `source` ranges. A
+native rename recorded between the two generations (47.04) is one `renamed`
+row under the new name, with `renamed_from`, not a removed row and an added
+row. Its `fields` list what else changed, never the name itself.
 
 **Events** have `ledger`, `operation`, `operation_id`, `tasks` and
 `recorded_at` (plus `cycle` for completions), in ledger order. They are the only

@@ -1,0 +1,293 @@
+"""Native container renames (47.04; docs/CONTAINER-RENAMES.md).
+
+One operation renames a set of releases simultaneously, so names can be swapped
+without temporary names. It rewrites every live reference (typed references in
+task and gate prerequisites and in container start barriers, and the roadmap
+filters in queuetie.toml) in the same publication, and records one `renamed`
+scope-history event so history, baselines and change reports follow the
+release. Retained records (DONE.md snapshots, ledgers, archived definitions)
+keep the names of their time. A rename never changes an accepted contract: a
+release whose gate is complete, or a rename that would change another accepted
+scope, is refused until those gates are reopened.
+"""
+from __future__ import annotations
+
+from contextlib import nullcontext
+from dataclasses import replace
+from pathlib import Path
+import re
+import tomllib
+
+from .errors import TaskError, require
+from .sequences import SEQUENCE_ID
+
+KINDS = ('release',)  # 47.05 adds milestones and sequences
+MAX_RENAMES = 1000
+_HEADINGS = {'release': '## Release '}
+
+
+def _invalid(message, **details):
+    raise TaskError(message, code='invalid_arguments', details={'reason': 'invalid_request', **details})
+
+
+def normalize(renames):
+    """Validated pairs as [{'kind', 'from', 'to'}], sorted; the set applies simultaneously."""
+    if not isinstance(renames, (list, tuple)) or not renames:
+        _invalid('renames must be a nonempty list of {kind, from, to} objects')
+    require(len(renames) <= MAX_RENAMES, f'at most {MAX_RENAMES} renames per operation', code='invalid_arguments',
+            details={'reason': 'limit_exceeded', 'limit': MAX_RENAMES})
+    rows = []
+    for row in renames:
+        if not isinstance(row, dict) or set(row) != {'kind', 'from', 'to'}:
+            _invalid('each rename is an object with exactly kind, from and to')
+        kind, old, new = row['kind'], row['from'], row['to']
+        if kind not in KINDS:
+            _invalid(f'unsupported rename kind {kind!r}; native renames cover: {", ".join(KINDS)}', kind=kind)
+        for value in (old, new):
+            if not isinstance(value, str) or not re.fullmatch(SEQUENCE_ID, value):
+                _invalid(f'invalid {kind} name {value!r}; names are lowercase kebab-case', name=value)
+        if old == new:
+            _invalid(f'{kind} {old} is renamed to itself', name=old)
+        rows.append(dict(kind=kind, **{'from': old}, to=new))
+    for field in ('from', 'to'):
+        seen = set()
+        for row in rows:
+            key = (row['kind'], row[field])
+            if key in seen:
+                _invalid(f'{row["kind"]} {row[field]} appears twice as a rename {"source" if field == "from" else "target"}',
+                         name=row[field])
+            seen.add(key)
+    return sorted(rows, key=lambda r: (KINDS.index(r['kind']), r['from']))
+
+
+def cli_pairs(args):
+    """--release OLD=NEW values (repeatable) as rename objects."""
+    rows = []
+    for kind in KINDS:
+        for value in getattr(args, 'rename_' + kind) or ():
+            old, sign, new = value.partition('=')
+            require(sign == '=' and old and new, f'--{kind} takes OLD=NEW, not {value!r}', code='invalid_arguments')
+            rows.append({'kind': kind, 'from': old, 'to': new})
+    require(rows, 'rename needs at least one --release OLD=NEW', code='invalid_arguments')
+    return rows
+
+
+def _containers(tracker, kind):
+    return {'release': tracker.releases}[kind]
+
+
+def _accepted_names(tracker):
+    """{(kind, name): gates} for every name an acceptance snapshot in DONE.md records."""
+    from .validation import validate_journal
+    journal = validate_journal(tracker, tracker.file_bytes('done'))
+    names = {}
+    for records in journal.by_task.values():
+        for record in records:
+            scope = (record.acceptance or {}).get('scope')
+            if not isinstance(scope, dict):
+                continue
+            for gate, contract in (scope.get('contracts') or {}).items():
+                for kind in ('release', 'milestone'):
+                    value = contract.get(kind) if isinstance(contract, dict) else None
+                    if isinstance(value, dict) and isinstance(value.get('id'), str):
+                        names.setdefault((kind, value['id']), set()).add(gate)
+    return names
+
+
+def _refuse_accepted(tracker, pairs):
+    complete = [_containers(tracker, r['kind'])[r['from']].gate for r in pairs
+                if _containers(tracker, r['kind'])[r['from']].gate in tracker.done]
+    require(not complete, 'reopen the completed acceptance gate before renaming its container: ' + ', '.join(complete),
+            code='conflict', details={'reason': 'completed_claims', 'tasks': complete, 'reopen_required': complete})
+    accepted = _accepted_names(tracker)
+    for row in pairs:
+        gate = _containers(tracker, row['kind'])[row['from']].gate
+        holders = accepted.get((row['kind'], row['to']), set())
+        require(not holders or holders == {gate},
+                f'{row["kind"]} name {row["to"]} is a historically accepted identity of {", ".join(sorted(holders))}; '
+                'it cannot be recycled for another container', code='conflict',
+                details={'reason': 'recycled_identity', 'kind': row['kind'], 'name': row['to'], 'gates': sorted(holders)})
+
+
+def _reference_pattern(kind):
+    return re.compile(r'"' + kind + r':(' + SEQUENCE_ID + r'):([a-z]+)"')
+
+
+def _rewrite_references(text, spans, mapping):
+    """Edits replacing typed references to renamed containers inside metadata spans only."""
+    edits = []
+    for kind, names in mapping.items():
+        pattern = _reference_pattern(kind)
+        for start, end in spans:
+            for match in pattern.finditer(text, start, end):
+                if match[1] in names:
+                    edits.append((match.start(1), match.end(1), names[match[1]]))
+    return edits
+
+
+def _mapped(value, mapping):
+    kind, _, rest = value.partition(':')
+    name, sep, boundary = rest.partition(':')
+    if sep and name in mapping.get(kind, {}):
+        return f'{kind}:{mapping[kind][name]}:{boundary}'
+    return value
+
+
+def _rewrite_config(config, mapping):
+    """The configuration with renamed roadmap filter names, rewritten in place, or itself."""
+    filters = (config.views or {}).get('roadmap_filters') or {}
+    changes = {}
+    for kind, key in (('release', 'releases'),):
+        values = filters.get(key) or []
+        names = mapping.get(kind, {})
+        if any(v in names for v in values):
+            changes[key] = [names.get(v, v) for v in values]
+    if not changes:
+        return config
+    text = config.raw.decode('utf-8')
+    for key, wanted in changes.items():
+        names = mapping[{'releases': 'release'}[key]]
+        def quoted(match):
+            return match[1] + names.get(match[2], match[2]) + match[1]
+        def array(match):
+            return match[1] + re.sub(r'(["\'])(' + SEQUENCE_ID + r')\1', quoted, match[2]) + match[3]
+        text = re.sub(r'(\b' + key + r'[ \t]*=[ \t]*\[)([^\]]*)(\])', array, text)
+    try:
+        data = tomllib.loads(text)
+        original = tomllib.loads(config.raw.decode('utf-8'))
+    except ValueError:
+        data = original = None
+    expected = None
+    if original is not None:
+        expected = dict(original)
+        views = dict(expected.get('views', {}))
+        views['roadmap_filters'] = {**views.get('roadmap_filters', {}), **changes}
+        expected['views'] = views
+    require(data is not None and data == expected,
+            'queuetie.toml names a renamed release in views.roadmap_filters in a form that cannot be rewritten in '
+            'place; edit that filter first', code='conflict', details={'reason': 'configuration_rewrite'})
+    return replace(config, raw=text.encode('utf-8'), views=data.get('views', {}))
+
+
+def rename_containers(root, renames, *, dry_run=False, expected_revision=None):
+    """Rename containers as one previewed, revision-checked publication (47.04)."""
+    from .milestone_ops import _revision, validate_active_scope, validate_completed_scopes
+    from .operations import _load, _publish
+    from .storage import state_lock
+    from .tracker import Tracker
+    require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
+    pairs = normalize(renames)
+    with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
+        tracker, files = _load(root, read_only=dry_run)
+        for row in pairs:
+            existing = _containers(tracker, row['kind'])
+            require(row['from'] in existing, f'unknown {row["kind"]} {row["from"]}', code='unknown_identity',
+                    details={'kind': row['kind'], 'name': row['from']})
+        for row in pairs:
+            sources = {r['from'] for r in pairs if r['kind'] == row['kind']}
+            require(row['to'] not in _containers(tracker, row['kind']) or row['to'] in sources,
+                    f'{row["kind"]} {row["to"]} already exists; rename it away in the same operation to swap names',
+                    code='conflict', details={'reason': 'duplicate_identity', 'kind': row['kind'], 'name': row['to']})
+        request = dict(operation='rename', renames=pairs)
+        revision = _revision(tracker, request)
+        require(expected_revision is None or expected_revision == revision, 'rename proposal changed; preview again',
+                code='conflict', details={'reason': 'stale_revision'})
+        _refuse_accepted(tracker, pairs)
+        mapping = {}
+        for row in pairs:
+            mapping.setdefault(row['kind'], {})[row['from']] = row['to']
+        text = tracker.catalogue_text
+        edits = []
+        for row in pairs:
+            container = _containers(tracker, row['kind'])[row['from']]
+            start = container.start + len(_HEADINGS[row['kind']])
+            require(text[start:start + len(row['from'])] == row['from'], f'{row["kind"]} {row["from"]}: unexpected heading',
+                    code='conflict')
+            edits.append((start, start + len(row['from']), row['to']))
+        spans = [(t.metadata_start, t.metadata_end) for t in tracker.tasks.values()]
+        spans += [(c.metadata_start, c.metadata_end) for group in (tracker.sequences, tracker.milestones, tracker.releases)
+                  for c in group.values()]
+        edits += _rewrite_references(text, spans, mapping)
+        for start, end, value in sorted(edits, reverse=True):
+            text = text[:start] + value + text[end:]
+        config = _rewrite_config(tracker.config, mapping)
+        updated = Tracker(tracker.root, config=config, catalogue_text=text, state=tracker.state,
+                          policy=(tracker.optional_policy, tracker.policy_bytes), _head=tracker.head,
+                          _today=tracker.today, _now=tracker.now)
+        changes = _verify(tracker, updated, pairs, mapping)
+        try:
+            validate_completed_scopes(tracker, updated)
+        except TaskError as error:
+            if error.details.get('reason') == 'completed_claims':
+                error.details['reopen_required'] = list(error.details.get('tasks', ()))
+            raise
+        validate_active_scope(tracker, updated)
+        outputs = [(config.tasks, text)]
+        if config.raw != tracker.config.raw:
+            outputs.append((config.config_file, config.raw.decode('utf-8')))
+        outputs.append((config.todo, updated.markdown()))
+        from .preview import describe
+        report = describe(tracker, updated, outputs, operation='rename',
+                          tasks=sorted({row['holder'].split(' ', 1)[1] for row in changes if row['holder'].startswith('task ')}))
+        from .views import publication_outputs
+        published = publication_outputs(updated, files, list(outputs))
+        views = dict(removed=sorted(str(p.relative_to(tracker.root)) for p, value in published if value is None),
+                     added=sorted(str(p.relative_to(tracker.root)) for p, value in published
+                                  if value is not None and files.get(p) is None))
+        report.update(renames=pairs, rewritten_references=changes, revision=revision,
+                      configuration=(None if config.raw == tracker.config.raw else
+                                     dict(roadmap_filters=dict(before=(tracker.config.views or {}).get('roadmap_filters'),
+                                                               after=(config.views or {}).get('roadmap_filters')))),
+                      views=views, history_event=dict(change='renamed', renames=pairs),
+                      completion_evidence=False, changed=True, dry_run=dry_run)
+        if not dry_run:
+            _publish(updated, files, outputs, operation='rename', renames=pairs)
+        return updated, report
+
+
+def _verify(before, after, pairs, mapping):
+    """Check the rewritten catalogue against the intended rename; return reference change rows."""
+    for kind in KINDS:
+        old, new = set(_containers(before, kind)), set(_containers(after, kind))
+        renamed = {r['from']: r['to'] for r in pairs if r['kind'] == kind}
+        require(new == {renamed.get(n, n) for n in old}, f'rename did not produce the expected {kind} names',
+                code='conflict')
+    rows = []
+    for ident, task in before.tasks.items():
+        for field in ('requires', 'after'):
+            values = list(task.metadata.get(field) or [])
+            expected = [_mapped(v, mapping) for v in values]
+            actual = list(after.tasks[ident].metadata.get(field) or [])
+            require(actual == expected, f'{ident}: {field} could not be rewritten safely', code='conflict')
+            if expected != values:
+                rows.append(dict(holder=f'task {ident}', field=field, before=values, after=expected))
+    for kind, attribute in (('sequence', 'sequences'), ('milestone', 'milestones'), ('release', 'releases')):
+        renamed = mapping.get(kind, {})
+        for name, container in getattr(before, attribute).items():
+            current = renamed.get(name, name)
+            for field in ('requires', 'after'):
+                values = list(container.start_barrier.get(field) or [])
+                expected = [_mapped(v, mapping) for v in values]
+                actual = list(getattr(after, attribute)[current].start_barrier.get(field) or [])
+                require(actual == expected, f'{kind} {current}: start {field} could not be rewritten safely', code='conflict')
+                if expected != values:
+                    rows.append(dict(holder=f'{kind} {current}', field='start.' + field, before=values, after=expected))
+    return rows
+
+
+def human_lines(result):
+    """Plain summary of a rename preview or publication."""
+    verb = 'Would rename' if result['dry_run'] else 'Renamed'
+    lines = [f'{verb} ' + ', '.join(f'{r["kind"]} {r["from"]} -> {r["to"]}' for r in result['renames']) + '.']
+    for row in result['rewritten_references']:
+        lines.append(f'  {row["holder"]} {row["field"]}: {", ".join(row["before"])} -> {", ".join(row["after"])}')
+    if result['configuration'] is not None:
+        lines.append('  queuetie.toml views.roadmap_filters rewritten.')
+    for key in ('removed', 'added'):
+        if result['views'][key]:
+            lines.append(f'  Generated pages {key}: ' + ', '.join(result['views'][key]))
+    if result['dry_run']:
+        token = result.get('generation_revision')
+        if token:
+            lines.append(f'Apply with --expected-revision {token}')
+    return lines

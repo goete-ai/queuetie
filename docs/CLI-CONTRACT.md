@@ -231,6 +231,7 @@ These details are diagnostics, not authorization or transactional rollback.
 | `check` | Counts, journal record count, evidence policy and warnings. |
 | `compare` | Named difference arrays/objects; all empty means equal. Without `--json`, the existing diff object is printed directly. |
 | `apply --dry-run` / `apply` | The `Project.preview` report (`can_apply`, `required_actions`, `missing_actions`, `unexpected_actions`, compact changes, proposal `revision`) or the `Project.apply` result (`changed`, `already_applied`, `created_ids`, `operation_id`, `publication`, `recovery`). |
+| `rename --dry-run` / `rename` | A native preview, or the published result, with: `renames` (`{kind, from, to}`, sorted); `rewritten_references` (`{holder, field, before, after}`); `configuration` (roadmap filters before and after, or null); `views` (generated pages `removed` and `added`); `history_event`; proposal `revision`; and, from `--dry-run`, `generation_revision`. Applying requires `--expected-revision`. Refusals: `completed_claims` with `reopen_required`, `recycled_identity`, `duplicate_identity`, `configuration_rewrite` and `stale_revision`. See [container renames](CONTAINER-RENAMES.md). |
 
 Lifecycle state is separate from eligibility. Archived completion is historical,
 not a live checkbox. Dates, HEAD and event identities remain null when unknown;

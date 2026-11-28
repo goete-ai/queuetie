@@ -98,7 +98,8 @@ def describe(before, after, outputs, *, operation, tasks=(), sequence=None, comp
                   fields=fields, sequences=sequences,
                   selection={'before': deepcopy(before.state['current']), 'after': deepcopy(after.state['current'])},
                   files=[{'path': str(p.relative_to(before.root)),
-                          'changed': before._files.get(p) != text.encode('utf-8')}
+                          'changed': before._files.get(p) != (None if text is None else text.encode('utf-8')),
+                          **({'removed': True} if text is None else {})}
                          for p, text in files.items()],
                   dependencies={'added': edge_rows(new_edges-old_edges), 'removed': edge_rows(old_edges-new_edges)},
                   eligibility_changes=eligibility,
