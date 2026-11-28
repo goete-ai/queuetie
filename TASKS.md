@@ -5224,7 +5224,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-47-05"></a>
 
-- [ ] **47.05 — Rename sequences and milestones natively**
+- [x] **47.05 — Rename sequences and milestones natively**
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames", "milestones", "sequences"]} -->
 

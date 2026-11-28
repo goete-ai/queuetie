@@ -163,9 +163,11 @@ changes from `move` remain in `sequence_transfers`.
  "cause": {"operation": "rename", "operation_id": null}}
 ```
 
-Every pair applies at once, so a swap replays without a collision, and the
-event is recorded even for a release with no commitments. Replay moves each
-scope's members to the new name. The first rename upgrades state to schema 13;
+Pairs may name releases, milestones and sequences (47.05). Every pair applies
+at once, so a swap replays without a collision, and the event is recorded even
+for an empty container. Replay moves each scope's members to the new name, and
+release commitments naming a renamed milestone name its new name, so neither
+the milestone nor the releases committing it lose or gain members. The first rename upgrades state to schema 13;
 queuetie versions that read only schemas up to 12 refuse it. Earlier events keep
 the names of their time. A hand edit of a heading is still a removal and an
 addition with cause `unattributed`: nothing infers a rename from matching

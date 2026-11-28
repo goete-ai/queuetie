@@ -1,4 +1,4 @@
-"""47.04: native release renames (docs/CONTAINER-RENAMES.md).
+"""47.04 and 47.05: native release, milestone and sequence renames (docs/CONTAINER-RENAMES.md).
 
 One previewed, revision-checked operation renames a set of releases at once,
 rewrites live references, records one `renamed` scope-history event that
@@ -130,7 +130,7 @@ class RenameTests(RenameCase):
                 if reason:
                     self.assertEqual(error['details']['reason'], reason)
         with self.assertRaises(ApiError) as caught:
-            self.project.command('rename_containers', {'renames': [{'kind': 'milestone', 'from': 'm1', 'to': 'x'}]},
+            self.project.command('rename_containers', {'renames': [{'kind': 'label', 'from': 'm1', 'to': 'x'}]},
                                  dry_run=True)
         self.assertEqual(caught.exception.code, 'invalid_arguments')
         self.assertEqual(self.files(), before)
@@ -282,6 +282,129 @@ class HistoryTests(RenameCase):
         self.rename('v1=first')
         self.assertEqual(Tracker(self.root).state['removed']['01.02'], archived)
         self.assertEqual(self.cli('check', '--generated', '--strict-evidence')['result'], 'ok')
+
+
+
+class MilestoneSequenceTests(RenameCase):
+    """47.05: milestones and sequences rename through the same operation."""
+
+    def setUp(self):
+        super().setUp()
+        command = self.project.command
+        command('change_sequence', dict(operation='add', ident='work', title='Work', items=['01.01', 'G41.1']))
+        command('change_sequence', dict(operation='add', ident='other', title='Other', items=['02.01', 'G42.1']))
+        command('edit_task', dict(ident='03.01', changes=dict(requires=['sequence:work:acceptance', 'milestone:m2:acceptance'])))
+        command('change_milestone', dict(operation='edit', ident='m2', start_after=['sequence:work:implementation']))
+
+    def rename_all(self, *args):
+        preview = self.cli('rename', *args, '--dry-run')
+        self.cli('rename', *args, '--expected-revision', preview['generation_revision'])
+        return preview
+
+    def test_a_milestone_rename_rewrites_commitments_and_typed_references(self):
+        preview = self.rename_all('--milestone', 'm1=foundation')
+        tracker = Tracker(self.root)
+        self.assertEqual(list(tracker.milestones), ['foundation', 'm2'])
+        self.assertEqual(tracker.milestones['foundation'].gate, 'G41.1')
+        self.assertEqual(tracker.releases['v1'].commitments, ({'milestone': 'foundation'},))
+        self.assertEqual(tracker.tasks['G51.1'].metadata['requires'], ['milestone:foundation:acceptance'])
+        self.assertIn({'holder': 'release v1', 'field': 'commitments', 'before': ['milestone:m1'],
+                       'after': ['milestone:foundation']}, preview['rewritten_references'])
+        self.assertEqual(self.cli('check', '--generated', '--strict-evidence')['result'], 'ok')
+
+    def test_a_sequence_rename_rewrites_references_and_advances_epochs(self):
+        epochs = Tracker(self.root).state['sequence_epochs']['sequences']
+        old = epochs.get('work', 0)
+        self.rename_all('--sequence', 'work=build')
+        tracker = Tracker(self.root)
+        self.assertEqual(list(tracker.sequences), ['build', 'other'])
+        self.assertEqual(tracker.sequences['build'].items, ('01.01', 'G41.1'))
+        self.assertEqual(tracker.tasks['03.01'].metadata['requires'], ['sequence:build:acceptance', 'milestone:m2:acceptance'])
+        self.assertEqual(tracker.milestones['m2'].start_barrier, {'after': ['sequence:build:implementation']})
+        epochs = tracker.state['sequence_epochs']['sequences']
+        self.assertGreater(epochs['build'], old)
+        self.assertGreater(epochs['work'], old)  # retained, so a later reuse of the name is a new incarnation
+        self.assertEqual(self.cli('check', '--generated', '--strict-evidence')['result'], 'ok')
+
+    def test_a_release_its_milestone_and_its_sequence_rename_together(self):
+        self.rename_all('--release', 'v1=r1', '--milestone', 'm1=r1', '--sequence', 'work=r1-work')
+        tracker = Tracker(self.root)
+        self.assertEqual((list(tracker.releases), list(tracker.milestones), list(tracker.sequences)),
+                         (['r1', 'v2'], ['r1', 'm2'], ['r1-work', 'other']))
+        self.assertEqual(tracker.releases['r1'].commitments, ({'milestone': 'r1'},))
+        events = tracker.state['scope_history']['events']
+        last = events[-1]
+        self.assertEqual(last['change'], 'renamed')
+        self.assertEqual(last['renames'], [{'kind': 'release', 'from': 'v1', 'to': 'r1'},
+                                           {'kind': 'milestone', 'from': 'm1', 'to': 'r1'},
+                                           {'kind': 'sequence', 'from': 'work', 'to': 'r1-work'}])
+        # No commitment removed and added: the release's commitment follows its milestone.
+        # (The sequences were declared after the baseline, so they count as added.)
+        shown = {row['scope']: row for row in self.cli('baseline', 'show', 'before')['scopes']}
+        self.assertNotIn('release:r1', shown)
+        self.assertNotIn('milestone:r1', shown)
+        self.assertEqual(shown['sequence:r1-work']['renamed_from'], 'sequence:work')
+        report = self.cli('baseline', 'report', '--since', 'before', '--release', 'r1', '--milestone', 'r1')
+        self.assertEqual([(r['scope'], r.get('renamed_from'), r['added']['tasks'], r['removed']['tasks'])
+                          for r in report['scopes']], [('milestone:r1', 'milestone:m1', 0, 0),
+                                                       ('release:r1', 'release:v1', 0, 0)])
+        self.assertEqual(self.cli('check', '--generated', '--strict-evidence')['result'], 'ok')
+
+    def test_milestones_and_sequences_swap_names(self):
+        self.rename_all('--milestone', 'm1=m2', '--milestone', 'm2=m1', '--sequence', 'work=other', '--sequence', 'other=work')
+        tracker = Tracker(self.root)
+        self.assertEqual({n: m.gate for n, m in tracker.milestones.items()}, {'m2': 'G41.1', 'm1': 'G42.1'})
+        self.assertEqual(tracker.releases['v1'].commitments, ({'milestone': 'm2'},))
+        self.assertEqual(tracker.releases['v2'].commitments, ({'milestone': 'm1'},))
+        self.assertEqual(tracker.sequences['other'].items, ('01.01', 'G41.1'))
+        self.assertEqual(tracker.tasks['03.01'].metadata['requires'], ['sequence:other:acceptance', 'milestone:m1:acceptance'])
+        self.assertEqual(self.cli('check', '--generated', '--strict-evidence')['result'], 'ok')
+
+    def test_change_reports_show_renamed_milestones_and_sequences(self):
+        snapshot = self.project.capture()
+        self.rename_all('--milestone', 'm2=second', '--sequence', 'other=second-work')
+        rows = {(r['kind'], r['name']): r for r in self.project.changes(snapshot).data['containers']}
+        self.assertEqual((rows[('milestone', 'second')]['change'], rows[('milestone', 'second')]['renamed_from']),
+                         ('renamed', 'm2'))
+        self.assertEqual(rows[('sequence', 'second-work')]['renamed_from'], 'other')
+        self.assertNotIn(('milestone', 'm2'), rows)
+
+    def test_roadmap_milestone_filters_follow_the_rename(self):
+        config = self.root / 'queuetie.toml'
+        config.write_text(config.read_text() + '\n[views]\nroadmap = "ROADMAP.md"\nroadmap_filters = { milestones = ["m1"] }\n')
+        self.project.command('sync')
+        preview = self.rename_all('--milestone', 'm1=foundation')
+        self.assertEqual(preview['configuration']['roadmap_filters']['after'], {'milestones': ['foundation']})
+        self.assertIn('milestones = ["foundation"]', config.read_text())
+
+    def test_completed_closing_gates_and_accepted_closures_are_refused(self):
+        for ident, message in (('01.01', 'Built.'), ('G41.1', 'Accept m1.')):
+            self.cli('done', ident, '-m', message)
+        before = self.files()
+        for args in (('--milestone', 'm1=x'), ('--sequence', 'work=x')):
+            with self.subTest(args=args):
+                error = self.cli('rename', *args, '--dry-run', expected=2)
+                self.assertEqual(error['details']['reason'], 'completed_claims')
+                self.assertEqual(error['details']['reopen_required'], ['G41.1'])
+        self.assertEqual(self.files(), before)
+        # A sequence recorded in an accepted closure: once `work` no longer ends in
+        # G41.1, m1's accepted scope still names it.
+        self.cli('reopen', 'G41.1', '--reason', 'Rescope.')
+        self.project.command('edit_task', dict(ident='03.01', changes=dict(requires=['milestone:m2:acceptance'])))
+        self.project.command('change_sequence', dict(operation='edit', ident='work', items=['01.01']))
+        self.cli('done', 'G41.1', '-m', 'Accept m1 again.')
+        error = self.cli('rename', '--sequence', 'work=x', '--dry-run', expected=2)
+        self.assertEqual(error['details']['reason'], 'completed_claims')
+        self.assertIn('G41.1', error['details']['reopen_required'])
+
+    def test_an_accepted_milestone_name_is_not_recycled(self):
+        for ident, message in (('01.01', 'Built.'), ('G41.1', 'Accept m1.')):
+            self.cli('done', ident, '-m', message)
+        self.cli('reopen', 'G41.1', '--reason', 'Rename.')
+        self.cli('rename', '--milestone', 'm1=foundation', '--expected-revision',
+                 self.cli('rename', '--milestone', 'm1=foundation', '--dry-run')['generation_revision'])
+        error = self.cli('rename', '--milestone', 'm2=m1', '--dry-run', expected=2)
+        self.assertEqual(error['details']['reason'], 'recycled_identity')
 
 
 if __name__ == '__main__':

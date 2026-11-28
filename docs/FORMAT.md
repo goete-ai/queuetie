@@ -667,11 +667,13 @@ The first native rename (`queuetie rename`, 47.04) upgrades state to schema 13.
 It has the same fields as schema 12. The only addition is that `scope_history` may
 hold `renamed` events, `{position, recorded_at, head, change: "renamed",
 renames: [{kind, from, to}, ...], cause}`, applied simultaneously on replay.
-Validation refuses a `renamed` event in an older schema, an unsupported kind,
-a pair renaming a scope to itself or twice, and a rename onto a scope that
-still has members. Release names are stable: only the native rename changes one,
-and it rewrites live typed references, start barriers and roadmap filters in
-the same publication. See [container renames](CONTAINER-RENAMES.md).
+Pairs name releases, milestones or sequences (47.05). Validation refuses a
+`renamed` event in an older schema, an unsupported kind, a pair renaming a
+scope to itself or twice, and a rename onto a scope that still has members.
+Release, milestone and sequence names are stable: only the native rename changes
+one. It rewrites, in the same publication, live typed references, start
+barriers, release commitments naming a renamed milestone and roadmap filters,
+and advances a renamed sequence's epoch. See [container renames](CONTAINER-RENAMES.md).
 
 ## Scheduling window (44.02)
 

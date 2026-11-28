@@ -214,7 +214,7 @@ COMMANDS = {
     'disposition': 'explicitly withdraw, reject or reconsider work, or make a fresh planned commitment',
     'move': 'atomically transfer existing sequence members with explicit placement and associated decisions',
     'apply': 'preview or publish one bulk proposal from a request file as a single validated change',
-    'rename': 'rename releases as one previewed change that rewrites references and keeps history continuous',
+    'rename': 'rename releases, milestones and sequences as one previewed change that rewrites references and keeps history continuous',
     'reopen': 'return completed work to pending with explicit affected-item decisions',
     'restore': 'recover a removed task as the same archived identity',
     'done': 'record completion and a required message (unless explicitly omitted)',
@@ -281,13 +281,18 @@ def build_parser(*, json_mode=False):
             from .apply_cli import add_arguments
             add_arguments(sub, once=_Once)
         if name == 'rename':
-            sub.epilog = ('Pairs apply simultaneously, so --release a=b --release b=a swaps two names. '
+            sub.epilog = ('Pairs apply simultaneously and may mix kinds, so --release a=b --release b=a swaps two names '
+                          'and --release r2=r3 --milestone r2=r3 renames a release with its milestone. '
                           'Typed references, start barriers and roadmap filters in queuetie.toml are rewritten; '
                           'titles, descriptions and retained history are not. Preview with --dry-run, then apply '
                           'with the generation_revision it reports. A container whose gate is complete must be '
                           'reopened first. See docs/CONTAINER-RENAMES.md.')
             sub.add_argument('--release', dest='rename_release', action='append', metavar='OLD=NEW',
                              help='rename release OLD to NEW (repeatable)')
+            sub.add_argument('--milestone', dest='rename_milestone', action='append', metavar='OLD=NEW',
+                             help='rename milestone OLD to NEW (repeatable); release commitments follow it')
+            sub.add_argument('--sequence', dest='rename_sequence', action='append', metavar='OLD=NEW',
+                             help='rename sequence OLD to NEW (repeatable)')
             sub.add_argument('--dry-run', action='store_true',
                              help='preview the renames, rewritten references and history event without writes')
             sub.add_argument('--expected-revision', action=_Once, metavar='SHA256',

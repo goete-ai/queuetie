@@ -8891,3 +8891,60 @@ Releases declare their version as data: an optional `version` in release metadat
   - `./queuetie check --generated --strict-evidence`: ok. `git diff --check`: clean.
 - Not run: routine, integration and release scopes, packaging and platform matrices. The changes are additive and conditional on a declared version, and the routine scope passed at 47.04 (b6490f4).
 <!-- /task-completion: 47.08 cycle=7abfcfa509aa48648d1ba6db8e31da56 84d26068548e2db55a9098c8eec9c4c67bdf580f738cfb02ddf8bbc10b1bfc6d -->
+
+<a id="todo-47-05"></a>
+## 47.05 — Rename sequences and milestones natively
+
+### Completion recorded 2026-11-28T12:02:18+00:00
+
+Canonical task: [47.05](TASKS.md#todo-47-05). Recorded at HEAD `4b4dd411e91fd95f5c314726dbffb5a48bfbaa6a`.
+
+<!-- task-completion: 47.05 cycle=8446254cab6441428794b6baa2b71783 01534b952aae9f832423075decf2fa1b4cffb008b301a8aa042f8d529018b5f7 -->
+Milestones and sequences now rename through the same previewed, revision-checked operation as releases. Kinds can be mixed, so a release, its milestone and its sequence are renamed in one publication, and milestones and sequences can be swapped.
+
+- Interfaces:
+  - `queuetie rename` gains repeatable `--milestone OLD=NEW` and `--sequence OLD=NEW` (dests `rename_milestone` and `rename_sequence`), mixable with `--release`.
+  - `rename_containers` accepts kinds `release`, `milestone` and `sequence`.
+  - Namespaces stay separate per kind, and pairs apply simultaneously.
+- References (renames.py):
+  - Headings `## Milestone`/`## Sequence` are renamed. Typed `milestone:` and `sequence:` references in task and gate prerequisites (dormant ones included) and in container start barriers are rewritten in place.
+  - A release whose commitments name a renamed milestone gets its metadata rewritten whole, so commitments stay sorted; its version and start barrier are kept and mapped.
+  - `views.roadmap_filters.milestones` is rewritten in place.
+  - `_verify` also checks commitments and that each renamed container's title, prose, items and gate are unchanged.
+- Epochs: `advance_epochs` runs as for any sequence edit, and the new name's counter is set past the old name's (`max(new, old + 1)`). The old name's record is retained, so a later reuse is a new incarnation. The state is published with the catalogue.
+- History:
+  - `RENAMED_KINDS` now covers release, milestone and sequence.
+  - `scope_history.renamed()` also maps release commitment members naming a renamed milestone, so replay, validation, recording and scope reports see no commitment removed or added.
+  - Baseline comparison now replays `renamed` events onto the baseline membership instead of only mapping keys. A milestone rename therefore no longer shows its releases' commitments as changed.
+- Accepted scopes:
+  - The own-gate rule uses each kind's closing gate: a release's or milestone's gate, or a sequence's final gate if it ends in one.
+  - Other accepted contracts, such as a sequence named in an accepted milestone closure, are refused by `validate_completed_scopes` with `reopen_required`.
+  - `recycled_identity` covers milestone names. Sequence-name reuse is unchanged, and epochs distinguish incarnations.
+- Docs:
+  - SEQUENCES (renaming paragraph), MILESTONES (rename instead of "no rename");
+  - USAGE, CLI-CONTRACT and PYTHON-API rows;
+  - FORMAT and SCOPE-HISTORY (milestone and sequence pairs, commitments follow);
+  - MILESTONE-CONTRACT, ROADMAP-VIEWS (milestone filters), CONTAINER-RENAMES status;
+  - CHANGELOG.
+- Tests: tests/test_container_renames.py now has 23 tests, 8 new in MilestoneSequenceTests:
+  - a milestone rename rewrites commitments and typed references;
+  - a sequence rename rewrites references and the milestone start barrier and advances epochs, keeping the old one;
+  - release, milestone and sequence rename together, with one `renamed` event of three pairs and no release or milestone membership change in baselines or reports;
+  - milestone and sequence swaps;
+  - change-report renamed rows;
+  - roadmap milestone filter;
+  - completed closing gates refused for milestone and sequence, and an accepted closure refused for a gateless sequence;
+  - accepted milestone name not recycled.
+
+  The invalid-kind case now uses `label`.
+- Checks (`python3 -B scripts/test.py --pattern ...`), all OK:
+  - test_container_renames 23, test_contract 18, test_commands 18;
+  - test_scope_history 13, test_baselines 11, test_scope_reports 8, test_change_reports 23;
+  - test_sequences 26, test_milestone_cli 5, test_milestones 23;
+  - test_bulk_preview 19, test_bulk_releases 4, test_batch_edits 29;
+  - test_docs 2, test_release_versions 12;
+  - test_sequence_transfer_engine 31, test_sequence_transfer_publication 34, test_sequence_transfer_contract 129, test_sequence_transfer_inputs 47, test_epoch_closure 12.
+  - Log: build/47.05/focused.log.
+  - `./queuetie check --generated --strict-evidence`: ok. `git diff --check`: clean.
+- Not run: routine, integration and release scopes, packaging and platform matrices. The shared changes apply only to histories with `renamed` events, and the routine scope passed in full at 47.04.
+<!-- /task-completion: 47.05 cycle=8446254cab6441428794b6baa2b71783 01534b952aae9f832423075decf2fa1b4cffb008b301a8aa042f8d529018b5f7 -->

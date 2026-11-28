@@ -106,7 +106,12 @@ queuetie edit --milestone foundation --title "Foundation delivery" \
 `--items` replaces exact membership; omission preserves it. An empty list is
 structurally valid, subject to obligation/ownership guards. Description input
 accepts inline UTF-8 or `--description-file`, including `-` for stdin. The
-single-milestone operation has no editor or remove/rename. Use
+single-milestone operation has no editor or remove. Rename milestones with
+`queuetie rename --milestone OLD=NEW` (47.05), which rewrites release
+commitments, typed `milestone:` references, start barriers and roadmap
+filters, keeps scope history continuous, and is refused while the milestone's
+gate, or an accepted release committing it, is complete. See
+[container renames](CONTAINER-RENAMES.md). Use
 [combined reorganization](MILESTONE-REORGANIZATION.md) for gate reassignment and
 multiple memberships. Ordinary task editors remain available.
 

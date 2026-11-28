@@ -34,7 +34,7 @@ operations precede the general Python API in Group 28.
 
 Milestone and release IDs are stable, project-local, lowercase kebab-case
 names in separate typed namespaces. Only the native rename changes an ID
-([container renames](CONTAINER-RENAMES.md); releases since 47.04). It rewrites
+([container renames](CONTAINER-RENAMES.md); releases since 47.04, milestones since 47.05). It rewrites
 live references in the same publication, records continuity in scope history,
 and is refused while the container's gate, or another accepted contract naming
 it, is complete. Titles can change without renaming an ID.

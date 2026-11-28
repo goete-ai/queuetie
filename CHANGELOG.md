@@ -1,5 +1,24 @@
 # Changelog
 
+## Task 47.05 — Rename sequences and milestones natively
+
+* `queuetie rename` takes repeatable `--milestone OLD=NEW` and `--sequence
+  OLD=NEW` beside `--release`. Kinds can be mixed, so a release, its milestone
+  and its sequence are renamed in one publication. Milestones and sequences can
+  be swapped. `rename_containers` accepts the same kinds.
+* Release commitments naming a renamed milestone and typed `milestone:` and
+  `sequence:` references, including start barriers, are rewritten.
+  `views.roadmap_filters.milestones` is rewritten in place. A renamed
+  sequence's epoch advances past its old name's, and the old name's epoch is
+  kept.
+* The `renamed` scope-history event carries milestone and sequence pairs.
+  Release commitments follow a renamed milestone, so baselines and reports show
+  no removal or addition.
+* A milestone or sequence whose closing gate is complete is refused until
+  reopened, as is a rename that changes another accepted scope, such as a
+  sequence an accepted closure records. Accepted milestone names are not
+  recycled.
+
 ## Task 47.08 — Give releases a version field instead of version text
 
 * A release can declare its version as data: `"version"` in its metadata, set

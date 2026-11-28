@@ -7,9 +7,9 @@ This records the decisions for Group 47's native container operations:
 - reordering declarations (47.06);
 - inserting a release into a release chain (47.07).
 
-Each section names the task that builds it. 47.04 implements sections 1–4 for
-releases: `queuetie rename --release OLD=NEW` and the `rename_containers` API
-command. The rest is planned, and [roadmap views](ROADMAP-VIEWS.md) and
+Each section names the task that builds it. 47.04 and 47.05 implement sections
+1–4 for releases, milestones and sequences: `queuetie rename --release|--milestone|--sequence
+OLD=NEW` and the `rename_containers` API command. The rest is planned, and [roadmap views](ROADMAP-VIEWS.md) and
 [delivery reports](DELIVERY-REPORTS.md) describe what exists. Corrections made
 while implementing 47.04 are marked "(47.04)".
 

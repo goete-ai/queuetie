@@ -207,11 +207,14 @@ def baseline_status(tracker, name=None, *, include_retired=False, scope=None):
     name = _name(name)
     row = next((r for r in rows if r['name'] == name), None)
     require(row is not None, f'unknown baseline {name}', code='unknown_identity', details={'name': name})
-    from .scope_history import lineage
-    # Scopes renamed since the baseline compare under their current names (47.04).
+    from .scope_history import lineage, renamed
+    # Scopes renamed since the baseline compare under their current names (47.04),
+    # with release commitments following renamed milestones (47.05).
     origins = lineage(history, row['position'])
-    forward = {(kind, origin): (kind, name) for (kind, name), origin in origins.items()}
-    then = {forward.get(key, key): members for key, members in replay(history, until=row['position']).items()}
+    then = replay(history, until=row['position'])
+    for event in history['events'][row['position']:]:
+        if event['change'] == 'renamed':
+            then = renamed(then, event['renames'])
     now = tracker_membership(tracker)
     unrecorded = len(differences(replay(history), now))
     result = dict(baseline=_public(row, history), history_id=history['history_id'],

@@ -1,19 +1,22 @@
-"""Native container renames (47.04; docs/CONTAINER-RENAMES.md).
+"""Native container renames (47.04 releases, 47.05 milestones and sequences; docs/CONTAINER-RENAMES.md).
 
-One operation renames a set of releases simultaneously, so names can be swapped
-without temporary names. It rewrites every live reference (typed references in
-task and gate prerequisites and in container start barriers, and the roadmap
-filters in queuetie.toml) in the same publication, and records one `renamed`
-scope-history event so history, baselines and change reports follow the
-release. Retained records (DONE.md snapshots, ledgers, archived definitions)
-keep the names of their time. A rename never changes an accepted contract: a
-release whose gate is complete, or a rename that would change another accepted
-scope, is refused until those gates are reopened.
+One operation renames a set of releases, milestones and sequences
+simultaneously, so names can be swapped without temporary names and a release,
+its milestone and its sequence can be renamed together. It rewrites every live
+reference (typed references in task and gate prerequisites and in container
+start barriers, release commitments naming a milestone, and the roadmap filters
+in queuetie.toml) in the same publication, advances renamed sequences' epochs,
+and records one `renamed` scope-history event so history, baselines and change
+reports follow the container. Retained records (DONE.md snapshots, ledgers,
+archived definitions) keep the names of their time. A rename never changes an
+accepted contract: a container whose closing gate is complete, or a rename that
+would change another accepted scope, is refused until those gates are reopened.
 """
 from __future__ import annotations
 
 from contextlib import nullcontext
 from dataclasses import replace
+import json
 from pathlib import Path
 import re
 import tomllib
@@ -21,9 +24,10 @@ import tomllib
 from .errors import TaskError, require
 from .sequences import SEQUENCE_ID
 
-KINDS = ('release',)  # 47.05 adds milestones and sequences
+KINDS = ('release', 'milestone', 'sequence')
 MAX_RENAMES = 1000
-_HEADINGS = {'release': '## Release '}
+_HEADINGS = {'release': '## Release ', 'milestone': '## Milestone ', 'sequence': '## Sequence '}
+_FILTERS = {'release': 'releases', 'milestone': 'milestones'}  # roadmap filter keys in queuetie.toml
 
 
 def _invalid(message, **details):
@@ -61,19 +65,27 @@ def normalize(renames):
 
 
 def cli_pairs(args):
-    """--release OLD=NEW values (repeatable) as rename objects."""
+    """--release/--milestone/--sequence OLD=NEW values (repeatable, mixable) as rename objects."""
     rows = []
     for kind in KINDS:
         for value in getattr(args, 'rename_' + kind) or ():
             old, sign, new = value.partition('=')
             require(sign == '=' and old and new, f'--{kind} takes OLD=NEW, not {value!r}', code='invalid_arguments')
             rows.append({'kind': kind, 'from': old, 'to': new})
-    require(rows, 'rename needs at least one --release OLD=NEW', code='invalid_arguments')
+    require(rows, 'rename needs at least one --release, --milestone or --sequence OLD=NEW', code='invalid_arguments')
     return rows
 
 
 def _containers(tracker, kind):
-    return {'release': tracker.releases}[kind]
+    return {'release': tracker.releases, 'milestone': tracker.milestones, 'sequence': tracker.sequences}[kind]
+
+
+def _closing_gate(tracker, kind, container):
+    """A release's or milestone's acceptance gate; a sequence's final gate, if it ends in one."""
+    if kind != 'sequence':
+        return container.gate
+    last = container.items[-1] if container.items else None
+    return last if last in tracker.tasks and tracker.tasks[last].gate else None
 
 
 def _accepted_names(tracker):
@@ -95,13 +107,15 @@ def _accepted_names(tracker):
 
 
 def _refuse_accepted(tracker, pairs):
-    complete = [_containers(tracker, r['kind'])[r['from']].gate for r in pairs
-                if _containers(tracker, r['kind'])[r['from']].gate in tracker.done]
+    gates = [_closing_gate(tracker, r['kind'], _containers(tracker, r['kind'])[r['from']]) for r in pairs]
+    complete = sorted({gate for gate in gates if gate is not None and gate in tracker.done})
     require(not complete, 'reopen the completed acceptance gate before renaming its container: ' + ', '.join(complete),
             code='conflict', details={'reason': 'completed_claims', 'tasks': complete, 'reopen_required': complete})
     accepted = _accepted_names(tracker)
     for row in pairs:
-        gate = _containers(tracker, row['kind'])[row['from']].gate
+        if row['kind'] not in _FILTERS:
+            continue  # legacy sequence-name reuse is unchanged; epochs tell incarnations apart
+        gate = _closing_gate(tracker, row['kind'], _containers(tracker, row['kind'])[row['from']])
         holders = accepted.get((row['kind'], row['to']), set())
         require(not holders or holders == {gate},
                 f'{row["kind"]} name {row["to"]} is a historically accepted identity of {", ".join(sorted(holders))}; '
@@ -137,7 +151,7 @@ def _rewrite_config(config, mapping):
     """The configuration with renamed roadmap filter names, rewritten in place, or itself."""
     filters = (config.views or {}).get('roadmap_filters') or {}
     changes = {}
-    for kind, key in (('release', 'releases'),):
+    for kind, key in _FILTERS.items():
         values = filters.get(key) or []
         names = mapping.get(kind, {})
         if any(v in names for v in values):
@@ -146,7 +160,7 @@ def _rewrite_config(config, mapping):
         return config
     text = config.raw.decode('utf-8')
     for key, wanted in changes.items():
-        names = mapping[{'releases': 'release'}[key]]
+        names = mapping[{v: k for k, v in _FILTERS.items()}[key]]
         def quoted(match):
             return match[1] + names.get(match[2], match[2]) + match[1]
         def array(match):
@@ -164,13 +178,13 @@ def _rewrite_config(config, mapping):
         views['roadmap_filters'] = {**views.get('roadmap_filters', {}), **changes}
         expected['views'] = views
     require(data is not None and data == expected,
-            'queuetie.toml names a renamed release in views.roadmap_filters in a form that cannot be rewritten in '
+            'queuetie.toml names a renamed container in views.roadmap_filters in a form that cannot be rewritten in '
             'place; edit that filter first', code='conflict', details={'reason': 'configuration_rewrite'})
     return replace(config, raw=text.encode('utf-8'), views=data.get('views', {}))
 
 
 def rename_containers(root, renames, *, dry_run=False, expected_revision=None):
-    """Rename containers as one previewed, revision-checked publication (47.04)."""
+    """Rename containers as one previewed, revision-checked publication (47.04, 47.05)."""
     from .milestone_ops import _revision, validate_active_scope, validate_completed_scopes
     from .operations import _load, _publish
     from .storage import state_lock
@@ -204,9 +218,24 @@ def rename_containers(root, renames, *, dry_run=False, expected_revision=None):
             require(text[start:start + len(row['from'])] == row['from'], f'{row["kind"]} {row["from"]}: unexpected heading',
                     code='conflict')
             edits.append((start, start + len(row['from']), row['to']))
+        # A release whose commitments name a renamed milestone gets its metadata
+        # rewritten whole (commitments stay sorted); other metadata spans keep their
+        # bytes and only their typed references change.
+        from .releases import metadata as release_metadata
+        milestones = mapping.get('milestone', {})
+        rewritten = {}
+        for name, release in tracker.releases.items():
+            if any(row.get('milestone') in milestones for row in release.commitments):
+                rows = [{**row, 'milestone': milestones[row['milestone']]} if row.get('milestone') in milestones else dict(row)
+                        for row in release.commitments]
+                start = {relation: [_mapped(v, mapping) for v in values] for relation, values in release.start_barrier.items()}
+                rewritten[name] = (release.metadata_start, release.metadata_end,
+                                   release_metadata(rows, release.gate, start, release.version))
+        edits += rewritten.values()
         spans = [(t.metadata_start, t.metadata_end) for t in tracker.tasks.values()]
-        spans += [(c.metadata_start, c.metadata_end) for group in (tracker.sequences, tracker.milestones, tracker.releases)
+        spans += [(c.metadata_start, c.metadata_end) for group in (tracker.sequences, tracker.milestones)
                   for c in group.values()]
+        spans += [(r.metadata_start, r.metadata_end) for name, r in tracker.releases.items() if name not in rewritten]
         edits += _rewrite_references(text, spans, mapping)
         for start, end, value in sorted(edits, reverse=True):
             text = text[:start] + value + text[end:]
@@ -215,6 +244,8 @@ def rename_containers(root, renames, *, dry_run=False, expected_revision=None):
                           policy=(tracker.optional_policy, tracker.policy_bytes), _head=tracker.head,
                           _today=tracker.today, _now=tracker.now)
         changes = _verify(tracker, updated, pairs, mapping)
+        if 'sequence' in mapping:
+            updated = _advance_epochs(tracker, updated, mapping['sequence'])
         try:
             validate_completed_scopes(tracker, updated)
         except TaskError as error:
@@ -223,6 +254,9 @@ def rename_containers(root, renames, *, dry_run=False, expected_revision=None):
             raise
         validate_active_scope(tracker, updated)
         outputs = [(config.tasks, text)]
+        if updated.state != tracker.state:
+            from .state_storage import dumps_state
+            outputs.insert(0, (config.state, dumps_state(updated.state)))
         if config.raw != tracker.config.raw:
             outputs.append((config.config_file, config.raw.decode('utf-8')))
         outputs.append((config.todo, updated.markdown()))
@@ -243,6 +277,21 @@ def rename_containers(root, renames, *, dry_run=False, expected_revision=None):
         if not dry_run:
             _publish(updated, files, outputs, operation='rename', renames=pairs)
         return updated, report
+
+
+def _advance_epochs(before, after, renamed):
+    """Sequence epochs after a rename (47.05): every changed context advances, as for any
+    sequence edit, and each new name continues past its old name's counter. The old
+    name's record is retained, so a later sequence reusing it is a new incarnation."""
+    from .operations import _updated
+    from .sequence_transfer_state import advance_epochs
+    state = advance_epochs(after.state, before, after)
+    if state['schema'] >= 9:
+        epochs = state['sequence_epochs']['sequences']
+        previous = (before.state.get('sequence_epochs') or {}).get('sequences', {})
+        for old, new in renamed.items():
+            epochs[new] = max(epochs.get(new, 0), previous.get(old, 0) + 1)
+    return after if state == after.state else _updated(after, state=state)
 
 
 def _verify(before, after, pairs, mapping):
@@ -272,7 +321,27 @@ def _verify(before, after, pairs, mapping):
                 require(actual == expected, f'{kind} {current}: start {field} could not be rewritten safely', code='conflict')
                 if expected != values:
                     rows.append(dict(holder=f'{kind} {current}', field='start.' + field, before=values, after=expected))
+            moved = getattr(after, attribute)[current]
+            require((container.title, container.description, getattr(container, 'items', None), getattr(container, 'gate', None)) ==
+                    (moved.title, moved.description, getattr(moved, 'items', None), getattr(moved, 'gate', None)),
+                    f'{kind} {current}: a rename must not change its declaration', code='conflict')
+    milestones = mapping.get('milestone', {})
+    for name, release in before.releases.items():
+        current = mapping.get('release', {}).get(name, name)
+        values = [dict(row) for row in release.commitments]
+        expected = sorted(({**row, 'milestone': milestones[row['milestone']]} if row.get('milestone') in milestones else row
+                           for row in values), key=lambda row: json.dumps(row, sort_keys=True))
+        actual = [dict(row) for row in after.releases[current].commitments]
+        require(actual == expected, f'release {current}: commitments could not be rewritten safely', code='conflict')
+        if expected != values:
+            rows.append(dict(holder=f'release {current}', field='commitments',
+                             before=[_commitment(r) for r in values], after=[_commitment(r) for r in expected]))
     return rows
+
+
+def _commitment(row):
+    """A commitment as one line of text for previews and human output."""
+    return ' '.join(f'{key}:{row[key]}' for key in ('milestone', 'task') if key in row)
 
 
 def human_lines(result):

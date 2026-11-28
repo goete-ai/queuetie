@@ -26,8 +26,8 @@ UNATTRIBUTED = {'operation': 'unattributed', 'operation_id': None}
 _TIME = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\+00:00')
 _TOKEN = re.compile(r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*')
 _OPERATION = re.compile(r'[a-z][a-z0-9_-]*')
-# Kinds a `renamed` event may carry (47.04: releases; 47.05 adds milestones and sequences).
-RENAMED_KINDS = ('release',)
+# Kinds a `renamed` event may carry (47.04 releases; 47.05 milestones and sequences).
+RENAMED_KINDS = ('release', 'milestone', 'sequence')
 RENAMED_SCHEMA = 13  # the first state schema that may hold a `renamed` event
 
 
@@ -83,11 +83,23 @@ def renamed(scopes, renames):
     """Membership with every renamed scope moved to its new name, all pairs at once (47.04).
 
     A pair of an empty scope moves nothing: empty scopes are absent from membership.
+    Release commitments naming a renamed milestone name its new name (47.05), as
+    the rename rewrites them in the catalogue, so they are neither removed nor added.
     """
     result = dict(scopes)
     moved = {(r['kind'], r['to']): result.pop((r['kind'], r['from'])) for r in renames
              if (r['kind'], r['from']) in result}
     result.update(moved)
+    milestones = {r['from']: r['to'] for r in renames if r['kind'] == 'milestone'}
+    if milestones:
+        for key, members in list(result.items()):
+            if key[0] == 'release' and any(m.get('milestone') in milestones for m in members.values()):
+                remapped = {}
+                for member in members.values():
+                    if member.get('milestone') in milestones:
+                        member = {**member, 'milestone': milestones[member['milestone']]}
+                    remapped[_key(member)] = member
+                result[key] = remapped
     return result
 
 

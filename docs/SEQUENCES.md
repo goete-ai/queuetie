@@ -73,6 +73,16 @@ Task definitions, checkboxes, explicit dependencies, state and DONE survive.
 Sequence names are not archived task identities and may be used again after the
 container is removed. Task IDs remain subject to permanent retirement rules.
 
+**Renaming (47.05).** `queuetie rename --sequence OLD=NEW` renames sequences.
+It can rename several at once (including swaps) and can be mixed with
+`--release` and `--milestone` in one call. Members, order and prose are
+unchanged. The rename rewrites typed `sequence:` references and start barriers,
+advances the sequence's epoch (the old name's epoch is kept, so a later
+sequence reusing it is a new incarnation), and records one `renamed`
+scope-history event. A sequence whose final gate is complete, or whose name an
+accepted closure records, is refused until those gates are reopened. See
+[container renames](CONTAINER-RENAMES.md).
+
 Removing a **member task** is refused until its membership is explicitly edited
 out, even for a batch naming every member. This prevents silently dropping order.
 After an explicit membership edit, normal task dependency/removal guards still

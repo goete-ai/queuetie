@@ -244,7 +244,8 @@ The page set is derived from the catalogue, so queuetie owns that directory:
 - **Lifecycle:** adding a release writes its page and the index. Renaming one
   with `queuetie rename` ([container renames](CONTAINER-RENAMES.md)) writes the
   new page and removes the old one in the same publication, and rewrites a
-  `roadmap_filters.releases` entry naming it. Removing one, or renaming one by
+  `roadmap_filters.releases` entry naming it (`roadmap_filters.milestones` for
+  a renamed milestone, 47.05). Removing one, or renaming one by
   editing `TASKS.md`, which releases still allow, is published by the next
   ordinary write or `sync`, which writes the
   new page and removes the page that no longer belongs. Unchanged pages are not
