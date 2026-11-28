@@ -247,7 +247,8 @@
     {"task": "G07.1", "reason": "", "at_commit": "583c47ba9bda37c31fa6f6023fa3b2ec879252bf"},
     {"task": "44.10", "reason": "Runners need ranked work they can run while a model is out of capacity", "at_commit": "4311ed3f5c88c2a64b83e808fd5bd412211fe4bb"},
     {"task": "47.01", "reason": "", "at_commit": "130905263626007e2e0d2878716aa2b9a634e5c1"},
-    {"task": "47.02", "reason": "", "at_commit": "5ae70602cd5a9ccc540316877992ab2e8dd60d9e"}
+    {"task": "47.02", "reason": "", "at_commit": "5ae70602cd5a9ccc540316877992ab2e8dd60d9e"},
+    {"task": "44.11", "reason": "", "at_commit": "5203d7a29ac8a7b590170eb4778c3df0df5f9de5"}
   ],
   "removed": {},
   "pending_removal": null,
@@ -984,6 +985,9 @@
     ],
     "47.02": [
       {"cycle": "74dde533a739403bbc6c8e7849954c8d", "digest": "4526a77fc68d9080e5964977fcb918a8fc61f34134c783dbd08a392be487a8c1", "recorded_at": "2026-11-28T01:27:15+00:00", "head": "5ae70602cd5a9ccc540316877992ab2e8dd60d9e"}
+    ],
+    "44.11": [
+      {"cycle": "7e7043f5090445c5a9af0455e9200d80", "digest": "0db69b2ddcdd50ea431adb6b8816b384a4c912edba77488c574c98b592a58a4a", "recorded_at": "2026-11-28T02:32:03+00:00", "head": "5203d7a29ac8a7b590170eb4778c3df0df5f9de5"}
     ]
   },
   "pending_completion": null,
@@ -1773,7 +1777,8 @@
       {"position": 282, "recorded_at": "2026-11-27T20:28:57+00:00", "head": "24c3e03b13d77d4f87114b775f9101601a59624c", "scope": {"kind": "sequence", "name": "container-renames"}, "change": "added", "task": "47.08", "cause": {"operation": "disposition", "operation_id": "fded75591f8f4d959ff336b5f207ad7a"}},
       {"position": 283, "recorded_at": "2026-11-27T20:28:57+00:00", "head": "24c3e03b13d77d4f87114b775f9101601a59624c", "change": "record", "record": {"ledger": "planning_events", "operation_id": "fded75591f8f4d959ff336b5f207ad7a"}, "cause": {"operation": "disposition", "operation_id": "fded75591f8f4d959ff336b5f207ad7a"}},
       {"position": 284, "recorded_at": "2026-11-28T01:16:07+00:00", "head": "130905263626007e2e0d2878716aa2b9a634e5c1", "change": "record", "record": {"ledger": "completions", "task": "47.01", "cycle": "93c0d5d4f7eb44baa3574364640c8031"}, "cause": {"operation": "done", "operation_id": null}},
-      {"position": 285, "recorded_at": "2026-11-28T01:27:15+00:00", "head": "5ae70602cd5a9ccc540316877992ab2e8dd60d9e", "change": "record", "record": {"ledger": "completions", "task": "47.02", "cycle": "74dde533a739403bbc6c8e7849954c8d"}, "cause": {"operation": "done", "operation_id": null}}
+      {"position": 285, "recorded_at": "2026-11-28T01:27:15+00:00", "head": "5ae70602cd5a9ccc540316877992ab2e8dd60d9e", "change": "record", "record": {"ledger": "completions", "task": "47.02", "cycle": "74dde533a739403bbc6c8e7849954c8d"}, "cause": {"operation": "done", "operation_id": null}},
+      {"position": 286, "recorded_at": "2026-11-28T02:32:03+00:00", "head": "5203d7a29ac8a7b590170eb4778c3df0df5f9de5", "change": "record", "record": {"ledger": "completions", "task": "44.11", "cycle": "7e7043f5090445c5a9af0455e9200d80"}, "cause": {"operation": "done", "operation_id": null}}
     ]
   },
   "planning_evidence": {

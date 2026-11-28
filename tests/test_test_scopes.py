@@ -167,6 +167,27 @@ class FixtureRunnerTests(unittest.TestCase):
         self.assertEqual(set(report['module_timings']), {'test_timed', 'test_other'})
         self.assertEqual([e['module'] for e in self.events(process, 'module')], ['test_other', 'test_timed'])
 
+    def test_heartbeat_names_a_phase_that_starts_after_the_monitor(self):
+        # 44.11: polls are aligned to the monitor thread's start. Polling once per
+        # interval missed a 1.6 s phase that began 0.3 s after the monitor (first
+        # poll saw 0.7 s; by the second the phase had ended), which loaded hosts
+        # hit in the fixture test below.
+        start = time.monotonic() + 0.3
+        class Fake:
+            cases = []
+            @property
+            def current(self):
+                return 'later.Case.test' if time.monotonic() >= start + 1.6 else None
+            previous_end = start
+            case_started = start + 1.6
+        beats = []
+        monitor = runner.Monitor(Fake(), heartbeat=1.0, hang_timeout=None,
+                                 emit=lambda kind, **data: beats.append(data), on_hang=None)
+        with monitor:
+            time.sleep(1.9)
+        self.assertEqual([b['phase'] for b in beats], ['between cases'])
+        self.assertGreaterEqual(beats[0]['seconds'], 1.0)
+
     def test_heartbeat_names_slow_case_and_slow_fixture_without_failing(self):
         body = ('    @classmethod\n    def setUpClass(cls):\n        time.sleep(1.6)\n'
                 '    def test_slow(self):\n        time.sleep(1.6)\n')

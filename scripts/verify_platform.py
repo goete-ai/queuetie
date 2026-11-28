@@ -22,6 +22,44 @@ from release_support import (clean_environment, copy_sources, digest, manifest,
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def _missing_modules(names):
+    problems = []
+    for name in names:
+        try:
+            found = importlib.util.find_spec(name) is not None
+        except (ImportError, ValueError):
+            found = False
+        if not found:
+            problems.append(f'Missing prerequisite module: {name}. See requirements-dev.txt and docs/PLATFORMS.md.')
+    return problems
+
+
+def build_dependency_problems(identity):
+    """Check the setuptools and wheel that a real row needs to build its sdist and wheels.
+
+    They come from requirements-dev.txt: CPython 3.12+ venvs and many system
+    Pythons no longer bundle setuptools. Harness fixture rows, which build no
+    package, replace this probe and nothing else (44.11).
+    """
+    # Modern setuptools supplies a vendored wheel fallback; probe the usable
+    # backend after initialization rather than demanding a separate install.
+    try:
+        import setuptools  # noqa: F401 - initializes its declared backend dependencies
+    except ImportError:
+        pass
+    problems = _missing_modules(('setuptools', 'wheel'))
+    identity['build_dependencies'] = {}
+    for name in ('setuptools', 'wheel'):
+        try:
+            version = metadata.version(name)
+            identity['build_dependencies'][name] = version
+            if name == 'setuptools' and int(version.split('.')[0]) < 68:
+                problems.append('The build backend requires setuptools >= 68.')
+        except (metadata.PackageNotFoundError, ValueError):
+            problems.append(f'Cannot verify build dependency version: {name}.')
+    return problems
+
+
 def preflight(*, bash, expect_python=None, expect_system=None, expect_machine=None):
     """Missing infrastructure is a setup error, not a skipped or passing test."""
     identity = dict(python=platform.python_version(), executable=sys.executable,
@@ -41,28 +79,8 @@ def preflight(*, bash, expect_python=None, expect_system=None, expect_machine=No
                                    (expect_machine, identity['machine'], 'machine')):
         if expected is not None and expected != actual:
             problems.append(f'Expected {name} {expected}, actually running {actual}.')
-    # Modern setuptools supplies a vendored wheel fallback; probe the usable
-    # backend after initialization rather than demanding a separate install.
-    try:
-        import setuptools  # noqa: F401 - initializes its declared backend dependencies
-    except ImportError:
-        pass
-    for name in ('venv', 'ensurepip', 'fcntl', 'setuptools', 'wheel'):
-        try:
-            found = importlib.util.find_spec(name) is not None
-        except (ImportError, ValueError):
-            found = False
-        if not found:
-            problems.append(f'Missing prerequisite module: {name}. See requirements-dev.txt and docs/PLATFORMS.md.')
-    identity['build_dependencies'] = {}
-    for name in ('setuptools', 'wheel'):
-        try:
-            version = metadata.version(name)
-            identity['build_dependencies'][name] = version
-            if name == 'setuptools' and int(version.split('.')[0]) < 68:
-                problems.append('The build backend requires setuptools >= 68.')
-        except (metadata.PackageNotFoundError, ValueError):
-            problems.append(f'Cannot verify build dependency version: {name}.')
+    problems.extend(_missing_modules(('venv', 'ensurepip', 'fcntl')))
+    problems.extend(build_dependency_problems(identity))
     shell = shutil.which(str(bash))
     git = shutil.which('git')
     for name, executable, arguments in (

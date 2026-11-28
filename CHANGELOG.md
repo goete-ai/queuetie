@@ -1,5 +1,24 @@
 # Changelog
 
+## Task 44.11 — Routine tests no longer need the build backend
+
+* Nine routine `test_release_tools` cases failed on interpreters without
+  setuptools and wheel, such as CPython 3.12+ virtual environments and
+  Homebrew's Python 3.14. Their platform-runner fixture rows stopped at the
+  real row's build-dependency preflight before reaching the behavior under
+  test. The fixtures now replace only that probe, which moved to
+  `build_dependency_problems` in `scripts/verify_platform.py`. A real platform
+  row still requires `requirements-dev.txt`, and a new test keeps that refusal
+  covered.
+* docs/TESTING.md records which tiers need `requirements-dev.txt`. The three
+  other modules reported with 44.11 pass on 4311ed3 and on the current code,
+  and their original failures did not reproduce.
+* The test runner's heartbeat could miss a phase shorter than two intervals:
+  its polls follow the monitor thread's start, not the phase's. On a loaded
+  host, `test_test_scopes` failed for this reason during a routine run. The
+  monitor now polls four times per interval, still at most every 5 seconds,
+  so the default 60-second heartbeat polls exactly as before.
+
 ## Task 47.02 — Lead dependency cycle errors with the explicit edges
 
 * A cycle error now names the loop's explicit edges first (`requires`, `after`,

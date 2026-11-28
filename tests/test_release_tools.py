@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
+from importlib import metadata
 import io
 import json
 import os
@@ -22,6 +23,24 @@ import verify_platform as platform_runner
 spec = importlib.util.spec_from_file_location('queuetie_test_runner', ROOT / 'scripts/test.py')
 runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
+
+
+# Harness fixture rows run a tiny copied suite and build no package, so they
+# replace only the setuptools/wheel probe. Without this, every routine run on an
+# interpreter lacking requirements-dev.txt (CPython 3.12+ venvs, Homebrew)
+# stopped at setup_error before reaching the behavior under test (44.11).
+# test_real_row_without_build_dependencies_is_a_setup_error keeps the real probe covered.
+def fixture_build_dependencies(identity):
+    identity['build_dependencies'] = {}
+    return []
+
+
+def fixture_verify_platform(text):
+    guard = "\nif __name__ == '__main__':"
+    assert text.count(guard) == 1, 'verify_platform.py main guard moved'
+    override = ('\ndef build_dependency_problems(identity):  # harness fixture: builds no package\n'
+                "    identity['build_dependencies'] = {}\n    return []\n\n")
+    return text.replace(guard, override + guard)
 
 
 class OutcomeTests(unittest.TestCase):
@@ -217,6 +236,34 @@ class PlatformRunnerTests(unittest.TestCase):
             self.assertEqual(result['exit_code'], 130)
             kill.assert_called_once()
 
+    def test_real_row_without_build_dependencies_is_a_setup_error(self):
+        # The fixture rows below replace this probe; a real row still refuses
+        # to run, and claims no pass, without the requirements-dev.txt backend.
+        real_find = importlib.util.find_spec
+        hidden = lambda name, *a, **k: None if name in ('setuptools', 'wheel') else real_find(name, *a, **k)
+        present = lambda name, *a, **k: object() if name in ('setuptools', 'wheel') else real_find(name, *a, **k)
+        def missing(name):
+            raise metadata.PackageNotFoundError(name)
+        old = {'setuptools': '67.8.0', 'wheel': '0.45.1'}.__getitem__
+        cases = (('missing', hidden, missing, [
+                     *(f'Missing prerequisite module: {n}. See requirements-dev.txt and docs/PLATFORMS.md.'
+                       for n in ('setuptools', 'wheel')),
+                     *(f'Cannot verify build dependency version: {n}.' for n in ('setuptools', 'wheel'))], {}),
+                 ('old', present, old, ['The build backend requires setuptools >= 68.'],
+                  {'setuptools': '67.8.0', 'wheel': '0.45.1'}))
+        for label, find_spec, version, problems, recorded in cases:
+            with self.subTest(label), tempfile.TemporaryDirectory() as directory, \
+                    mock.patch.object(importlib.util, 'find_spec', find_spec), \
+                    mock.patch.object(metadata, 'version', version), \
+                    mock.patch.dict(sys.modules, {'setuptools': None} if label == 'missing' else {}):
+                identity = {}
+                self.assertEqual(platform_runner.build_dependency_problems(identity), problems)
+                self.assertEqual(identity['build_dependencies'], recorded)
+                report = platform_runner.verify(Path(directory) / 'evidence', root=ROOT)
+            self.assertEqual((report['status'], report['passed']), ('setup_error', False))
+            self.assertLessEqual(set(problems), set(report['setup_errors']))
+            self.assertNotIn('suite_report_sha256', report)
+
     def real_row(self, *, mutate_report='', skip=False, workers=1, fail=False):
         """Execute a tiny isolated harness fixture, never label it product evidence."""
         temporary = tempfile.TemporaryDirectory(prefix='platform harness fixture ')
@@ -243,7 +290,8 @@ class PlatformRunnerTests(unittest.TestCase):
             (root / 'tests/test_second.py').write_bytes((root / 'tests/test_example.py').read_bytes())
         before = support.manifest(root)
         output = Path(temporary.name) / 'evidence'
-        report = platform_runner.verify(output, root=root, timeout=30, workers=workers)
+        with mock.patch.object(platform_runner, 'build_dependency_problems', fixture_build_dependencies):
+            report = platform_runner.verify(output, root=root, timeout=30, workers=workers)
         self.assertEqual(before, support.manifest(root))
         self.assertEqual(report, json.loads((output / 'result.json').read_text()))
         self.assertEqual(report['suite_report_sha256'], support.digest((output / 'unittest.json').read_bytes()))
@@ -363,6 +411,8 @@ class PlatformRunnerTests(unittest.TestCase):
             for name in ('verify_platform.py', 'run_qualification.py', 'release_support.py',
                          'check_planning_foundations.py', 'test.py'):
                 shutil.copy2(ROOT / 'scripts' / name, source / 'scripts' / name)
+            (source / 'scripts/verify_platform.py').write_text(
+                fixture_verify_platform((ROOT / 'scripts/verify_platform.py').read_text()))
             marker = directory / 'started.json'
             (source / 'tests/test_sleep.py').write_text(
                 'import unittest, subprocess, sys, time, os, json\nfrom pathlib import Path\n'

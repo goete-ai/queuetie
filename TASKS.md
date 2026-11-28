@@ -4751,7 +4751,7 @@ Acceptance:
 
 <a id="todo-44-11"></a>
 
-- [ ] **44.11 — Repair routine failures on CPython 3.14 in release tools and provider checks**
+- [x] **44.11 — Repair routine failures on CPython 3.14 in release tools and provider checks**
 
 <!-- task: {"requires": [], "after": [], "priority": 110, "unit": null, "labels": ["testing"]} -->
 

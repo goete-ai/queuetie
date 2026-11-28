@@ -328,7 +328,11 @@ class Monitor:
 
     def run(self):
         interval = min(value for value in (self.heartbeat, self.hang_timeout) if value)
-        while not self.stopped.wait(min(interval, 5.0)):
+        # Poll several times per interval. Polls are aligned to this thread's
+        # start, not the phase's, so polling once per interval could skip a
+        # phase that ends before two intervals pass (44.11). Dedupe below keeps
+        # one beat per elapsed interval.
+        while not self.stopped.wait(min(interval / 4, 5.0)):
             kind, name, seconds = self.phase()
             if self.hang_timeout and seconds >= self.hang_timeout:
                 self.emit('hang', phase=kind, test=name, seconds=round(seconds, 1),

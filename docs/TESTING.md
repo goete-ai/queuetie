@@ -474,6 +474,17 @@ python3 -B scripts/test.py --scope routine --json-report /tmp/qt-routine.json
 python3 -B scripts/test.py --scope integration
 ```
 
+The routine tier needs only the standard library. Its platform-runner fixture
+rows in `test_release_tools` build no package, so they replace only the
+setuptools/wheel probe; a test keeps that probe covered (44.11). Release-tier
+packaging modules (the `*_installation`, `*_packaging` and `test_distribution`
+owners and the sdist/wheel variants of integration scenarios) and every real
+[platform row](PLATFORMS.md) need `requirements-dev.txt` (setuptools >= 68 and
+wheel). CPython 3.12+ virtual environments and Homebrew's Python do not bundle
+setuptools; without it those modules fail at `No module named 'setuptools'` and
+a real row records `setup_error`. Install the requirements into a dedicated
+virtual environment, not an externally managed system interpreter.
+
 Each scope's purpose, membership criteria and what it omits are recorded in the
 manifest and copied into the report's `selection` (scope, tiers, module list,
 excluded counts, `coverage_limits`, manifest SHA-256). Routine and integration

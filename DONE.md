@@ -8429,3 +8429,26 @@ Dependency cycle errors now name the loop's explicit edges first and condense ru
 - `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/47.02/.
 - Unrelated: test_sequence_transfer_graph_integration and test_sequence_move_qualification_integration each fail 1 of 3, the offline sdist/wheel variant, at `No module named 'setuptools'` before any queuetie code; their source-tree scenarios, which assert the cycle details, pass. Not run: full suite, test_distribution and other packaging tests.
 <!-- /task-completion: 47.02 cycle=74dde533a739403bbc6c8e7849954c8d 4526a77fc68d9080e5964977fcb918a8fc61f34134c783dbd08a392be487a8c1 -->
+
+<a id="todo-44-11"></a>
+## 44.11 — Repair routine failures on CPython 3.14 in release tools and provider checks
+
+### Completion recorded 2026-11-28T02:32:03+00:00
+
+Canonical task: [44.11](TASKS.md#todo-44-11). Recorded at HEAD `5203d7a29ac8a7b590170eb4778c3df0df5f9de5`.
+
+<!-- task-completion: 44.11 cycle=7e7043f5090445c5a9af0455e9200d80 0db69b2ddcdd50ea431adb6b8816b384a4c912edba77488c574c98b592a58a4a -->
+The routine scope no longer needs the build backend: nine `test_release_tools` cases failed only because the interpreter lacked setuptools and wheel. A heartbeat race the routine run exposed under load is also fixed.
+
+- Cause (9 of 12): the platform-runner fixture rows ran the real row preflight, which requires setuptools >= 68 and wheel from requirements-dev.txt. Codette's CPython 3.14.5 venv and Homebrew's Python bundle neither (3.12+ venvs no longer include setuptools), so each row returned `setup_error`: seven `KeyError: 'suite_report_sha256'`, and two abort tests whose fixture module never started.
+- Repair: scripts/verify_platform.py moves that probe into `build_dependency_problems` (same checks, messages and order; `preflight` unchanged for its importers). Fixture rows replace only that probe: in-process by patch, and the subprocess abort fixture by a rewritten script copy, as `real_row` already does for scripts/test.py. A new test keeps the real refusal covered (missing modules, and setuptools < 68).
+- The other three (test_provider_resolution, test_model_integration_gate, test_unplanned_capture_cli) pass at 4311ed3 (in a temporary worktree) and at HEAD. They also passed three repeated HEAD runs, umask 077, a 117-character TMPDIR, both 3.14 interpreters (each loads Homebrew's stdlib sitecustomize), and an extra user-level `example` provider. The original failures did not reproduce, so their cause is not established.
+- Heartbeat race in scripts/test.py: monitor polls follow the thread's start, not the phase's, so a phase shorter than two intervals could get no beat on a loaded host. That failed `test_test_scopes...heartbeat_names_slow_case_and_slow_fixture_without_failing` once in the routine run. The monitor now polls four times per interval (still at most every 5 s, so the default 60 s heartbeat is unchanged). A deterministic Monitor test fails on the old polling (`[] != ['between cases']`) and passes now.
+- Docs: TESTING.md records that the routine tier needs only the standard library, while release-tier packaging modules and real platform rows need requirements-dev.txt in a dedicated venv. CHANGELOG updated.
+- Checks (macOS 26.6.2, CPython 3.14.5):
+  - Baseline before the repair: test_release_tools 34 tests, 2 failures and 7 errors (the reported nine); test_provider_resolution (42), test_model_integration_gate (19) and test_unplanned_capture_cli (17) OK.
+  - `python3 -B scripts/test.py --scope routine --json-report build/44.11/routine.json`: 2860 tests in 1808 s, 1 failure (the heartbeat race, then fixed). An earlier attempt was stopped by the 10-minute background limit after 689 passing cases.
+  - After the runner fix, every routine module that exercises scripts/test.py passes: test_test_scopes (22), test_release_tools (35), test_snapshots (9), test_deepseek_grammar_contract (24), test_kimi_grammar_contract (33), test_model_structural_ownership (3), test_unplanned_lifecycle_qualification (5). Both heartbeat tests passed 5/5 alone and 5/5 with every core saturated. test_docs (2) OK.
+  - `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/44.11/.
+- Not run: a second complete routine run after the default-identical runner fix; the other modules' results are reused under the scope policy. Release-tier packaging modules still need requirements-dev.txt, as documented. docs/model-release-matrix.json pins the old verify_platform.py hash; that matrix is stale between releases by design and is refreshed at release.
+<!-- /task-completion: 44.11 cycle=7e7043f5090445c5a9af0455e9200d80 0db69b2ddcdd50ea431adb6b8816b384a4c912edba77488c574c98b592a58a4a -->
