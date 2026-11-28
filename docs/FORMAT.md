@@ -119,6 +119,16 @@ See [parentage](HIERARCHY.md) for read, mutation, archive and JSON contracts.
 order. Both must be satisfied to select or complete a task. Unknown references,
 self-dependencies, and dependency cycles are rejected.
 
+A cycle error (`invalid_data`, `details.reason` `dependency_cycle`) names the
+explicit edges in the loop first: `requires`, `after`, typed references,
+milestone gate membership and start barriers. It then prints the full loop
+starting at the first of them, condensing each run of implicit edges of the same
+kind, for example `01.10 to 01.04 by sequence long order (6 edges)`. Sequence
+order and legacy group-gate edges are implicit. A loop made only of explicit
+edges prints every edge as before, and a loop with no explicit edge says so.
+`details.cycle` keeps every edge in loop order, and `details.explicit_edges` is
+its explicit subset (47.02).
+
 A gate depends on all implementation items in its group, including added child
 IDs. The last gate in catalogue order also depends on all earlier gates in the
 same group. A completed gate cannot silently cover a newly added unfinished item;

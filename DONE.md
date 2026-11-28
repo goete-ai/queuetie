@@ -8408,3 +8408,24 @@ Canonical task: [47.01](TASKS.md#todo-47-01). Recorded at HEAD `130905263626007e
 - `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/47.01/.
 - Not run: full suite, the gate's wheel mode. test_python_api_installation and test_python_bulk_installation fail before any queuetie code with `No module named 'setuptools'` in this interpreter (packaging, outside this task); the same scenario passes from source in test_python_api_workflow.
 <!-- /task-completion: 47.01 cycle=93c0d5d4f7eb44baa3574364640c8031 2d1107e475572d1364bcf3bccceef84b5df7501aa33f4b64e326102d3a5de722 -->
+
+<a id="todo-47-02"></a>
+## 47.02 — Lead dependency cycle errors with the explicit edges
+
+### Completion recorded 2026-11-28T01:27:15+00:00
+
+Canonical task: [47.02](TASKS.md#todo-47-02). Recorded at HEAD `5ae70602cd5a9ccc540316877992ab2e8dd60d9e`.
+
+<!-- task-completion: 47.02 cycle=74dde533a739403bbc6c8e7849954c8d 4526a77fc68d9080e5964977fcb918a8fc61f34134c783dbd08a392be487a8c1 -->
+Dependency cycle errors now name the loop's explicit edges first and condense runs of implicit edges, so the edge to change is easy to find.
+
+- Explicit kinds: `requires`, `after`, typed references, milestone gate membership and start barriers. Implicit kinds: `sequence NAME`, `group implementation` and `final group gate`.
+- With any implicit edge, the message is `dependency cycle: explicit edge(s) ...; full loop of N edges: ...`. The loop starts at the first explicit edge, and a run of identical implicit edges reads as one clause, for example `01.10 to 01.04 by sequence long order (6 edges)`. A loop of only explicit edges prints every edge as before, and a loop with no explicit edge says `no explicit edge`. The `dependency cycle:` prefix is kept.
+- `details.cycle` is unchanged and `details.explicit_edges` is its explicit subset. Exit code 2 and `invalid_data` are unchanged. Detection, counted edges and stored edges are unchanged; the message is built by `cycle_message` in tracker.py.
+- Reproduction (sequence `long` 01.04..01.10, `edit 01.04 --after 01.10`): `dependency cycle: explicit edge 01.04 --after--> 01.10; full loop of 7 edges: 01.04 --after--> 01.10 ; 01.10 to 01.04 by sequence long order (6 edges)`.
+- Tests added to tests/test_sequences.py: the exact reproduction (human message, JSON code and reason, full `cycle`, `explicit_edges`, no writes), two explicit edges with two condensed runs, and an all-implicit loop (a group gate first in its own group's sequence).
+- Docs: FORMAT (cycle error layout and fields), SEQUENCE-TRANSFER-GRAPH, CHANGELOG.
+- Checks (macOS 26.6.2, CPython 3.14.5, `python3 -B scripts/test.py --pattern ...`), all OK: test_sequences (26), test_workflow (46), test_legacy (46), test_hierarchy (50), test_disposition_graph (18), test_bulk_preview (19), test_sequence_transfer_graph (43), test_sequence_transfer_engine (31), test_graph_scale (6), test_milestone_promotion (10), test_python_api_contract (65), test_sequence_transfer_contract (129), test_planning_disposition_contract (218), test_hardening_integration (2), test_contract (18), test_docs (2).
+- `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/47.02/.
+- Unrelated: test_sequence_transfer_graph_integration and test_sequence_move_qualification_integration each fail 1 of 3, the offline sdist/wheel variant, at `No module named 'setuptools'` before any queuetie code; their source-tree scenarios, which assert the cycle details, pass. Not run: full suite, test_distribution and other packaging tests.
+<!-- /task-completion: 47.02 cycle=74dde533a739403bbc6c8e7849954c8d 4526a77fc68d9080e5964977fcb918a8fc61f34134c783dbd08a392be487a8c1 -->

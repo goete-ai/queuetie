@@ -5005,7 +5005,7 @@ The 45.02/45.03 `--dry-run` path also captures one extra generation to report `g
 
 <a id="todo-47-02"></a>
 
-- [ ] **47.02 — Lead dependency cycle errors with the explicit edges**
+- [x] **47.02 — Lead dependency cycle errors with the explicit edges**
 
 <!-- task: {"requires": [], "after": [], "priority": 100, "unit": null, "labels": ["diagnostics", "prerequisites"]} -->
 

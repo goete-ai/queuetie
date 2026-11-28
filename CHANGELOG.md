@@ -1,5 +1,17 @@
 # Changelog
 
+## Task 47.02 — Lead dependency cycle errors with the explicit edges
+
+* A cycle error now names the loop's explicit edges first (`requires`, `after`,
+  typed references, milestone gate membership and start barriers), then prints
+  the full loop from the first of them with each run of implicit edges
+  condensed, for example `01.10 to 01.04 by sequence long order (6 edges)`.
+  Previously every edge printed alike, so one `after` edge was lost among
+  dozens of sequence edges.
+* A loop of only explicit edges reads as before, and a loop with no explicit
+  edge says so. `details.cycle` is unchanged; `details.explicit_edges` lists
+  its explicit subset. Exit and error codes are unchanged.
+
 ## Task 47.01 — Report declaration order changes in compare
 
 * `compare` now reports `sequence_order_changes` when sequences are declared in

@@ -37,8 +37,10 @@ units, sequenced multi-member units, off-plan delivery members, optional-policy
 violations and closing-gate displacement are refused before publication. Cycle
 errors retain `invalid_data` and now carry `details.reason=dependency_cycle`
 and an ordered `details.cycle` witness. Each witness entry names its task,
-prerequisite and edge kinds. Error classification never guesses from the English
-message or relabels unrelated invalid-data errors as cycles.
+prerequisite and edge kinds; `details.explicit_edges` repeats the entries with
+an explicit kind, which the message also names first (47.02, see
+[format](FORMAT.md#prerequisites-ordering-and-gates)). Error classification never
+guesses from the English message or relabels unrelated invalid-data errors as cycles.
 
 `dependency_changes` reports effective before/after edges plus added/removed
 edges, including whether an edge is explicit, adjacency-induced, or a delivery

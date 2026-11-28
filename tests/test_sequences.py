@@ -122,6 +122,51 @@ class SequenceTests(ProductCase):
         self.assertIn('dependency cycle', result.stderr)
         self.assertEqual(before, self.files())
 
+    def test_cycle_message_leads_with_explicit_edges_and_condenses_sequence_runs(self):
+        # 47.02 reproduction: one explicit edge closes a loop through a seven-task sequence.
+        initialize(self.root)
+        members = [f'01.{n:02d}' for n in range(4, 11)]
+        for ident in members:
+            add_task(self.root, ident, title='Step ' + ident)
+        change_sequence(self.root, 'add', 'long', title='Long', items=members)
+        before = self.files()
+        result = self.cli('edit', '01.04', '--after', '01.10', expected=2)
+        self.assertEqual(result.stderr.strip(), 'queuetie: dependency cycle: explicit edge 01.04 --after--> 01.10; '
+                         'full loop of 7 edges: 01.04 --after--> 01.10 ; 01.10 to 01.04 by sequence long order (6 edges)')
+        error = json.loads(self.cli('--json', 'edit', '01.04', '--after', '01.10', expected=2).stderr)['error']
+        self.assertEqual((error['code'], error['details']['reason']), ('invalid_data', 'dependency_cycle'))
+        # The complete loop stays in details, in loop order; explicit_edges is the explicit subset.
+        self.assertEqual(error['details']['cycle'],
+                         [dict(task='01.04', prerequisite='01.10', kinds=['after'])] +
+                         [dict(task=later, prerequisite=earlier, kinds=['sequence long'])
+                          for earlier, later in reversed(list(zip(members, members[1:])))])
+        self.assertEqual(error['details']['explicit_edges'], [dict(task='01.04', prerequisite='01.10', kinds=['after'])])
+        self.assertEqual(before, self.files())
+        # Two explicit edges are both named first; each sequence run is one clause.
+        for ident in ('02.01', '02.02', '02.03'):
+            add_task(self.root, ident, title='Other ' + ident)
+        change_sequence(self.root, 'add', 'other', title='Other', items=['02.01', '02.02', '02.03'])
+        edit_task(self.root, '01.05', changes={'requires': ['02.03']})
+        result = self.cli('edit', '02.01', '--after', '01.08', expected=2)
+        self.assertEqual(result.stderr.strip(), 'queuetie: dependency cycle: explicit edges 01.05 --requires--> 02.03 ; '
+                         '02.01 --after--> 01.08; full loop of 7 edges: 01.05 --requires--> 02.03 ; 02.03 to 02.01 by '
+                         'sequence other order (2 edges) ; 02.01 --after--> 01.08 ; 01.08 to 01.05 by sequence long order (3 edges)')
+
+    def test_cycle_of_only_implicit_edges_says_so(self):
+        initialize(self.root)
+        for ident in ('01.01', '01.02', 'G01.1'):
+            add_task(self.root, ident, title='Work ' + ident)
+        before = self.files()
+        result = self.cli('add', 'gate-first', '--sequence', '--title', 'Gate first', '--items', 'G01.1', '01.01', '01.02',
+                          expected=2)
+        self.assertEqual(result.stderr.strip(), 'queuetie: dependency cycle: no explicit edge; full loop of 2 edges: '
+                         '01.01 --sequence gate-first--> G01.1 ; G01.1 --group implementation--> 01.01')
+        error = json.loads(self.cli('--json', 'add', 'gate-first', '--sequence', '--title', 'Gate first', '--items',
+                                    'G01.1', '01.01', '01.02', expected=2).stderr)['error']
+        self.assertEqual((error['code'], error['details']['explicit_edges'], len(error['details']['cycle'])),
+                         ('invalid_data', [], 2))
+        self.assertEqual(before, self.files())
+
     def test_joint_members_cannot_be_separate_steps(self):
         self.setup_tasks()
         edit_task(self.root, '01.01', changes={'unit': 'pair'})

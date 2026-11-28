@@ -21,6 +21,53 @@ def empty_state():
     return {'schema': 2, 'current': None, 'deferrals': {}, 'selections': []}
 
 
+# Edge kinds derived from structure rather than written as a relationship:
+# sequence order and legacy numeric group gates. Every other kind (requires,
+# after, typed references, milestone gate membership, start barriers) is a
+# declared relationship an author can change directly.
+IMPLICIT_EDGE_KINDS = ('sequence ', 'group implementation', 'final group gate')
+
+
+def explicit_edge(kinds):
+    return any(not kind.startswith(IMPLICIT_EDGE_KINDS) for kind in kinds)
+
+
+def _edge_text(edge):
+    return f'{edge["task"]} --{", ".join(edge["kinds"])}--> {edge["prerequisite"]}'
+
+
+def cycle_message(edges):
+    """Describe a dependency cycle so the edge to change is easy to find (47.02).
+
+    A loop of only explicit edges reads as before. Otherwise the explicit edges
+    come first, then the whole loop from the first of them, with each run of
+    consecutive implicit edges of the same kinds condensed into one clause.
+    """
+    explicit = [i for i, edge in enumerate(edges) if explicit_edge(edge['kinds'])]
+    if len(explicit) == len(edges):
+        return 'dependency cycle: ' + ' ; '.join(map(_edge_text, edges))
+    start = explicit[0] if explicit else 0
+    loop, clauses = edges[start:] + edges[:start], []
+    i = 0
+    while i < len(loop):
+        j = i + 1
+        if not explicit_edge(loop[i]['kinds']):
+            while j < len(loop) and loop[j]['kinds'] == loop[i]['kinds']:
+                j += 1
+        if j - i == 1:
+            clauses.append(_edge_text(loop[i]))
+        else:
+            kinds = loop[i]['kinds']
+            label = kinds[0] + ' order' if len(kinds) == 1 and kinds[0].startswith('sequence ') else ', '.join(kinds)
+            clauses.append(f'{loop[i]["task"]} to {loop[j - 1]["prerequisite"]} by {label} ({j - i} edges)')
+        i = j
+    full = f'full loop of {len(edges)} edges: ' + ' ; '.join(clauses)
+    if not explicit:
+        return f'dependency cycle: no explicit edge; {full}'
+    named = ' ; '.join(_edge_text(edges[i]) for i in explicit)
+    return f'dependency cycle: explicit edge{"s" if len(explicit) > 1 else ""} {named}; {full}'
+
+
 class Tracker:
     @phased('validation')
     def __init__(self, root, *, include_optional=False, state=None, catalogue_text=None, config=None, policy=None, _allow_pending_removal=False, _allow_pending_completion=False, _allow_pending_lifecycle=False, _allow_pending_planning=False, _allow_pending_transfer=False, _allow_pending_claim=False, _skip_planning_history=False, _head=_UNSET, _today=_UNSET, _now=_UNSET, _settled=None, _captured=None, _previous=None, _decoded=None):
@@ -338,16 +385,13 @@ class Tracker:
                     stack.pop()
                 elif other in active:
                     cycle = chain[active[other]:] + [other]
-                    details = []
-                    for source, target in zip(cycle, cycle[1:]):
-                        left, right, kinds = graph[source][target]
-                        details.append(f'{left} --{", ".join(kinds)}--> {right}')
-                    raise TaskError('dependency cycle: ' + ' ; '.join(details), details={
-                        'reason': 'dependency_cycle',
-                        'cycle': [dict(task=graph[source][target][0],
-                                       prerequisite=graph[source][target][1],
-                                       kinds=list(graph[source][target][2]))
-                                  for source, target in zip(cycle, cycle[1:])]})
+                    edges = [dict(task=graph[source][target][0], prerequisite=graph[source][target][1],
+                                  kinds=list(graph[source][target][2]))
+                             for source, target in zip(cycle, cycle[1:])]
+                    raise TaskError(cycle_message(edges), details={
+                        'reason': 'dependency_cycle', 'cycle': edges,
+                        'explicit_edges': [dict(edge, kinds=list(edge['kinds']))
+                                           for edge in edges if explicit_edge(edge['kinds'])]})
                 elif other not in visited:
                     active[other] = len(chain)
                     chain.append(other)
