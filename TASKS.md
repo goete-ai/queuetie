@@ -5323,7 +5323,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-48-03"></a>
 
-- [ ] **48.03 — Allow promotion companions in bulk delivery operations**
+- [x] **48.03 — Allow promotion companions in bulk delivery operations**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["bulk", "cli-scripting", "milestones"]} -->
 

@@ -128,8 +128,10 @@ def admit(value):
                 mutations += len(body.get(key, {}))
             planning = raw.get('planning')
             if planning is not None:
+                # 48.03: a companion commits (planned) or withdraws (unplanned,
+                # rejected), as for `move --request-file` since 01.19.
                 need(type(planning) is dict and type(planning.get('disposition')) is str and
-                     planning['disposition'] in ('unplanned', 'rejected'), 'unsupported_combination', operation=index)
+                     planning['disposition'] in ('planned', 'unplanned', 'rejected'), 'unsupported_combination', operation=index)
                 need(set(planning) == {'targets','disposition','reason'} and type(planning['targets']) is list, operation=index)
                 mutations += len(planning['targets'])
             continue

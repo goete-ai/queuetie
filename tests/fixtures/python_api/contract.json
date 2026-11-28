@@ -52,6 +52,7 @@
     "duplicate_ref": "invalid_arguments",
     "invalid_policy": "invalid_arguments",
     "limit_exceeded": "invalid_arguments",
+    "incompatible_actions": "invalid_arguments",
     "unknown_identity": "unknown_identity",
     "unresolved_reference": "unknown_identity",
     "dependency_cycle": "invalid_data",

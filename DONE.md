@@ -8529,3 +8529,27 @@ Canonical task: [48.02](TASKS.md#todo-48-02). Recorded at HEAD `dab3a81f61e236d7
 - Checks (`python3 -B scripts/test.py --pattern ...`), all OK: test_bulk_cli (5), test_bulk_preview (19), test_bulk_publication (24), test_contract (18), test_commands (18), test_batch_edits (29), test_shell_completion (21), test_mutation_budgets (1), test_unplanned_commitment_inputs (12), test_python_bulk_workflow (1), test_sequence_transfer_publication (34), test_milestone_reorganization_publication (10), test_test_scopes (22), test_docs (2). `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/48.02/.
 - Not run: full suite and packaging; test_python_bulk_installation needs requirements-dev.txt.
 <!-- /task-completion: 48.02 cycle=46832e33973d47229d9db248d6cc28ec a545d0ed174046b5ff25ee909a9178dd5c8e4c73d9a8deb9e610d022d94d2b52 -->
+
+<a id="todo-48-03"></a>
+## 48.03 — Allow promotion companions in bulk delivery operations
+
+### Completion recorded 2026-11-28T03:42:22+00:00
+
+Canonical task: [48.03](TASKS.md#todo-48-03). Recorded at HEAD `bf4a702ccf1699fd4a4097227eef6567104e9b0b`.
+
+<!-- task-completion: 48.03 cycle=1806853aabbd410382f4e29585adad20 106443bfdb54e90c28fe8de0d0ad5207da161df7aabf4cc1d4ab0f264c03131d -->
+A bulk `delivery` companion can now promote unplanned or rejected work to planned while placing and owning it, so one request joins tasks to an existing release under required ownership.
+
+- Admission (bulk_requests.py): a `planning` companion accepts `planned` as well as `unplanned`/`rejected`. Previously this failed with "unsupported combination".
+- `bulk.prepare` gained a promotion branch with the native 01.19 rules. New commitments must be explicit transfer targets with their actual source; a null `destination` gives group-only placement; only planned work can be placed in a sequence. Withdrawals still detach, and off-plan-to-off-plan companions are refused. A companion that changes nothing is a separate reason amendment, as on the native route. Joining tasks become planning roots for the combined-graph analysis. `edit` operations apply first, so parents and priorities land in the same publication. Withdrawal behavior is unchanged.
+- Docs: BULK-PREVIEWS (both companion directions, rules, edits first); MILESTONE-REORGANIZATION (bulk now admits the same companions); CHANGELOG. The compatibility statement: `schema_version` 1 is kept; releases before 0.21.0 cannot read planned-companion receipts (01.18 first read them); only a supporting version can recover an interrupted request. The same line in CLI-SCRIPTING was corrected from "before 01.19" to "before 0.21.0".
+- Contract fixtures: the case `delivery_cannot_fresh_plan` pinned the removed refusal. Its request promotes an already planned task, so it is now `delivery_companion_without_change`, expecting `incompatible_actions`. The abstract contract model (tests/python_api_contract.py) and the pinned error map (tests/fixtures/python_api/contract.json) gain that reason; the model gains an optional `off_plan` fact, defaulting to empty.
+- New tests/test_bulk_promotion.py (routine in tests/scopes.json), 5 tests:
+  - the reported join case in one request: preview requires acknowledging G42.1; after approval, 03.01 and 03.02 are promoted, placed at position 1 of `work`, owned by `current` under required ownership with no switching, and given parent 01.01 with priorities 5 and 6; the planning decision records the reason; exact retry writes nothing;
+  - the same request through `queuetie apply` with a generation token;
+  - group-only promotion, and rejected-to-planned reconsideration keeping the rejection in history;
+  - refusals that publish nothing: an unplaced joiner (invalid_placement), off-plan-to-off-plan (incompatible_actions), off-plan work placed in a sequence (planning_required), and a missing owner;
+  - an interrupted promotion recovers once through `sync`, and a retry reports `already_applied`.
+- Checks (macOS 26.6.2, CPython 3.14.5, `python3 -B scripts/test.py --pattern ...`), all OK on the final code: test_bulk_promotion (5), test_bulk_preview (19), test_bulk_publication (24), test_bulk_cli (5), test_milestone_promotion (10), test_retained_promotion (6; retained 01.19 receipts still read and retry), test_milestone_reorganization (19), test_python_bulk_workflow (1), test_python_api_contract (65), test_contract (18), test_test_scopes (22), test_docs (2). `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/48.03/.
+- Not run: full suite and packaging.
+<!-- /task-completion: 48.03 cycle=1806853aabbd410382f4e29585adad20 106443bfdb54e90c28fe8de0d0ad5207da161df7aabf4cc1d4ab0f264c03131d -->

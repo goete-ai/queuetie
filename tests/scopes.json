@@ -18,6 +18,7 @@
     }
   },
   "modules": {
+    "test_bulk_promotion": "routine",
     "test_bulk_cli": "routine",
     "test_container_context": "routine",
     "test_claims": "integration",

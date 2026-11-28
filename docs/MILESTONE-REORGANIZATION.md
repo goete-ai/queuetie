@@ -240,9 +240,10 @@ Review actual acknowledgements; this example assumes no additional affected
 consumer. New milestone creation may be combined with the same explicit
 promotion and gate conversion. Off-plan-to-off-plan reconsideration, reason
 amendment, completion, retirement and restoration remain separate operations.
-The heterogeneous bulk API still admits only withdrawal companions; use the
-standalone `move` or `Project.command("move_tasks", {"request": proposal})` path
-for fresh planning with ownership.
+A [bulk proposal](BULK-PREVIEWS.md) (`Project.apply`, `queuetie apply`) admits
+the same companions in its one `delivery` operation (48.03). One request can
+then promote tasks, place and own them, and also edit their parents,
+priorities or other fields in `edit` operations.
 
 Association of completed historical implementation never reopens that
 implementation or fabricates acceptance. Changing a completed gate's scope or

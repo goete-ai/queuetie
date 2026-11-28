@@ -792,7 +792,7 @@
       }
     },
     {
-      "id": "delivery_cannot_fresh_plan",
+      "id": "delivery_companion_without_change",
       "category": "unsupported",
       "request": {
         "schema_version": 1,
@@ -846,7 +846,7 @@
       },
       "facts": {},
       "expected": {
-        "error": "unsupported_combination",
+        "error": "incompatible_actions",
         "code": "invalid_arguments"
       }
     },

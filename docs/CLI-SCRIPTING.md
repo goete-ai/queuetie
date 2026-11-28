@@ -91,8 +91,8 @@ Retained state follows the same rule:
   name, so they stay readable.
 - An interrupted request keeps its full text for recovery. Only a version that
   knows its kinds can recover it.
-- A delivery receipt with a planned companion is unreadable by versions before
-  01.19, as for the existing `move --request-file` route.
+- A delivery receipt with a planned companion is unreadable by releases before
+  0.21.0, as for the existing `move --request-file` route.
 
 The 48.03 and 48.04 changelog entries state this.
 

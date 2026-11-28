@@ -416,21 +416,40 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
         resolution.index = delivery_row[0]
         transfer = resolution.delivery(delivery_row[1]['request'], context)
         delivery_row[1]['request'] = {k:v for k,v in transfer.items() if k not in ('request_id','include_optional')}
-    changes, leaving = {}, []
+    changes, leaving, roots = {}, [], set()
     if transfer is not None:
         for ident in transfer['targets']:
             require(membership(before, ident) == transfer['source'][ident], 'stale transfer source', code='conflict', details={'reason':'stale_source','task':ident})
             require(set(context.units[tasks[ident].key]) <= set(transfer['targets']), 'name the whole transfer unit', code='conflict', details={'reason':'partial_unit'})
         if transfer['planning'] is not None:
+            # The companion commits or withdraws existing work under the same
+            # rules as a native delivery reorganization (01.19, 48.03).
             companion = transfer['planning']
-            require(all(i in before.tasks and not tasks[i].gate and before.tasks[i].disposition == 'planned' for i in companion['targets']),
-                    'delivery withdraws existing planned implementation only', code='invalid_arguments')
+            require(all(i in before.tasks and not tasks[i].gate for i in companion['targets']),
+                    'delivery companions commit or withdraw existing non-gate work', code='invalid_arguments')
             reason_text(companion['reason'], required=True)
             definitions = transition_definitions(context, companion['targets'], companion['disposition'])
+            require(not any(row['before'] != 'planned' and row['after'] != 'planned' for row in definitions['changes'].values()),
+                    'delivery companions commit or withdraw work; off-plan reconsideration remains separate',
+                    code='invalid_arguments', details={'reason': 'incompatible_actions'})
+            if not definitions['changed']:
+                from .disposition_transitions import _latest_reason
+                require(all(_latest_reason(before, i) == (True, companion['reason']) for i in companion['targets']),
+                        'reason amendment is a separate planning operation', code='invalid_arguments',
+                        details={'reason': 'incompatible_actions'})
             tasks, changes, leaving = definitions['tasks'], definitions['changes'], definitions['leaving']
-            require(transfer['destination'] is None, 'withdrawal requires detachment', code='invalid_arguments')
+            joining = definitions['joining']
+            require(all(i in transfer['targets'] for i in joining),
+                    'new commitments must name an explicit transfer placement', code='invalid_arguments',
+                    details={'reason': 'invalid_placement'})
+            require(not leaving or transfer['destination'] is None, 'withdrawal requires detachment', code='invalid_arguments')
             require(all(i in transfer['targets'] or i not in before.sequence_membership for i in leaving),
                     'sequenced withdrawals need exact transfer sources', code='invalid_arguments')
+            roots = set(leaving) | set(joining) | set(definitions['changed']).intersection(before.done)
+        if transfer['destination'] is not None:
+            for ident in transfer['targets']:
+                require(tasks[ident].disposition == 'planned', 'only planned work can be placed in a delivery sequence',
+                        code='invalid_arguments', details={'reason': 'planning_required', 'task': ident})
         names = affected_sequences(transfer)
         lists = membership_lists({name:list(seq.items) for name,seq in sequences.items() if name in names}, transfer)
         for name, items in lists.items():
@@ -464,7 +483,7 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
                     need(items and tasks[items[-1]].gate, 'unknown_identity', target=value)
     # Native combined graph/claim analysis is the sole correction planner.
     impact = analyze_graph(before, sequences, list(tasks), tasks=tasks, milestones=milestones,
-                           planning_roots=set(leaving), leaving=leaving)
+                           planning_roots=roots, leaving=leaving)
     final = impact.pop('tracker')
     final.parents, final.children, final.depths = context.parents, context.children, context.depths
     final.aliases = alias_index([*final.tasks.values(), *before._archived_tasks.values()])

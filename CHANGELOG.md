@@ -1,5 +1,21 @@
 # Changelog
 
+## Task 48.03 — Promote work in a bulk proposal
+
+* A bulk `delivery` operation's `planning` companion can now promote
+  unplanned or rejected work to `planned` while placing it in a sequence or
+  group-only and adding it to a milestone, with the same rules as
+  `move --request-file` (01.19). Previously the bulk API refused this with
+  "unsupported combination". One request (`Project.apply` or `queuetie apply`)
+  can now join tasks to an existing release under required ownership, with no
+  ownership switching, and set their parents and priorities through `edit`
+  operations. Withdrawal companions are unchanged.
+* Compatibility: requests keep `schema_version` 1. queuetie releases before
+  0.21.0 cannot read a delivery receipt with a planned companion (01.18 first
+  read them). An interrupted request keeps its full text until recovery, so
+  only a version that supports promotion companions can recover it. Retained
+  01.19 receipts still read and retry.
+
 ## Task 48.02 — Apply bulk proposals from the CLI
 
 * New verb `queuetie apply --request-file FILE` (or `-` for stdin). It runs the

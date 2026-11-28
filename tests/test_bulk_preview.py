@@ -75,7 +75,7 @@ class BulkPreviewTests(unittest.TestCase):
             'unguarded_container_is_unknown','ungated_implementation_allowed','ungated_acceptance_refused',
             'wrong_task_boundary','completion_in_bulk','retirement_in_bulk','disposition_field_is_not_consent',
             'unknown_request_field','two_delivery_proposals','edit_and_delivery_same_gate_field',
-            'ordinary_sequence_overlaps_transfer','sequence_add_and_remove','boolean_priority_refused','delivery_cannot_fresh_plan']
+            'ordinary_sequence_overlaps_transfer','sequence_add_and_remove','boolean_priority_refused','delivery_companion_without_change']
         before, snapshot = files(self.root), self.project.capture()
         for name in names:
             with self.subTest(case=name):

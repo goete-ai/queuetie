@@ -20,7 +20,7 @@ FIELDS = {'title', 'description', 'priority', 'requires', 'after', 'unit', 'pare
 ERRORS = {
     **dict.fromkeys(('invalid_request', 'unsupported_operation', 'unsupported_field',
                     'unsupported_combination', 'duplicate_field', 'duplicate_ref',
-                    'invalid_policy', 'limit_exceeded'), 'invalid_arguments'),
+                    'invalid_policy', 'limit_exceeded', 'incompatible_actions'), 'invalid_arguments'),
     'unknown_identity': 'unknown_identity', 'unresolved_reference': 'unknown_identity',
     'dependency_cycle': 'invalid_data', 'invalid_model': 'invalid_data',
     **dict.fromkeys(('stale_revision', 'root_mismatch', 'policy_mismatch', 'stale_retry',
@@ -301,10 +301,16 @@ def normalize(context, request):
                 need(type(raw.get('reason')) is str and bool(raw['reason'].strip()))
             planning = raw.get('planning')
             if planning is not None:
-                need(type(planning) is dict and planning.get('disposition') in ('unplanned', 'rejected'), 'unsupported_combination')
+                need(type(planning) is dict and planning.get('disposition') in ('planned', 'unplanned', 'rejected'),
+                     'unsupported_combination')
                 need(set(planning) == {'targets', 'disposition', 'reason'} and type(planning['targets']) is list)
                 need(type(planning.get('reason')) is str and bool(planning['reason'].strip()))
                 planning['targets'] = [target(v) for v in planning['targets']]
+                # 48.03: a companion commits off-plan work or withdraws planned work;
+                # one that changes no disposition is a separate reason amendment.
+                off_plan = set(context.get('off_plan', ()))
+                promoting = planning['disposition'] == 'planned'
+                need(all((t in off_plan) == promoting for t in planning['targets']), 'incompatible_actions')
                 mutation_count += len(planning['targets'])
             continue
         else:

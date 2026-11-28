@@ -154,8 +154,17 @@ subset is reported. Input errors include operation/target or native graph
 witnesses where applicable.
 
 Only one `delivery` operation may compose the native exact `acknowledge_gates`,
-`reopen`, `clear_selection` and `cancel_deferrals` sets and reasoned withdrawal to
-unplanned/rejected. Missing, extra or invalid consent yields `can_apply=False`
+`reopen`, `clear_selection` and `cancel_deferrals` sets and a reasoned planning
+companion. The companion withdraws planned work to unplanned or rejected, or
+promotes unplanned or rejected work to planned while placing it (48.03). It
+follows the [native companion rules](MILESTONE-REORGANIZATION.md#explicit-companion-actions):
+- every newly planned task is a transfer target with its actual `source`;
+- a null `destination` gives group-only placement;
+- a withdrawal detaches;
+- off-plan-to-off-plan changes stay separate.
+
+`edit` operations in the same request apply before the companion, so a
+promoted task's parent and priority land in the same publication. Missing, extra or invalid consent yields `can_apply=False`
 with exact diagnostics. Consent is never synthesized. Ordinary native edits may
 change pending implicit gate scope but cannot authorize a completion correction,
 selection clearing or hold cancellation. Without a delivery companion, explicitly
