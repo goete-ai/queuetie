@@ -101,8 +101,9 @@ proceeding. A failed completion command must be resolved before committing.
 commit = """
 Verify that task {task_id} is complete with its recorded evidence and that
 ./queuetie check --generated --strict-evidence passes. Commit only this task's
-intended changes, including native tracker updates, with subject
-{task_id}: completed. Preserve unrelated changes and exclude local Codette
-state, logs and build output. Do not rerun tests solely to commit, create empty
-commits, or push. On retry, verify whether this completion is already committed.
+intended changes, including native tracker updates, with a message following
+docs/COMMITS.md and the trailer Task: {task_id}. Preserve unrelated changes and
+exclude local Codette state, logs and build output. Do not rerun tests solely
+to commit, create empty commits, or push. On retry, verify whether this
+completion is already committed.
 """
