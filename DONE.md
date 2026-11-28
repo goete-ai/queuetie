@@ -9187,3 +9187,39 @@ Limitations, recorded in docs/CONTAINER-RENAMES.md:
 - An interrupted native rename, which has no receipt, is recorded as `unattributed` at the next write.
 - Not run: the full integration scope beyond the modules above, the release scope, packaging and platform matrices. No full-suite or platform claim is made.
 <!-- /task-completion: G47.1 cycle=be2f313dc70344d2acd3ce28e99f2026 7a5758571838f7ba0263fc203d9b811a495456cd7a136c10f9b7be2878c9f5cf -->
+
+<a id="todo-44-15"></a>
+## 44.15 — Restore archived references through container renames
+
+### Completion recorded 2026-11-28T13:44:45+00:00
+
+Canonical task: [44.15](TASKS.md#todo-44-15). Recorded at HEAD `5ae02dac5b14c17aa5d62f506bc412546a8ba86c`.
+
+<!-- task-completion: 44.15 cycle=feb8dde3939d40d5bb657438db81ea49 572e3f23d47d060245543d841222ef00d2cb6aa292a5ae8d147bd2ae18fb59fc -->
+Restoring an archived task now follows native container renames: typed references in the restored definition name each renamed container's current name. A name that now belongs to a different container is refused, and archives and ledgers stay unchanged.
+
+- Mapping (renames.py `restore_mapping`):
+  - The task's removal position in scope history is the `record` event of its latest lifecycle `remove` row. It is 0 when the removal predates the history.
+  - `lineage` from that position gives each renamed container's name at removal and now.
+  - Typed `release:`, `milestone:` and `sequence:` references in the archived block's metadata span are rewritten to the current names.
+  - A reference whose old name is held by another container now (for example after a swap) is refused with `conflict`/`reused_reference` (`reference`, `renamed_to`). References to unrenamed containers are untouched.
+- Restore path (lifecycle.py):
+  - `_edits` maps only restorations. Removal recovery still uses the raw `_restoration_edits` to rebuild the exact pre-removal catalogue.
+  - The restore preview and the published result add `reference_mapping` (`{reference, restored}`).
+  - Recovery recomputes the same mapped edits, because scope history does not change while the restore is pending, so the receipt check holds.
+- Unchanged: `removed` archives (validated against their lifecycle history), the lifecycle ledger's archived blocks, DONE.md.
+- Docs: CONTAINER-RENAMES (archived definitions now map), LIFECYCLE (restore paragraph), CLI-CONTRACT (restore row), CHANGELOG.
+- Tests: 5 new in tests/test_container_renames.py (RestoreThroughRenameTests):
+  - remove, rename v1 to first, restore: the preview shows the mapping and writes nothing, the restored reference is `release:first:acceptance`, the archive and ledger keep the old block, and `check` is ok;
+  - after a swap, restore is refused with `reused_reference` in preview and apply, with no writes;
+  - an unrenamed reference is unchanged;
+  - milestone and sequence references map together;
+  - an interrupted mapped restore recovers once through `sync`.
+- Checks (`python3 -B scripts/test.py --pattern ...`), all OK:
+  - test_container_renames 34;
+  - test_restore 17, test_removal 35, test_lifecycle_recovery 8, test_reopen 13;
+  - test_docs 2.
+  - Log: build/44.15/focused.log.
+  - `./queuetie check --generated --strict-evidence`: ok. `git diff --check`: clean.
+- Not run: routine, integration and release scopes, packaging and platform matrices. The change acts only when a restore's history contains `renamed` events, and the routine scope passed in full at G47.1.
+<!-- /task-completion: 44.15 cycle=feb8dde3939d40d5bb657438db81ea49 572e3f23d47d060245543d841222ef00d2cb6aa292a5ae8d147bd2ae18fb59fc -->

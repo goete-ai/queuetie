@@ -520,5 +520,84 @@ class BulkRenameTests(RenameCase):
         self.assertTrue(self.project.apply(raw, expected_revision=revision).already_applied)
 
 
+
+class RestoreThroughRenameTests(RenameCase):
+    """44.15: restoring an archived definition follows renames made after its removal."""
+
+    def test_a_restored_reference_names_the_renamed_release(self):
+        self.project.command('remove_tasks', dict(identifiers=['01.02']))
+        archive = deepcopy(Tracker(self.root).state['removed']['01.02'])
+        self.rename('v1=first')
+        self.assertEqual(Tracker(self.root).state['removed']['01.02'], archive)  # the archive is a retained record
+        before = self.files()
+        preview = self.cli('restore', '01.02', '--dry-run')
+        self.assertEqual(self.files(), before)
+        self.assertEqual(preview['reference_mapping'],
+                         [{'reference': 'release:v1:acceptance', 'restored': 'release:first:acceptance'}])
+        result = self.cli('restore', '01.02')
+        self.assertEqual(result['reference_mapping'], preview['reference_mapping'])
+        tracker = Tracker(self.root)
+        self.assertEqual(tracker.tasks['01.02'].metadata['after'], ['release:first:acceptance'])
+        removal = next(row for row in tracker.state['lifecycle'] if row['operation'] == 'remove')
+        self.assertEqual(removal['archives']['01.02'], archive)  # the lifecycle ledger keeps the old name
+        self.assertEqual(self.cli('check', '--generated', '--strict-evidence')['result'], 'ok')
+
+    def test_a_reused_name_is_refused_rather_than_rebound(self):
+        self.project.command('remove_tasks', dict(identifiers=['01.02']))
+        self.rename('v1=v2', 'v2=v1')  # "v1" now names the other release
+        before = self.files()
+        error = self.cli('restore', '01.02', '--dry-run', expected=2)
+        self.assertEqual((error['code'], error['details']['reason']), ('conflict', 'reused_reference'))
+        self.assertEqual((error['details']['reference'], error['details']['renamed_to']), ('release:v1:acceptance', 'v2'))
+        self.assertEqual(self.cli('restore', '01.02', expected=2)['details']['reason'], 'reused_reference')
+        self.assertEqual(self.files(), before)
+
+    def test_references_to_unrenamed_containers_are_unchanged(self):
+        self.project.command('remove_tasks', dict(identifiers=['01.02']))
+        self.rename('v2=second')
+        preview = self.cli('restore', '01.02', '--dry-run')
+        self.assertNotIn('reference_mapping', preview)
+        self.cli('restore', '01.02')
+        self.assertEqual(Tracker(self.root).tasks['01.02'].metadata['after'], ['release:v1:acceptance'])
+
+    def test_milestone_and_sequence_references_follow_too(self):
+        self.project.command('change_sequence', dict(operation='add', ident='work', title='Work', items=['01.01', 'G41.1']))
+        self.project.command('add_task', dict(ident='04.01', title='Later', requires=['milestone:m1:acceptance'],
+                                              after=['sequence:work:implementation']))
+        self.project.command('remove_tasks', dict(identifiers=['04.01']))
+        self.rename_kinds('--milestone', 'm1=foundation', '--sequence', 'work=build')
+        result = self.cli('restore', '04.01')
+        self.assertEqual(sorted(r['restored'] for r in result['reference_mapping']),
+                         ['milestone:foundation:acceptance', 'sequence:build:implementation'])
+        task = Tracker(self.root).tasks['04.01']
+        self.assertEqual((task.metadata['requires'], task.metadata['after']),
+                         (['milestone:foundation:acceptance'], ['sequence:build:implementation']))
+        self.assertEqual(self.cli('check', '--generated', '--strict-evidence')['result'], 'ok')
+
+    def test_an_interrupted_mapped_restore_recovers_once(self):
+        from unittest import mock
+        from queuetie.operations import change_state
+        from queuetie.storage import atomic_write
+        self.project.command('remove_tasks', dict(identifiers=['01.02']))
+        self.rename('v1=first')
+        calls = []
+        def write(target, text):
+            calls.append(target)
+            atomic_write(target, text)
+            if len(calls) == 2:
+                raise OSError('injected after replace')
+        with mock.patch('queuetie.operations.atomic_write', side_effect=write), self.assertRaises(Exception):
+            self.project.command('restore_task', dict(ident='01.02'))
+        change_state(self.root, 'sync')
+        tracker = Tracker(self.root)
+        self.assertIsNone(tracker.state['pending_lifecycle'])
+        self.assertEqual(tracker.tasks['01.02'].metadata['after'], ['release:first:acceptance'])
+        self.assertEqual(self.cli('check', '--generated', '--strict-evidence')['result'], 'ok')
+
+    def rename_kinds(self, *args):
+        preview = self.cli('rename', *args, '--dry-run')
+        self.cli('rename', *args, '--expected-revision', preview['generation_revision'])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -210,7 +210,7 @@ These details are diagnostics, not authorization or transactional rollback.
 | `edit ID --also ID ...` | Object with ordered `tasks`, matching status objects in `items`, operation/result, current selection and nullable HEAD. |
 | `done` | Object with operation, addressed task, result, current selection and nullable HEAD. |
 | `remove` | Object with requested/removed/already-removed IDs, current-selection consequence and retained-history flags. |
-| `reopen`, `restore` | Object with addressed/affected IDs, reason, can-apply/already-applied/recovered flags and nullable operation identity. |
+| `reopen`, `restore` | Object with addressed/affected IDs, reason, can-apply/already-applied/recovered flags and nullable operation identity. A restore whose typed references follow later container renames adds `reference_mapping` (`{reference, restored}`, 44.15). |
 | `move` | Atomic `sequence_transfer` report: canonical request, ordered targets, old/new memberships, gate effects, explicit associated actions, no-op/retry/recovery status and evidence basis. See [public moves](SEQUENCE-MOVE-CLI.md). |
 | Sequence operations | Object with sequence identity, title, description, ordered members and progress; removal preserves members. `add`/`edit` with `--sequence`, `--milestone` or `--release` accept `--start-requires`/`--start-after`. |
 | `status --sequence` | Object with `sequences` array in catalogue order. |

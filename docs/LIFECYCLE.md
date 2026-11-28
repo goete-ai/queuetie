@@ -78,6 +78,10 @@ Selection and deferral history remains accessible, but obsolete active selection
 and deferrals are not revived. Removed sequence membership stays removed; explicitly
 use `edit --sequence NAME --items ...` to place the restored task when appropriate.
 Optional identities can be restored without opting into planning or selecting them.
+Typed references in the restored definition follow containers renamed natively
+after the removal, listed under `reference_mapping` (44.15). A reference whose
+old name now belongs to another container is refused with `reused_reference`.
+See [container renames](CONTAINER-RENAMES.md).
 DONE is unchanged, including the restored task's original completion cycles.
 
 A matching retry of the most recent restore is a no-op, including after later

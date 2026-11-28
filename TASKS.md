@@ -4828,7 +4828,7 @@ Acceptance: establish the cause and either repair the tests or code, or document
 
 <a id="todo-44-15"></a>
 
-- [ ] **44.15 — Restore archived references through container renames**
+- [x] **44.15 — Restore archived references through container renames**
 
 <!-- task: {"requires": [], "after": [], "priority": 200, "unit": null, "labels": ["container-renames", "lifecycle"]} -->
 

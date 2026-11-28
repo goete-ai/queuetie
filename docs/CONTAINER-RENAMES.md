@@ -189,9 +189,12 @@ the same publication, and nothing retained.
 - task-state.json ledgers and receipts (section 1).
 - Archived task definitions (47.04). Validation requires each live removal
   archive to equal its lifecycle history, so an archive is a retained record.
-  Restoring an archived task whose definition names a renamed release is
-  refused with `unknown_identity`. Mapping such references through the
-  rename lineage on restore is backlog item 44.15.
+  Restoring one maps instead (44.15). A typed reference to a container renamed
+  natively after the removal is restored under the container's current name,
+  and the preview and result list `reference_mapping`. If the old name now
+  belongs to another container, for example after a swap, the restore is
+  refused with `reused_reference` rather than rebinding silently. The archive
+  and the lifecycle ledger keep the old name.
 - Bare task IDs and gate IDs. A release's `gate` is a task ID and does not
   change.
 - Derived edge kinds such as `sequence NAME` and `start barrier of release NAME`.

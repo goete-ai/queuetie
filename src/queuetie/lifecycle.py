@@ -51,7 +51,12 @@ def _edits(tracker, operation, ident, also):
         ids = [ident, *impact['required_also']]
         return ids, sorted([dict(start=tracker.tasks[i].checkbox_offset, before='x', after=' ') for i in ids],
                            key=lambda e: e['start'])
-    return [ident], _restoration_edits(tracker, [ident])
+    # A restored definition's typed references follow natively renamed containers (44.15).
+    from .renames import restore_mapping
+    edits = _restoration_edits(tracker, [ident])
+    for edit in edits:
+        edit['after'], _ = restore_mapping(tracker, ident, edit['after'])
+    return [ident], edits
 
 
 def _finish(tracker, state, event, catalogue):
@@ -207,11 +212,14 @@ def _correct(root, operation, ident, *, reason, also=(), dry_run=False, include_
         updated = _finish(tracker, state, event, catalogue)
         validate_journal(updated, files[tracker.config.done])
         updated.markdown()
+        mapping = _mapping(tracker, operation, ident)
         if dry_run:
             result = _report(event, dry_run=True)
             result['operation_id'] = None  # A preview has no persisted event identity.
             if impact:
                 result.update(impact)
+            if mapping:
+                result['reference_mapping'] = mapping
             from .preview import describe
             result.update(describe(tracker, updated, [(tracker.config.tasks, catalogue),
                           (tracker.config.state, dumps_state(updated.state)), (tracker.config.todo, updated.markdown())],
@@ -228,7 +236,17 @@ def _correct(root, operation, ident, *, reason, also=(), dry_run=False, include_
         _publish(updated, files, [(config.state, ProposedState(state))])
         finished, report = recover_lifecycle(root, requested=(operation, ident, also, reason), include_optional=include_optional)
         report['recovered'] = False
+        if mapping:
+            report['reference_mapping'] = mapping
         return finished, report
+
+
+def _mapping(tracker, operation, ident):
+    """The typed references a restore maps through later renames, as {reference, restored} rows."""
+    if operation != 'restore':
+        return []
+    from .renames import restore_mapping
+    return restore_mapping(tracker, ident, tracker.state['removed'][ident]['block'])[1]
 
 
 def reopen_task(root, ident, *, reason, also=(), dry_run=False, include_optional=False):

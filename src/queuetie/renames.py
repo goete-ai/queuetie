@@ -400,3 +400,57 @@ def human_lines(result):
         if token:
             lines.append(f'Apply with --expected-revision {token}')
     return lines
+
+
+_TYPED = re.compile(r'"(sequence|milestone|release):(' + SEQUENCE_ID + r'):([a-z]+)"')
+
+
+def _removal_position(tracker, ident):
+    """The scope-history position of the task's latest removal (0 when it predates the history)."""
+    history = tracker.state.get('scope_history')
+    removal = next((row for row in reversed(tracker.state.get('lifecycle') or [])
+                    if row.get('operation') == 'remove' and ident in row.get('tasks', ())), None)
+    if history is None or removal is None or removal.get('operation_id') is None:
+        return 0
+    record = {'ledger': 'lifecycle', 'operation_id': removal['operation_id']}
+    return next((e['position'] for e in history['events'] if e['change'] == 'record' and e['record'] == record), 0)
+
+
+def restore_mapping(tracker, ident, block):
+    """(block, rows): an archived definition with typed references following later renames (44.15).
+
+    Archives are retained records and never rewritten. At restore, a typed
+    reference naming a container that was renamed natively after the removal
+    names the container's current name. A name that no longer belongs to the
+    renamed container but to another one is refused, never silently rebound.
+    """
+    history = tracker.state.get('scope_history')
+    if history is None or not any(e['change'] == 'renamed' for e in history['events']):
+        return block, []
+    current = {(kind, origin): name for (kind, name), origin in lineage_after(tracker, ident).items()}
+    if not current:
+        return block, []
+    from .catalogue import read_tasks
+    task = read_tasks(tracker.config.tasks, text=block)[ident]
+    rows, edits = [], []
+    for match in _TYPED.finditer(block, task.metadata_start, task.metadata_end):
+        kind, name, boundary = match[1], match[2], match[3]
+        renamed = current.get((kind, name))
+        if renamed is None:
+            continue
+        held = name in _containers(tracker, kind)
+        require(not held, f'{ident}: its archived reference {kind}:{name}:{boundary} named the {kind} now called '
+                f'{renamed}, but {name} now names another {kind}; edit the restored reference explicitly',
+                code='conflict', details={'reason': 'reused_reference', 'task': ident,
+                                          'reference': f'{kind}:{name}:{boundary}', 'renamed_to': renamed})
+        edits.append((match.start(2), match.end(2), renamed))
+        rows.append(dict(reference=f'{kind}:{name}:{boundary}', restored=f'{kind}:{renamed}:{boundary}'))
+    for start, end, value in sorted(edits, reverse=True):
+        block = block[:start] + value + block[end:]
+    return block, list({row['reference']: row for row in rows}.values())
+
+
+def lineage_after(tracker, ident):
+    """{(kind, current name): name at the task's removal} for containers renamed since then."""
+    from .scope_history import lineage
+    return lineage(tracker.state['scope_history'], _removal_position(tracker, ident))

@@ -1,5 +1,16 @@
 # Changelog
 
+## Task 44.15 — Restore archived references through container renames
+
+* Restoring an archived task whose definition names a release, milestone or
+  sequence renamed natively after the removal now restores the reference under
+  the container's current name. Previously the restore was refused with
+  `unknown_identity`. `restore --dry-run` and the result list the mapping
+  under `reference_mapping`.
+* If the old name now belongs to a different container (for example after a
+  swap), the restore is refused with `reused_reference` instead of silently
+  rebinding. Archives and ledgers keep the names of their time.
+
 ## Task 47.07 — Insert a release into a release chain
 
 * `queuetie reorder X --release --after A --chain` (or `--before B`) inserts a
