@@ -8452,3 +8452,30 @@ The routine scope no longer needs the build backend: nine `test_release_tools` c
   - `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/44.11/.
 - Not run: a second complete routine run after the default-identical runner fix; the other modules' results are reused under the scope policy. Release-tier packaging modules still need requirements-dev.txt, as documented. docs/model-release-matrix.json pins the old verify_platform.py hash; that matrix is stale between releases by design and is refreshed at release.
 <!-- /task-completion: 44.11 cycle=7e7043f5090445c5a9af0455e9200d80 0db69b2ddcdd50ea431adb6b8816b384a4c912edba77488c574c98b592a58a4a -->
+
+<a id="todo-49-01"></a>
+## 49.01 — Show milestone and release obligations with their member tasks
+
+### Completion recorded 2026-11-28T02:46:35+00:00
+
+Canonical task: [49.01](TASKS.md#todo-49-01). Recorded at HEAD `8eebc335f97036eee366b98b802d5114cad5a831`.
+
+<!-- task-completion: 49.01 cycle=911808bcecaa424db9db0d614685517d 5d3240a38a69dc3191ec85fb60b416d70d1af0b7baf222eba5bd79e359a829e6 -->
+Member tasks now show the descriptions of their sequence, milestones and releases, so an obligation written once on a container reaches every member without being copied.
+
+- `status ID` (JSON and text), `status ID --context` and `read --method status` add `inherited_context`: one `{kind, name, title, description}` entry per containing container with a nonempty description, in kind (sequence, milestone, release) then declaration order. Text output adds "Inherited from milestone web — Web:" sections after the task's description.
+- Membership reuses the start-barrier derivation (`barriers.members`): a sequence's non-gate items, a milestone's items, and a release's task commitments plus its committed milestones' items, with joint units whole and planned work only. src/queuetie/container_context.py keeps a per-snapshot index.
+- Unchanged: tasks in no described container, archived items and paginated inventory rows (the field is absent, like `unit_model` on addressed reports only). `next` and `plan` return no task descriptions, so they are unchanged. No metadata keys, label text, or evidence/acceptance rules were added.
+- Generated views: the roadmap report adds `description` to each release and milestone, and the roadmap view prints it once under the container heading. TODO.md shows no definitions and is unchanged; the split views already print each sequence description once.
+- Docs: FORMAT (field and membership), MILESTONES (new "Obligations every member shares" section: how to write them, acceptance already covers them, completed members unaffected), USAGE, CHANGELOG.
+- New tests/test_container_context.py (routine in tests/scopes.json), 4 tests:
+  - identical inherited context in status JSON, `--context`, `read`, the Python API and text;
+  - empty-description containers, closing gates and tasks in no container contribute nothing;
+  - existing fields keep their shape and inventory rows stay compact;
+  - a native milestone description edit changes what members show while their task blocks stay byte-identical;
+  - on an accepted milestone a native edit is refused until reopen, a hand edit makes acceptance stale, and the member stays complete;
+  - the roadmap prints each description once.
+- Checks (macOS 26.6.2, CPython 3.14.5, `python3 -B scripts/test.py --pattern ...`), all OK: test_container_context (4), test_captured_reads (9), test_change_reports (23), test_inventory (11), test_milestones (23), test_milestone_cli (5), test_milestone_acceptance (20), test_milestone_acceptance_cli (3), test_milestone_workflow (1), test_roadmap (8), test_roadmap_contract (4), test_roadmap_split (12), test_roadmap_scale (1), test_roadmap_workflow (1), test_delivery_reports* (23), test_start_barriers* (16), test_python_api (14), test_python_api_contract (65), test_python_api_workflow (1), test_product (43), test_workflow (46), test_hierarchy (50), test_contract (18), test_test_scopes (22), test_docs (2).
+- `./queuetie check --generated --strict-evidence` ok (this repository has no roadmap view); `git diff --check` clean. Logs: build/49.01/.
+- Not run: full suite and routine scope; packaging/installation variants still need requirements-dev.txt.
+<!-- /task-completion: 49.01 cycle=911808bcecaa424db9db0d614685517d 5d3240a38a69dc3191ec85fb60b416d70d1af0b7baf222eba5bd79e359a829e6 -->

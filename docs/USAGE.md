@@ -73,7 +73,7 @@ normalization, no-ops, conflicting inputs and Python/bulk equivalents.
 | `done ID -m TEXT` | Record completion and its message, retaining the definition in TASKS. |
 | `reopen ID --reason TEXT` | Return a completion to pending; name affected completed claims with `--also`. |
 | `restore ID` | Recover the same archived identity without reviving old selections or deferrals. |
-| `status [ID]` | Inspect an item or sequence; search/filter the inventory, or inspect dependencies/history. |
+| `status [ID]` | Inspect an item or sequence; search/filter the inventory, or inspect dependencies/history. An item also shows the descriptions of its sequence, milestones and releases as [inherited context](MILESTONES.md#obligations-every-member-shares-4901). |
 | `next --id` | Strictly identify the first unfinished authorized task, or refuse a blocked/deferred boundary. |
 | `plan` | Forecast work; `--id` prints one recommendation and `--ready` lists prerequisite-ready units. |
 | `select ID` | Record active work; `select --clear` clears only the active selection. |

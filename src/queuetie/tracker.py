@@ -647,15 +647,17 @@ class Tracker:
         if history:
             from .task_history import task_history
             return task_history(self, ident)
+        from .container_context import annotate
         if context and ident not in self.state.get('removed', {}):
-            return self._task_context(ident)
+            return annotate(self, ident, self._task_context(ident))
         from .inventory import item_record
         result = item_record(self, ident)
         # Full membership belongs to an addressed unit report, not every row of
         # a paginated inventory or every nested context member. Archived items
-        # have no complete live-unit snapshot to aggregate.
+        # have no complete live-unit snapshot to aggregate. Inherited container
+        # descriptions (49.01) follow the same rule.
         result['unit_model'] = self.unit_model(self.tasks[ident].key) if ident in self.tasks else None
-        return result
+        return annotate(self, ident, result)
 
     def tree(self, root=None):
         from .hierarchy import tree_status

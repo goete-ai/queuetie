@@ -5434,7 +5434,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-49-01"></a>
 
-- [ ] **49.01 — Show milestone and release obligations with their member tasks**
+- [x] **49.01 — Show milestone and release obligations with their member tasks**
 
 <!-- task: {"requires": [], "after": [], "priority": 115, "unit": null, "labels": ["authoring", "milestones", "releases"]} -->
 

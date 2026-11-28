@@ -45,6 +45,29 @@ policy are present. Completed historical membership can overlap; a renewed
 pending commitment must have one primary owner. Legacy projects retain existing
 report shapes when the new feature is absent.
 
+### Obligations every member shares (49.01)
+
+Write a policy that applies to all of a milestone's or release's work, such as
+delivery, integration or client-coverage requirements, once in the container's
+description instead of copying it into each task:
+
+```bash
+queuetie edit web --milestone --description-file web-obligations.md --dry-run --json
+```
+
+Each member's `status ID`, `status ID --context` and `read --method status`
+then show it under `inherited_context` ("Inherited from milestone web" in
+text), and the roadmap view prints it once under the container's heading. A
+release's members include its committed milestones' items. Editing the
+description changes what every member shows without writing to any member.
+
+Acceptance already covers this text: a milestone or release acceptance contract
+includes the container description. An accepted container's description can be
+changed natively only after reopening its gate, and a hand edit makes the
+acceptance stale. Completed member tasks are unaffected; their completion
+evidence stays as recorded. Labels carry no text. Put a policy shared by
+unrelated containers in a document that the descriptions link to.
+
 ## One catalogue definition
 
 The configured TASKS file owns each milestone once:

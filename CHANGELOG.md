@@ -1,5 +1,21 @@
 # Changelog
 
+## Task 49.01 — Show container obligations with their member tasks
+
+* `status ID`, `status ID --context` and `read --method status` add
+  `inherited_context`, which lists the descriptions of the task's sequence,
+  milestones and releases. Text output shows each as "Inherited from milestone
+  web — Web:". A policy such as web delivery or client coverage can be written
+  once in a milestone or release description instead of in every task.
+  Membership is the start-barrier membership, so a release's members include
+  its committed milestones' items.
+* Containers with an empty description, tasks in no container and inventory
+  rows are unchanged. Editing the description changes what members show
+  without writing to them. Acceptance already covers container descriptions,
+  and completed members are unaffected.
+* The roadmap report adds each release's and milestone's `description`, and
+  the roadmap view prints it once under the container's heading.
+
 ## Task 44.11 — Routine tests no longer need the build backend
 
 * Nine routine `test_release_tools` cases failed on interpreters without

@@ -176,6 +176,17 @@ blockers, joint members, and deferrals. Status labels are `done`, `excluded`,
 `blocked`, `active`, `deferred`, and `ready`, in that precedence order. The
 separate booleans retain details when more than one condition applies.
 
+A sequence, milestone or release description is inherited context for its
+members. `status ID`, `status ID --context` and `read --method status` add
+`inherited_context`: one `{kind, name, title, description}` entry per
+containing sequence, milestone and release with a nonempty description, in
+that kind order and then declaration order. Members are those that inherit
+[start barriers](ENTITY-PREREQUISITES.md#container-start-barriers-3701): a
+sequence's non-gate items, a milestone's items, and a release's task
+commitments plus its committed milestones' items, with joint units taken whole.
+The field is absent when no container contributes, and inventory rows omit it.
+It is display only and nothing is copied into member tasks (49.01).
+
 `select` records the current task; choosing a different ready task from the
 recommendation requires `--reason`. It does not mark any task complete. A
 prerequisite-blocked or currently deferred unit cannot be selected. Edits can

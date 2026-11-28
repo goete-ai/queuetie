@@ -79,7 +79,7 @@ def _milestone(tracker, name, journal, rows, member_limit, ownership_on, context
     blockers = _blockers(tracker, {*members, entity.gate}, [*members, entity.gate], {r['task'] for r in matches}, 'summary')
     archived = tracker.state.get('removed', {})
     return dict(
-        milestone=name, title=entity.title, gate=gate,
+        milestone=name, title=entity.title, description=entity.description, gate=gate,
         implementation=implementation, implementation_complete=implementation['remaining'] == 0,
         acceptance=dict(state=accepted['state'], accepted=accepted['accepted']),
         last_accepted=last,
@@ -136,7 +136,8 @@ def roadmap_status(tracker, *, releases=None, milestones=None, labels=(), label_
         commitments = {c['milestone'] for c in cov['commitments'] if c['milestone']}
         accepted = acceptance_state(tracker, journal, tracker.releases[name].gate, **context)
         release_rows.append(dict(
-            release=name, title=tracker.releases[name].title, gate=_gate(tracker, tracker.releases[name].gate),
+            release=name, title=tracker.releases[name].title, description=tracker.releases[name].description,
+            gate=_gate(tracker, tracker.releases[name].gate),
             acceptance=dict(state=accepted['state'], accepted=accepted['accepted']),
             implementation=_counts(tracker, cov['implementation']),
             coverage=dict(valid=cov['valid'], problems=cov['problems'], missing_gates=cov['missing_gates'],
@@ -202,8 +203,14 @@ def _sections(report, link, *, plain):
             line += f' Waits for {ref(c["task"])} ({"; ".join(c["kinds"])}){via}.'
         return line
 
+    def description(entry):
+        # Written once on the container, shown once here for all its members (49.01).
+        body = entry['description'].strip()
+        return [body, ''] if body else []
+
     def milestone_block(entry, level):
-        out = [f'{"#" * level} Milestone {entry["milestone"]} — {text(entry["title"])}', '', _status_line(entry), '']
+        out = [f'{"#" * level} Milestone {entry["milestone"]} — {text(entry["title"])}', '',
+               *description(entry), _status_line(entry), '']
         last = entry['last_accepted']
         if last is not None:
             changes = ([f'added since: {", ".join(last["added"])}'] if last['added'] else []) + \
@@ -244,7 +251,7 @@ def _sections(report, link, *, plain):
              f'Unplanned review: {report["unplanned"]["count"]}. Rejected: {report["rejected"]["count"]}.', '']
     releases = []
     for release in report['releases']:
-        lines = [f'## Release {release["release"]} — {text(release["title"])}', '']
+        lines = [f'## Release {release["release"]} — {text(release["title"])}', '', *description(release)]
         implementation = release['implementation']
         lines += [f'Implementation {implementation["done"]}/{implementation["total"]} done (each task once). '
                   f'Gate {ref(release["gate"]["task"])} — prerequisites '

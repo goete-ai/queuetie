@@ -775,6 +775,14 @@ def _human_status(result):
             print(entry['history_note'])
     if result['description']:
         print('\n' + display_diff(result['description']))
+    _human_inherited_context(result)
+
+
+def _human_inherited_context(result):
+    """Container descriptions every member shares, named by their source (49.01)."""
+    for row in result.get('inherited_context', ()):
+        print(f"\nInherited from {row['kind']} {row['name']} — {diagnostic_text(row['title'])}:")
+        print(display_diff(row['description']))
 
 
 def _human_history(result):
@@ -939,6 +947,7 @@ def _human_context(result):
             print('None.')
         if not member['enabled']:
             print('Optional work: excluded from default selection.')
+    _human_inherited_context(result)
     print('\nOutstanding work-unit prerequisites:', ', '.join(x['task'] for x in result['blockers']) or 'none')
     for entry in result['deferrals']:
         print(f'Deferral {entry["task"]}: {diagnostic_text(entry["reason"])} ({wait_label(entry)}; {entry["state"]})')

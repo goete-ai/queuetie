@@ -18,6 +18,7 @@
     }
   },
   "modules": {
+    "test_container_context": "routine",
     "test_claims": "integration",
     "test_claims_recovery": "integration",
     "test_claims_installation": "release",
