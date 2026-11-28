@@ -8610,3 +8610,31 @@ Canonical task: [48.05](TASKS.md#todo-48-05). Recorded at HEAD `c571211be7d24b30
 - Checks (`python3 -B scripts/test.py --pattern ...`), all OK: test_read_loop (5), test_captured_reads (9), test_change_reports (23), test_watch* (7), test_commands (18), test_shell_completion (21), test_contract (18), test_test_scopes (22), test_docs (2). One earlier verification command was killed mid-run; the unfinished modules were rerun. `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/48.05/.
 - Not run: full suite and packaging.
 <!-- /task-completion: 48.05 cycle=258943d4230848d597c2e78af513caf3 d41330d755bf06614f86ad19194783eeec250ed4e14bc517e5066851b85599a0 -->
+
+<a id="todo-g48-1"></a>
+## G48.1 — Accept CLI scripting at scale
+
+### Completion recorded 2026-11-28T09:03:03+00:00
+
+Canonical task: [G48.1](TASKS.md#todo-g48-1). Recorded at HEAD `e5af59d97ed05a8ca1318e284e136575f20dfa26`.
+
+<!-- task-completion: G48.1 cycle=9da7eae72047489e8b63d0f3359a5bea e6e78379894f8322eb19dff1d56a301a109145d5027af16ff6ec4a6ac22c8e7c -->
+Accepted: the CLI scripting work of 48.01–48.05. Bulk proposals from the CLI (`queuetie apply`), promotion in bulk delivery operations, release declarations for admitting work in one proposal, and `read --stdin` are implemented and verified, including end-to-end replays of the reported scenarios.
+
+Members: 48.01 (design, docs/CLI-SCRIPTING.md; reasoned no-tests check), 48.02 (`apply`, two token kinds), 48.03 (promotion companions), 48.04 (`release` operations and admission; milestones stay with the delivery operation, as documented) and 48.05 (read loop) are complete with recorded evidence.
+
+Scenario replay through real CLI processes (build/G48.1/scenarios.py, one project under required ownership; all 12 checks passed):
+- 210 descriptions: one `queuetie revision` plus one `apply` edited all 210 in one publication (6.4 s apply); the exact retry was already applied and wrote nothing.
+- Join to release r1: preview named the required acknowledgements of G41.1 and the committing release gate G51.1. Apply promoted 09.01 and 09.02, placed them at position 1 of `work`, owned them by m1, and set their parents and priorities; ownership stayed `required`. History links the decision to its publication.
+- Admission as release r2: one apply created G45.1 and G55.1, sequence r2-work holding the members in order then the gate, milestone m2 converting G45.1, and release r2 committing m2 with its gate prerequisite and start barrier. Members were planned with their parent set. The CLI dry run equalled `Project.preview` on an identical copy.
+- Read loop: 120 status reads in one `read --stdin` process were answered from one capture with ids echoed. After a concurrent write the next answer came from a new, named capture.
+- History and integrity: earlier retained receipts are unchanged and each publication appended one receipt; `check --generated --strict-evidence` ok.
+
+Integration scope (`python3 -B scripts/test.py --scope integration`, detached, Homebrew CPython 3.14.5 `/opt/homebrew/opt/python@3.14/bin/python3.14`, macOS 26.6.2, host load ~30): 4597 tests in 8904 s; 4529 OK, 35 failures, 1 error (report build/G48.1/integration.json). None of the 36 is from Group 48: all are pre-existing environment issues, recorded as backlog items:
+- 33 (test_model_authoring 24; Codex provider modules 3; Claude provider 2; test_model_authoring_integration, test_model_inspection, test_provider_resolution and test_unplanned_capture_cli 1 each): Homebrew stores dist-info metadata as symlinks into its Cellar. Installed-package discovery opens metadata with O_NOFOLLOW and fails closed, so every provider reports `provider_discovery_failed`. This is user-facing, so 44.12 is planned at priority 90. The Claude failure also fails at 24c3e03, before this session.
+- 1 (test_model_integration_gate startup probe): Homebrew's sitecustomize canonicalizes a child's sys.executable, and the probe compares paths exactly; 44.13.
+- 2 (test_model_cli_workflow_integration): setup_error because setuptools is missing, required even for source mode; 44.14.
+- Under the Codette venv interpreter, the nine modules of the first two causes pass in full (199 tests). This also explains the three failures 44.11 could not reproduce, now noted on 44.11.
+
+Limitations: the integration scope ran on Homebrew Python with the failures above. Not run: the release scope, packaging (requirements-dev.txt is not installed) and platform matrices. No full-suite or platform claim is made. Logs: build/G48.1/.
+<!-- /task-completion: G48.1 cycle=9da7eae72047489e8b63d0f3359a5bea e6e78379894f8322eb19dff1d56a301a109145d5027af16ff6ec4a6ac22c8e7c -->

@@ -4759,6 +4759,73 @@ Twelve tests fail on macOS CPython 3.14.5 when run from a Claude Code session, o
 
 Acceptance: establish the cause and either repair the tests or code, or document the environment they require, with the routine scope passing.
 
+<a id="todo-44-12"></a>
+
+- [ ] **44.12 — Discover providers when installed metadata is symlinked within the interpreter**
+
+<!-- task: {"requires": [], "after": [], "priority": 90, "unit": null, "labels": ["bug", "providers"]} -->
+
+**Outcome:** Provider discovery and model validation work under a Homebrew Python, whose installed `dist-info` metadata files are symlinks into the interpreter's Cellar keg, without following symlinks that leave the interpreter's installation.
+
+**Observed failure:** On 2026-11-28 at HEAD e5af59d (macOS 26.6.2, Homebrew CPython 3.14.5), found during the G48.1 integration run. Also failing at 24c3e03, before that session's work, so not a regression from Group 48.
+- **Symptom:** `queuetie model describe --provider claude --spec claude-opus-4-6`, run from a temporary directory with `/opt/homebrew/opt/python@3.14/bin/python3.14`, reports `status: plugin_error`, `reason: provider_discovery_failed`, diagnostic `discovery_incomplete`. Every bundled provider is affected (`providers list` shows `discovery_incomplete` for claude, codex, deepseek, grok and kimi).
+- **Report detail:** `providers list --json` reports `installed_complete: false`, with `installed_issues` of `metadata_unavailable` for `/opt/homebrew/lib/python3.14/site-packages/pip-26.1.1.dist-info` and `wheel-0.47.0.dist-info`.
+- **Why:** Homebrew stores those directories' `METADATA`, `entry_points.txt`, `WHEEL`, `INSTALLER` and `REQUESTED` as relative symlinks to `../../../../Cellar/python@3.14/3.14.5/lib/python3.14/site-packages/...`. `provider_entry_points._read_metadata` opens metadata with `O_NOFOLLOW` (line ~188), so each symlink fails with `OSError`. That becomes `metadata_unavailable`, installed discovery is marked incomplete, and the registry fails closed with `discovery_incomplete`, even for bundled providers.
+- **Failing tests:** in the G48.1 integration-scope run under Homebrew `python3.14` (4,597 tests, 36 problems), 33 failures have this cause, all with `provider_discovery_failed`:
+  - test_model_authoring (24);
+  - test_codex_provider_integration and test_codex_effort_cli (3);
+  - test_claude_provider_integration (2);
+  - test_model_authoring_integration, test_model_inspection, test_provider_resolution (`add --model-provider example` refused) and test_unplanned_capture_cli (1 each).
+  These modules pass in full under `/Users/nate/project/codette/.venv/bin/python3`, whose site-packages hold no symlinked metadata. Rerun there with the startup-probe module of 44.13, all nine modules passed (199 tests). This is also the cause of two of the failures 44.11 could not reproduce.
+
+**Implementation scope:**
+- Follow a symlinked installed-metadata file only when it resolves to a regular file inside the realpath of the interpreter's own installation (`sys.prefix`/`sys.base_prefix` and the site directory's real location), checked race-safely like today's reads. Keep refusing symlinks that leave it, other non-regular files and oversized metadata.
+- Decide whether an incomplete installed scan should still block selecting a bundled provider that no installed registration could replace. Record that decision in [provider discovery](docs/DISCOVERY.md) or the provider administration docs.
+- Report the symlink handling in `installed_issues` and provenance so the behavior is visible.
+
+**Acceptance:**
+- Under a Homebrew-shaped `site-packages` (a fixture with relative symlinks into a sibling "Cellar" directory under the same prefix), installed discovery is complete and `model describe --provider claude` is `valid`.
+- A symlink pointing outside the installation is still refused with a clear issue.
+- The four tests above pass on Homebrew Python 3.14.
+
+**Verification:** New tests in the provider entry-point and discovery modules, plus `test_claude_provider_integration`, `test_codex_effort_cli`, `test_codex_provider_integration`, the other provider integration modules and `test_contract`.
+
+**Boundaries:** No change to the trust model for project or user provider directories, and no following of symlinks outside the interpreter installation.
+
+<a id="todo-44-13"></a>
+
+- [ ] **44.13 — Accept Homebrew's canonical interpreter path in the model integration startup probe**
+
+<!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["bug", "testing"]} -->
+
+**Outcome:** The model integration startup probe accepts a child interpreter that reports the same executable through a different path, so Homebrew's Python passes it.
+
+**Observed failure:** On 2026-11-28 at HEAD e5af59d, under `/opt/homebrew/opt/python@3.14/bin/python3.14` (macOS 26.6.2), `test_model_integration_gate.ModelIntegrationAdmissionTests.test_startup_probe_executes_normal_child_and_cleans_up` fails with `passed: False`. The child loaded the expected `sitecustomize` hook and set the probe, but reported `executable: /opt/homebrew/Cellar/python@3.14/3.14.5/bin/python3.14`. `scripts/check_model_integration.py` `startup_check` requires `data['executable'] == sys.executable` as an exact string (around line 203), and the test asserts the same. Homebrew's `sitecustomize` canonicalizes the child's `sys.executable` to its Cellar path. The module passes under a venv (19 tests OK). This is the third failure 44.11 could not reproduce.
+
+**Implementation scope:** Compare interpreter identity by `os.path.realpath` (or same file by `os.stat` device and inode) in `startup_check` and the test, keeping the hook and probe checks exact.
+
+**Acceptance:** The startup probe passes under Homebrew Python 3.14 and a venv, and still fails when the hook is shadowed.
+
+**Verification:** `test_model_integration_gate` under both interpreters.
+
+**Boundaries:** No change to the shadowing guard itself.
+
+<a id="todo-44-14"></a>
+
+- [ ] **44.14 — Run the source-mode model CLI integration without the build backend**
+
+<!-- task: {"requires": [], "after": [], "priority": 125, "unit": null, "labels": ["testing"]} -->
+
+**Outcome:** The integration-tier `test_model_cli_workflow_integration` either runs its source-mode workflow without the build backend, or its build-dependency requirement is documented with the integration scope.
+
+**Observed failure:** On 2026-11-28 at HEAD e5af59d, in the G48.1 integration-scope run (Homebrew CPython 3.14.5, `wheel` present, no `setuptools`), `ModelCLIWorkflowSourceEvidenceTests.setUpClass` errors and `ModelCLIWorkflowWrapperTests.test_fresh_wrapper_reuses_environment_and_runs_identical_workflow` fails. Both report `status: setup_error` with "Missing prerequisite module: setuptools" from the platform preflight. This happens even for source mode, which builds no package. 44.11 made the routine-tier release-tool fixtures independent of the build backend and documented which tiers need requirements-dev.txt; this integration-tier harness was not covered.
+
+**Implementation scope:** Make the source-mode run skip the build-dependency probe, as 44.11 did for fixture rows, while the wrapper mode keeps requiring it or is documented as needing requirements-dev.txt. Alternatively, document that the integration scope needs requirements-dev.txt in docs/TESTING.md.
+
+**Acceptance:** The integration scope's outcome without setuptools is either passing or documented and explained, with the real platform preflight unchanged.
+
+**Verification:** `test_model_cli_workflow_integration` with and without setuptools; `test_test_scopes`.
+
 ## 45 — Tasks
 
 <a id="todo-45-01"></a>
@@ -5413,7 +5480,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-g48-1"></a>
 
-- [ ] **G48.1 — Accept CLI scripting at scale**
+- [x] **G48.1 — Accept CLI scripting at scale**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["cli-scripting"]} -->
 
