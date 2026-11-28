@@ -454,14 +454,28 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
     # other operation stages against the renamed generation and so addresses the
     # new names. The original generation still owns the review diff, the revision
     # and the receipt's catalogue edits.
-    original, renamed = before, None
-    if request['operations'] and request['operations'][0]['kind'] == 'rename':
+    original, renamed, reorders = before, None, {}
+    rows = request['operations']
+    if rows and rows[0]['kind'] == 'rename':
         from .renames import stage as stage_renames
         try:
-            before, renamed = stage_renames(original, request['operations'][0]['renames'], configuration=False)
+            before, renamed = stage_renames(original, rows[0]['renames'], configuration=False)
         except TaskError as error:
             error.details.setdefault('operation', 0)
             raise
+    # 47.06: leading reorders stage next, each against the previous generation.
+    for index in range(1 if renamed is not None else 0, len(rows)):
+        if rows[index]['kind'] != 'reorder':
+            break
+        from .reorders import resolve, stage as stage_reorder
+        try:
+            kind, order = resolve(before, rows[index])
+            before = stage_reorder(before, kind, order)
+        except TaskError as error:
+            error.details.setdefault('operation', index)
+            raise
+        reorders[index] = dict(container=kind, order=order)
+    if before is not original:
         before._files = (None if original._files is None else
                          {**original._files, original.config.tasks: before.catalogue_text.encode('utf-8')})
     resolution = Resolution(before, request)
@@ -470,12 +484,15 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
     normalized = deepcopy(request)
     if renamed is not None:
         normalized['operations'][0]['renames'] = renamed['renames']
+    from .reorders import canonical as canonical_reorder
+    for index in reorders:
+        normalized['operations'][index] = canonical_reorder(normalized['operations'][index])
     delivery_row, appends, models, offplan, release_rows, created_fields = None, {}, [], {}, [], {}
     for index, row in enumerate(normalized['operations']):
         resolution.index = index
         kind = row['kind']
         try:
-            if kind == 'rename':
+            if kind in ('rename', 'reorder'):
                 continue  # staged above
             if kind == 'delivery':
                 delivery_row = index, row
@@ -653,7 +670,7 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
             {i:(t.title,t.description,t.metadata,t.done) for i,t in final.tasks.items()},
             'rendered proposal differs from staged task definitions', code='invalid_data')
     final = rendered
-    if renamed is not None:
+    if original.catalogue_text != before.catalogue_text:
         # The receipt's edits replay against the published (original) catalogue:
         # one edit spanning everything the rename and the other operations changed.
         source = original.catalogue_text
@@ -683,6 +700,8 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
     if renamed is not None:
         report.update(renames=renamed['renames'], rewritten_references=renamed['rewritten_references'],
                       history_event=dict(change='renamed', renames=renamed['renames']))
+    if reorders:
+        report['reorders'] = [dict(container=row['container'], order=row['order']) for row in reorders.values()]
     report.update(request=normalized, request_id=request['request_id'], created_ids=resolution.created,
                   changed=text != original.catalogue_text, can_apply=can_apply and assessment['can_apply'], required_actions=required,
                   missing_actions=missing, unexpected_actions=extra,

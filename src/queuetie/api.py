@@ -280,6 +280,7 @@ _COMMANDS = {
     'change_milestone': ('milestone_ops', 'change_milestone'), 'change_release': ('release_ops', 'change_release'),
     'change_prerequisites': ('prerequisite_ops', 'change_prerequisites'), 'move_tasks': ('moves', 'move_tasks'),
     'rename_containers': ('renames', 'rename_containers'),
+    'reorder_containers': ('reorders', 'reorder_containers'),
     'disposition_tasks': ('commitments', 'disposition_tasks'), 'remove_tasks': ('removal', 'remove_tasks'),
     'reopen_task': ('lifecycle', 'reopen_task'), 'restore_task': ('lifecycle', 'restore_task'),
     'note_task': ('notes', 'note_task'),

@@ -49,6 +49,7 @@ class ContractTests(unittest.TestCase):
         cases = [('init',), ('add', '--title', 'Café'), ('edit', '01.01', '--priority', '12'),
                  ('apply', '--request-file', str(bulk), '--dry-run'),
                  ('rename', '--release', 'r1=r2', '--dry-run'),
+                 ('reorder', 'seq-a', '--sequence', '--first', '--dry-run'),
                  ('prerequisites', 'task:01.01:completion'),
                  ('disposition', '01.01', '--to', 'unplanned', '--reason', 'Review', '--dry-run'),
                  ('move', '01.01', '--source', '01.01=none', '--detach'),
@@ -73,6 +74,9 @@ class ContractTests(unittest.TestCase):
                 from queuetie.release_ops import change_release
                 add_task(self.root, 'G09.1', title='Release gate')
                 change_release(self.root, 'add', 'r1', title='Release', gate='G09.1', convert_gate=True)
+            if args[0] == 'reorder':
+                from queuetie.sequence_ops import change_sequence
+                change_sequence(self.root, 'add', 'seq-a', title='A', items=[])
             with self.subTest(args=args):
                 envelope = self.run_cli(*args)
                 self.assertEqual(envelope['command'], args[0]); seen.add(args[0])

@@ -40,6 +40,10 @@ in the same generation, as `queuetie rename` does.
   `configuration_rewrite`.
 - **Retry:** an exact retry by `request_id` is `already_applied`.
 
+Leading `reorder` operations (47.06) follow any rename, and the preview lists
+each resolved order under `reorders`. They share the rename's single-span
+receipt edit and its `delivery` limit, and add no scope-history event.
+
 ## A complete mixed script
 
 This disposable example creates work, edits an existing value, changes execution

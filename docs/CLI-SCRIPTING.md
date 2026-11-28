@@ -130,6 +130,15 @@ Added:
   - A rename named by `views.roadmap_filters` is refused (`configuration_rewrite`),
     because bulk publication never writes `queuetie.toml`; use `queuetie rename`.
 
+- **Reorders (47.06):** a `reorder` kind with `reorder_containers`' fields
+  (`container`, plus `name` with `before`, `after`, `first` or `last`, or a
+  complete `order`).
+  - Reorders lead the request, after a rename if any, and each stages against
+    the previous result. Later operations see the new order.
+  - Retries compare the operation as written.
+  - The same limits as for a rename apply: no `delivery` operation in the same
+    request.
+
 Already available, so nothing is added:
 
 - **Gates:** `create` accepts an explicit `id` (for example `G15.1`) and

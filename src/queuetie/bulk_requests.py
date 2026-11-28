@@ -91,10 +91,11 @@ def admit(value):
     rows = request.get('operations')
     need(type(rows) is list and bool(rows))
     need(len(rows) <= MAX_OPERATIONS, 'limit_exceeded', limit='operations')
-    mutations, delivery, pairs, renamed = len(rows), False, [], False
+    mutations, delivery, pairs, renamed, structural = len(rows), False, [], False, True
     for index, row in enumerate(rows):
         need(type(row) is dict, operation=index)
         kind = row.get('kind')
+        structural = structural and kind in ('rename', 'reorder')
         if kind == 'create':
             need(not set(row) - (FIELDS | CREATION_FIELDS | {'kind', 'ref', 'id', 'in_milestone'}) and 'title' in row,
                  operation=index)
@@ -140,6 +141,15 @@ def admit(value):
             renamed = True
             mutations += len(row['renames']) - 1
             continue
+        elif kind == 'reorder':
+            # 47.06: declaration reorders lead the request (after any rename), so
+            # later operations stage against the reordered generation.
+            need(structural, 'unsupported_combination', operation=index,
+                 detail='reorder operations come first, after a rename if any')
+            need(not set(row) - {'kind', 'container', 'name', 'before', 'after', 'first', 'last', 'order'} and
+                 type(row.get('container')) is str, operation=index)
+            renamed = True  # shares the rename's staging and its limits
+            continue
         elif kind == 'delivery':
             need(not delivery, 'unsupported_combination', operation=index)
             delivery = True
@@ -175,7 +185,7 @@ def admit(value):
         if fields.get('model_override') is not None:
             pairs.append(fields['model_override'])
     need(not (renamed and delivery), 'unsupported_combination',
-         detail='a delivery reorganization cannot share a request with a rename; publish the rename first')
+         detail='a delivery reorganization cannot share a request with a rename or reorder; publish that first')
     need(mutations <= MAX_OPERATIONS, 'limit_exceeded', limit='mutations')
     need('model_validation' not in request or pairs and type(request['model_validation']) is str and
          request['model_validation'] in ('auto','required','skip'), 'invalid_policy')

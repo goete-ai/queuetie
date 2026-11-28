@@ -8995,3 +8995,71 @@ Bulk proposals can rename releases, milestones and sequences: a leading `{"kind"
   - `./queuetie check --generated --strict-evidence`: ok. `git diff --check`: clean.
 - Not run: routine, integration and release scopes, packaging and platform matrices. The changed shared paths act only when a request or publication carries renames, and the bulk and transfer modules above pass.
 <!-- /task-completion: 47.09 cycle=ab9c8211fa484e64a2babd996f84d79e ddfc0a6eea028c4d19a144f3176f8ed37ed5908d8ccc2e4ae561ffdf85178468 -->
+
+<a id="todo-47-06"></a>
+## 47.06 — Reorder sequence, milestone and release declarations
+
+### Completion recorded 2026-11-28T12:55:47+00:00
+
+Canonical task: [47.06](TASKS.md#todo-47-06). Recorded at HEAD `fa7676da0d107212705b4c7b1b93733d27c02156`.
+
+<!-- task-completion: 47.06 cycle=82100b184a7e4d1f910b3246a81640ef 9e219a110e5a3ecd9b640b55b86d24b6ddcd45e8e5ab903f3c65b57b5ae8665d -->
+Sequence, milestone and release declarations can be reordered natively. `queuetie reorder`, `reorder_containers` and leading bulk `reorder` operations move whole declaration blocks within their kind, and the preview shows the effect on strict `next`, on the release-ordered forecast, or none (milestones).
+
+- Operation (new src/queuetie/reorders.py):
+  - `resolve` turns a request into the kind's complete new order: `container`, plus `name` with `before`, `after`, `first` or `last`, or a complete `order`. Unknown names are `unknown_identity`. Self-relative moves, incomplete or duplicate orders, missing positions and `name` given with `order` are `invalid_arguments`.
+  - `stage` permutes the kind's blocks among the slots that kind already occupies. Each block's core, from the heading to its last non-empty line, keeps its bytes, and each slot keeps its own trailing separator, so a block that ended the file without a blank line can move.
+  - `_verify` checks:
+    - the new order;
+    - identical cores and parsed declarations;
+    - identical text outside the kind's slots;
+    - unchanged order of the other kinds.
+  - An unchanged order writes nothing (`changed: false`).
+- CLI and API:
+  - `reorder NAME (--sequence|--milestone|--release) (--before OTHER|--after OTHER|--first|--last)`, or `reorder --KIND --order N1,N2,...`. It has its own dests, so it never collides with `--sequence`, `--release` or `--after` handling.
+  - `--dry-run` reports `generation_revision`. `--expected-revision` takes the whole-generation token, and a stale one is `stale_revision`.
+  - Human output names the effect. API command: `reorder_containers`.
+- Preview:
+  - `order` before and after;
+  - sequences: `next` before and after, and `strict_order` (`first_changed` and up to 10 IDs each side);
+  - releases: `forecast` with `order`, `ranks`, and the forecast `head` under `[planning] order = "release"`, otherwise a note that ranking is unaffected;
+  - milestones: `presentation_only: true`.
+- Records:
+  - `compare` (47.01) reports sequence and release order changes; milestone order stays unreported.
+  - Change reports now mark a moved declaration `reordered` with `position: {old, new}`. Positions count only declarations present in both generations, so additions and removals don't move neighbours. A declaration with other changes gets `position` among its `fields`.
+  - No scope-history event, since history records membership, not order.
+- Bulk:
+  - `reorder` operations lead a request, after any rename. Each is staged in turn on the same base generation as the rename, and shares the single trimmed receipt edit and the `delivery` limit. The preview lists the resolved `reorders`.
+  - Retries and recovery compare the operation as written (`reorders.canonical`). Found while testing: resolving it against the published generation during recovery failed, because a preceding rename's new names were not yet published ("another bulk request is pending"). The canonical form is now independent of the generation.
+- Docs:
+  - FORMAT (reordering paragraph and hand-move guidance: `compare` against a copy before `sync`);
+  - RELEASE-ORDER, CHANGE-REPORTS (`reordered` rows);
+  - USAGE (verb row, 33 verbs), CLI-CONTRACT and PYTHON-API rows;
+  - CLI-SCRIPTING and BULK-PUBLICATION (bulk reorder), CONTAINER-RENAMES status;
+  - CHANGELOG.
+- Tests: new tests/test_container_reorders.py (routine, 15 tests):
+  - the 47.01 reproduction: `reorder release-v1 --sequence --before release-v2` moves `next` from 01.01 to 02.01, the preview shows it, blocks are byte-identical, and `compare` against the saved catalogue reports `sequence_order_changes` (exit 1);
+  - a stale review publishes nothing, and an unchanged order writes nothing;
+  - invalid positions are refused without writes;
+  - change-report `reordered` rows;
+  - API and CLI parity;
+  - interleaved kinds: `--order` permutes only sequence blocks, other kinds and outside text are identical, and the last block without a blank line moves;
+  - `--last` and `--after`;
+  - a milestone reorder is presentation-only;
+  - a release reorder: the default config gives the "ranking is unaffected" note; under `order = "release"`, the ranks and forecast head change and `plan` differs;
+  - human output;
+  - bulk: a leading reorder with an edit is one publication and an exact retry is `already_applied`; a rename then a reorder by the new names; an interrupted rename and reorder recover once through `sync`; a reorder after another operation is `unsupported_combination`.
+  - Also updated: test_commands and test_batch_edits for 33 verbs, and test_contract for `reorder`.
+- Checks:
+  - `python3 -B scripts/test.py --scope routine`: 2949/2949 OK (build/47.06/routine.json). This covers the accumulated shared changes since 47.04.
+  - Focused runs, all OK:
+    - test_container_reorders 15, test_container_renames 29;
+    - test_comparison 12, test_release_order 8, test_change_reports 23, test_watch_lifetime 7, test_read_loop 5;
+    - test_sequences 26, test_workflow 46;
+    - test_bulk_preview 19, test_bulk_publication 24, test_bulk_cli 5, test_bulk_releases 4, test_bulk_promotion 5;
+    - test_contract 18, test_commands 18, test_batch_edits 29;
+    - test_docs 2, test_test_scopes 22, test_unplanned_commitment_inputs 12, test_python_api 14.
+  - Log: build/47.06/focused.log.
+  - `./queuetie check --generated --strict-evidence`: ok. `git diff --check`: clean.
+- Not run: integration scope beyond those modules, release scope, packaging and platform matrices.
+<!-- /task-completion: 47.06 cycle=82100b184a7e4d1f910b3246a81640ef 9e219a110e5a3ecd9b640b55b86d24b6ddcd45e8e5ab903f3c65b57b5ae8665d -->

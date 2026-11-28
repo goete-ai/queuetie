@@ -20,7 +20,7 @@ from .model_presentation import (model_text, model_indicator, display_definition
 
 
 # Commands whose --expected-revision is the whole-generation token (45.03).
-GENERATION_COMMANDS = frozenset({'add', 'edit', 'remove', 'reopen', 'restore', 'note', 'done', 'rename'})
+GENERATION_COMMANDS = frozenset({'add', 'edit', 'remove', 'reopen', 'restore', 'note', 'done', 'rename', 'reorder'})
 
 
 def _common(parser, *, suppress=False):
@@ -215,6 +215,7 @@ COMMANDS = {
     'move': 'atomically transfer existing sequence members with explicit placement and associated decisions',
     'apply': 'preview or publish one bulk proposal from a request file as a single validated change',
     'rename': 'rename releases, milestones and sequences as one previewed change that rewrites references and keeps history continuous',
+    'reorder': 'move sequence, milestone or release declarations within their kind, previewing next and forecast changes',
     'reopen': 'return completed work to pending with explicit affected-item decisions',
     'restore': 'recover a removed task as the same archived identity',
     'done': 'record completion and a required message (unless explicitly omitted)',
@@ -280,6 +281,29 @@ def build_parser(*, json_mode=False):
         if name == 'apply':
             from .apply_cli import add_arguments
             add_arguments(sub, once=_Once)
+        if name == 'reorder':
+            sub.epilog = ('Blocks move among the positions their kind already holds; every block keeps its bytes and '
+                          'other kinds, group headings and tasks stay in place. Sequence order drives strict next; '
+                          'release order ranks the forecast under [planning] order = "release"; milestone order is '
+                          'presentation only. See docs/CONTAINER-RENAMES.md.')
+            sub.add_argument('name', nargs='?', metavar='NAME', help='the declaration to move (omit with --order)')
+            kinds = sub.add_mutually_exclusive_group(required=True)
+            for kind in ('sequence', 'milestone', 'release'):
+                kinds.add_argument('--' + kind, dest='reorder_kind', action='store_const', const=kind,
+                                   help=f'reorder {kind} declarations')
+            where = sub.add_mutually_exclusive_group(required=True)
+            where.add_argument('--before', dest='reorder_before', action=_Once, metavar='OTHER',
+                               help='place NAME immediately before OTHER in declaration order')
+            where.add_argument('--after', dest='reorder_after', action=_Once, metavar='OTHER',
+                               help='place NAME immediately after OTHER in declaration order')
+            where.add_argument('--first', dest='reorder_first', action='store_true', help='make NAME the first of its kind')
+            where.add_argument('--last', dest='reorder_last', action='store_true', help='make NAME the last of its kind')
+            where.add_argument('--order', dest='reorder_order', action=_Once, metavar='N1,N2,...',
+                               help='the complete comma-separated order of every declaration of the kind')
+            sub.add_argument('--dry-run', action='store_true',
+                             help='preview the new order and its strict next or forecast effects without writes')
+            sub.add_argument('--expected-revision', action=_Once, metavar='SHA256',
+                             help='apply only the reviewed generation: the generation_revision from --dry-run')
         if name == 'rename':
             sub.epilog = ('Pairs apply simultaneously and may mix kinds, so --release a=b --release b=a swaps two names '
                           'and --release r2=r3 --milestone r2=r3 renames a release with its milestone. '
@@ -1313,6 +1337,12 @@ def _run(argv=None, *, parser=None):
         elif command == 'disposition':
             from .commitments import disposition_tasks
             tracker, result = disposition_tasks(root, [args.task, *args.also], args.to, **commitment_arguments)
+        elif command == 'reorder':
+            from .reorders import reorder_containers
+            order = None if args.reorder_order is None else [n.strip() for n in args.reorder_order.split(',') if n.strip()]
+            tracker, result = reorder_containers(root, args.reorder_kind, args.name, before=args.reorder_before,
+                                                 after=args.reorder_after, first=args.reorder_first,
+                                                 last=args.reorder_last, order=order, dry_run=args.dry_run)
         elif command == 'rename':
             from .renames import cli_pairs, rename_containers
             require(args.dry_run or generation is not None,
@@ -1515,6 +1545,9 @@ def _run(argv=None, *, parser=None):
         elif command == 'rename':
             from .renames import human_lines
             print('\n'.join(human_lines(result)))
+        elif command == 'reorder':
+            from .reorders import human_lines as reorder_lines
+            print('\n'.join(reorder_lines(result)))
         elif getattr(args, 'dry_run', False):
             _human_preview(result)
         elif sequence and command == 'done':

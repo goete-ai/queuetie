@@ -18,7 +18,10 @@ versions before 44.01 refuse a configuration with a `[planning]` table.
 
 Releases rank in the order they are declared in the catalogue, so moving a
 release block changes the forecast; `compare` reports such a move as
-`release_order_changes` (47.01). A task belongs to
+`release_order_changes` (47.01). `queuetie reorder NAME --release --before
+OTHER` (or `--after`, `--first`, `--last`, `--order`; 47.06) moves a release
+natively. Its preview shows each release's rank and, under `order = "release"`,
+the head of the forecast before and after. A task belongs to
 the earliest release that needs it. A release needs:
 
 - its gate and its committed implementation, as in

@@ -169,7 +169,12 @@ Python reports and `revision --since` reports also carry the current `cursor`
 reported as scopes, not per row.
 
 **Container rows** have `kind`, `name`, `change` (`added`, `removed`,
-`modified` or `renamed`), `fields` (other than offsets) and `source` ranges. A
+`modified`, `renamed` or `reordered`), `fields` (other than offsets) and `source`
+ranges. A declaration whose position among its kind changed (47.06) has
+`position: {old, new}`. These indices count only declarations present in both
+generations, so adding or removing one does not move its neighbours. The row's
+change is `reordered` when nothing else changed; otherwise `position` joins its
+`fields`. A
 native rename recorded between the two generations (47.04) is one `renamed`
 row under the new name, with `renamed_from`, not a removed row and an added
 row. Its `fields` list what else changed, never the name itself.

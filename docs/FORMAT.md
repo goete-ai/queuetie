@@ -157,6 +157,25 @@ declared) and for releases (they rank as declared under
 [release order](RELEASE-ORDER.md)); `compare` reports a change to either.
 Milestone declaration order affects only presentation.
 
+**Reordering (47.06).** `queuetie reorder NAME --sequence|--milestone|--release
+--before OTHER|--after OTHER|--first|--last`, or `queuetie reorder --KIND --order
+N1,N2,...`, changes declaration order natively.
+- **What moves:** the kind's blocks are permuted among the positions that kind
+  already occupies. Each block, from its heading to its trailing blank lines,
+  keeps its bytes, and each position keeps its own trailing separator.
+- **What stays:** blocks of other kinds, group headings and task definitions do
+  not move.
+- **Preview:** it shows the declaration order before and after. For sequences
+  it adds the strict `next` task and the first changed positions of the strict
+  order. For releases it adds the forecast ranks, plus the forecast head under
+  `order = "release"`. Milestones are marked `presentation_only`.
+- **Recording:** nothing else is written; scope history records membership,
+  not order.
+
+To move blocks by hand instead, keep a copy of TASKS.md and run `compare` against
+it before `sync`, which reports `sequence_order_changes` and
+`release_order_changes`. See [container renames](CONTAINER-RENAMES.md).
+
 Tasks with the same non-null `unit` form a joint implementation unit, restricted
 to one group. Internal `requires` edges are allowed; internal `after` edges would
 contradict joint execution and are rejected. Gates cannot belong to multi-task

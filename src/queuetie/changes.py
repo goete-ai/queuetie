@@ -411,6 +411,11 @@ def _container_rows(old, new):
     for kind, attribute in CONTAINER_KINDS:
         before, after = getattr(old, attribute), getattr(new, attribute)
         moved_from, moved_to = set(), set()
+        # Relative order among declarations present in both generations (47.06), so
+        # an added or removed declaration does not make its neighbours "moved".
+        common = set(before) & set(after)
+        before_order = [n for n in before if n in common]
+        after_order = [n for n in after if n in common]
         for (renamed_kind, name), origin in sorted(renames.items()):
             a, b = before.get(origin), after.get(name)
             if renamed_kind != kind or a is None or b is None:
@@ -426,19 +431,39 @@ def _container_rows(old, new):
             b = None if name in moved_to else after.get(name)
             if a is None and b is None:
                 continue
+            moved = None
             if a is not None and b is not None:
                 va, vb = _container_value(a), _container_value(b)
                 changed = sorted(k for k in va.keys() | vb.keys() if va.get(k) != vb.get(k))
-                if not changed and old.catalogue_text[a.start:a.end] == new.catalogue_text[b.start:b.end]:
+                # A reorder (47.06) moves a declaration among its kind; its position is
+                # a change clients refresh for, even when its text is unchanged.
+                moved = _positions(before_order, a.id) != _positions(after_order, b.id)
+                same = (old.catalogue_text[a.start:a.end].rstrip('\r\n') ==
+                        new.catalogue_text[b.start:b.end].rstrip('\r\n'))
+                if not changed and not moved and old.catalogue_text[a.start:a.end] == new.catalogue_text[b.start:b.end]:
+                    continue
+                if not changed and moved and same:
+                    rows.append({'kind': kind, 'name': name, 'change': 'reordered', 'fields': ['position'],
+                                 'position': {'old': _positions(before_order, a.id), 'new': _positions(after_order, b.id)},
+                                 'source': {'old': [a.start, a.end], 'new': [b.start, b.end]}})
                     continue
             else:
                 changed = []
-            rows.append({'kind': kind, 'name': name,
-                         'change': 'added' if a is None else 'removed' if b is None else 'modified',
-                         'fields': changed or (['source'] if a is not None and b is not None else []),
-                         'source': {'old': None if a is None else [a.start, a.end],
-                                    'new': None if b is None else [b.start, b.end]}})
+            row = {'kind': kind, 'name': name,
+                   'change': 'added' if a is None else 'removed' if b is None else 'modified',
+                   'fields': changed or (['source'] if a is not None and b is not None else []),
+                   'source': {'old': None if a is None else [a.start, a.end],
+                              'new': None if b is None else [b.start, b.end]}}
+            if moved:
+                row['fields'] = sorted({*row['fields'], 'position'})
+                row['position'] = {'old': _positions(before_order, a.id), 'new': _positions(after_order, b.id)}
+            rows.append(row)
     return rows
+
+
+def _positions(names, name):
+    """A declaration's index among its kind's declarations common to both generations."""
+    return names.index(name) if name in names else None
 
 
 def report(old, new, *, limit=REPORT_LIMIT, probes=None):

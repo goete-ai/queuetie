@@ -1,5 +1,24 @@
 # Changelog
 
+## Task 47.06 — Reorder sequence, milestone and release declarations
+
+* `queuetie reorder NAME --sequence|--milestone|--release --before|--after
+  OTHER` (or `--first`, `--last`, or `--order N1,N2,...` for the whole kind)
+  moves declarations within their kind as one previewed, revision-checked
+  publication. Python callers use `reorder_containers`, and bulk requests take
+  leading `reorder` operations.
+* Blocks move among the positions their kind already holds and keep their
+  bytes. Other kinds, group headings and tasks stay where they are.
+* The preview shows the effect:
+  - sequences: strict `next` and the first changed positions of the strict
+    order;
+  - releases: forecast ranks and, under `[planning] order = "release"`, the
+    forecast head;
+  - milestones: marked presentation-only.
+
+  `compare` reports sequence and release order changes. Change reports mark
+  moved declarations as `reordered` with their old and new position.
+
 ## Task 47.09 — Accept renames in bulk proposals
 
 * A bulk request can start with `{"kind": "rename", "renames": [...]}`, so

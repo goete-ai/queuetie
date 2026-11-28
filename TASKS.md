@@ -5263,7 +5263,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-47-06"></a>
 
-- [ ] **47.06 — Reorder sequence, milestone and release declarations**
+- [x] **47.06 — Reorder sequence, milestone and release declarations**
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames", "releases", "sequences"]} -->
 

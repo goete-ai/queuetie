@@ -50,6 +50,11 @@ def normalized_retry(tracker, request, bulk):
         elif kind == 'rename':
             from .renames import normalize
             row['renames'] = normalize(row['renames'])
+        elif kind == 'reorder':
+            from .reorders import canonical
+            intent = canonical(row)
+            row.clear()
+            row.update(intent)
         elif kind == 'sequence':
             from .operations import _description, _title
             fields = row['fields']
