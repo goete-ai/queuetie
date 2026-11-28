@@ -16,7 +16,9 @@ versions before 44.01 refuse a configuration with a `[planning]` table.
 
 ## Which release a unit belongs to
 
-Releases rank in the order they are declared in the catalogue. A task belongs to
+Releases rank in the order they are declared in the catalogue, so moving a
+release block changes the forecast; `compare` reports such a move as
+`release_order_changes` (47.01). A task belongs to
 the earliest release that needs it. A release needs:
 
 - its gate and its committed implementation, as in

@@ -1,5 +1,23 @@
 # Changelog
 
+## Task 47.01 — Report declaration order changes in compare
+
+* `compare` now reports `sequence_order_changes` when sequences are declared in
+  a different relative order, and, with releases, `release_order_changes` when
+  releases are. Both orders change what queuetie selects: strict `next` walks
+  sequences as declared, and `[planning] order = "release"` ranks releases as
+  declared. Previously, swapping two sequence blocks in TASKS.md compared as
+  equivalent (exit 0) although `next` then chose different work; it now exits 1.
+* Each entry gives the `local` and `incoming` order of the names declared on
+  both sides. Added or removed containers are still reported only as definition
+  changes. Milestone declaration order, JSON key order and dependency-list
+  order remain equivalent. The CLI and `Snapshot.compare` give the same result.
+* Container start barriers (37.01) are now part of the sequence, milestone and
+  release definitions that `compare` reports, as `start`. Adding a barrier
+  that blocked a sequence's next task used to compare as equivalent. The order
+  of references within a barrier stays cosmetic, and catalogues without
+  barriers produce exactly the same report as before.
+
 ## Task 44.10 — Exclude unavailable model requests from plans
 
 * `plan --exclude-model PROVIDER SPEC`, also on `--next`, `--id` and `--ready`,

@@ -8386,3 +8386,25 @@ Canonical task: [44.10](TASKS.md#todo-44-10). Recorded at HEAD `4311ed3f5c88c2a6
   - Real launcher against a temporary tracker: `plan --id` printed the runnable task, and exited 3 with "all ready work excluded by model" once only excluded work remained.
 - Not run: integration and release scopes, platform rows, installed package.
 <!-- /task-completion: 44.10 cycle=c964f1b613a74a378af8323a62394514 191c088dda6e87c02283e2c742984edfe0775cbedf9248115e640f597476c7ac -->
+
+<a id="todo-47-01"></a>
+## 47.01 — Report declaration order changes that alter selection in compare
+
+### Completion recorded 2026-11-28T01:16:07+00:00
+
+Canonical task: [47.01](TASKS.md#todo-47-01). Recorded at HEAD `130905263626007e2e0d2878716aa2b9a634e5c1`.
+
+<!-- task-completion: 47.01 cycle=93c0d5d4f7eb44baa3574364640c8031 2d1107e475572d1364bcf3bccceef84b5df7501aa33f4b64e326102d3a5de722 -->
+`compare` no longer calls two catalogues equivalent when they would select different work: it reports sequence and release declaration order changes and container start barriers, and exits 1 for them.
+
+- `sequence_order_changes` (always present) and, with releases, `release_order_changes` give the `local` and `incoming` relative order of names declared on both sides. Strict `next` walks sequences as declared; `[planning] order = "release"` ranks releases as declared (`planning.release_ranks`). Added or removed containers stay definition changes only.
+- Other declaration orders checked: milestone order feeds only the displayed `primary_owner` (scheduling, planning and selection never read it), so it is not reported. Every task metadata key was already compared.
+- Found while checking the outcome: adding a container start barrier (37.01) blocked a sequence's next task while `compare` exited 0. Sequence, milestone and release definitions now include `start` when barriers exist; reference order within a relation is cosmetic, and catalogues without barriers report exactly as before.
+- JSON key order and dependency-list order remain equivalent. CLI and `Snapshot.compare` share `compare_captured`; a test asserts identical results.
+- Docs: comparison docstring (it said sequence declaration order was not meaningful), USAGE, FORMAT, RELEASE-ORDER, DELIVERY-REPORTS, NATIVE-WORKFLOW, ENTITY-PREREQUISITES, CHANGELOG.
+- Tests added to tests/test_comparison.py: the task's reproduction (swapped sequence blocks exit 1 with only `sequence_order_changes`; after installing the swap and `sync`, `next` changes from 01.01 to 02.01; Python API parity), a release swap that changes the release-ordered forecast, and barriers on all three container kinds with cosmetic reference order.
+- Checks (macOS 26.6.2, CPython 3.14.5, `python3 -B scripts/test.py --pattern ...`), all OK: test_comparison (12), test_start_barriers* (16), test_catalogue_snapshot (9), test_delivery_reports* (23), test_release_order (8), test_contract (18), test_disposition_revision (12), test_test_guidance (13), test_python_api_workflow (1), test_docs (2).
+- G01.1 metadata-comparison step: `python3 -B build/G01.1/gate.py build/47.01/gate-wrapper-2 wrapper` passed all 27 steps on the final code; on the fresh project and the populated Plymux fixture an identical copy is equivalent and a priority-only change is reported.
+- `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/47.01/.
+- Not run: full suite, the gate's wheel mode. test_python_api_installation and test_python_bulk_installation fail before any queuetie code with `No module named 'setuptools'` in this interpreter (packaging, outside this task); the same scenario passes from source in test_python_api_workflow.
+<!-- /task-completion: 47.01 cycle=93c0d5d4f7eb44baa3574364640c8031 2d1107e475572d1364bcf3bccceef84b5df7501aa33f4b64e326102d3a5de722 -->

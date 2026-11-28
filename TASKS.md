@@ -4987,7 +4987,7 @@ The 45.02/45.03 `--dry-run` path also captures one extra generation to report `g
 
 <a id="todo-47-01"></a>
 
-- [ ] **47.01 — Report declaration order changes that alter selection in compare**
+- [x] **47.01 — Report declaration order changes that alter selection in compare**
 
 <!-- task: {"requires": [], "after": [], "priority": 40, "unit": null, "labels": ["bug", "comparison"]} -->
 

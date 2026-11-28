@@ -137,6 +137,10 @@ Commitments name milestones or ordinary tasks (with an optional milestone
 acceptance context); they create no edges or duplicate ownership. The associated
 gate uses explicit prerequisites and is excluded from implicit numeric scope.
 Coverage audits those prerequisites against the declaration before acceptance.
+Declaration order is meaningful for sequences (strict `next` walks them as
+declared) and for releases (they rank as declared under
+[release order](RELEASE-ORDER.md)); `compare` reports a change to either.
+Milestone declaration order affects only presentation.
 
 Tasks with the same non-null `unit` form a joint implementation unit, restricted
 to one group. Internal `requires` edges are allowed; internal `after` edges would

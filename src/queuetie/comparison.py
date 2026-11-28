@@ -35,8 +35,11 @@ def compare_catalogues(local, path):
 
     This compares catalogue content, not the other project's journal/selection
     history. Standalone incoming catalogues need no task state or Git checkout.
-    Dependency lists are sets; task document order and sequence member order are
-    meaningful. Sequence declaration order and JSON object-key order are not.
+    Dependency lists are sets. Every order that selection or ranking reads is
+    meaningful: task document order (catalogue position), sequence member order,
+    sequence declaration order (strict ``next`` walks sequences as declared) and
+    release declaration order (``[planning] order = "release"`` ranks by it).
+    Milestone declaration order feeds neither and JSON object-key order is cosmetic.
     """
     return compare_captured(local, _incoming_text(local, path))
 
@@ -60,8 +63,17 @@ def compare_captured(local, text):
                 fields[field] = {'local': deepcopy(left), 'incoming': deepcopy(right)}
         if fields:
             metadata_changes.append({'task': ident, 'fields': fields})
+
+    def barrier(container):
+        # A start barrier (37.01) gates every member, so it changes selection.
+        # Its reference lists are sets, like requires/after; the key is present
+        # only when barriers exist, as in the declaration itself.
+        start = {relation: sorted(refs) for relation, refs in sorted(container.start_barrier.items()) if refs}
+        return {'start': start} if start else {}
+
     def definition(sequence):
-        return {'title': sequence.title, 'description': _prose(sequence.description), 'items': list(sequence.items)}
+        return {'title': sequence.title, 'description': _prose(sequence.description), 'items': list(sequence.items),
+                **barrier(sequence)}
     sequence_changes = []
     for ident in sorted(local.sequences.keys() | incoming.sequences.keys()):
         left = definition(local.sequences[ident]) if ident in local.sequences else None
@@ -70,6 +82,15 @@ def compare_captured(local, text):
             sequence_changes.append({'sequence': ident, 'local': left, 'incoming': right})
     local_order = [ident for ident in local.tasks if ident in incoming.tasks]
     incoming_order = [ident for ident in incoming.tasks if ident in local.tasks]
+
+    def declaration_order(left, right):
+        # Relative order of names declared on both sides; added and removed
+        # containers are already reported by their definition changes.
+        shared_names = left.keys() & right.keys()
+        before = [name for name in left if name in shared_names]
+        after = [name for name in right if name in shared_names]
+        return [{'local': before, 'incoming': after}] if before != after else []
+
     result = {
         'only_local': sorted(local.tasks.keys() - incoming.tasks.keys()),
         'only_incoming': sorted(incoming.tasks.keys() - local.tasks.keys()),
@@ -82,10 +103,12 @@ def compare_captured(local, text):
         'metadata_changes': metadata_changes,
         'task_order_changes': [{'local': local_order, 'incoming': incoming_order}] if local_order != incoming_order else [],
         'sequence_changes': sequence_changes,
+        'sequence_order_changes': declaration_order(local.sequences, incoming.sequences),
     }
     if local.milestones or incoming.milestones:
         def milestone_definition(item):
-            return dict(title=item.title, description=_prose(item.description), items=sorted(item.items), gate=item.gate)
+            return dict(title=item.title, description=_prose(item.description), items=sorted(item.items), gate=item.gate,
+                        **barrier(item))
         result['milestone_changes'] = []
         for name in sorted(local.milestones.keys() | incoming.milestones.keys()):
             left = milestone_definition(local.milestones[name]) if name in local.milestones else None
@@ -99,9 +122,10 @@ def compare_captured(local, text):
             def release_definition(tracker):
                 item = tracker.releases.get(name)
                 return None if item is None else dict(title=item.title,description=_prose(item.description),
-                    gate=item.gate,commitments=deepcopy(list(item.commitments)))
+                    gate=item.gate,commitments=deepcopy(list(item.commitments)),**barrier(item))
             left,right = release_definition(local),release_definition(incoming)
             if left != right: result['release_changes'].append(dict(release=name,local=left,incoming=right))
+        result['release_order_changes'] = declaration_order(local.releases, incoming.releases)
         result['release_coverage_changes'] = []
         for name in sorted(local.releases.keys() | incoming.releases.keys()):
             left = coverage(local,name) if name in local.releases else None

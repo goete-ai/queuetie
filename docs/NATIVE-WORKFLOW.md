@@ -14,6 +14,8 @@ queuetie status 23.11 --context --json
 
 The selector walks declared sequences in catalogue declaration order, each
 sequence's explicit member order, then unsequenced tasks in catalogue order.
+Moving a sequence block therefore changes `next`, and `compare` reports it as
+`sequence_order_changes` (47.01).
 It skips completed tasks, unplanned/rejected identities and disabled optional
 groups, never a first unfinished planned required task merely because a later
 task is easier or higher priority. The final

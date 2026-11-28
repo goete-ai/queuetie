@@ -354,7 +354,16 @@ validation. Every model failure retains the complete report and counts under
 
 `compare PATH` reports task presence/completion, titles/descriptions, priority,
 prerequisite/ordering sets, joint units, task document order, and sequence
-membership/order. Incoming metadata and graphs must be valid. Exit status is
+membership/order. It also reports every declaration order that selection or
+ranking reads: `sequence_order_changes`, because strict `next` walks sequences
+in declaration order, and, with releases, `release_order_changes`, because
+[release order](RELEASE-ORDER.md) ranks releases as declared. Each lists the
+relative `local` and `incoming` order of the names declared on both sides;
+added or removed containers appear as definition changes instead. Milestone
+declaration order changes neither selection nor ranking and is not reported.
+Container [start barriers](ENTITY-PREREQUISITES.md#container-start-barriers-3701)
+appear as `start` in sequence, milestone and release definition changes.
+Incoming metadata and graphs must be valid. Exit status is
 0 for identical catalogues, 1 for differences and 2 for invalid input. JSON key
 ordering, dependency-list ordering and CRLF/LF are cosmetic; internal prose
 whitespace and filenames are not rewritten. Comparison never merges anything.

@@ -70,7 +70,10 @@ Python callers use `change_prerequisites` with a `KIND:NAME:start` dependent, or
 (`{"requires": [...], "after": [...]}`, empty lists omitted) in the container's
 own catalogue metadata. No member task definition changes. Catalogues without
 barriers are byte-for-byte unchanged and older readers are not asked to read
-the new field until a barrier is declared.
+the new field until a barrier is declared. `compare` reports a barrier change
+as a `start` entry in the container's sequence, milestone or release
+definition change; the order of references within a relation is cosmetic,
+as for task `requires`/`after` (47.01).
 
 **Derivation.** Each snapshot derives `requires`/`after` edges for every current
 implementation member, the way sequence order is derived from the item list.

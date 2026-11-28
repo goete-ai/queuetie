@@ -157,7 +157,9 @@ the old and new graph. Frozen evidence stays inspectable after correction and
 after referenced implementation is withdrawn/archived. Titles and unordered
 commitment/prerequisite permutations do not change semantic acceptance scope.
 `compare incoming.md` reports release definition, coverage and semantic
-acceptance-revision changes, using the existing catalogue comparison contract.
+acceptance-revision changes, using the existing catalogue comparison contract,
+and `release_order_changes` when releases are declared in a different relative
+order, because [release order](RELEASE-ORDER.md) ranks by declaration.
 
 ## Shared callable and generated reading view
 
