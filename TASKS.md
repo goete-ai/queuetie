@@ -5104,7 +5104,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-47-03"></a>
 
-- [ ] **47.03 — Decide rename and reorder semantics for releases, sequences and milestones**
+- [x] **47.03 — Decide rename and reorder semantics for releases, sequences and milestones**
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames", "design"]} -->
 
@@ -5142,26 +5142,61 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames", "releases"]} -->
 
-**Outcome:** One previewed, revision-checked operation renames one or several releases. It rewrites references and views and keeps scope-history continuity, so a release no longer has to be renamed by editing its `## Release` heading and running `sync`.
+**Outcome:** One previewed, revision-checked operation renames one or several releases. It rewrites live references and views and keeps scope-history continuity, so a release no longer has to be renamed by editing its `## Release` heading and running `sync`.
+
+**Design:** [container renames](docs/CONTAINER-RENAMES.md), sections 1–4 and 7 (47.03).
 
 **Implementation scope:**
-- Follow 47.03's decisions. A candidate shape is `edit --release OLD --rename NEW`, accepting several pairs so names can be swapped in one publication.
-- Rewrite the references 47.03 lists.
-- Apply 47.03's rule for accepted releases.
-- Record continuity in scope history.
-- Update [roadmap views](docs/ROADMAP-VIEWS.md) and [delivery reports](docs/DELIVERY-REPORTS.md), which today say releases have no native rename, plus USAGE, FORMAT and the CLI contract.
-- Keep Python API parity.
+- **Interfaces:**
+  - a new `rename` verb: `queuetie rename --release OLD=NEW [--release OLD=NEW ...] [--dry-run] [--expected-revision TOKEN]`, accepting the proposal revision or a whole-generation token;
+  - a `rename` bulk request kind for `apply`/`Project.apply`, staged in order, so later operations use the new names;
+  - a shared `rename_containers` callable reachable through `Project.command`.
+- **Set semantics.** All pairs apply simultaneously, so swaps and rotations need no temporary names. Refuse:
+  - a missing `from`;
+  - an invalid or duplicate `to`;
+  - a duplicate `from`;
+  - a collision with a release not renamed away;
+  - `from == to`.
+
+  An exact retry reports `already_applied`.
+- **Continuity.** Add a `renamed` scope-history event: one per operation, holding every pair, applied simultaneously on replay, and recorded even for empty releases. This needs a schema bump; older readers refuse it. Baseline comparisons, scope reports and change reports follow the lineage and show `renamed_from` instead of an `unattributed` removal and addition. Retained receipts and DONE.md snapshots are never rewritten.
+- **References.** Rewrite in the same publication:
+  - typed `release:OLD:*` references in every task's `requires`/`after`, gates and dormant unplanned, rejected and archived definitions included;
+  - container start barriers;
+  - `views.roadmap_filters.releases` in `queuetie.toml`, rewritten in place like the milestone editor's `ownership` line, and refused when that is not safe;
+  - the generated `release-NAME.md` page, through the existing page lifecycle.
+
+  Titles and descriptions are not rewritten.
+- **Accepted scopes.** Refuse with `completed_claims`, listing `reopen_required` in the preview, when:
+  - the release's gate is complete, including an unscoped historical checkbox;
+  - or the rename would change another current acceptance contract.
+
+  The rename never reopens anything. Refuse `recycled_identity` when a name recorded in an acceptance snapshot would pass to a release with a different gate.
+- **Preview.** It lists the renames, `reference_changes`, the configuration change, view path changes, the history event and `reopen_required`.
+- **Docs.** Update:
+  - [roadmap views](docs/ROADMAP-VIEWS.md) and [delivery reports](docs/DELIVERY-REPORTS.md), which today say releases have no native rename;
+  - the immutability sentence of [the milestone contract](docs/MILESTONE-CONTRACT.md), to "stable, changed only by native rename";
+  - [scope history](docs/SCOPE-HISTORY.md), USAGE, FORMAT and the CLI contract;
+  - the hand-edit guidance of section 7.
+
+  Keep Python API parity.
 
 **Acceptance:**
 - Renaming a pending release previews and applies.
 - Two release names can be swapped in one call.
-- An accepted release is handled as 47.03 decides.
-- Baselines and progress reports follow the renamed release without an `unattributed` removal and addition.
+- A release with a complete gate, or inside another accepted contract, is refused until reopened. Recycling an accepted name is refused.
+- References and the roadmap filter are rewritten.
+- Baselines, scope reports and change reports follow the renamed release without an `unattributed` removal and addition.
 - `check --generated --strict-evidence` passes afterwards.
 
-**Verification:** New tests, plus `test_roadmap_split` (its hand-edit route stays covered), `test_delivery_reports`, the scope-history tests and `test_contract`.
+**Verification:** New tests, plus:
+- `test_roadmap_split`, whose hand-edit route stays covered;
+- `test_delivery_reports`;
+- the scope-history and baseline tests;
+- the bulk request tests;
+- `test_contract`.
 
-**Boundaries:** Releases only. Sequences and milestones are 47.05.
+**Boundaries:** Releases only; milestones and sequences are 47.05. No reordering (47.06).
 
 <a id="todo-47-05"></a>
 
@@ -5169,23 +5204,36 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames", "milestones", "sequences"]} -->
 
-**Outcome:** Sequences and milestones can be renamed through the same previewed, revision-checked operation as releases (47.04), including swaps.
+**Outcome:** Sequences and milestones can be renamed through the same previewed, revision-checked operation as releases (47.04), including swaps and mixed-kind renames in one publication.
+
+**Design:** [container renames](docs/CONTAINER-RENAMES.md), sections 1–4 (47.03).
 
 **Implementation scope:**
-- Extend 47.04's rename to `change_sequence` and the milestone editor, following 47.03's decisions.
-- Rewrite typed references, release commitments naming the milestone, and start barriers.
-- Record continuity in scope history.
-- Apply the accepted-scope rule to milestone gates and sequence final gates.
-- Update the documentation and keep Python API parity.
+- **Interfaces.** Extend `rename`, the `rename` bulk kind and `rename_containers` with repeatable `--milestone OLD=NEW` and `--sequence OLD=NEW`. They can be mixed with `--release` in one call, so a release, its milestone and its sequence are renamed together. Name namespaces stay separate per kind.
+- **References.** Rewrite:
+  - typed `milestone:` and `sequence:` references wherever 47.04 rewrites release references;
+  - release `commitments` naming a renamed milestone (`{"milestone"}` and `{"task", "milestone"}`);
+  - `views.roadmap_filters.milestones` in `queuetie.toml`.
+- **Continuity.** Record renamed milestones and sequences in the same `renamed` scope-history event. A renamed sequence's epoch counter moves to the new name and advances. The old name's epoch record is retained, so a later reuse is a distinct incarnation.
+- **Accepted scopes.** Apply 47.04's rule:
+  - a milestone or a sequence whose closing gate is complete cannot be renamed until reopened;
+  - nor can a milestone committed to an accepted release, a sequence recorded in an accepted closure, or a container named by a typed reference in an accepted scope, until those gates are reopened.
+
+  `recycled_identity` applies to milestone names recorded in acceptance snapshots.
+- **Docs.** Update MILESTONES (which says there is no milestone rename), SEQUENCES, USAGE, FORMAT and the CLI contract. Keep Python API parity.
 
 **Acceptance:**
-- Renaming and swapping sequences and milestones previews and applies.
-- References are rewritten.
-- History stays continuous.
-- Accepted scopes are handled as decided.
+- Renaming and swapping sequences and milestones previews and applies, as does renaming a release, its milestone and its sequence in one call.
+- Commitments and typed references are rewritten.
+- History stays continuous, with sequence epochs as decided.
+- Accepted scopes are refused until reopened.
 - `check --generated --strict-evidence` passes.
 
-**Verification:** New tests, plus the sequence and milestone authoring tests, `test_contract` and the batch edit tests.
+**Verification:** New tests, plus:
+- the sequence and milestone authoring tests;
+- the scope-history and transfer-state tests;
+- `test_contract`;
+- the bulk request tests.
 
 **Boundaries:** No reordering (47.06).
 
@@ -5197,21 +5245,38 @@ There is one explicit edge, and the message prints it no differently from the si
 
 **Outcome:** A native operation moves a sequence, milestone or release declaration before or after another. Its preview shows the resulting strict `next` and forecast changes, so projects no longer move blocks in TASKS.md by hand.
 
+**Design:** [container renames](docs/CONTAINER-RENAMES.md), sections 5 and 7 (47.03).
+
 **Implementation scope:**
-- Follow 47.03's command shape and supported kinds.
-- Move whole declaration blocks without changing their content.
-- Preview the changes to strict `next` order and, under `[planning] order = "release"`, to the release-ordered forecast.
-- Record the reorder so that `compare` (47.01) and history report it.
-- Update FORMAT, USAGE, [release order](docs/RELEASE-ORDER.md) and the CLI contract.
+- **Interfaces:**
+  - a new `reorder` verb: `queuetie reorder NAME (--sequence|--milestone|--release) (--before OTHER | --after OTHER | --first | --last)`;
+  - `queuetie reorder (--sequence|--milestone|--release) --order N1,N2,...`, listing every container of the kind;
+  - `--dry-run` and `--expected-revision`;
+  - a `reorder` bulk request kind and a shared callable reachable through `Project.command`.
+
+  `move` stays the task-transfer command.
+- **Block moves.**
+  - Move whole declaration blocks, from the heading to the next anchor, within their kind. `--order` permutes the blocks among the positions their kind already occupies.
+  - Blocks of other kinds, group headings and task definitions never move.
+  - Each block is byte-identical after the move. Only the blank-line separator at the old and new boundaries may be normalized.
+- **Preview.** It shows the declaration order before and after.
+  - Sequences: the strict `next` task before and after, and the first changed positions of the strict order.
+  - Releases: each release's forecast rank and the head of the forecast before and after under `[planning] order = "release"`, or a note that ranking is unaffected.
+  - Milestones: `presentation_only: true`.
+- **Records.** `compare` (47.01) reports the sequence and release changes. Milestone order stays unreported. Change reports (45.01) name the reordered kind so clients refresh. There is no scope-history event, because history records membership, not order.
+- **Docs.** Update FORMAT, USAGE, [release order](docs/RELEASE-ORDER.md) and the CLI contract, plus the hand-reorder guidance of section 7: `compare` against a copy before `sync`.
 
 **Acceptance:**
-- In the 47.01 reproduction, moving `release-v1` before `release-v2` through the command changes `next` from 01.01 to 02.01, and the preview shows that.
-- Every block is byte-identical apart from its position.
-- `compare` against the previous catalogue reports the change.
+- In the 47.01 reproduction, `reorder release-v1 --sequence --before release-v2` changes `next` from 01.01 to 02.01, and the preview shows that.
+- A release reorder previews its forecast change under `order = "release"`.
+- A milestone reorder is reported as presentation-only.
+- Every block is byte-identical apart from its position, and other lines are unchanged.
+- `compare` against the previous catalogue reports the sequence and release changes.
+- A stale review publishes nothing.
 
-**Verification:** New tests, plus `test_comparison`, the release-order and selection tests and `test_contract`.
+**Verification:** New tests, plus `test_comparison`, the release-order and selection tests, the change-report tests and `test_contract`.
 
-**Boundaries:** No rename (47.04, 47.05) and no barrier rewiring (47.07).
+**Boundaries:** No rename (47.04, 47.05). No barrier rewiring (47.07): without `--chain`, `reorder` never changes edges.
 
 <a id="todo-47-07"></a>
 
@@ -5219,25 +5284,48 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames", "prerequisites", "releases"]} -->
 
-**Outcome:** One operation inserts a release into a chain. It updates declaration order and rewires the barriers of the inserted release and its new neighbours in one final graph, so no intermediate cycle is published.
+**Outcome:** One operation inserts a release into a chain. It updates declaration order and rewires the chain links of the inserted release and its new and old neighbours in one final graph, so no intermediate cycle is published.
 
 **User report (2026-11-27):** The implementor asked for something like `move --release X --after G15.1`. Today they rewire the moved release's and its neighbours' barrier edges by hand: the first member's `after` and the release gate's `requires`. Done in the wrong order, the separate edits formed a dependency cycle three times in one session.
 
+**Design:** [container renames](docs/CONTAINER-RENAMES.md), section 6 (47.03).
+
 **Implementation scope:**
-- Follow 47.03's insertion decision.
-- Compute the rewiring of the chain links, whether they are start barriers (`release:NAME:start`, 37.01) or member and gate edges.
-- Stage it with the declaration reorder (47.06) in one publication, reusing the final-graph validation of `prerequisites --request-file`.
-- Preview every rewired edge.
-- Document how to convert per-member chain edges to start barriers.
+- **Interface.** Add `--chain` to 47.06's `reorder` for releases, with `--after A` or `--before B`, plus the same option on the `reorder` bulk kind. A gate ID that is exactly one release's gate resolves to that release, so `--after G15.1` works.
+- **Chain links.** Release B waits for release A when either of these names `release:A:acceptance` or A's gate ID:
+  - a start-barrier entry on `release:B:start`;
+  - a `requires`/`after` entry on one of B's implementation members or on B's gate.
+- **Rewiring `X --after A`:**
+  - A's successors' links naming A are retargeted to X.
+  - X's links naming its old predecessor P are retargeted to A. If X had no link, it gains `release:X:start --requires release:A:acceptance`.
+  - X's old successor's links naming X are retargeted to P, or removed when X had no predecessor.
+  - X's block moves after A's.
+
+  `--before B` inserts before B, and makes X the head when B is the head. Each link keeps its form (barrier or per-member), spelling (gate ID or typed reference) and relation. Unrelated edges are untouched.
+- **Refusals.**
+  - `ambiguous_chain` for branching chains, listing the links found.
+  - A neighbour without a gate.
+  - Every existing final-graph check: cycles, completed scopes (`completed_claims` when a rewired edge touches an accepted scope), the active unit and barrier self-reference.
+- **Staging.** Stage the edits through the final-graph validation of `prerequisites --request-file` together with the declaration move, in one publication.
+- **Preview.** It lists every removed and added edge per dependent, and the same edits as a request-file body under `prerequisite_edits`.
+- **Docs.** Document:
+  - inserting into a chain, and the two-step route for chains that do not fit (`prerequisites --request-file`, then `reorder` without `--chain`);
+  - converting per-member chain links to start barriers with one request file, with an example.
 
 **Acceptance:**
 - Given a chain r1 → r2 → r3, inserting r1b after r1 leaves r1b waiting for r1 and r2 waiting for r1b, with no cycle.
+- This works for chains linked by start barriers and for chains linked by member and gate edges, keeping each form.
+- Moving r3 to sit after r1 closes its old gap.
+- A branching chain is refused with the links listed.
 - The preview lists every added and removed edge.
 - A stale review publishes nothing.
 
-**Verification:** New tests, plus the entity-prerequisite tests, `test_contract`, and 47.06's tests.
+**Verification:** New tests, plus the entity-prerequisite and start-barrier tests, `test_contract` and 47.06's tests.
 
-**Boundaries:** No automatic renumbering of release names or versions (see 47.08).
+**Boundaries:**
+- Releases only.
+- No automatic renumbering of release names or versions (see 47.08).
+- No conversion between link forms.
 
 <a id="todo-47-08"></a>
 

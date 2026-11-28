@@ -8721,3 +8721,41 @@ The integration-tier model CLI workflow test now runs without the build backend:
   - `git diff --check` clean. Logs and JSON reports are in build/44.14/.
 - Not run: the full integration scope, the release scope, the wheel mode with setuptools, packaging and platform matrices. The wheel mode is unchanged and belongs to the release-tier distribution owners.
 <!-- /task-completion: 44.14 cycle=e63f8f88ecbb45a69739f1c261aa6125 255cffd58119b210ea3ec97ce2a4154159e315c994fa92f21aadccad985a45e0 -->
+
+<a id="todo-47-03"></a>
+## 47.03 — Decide rename and reorder semantics for releases, sequences and milestones
+
+### Completion recorded 2026-11-28T10:25:27+00:00
+
+Canonical task: [47.03](TASKS.md#todo-47-03). Recorded at HEAD `01ac8ae53d71a9017e6d0aa71f54c99a6f3ee83f`.
+
+<!-- task-completion: 47.03 cycle=902b219afbe94ecabe460b9f9fee3d4d 31518fb234d78be7a893a5929b21f5beeb1dc01a2ac87268e9bd2b12ff8e70d3 -->
+Decided rename, reorder and insertion semantics for releases, sequences and milestones. They are recorded with reasons in docs/CONTAINER-RENAMES.md, and 47.04–47.07 now match. No implementation.
+
+- Research basis, read from code and docs, not executed:
+  - containers are identified only by `(kind, name)` in scope history, baselines and reports;
+  - a hand rename becomes an `unattributed` removal plus addition, and nothing renames anything today;
+  - acceptance snapshots in DONE.md include container names and are digest-bound;
+  - `validate_completed_scopes` already refuses contract changes with `completed_claims`;
+  - dangling typed references, commitments and roadmap filters stop `sync` with `unknown_identity`;
+  - `queuetie.toml` is a managed input that the milestone editor already rewrites in place;
+  - sequence and release declaration order affect selection, while milestone order affects presentation only;
+  - `move` is the task-transfer command;
+  - `prerequisites --request-file` validates one final graph.
+- Decisions:
+  1. A native rename publishes one `renamed` scope-history event per operation, applied simultaneously. Baselines, scope reports and change reports follow the lineage (`renamed_from`). Retained records are never rewritten. Sequence epochs move and advance. Older readers refuse the new event.
+  2. A rename is refused (`completed_claims`, `reopen_required` in the preview) when the container's own gate is complete, unscoped historical checkboxes included, or when it would change another current acceptance contract. It never reopens. Names recorded in acceptance snapshots stay with their gate (`recycled_identity`). The contract's "immutable IDs" becomes "stable, changed only by native rename".
+  3. Live references are rewritten in the same publication: typed references in all tasks, dormant and archived ones included, start barriers, release commitments, roadmap filters in `queuetie.toml`, and the release page. Text, history, receipts and snapshots are not.
+  4. A new `rename` verb with repeatable, mixable `--release`/`--milestone`/`--sequence OLD=NEW` pairs applied simultaneously, so swaps need no temporary names. Also a `rename` bulk kind and `rename_containers`.
+  5. A new `reorder` verb (`--before`/`--after`/`--first`/`--last`/`--order`) for all three kinds moves byte-identical blocks among their kind's positions. The preview shows strict `next` and release-forecast effects, with milestones marked presentation-only. `compare` and change reports record it; scope history does not.
+  6. Insertion is `reorder --release --chain`. It defines chain links (barrier or per-member, by typed reference or gate ID), retargets them while keeping form and spelling, closes the moved release's old gap, refuses branching chains (`ambiguous_chain`), stages everything through the request-file final-graph validation, and previews the edits as a request-file body.
+  7. `sync` keeps accepting hand renames and reorders. Hand renames stay `unattributed`, hand reorders are visible with `compare`, and nothing is inferred.
+- Tracker: replaced the descriptions of 47.04, 47.05, 47.06 and 47.07 with `./queuetie edit ID --description-file`. Each now links the design, uses the decided interfaces, refusals and records, and has acceptance updated to match (for example the swap, reopen and recycled-identity cases, the `reorder release-v1 --sequence --before release-v2` reproduction, and form-preserving chain rewiring). 47.08 was unaffected.
+- Docs: new docs/CONTAINER-RENAMES.md, which links roadmap views, delivery reports, the milestone contract, entity prerequisites, scope history, FORMAT and release order. docs/ROADMAP-VIEWS.md and docs/DELIVERY-REPORTS.md link to it from their "no native rename" sentences.
+- Checks:
+  - `python3 -B scripts/test.py --pattern test_docs.py`: 2 tests OK.
+  - A link and anchor check of the new document: none broken.
+  - `./queuetie check --generated --strict-evidence`: ok.
+  - `git diff --check`: clean.
+- No tests run beyond these: documentation and tracker descriptions only, with no executable behavior changed.
+<!-- /task-completion: 47.03 cycle=902b219afbe94ecabe460b9f9fee3d4d 31518fb234d78be7a893a5929b21f5beeb1dc01a2ac87268e9bd2b12ff8e70d3 -->

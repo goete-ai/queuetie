@@ -240,7 +240,8 @@ The page set is derived from the catalogue, so queuetie owns that directory:
   each write cover pages as they cover fixed views.
 - **Lifecycle:** adding a release writes its page and the index; renaming or
   removing one (by editing `TASKS.md`; releases have no native remove or
-  rename) is published by the next ordinary write or `sync`, which writes the
+  rename yet, see [container renames](CONTAINER-RENAMES.md) for the planned
+  design) is published by the next ordinary write or `sync`, which writes the
   new page and removes the page that no longer belongs. Unchanged pages are not
   rewritten.
 - **Checks:** `check --generated` reports `stale generated views` and
