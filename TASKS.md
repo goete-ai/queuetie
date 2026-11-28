@@ -5392,7 +5392,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-47-09"></a>
 
-- [ ] **47.09 — Accept renames in bulk proposals**
+- [x] **47.09 — Accept renames in bulk proposals**
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["bulk", "container-renames"]} -->
 

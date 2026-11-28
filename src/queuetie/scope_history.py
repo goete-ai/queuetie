@@ -264,6 +264,7 @@ def advance(tracker, files, state, *, operation=None, outputs=(), start=False, r
     from .state_storage import decode_state
     config = tracker.config
     history = state.get('scope_history')
+    observed = history is not None  # whether a history existed before this write
     after = tracker_membership(tracker)
     old_text = files[config.tasks].decode('utf-8')
     # An unchanged catalogue has the tracker's own tasks and membership.
@@ -313,11 +314,20 @@ def advance(tracker, files, state, *, operation=None, outputs=(), start=False, r
     # Differences the old generation already showed were not made by this write
     # (a hand edit, or an interrupted earlier publication), unless the old state
     # is this operation's own receipt, whose final step is publishing now.
+    renames = [dict(kind=r['kind'], to=r['to'], **{'from': r['from']}) for r in renames or ()]
+    # A rename always changes the catalogue. If the published catalogue already is
+    # this generation, an interrupted publication wrote it before this state: the
+    # rename applies to the recorded history, not to the published membership,
+    # and a history that only starts now already observes the new names.
+    written = bool(renames) and old_text == tracker.catalogue_text
+    events = []
+    if written and observed:
+        events.append(('renamed', None, renames, cause))
+        recorded = renamed(recorded, renames)
     drifted = differences(recorded, before)
     drift = (UNATTRIBUTED if not _pending(old_state()) else cause) if drifted else None
-    events = [(change, scope, member, drift) for change, scope, member in drifted]
-    renames = [dict(kind=r['kind'], to=r['to'], **{'from': r['from']}) for r in renames or ()]
-    if renames:
+    events += [(change, scope, member, drift) for change, scope, member in drifted]
+    if renames and not written:
         events.append(('renamed', None, renames, cause))
         before = renamed(before, renames)
     events += [(change, scope, member, cause) for change, scope, member in differences(before, after)]
@@ -334,7 +344,7 @@ def advance(tracker, files, state, *, operation=None, outputs=(), start=False, r
         rows.append(dict(position=len(rows) + 1, **when, scope=dict(kind=scope[0], name=scope[1]), change=change,
                          **({'commitment': member} if scope[0] == 'release' else {'task': member}),
                          cause=dict(reason)))
-    if renames:
+    if any(change == 'renamed' for change, *_ in events):
         state['schema'] = max(RENAMED_SCHEMA, state['schema'])
         state.setdefault('baselines', [])
     for record, _ in records:

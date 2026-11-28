@@ -183,76 +183,98 @@ def _rewrite_config(config, mapping):
     return replace(config, raw=text.encode('utf-8'), views=data.get('views', {}))
 
 
+def _check_names(tracker, pairs):
+    for row in pairs:
+        require(row['from'] in _containers(tracker, row['kind']), f'unknown {row["kind"]} {row["from"]}',
+                code='unknown_identity', details={'kind': row['kind'], 'name': row['from']})
+    for row in pairs:
+        sources = {r['from'] for r in pairs if r['kind'] == row['kind']}
+        require(row['to'] not in _containers(tracker, row['kind']) or row['to'] in sources,
+                f'{row["kind"]} {row["to"]} already exists; rename it away in the same operation to swap names',
+                code='conflict', details={'reason': 'duplicate_identity', 'kind': row['kind'], 'name': row['to']})
+
+
+def stage(tracker, renames, *, configuration=True):
+    """The renamed generation as a staged tracker, without I/O (47.04, 47.05; bulk 47.09).
+
+    Returns (updated, details): `details` has the normalized `renames`, the
+    `rewritten_references` rows and the `mapping`. With `configuration=False`
+    (bulk requests, whose publication never writes queuetie.toml) a rename
+    that a roadmap filter names is refused instead of rewriting the filter.
+    """
+    from .milestone_ops import validate_active_scope, validate_completed_scopes
+    from .tracker import Tracker
+    pairs = normalize(renames)
+    _check_names(tracker, pairs)
+    _refuse_accepted(tracker, pairs)
+    mapping = {}
+    for row in pairs:
+        mapping.setdefault(row['kind'], {})[row['from']] = row['to']
+    text = tracker.catalogue_text
+    edits = []
+    for row in pairs:
+        container = _containers(tracker, row['kind'])[row['from']]
+        start = container.start + len(_HEADINGS[row['kind']])
+        require(text[start:start + len(row['from'])] == row['from'], f'{row["kind"]} {row["from"]}: unexpected heading',
+                code='conflict')
+        edits.append((start, start + len(row['from']), row['to']))
+    # A release whose commitments name a renamed milestone gets its metadata
+    # rewritten whole (commitments stay sorted); other metadata spans keep their
+    # bytes and only their typed references change.
+    from .releases import metadata as release_metadata
+    milestones = mapping.get('milestone', {})
+    rewritten = {}
+    for name, release in tracker.releases.items():
+        if any(row.get('milestone') in milestones for row in release.commitments):
+            rows = [{**row, 'milestone': milestones[row['milestone']]} if row.get('milestone') in milestones else dict(row)
+                    for row in release.commitments]
+            start = {relation: [_mapped(v, mapping) for v in values] for relation, values in release.start_barrier.items()}
+            rewritten[name] = (release.metadata_start, release.metadata_end,
+                               release_metadata(rows, release.gate, start, release.version))
+    edits += rewritten.values()
+    spans = [(t.metadata_start, t.metadata_end) for t in tracker.tasks.values()]
+    spans += [(c.metadata_start, c.metadata_end) for group in (tracker.sequences, tracker.milestones)
+              for c in group.values()]
+    spans += [(r.metadata_start, r.metadata_end) for name, r in tracker.releases.items() if name not in rewritten]
+    edits += _rewrite_references(text, spans, mapping)
+    for start, end, value in sorted(edits, reverse=True):
+        text = text[:start] + value + text[end:]
+    config = _rewrite_config(tracker.config, mapping)
+    require(configuration or config is tracker.config,
+            'a bulk rename cannot rewrite views.roadmap_filters in queuetie.toml; use `queuetie rename`, or edit the '
+            'filter first', code='conflict', details={'reason': 'configuration_rewrite'})
+    updated = Tracker(tracker.root, config=config, catalogue_text=text, state=tracker.state,
+                      policy=(tracker.optional_policy, tracker.policy_bytes), _head=tracker.head,
+                      _today=tracker.today, _now=tracker.now, include_optional=tracker.include_optional)
+    changes = _verify(tracker, updated, pairs, mapping)
+    if 'sequence' in mapping:
+        updated = _advance_epochs(tracker, updated, mapping['sequence'])
+    try:
+        validate_completed_scopes(tracker, updated)
+    except TaskError as error:
+        if error.details.get('reason') == 'completed_claims':
+            error.details['reopen_required'] = list(error.details.get('tasks', ()))
+        raise
+    validate_active_scope(tracker, updated)
+    return updated, dict(renames=pairs, rewritten_references=changes, mapping=mapping)
+
+
 def rename_containers(root, renames, *, dry_run=False, expected_revision=None):
     """Rename containers as one previewed, revision-checked publication (47.04, 47.05)."""
-    from .milestone_ops import _revision, validate_active_scope, validate_completed_scopes
+    from .milestone_ops import _revision
     from .operations import _load, _publish
     from .storage import state_lock
-    from .tracker import Tracker
     require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
     pairs = normalize(renames)
     with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
         tracker, files = _load(root, read_only=dry_run)
-        for row in pairs:
-            existing = _containers(tracker, row['kind'])
-            require(row['from'] in existing, f'unknown {row["kind"]} {row["from"]}', code='unknown_identity',
-                    details={'kind': row['kind'], 'name': row['from']})
-        for row in pairs:
-            sources = {r['from'] for r in pairs if r['kind'] == row['kind']}
-            require(row['to'] not in _containers(tracker, row['kind']) or row['to'] in sources,
-                    f'{row["kind"]} {row["to"]} already exists; rename it away in the same operation to swap names',
-                    code='conflict', details={'reason': 'duplicate_identity', 'kind': row['kind'], 'name': row['to']})
+        _check_names(tracker, pairs)
         request = dict(operation='rename', renames=pairs)
         revision = _revision(tracker, request)
         require(expected_revision is None or expected_revision == revision, 'rename proposal changed; preview again',
                 code='conflict', details={'reason': 'stale_revision'})
-        _refuse_accepted(tracker, pairs)
-        mapping = {}
-        for row in pairs:
-            mapping.setdefault(row['kind'], {})[row['from']] = row['to']
-        text = tracker.catalogue_text
-        edits = []
-        for row in pairs:
-            container = _containers(tracker, row['kind'])[row['from']]
-            start = container.start + len(_HEADINGS[row['kind']])
-            require(text[start:start + len(row['from'])] == row['from'], f'{row["kind"]} {row["from"]}: unexpected heading',
-                    code='conflict')
-            edits.append((start, start + len(row['from']), row['to']))
-        # A release whose commitments name a renamed milestone gets its metadata
-        # rewritten whole (commitments stay sorted); other metadata spans keep their
-        # bytes and only their typed references change.
-        from .releases import metadata as release_metadata
-        milestones = mapping.get('milestone', {})
-        rewritten = {}
-        for name, release in tracker.releases.items():
-            if any(row.get('milestone') in milestones for row in release.commitments):
-                rows = [{**row, 'milestone': milestones[row['milestone']]} if row.get('milestone') in milestones else dict(row)
-                        for row in release.commitments]
-                start = {relation: [_mapped(v, mapping) for v in values] for relation, values in release.start_barrier.items()}
-                rewritten[name] = (release.metadata_start, release.metadata_end,
-                                   release_metadata(rows, release.gate, start, release.version))
-        edits += rewritten.values()
-        spans = [(t.metadata_start, t.metadata_end) for t in tracker.tasks.values()]
-        spans += [(c.metadata_start, c.metadata_end) for group in (tracker.sequences, tracker.milestones)
-                  for c in group.values()]
-        spans += [(r.metadata_start, r.metadata_end) for name, r in tracker.releases.items() if name not in rewritten]
-        edits += _rewrite_references(text, spans, mapping)
-        for start, end, value in sorted(edits, reverse=True):
-            text = text[:start] + value + text[end:]
-        config = _rewrite_config(tracker.config, mapping)
-        updated = Tracker(tracker.root, config=config, catalogue_text=text, state=tracker.state,
-                          policy=(tracker.optional_policy, tracker.policy_bytes), _head=tracker.head,
-                          _today=tracker.today, _now=tracker.now)
-        changes = _verify(tracker, updated, pairs, mapping)
-        if 'sequence' in mapping:
-            updated = _advance_epochs(tracker, updated, mapping['sequence'])
-        try:
-            validate_completed_scopes(tracker, updated)
-        except TaskError as error:
-            if error.details.get('reason') == 'completed_claims':
-                error.details['reopen_required'] = list(error.details.get('tasks', ()))
-            raise
-        validate_active_scope(tracker, updated)
+        updated, staged = stage(tracker, pairs)
+        changes, config, text = staged['rewritten_references'], updated.config, updated.catalogue_text
         outputs = [(config.tasks, text)]
         if updated.state != tracker.state:
             from .state_storage import dumps_state
@@ -277,6 +299,24 @@ def rename_containers(root, renames, *, dry_run=False, expected_revision=None):
         if not dry_run:
             _publish(updated, files, outputs, operation='rename', renames=pairs)
         return updated, report
+
+
+def request_renames(request):
+    """The rename pairs of a bulk request's leading `rename` operation, or None (47.09)."""
+    rows = (request or {}).get('operations') or []
+    return normalize(rows[0]['renames']) if rows and rows[0].get('kind') == 'rename' else None
+
+
+def adjust_epochs(state, before_state, renames):
+    """Apply the rename epoch rule to an already advanced state, in place (47.09 bulk path)."""
+    if state.get('schema', 0) < 9 or not renames:
+        return state
+    epochs = state['sequence_epochs']['sequences']
+    previous = (before_state.get('sequence_epochs') or {}).get('sequences', {})
+    for row in renames:
+        if row['kind'] == 'sequence':
+            epochs[row['to']] = max(epochs.get(row['to'], 0), previous.get(row['from'], 0) + 1)
+    return state
 
 
 def _advance_epochs(before, after, renamed):

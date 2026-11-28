@@ -8948,3 +8948,50 @@ Milestones and sequences now rename through the same previewed, revision-checked
   - `./queuetie check --generated --strict-evidence`: ok. `git diff --check`: clean.
 - Not run: routine, integration and release scopes, packaging and platform matrices. The shared changes apply only to histories with `renamed` events, and the routine scope passed in full at 47.04.
 <!-- /task-completion: 47.05 cycle=8446254cab6441428794b6baa2b71783 01534b952aae9f832423075decf2fa1b4cffb008b301a8aa042f8d529018b5f7 -->
+
+<a id="todo-47-09"></a>
+## 47.09 — Accept renames in bulk proposals
+
+### Completion recorded 2026-11-28T12:16:17+00:00
+
+Canonical task: [47.09](TASKS.md#todo-47-09). Recorded at HEAD `0a32252515f81b57dc203a10c749d8ac700a691b`.
+
+<!-- task-completion: 47.09 cycle=ab9c8211fa484e64a2babd996f84d79e ddfc0a6eea028c4d19a144f3176f8ed37ed5908d8ccc2e4ae561ffdf85178468 -->
+Bulk proposals can rename releases, milestones and sequences: a leading `{"kind": "rename", "renames": [...]}` operation is staged before the rest of the request, so `queuetie apply` and `Project.apply` publish the renames and the edits that use the new names as one generation with one `renamed` scope-history event.
+
+- Refactor (renames.py):
+  - `stage(tracker, renames, configuration=True)` is the pure rename used by both `rename_containers` and bulk staging. It covers name checks, accepted-scope refusals, heading, reference and commitment rewriting, verification, epochs, `validate_completed_scopes` and the active scope.
+  - With `configuration=False`, a rename that a roadmap filter names is refused (`configuration_rewrite`), because bulk receipts never write `queuetie.toml`.
+  - `request_renames(request)` and `adjust_epochs(...)` serve the transfer builder and recovery.
+- Request schema (bulk_requests.py):
+  - The `rename` kind has exactly `kind` and `renames`, and its pairs count as mutations.
+  - It must be operation 0 and the only rename; otherwise `unsupported_combination`.
+  - It cannot share a request with a `delivery` (`unsupported_combination`), because the transfer receipt resolves containers against the published generation.
+- Staging (bulk.prepare):
+  - A leading rename stages a renamed base generation. Every other operation stages against it, so later operations address the new names, and an old name after the rename is `unknown_identity`.
+  - The original generation still owns the review diff (`describe`), `changed` and the revision.
+  - The receipt's catalogue edit is one prefix- and suffix-trimmed span from the original text to the final text, so recovery replays it against the published catalogue.
+  - The preview adds `renames`, `rewritten_references` and `history_event`, and the normalized request carries the normalized pairs.
+- Publication and recovery:
+  - `normalized_retry` normalizes rename pairs, so an exact retry by `request_id` is `already_applied`.
+  - `_build` applies the rename epoch rule to bulk renames.
+  - `recover_transfer`'s bulk publish passes the request's renames to scope history.
+- Fixed while testing recovery (scope_history.advance): after an interrupted publication had already written the renamed catalogue, recovery applied the rename to the published membership, and validation refused the history ("renamed event does not follow the recorded membership"). A rename always changes the catalogue. So when the published text already equals the generation being published, the rename now applies to the recorded history, or is skipped when the history only starts at this write. Native renames are unaffected: without a receipt, an interrupted native rename is recorded as `unattributed` at the next write, as documented.
+- Docs: CLI-SCRIPTING (operation kinds), BULK-PUBLICATION (staging, receipt, refusals, retry), PYTHON-API (the leading bulk `rename` operation, beside `Project.apply` and in the `rename_containers` row), CONTAINER-RENAMES (bulk section and implementation limits), CHANGELOG.
+- Tests: tests/test_container_renames.py now has 29 tests, 6 new in BulkRenameTests:
+  - one apply renames a release, its milestone and its sequence and edits a task with the new names, with one `renamed` event, epoch rule and `check` ok, and the exact retry is `already_applied`;
+  - a swap inside a bulk request;
+  - later sequence and release operations use the new names, and an old name after the rename is `unknown_identity`;
+  - refusals: `completed_claims`, rename not first, second rename, `duplicate_identity`;
+  - a roadmap filter rewrite left to native rename;
+  - an interrupted bulk rename recovers once through `sync` with one `renamed` event, `check` ok and the retry `already_applied`.
+- Checks (`python3 -B scripts/test.py --pattern ...`), all OK:
+  - test_container_renames 29;
+  - test_bulk_preview 19, test_bulk_publication 24, test_bulk_cli 5, test_bulk_releases 4, test_bulk_promotion 5, test_bulk_offplan_creation 4;
+  - test_batch_edits 29, test_scope_history 13, test_baselines 11;
+  - test_sequence_transfer_publication 34, test_sequence_transfer_engine 31;
+  - test_contract 18, test_docs 2 (rerun after the Python API doc addition: OK), test_python_api 14.
+  - Scratch end-to-end script: build/47.04/bulk_smoke.py. Log: build/47.09/focused.log.
+  - `./queuetie check --generated --strict-evidence`: ok. `git diff --check`: clean.
+- Not run: routine, integration and release scopes, packaging and platform matrices. The changed shared paths act only when a request or publication carries renames, and the bulk and transfer modules above pass.
+<!-- /task-completion: 47.09 cycle=ab9c8211fa484e64a2babd996f84d79e ddfc0a6eea028c4d19a144f3176f8ed37ed5908d8ccc2e4ae561ffdf85178468 -->

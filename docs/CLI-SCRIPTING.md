@@ -119,6 +119,17 @@ Added:
     `edit --milestone`.
   - A `delivery` may also fill a sequence the same request adds.
 
+- **Renames (47.09):** a `rename` kind, `{"kind": "rename", "renames": [{"kind",
+  "from", "to"}, ...]}`, with the pairs and semantics of `queuetie rename`
+  ([container renames](CONTAINER-RENAMES.md)). It must be the request's first
+  and only rename operation. It is staged before everything else, so later
+  operations address the new names, and the whole request still publishes as one
+  generation with one `renamed` scope-history event.
+  - It cannot share a request with a `delivery` operation, because the transfer
+    receipt resolves containers against the published generation.
+  - A rename named by `views.roadmap_filters` is refused (`configuration_rewrite`),
+    because bulk publication never writes `queuetie.toml`; use `queuetie rename`.
+
 Already available, so nothing is added:
 
 - **Gates:** `create` accepts an explicit `id` (for example `G15.1`) and

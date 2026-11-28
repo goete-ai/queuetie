@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 47.09 — Accept renames in bulk proposals
+
+* A bulk request can start with `{"kind": "rename", "renames": [...]}`, so
+  `queuetie apply` and `Project.apply` rename releases, milestones and
+  sequences together with edits that use the new names, in one publication
+  with one `renamed` scope-history event. Swaps work, and an exact retry is
+  `already_applied`. The preview lists the renames and rewritten references.
+* Refusals match `queuetie rename`. A rename must be the request's first and
+  only rename, cannot share a request with a `delivery` operation, and a
+  rename that a roadmap filter names is left to `queuetie rename`.
+* Scope history now records a rename correctly when an interrupted publication
+  had already written the renamed catalogue: recovery applies the rename to the
+  recorded history.
+
 ## Task 47.05 — Rename sequences and milestones natively
 
 * `queuetie rename` takes repeatable `--milestone OLD=NEW` and `--sequence

@@ -222,10 +222,18 @@ them simultaneously, so names can be swapped or rotated in one publication.
   same token `queuetie revision` prints, as for `edit` (45.03). Direct Python
   callers of the shared callable may pass its proposal `revision` instead.
 - **Python.** `Project.command('rename_containers', {"renames": [...]})` and
-  the shared callable behind it. A bulk request kind `rename` will let
-  `queuetie apply` and `Project.apply` combine renames with other changes, with
-  later operations using the new names. 47.04 moved it to 47.09, after 47.05,
-  so it covers every kind at once.
+  the shared callable behind it.
+- **Bulk (47.09).** A `rename` operation lets `queuetie apply` and
+  `Project.apply` combine renames with other changes in one generation. Later
+  operations use the new names. Implementation added three limits:
+  - It must be the request's first and only rename, so staging stays one
+    renamed base generation.
+  - It cannot share a request with a `delivery`, whose transfer receipt binds the
+    published names.
+  - It refuses a rename that a roadmap filter names, because bulk receipts never
+    write `queuetie.toml`.
+
+  Recovery after an interruption records the one `renamed` event.
 - **Validation.** All pairs are checked against the final name set:
   - every `from` exists;
   - every `to` matches the name pattern;

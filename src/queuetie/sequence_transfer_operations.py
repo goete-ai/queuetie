@@ -227,6 +227,10 @@ def _build(tracker, files, request, proposal, *, identity=None, legacy_signature
         state['planning_events'].extend(creations)
     else:
         state = advance_epochs(upgrade(tracker, journal), tracker, proposal['tracker'])
+        if bulk is not None:
+            # A bulk rename's sequences follow the native rename epoch rule (47.09).
+            from .renames import adjust_epochs, request_renames
+            adjust_epochs(state, tracker.state, request_renames(bulk['request']))
         state['planning_events'].extend(creations)
         updated = _updated(proposal['tracker'], state=state)
     updated._files = {**files, updated.config.tasks: updated.catalogue_text.encode('utf-8')}
@@ -362,8 +366,9 @@ def recover_transfer(root, *, requested=None, count=None, include_optional=False
             updated, rebuilt = _build(tracker, before_files, request, proposal, identity=identity,
                 retained_composition=event.get('composition'), bulk=bulk, bulk_revision=event['revision'])
             require(rebuilt == event, 'bulk native event differs from reproduced proposal', code='conflict')
+        from .renames import request_renames
         _publish(updated, files, operation='move', outputs=[(config.tasks, updated.catalogue_text), (config.state, ProposedState(updated.state)),
-                                 (config.todo, updated.markdown(count))])
+                                 (config.todo, updated.markdown(count))], renames=request_renames(bulk['request']))
         return updated, result(event, tracker=updated, recovered=True)
     require(canonical_request(tracker, request) == request, 'transfer receipt has noncanonical bindings')
     legacy = (event['revision'] != _signature(tracker, request) and

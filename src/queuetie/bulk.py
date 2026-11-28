@@ -450,15 +450,33 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
     from .sequence_transfer_impact import analyze_graph
     from .disposition_transitions import transition_definitions
 
+    # 47.09: a leading rename is staged first, as native `rename` stages it; every
+    # other operation stages against the renamed generation and so addresses the
+    # new names. The original generation still owns the review diff, the revision
+    # and the receipt's catalogue edits.
+    original, renamed = before, None
+    if request['operations'] and request['operations'][0]['kind'] == 'rename':
+        from .renames import stage as stage_renames
+        try:
+            before, renamed = stage_renames(original, request['operations'][0]['renames'], configuration=False)
+        except TaskError as error:
+            error.details.setdefault('operation', 0)
+            raise
+        before._files = (None if original._files is None else
+                         {**original._files, original.config.tasks: before.catalogue_text.encode('utf-8')})
     resolution = Resolution(before, request)
     newline = '\r\n' if '\r\n' in before.catalogue_text else '\n'
     tasks, sequences = dict(before.tasks), dict(before.sequences)
     normalized = deepcopy(request)
+    if renamed is not None:
+        normalized['operations'][0]['renames'] = renamed['renames']
     delivery_row, appends, models, offplan, release_rows, created_fields = None, {}, [], {}, [], {}
     for index, row in enumerate(normalized['operations']):
         resolution.index = index
         kind = row['kind']
         try:
+            if kind == 'rename':
+                continue  # staged above
             if kind == 'delivery':
                 delivery_row = index, row
                 continue
@@ -635,6 +653,17 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
             {i:(t.title,t.description,t.metadata,t.done) for i,t in final.tasks.items()},
             'rendered proposal differs from staged task definitions', code='invalid_data')
     final = rendered
+    if renamed is not None:
+        # The receipt's edits replay against the published (original) catalogue:
+        # one edit spanning everything the rename and the other operations changed.
+        source = original.catalogue_text
+        head = 0
+        while head < min(len(source), len(text)) and source[head] == text[head]:
+            head += 1
+        tail = 0
+        while tail < min(len(source), len(text)) - head and source[-1 - tail] == text[-1 - tail]:
+            tail += 1
+        edits = [dict(start=head, before=source[head:len(source) - tail], after=text[head:len(text) - tail])]
     final._bulk_edits = edits
     final._bulk_transfer = transfer
     # Pre-transfer lists, including a sequence this request adds before the transfer fills it.
@@ -648,11 +677,14 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
     else:
         from .preview import describe
         from .operations import _state_text
-        outputs = [(before.config.tasks, text), (before.config.state, _state_text(final, before._files)),
+        outputs = [(before.config.tasks, text), (before.config.state, _state_text(final, original._files)),
                    (before.config.todo, final.markdown())]
-        report = describe(before, final, outputs, operation='bulk', tasks=written, detail=explain == 'full')
+        report = describe(original, final, outputs, operation='bulk', tasks=written, detail=explain == 'full')
+    if renamed is not None:
+        report.update(renames=renamed['renames'], rewritten_references=renamed['rewritten_references'],
+                      history_event=dict(change='renamed', renames=renamed['renames']))
     report.update(request=normalized, request_id=request['request_id'], created_ids=resolution.created,
-                  changed=text != before.catalogue_text, can_apply=can_apply and assessment['can_apply'], required_actions=required,
+                  changed=text != original.catalogue_text, can_apply=can_apply and assessment['can_apply'], required_actions=required,
                   missing_actions=missing, unexpected_actions=extra,
                   effects=_compact_effects(impact, set(written)) if explain == 'compact' else impact,
                   delivery=delivery_review, planning_changes=changes, publication='not-started', recovery='none',
@@ -668,7 +700,7 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
         report['model_validation'], report['model_validation_revision'], _ = observation
         final._bulk_validation = observation
     from .api import _revision
-    report['revision'] = hashlib.sha256(canonical(dict(snapshot=_snapshot_revision or _revision(before), request=normalized,
+    report['revision'] = hashlib.sha256(canonical(dict(snapshot=_snapshot_revision or _revision(original), request=normalized,
         allocation=resolution.created, catalogue=text, required_actions=required, delivery=delivery_review,
         validation=report.get('model_validation_revision'))).encode('utf-8')).hexdigest()
     return final, report

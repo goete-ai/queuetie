@@ -9,21 +9,20 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 5.
+**Remaining required tasks:** 4.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 262 planned; 7 unplanned; 3 rejected.
-**Planned pending tasks:** 5.
+**Planned pending tasks:** 4.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [47.09](TASKS.md#todo-47-09) — Accept renames in bulk proposals (ready now).
-2. [47.06](TASKS.md#todo-47-06) — Reorder sequence, milestone and release declarations (after earlier forecast work).
-3. [47.07](TASKS.md#todo-47-07) — Insert a release into a release chain (after earlier forecast work).
-4. [G47.1](TASKS.md#todo-g47-1) — Accept declaration order, renames and reordering (after earlier forecast work).
-5. [44.15](TASKS.md#todo-44-15) — Restore archived references through container renames (ready now).
+1. [47.06](TASKS.md#todo-47-06) — Reorder sequence, milestone and release declarations (ready now).
+2. [47.07](TASKS.md#todo-47-07) — Insert a release into a release chain (after earlier forecast work).
+3. [G47.1](TASKS.md#todo-g47-1) — Accept declaration order, renames and reordering (after earlier forecast work).
+4. [44.15](TASKS.md#todo-44-15) — Restore archived references through container renames (ready now).
 
 ## Deferrals
 
@@ -239,9 +238,8 @@ No remaining items.
 
 ### container-renames — Declaration order, renames and reordering
 
-5/9 complete.
+6/9 complete.
 
-- [47.09](TASKS.md#todo-47-09) — Accept renames in bulk proposals
 - [47.06](TASKS.md#todo-47-06) — Reorder sequence, milestone and release declarations
 - [47.07](TASKS.md#todo-47-07) — Insert a release into a release chain
 - [G47.1](TASKS.md#todo-g47-1) — Accept declaration order, renames and reordering

@@ -10,7 +10,9 @@ The [version-1 contract](PYTHON-API-CONTRACT.md) owns compatibility. This increm
 implements its query and individual-operation boundary. [28.03's heterogeneous
 previews](BULK-PREVIEWS.md) add `Project.preview` and `BulkPreview`.
 [28.04's native publication](BULK-PUBLICATION.md) adds `Project.apply`, `BulkResult`,
-exact retries and recovery. [28.05's connected workflows](PYTHON-WORKFLOWS.md)
+exact retries and recovery. A bulk request may start with one `rename` operation
+(47.09), which renames containers before its other operations stage, so they
+use the new names. [28.05's connected workflows](PYTHON-WORKFLOWS.md)
 qualify the maintained example from source and an installed package. The
 [G28.1 review](PYTHON-API-ACCEPTANCE.md) maps the group requirements to current
 evidence; native gate completion remains the acceptance decision.
@@ -128,7 +130,7 @@ for link validation, evidence, legacy compatibility and native recovery semantic
 | `add_task`, `edit_task` | `ident`, creation fields or `changes`; edit accepts `also`. Planned/off-plan capture, aliases, units, parentage and owner placement retain native rules. |
 | `change_sequence`, `change_milestone`, `change_release` | `operation`, `ident`, native declarations and optional `start_requires`/`start_after` barrier lists; milestone conversion and ownership adoption remain explicit. `change_release` also takes `version` (47.08): a declared version, or `""` to clear it. |
 | `change_prerequisites`, `move_tasks` | Complete `request` object, with native exact sources, obligations and consent. |
-| `rename_containers` | `renames`: a list of `{"kind": "release" \| "milestone" \| "sequence", "from": OLD, "to": NEW}` objects, applied simultaneously (47.04, 47.05). Same report and refusals as `queuetie rename`. |
+| `rename_containers` | `renames`: a list of `{"kind": "release" \| "milestone" \| "sequence", "from": OLD, "to": NEW}` objects, applied simultaneously (47.04, 47.05). Same report and refusals as `queuetie rename`. To combine renames with other changes in one generation, put the same list in a leading bulk `{"kind": "rename", "renames": [...]}` operation for `Project.preview` and `Project.apply` (47.09; see [bulk publication](BULK-PUBLICATION.md)). |
 | `disposition_tasks` | `targets`, `disposition`, reason, explicit placement/actions and optional retry key; native reconsideration is retained. |
 | `done_task` | `ident` and exactly one of `message` or `no_message`; scoped acceptance still needs nonblank evidence. `sequence` and `expected_acceptance` retain native meaning. |
 | `reopen_task`, `restore_task`, `remove_tasks` | Native `ident`/`also`/reason, or `identifiers` and explicit `allow_done`. |

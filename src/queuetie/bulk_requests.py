@@ -91,7 +91,7 @@ def admit(value):
     rows = request.get('operations')
     need(type(rows) is list and bool(rows))
     need(len(rows) <= MAX_OPERATIONS, 'limit_exceeded', limit='operations')
-    mutations, delivery, pairs = len(rows), False, []
+    mutations, delivery, pairs, renamed = len(rows), False, [], False
     for index, row in enumerate(rows):
         need(type(row) is dict, operation=index)
         kind = row.get('kind')
@@ -131,6 +131,15 @@ def admit(value):
             for key in ('commitments', 'requires', 'after', 'start_requires', 'start_after'):
                 need(type(fields.get(key, [])) is list, operation=index)
             continue
+        elif kind == 'rename':
+            # 47.09: one rename, staged before every other operation, so later
+            # operations address the new names. Its pairs count as mutations.
+            need(index == 0, 'unsupported_combination', operation=index,
+                 detail='a rename must be the first and only rename operation of a request')
+            need(set(row) == {'kind', 'renames'} and type(row['renames']) is list and bool(row['renames']), operation=index)
+            renamed = True
+            mutations += len(row['renames']) - 1
+            continue
         elif kind == 'delivery':
             need(not delivery, 'unsupported_combination', operation=index)
             delivery = True
@@ -165,6 +174,8 @@ def admit(value):
             need(type(fields['priority']) is int and fields['priority'] >= 0, operation=index)
         if fields.get('model_override') is not None:
             pairs.append(fields['model_override'])
+    need(not (renamed and delivery), 'unsupported_combination',
+         detail='a delivery reorganization cannot share a request with a rename; publish the rename first')
     need(mutations <= MAX_OPERATIONS, 'limit_exceeded', limit='mutations')
     need('model_validation' not in request or pairs and type(request['model_validation']) is str and
          request['model_validation'] in ('auto','required','skip'), 'invalid_policy')

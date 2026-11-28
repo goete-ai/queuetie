@@ -1,4 +1,4 @@
-"""47.04 and 47.05: native release, milestone and sequence renames (docs/CONTAINER-RENAMES.md).
+"""47.04, 47.05 and 47.09: native and bulk release, milestone and sequence renames (docs/CONTAINER-RENAMES.md).
 
 One previewed, revision-checked operation renames a set of releases at once,
 rewrites live references, records one `renamed` scope-history event that
@@ -405,6 +405,119 @@ class MilestoneSequenceTests(RenameCase):
                  self.cli('rename', '--milestone', 'm1=foundation', '--dry-run')['generation_revision'])
         error = self.cli('rename', '--milestone', 'm2=m1', '--dry-run', expected=2)
         self.assertEqual(error['details']['reason'], 'recycled_identity')
+
+
+
+def pair(kind, old, new):
+    return {'kind': kind, 'from': old, 'to': new}
+
+
+class BulkRenameTests(RenameCase):
+    """47.09: a bulk request's leading rename stages before its other operations."""
+
+    def setUp(self):
+        super().setUp()
+        self.project.command('change_sequence', dict(operation='add', ident='work', title='Work', items=['01.01', 'G41.1']))
+
+    def request(self, renames, *rest, key='bulk:rename'):
+        return dict(schema_version=1, request_id=key, operations=[dict(kind='rename', renames=renames), *rest])
+
+    def test_one_apply_renames_a_release_its_milestone_and_its_sequence_and_edits_with_new_names(self):
+        raw = self.request([pair('release', 'v1', 'r1'), pair('milestone', 'm1', 'r1'), pair('sequence', 'work', 'r1-work')],
+                           dict(kind='edit', target='03.01',
+                                changes=dict(requires=['milestone:r1:acceptance', 'sequence:r1-work:acceptance'])))
+        events = len(Tracker(self.root).state['scope_history']['events'])
+        epochs = Tracker(self.root).state['sequence_epochs']['sequences']
+        preview = self.project.preview(raw).data
+        self.assertTrue(preview['can_apply'])
+        self.assertEqual(preview['history_event']['renames'], preview['renames'])
+        self.assertIn('release v2', {row['holder'] for row in preview['rewritten_references']})
+        result = self.project.apply(raw, expected_revision=preview['revision'])
+        self.assertTrue(result.data['changed'])
+        tracker = Tracker(self.root)
+        self.assertEqual((list(tracker.releases), list(tracker.milestones), list(tracker.sequences)),
+                         (['r1', 'v2'], ['r1', 'm2'], ['r1-work']))
+        self.assertEqual(tracker.releases['r1'].commitments, ({'milestone': 'r1'},))
+        self.assertEqual(tracker.releases['v2'].start_barrier, {'requires': ['release:r1:acceptance']})
+        self.assertEqual(tracker.tasks['03.01'].metadata['requires'], ['milestone:r1:acceptance', 'sequence:r1-work:acceptance'])
+        added = tracker.state['scope_history']['events'][events:]
+        self.assertEqual([e['change'] for e in added if e['change'] != 'record'], ['renamed'])
+        self.assertEqual(len(tracker.state['sequence_transfers'][-1:]), 1)  # one publication, one ledger row
+        self.assertGreater(tracker.state['sequence_epochs']['sequences']['r1-work'], epochs.get('work', 0))
+        self.assertEqual(self.cli('check', '--generated', '--strict-evidence')['result'], 'ok')
+        again = self.project.apply(raw, expected_revision=preview['revision'])
+        self.assertTrue(again.already_applied)
+
+    def test_a_swap_works_inside_a_bulk_request(self):
+        raw = self.request([pair('release', 'v1', 'v2'), pair('release', 'v2', 'v1')])
+        self.project.apply(raw, expected_revision=self.project.preview(raw).revision)
+        tracker = Tracker(self.root)
+        self.assertEqual({n: r.gate for n, r in tracker.releases.items()}, {'v2': 'G51.1', 'v1': 'G52.1'})
+        self.assertEqual(tracker.tasks['01.02'].metadata['after'], ['release:v2:acceptance'])
+
+    def test_later_operations_use_the_new_names(self):
+        raw = self.request([pair('sequence', 'work', 'build')],
+                           dict(kind='sequence', operation='edit', id='build', fields=dict(title='Build')),
+                           dict(kind='release', operation='edit', id='v2', fields=dict(start_requires=['release:v1:acceptance'])))
+        self.project.apply(raw, expected_revision=self.project.preview(raw).revision)
+        self.assertEqual(Tracker(self.root).sequences['build'].title, 'Build')
+        stale = self.request([pair('release', 'v2', 'two')],
+                             dict(kind='release', operation='edit', id='v2', fields=dict(title='Old name')), key='bulk:stale')
+        with self.assertRaises(ApiError) as caught:
+            self.project.preview(stale)
+        self.assertEqual(caught.exception.code, 'unknown_identity')
+
+    def test_refusals_match_native_rename_and_bulk_limits(self):
+        for ident, message in (('01.01', 'Built.'), ('G41.1', 'Accept m1.')):
+            self.cli('done', ident, '-m', message)
+        before = self.files()
+        cases = (
+            (self.request([pair('milestone', 'm1', 'x')]), 'completed_claims'),
+            (dict(schema_version=1, request_id='bulk:late', operations=[
+                dict(kind='edit', target='03.01', changes=dict(priority=3)),
+                dict(kind='rename', renames=[pair('release', 'v2', 'x')])]), 'unsupported_combination'),
+            (self.request([pair('release', 'v2', 'x')], dict(kind='rename', renames=[pair('release', 'v1', 'y')])),
+             'unsupported_combination'),
+            (self.request([pair('release', 'v2', 'v1')]), 'duplicate_identity'),
+        )
+        for raw, reason in cases:
+            with self.subTest(reason=reason):
+                with self.assertRaises(ApiError) as caught:
+                    self.project.preview(raw)
+                self.assertEqual(caught.exception.details.get('reason'), reason)
+        self.assertEqual(self.files(), before)
+
+    def test_a_roadmap_filter_rewrite_is_left_to_native_rename(self):
+        config = self.root / 'queuetie.toml'
+        config.write_text(config.read_text() + '\n[views]\nroadmap = "ROADMAP.md"\nroadmap_filters = { releases = ["v1"] }\n')
+        self.project.command('sync')
+        with self.assertRaises(ApiError) as caught:
+            self.project.preview(self.request([pair('release', 'v1', 'first')]))
+        self.assertEqual(caught.exception.details.get('reason'), 'configuration_rewrite')
+
+    def test_an_interrupted_bulk_rename_recovers_once_with_its_history(self):
+        from unittest import mock
+        from queuetie.operations import change_state
+        from queuetie.storage import atomic_write
+        raw = self.request([pair('milestone', 'm2', 'second'), pair('sequence', 'work', 'build')])
+        revision = self.project.preview(raw).revision
+        calls = []
+        def write(target, text):
+            calls.append(target)
+            atomic_write(target, text)
+            if len(calls) == 2:
+                raise OSError('injected after replace')
+        with mock.patch('queuetie.operations.atomic_write', side_effect=write), self.assertRaises(ApiError):
+            self.project.apply(raw, expected_revision=revision)
+        change_state(self.root, 'sync')
+        tracker = Tracker(self.root)
+        self.assertIsNone(tracker.state['pending_transfer'])
+        self.assertEqual((list(tracker.milestones), list(tracker.sequences)), (['m1', 'second'], ['build']))
+        self.assertEqual(tracker.releases['v2'].commitments, ({'milestone': 'second'},))
+        renamed = [e for e in tracker.state['scope_history']['events'] if e['change'] == 'renamed']
+        self.assertEqual(len(renamed), 1)
+        self.assertEqual(self.cli('check', '--generated', '--strict-evidence')['result'], 'ok')
+        self.assertTrue(self.project.apply(raw, expected_revision=revision).already_applied)
 
 
 if __name__ == '__main__':

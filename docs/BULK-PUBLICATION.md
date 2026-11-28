@@ -26,6 +26,20 @@ request. Their fields are those of `change_release`, including `version` (47.08;
 - **Admitting a group:** see
   [admitting a group as a release](BULK-PREVIEWS.md#release-declarations-and-admission-4804).
 
+A leading `rename` operation (47.09) renames releases, milestones and sequences
+in the same generation, as `queuetie rename` does.
+- **Staging:** later operations address the new names. The preview adds
+  `renames`, `rewritten_references` and `history_event`.
+- **Receipt:** the catalogue edit spans everything the request changed. Recovery
+  (including `sync` after an interruption) reproduces it and records the one
+  `renamed` event. A renamed sequence's epoch follows the native rule.
+- **Refusals:** the same as for native renames, including `completed_claims` with
+  `reopen_required`, `recycled_identity` and `duplicate_identity`. A rename after
+  another operation, a second rename and a rename beside a `delivery` are
+  `unsupported_combination`. A rename that a roadmap filter names is
+  `configuration_rewrite`.
+- **Retry:** an exact retry by `request_id` is `already_applied`.
+
 ## A complete mixed script
 
 This disposable example creates work, edits an existing value, changes execution

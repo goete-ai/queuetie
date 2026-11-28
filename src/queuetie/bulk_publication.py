@@ -47,6 +47,9 @@ def normalized_retry(tracker, request, bulk):
         elif kind == 'release':
             from .bulk import release_fields
             row['fields'] = release_fields(row['fields'], resolution)
+        elif kind == 'rename':
+            from .renames import normalize
+            row['renames'] = normalize(row['renames'])
         elif kind == 'sequence':
             from .operations import _description, _title
             fields = row['fields']
