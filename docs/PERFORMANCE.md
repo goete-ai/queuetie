@@ -269,6 +269,26 @@ token halves the bulk route. The fixture is smaller and simpler than Plymux's
 tracker, so absolute times on Plymux are higher, but each separate edit
 repeats the same full cycle that one `apply` performs once.
 
+## Repeated reads from one process (48.05)
+
+A script that reads a task before editing it paid for a whole capture on every
+CLI call. `read --stdin` keeps one capture and probes the revision before each
+request. The test tracker had 1,441 tasks, 55 milestones and 9 releases: the
+[synthetic fixture](../tests/mutation_scale_fixture.py) plus 442 tasks from a
+second bulk request, to pass its 1,000-operation limit. The run used real CLI
+processes on CPython 3.14.5, macOS 26.6.2 arm64 (`build/48.05/bench.py`):
+
+| Read | Wall s |
+| --- | --- |
+| Fresh `read --method status` process (median of 5) | 1.33 |
+| `read --stdin`: first request, which captures | 1.22 |
+| `read --stdin`: unchanged request (median of 50) | 0.095 |
+| `read --stdin`: unchanged request, 95th percentile | 0.19 |
+| `read --stdin`: first request after a concurrent write (new capture) | 0.67 |
+
+Unchanged reads are about 14 times faster than fresh processes, and a change
+costs one new capture.
+
 ## What remains
 
 - **Evidence-first publication** encodes the whole state twice: once for the

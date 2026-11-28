@@ -1,5 +1,19 @@
 # Changelog
 
+## Task 48.05 — Serve repeated reads from one capture over stdin
+
+* `queuetie read --json --stdin` answers one JSON request per input line (`method`,
+  `args`, `options` and an optional echoed `id`) with one response line in the
+  `read` envelope. It reuses one capture while the project revision is
+  unchanged and captures again after a change. Every response names its
+  capture.
+* A malformed, over-long or refused line gets an error line and the loop
+  continues. End of input exits 0. Nothing is written and no lock is held
+  between requests.
+* On a 1,441-task tracker an unchanged read took 0.095 s against 1.33 s for a
+  fresh `read` process. `watch` start events advertise the loop as
+  `read_reports.stdin: true`.
+
 ## Task 48.04 — Admit an unplanned group as a release in one proposal
 
 * Bulk requests gain a `release` operation (`add`/`edit`) with the release

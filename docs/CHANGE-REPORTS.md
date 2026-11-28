@@ -95,7 +95,10 @@ queuetie watch --json [--interval 1] [--limit 100] [--max-reports N] [--timeout 
     `{"event": "start", "revision", "cursor"}`, then prints
     `{"event": "change", "revision", "cursor", "report"}` for each change.
     Start events also advertise optional `read_reports: {version: 1, methods:
-    ["status", "inventory", "next_task"]}` for [captured CLI reports](CLI-CONTRACT.md#captured-read-reports-0116).
+    ["status", "inventory", "next_task"], stdin: true}` for [captured CLI reports](CLI-CONTRACT.md#captured-read-reports-0116).
+    `stdin` (48.05) means `read --stdin` serves many such reports from one
+    process, each naming its capture; pair a report's cursor with
+    `revision --since` to see which scopes changed.
     Older servers omit this capability. These individual read reports identify
     their own capture so clients need no separate probes around a set whose
     identities all match the expected watch generation. They are not a shared

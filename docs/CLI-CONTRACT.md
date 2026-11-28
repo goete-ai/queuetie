@@ -55,7 +55,27 @@ code `invalid_arguments`, reason `response_too_large`, limit and captured
 identity in error details; no partial rows or truncated Markdown are emitted.
 There is no implicit unlimited inventory, batching or cached snapshot handle.
 
-`watch` start events advertise `read_reports: {version: 1, methods: [...]}`.
+`read --json --stdin` (48.05) answers many requests from one process.
+- **Framing:** each input line is one strict JSON object with `method`,
+  optional `args` and `options` (as above) and an optional string or integer
+  `id`. Each response is one line on stdout in the envelope above, plus the
+  echoed `id`, flushed when written. Blank lines are ignored.
+- **Capture reuse:** before each request the loop probes the revision. An
+  unchanged project is answered from the capture it holds; after a change it
+  captures again. Every response's `snapshot` names its own capture, so two
+  answers from different generations are distinguishable.
+- **Errors:** a malformed line (reason `invalid_request`), an over-long one
+  (more than 16,384 bytes, reason `request_too_large`) or a refused request
+  produces an error line, also on stdout, and the loop continues. Responses
+  keep the 1 MiB and 64 KiB bounds.
+- **Exit:** end of input exits 0 and an interrupt exits 130. `--stdin` cannot
+  be combined with `--method`, `--args` or `--options`.
+- **No writes:** the loop writes no tracker files and holds no lock between
+  requests. It is not a service: it serves only its own stdin and exits when
+  the caller closes it. See [CLI scripting](CLI-SCRIPTING.md).
+
+`watch` start events advertise `read_reports: {version: 1, methods: [...], stdin: true}`;
+`stdin` (48.05) means `read --stdin` is available.
 Clients may use only recognized advertised methods. Older servers omit this
 key; retain revision-probe validation of their original commands. Independent
 read calls are not an atomic transaction: admit a set only when each success

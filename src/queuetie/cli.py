@@ -254,9 +254,13 @@ def build_parser(*, json_mode=False):
                           'See docs/MODEL-PRESENTATION.md for status meanings and safe completion.')
         _common(sub, suppress=True)
         if name == 'read':
-            sub.add_argument('--method', action=_Once, required=True, choices=('status', 'inventory', 'next_task'))
-            sub.add_argument('--args', action=_Once, default='[]', help='JSON array of positional arguments')
-            sub.add_argument('--options', action=_Once, default='{}', help='JSON object of named arguments')
+            source = sub.add_mutually_exclusive_group(required=True)
+            source.add_argument('--method', action=_Once, choices=('status', 'inventory', 'next_task'))
+            source.add_argument('--stdin', action='store_true',
+                                help='answer one JSON request per line from stdin until end of input, '
+                                     'reusing one capture while the project revision is unchanged')
+            sub.add_argument('--args', action=_Once, help='JSON array of positional arguments (default [])')
+            sub.add_argument('--options', action=_Once, help='JSON object of named arguments (default {})')
         if name in {'claim', 'renew', 'release', 'takeover'}:
             from .claim_operations import add_arguments
             add_arguments(sub, once=_Once, operation=name)
@@ -1186,6 +1190,8 @@ def _run(argv=None, *, parser=None):
         reviewed.enter_context(reporting(stderr_lines))
     if getattr(args, 'detail', False) and not getattr(args, 'dry_run', False):
         parser.error('--detail requires --dry-run')
+    if command == 'read' and args.stdin and (args.args is not None or args.options is not None):
+        parser.error('read --stdin takes each request from stdin; omit --args and --options')
     try:
         from .preview import detailed
         reviewed.enter_context(detailed(getattr(args, 'detail', False)))

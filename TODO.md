@@ -9,25 +9,24 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 9.
+**Remaining required tasks:** 8.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 257 planned; 7 unplanned; 3 rejected.
-**Planned pending tasks:** 9.
+**Planned pending tasks:** 8.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [48.05](TASKS.md#todo-48-05) — Serve repeated reads from one capture over stdin (ready now).
-2. [G48.1](TASKS.md#todo-g48-1) — Accept CLI scripting at scale (after earlier forecast work).
-3. [47.03](TASKS.md#todo-47-03) — Decide rename and reorder semantics for releases, sequences and milestones (ready now).
-4. [47.04](TASKS.md#todo-47-04) — Rename releases natively, including swaps (after earlier forecast work).
-5. [47.08](TASKS.md#todo-47-08) — Give releases a version field instead of version text (after earlier forecast work).
-6. [47.05](TASKS.md#todo-47-05) — Rename sequences and milestones natively (after earlier forecast work).
-7. [47.06](TASKS.md#todo-47-06) — Reorder sequence, milestone and release declarations (after earlier forecast work).
-8. [47.07](TASKS.md#todo-47-07) — Insert a release into a release chain (after earlier forecast work).
-9. [G47.1](TASKS.md#todo-g47-1) — Accept declaration order, renames and reordering (after earlier forecast work).
+1. [G48.1](TASKS.md#todo-g48-1) — Accept CLI scripting at scale (ready now).
+2. [47.03](TASKS.md#todo-47-03) — Decide rename and reorder semantics for releases, sequences and milestones (ready now).
+3. [47.04](TASKS.md#todo-47-04) — Rename releases natively, including swaps (after earlier forecast work).
+4. [47.08](TASKS.md#todo-47-08) — Give releases a version field instead of version text (after earlier forecast work).
+5. [47.05](TASKS.md#todo-47-05) — Rename sequences and milestones natively (after earlier forecast work).
+6. [47.06](TASKS.md#todo-47-06) — Reorder sequence, milestone and release declarations (after earlier forecast work).
+7. [47.07](TASKS.md#todo-47-07) — Insert a release into a release chain (after earlier forecast work).
+8. [G47.1](TASKS.md#todo-g47-1) — Accept declaration order, renames and reordering (after earlier forecast work).
 
 ## Deferrals
 
@@ -255,9 +254,8 @@ No remaining items.
 
 ### cli-scripting — CLI scripting at scale
 
-4/6 complete.
+5/6 complete.
 
-- [48.05](TASKS.md#todo-48-05) — Serve repeated reads from one capture over stdin
 - [G48.1](TASKS.md#todo-g48-1) — Accept CLI scripting at scale
 
 

@@ -18,6 +18,7 @@
     }
   },
   "modules": {
+    "test_read_loop": "routine",
     "test_bulk_releases": "routine",
     "test_bulk_promotion": "routine",
     "test_bulk_cli": "routine",

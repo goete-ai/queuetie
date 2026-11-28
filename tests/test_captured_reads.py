@@ -141,7 +141,7 @@ class CapturedReadTests(unittest.TestCase):
 
     def test_watch_announces_read_methods_but_other_reports_keep_old_shape(self):
         start = self.cli('watch', '--timeout', '0')['data']
-        self.assertEqual(start['read_reports'], dict(version=1, methods=['status', 'inventory', 'next_task']))
+        self.assertEqual(start['read_reports'], dict(version=1, methods=['status', 'inventory', 'next_task'], stdin=True))
         self.assertEqual({'revision', 'cursor'}, set(self.cli('revision')['data']))
         self.assertNotIn('snapshot', self.cli('status', '01.01')['data'])
 

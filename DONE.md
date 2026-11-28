@@ -8579,3 +8579,34 @@ One bulk proposal now admits retained unplanned work as a new release, replacing
 - Checks (macOS 26.6.2, CPython 3.14.5, `python3 -B scripts/test.py --pattern ...`), all OK: test_bulk_releases (4), test_bulk_promotion (5), test_bulk_preview (19), test_bulk_publication (24), test_bulk_cli (5), test_bulk_offplan_creation (4), test_compact_previews (6), test_python_api_contract (65), test_python_bulk_workflow (1), test_milestone_promotion (10), test_retained_promotion (6), test_milestone_reorganization (19), test_milestones (23), test_milestone_cli (5), test_delivery_reports (16), test_delivery_reports_cli (7), test_entity_prerequisites (17), test_planning_disposition* (218), test_disposition* (324), test_contract (18), test_test_scopes (22), test_docs (2). `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/48.04/.
 - Not run: full suite and packaging.
 <!-- /task-completion: 48.04 cycle=e1e8296e62f143d79f8a3bb8458235ab 25d3db6dd08661036b96e65b40a701d0b8affe409fd21348d7b11adb9e3f9c73 -->
+
+<a id="todo-48-05"></a>
+## 48.05 — Serve repeated reads from one capture over stdin
+
+### Completion recorded 2026-11-28T06:17:58+00:00
+
+Canonical task: [48.05](TASKS.md#todo-48-05). Recorded at HEAD `c571211be7d24b3031d9a18c7991e9979f2d56a1`.
+
+<!-- task-completion: 48.05 cycle=258943d4230848d597c2e78af513caf3 d41330d755bf06614f86ad19194783eeec250ed4e14bc517e5066851b85599a0 -->
+`queuetie read --json --stdin` answers many read requests from one process, reusing one capture until the project changes.
+
+- Protocol (src/queuetie/read_cli.py): one strict JSON request per line (`method`, `args`, `options`, optional string or integer `id`); one flushed response line per request in the `read` envelope with the `id` echoed. It reuses `read`'s allowlist, argument validation, report shapes and bounds (16,384-byte requests, 1 MiB responses, 64 KiB errors). The single-capture query is factored into `answer`, shared with one-shot `read`; the `id` echo survives the oversize replacement.
+- Refresh: `Project.refresh` keeps the held capture while the probed revision is unchanged and captures again after a change. Each response's `snapshot` names its capture.
+- Errors: malformed lines, over-long lines (drained without being held) and refused requests get error lines on stdout, and the loop continues; blank lines are ignored. End of input exits 0, an interrupt 130, a closed reader 0. Nothing is written and no lock is held between requests.
+- CLI: `read` takes either `--method` or `--stdin`, and `--args`/`--options` are refused with `--stdin`; both refusals happen before project access. The `read` capability (advertised by `watch` start events) adds `stdin: true`.
+- Docs: USAGE, CLI-CONTRACT (loop section and capability), CHANGE-REPORTS, CLI-SCRIPTING (48.05 implemented), PERFORMANCE, CHANGELOG.
+- Latency (build/48.05/bench.py; 1,441 tasks, 55 milestones, 9 releases: the scale fixture plus a second bulk request past its 1,000-operation limit; CPython 3.14.5, macOS 26.6.2), recorded in docs/PERFORMANCE.md:
+  - fresh `read --method status` process: median 1.33 s over 5;
+  - loop first request (captures): 1.22 s;
+  - unchanged requests: median 0.095 s, p95 0.19 s over 50;
+  - first request after a concurrent write: 0.67 s.
+- New tests/test_read_loop.py (routine in tests/scopes.json), 5 tests:
+  - responses equal separate `read --method` calls at the same revision, from one counted capture, with no files written;
+  - a real subprocess reports the new data and revision after a concurrent write and exits 0 at end of input;
+  - oversized, non-JSON, invalid UTF-8, non-object, duplicate-key, bad-id, unknown-key, missing-method and refused lines each produce the right error line, and the loop continues;
+  - an oversized response becomes an error line carrying its id; end of input exits 0; an interrupt exits 130;
+  - CLI argument conflicts are refused, and the capability reports `stdin: true`.
+  - test_captured_reads's capability assertion was updated.
+- Checks (`python3 -B scripts/test.py --pattern ...`), all OK: test_read_loop (5), test_captured_reads (9), test_change_reports (23), test_watch* (7), test_commands (18), test_shell_completion (21), test_contract (18), test_test_scopes (22), test_docs (2). One earlier verification command was killed mid-run; the unfinished modules were rerun. `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Logs: build/48.05/.
+- Not run: full suite and packaging.
+<!-- /task-completion: 48.05 cycle=258943d4230848d597c2e78af513caf3 d41330d755bf06614f86ad19194783eeec250ed4e14bc517e5066851b85599a0 -->

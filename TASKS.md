@@ -5376,7 +5376,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-48-05"></a>
 
-- [ ] **48.05 — Serve repeated reads from one capture over stdin**
+- [x] **48.05 — Serve repeated reads from one capture over stdin**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["cli-scripting", "performance"]} -->
 

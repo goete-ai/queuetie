@@ -85,7 +85,7 @@ normalization, no-ops, conflicting inputs and Python/bulk equivalents.
 | `compare PATH` | Compare another catalogue without modifying either file. |
 | `revision [--since CURSOR]` | Print the opaque revision and change cursor without rebuilding the catalogue; with `--since`, the scopes changed since that cursor. See [change reports](CHANGE-REPORTS.md). |
 | `watch` | Stream a bounded change report for each new revision, as JSON lines with `--json`. See [change reports](CHANGE-REPORTS.md). |
-| `read --method METHOD` | Return one bounded API-v1 status, inventory or next-task report with the identity of its single capture (JSON only). See [captured read reports](CLI-CONTRACT.md#captured-read-reports-0116). |
+| `read --method METHOD` | Return one bounded API-v1 status, inventory or next-task report with the identity of its single capture (JSON only). `read --stdin` answers one such request per input line from a capture it reuses until the project changes. See [captured read reports](CLI-CONTRACT.md#captured-read-reports-0116). |
 | `providers ACTION` | Explicit provider discovery, inspection, checking and user-local approval/revocation. |
 | `model describe --provider ID (--spec TEXT \| --spec-file PATH)` | Locally interpret one specification without creating a tracker; `--strict` requires a valid resolution. |
 
