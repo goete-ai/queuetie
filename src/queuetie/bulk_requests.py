@@ -146,7 +146,7 @@ def admit(value):
             # later operations stage against the reordered generation.
             need(structural, 'unsupported_combination', operation=index,
                  detail='reorder operations come first, after a rename if any')
-            need(not set(row) - {'kind', 'container', 'name', 'before', 'after', 'first', 'last', 'order'} and
+            need(not set(row) - {'kind', 'container', 'name', 'before', 'after', 'first', 'last', 'order', 'chain'} and
                  type(row.get('container')) is str, operation=index)
             renamed = True  # shares the rename's staging and its limits
             continue

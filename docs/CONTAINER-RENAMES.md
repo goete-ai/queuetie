@@ -7,7 +7,11 @@ This records the decisions for Group 47's native container operations:
 - reordering declarations (47.06);
 - inserting a release into a release chain (47.07).
 
-Each section names the task that builds it. 47.06 implements section 5:
+Each section names the task that builds it. 47.07 implements section 6 as
+`reorder --chain`. It also recognizes links held on the start barriers of
+milestones a release commits to, and gate-ID anchors work for any release
+reorder; see [release chains](ENTITY-PREREQUISITES.md#release-chains-4707).
+47.06 implements section 5:
 `queuetie reorder`, `reorder_containers` and the bulk `reorder` kind. Each
 position keeps its own trailing separator, so a block that ended the file
 without a blank line can move. Bulk reorders lead a request, after any rename,

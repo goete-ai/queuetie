@@ -5304,7 +5304,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-47-07"></a>
 
-- [ ] **47.07 — Insert a release into a release chain**
+- [x] **47.07 — Insert a release into a release chain**
 
 <!-- task: {"requires": [], "after": [], "priority": 130, "unit": null, "labels": ["container-renames", "prerequisites", "releases"]} -->
 

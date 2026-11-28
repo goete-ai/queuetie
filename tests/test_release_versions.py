@@ -185,6 +185,14 @@ class ReleaseVersionTests(ReleaseVersionCase):
         human = self.cli('status', '--roadmap', json_mode=False)
         self.assertIn('Commitments not covered by the release gate: task 01.03.', human)
 
+    def test_a_start_barrier_edit_keeps_the_version(self):
+        # `prerequisites release:NAME:start` re-serializes the release declaration (found in 47.07).
+        preview = self.cli('prerequisites', 'release:r1:start', '--requires', 'task:01.03:completion', '--dry-run')
+        self.cli('prerequisites', 'release:r1:start', '--requires', 'task:01.03:completion',
+                 '--expected-revision', preview['revision'])
+        release = Tracker(self.root).releases['r1']
+        self.assertEqual((release.version, release.start_barrier), ('2.1.0', {'requires': ['task:01.03:completion']}))
+
     def test_a_renamed_release_keeps_its_version(self):
         preview = self.cli('rename', '--release', 'r1=first', '--dry-run')
         self.cli('rename', '--release', 'r1=first', '--expected-revision', preview['generation_revision'])

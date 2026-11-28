@@ -132,7 +132,7 @@ Added:
 
 - **Reorders (47.06):** a `reorder` kind with `reorder_containers`' fields
   (`container`, plus `name` with `before`, `after`, `first` or `last`, or a
-  complete `order`).
+  complete `order`, and `chain: true` to insert a release into its chain, 47.07).
   - Reorders lead the request, after a rename if any, and each stages against
     the previous result. Later operations see the new order.
   - Retries compare the operation as written.

@@ -185,6 +185,71 @@ in that proposal. Existing exact obligation, acknowledgement, reopening,
 selection and withdrawal decisions remain required. The same transfer writer,
 receipts and recovery own publication.
 
+## Release chains (47.07)
+
+A release chain is a set of releases where each one waits for the acceptance of
+the one before. Release B *waits for* release A when one of these names
+`release:A:acceptance` or A's gate ID in `requires` or `after`:
+- B's start barrier, or the start barrier of a milestone B commits to;
+- one of B's implementation members, or B's own gate.
+
+`reorder --chain` moves a release in the chain. The declaration move and the
+rewiring publish together, and the final graph is validated once, so no
+intermediate cycle is published:
+
+```bash
+./queuetie reorder r1b --release --after r1 --chain --dry-run --json
+./queuetie reorder r1b --release --after G51.1 --chain --expected-revision TOKEN   # a gate ID names its release
+./queuetie reorder r0 --release --before r1 --chain   # r0 becomes the head
+```
+
+Moving X after A (or before B) does the following:
+- **Closes X's old gap:** X's old successor's links that named X now name X's old
+  predecessor, or are removed if X was the head.
+- **Links X:** X's own links now name its new predecessor. A release without
+  links gains `release:X:start` requiring `release:A:acceptance`.
+- **Rewires the neighbour:** the release that waited for A now waits for X. A new
+  head's successor gains `release:NEXT:start` requiring `release:X:acceptance`.
+
+Each link keeps its form and spelling. A barrier entry stays a barrier entry, a
+member or gate entry stays where it was, a gate ID becomes the neighbour's gate
+ID, a typed reference stays typed, and the relation (`requires` or `after`) is
+kept. Edges that are not chain links are untouched.
+
+The preview lists every removed and added value per dependent under
+`edge_changes`. It also gives the same edits under `prerequisite_edits` as a
+`prerequisites --request-file` body. A stale review publishes nothing.
+
+The usual checks apply: cycles, completed scopes, active work and barrier
+self-references. A release linked to several predecessors or successors is
+refused with `ambiguous_chain`, which lists the links found. Rewire such a chain
+in two steps: `prerequisites --request-file` with your own edits, then `reorder`
+without `--chain`. Each step is validated.
+
+**Converting per-member links to start barriers.** A barrier stores the link
+once, and members added later inherit it. One request file replaces the
+member and gate entries with a barrier. For example, if r2 waits for r1 through
+`02.01 after G51.1` and `G52.1 requires milestone:m2:acceptance, G51.1`:
+
+```json
+{
+  "edits": [
+    {"dependent": "release:r2:start", "requires": ["release:r1:acceptance"]},
+    {"dependent": "02.01", "after": []},
+    {"dependent": "G52.1", "requires": ["milestone:m2:acceptance"]}
+  ]
+}
+```
+
+```bash
+./queuetie prerequisites --request-file convert.json --dry-run --json
+./queuetie prerequisites --request-file convert.json --expected-revision REVISION
+```
+
+Each edit replaces its whole list, so keep the gate's other prerequisites.
+Python callers pass `chain=True` to `reorder_containers`. A bulk `reorder`
+operation takes `"chain": true`.
+
 ## Scope, freshness and evidence
 
 Metadata retains typed intent, not a second editable expansion list. Graph edges

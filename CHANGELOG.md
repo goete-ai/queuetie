@@ -1,5 +1,26 @@
 # Changelog
 
+## Task 47.07 — Insert a release into a release chain
+
+* `queuetie reorder X --release --after A --chain` (or `--before B`) inserts a
+  release into a chain in one publication. In one final graph it:
+  - closes the gap the release leaves;
+  - links the release to its new predecessor;
+  - makes the next release wait for it;
+  - moves its declaration.
+
+  A gate ID names its release, so `--after G15.1` works.
+* Links are start barriers (on the release or a committed milestone) or member
+  and gate edges naming the previous release's acceptance or gate ID. Each
+  keeps its form and spelling, and a release without links gains a start
+  barrier. Branching chains are refused with `ambiguous_chain` and their links.
+* The preview lists every removed and added edge and the equivalent
+  `prerequisites --request-file` body. `reorder_containers(chain=True)` and
+  bulk `reorder` operations with `chain` do the same. The docs show how to
+  convert per-member links to start barriers with one request file.
+* Editing a release's start barrier with `prerequisites` no longer drops its
+  declared version (47.08).
+
 ## Task 47.06 — Reorder sequence, milestone and release declarations
 
 * `queuetie reorder NAME --sequence|--milestone|--release --before|--after

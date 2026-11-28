@@ -467,14 +467,16 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
     for index in range(1 if renamed is not None else 0, len(rows)):
         if rows[index]['kind'] != 'reorder':
             break
-        from .reorders import resolve, stage as stage_reorder
+        from .reorders import chained, resolve, stage as stage_reorder
         try:
             kind, order = resolve(before, rows[index])
-            before = stage_reorder(before, kind, order)
+            staged, rewiring = chained(before, rows[index])  # 47.07: release chain insertion
+            before = stage_reorder(staged, kind, order)
         except TaskError as error:
             error.details.setdefault('operation', index)
             raise
-        reorders[index] = dict(container=kind, order=order)
+        reorders[index] = dict(container=kind, order=order,
+                               **({} if rewiring is None else dict(chain=rewiring['chain'], edge_changes=rewiring['changes'])))
     if before is not original:
         before._files = (None if original._files is None else
                          {**original._files, original.config.tasks: before.catalogue_text.encode('utf-8')})
@@ -701,7 +703,7 @@ def prepare(before, request, *, _validation=None, _snapshot_revision=None, _size
         report.update(renames=renamed['renames'], rewritten_references=renamed['rewritten_references'],
                       history_event=dict(change='renamed', renames=renamed['renames']))
     if reorders:
-        report['reorders'] = [dict(container=row['container'], order=row['order']) for row in reorders.values()]
+        report['reorders'] = [dict(row) for row in reorders.values()]
     report.update(request=normalized, request_id=request['request_id'], created_ids=resolution.created,
                   changed=text != original.catalogue_text, can_apply=can_apply and assessment['can_apply'], required_actions=required,
                   missing_actions=missing, unexpected_actions=extra,

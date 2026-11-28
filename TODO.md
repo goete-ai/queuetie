@@ -9,19 +9,18 @@ If you know there are other more important tasks to do first, do that instead; r
 Later recommendations assume preceding work completes; they never assume future commits.
 Short forecasts group deferred alternatives by clock: commits, UTC dates, mixed waits, then indefinite waits; each group uses its actual remaining lifetime.
 
-**Remaining required tasks:** 3.
+**Remaining required tasks:** 2.
 **Excluded optional tasks:** 0.
 **Planning dispositions (live):** 262 planned; 7 unplanned; 3 rejected.
-**Planned pending tasks:** 3.
+**Planned pending tasks:** 2.
 This generated snapshot may lag commits or UTC date boundaries. Run `queuetie plan` for live deferral status.
 
 **Current:** no task selected.
 
 ## Recommended next work
 
-1. [47.07](TASKS.md#todo-47-07) — Insert a release into a release chain (ready now).
-2. [G47.1](TASKS.md#todo-g47-1) — Accept declaration order, renames and reordering (after earlier forecast work).
-3. [44.15](TASKS.md#todo-44-15) — Restore archived references through container renames (ready now).
+1. [G47.1](TASKS.md#todo-g47-1) — Accept declaration order, renames and reordering (ready now).
+2. [44.15](TASKS.md#todo-44-15) — Restore archived references through container renames (ready now).
 
 ## Deferrals
 
@@ -237,9 +236,8 @@ No remaining items.
 
 ### container-renames — Declaration order, renames and reordering
 
-7/9 complete.
+8/9 complete.
 
-- [47.07](TASKS.md#todo-47-07) — Insert a release into a release chain
 - [G47.1](TASKS.md#todo-g47-1) — Accept declaration order, renames and reordering
 
 ### cli-scripting — CLI scripting at scale

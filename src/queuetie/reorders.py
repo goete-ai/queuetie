@@ -44,7 +44,7 @@ def resolve(tracker, request):
     kind = request.get('container')
     if kind not in KINDS:
         _invalid(f'reorder container must be one of: {", ".join(KINDS)}', container=kind)
-    unknown = set(request) - {'kind', 'container', 'name', *POSITIONS}
+    unknown = set(request) - {'kind', 'container', 'name', 'chain', *POSITIONS}
     if unknown:
         _invalid('unknown reorder fields: ' + ', '.join(sorted(unknown)))
     given = [key for key in POSITIONS if request.get(key) not in (None, False)]
@@ -74,6 +74,9 @@ def resolve(tracker, request):
     other = request[position]
     if not isinstance(other, str):
         _invalid(f'{position} names another {kind}')
+    if kind == 'release' and other not in current:
+        from .release_chains import resolve_release
+        other = resolve_release(tracker, other)  # a release's gate ID names it (47.07)
     require(other in current, f'unknown {kind} {other}', code='unknown_identity', details={'kind': kind, 'name': other})
     require(other != name, f'{kind} {name} cannot move relative to itself', code='invalid_arguments',
             details={'reason': 'invalid_request'})
@@ -89,7 +92,31 @@ def canonical(request):
     """
     return dict(kind='reorder', container=request.get('container'),
                 **{key: list(request[key]) if key == 'order' else request[key]
-                   for key in ('name', *POSITIONS) if request.get(key) not in (None, False)})
+                   for key in ('name', *POSITIONS, 'chain') if request.get(key) not in (None, False)})
+
+
+def chained(tracker, request):
+    """(staged generation, chain plan) for a release insertion (`chain`), or (tracker, None) (47.07)."""
+    if not request.get('chain'):
+        return tracker, None
+    require(request.get('chain') is True, 'chain must be true', code='invalid_arguments',
+            details={'reason': 'invalid_request'})
+    require(request.get('container') == 'release' and (request.get('before') is None) != (request.get('after') is None),
+            '--chain inserts a release --before or --after another release', code='invalid_arguments',
+            details={'reason': 'invalid_request'})
+    from .release_chains import plan, resolve_release
+    anchor = request.get('before') if request.get('before') is not None else request.get('after')
+    anchor = resolve_release(tracker, anchor)
+    require(request.get('name') in tracker.releases, f'unknown release {request.get("name")}', code='unknown_identity',
+            details={'kind': 'release', 'name': request.get('name')})
+    require(anchor != request['name'], 'a release cannot be inserted next to itself', code='invalid_arguments',
+            details={'reason': 'invalid_request'})
+    rewiring = plan(tracker, request['name'], **({'before': anchor} if request.get('before') is not None else {'after': anchor}))
+    if not rewiring['edits']:
+        return tracker, rewiring
+    from .prerequisite_ops import prepare
+    staged, _ = prepare(tracker, dict(edits=rewiring['edits']))
+    return staged, rewiring
 
 
 def _blocks(tracker, kind):
@@ -194,21 +221,29 @@ def _head(tracker):
 
 
 def reorder_containers(root, container, name=None, *, before=None, after=None, first=False, last=False,
-                       order=None, dry_run=False, expected_revision=None):
-    """Move one declaration, or set a kind's complete order, as one previewed publication (47.06)."""
+                       order=None, chain=False, dry_run=False, expected_revision=None):
+    """Move one declaration, or set a kind's complete order, as one previewed publication (47.06).
+
+    With `chain` (47.07), a release moved --before/--after another also has its
+    chain links and its neighbours' rewired in the same final graph.
+    """
     from .milestone_ops import _revision, validate_completed_scopes
     from .operations import _load, _publish
     from .storage import state_lock
     require(type(dry_run) is bool, 'dry_run must be a boolean', code='invalid_arguments')
-    raw = dict(container=container, name=name, before=before, after=after, first=first, last=last, order=order)
+    require(type(chain) is bool, 'chain must be a boolean', code='invalid_arguments')
+    raw = dict(container=container, name=name, before=before, after=after, first=first, last=last, order=order,
+               chain=chain)
     with (nullcontext() if dry_run else state_lock(Path(root).resolve())):
         tracker, files = _load(root, read_only=dry_run)
         kind, wanted = resolve(tracker, raw)
-        request = dict(operation='reorder', container=kind, order=wanted)
+        staged, rewiring = chained(tracker, raw)
+        request = dict(operation='reorder', container=kind, order=wanted,
+                       **({} if rewiring is None else {'chain': rewiring['edits']}))
         revision = _revision(tracker, request)
         require(expected_revision is None or expected_revision == revision, 'reorder proposal changed; preview again',
                 code='conflict', details={'reason': 'stale_revision'})
-        updated = stage(tracker, kind, wanted)
+        updated = stage(staged, kind, wanted)
         changed = updated.catalogue_text != tracker.catalogue_text
         if changed:
             validate_completed_scopes(tracker, updated)
@@ -217,6 +252,9 @@ def reorder_containers(root, container, name=None, *, before=None, after=None, f
         report = describe(tracker, updated, outputs, operation='reorder')
         report.update(effects(tracker, updated, kind), revision=revision, changed=changed, dry_run=dry_run,
                       completion_evidence=False)
+        if rewiring is not None:
+            report.update(chain=rewiring['chain'], edge_changes=rewiring['changes'],
+                          prerequisite_edits=dict(edits=rewiring['edits']))
         if changed and not dry_run:
             _publish(updated, files, outputs, operation='reorder')
         return updated, report
@@ -237,6 +275,12 @@ def human_lines(result):
                          (', '.join(map(str, forecast['head']['after'])) or 'none') + '.')
         else:
             lines.append('  ' + forecast['note'] + '.')
+    if 'chain' in result:
+        chain = result['chain']
+        lines.append(f'  Chain: {chain["left"] or "(head)"} -> {chain["release"]} -> {chain["right"] or "(end)"}.')
+        for row in result['edge_changes']:
+            lines.append(f'  {row["dependent"]} {row["relation"]}: -{", ".join(row["removed"]) or "none"} '
+                         f'+{", ".join(row["added"]) or "none"}')
     if result.get('presentation_only'):
         lines.append('  Milestone order is presentation only; selection and the forecast are unchanged.')
     if result['dry_run'] and result['changed'] and result.get('generation_revision'):

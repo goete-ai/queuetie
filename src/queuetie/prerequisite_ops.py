@@ -73,7 +73,7 @@ def _declaration(kind, container, start):
         from .milestones import metadata
         return metadata(container.items, container.gate, start)
     from .releases import metadata
-    return metadata(container.commitments, container.gate, start)
+    return metadata(container.commitments, container.gate, start, container.version)  # keep a declared version (47.08)
 
 
 def change_prerequisites(root, request=None, *, request_file=None, expected_revision=None, dry_run=False):

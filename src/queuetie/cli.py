@@ -300,6 +300,9 @@ def build_parser(*, json_mode=False):
             where.add_argument('--last', dest='reorder_last', action='store_true', help='make NAME the last of its kind')
             where.add_argument('--order', dest='reorder_order', action=_Once, metavar='N1,N2,...',
                                help='the complete comma-separated order of every declaration of the kind')
+            sub.add_argument('--chain', dest='reorder_chain', action='store_true',
+                             help='with --release and --before/--after: also rewire the release chain links '
+                                  '(start barriers, member and gate edges) in the same final graph')
             sub.add_argument('--dry-run', action='store_true',
                              help='preview the new order and its strict next or forecast effects without writes')
             sub.add_argument('--expected-revision', action=_Once, metavar='SHA256',
@@ -1342,7 +1345,8 @@ def _run(argv=None, *, parser=None):
             order = None if args.reorder_order is None else [n.strip() for n in args.reorder_order.split(',') if n.strip()]
             tracker, result = reorder_containers(root, args.reorder_kind, args.name, before=args.reorder_before,
                                                  after=args.reorder_after, first=args.reorder_first,
-                                                 last=args.reorder_last, order=order, dry_run=args.dry_run)
+                                                 last=args.reorder_last, order=order, chain=args.reorder_chain,
+                                                 dry_run=args.dry_run)
         elif command == 'rename':
             from .renames import cli_pairs, rename_containers
             require(args.dry_run or generation is not None,

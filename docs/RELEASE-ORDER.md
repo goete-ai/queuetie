@@ -21,7 +21,9 @@ release block changes the forecast; `compare` reports such a move as
 `release_order_changes` (47.01). `queuetie reorder NAME --release --before
 OTHER` (or `--after`, `--first`, `--last`, `--order`; 47.06) moves a release
 natively. Its preview shows each release's rank and, under `order = "release"`,
-the head of the forecast before and after. A task belongs to
+the head of the forecast before and after. With `--chain` (47.07) it also
+rewires the release chain's links; see
+[release chains](ENTITY-PREREQUISITES.md#release-chains-4707). A task belongs to
 the earliest release that needs it. A release needs:
 
 - its gate and its committed implementation, as in

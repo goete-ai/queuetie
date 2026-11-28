@@ -9063,3 +9063,61 @@ Sequence, milestone and release declarations can be reordered natively. `queueti
   - `./queuetie check --generated --strict-evidence`: ok. `git diff --check`: clean.
 - Not run: integration scope beyond those modules, release scope, packaging and platform matrices.
 <!-- /task-completion: 47.06 cycle=82100b184a7e4d1f910b3246a81640ef 9e219a110e5a3ecd9b640b55b86d24b6ddcd45e8e5ab903f3c65b57b5ae8665d -->
+
+<a id="todo-47-07"></a>
+## 47.07 — Insert a release into a release chain
+
+### Completion recorded 2026-11-28T13:04:31+00:00
+
+Canonical task: [47.07](TASKS.md#todo-47-07). Recorded at HEAD `8df49b2a44aaaab19c36768c8d7e6aca8c909138`.
+
+<!-- task-completion: 47.07 cycle=625c405d3e9345b09307a5fa19aa0ba2 fb9757c2f77eb74deb1b8886396f96cab1775d2c99bc2a49aae03af028f4392c -->
+A release can be inserted into a release chain in one publication: `queuetie reorder X --release --after A|--before B --chain` rewires the chain links of the moved release and its old and new neighbours, and moves its declaration, all in one final graph, so no intermediate cycle is published.
+
+- Chain links (new src/queuetie/release_chains.py): release B waits for release A when one of B's holders names `release:A:acceptance` or A's gate ID in `requires` or `after`.
+  - The holders are B's start barrier, the start barriers of milestones B commits to, B's implementation members and B's gate.
+  - Committed-milestone barriers go beyond the 47.03 text, because the 37.01 examples chain through `milestone:r2:start`.
+- Rewiring (`plan`) works on the link set:
+  1. Close X's old gap: X's old successor's links naming X are retargeted to X's old predecessor, or removed at the head.
+  2. Find the new neighbours in the chain without X.
+  3. X's own links name the new left neighbour. Without links, X gains `release:X:start` requiring `release:L:acceptance`.
+  4. The right neighbour's links naming L are retargeted to X. A new head's successor gains a barrier requiring `release:X:acceptance`.
+
+  Each link keeps its form, spelling (gate ID or typed reference) and relation, and unrelated edges are untouched. The result is complete replacement lists in the shape of a `prerequisites --request-file` body, staged with the existing `prerequisite_ops.prepare` (one final-graph validation, completed and active scopes) and then the 47.06 declaration move.
+- Refusals:
+  - `ambiguous_chain` when X, its new left neighbour (for `--after`) or its new right neighbour (for `--before`) has several chain neighbours; it lists the links;
+  - `--chain` without a release `--before`/`--after` is `invalid_arguments`; unknown anchors are `unknown_identity`;
+  - every existing graph check still applies.
+  - A gate ID that is exactly one release's gate names that release, for any release reorder (`--after G51.1`).
+- Interfaces:
+  - `reorder ... --chain`. The preview adds `chain` (`{release, left, right, previous}`), `edge_changes` (removed and added values per dependent) and `prerequisite_edits` (the request-file body). The human output lists the chain and each edge change.
+  - `reorder_containers(chain=True)`.
+  - Bulk `reorder` operations accept `chain: true`, and the preview's `reorders` row carries the chain and edge changes. Canonical retry intent includes `chain`.
+- Fixed in place (47.08 regression): `prerequisite_ops._declaration` re-serialized a release without its `version`, so `prerequisites release:NAME:start ...` dropped a declared version. It now passes `container.version`. A new test fails without the fix and passes with it.
+- Docs:
+  - ENTITY-PREREQUISITES: new "Release chains (47.07)" section covering the link definition, commands, the rewiring rules, form preservation, preview, refusals, the two-step route for chains that do not fit, and converting per-member links to start barriers with one request file (worked example);
+  - RELEASE-ORDER, USAGE, CLI-CONTRACT, PYTHON-API, CLI-SCRIPTING, CONTAINER-RENAMES status;
+  - CHANGELOG.
+- Tests:
+  - New tests/test_release_chains.py (routine, 10 tests).
+    - Barrier chain r1→r2→r3:
+      - inserting r1b after r1 previews the exact chain, edge changes and request-file body, then applies, leaving r1b waiting for r1 and r2 waiting for r1b, with no cycle and `check` ok;
+      - moving r2 after r3 closes its old gap (r3 waits for r1);
+      - re-inserting where a release already sits rewires nothing;
+      - `--before` the head makes a new head;
+      - a gate ID anchor;
+      - a branching chain is refused with its links and no writes;
+      - a stale review publishes nothing;
+      - `--chain` without a neighbour or with an unknown anchor;
+      - bulk insertion, with an exact retry `already_applied`.
+    - Member and gate chain (gate-ID member and gate edges, typed member edge): inserting r1b keeps gate-ID spellings on 02.01 and G52.1, adds r1b's barrier and leaves the typed 03.01 link alone; moving r3 after r1 keeps the typed link typed.
+  - tests/test_release_versions.py gains the start-barrier version test.
+- Checks (`python3 -B scripts/test.py --pattern ...`), all OK:
+  - test_release_chains 10, test_container_reorders 15, test_container_renames 29, test_release_versions 13;
+  - test_entity_prerequisites 17, test_entity_prerequisites_cli 5, test_start_barriers 10, test_start_barriers_cli 6;
+  - test_contract 18, test_bulk_preview 19, test_bulk_publication 24;
+  - test_docs 2, test_test_scopes 22, test_unplanned_commitment_inputs 12.
+  - Log: build/47.07/focused.log.
+  - `./queuetie check --generated --strict-evidence`: ok. `git diff --check`: clean.
+- Not run: routine, integration and release scopes, packaging and platform matrices. The changes act only on `--chain` and release reorders, plus the one-line version fix, and the routine scope passed in full at 47.06.
+<!-- /task-completion: 47.07 cycle=625c405d3e9345b09307a5fa19aa0ba2 fb9757c2f77eb74deb1b8886396f96cab1775d2c99bc2a49aae03af028f4392c -->
