@@ -8479,3 +8479,25 @@ Member tasks now show the descriptions of their sequence, milestones and release
 - `./queuetie check --generated --strict-evidence` ok (this repository has no roadmap view); `git diff --check` clean. Logs: build/49.01/.
 - Not run: full suite and routine scope; packaging/installation variants still need requirements-dev.txt.
 <!-- /task-completion: 49.01 cycle=911808bcecaa424db9db0d614685517d 5d3240a38a69dc3191ec85fb60b416d70d1af0b7baf222eba5bd79e359a829e6 -->
+
+<a id="todo-48-01"></a>
+## 48.01 — Decide the CLI interface for bulk proposals and repeated reads
+
+### Completion recorded 2026-11-28T02:55:05+00:00
+
+Canonical task: [48.01](TASKS.md#todo-48-01). Recorded at HEAD `ef03ad9a3ac81c02cba2261ad27a4ef6dcb64833`.
+
+<!-- task-completion: 48.01 cycle=e27162262b8a4628bb079874a78f4f20 0fad91f35e0fc7079f5efbad85384f414d19f513a289a2ea83328d4cf29a22b3 -->
+The CLI interface for bulk proposals and repeated reads is decided in docs/CLI-SCRIPTING.md, and 48.02–48.05 now carry those decisions.
+
+- 1. Batch entry point: a new verb, `queuetie apply --request-file FILE|- [--dry-run [--detail]] [--expected-revision TOKEN]`, mirroring `Project.preview`/`Project.apply`. No existing verb fits: `move` transfers members, `edit` changes named items, `prerequisites` changes only edges. Public verbs become 31; `batch` is avoided because BATCHES.md uses it for `edit --also`. The token stays required, but may be the preview's proposal revision or a whole-generation token from `queuetie revision`. That lets a script skip a preview costing nearly as much as the apply, while still refusing lost updates and still requiring explicitly named actions. `Project.apply` gains the same token kinds, keeping parity.
+- 2. Schema stays `schema_version` 1: the additions are additive, and older versions fail closed. Retained state: settled receipts keep per-kind counts and stay readable; an interrupted request can be recovered only by a version that knows its kinds; planned-companion receipts are unreadable before 01.19.
+- 3. Kinds added: promotion companions in `delivery` operations (48.03), and `milestone` and `release` add/edit with `$ref` (48.04). Gates use the existing `create` with explicit `id` and `in_milestone`. Not added: gate restoration (a separate `restore`), plain dispositions (delivery companions or `disposition --also` cover them) and `remove` (it already handles explicit sets).
+- 4. No begin/commit sessions: they need staged state held across processes, which the one-lock-per-publication protocol lacks. A request file gives the same atomicity.
+- 5. Read loop: `queuetie read --json --stdin` takes one JSON request per line with an echoed `id`. It reuses `read`'s methods, bounds (16 KiB requests, 1 MiB responses, 64 KiB errors) and envelope. It probes before each request and reuses the capture until the revision changes; each response names its snapshot. Errors produce an error line and the loop continues; end of input exits 0, interrupt 130. It never writes and holds no lock between requests. It is not a daemon (no socket, no detach, exits when the caller closes stdin), like `watch`.
+- 6. 01.10 keeps multi-report bootstrap, chunking, the `watch` handoff and backpressure; it stays unplanned.
+- Tracker: 48.02, 48.03, 48.04 and 48.05 were updated with `./queuetie edit`, each stating the decided interface, scope, acceptance and verification modules. For 48.04, a retired gate is restored with `restore` before the request.
+- Docs: new docs/CLI-SCRIPTING.md; docs/BULK-PUBLICATION.md links to it.
+- Checks: no executable behavior changed, so no behavioral tests are needed. `python3 -B scripts/test.py --pattern test_docs.py` passed (2) on both runs, including after the last doc edit. `./queuetie check --generated --strict-evidence` ok; `git diff --check` clean. Saved descriptions: build/48.01/.
+- Not applicable: implementation (48.02–48.05); no changelog entry until then.
+<!-- /task-completion: 48.01 cycle=e27162262b8a4628bb079874a78f4f20 0fad91f35e0fc7079f5efbad85384f414d19f513a289a2ea83328d4cf29a22b3 -->

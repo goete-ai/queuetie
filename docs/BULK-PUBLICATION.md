@@ -7,6 +7,10 @@ writer lock, transfer intent, planning/correction children and journal as the
 CLI. One invalid member, missing decision or stale review prevents the entire
 new publication. Completion remains a separate explicit operation.
 
+These proposals are Python-only for now. [CLI scripting](CLI-SCRIPTING.md)
+records the planned `queuetie apply` entry point (48.02) and the operation
+kinds it will add (48.03, 48.04).
+
 ## A complete mixed script
 
 This disposable example creates work, edits an existing value, changes execution

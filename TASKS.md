@@ -5245,7 +5245,7 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <a id="todo-48-01"></a>
 
-- [ ] **48.01 — Decide the CLI interface for bulk proposals and repeated reads**
+- [x] **48.01 — Decide the CLI interface for bulk proposals and repeated reads**
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["cli-scripting", "design"]} -->
 
@@ -5301,24 +5301,25 @@ There is one explicit edge, and the message prints it no differently from the si
 
 **Outcome:** A CLI script previews and applies a bulk request file with the same semantics as `Project.preview` and `Project.apply`. The catalogue and state are written once and the views regenerated once.
 
+**Decided interface ([CLI scripting](docs/CLI-SCRIPTING.md), 48.01):** a new verb, `queuetie apply --request-file FILE|- [--dry-run [--detail]] [--expected-revision TOKEN]`, which takes the unchanged bulk schema (`schema_version` 1).
+
 **Implementation scope:**
-- Implement the entry point decided in 48.01:
-  - `--dry-run --json` returns `required_actions` and the review `revision`;
-  - applying needs `--expected-revision`;
-  - same `request_id` retry, writer lock, recovery and `--progress` phases as the Python API.
-- Document it in USAGE, the CLI contract and [bulk publication](docs/BULK-PUBLICATION.md).
+- `apply --dry-run --json` runs `Project.preview`, reporting `can_apply`, `required_actions`, `missing_actions`, `unexpected_actions`, the compact changes and the proposal `revision`; `--detail` adds the full catalogue.
+- `apply` without `--dry-run` runs `Project.apply`, with the same `request_id` retry, writer lock, recovery and `--progress` phases. Exit codes are those of other mutations.
+- `--expected-revision` is required and accepts either the proposal `revision` or a whole-generation token from `queuetie revision`. Extend `Project.apply` to accept the same two kinds, keeping parity. With a generation token, required actions must already be named in the request's `actions`; otherwise apply refuses with `missing_actions` and publishes nothing.
+- Raise the public vocabulary to 31 verbs: USAGE (verb table and count), CLI-CONTRACT, [reviewed revisions](docs/REVIEWED-REVISIONS.md) (token table), [bulk publication](docs/BULK-PUBLICATION.md), shell completion and the fixed-vocabulary tests.
 - Correct the `disposition --help` epilogue, which reads as if `--expected-revision` were required. Disposition and move both apply without it.
 
 **Acceptance:**
-- The reporter's case, appending one paragraph to 210 task descriptions, takes one preview and one apply.
-- The CLI and Python API give the same result for the same request.
-- A stale revision or invalid member publishes nothing.
+- The reporter's case, appending one paragraph to 210 task descriptions, takes one `queuetie revision` and one `apply`, or one preview and one apply.
+- The CLI and Python API give the same result for the same request and token.
+- A stale proposal or generation token, an invalid member, or a missing consent publishes nothing.
 - Exact retry reports `already_applied`.
 - On a large fixture, the cost is recorded against 210 separate edits.
 
-**Verification:** `test_bulk_preview`, `test_bulk_publication`, `test_contract`, the CLI vocabulary tests and `test_mutation_budgets`.
+**Verification:** `test_bulk_preview`, `test_bulk_publication`, `test_contract`, `test_commands`, `test_batch_edits`, `test_shell_completion` and `test_mutation_budgets`.
 
-**Boundaries:** No new operation kinds (48.03, 48.04).
+**Boundaries:** No new operation kinds (48.03, 48.04). No begin/commit sessions.
 
 <a id="todo-48-03"></a>
 
@@ -5337,6 +5338,8 @@ There is one explicit edge, and the message prints it no differently from the si
 - Allow them alongside `edit` operations.
 - Update [bulk previews](docs/BULK-PREVIEWS.md) and [milestone reorganization](docs/MILESTONE-REORGANIZATION.md).
 
+- Keep `schema_version` 1 (48.01). State in the changelog that a delivery receipt with a planned companion cannot be read by versions before 01.19, and that an interrupted request can be recovered only by a version that knows its contents.
+
 **Acceptance:**
 - The reporter's join case is one request: promote unplanned tasks, place them at a position in an existing sequence, add them to the milestone under required ownership, and set their parents and priorities. No ownership switching.
 - The retained 01.19 receipts still read and retry (`test_retained_promotion`).
@@ -5349,24 +5352,27 @@ There is one explicit edge, and the message prints it no differently from the si
 
 <!-- task: {"requires": [], "after": [], "priority": 120, "unit": null, "labels": ["bulk", "cli-scripting", "releases"]} -->
 
-**Outcome:** One bulk proposal admits an unplanned group as a new release. It creates or restores the release gate; adds the milestone gate, milestone, sequence and release; promotes the members in order; and sets their parents. This replaces about 15 calls per release.
+**Outcome:** One bulk proposal admits an unplanned group as a new release. It creates the release gate and milestone gate (a retired gate is first restored with `restore`); adds the milestone, sequence and release; promotes the members in order; and sets their parents. This replaces about 15 calls per release.
+
+**Decided scope ([CLI scripting](docs/CLI-SCRIPTING.md), 48.01):** gate restoration stays a separate `queuetie restore ID` before the request, used only when a gate was retired. The request still covers everything else.
 
 **Implementation scope:**
-- Add milestone and release declaration operations to bulk requests, and gate restoration if 48.01 includes it.
-- Let later operations refer to identities created earlier in the same request, as `$ref` creations do today.
+- Add `milestone` and `release` operation kinds with `add` and `edit`, carrying the fields of `change_milestone` and `change_release`: title, description, items or commitments, gate, `convert_gate`, `requires`, `after`, ownership and start barriers. Keep `schema_version` 1.
+- Let them name tasks created earlier in the request as `$ref`. Gates come from the existing `create` with an explicit `id` and `in_milestone`.
 - Satisfy required ownership in the final graph, so no ownership switching is needed.
 - Preview all required actions at once.
-- Update the documentation.
+- Record the new kinds in settled receipt counts; an interrupted request can be recovered only by a version that knows them.
+- Update [bulk previews](docs/BULK-PREVIEWS.md), [bulk publication](docs/BULK-PUBLICATION.md) and [CLI scripting](docs/CLI-SCRIPTING.md).
 
 **Acceptance:**
-- The reporter's admission case is one preview and one apply.
+- The reporter's admission case is one preview and one apply. It creates the gates, milestone, sequence and release, promotes the members in order, and sets their parents.
 - The result matches what the separate commands produce.
 - A stale review publishes nothing.
 - `check --generated --strict-evidence` passes.
 
 **Verification:** `test_bulk_preview`, `test_bulk_publication`, the milestone and release authoring tests and `test_contract`.
 
-**Boundaries:** Admission into an existing release is 48.03.
+**Boundaries:** Admission into an existing release is 48.03. No `restore`, `remove` or plain disposition kinds.
 
 <a id="todo-48-05"></a>
 
@@ -5384,23 +5390,26 @@ There is one explicit edge, and the message prints it no differently from the si
 - In-process, calling `Project.capture()` once and querying many tasks avoids that cost, and an unchanged `Project.probe()` costs 11–13 ms (01.12). Each CLI process captures again.
 - 01.10 (unplanned) covers the larger remote UI cache and bootstrap contract for the TUI.
 
+**Decided protocol ([CLI scripting](docs/CLI-SCRIPTING.md), 48.01):** `queuetie read --json --stdin` extends `read`. It takes one JSON request per line (`method`, `args`, `options`, optional `id`) and writes one response per line in the `read` envelope, with the echoed `id`.
+
 **Implementation scope:**
-- Implement the protocol decided in 48.01, reusing the `read` report shapes and their captured revision identity.
-- Refresh through the probe after a change.
-- Bound each response.
-- Exit on EOF.
-- Never write tracker files.
-- Document it in USAGE, the CLI contract and [change reports](docs/CHANGE-REPORTS.md).
+- Reuse `read`'s methods, argument validation, report shapes and bounds: request lines of at most 16,384 bytes, responses of at most 1 MiB, and error responses of at most 64 KiB, with an oversized response becoming an error line.
+- Answer requests one at a time and in order, flushing each line.
+- Before each request, probe the revision: reuse the held capture when it is unchanged, otherwise capture again. Each response's `snapshot` names its capture.
+- A malformed or refused request produces an error line and the loop continues. End of input exits 0 and an interrupt exits 130. Never write tracker files, and hold no lock between requests.
+- Add `stdin: true` to the `read` capability, keeping report version 1.
+- Document it in USAGE, the CLI contract, [change reports](docs/CHANGE-REPORTS.md) and [CLI scripting](docs/CLI-SCRIPTING.md).
 
 **Acceptance:**
 - Responses match separate `read --method` calls at the same revision.
-- After a concurrent write, the next response reflects the new revision.
+- After a concurrent write, the next response reflects the new revision and names it.
+- Malformed and oversized lines are reported, and the loop continues.
 - On a 1,435-task copy, per-request latency for unchanged reads is recorded in [performance](docs/PERFORMANCE.md) against a fresh process.
 - No tracker writes.
 
-**Verification:** New tests, plus the `read` CLI tests, the change-report tests and `test_contract`.
+**Verification:** New tests, plus the `read` CLI tests (`test_captured_reads`), the change-report tests and `test_contract`.
 
-**Boundaries:** Not 01.10's remote bootstrap and cache contract. Not a background service.
+**Boundaries:** Not 01.10's remote bootstrap and cache contract. Not a background service: it has no socket and no detach, and it exits when the caller closes stdin.
 
 <a id="todo-g48-1"></a>
 
