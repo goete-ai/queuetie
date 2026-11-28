@@ -257,7 +257,8 @@
     {"task": "48.05", "reason": "", "at_commit": "c571211be7d24b3031d9a18c7991e9979f2d56a1"},
     {"task": "G48.1", "reason": "", "at_commit": "e5af59d97ed05a8ca1318e284e136575f20dfa26"},
     {"task": "44.12", "reason": "", "at_commit": "dd409a1b8102609e228fbb6b30c97561fb3a4946"},
-    {"task": "44.13", "reason": "", "at_commit": "af845160f15fadae01250d1af5a7914768899247"}
+    {"task": "44.13", "reason": "", "at_commit": "af845160f15fadae01250d1af5a7914768899247"},
+    {"task": "44.14", "reason": "", "at_commit": "870ba9210fe8011f25a25d1ef3a08970f07c7d89"}
   ],
   "removed": {},
   "pending_removal": null,
@@ -1024,6 +1025,9 @@
     ],
     "44.13": [
       {"cycle": "06d43e5a2ff3417086b67ea2416b922e", "digest": "277e83b4f3bf019d350b13a44a854b09a2b792c633332cf9da8c858665ecc794", "recorded_at": "2026-11-28T09:26:06+00:00", "head": "af845160f15fadae01250d1af5a7914768899247"}
+    ],
+    "44.14": [
+      {"cycle": "e63f8f88ecbb45a69739f1c261aa6125", "digest": "255cffd58119b210ea3ec97ce2a4154159e315c994fa92f21aadccad985a45e0", "recorded_at": "2026-11-28T09:56:34+00:00", "head": "870ba9210fe8011f25a25d1ef3a08970f07c7d89"}
     ]
   },
   "pending_completion": null,
@@ -1832,7 +1836,8 @@
       {"position": 300, "recorded_at": "2026-11-28T09:02:01+00:00", "head": "e5af59d97ed05a8ca1318e284e136575f20dfa26", "scope": {"kind": "label", "name": "testing"}, "change": "added", "task": "44.14", "cause": {"operation": "add", "operation_id": null}},
       {"position": 301, "recorded_at": "2026-11-28T09:03:03+00:00", "head": "e5af59d97ed05a8ca1318e284e136575f20dfa26", "change": "record", "record": {"ledger": "completions", "task": "G48.1", "cycle": "9da7eae72047489e8b63d0f3359a5bea"}, "cause": {"operation": "done", "operation_id": null}},
       {"position": 302, "recorded_at": "2026-11-28T09:21:18+00:00", "head": "dd409a1b8102609e228fbb6b30c97561fb3a4946", "change": "record", "record": {"ledger": "completions", "task": "44.12", "cycle": "d475f2f27a5442ab8c1a0c0d318c7bcc"}, "cause": {"operation": "done", "operation_id": null}},
-      {"position": 303, "recorded_at": "2026-11-28T09:26:06+00:00", "head": "af845160f15fadae01250d1af5a7914768899247", "change": "record", "record": {"ledger": "completions", "task": "44.13", "cycle": "06d43e5a2ff3417086b67ea2416b922e"}, "cause": {"operation": "done", "operation_id": null}}
+      {"position": 303, "recorded_at": "2026-11-28T09:26:06+00:00", "head": "af845160f15fadae01250d1af5a7914768899247", "change": "record", "record": {"ledger": "completions", "task": "44.13", "cycle": "06d43e5a2ff3417086b67ea2416b922e"}, "cause": {"operation": "done", "operation_id": null}},
+      {"position": 304, "recorded_at": "2026-11-28T09:56:34+00:00", "head": "870ba9210fe8011f25a25d1ef3a08970f07c7d89", "change": "record", "record": {"ledger": "completions", "task": "44.14", "cycle": "e63f8f88ecbb45a69739f1c261aa6125"}, "cause": {"operation": "done", "operation_id": null}}
     ]
   },
   "planning_evidence": {

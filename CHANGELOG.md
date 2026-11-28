@@ -1,5 +1,16 @@
 # Changelog
 
+## Task 44.14 — Run the source-mode model CLI integration without the build backend
+
+* `test_model_cli_workflow_integration` failed in the integration scope on
+  interpreters without setuptools, such as Homebrew's Python. Its source and
+  wrapper runs reported `setup_error` from the shared platform preflight even
+  though neither builds a package. `verify_model_cli` now requires the
+  setuptools/wheel backend only when its selected modes include the wheel
+  mode. Source and wrapper runs record `build_dependencies_required: false`.
+  Real platform rows and wheel or default model CLI runs still require
+  `requirements-dev.txt`.
+
 ## Task 44.13 — Accept Homebrew's interpreter in the integration startup probe
 
 * The model integration gate's startup probe failed under Homebrew's Python

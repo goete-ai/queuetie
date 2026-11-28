@@ -243,7 +243,9 @@ def verify(output, *, mode='all', root=ROOT):
         phases=list(PHASES),checks=list(CHECKS),barriers=list(BARRIERS),controls=list(CONTROLS))
     save_json(output/'result.json',report)
     try:
-        identity,problems=preflight(bash='/bin/bash')
+        # Only wheel mode builds packages; source and wrapper modes need no
+        # build backend from requirements-dev.txt (44.14).
+        identity,problems=preflight(bash='/bin/bash',build_dependencies='wheel' in modes)
         report.update(environment=identity,setup_errors=problems)
         report['platform_rows']=platform_rows(root,identity)
         if problems:

@@ -476,7 +476,10 @@ python3 -B scripts/test.py --scope integration
 
 The routine tier needs only the standard library. Its platform-runner fixture
 rows in `test_release_tools` build no package, so they replace only the
-setuptools/wheel probe; a test keeps that probe covered (44.11). Release-tier
+setuptools/wheel probe; a test keeps that probe covered (44.11). In the
+integration tier, `test_model_cli_workflow_integration` runs only the source and
+wrapper modes of `verify_model_cli`, which build no package and skip that probe,
+so it needs no build backend either (44.14). Release-tier
 packaging modules (the `*_installation`, `*_packaging` and `test_distribution`
 owners and the sdist/wheel variants of integration scenarios) and every real
 [platform row](PLATFORMS.md) need `requirements-dev.txt` (setuptools >= 68 and

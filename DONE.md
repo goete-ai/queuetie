@@ -8693,3 +8693,31 @@ The model integration gate's startup probe now accepts Homebrew's Python: the ch
   - Logs: build/44.13/tests.log.
 - Not run: the integration gate itself, the full suite and packaging; they are not needed for this probe-only change.
 <!-- /task-completion: 44.13 cycle=06d43e5a2ff3417086b67ea2416b922e 277e83b4f3bf019d350b13a44a854b09a2b792c633332cf9da8c858665ecc794 -->
+
+<a id="todo-44-14"></a>
+## 44.14 — Run the source-mode model CLI integration without the build backend
+
+### Completion recorded 2026-11-28T09:56:34+00:00
+
+Canonical task: [44.14](TASKS.md#todo-44-14). Recorded at HEAD `870ba9210fe8011f25a25d1ef3a08970f07c7d89`.
+
+<!-- task-completion: 44.14 cycle=e63f8f88ecbb45a69739f1c261aa6125 255cffd58119b210ea3ec97ce2a4154159e315c994fa92f21aadccad985a45e0 -->
+The integration-tier model CLI workflow test now runs without the build backend: `verify_model_cli` requires setuptools/wheel only when its selected modes include the wheel mode, and the real platform preflight is unchanged.
+
+- Cause: `verify_model_cli.verify` ran the shared `verify_platform.preflight`, which always probes setuptools/wheel. Its source and wrapper modes build no package: the wrapper bootstrap only creates a venv with pip and installs the empty requirements.txt. Without setuptools, as with Homebrew's Python, both `test_model_cli_workflow_integration` cases therefore reported `setup_error`.
+- Fix:
+  - `preflight` gains `build_dependencies=True`. When it is False, the probe is skipped and the identity records `build_dependencies_required: false`. Every other caller and every real platform row keeps the default, so their reports are unchanged.
+  - `verify_model_cli.verify` passes `build_dependencies='wheel' in modes`, so the wheel mode and the default "all" run still require requirements-dev.txt.
+- Tests:
+  - New `test_release_tools.PlatformRunnerTests.test_build_probe_is_skipped_only_when_the_caller_builds_nothing` (routine): the default preflight calls the probe and reports a missing setuptools; `build_dependencies=False` does neither and records the flag.
+  - New `test_model_cli_workflow_runner.test_only_wheel_mode_requires_the_build_backend`: source and wrapper skip the probe and are not setup errors; wheel and all report setup_error with the setuptools message and run no mode.
+- Docs: MODEL-CLI-QUALIFICATION.md (only wheel and default runs need requirements-dev.txt), TESTING.md (the tier paragraph from 44.11 now covers this integration module) and CHANGELOG.
+- Checks (`scripts/test.py --pattern ...`):
+  - `test_model_cli_workflow_integration` without setuptools (Homebrew `/opt/homebrew/opt/python@3.14/bin/python3.14`, wheel present, setuptools absent): 14/14 OK in 118.6 s.
+  - The same with setuptools (repository `.venv`, setuptools and wheel present): 14/14 OK in 137 s.
+  - A first Homebrew run errored in the source class with "qualification changed source or installed package inputs". I had edited the docs and CHANGELOG in the checkout during that run, which changes the source manifest the run compares. Rerun on an unchanged tree, it passed, and its wrapper case had already passed.
+  - Under Homebrew: test_test_scopes 22 OK, test_release_tools 36 OK, test_model_cli_workflow_runner 16 OK, test_docs 2 OK.
+  - Real, unmocked `verify_model_cli.verify` under Homebrew without setuptools: modes wheel and all give `setup_error` with "Missing prerequisite module: setuptools", and no run.
+  - `git diff --check` clean. Logs and JSON reports are in build/44.14/.
+- Not run: the full integration scope, the release scope, the wheel mode with setuptools, packaging and platform matrices. The wheel mode is unchanged and belongs to the release-tier distribution owners.
+<!-- /task-completion: 44.14 cycle=e63f8f88ecbb45a69739f1c261aa6125 255cffd58119b210ea3ec97ce2a4154159e315c994fa92f21aadccad985a45e0 -->

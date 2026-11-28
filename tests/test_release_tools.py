@@ -179,6 +179,24 @@ class PlatformRunnerTests(unittest.TestCase):
         self.assertTrue(any('wheel' in x for x in problems))
         self.assertTrue(any('Missing executable: bash' in x for x in problems))
 
+    def test_build_probe_is_skipped_only_when_the_caller_builds_nothing(self):
+        # 44.14: source/wrapper model CLI runs pass build_dependencies=False.
+        missing = ['Missing prerequisite module: setuptools. See requirements-dev.txt and docs/PLATFORMS.md.']
+        def probe(identity):
+            identity['build_dependencies'] = {}
+            return list(missing)
+        with mock.patch.object(platform_runner, 'build_dependency_problems', side_effect=probe) as called:
+            real_identity, real_problems = platform_runner.preflight(bash='/bin/bash')
+            called.assert_called_once()
+            called.reset_mock()
+            identity, problems = platform_runner.preflight(bash='/bin/bash', build_dependencies=False)
+            called.assert_not_called()
+        self.assertLessEqual(set(missing), set(real_problems))
+        self.assertNotIn('build_dependencies_required', real_identity)
+        self.assertFalse(set(missing) & set(problems))
+        self.assertIs(identity['build_dependencies_required'], False)
+        self.assertNotIn('build_dependencies', identity)
+
     def test_setup_error_persists_report_without_starting_tests(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / 'report'

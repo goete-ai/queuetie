@@ -50,6 +50,28 @@ class ModelCLIWorkflowRunnerTests(unittest.TestCase):
             self.assertEqual(report['runs'],{});qualify.assert_not_called()
             self.assertEqual(json.loads((output/'result.json').read_text()),report)
 
+    def test_only_wheel_mode_requires_the_build_backend(self):
+        # 44.14: source and wrapper build no package; wheel and all still need
+        # requirements-dev.txt, and the real platform probe is unchanged.
+        import verify_platform
+        missing='Missing prerequisite module: setuptools. See requirements-dev.txt and docs/PLATFORMS.md.'
+        def probe(identity):
+            identity['build_dependencies']={}
+            return [missing]
+        for mode,required in (('source',False),('wrapper',False),('wheel',True),('all',True)):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as directory, \
+                 patch.object(verify_platform,'build_dependency_problems',side_effect=probe) as called, \
+                 patch.object(runner,'qualify_mode',return_value=dict(passed=True)) as qualify:
+                report=runner.verify(Path(directory)/'evidence',mode=mode,root=SOURCE)
+                self.assertEqual(called.called,required)
+                if required:
+                    self.assertEqual(report['status'],'setup_error');self.assertIn(missing,report['setup_errors'])
+                    qualify.assert_not_called()
+                else:
+                    self.assertNotIn(missing,report['setup_errors'])
+                    self.assertIs(report['environment']['build_dependencies_required'],False)
+                    self.assertEqual(report['status'],'passed' if not report['setup_errors'] else 'setup_error')
+
     def test_mode_failure_is_saved_without_relabeling_earlier_work_as_full_success(self):
         with tempfile.TemporaryDirectory() as directory:
             output=Path(directory)/'evidence'

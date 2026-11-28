@@ -60,8 +60,15 @@ def build_dependency_problems(identity):
     return problems
 
 
-def preflight(*, bash, expect_python=None, expect_system=None, expect_machine=None):
-    """Missing infrastructure is a setup error, not a skipped or passing test."""
+def preflight(*, bash, expect_python=None, expect_system=None, expect_machine=None,
+              build_dependencies=True):
+    """Missing infrastructure is a setup error, not a skipped or passing test.
+
+    Callers that build no sdist or wheel, such as model CLI qualification in
+    only its source and wrapper modes, pass build_dependencies=False: the
+    setuptools/wheel probe is skipped and recorded as not required (44.14).
+    Every real platform row keeps the default and still requires the backend.
+    """
     identity = dict(python=platform.python_version(), executable=sys.executable,
                     implementation=platform.python_implementation(), system=platform.system(),
                     platform=platform.platform(), machine=platform.machine(),
@@ -80,7 +87,10 @@ def preflight(*, bash, expect_python=None, expect_system=None, expect_machine=No
         if expected is not None and expected != actual:
             problems.append(f'Expected {name} {expected}, actually running {actual}.')
     problems.extend(_missing_modules(('venv', 'ensurepip', 'fcntl')))
-    problems.extend(build_dependency_problems(identity))
+    if build_dependencies:
+        problems.extend(build_dependency_problems(identity))
+    else:
+        identity['build_dependencies_required'] = False
     shell = shutil.which(str(bash))
     git = shutil.which('git')
     for name, executable, arguments in (

@@ -9,9 +9,13 @@ qualify the semantics of first-party providers.
 
 ## Reproduce
 
-Use Python 3.11 or newer on a supported POSIX environment, with the local build
-prerequisites in `requirements-dev.txt` already installed. No credentials, package
-index, provider CLI, SDK, or live account is needed.
+Use Python 3.11 or newer on a supported POSIX environment. No credentials, package
+index, provider CLI, SDK, or live account is needed. Only the wheel mode, and so
+the default run of all three modes, builds packages and needs the local build
+prerequisites in `requirements-dev.txt` already installed. Source and wrapper
+runs skip that setuptools/wheel probe and record `build_dependencies_required:
+false` in the report's environment. A run that includes the wheel mode without the
+backend still stops with `setup_error` (44.14).
 
 ```bash
 # All three installation modes, retaining every command and its outcome:

@@ -4812,7 +4812,7 @@ Acceptance: establish the cause and either repair the tests or code, or document
 
 <a id="todo-44-14"></a>
 
-- [ ] **44.14 — Run the source-mode model CLI integration without the build backend**
+- [x] **44.14 — Run the source-mode model CLI integration without the build backend**
 
 <!-- task: {"requires": [], "after": [], "priority": 125, "unit": null, "labels": ["testing"]} -->
 
